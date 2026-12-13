@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "name": "PlansFactory",
+  "summary": "Nonvisual runtime factory for the Hub Plans page only; derives the count4 integer port locally from the already-loaded plans array returned by GET /api/hub-home and performs local router hops only, with no UI, no network writes, and no invented endpoint.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "plans"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "apiRequest",
+      "scope": "local",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "load-count4",
+      "summary": "Bindings factory HubPlansPageFactory: apiRequest local only; derive count4 locally as the validated length of the already-loaded plans array from GET /api/hub-home, never hardcoding 4 and never inventing fake data; empty plans yields 0.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-count4.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "count4-is-validated-plans-length",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "plans"
+      ],
+      "outputs": [
+        "count4"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "/plans/:id",
+      "summary": "Route step: apiRequest local only, props openSteps openSteps2 openSteps3 openSteps4; local router hops only to /plans/:id issuing the navigate port, with no network call and no invented endpoint.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/plans-route.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "navigate-port-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "count4",
+        "id",
+        "openSteps",
+        "openSteps2",
+        "openSteps3",
+        "openSteps4"
+      ],
+      "outputs": [
+        "navigate"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "load-count4"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "plans",
+        "type": "array",
+        "description": "The already-loaded plans array from GET /api/hub-home."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "description": "The plan id for the local route /plans/:id."
+      },
+      {
+        "name": "openSteps",
+        "type": "string",
+        "description": "Local router prop passed to the /plans/:id route step."
+      },
+      {
+        "name": "openSteps2",
+        "type": "string",
+        "description": "Local router prop passed to the /plans/:id route step."
+      },
+      {
+        "name": "openSteps3",
+        "type": "string",
+        "description": "Local router prop passed to the /plans/:id route step."
+      },
+      {
+        "name": "openSteps4",
+        "type": "string",
+        "description": "Local router prop passed to the /plans/:id route step."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "count4",
+        "type": "integer",
+        "description": "The validated plans length as an integer; 0 when the plans array is empty."
+      },
+      {
+        "name": "navigate",
+        "type": "string",
+        "description": "The local router hop to /plans/:id; no network call."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PLANS_UNAVAILABLE",
+        "when": "The already-loaded plans array is missing or invalid in the load-count4 step."
+      },
+      {
+        "code": "NAVIGATION_FAILED",
+        "when": "The local router hop to /plans/:id cannot be issued."
+      }
+    ]
+  },
+  "states": {
+    "initial": "loading",
+    "terminal": [
+      "populated",
+      "empty",
+      "error"
+    ],
+    "nodes": [
+      {
+        "id": "loading",
+        "description": "Loading the already-loaded plans array locally."
+      },
+      {
+        "id": "populated",
+        "description": "Plans validated and count4 is the populated plans length greater than zero."
+      },
+      {
+        "id": "empty",
+        "description": "Plans array is empty and count4 is 0."
+      },
+      {
+        "id": "error",
+        "description": "Terminal failure state with a declared error; never a silent success."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "loading",
+        "to": "populated",
+        "on": "plans array validated with length greater than zero; count4 is that length"
+      },
+      {
+        "from": "loading",
+        "to": "empty",
+        "on": "plans array validated with length zero; count4 is 0"
+      },
+      {
+        "from": "loading",
+        "to": "error",
+        "on": "plans array missing or invalid; PLANS_UNAVAILABLE declared"
+      },
+      {
+        "from": "populated",
+        "to": "error",
+        "on": "local router hop to /plans/:id fails; NAVIGATION_FAILED declared"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "load-count-and-navigate",
+      "steps": [
+        "load-count4",
+        "/plans/:id"
+      ],
+      "description": "Derive count4 locally from the already-loaded plans array, then perform the local router hop for /plans/:id; no UI, no network writes, no secrets."
+    }
+  ],
+  "failures": [
+    {
+      "action": "load-count4",
+      "failure": "The already-loaded plans array is missing or invalid.",
+      "handling": "Transition to the terminal error state with the declared PLANS_UNAVAILABLE error; never a silent success and never fake data."
+    },
+    {
+      "action": "/plans/:id",
+      "failure": "The local router hop cannot be issued.",
+      "handling": "Transition to the terminal error state with the declared NAVIGATION_FAILED error; never a silent success."
+    }
+  ],
+  "data": [
+    {
+      "name": "plans",
+      "owner": "HubPlansPageFactory",
+      "fields": [
+        "id"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "count4",
+      "owner": "PlansFactory",
+      "fields": [
+        "count4"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
