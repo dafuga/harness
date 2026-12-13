@@ -40,11 +40,37 @@ function propNames(s: ts.Statement) {
 	});
 }
 function typeOnly(s: ts.Statement) {
+	if (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) return true;
+	if (!ts.isImportDeclaration(s)) return false;
+	const specifier = s.moduleSpecifier.getText();
+	if (!specifier.startsWith("'./") && !specifier.startsWith('"./')) return false;
+	const clause = s.importClause;
+	if (!clause || clause.name) return false;
+	if (clause.isTypeOnly) return true;
+	const list = clause.namedBindings;
 	return (
-		ts.isTypeAliasDeclaration(s) ||
-		ts.isInterfaceDeclaration(s) ||
-		(ts.isImportDeclaration(s) && s.importClause?.isTypeOnly)
+		!!list &&
+		ts.isNamedImports(list) &&
+		list.elements.length > 0 &&
+		list.elements.every((element) => element.isTypeOnly)
 	);
+}
+function isShellPath(path: string) {
+	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '').endsWith('Shell');
+}
+function safeChildrenCall(render: Record<string, unknown>) {
+	const inner = render.expression as Record<string, unknown> | undefined;
+	const call =
+		inner?.type === 'ChainExpression' ? (inner.expression as Record<string, unknown>) : inner;
+	const callee = call?.callee as Record<string, unknown> | undefined;
+	return call?.type === 'CallExpression' &&
+		call.optional === true &&
+		callee?.type === 'Identifier' &&
+		callee.name === 'children' &&
+		Array.isArray(call.arguments) &&
+		call.arguments.length === 0
+		? call
+		: undefined;
 }
 function declared(source: string) {
 	const file = uiInstance(source);
@@ -152,16 +178,33 @@ function controls(
 		else issues.push('Unwired field ' + field);
 	}
 }
-function sourceBindings(source: string, expected: Set<string>, routes: Map<string, string[]>) {
+function sourceBindings(
+	source: string,
+	expected: Set<string>,
+	routes: Map<string, string[]>,
+	shell: boolean
+) {
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
 	const props = declared(source);
 	const seen = new Set<string>();
 	const issues: string[] = [];
+	const safeCalls = new Set<object>();
+	let slotRenders = 0;
+	let pathnameUsed = false;
 	walk(doc.fragment, (n) => {
+		if (n.type === 'RenderTag') {
+			const call = shell ? safeChildrenCall(n) : undefined;
+			if (call) {
+				safeCalls.add(call);
+				slotRenders++;
+			} else issues.push('Hand-written glue: RenderTag');
+		}
+		if (n.type === 'Identifier' && n.name === 'pathname') pathnameUsed = true;
 		if (n.type === 'RegularElement')
 			controls(n as unknown as AST.RegularElement, seen, issues, routes);
 		if (
+			!(n.type === 'CallExpression' && safeCalls.has(n)) &&
 			[
 				'OnDirective',
 				'SpreadAttribute',
@@ -193,6 +236,12 @@ function sourceBindings(source: string, expected: Set<string>, routes: Map<strin
 		else if (key.startsWith('route ')) props.delete(key.split(' ')[1]);
 		else if (!props.delete(key.split(' ')[1])) issues.push('Missing ' + key);
 	}
+	if (shell) {
+		if (!props.delete('children')) issues.push('Missing slot children');
+		if (!props.delete('pathname')) issues.push('Missing pathname');
+		else if (!pathnameUsed) issues.push('Unwired pathname');
+		if (slotRenders !== 1) issues.push('Slot render children?.() must appear exactly once');
+	}
 	for (const prop of props) issues.push('Unmapped prop ' + prop);
 	return issues;
 }
@@ -221,7 +270,7 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 		try {
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
-				: sourceBindings(content, expected, routes);
+				: sourceBindings(content, expected, routes, isShellPath(path));
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
 			issues.push(
