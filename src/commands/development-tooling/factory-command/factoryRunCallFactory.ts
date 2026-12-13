@@ -12,12 +12,9 @@ import type {
 	FactoryRunStepSpec
 } from './factoryRun.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
-import {
-	bindUiModuleChild,
-	bindUiTestChild,
-	checkedUiModuleResult,
-	uiTestChild
-} from './factoryRunUiModuleTests';
+import { stepOutsideAdapter } from './factoryRunCallFactoryStep';
+import type { StepCallDeps, StepCallState } from './factoryRunCallFactoryStep.types';
+import { uiTestChild } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 import type { runFactory } from './factoryRunRunner';
 import type { runFactoryRunStep } from './factoryRunStep';
@@ -172,85 +169,28 @@ export function createSubFactoryCaller(
 /** Keep child evidence local to one step, outside the JSON request and model facts. */
 export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCaller>) {
 	const [cfg, ctx, options] = args;
-	const ui = cfg.spec.name === 'UIBuildFactory';
 	const caller = options.callFactory ?? createSubFactoryCaller(...args);
-	let called = false;
-	let child: Record<string, unknown> | undefined;
-	let verified: Record<string, unknown> | undefined;
-	let moduleChild: Record<string, unknown> | undefined;
-	let moduleInputs: Record<string, unknown> | undefined;
-	let moduleVerified: Record<string, unknown> | undefined;
+	const state: StepCallState = { called: false };
+	const ui = cfg.spec.name === 'UIBuildFactory';
 	const callFactory: FactoryCallFactoryCaller = async (request) => {
-		called = true;
+		state.called = true;
 		const result = await caller(request);
 		if (ui && request.factory === 'TestFactory') {
 			if (options.callFactory)
 				throw coded('E_SUB_FACTORY_FAILED', 'Expected runner-owned TestFactory receipts');
-			child = result;
+			state.child = result;
 		}
 		return result;
 	};
-	const runModuleTests: FactoryOutsideAdapter = async (_family, _action, request) => {
-		const bundle = request.part;
-		if (typeof bundle !== 'string' || bundle !== ctx.bag['ui-part-code'])
-			throw coded('MODULE_UNIT_TESTS_FAILED', 'Missing or mismatched generated UI bundle');
-		if (!moduleChild) {
-			const declared = cfg.spec.steps.find(
-				(step) => step.id === 'run-module-unit-tests'
-			)?.callFactory;
-			const modes =
-				declared?.factory === 'ModuleUnitTestFactory' && declared.modes?.length
-					? declared.modes
-					: (['mock'] as Array<'mock' | 'live'>);
-			moduleInputs = { ...ctx.bag, 'ui-part-code': bundle, part: bundle };
-			const result = await callFactory({
-				factory: 'ModuleUnitTestFactory',
-				modes,
-				budgetUsd: declared?.factory === 'ModuleUnitTestFactory' ? declared.budgetUsd : 0,
-				inputs: moduleInputs
-			});
-			moduleChild = checkedUiModuleResult(result, moduleInputs, cfg.mock ? ['mock'] : modes);
-		}
-		if (!moduleChild || !moduleInputs || moduleVerified)
-			throw coded('TEST_FACTORY_FAILED', 'Expected fresh ModuleUnitTestFactory result');
-		moduleVerified = await ctx.outsideAdapter(
-			'module-tests',
-			'invoke',
-			bindUiModuleChild(request, moduleChild, moduleInputs)
-		);
-		if (
-			(moduleVerified.ok !== true && moduleVerified.passed !== true) ||
-			(typeof moduleVerified.codeSha256 === 'string' &&
-				moduleVerified.codeSha256 !== moduleChild.codeSha256)
-		)
-			throw coded('TEST_FACTORY_FAILED', 'ModuleUnitTestFactory returned no pass result');
-		return moduleVerified;
+	const deps: StepCallDeps = { cfg, ctx, options, ui, state, caller, callFactory };
+	const outsideAdapter: FactoryOutsideAdapter = (family, action, request) =>
+		stepOutsideAdapter(deps, family, action, request);
+	return {
+		callFactory,
+		outsideAdapter,
+		called: () => state.called,
+		verified: () => state.verified
 	};
-	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
-		if (ui && family + ':' + action === 'module-tests:invoke')
-			return runModuleTests(family, action, request);
-		if (ui && family + ':' + action === 'target:prepare')
-			return ctx.outsideAdapter(family, action, {
-				item: ctx.bag.item,
-				buildName: ctx.bag.buildName ?? ctx.bag.name,
-				planPath: ctx.bag.planPath,
-				planSha256: ctx.bag.planSha256,
-				planCommit: ctx.bag.planCommit,
-				approvedPlan: ctx.bag.approvedPlan,
-				...request
-			});
-		if (!ui || family + ':' + action !== 'test-factory:invoke')
-			return ctx.outsideAdapter(family, action, request);
-		if (cfg.mock && !called) {
-			const declared = cfg.spec.steps.find((step) => step.id === 'run-test-factory')?.callFactory;
-			if (declared?.factory === 'TestFactory') await callFactory({ ...declared, inputs: ctx.bag });
-		}
-		if (!child || verified)
-			throw coded('E_SUB_FACTORY_FAILED', 'Expected fresh TestFactory receipts');
-		verified = await ctx.outsideAdapter(family, action, bindUiTestChild(request, child, ctx.bag));
-		return verified;
-	};
-	return { callFactory, outsideAdapter, called: () => called, verified: () => verified };
 }
 
 export async function finishFactoryCalls(

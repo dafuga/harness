@@ -209,7 +209,7 @@ test('host outside adapter wires target:prepare to the verified preparation', as
 		const req = fixture(repo);
 		const handler = EXTENDED_HANDLERS['target:prepare'];
 		expect(handler, 'target:prepare must be registered').toBeTypeOf('function');
-		expect(handler!(repo.root, req)).toEqual(await prepare(repo.root, req));
+		expect(handler(repo.root, req)).toEqual(await prepare(repo.root, req));
 		const host = hostOutsideAdapter(repo.root, join(repo.root, 'out'));
 		expect(await host('target', 'prepare', req)).toMatchObject({ ok: true });
 	}));

@@ -135,8 +135,7 @@ export const EXTENDED_HANDLERS: Record<
 	'registry:push': (root, req) => gitPushAction(root, req),
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
-	'target:prepare': (root, req) =>
-		prepareUiTargets(root, req) as unknown as Record<string, unknown>,
+	'target:prepare': (root, req) => prepareUiTargets(root, req),
 	'module-tests:invoke': async (_root, req) => {
 		const { runBoundUiModuleTests } = await import('./factoryRunUiModuleTests');
 		return runBoundUiModuleTests(req);

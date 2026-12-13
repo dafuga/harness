@@ -1,67 +1,27 @@
-import { createHash } from 'node:crypto';
-import { cpSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
-import type * as UiAdapters from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
-import type { FactoryRunOptions } from '../src/commands/development-tooling/factory-command/factoryRun.types';
-import { createTempDirectory } from './support/temporary';
-
-const header = 'packages/reports/src/Panel.svelte';
-const footer = 'src/Footer.svelte';
-const planSha256 = 'a'.repeat(64);
-const prepared = ['Header', 'Title', 'Footer'].map((part, i) => ({
-	part,
-	target: i === 2 ? footer : header,
-	path: i === 2 ? footer : header,
+import {
+	adapters,
+	build,
+	cleanupUiModuleWorkspaces,
+	code,
+	codeSha256,
+	files,
+	footer,
+	header,
+	inputs,
+	moduleOnly,
 	planSha256,
-	componentName: i === 2 ? 'Footer' : 'Panel',
-	content: 'Design instructions',
-	sharedDependencies: []
-}));
-const files = [
-	{
-		path: header,
-		content: '<section data-part="Header"><h2 data-part="Title">Welcome</h2></section>'
-	},
-	{ path: footer, content: '<footer data-part="Footer">Copyright</footer>' }
-];
-const code = ' ' + JSON.stringify({ files }) + '\n';
-const codeSha256 = createHash('sha256').update(code).digest('hex');
-const inputs = {
-	'ui-part-code': code,
-	'prepared-targets': prepared,
-	'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
-	'landed-parts': {
-		target: header,
-		paths: [header, footer],
-		branch: 'build/demo',
-		commit: 'b'.repeat(40),
-		parts: prepared.map((row) => row.part)
-	}
-};
-const roots: string[] = [];
-afterEach(() => {
-	for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
-});
-async function workspace(child = true) {
-	const root = await createTempDirectory('ui-module-');
-	roots.push(root);
-	for (const name of child ? ['UIBuildFactory', 'TestFactory'] : ['UIBuildFactory']) {
-		for (const layer of ['designs/factories', 'output/built-factories']) {
-			const folder = join(layer, name);
-			cpSync(folder, join(root, folder), { recursive: true });
-		}
-	}
-	const path = join(root, 'designs/factories/UIBuildFactory/factory.json');
-	const spec = JSON.parse(readFileSync(path, 'utf8'));
-	spec.flows = [{ name: 'tests', steps: ['run-module-unit-tests', 'run-test-factory'] }];
-	writeFileSync(path, JSON.stringify(spec));
-	return root;
-}
+	prepared,
+	workspace
+} from './support/uiModuleTestsFixture';
+
+afterEach(cleanupUiModuleWorkspaces);
 
 test('the automatic TestFactory call cannot turn a missing design into a module pass', async () => {
 	const root = await workspace(false);
@@ -100,11 +60,6 @@ test('ModuleUnitTestFactory compiles each prepared file and matches literal mark
 	await expect(run(code)).resolves.toMatchObject({ status: 'passed', passed: true, codeSha256 });
 });
 
-async function adapters() {
-	const path = '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests.ts';
-	return import(path) as Promise<typeof UiAdapters>;
-}
-
 test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied passes', async () => {
 	const { runUiModuleTests, runUiTestFactory } = await adapters();
 	const root = await workspace();
@@ -134,39 +89,6 @@ test('UI actions refuse commands, altered inputs, symlinks, and caller-supplied 
 	};
 	await expect(runUiTestFactory(root, query, outDir)).rejects.toThrow();
 });
-
-async function build(root: string, overrides: Partial<FactoryRunOptions> = {}) {
-	const { runUiModuleTests, runUiTestFactory } = await adapters();
-	const outDir = join(root, 'out');
-	const outputs: Record<string, unknown> = {};
-	const trace: string[] = [];
-	const receipt = await runFactory('UIBuildFactory', {
-		root,
-		outDir,
-		inputs,
-		env: {},
-		onStepOutput(id, result) {
-			trace.push(id);
-			Object.assign(outputs, result);
-		},
-		outsideAdapter: async (family, action, request) => {
-			const enriched = { ...request, ...inputs, ...outputs, planSha256 };
-			if (family === 'module-tests' && action === 'invoke')
-				return runUiModuleTests(root, enriched, outDir);
-			if (family === 'test-factory' && action === 'invoke')
-				return runUiTestFactory(root, enriched, outDir);
-			throw Error('unexpected host action ' + family);
-		},
-		modelCaller: async ({ prompt, model }) => {
-			expect(prompt).toContain('childChecks');
-			expect(prompt).not.toContain('run-receipt.json');
-			trace.push('review');
-			return { model, costUsd: 0, data: { 'test-factory-result': { ok: true, passed: true } } };
-		},
-		...overrides
-	});
-	return { receipt, outputs, trace };
-}
 
 test('the generated steps consume both real child gates once and retain each receipt', async () => {
 	const root = await workspace();
@@ -206,24 +128,6 @@ test('the generated steps consume both real child gates once and retain each rec
 	expect(failed.trace).toEqual(['run-module-unit-tests', 'run-test-factory']);
 	expect(failed.outputs['test-factory-result']).toBeUndefined();
 });
-
-async function moduleOnly(root: string, bag: Record<string, unknown>) {
-	const path = join(root, 'designs/factories/UIBuildFactory/factory.json');
-	const spec = JSON.parse(readFileSync(path, 'utf8'));
-	spec.flows = [{ name: 'module-only', steps: ['run-module-unit-tests'] }];
-	writeFileSync(path, JSON.stringify(spec));
-	const outputs: Record<string, unknown> = {};
-	const receipt = await runFactory('UIBuildFactory', {
-		root,
-		outDir: join(root, 'out-live'),
-		inputs: bag,
-		env: {},
-		onStepOutput(_id, result) {
-			Object.assign(outputs, result);
-		}
-	});
-	return { receipt, outputs };
-}
 
 test('live run-module-unit-tests uses the default host adapter with the actual bundle', async () => {
 	const { receipt, outputs } = await moduleOnly(await workspace(), inputs);
