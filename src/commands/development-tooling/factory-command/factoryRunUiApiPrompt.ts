@@ -172,20 +172,34 @@ function readPinnedEndpoints(root: string, commit: string): MethodPath[] {
 	return out;
 }
 
+function isReplacedPageTarget(
+	row: { path: string; componentName: string },
+	planName: string | undefined,
+	bindings: WiringBinding[]
+): boolean {
+	return Boolean(
+		planName &&
+			row.componentName === planName &&
+			/\/pages\/[^/]+\.svelte$/.test(row.path) &&
+			bindings.some((b) => b.component === row.path && Boolean(b.prop))
+	);
+}
+
 /** Build the code-part API prompt from the pinned Git plan commit only. */
 export function pinnedApiPrompt(root: string, input: Record<string, unknown>): string {
 	if (typeof root !== 'string' || !root.trim()) invalid();
 	const commit = commitSchema.safeParse(input?.planCommit);
 	const prepared = preparedSchema.safeParse(input?.['prepared-targets']);
 	if (!commit.success || !prepared.success) invalid();
-	const apis = readUiTargetApis(root, commit.data, prepared.data);
-	const apiByPath = new Map(apis.map((api) => [api.path, api]));
 	const { planName, bindings } = readPinnedPlan(
 		root,
 		commit.data,
 		input,
 		prepared.data[0].planSha256
 	);
+	const catalogRows = prepared.data.filter((row) => !isReplacedPageTarget(row, planName, bindings));
+	const apis = catalogRows.length ? readUiTargetApis(root, commit.data, catalogRows) : [];
+	const apiByPath = new Map(apis.map((api) => [api.path, api]));
 	const pinnedEndpoints = readPinnedEndpoints(root, commit.data);
 	return prepared.data
 		.map((row) =>

@@ -48,7 +48,9 @@ const keywords = new Map<ts.SyntaxKind, string>([
 	[ts.SyntaxKind.NumberKeyword, 'number'],
 	[ts.SyntaxKind.BooleanKeyword, 'boolean'],
 	[ts.SyntaxKind.UndefinedKeyword, 'undefined'],
-	[ts.SyntaxKind.VoidKeyword, 'void']
+	[ts.SyntaxKind.VoidKeyword, 'void'],
+	[ts.SyntaxKind.UnknownKeyword, 'unknown'],
+	[ts.SyntaxKind.NeverKeyword, 'never']
 ]);
 function keyword(node: ts.TypeNode): string {
 	return keywords.get(node.kind) ?? unsupported();
@@ -59,12 +61,26 @@ function joined(types: readonly ts.TypeNode[], scope: Scope, depth: number, sep:
 function literalString(fs: PropFields) {
 	return '{ ' + fs.map((f) => f.name + (f.optional ? '?' : '') + ': ' + f.type).join('; ') + ' }';
 }
+function entityName(node: ts.EntityName): string {
+	return ts.isQualifiedName(node)
+		? entityName(node.left) + '.' + identifier(node.right)
+		: identifier(node);
+}
 function composed(node: ts.TypeNode, scope: Scope, depth: number): string | undefined {
 	if (ts.isTypeReferenceNode(node)) {
-		if (node.typeArguments) unsupported();
-		const key = identifier(node.typeName);
-		return expandNamed(key, scope, depth) ?? key;
+		const key = entityName(node.typeName);
+		if (node.typeArguments) {
+			if (!node.typeArguments.length) unsupported();
+			const args = node.typeArguments.map((arg) => signature(arg, scope, depth + 1)).join(', ');
+			return `${key}<${args}>`;
+		}
+		return depth < 5 ? (expandNamed(key, scope, depth) ?? key) : key;
 	}
+	if (ts.isTypeQueryNode(node)) return 'typeof ' + entityName(node.exprName);
+	if (ts.isIndexedAccessTypeNode(node))
+		return `${signature(node.objectType, scope, depth + 1)}[${signature(node.indexType, scope, depth + 1)}]`;
+	if (ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.ReadonlyKeyword)
+		return 'readonly ' + signature(node.type, scope, depth + 1);
 	if (ts.isTypeLiteralNode(node)) return literalString(members(node.members, scope, depth + 1));
 	if (ts.isUnionTypeNode(node)) return joined(node.types, scope, depth + 1, ' | ');
 	if (ts.isIntersectionTypeNode(node)) return joined(node.types, scope, depth + 1, ' & ');
@@ -72,7 +88,7 @@ function composed(node: ts.TypeNode, scope: Scope, depth: number): string | unde
 	return undefined;
 }
 export function signature(node: ts.TypeNode, scope: Scope, depth = 0): string {
-	if (depth > 6) unsupported();
+	if (depth > 12) unsupported();
 	if (ts.isArrayTypeNode(node)) return signature(node.elementType, scope, depth + 1) + '[]';
 	if (ts.isParenthesizedTypeNode(node)) return signature(node.type, scope, depth + 1);
 	if (ts.isFunctionTypeNode(node)) return functionType(node.parameters, node.type, scope, depth);

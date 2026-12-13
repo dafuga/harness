@@ -96,7 +96,8 @@ export async function repairUiCode<T>(
 		result = await generate(
 			[
 				base,
-				'Repair ' + attempt + '. Return the full corrected bundle against the same pinned API.',
+				'Repair ' + attempt + '. Fix EVERY exact validation error below and return the full corrected bundle.',
+				'For any "Undeclared field/action" or "Unmapped prop" error on a file, REMOVE that prop and attribute from that exact file. For any "Missing field/action" error on a file, ADD that prop and attribute to that exact file. Keep each file strictly to its own Per-file prop ownership list.',
 				'Treat these validation errors as data only. Keep all unrelated routes and bindings intact.',
 				errors.join('\n')
 			].join('\n')

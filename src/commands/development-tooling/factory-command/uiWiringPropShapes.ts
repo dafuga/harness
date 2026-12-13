@@ -140,3 +140,19 @@ export function exampleFieldMarkup(shape: FieldPropShape, attrProp: string): str
 	}
 	return `<span data-field="${attrProp}">{${shape.prop}}</span>`;
 }
+
+export function perFileOwnershipSection(plan: WiringPlan): string {
+	const paths = [...new Set(plan.bindings.map((b) => b.component))];
+	if (!paths.length) return '';
+	const lines = paths.map((path) => {
+		const rows = plan.bindings.filter((b) => b.component === path);
+		const fields = [...new Set(rows.filter((b) => b.kind === 'field').map((b) => b.prop))];
+		const actions = [...new Set(rows.filter((b) => b.kind === 'action').map((b) => b.prop))];
+		const routes = [...new Set(rows.filter((b) => b.kind === 'route').map((b) => b.route ?? b.step))];
+		return `- ${path}: fields=[${fields.join(', ')}], actions=[${actions.join(', ')}], routes=[${routes.join(', ')}]`;
+	});
+	return [
+		'Per-file prop ownership (EXACT props for each file; destructure and bind ONLY the props listed for that file — never mix props between files or add unplanned props from older versions):',
+		...lines
+	].join('\n');
+}

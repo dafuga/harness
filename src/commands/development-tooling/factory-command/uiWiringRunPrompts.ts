@@ -12,7 +12,7 @@ import {layoutInstructions} from './uiLayoutBoundary';
 import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
 import { pinnedBindingRows, plannedFixtureTargets, rawFixtureDiagnostics, type FixtureTargetSummary } from './uiWiringStateFixturesValue';
 import { designPromptSection } from './uiWiringDesign';
-import { exampleFieldMarkup, fieldPropShape, propShapesPromptSection } from './uiWiringPropShapes';
+import { exampleFieldMarkup, fieldPropShape, perFileOwnershipSection, propShapesPromptSection } from './uiWiringPropShapes';
 
 type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
 export type InferPlanSnapshot = Pick<z.infer<typeof wiring>, 'states' | 'bindings' | 'components'> & {
@@ -167,6 +167,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean, 
 	return [
 		`${runtimeRule} Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and either exactly one direct event such as onclick={propName} or, inside an {#each ... as row} loop, the safe row action form onclick={() => propName(row)} or onclick={() => propName(row.id)}; no other inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. For scalar props only: Display each field directly as {propName} on an element with a literal data-field="propName". For array props put data-field="propName" on the list element and loop with {#each propName as row}; for object props put data-field="propName" on the container and display its fields (never render an array or object prop directly as {propName}). Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / only. Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
 		designSection,
+		perFileOwnershipSection(plan),
 		shapesSection,
 		plainRouteInstruction(plan),
 		sourceExample(plan, root),

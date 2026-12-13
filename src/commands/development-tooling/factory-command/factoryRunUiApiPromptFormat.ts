@@ -4,7 +4,7 @@ import { pageRoot } from './factoryUiPageSlot';
 type TargetApi = ReturnType<typeof readUiTargetApis>[number];
 
 export type MethodPath = { method: string; path: string };
-export type WiringBinding = { component: string; apiRequest?: string };
+export type WiringBinding = { component: string; kind?: string; prop?: string; apiRequest?: string };
 export type TargetRow = { part: string; path: string; componentName: string };
 export type TargetSectionContext = {
 	planName?: string;
@@ -13,7 +13,25 @@ export type TargetSectionContext = {
 	commit: string;
 };
 
-function formatPropsLines(api: TargetApi | undefined): string[] {
+function formatPropsLines(
+	api: TargetApi | undefined,
+	planned: WiringBinding[],
+	isShell: boolean
+): string[] {
+	const plannedNonRoute = planned.filter((b) => b.kind !== 'route' && typeof b.prop === 'string' && b.prop);
+	if (plannedNonRoute.length) {
+		const byName = new Map((api?.props ?? []).map((p) => [p.name, p]));
+		const names = [...new Set(plannedNonRoute.map((b) => b.prop!))];
+		if (isShell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
+		const lines = names.map((name) => {
+			const existing = byName.get(name);
+			const kind = plannedNonRoute.find((b) => b.prop === name)?.kind;
+			const type = existing?.type ?? (kind === 'action' ? '() => void' : 'unknown');
+			return `- ${name}: ${type} (${existing?.optional ? 'optional' : 'required'})`;
+		});
+		const required = names.filter((name) => !byName.get(name)?.optional);
+		return ['Props:\n' + lines.join('\n'), `Required props: ${required.length ? required.join(', ') : 'none'}`];
+	}
 	if (!api) return ['Props: new file (not in pinned commit)', 'Required props: none'];
 	const required = api.props.filter((p) => !p.optional).map((p) => p.name);
 	const propsBlock = api.props.length
@@ -71,7 +89,11 @@ export function formatTargetSection(
 ): string {
 	return [
 		`Target ${row.path} (part: ${row.part}, component: ${row.componentName}, commit: ${ctx.commit})`,
-		...formatPropsLines(api),
+		...formatPropsLines(
+			api,
+			ctx.bindings.filter((b) => b.component === row.path),
+			row.componentName.endsWith('Shell')
+		),
 		formatSlotsLine(row, api, ctx.planName),
 		formatEndpointsTable(row.path, ctx.bindings, ctx.pinnedEndpoints)
 	].join('\n');

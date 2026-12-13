@@ -587,5 +587,9 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 		expect(prompt).toContain('scalar');
 		expect(prompt).toContain('AgentSummary');
 		expect(prompt).toContain('currentTask');
+		expect(prompt).toContain('Per-file prop ownership');
+		expect(prompt).toContain(`${pagePath}: fields=[agents], actions=[], routes=[]`);
+		expect(prompt).toContain(`${headingPath}: fields=[title], actions=[], routes=[]`);
+		expect(prompt).toContain(`${cardPath}: fields=[agent], actions=[openChat], routes=[]`);
 		expect(prompt).not.toContain('<span data-field="agents">{agents}</span>');
 	}));

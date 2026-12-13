@@ -211,3 +211,81 @@ test('rejects invalid commits, unsafe paths, symlinks and plan digest mismatches
 			})
 		).toThrow();
 	}));
+
+test('pinnedApiPrompt takes replaced page API from plan, keeps strict check on reused catalog components with generic types, and omits unplanned props', () =>
+	withTempRepo((repo) => {
+		const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const cardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+		// Old hand-adapted page with completely different props (and unsupported syntax)
+		write(
+			repo.root,
+			pagePath,
+			'<script lang="ts">let { morningSync, openChat2 }: { morningSync: string; openChat2: () => void } = $props();</script>'
+		);
+		// Reused catalog component with extra optional prop `groups` not in plan
+		write(
+			repo.root,
+			headingPath,
+			'<script lang="ts">let { title, groups }: { title: string; groups?: string[] } = $props();</script>'
+		);
+		// Reused catalog component using Pick<...> and Record<...>
+		write(
+			repo.root,
+			cardPath,
+			`<script lang="ts">type HomeAgent = { options: string[]; meta: Record<string, string> }; let { agent, onpick }: { agent: Pick<HomeAgent, 'options' | 'meta'>; onpick: (n: number) => void } = $props();</script>`
+		);
+		const planObj = {
+			schemaVersion: 1,
+			name: 'HubScheduledPage',
+			uiWiring: {
+				bindings: [
+					{ component: pagePath, kind: 'field', prop: 'scheduled', apiRequest: 'GET /api/scheduled' },
+					{ component: pagePath, kind: 'action', prop: 'all', apiRequest: 'GET /api/scheduled' },
+					{ component: headingPath, kind: 'field', prop: 'title', apiRequest: 'local only' },
+					{ component: cardPath, kind: 'field', prop: 'agent', apiRequest: 'local only' }
+				]
+			}
+		};
+		const planText = JSON.stringify(planObj, null, 2);
+		write(repo.root, planPath, planText);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'scheduled pin');
+		const planCommit = repo.git('rev-parse', 'HEAD');
+		const planSha256 = createHash('sha256').update(planText).digest('hex');
+		const prompt = pinnedApiPrompt(repo.root, {
+			planCommit,
+			planPath,
+			planSha256,
+			approvedPlan: planObj,
+			'prepared-targets': [
+				targetRow('HubScheduledPage', pagePath, 'HubScheduledPage', planSha256),
+				targetRow('SectionHeading', headingPath, 'SectionHeading', planSha256),
+				targetRow('HubHomeChoices', cardPath, 'HubHomeChoices', planSha256)
+			]
+		});
+		expect(prompt).toContain('- scheduled:');
+		expect(prompt).toContain('- all:');
+		expect(prompt).not.toContain('morningSync');
+		expect(prompt).not.toContain('openChat2');
+		expect(prompt).not.toContain('- groups:');
+		expect(prompt).toContain('Pick<');
+		expect(prompt).toContain('Record<string, string>');
+		// Strict check remains on reused catalog components: broken catalog component still throws
+		write(repo.root, cardPath, '<script lang="ts">let broken = $props();</script>');
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'broken catalog');
+		const badCommit = repo.git('rev-parse', 'HEAD');
+		expect(() =>
+			pinnedApiPrompt(repo.root, {
+				planCommit: badCommit,
+				planPath,
+				planSha256,
+				approvedPlan: planObj,
+				'prepared-targets': [
+					targetRow('HubScheduledPage', pagePath, 'HubScheduledPage', planSha256),
+					targetRow('HubHomeChoices', cardPath, 'HubHomeChoices', planSha256)
+				]
+			})
+		).toThrow('Cannot verify the declared target API against the pinned plan.');
+	}));
