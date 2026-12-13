@@ -115,13 +115,32 @@ export async function runUiPartRemoteStage(options: {
 	return written;
 }
 
+const REMOTE_STAGES = new Set([
+	'input',
+	'schema',
+	'proof',
+	'bundle',
+	'compile',
+	'host',
+	'remote-runner',
+	'render'
+]);
+
+/** Format a remote runner failure with its tester stage and a short redacted reason. */
+export function formatUiPartRemoteFailure(error: unknown): string {
+	const rawStage = error instanceof Error ? (error as { stage?: unknown }).stage : undefined;
+	const stage = typeof rawStage === 'string' && REMOTE_STAGES.has(rawStage) ? rawStage : undefined;
+	const reason = error instanceof Error ? redactUiPartTransportText(error.message) : '';
+	const prefix = stage ? `UI part remote failed [stage=${stage}]` : 'UI part remote failed';
+	return reason ? `${prefix}: ${reason}` : prefix;
+}
+
 if (import.meta.main) {
 	try {
 		const args = parseUiPartRemoteArgs(process.argv.slice(2));
 		await runUiPartRemoteStage({ ...args, repoRoot: process.cwd(), tester: runUiPartTester });
 	} catch (error) {
-		const detail = error instanceof Error ? redactUiPartTransportText(error.message) : '';
-		process.stderr.write(`UI part remote failed${detail ? `: ${detail}` : ''}\n`);
+		process.stderr.write(formatUiPartRemoteFailure(error) + '\n');
 		process.exit(1);
 	}
 }

@@ -5,7 +5,10 @@ import {
 	bindUiPartTester,
 	runBoundUiPartTesterWithDeps
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
-import { runUiPartRemoteStage } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemote';
+import {
+	formatUiPartRemoteFailure,
+	runUiPartRemoteStage
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemote';
 import { createTrackerUiPartRunner } from '../src/commands/development-tooling/factory-command/factoryRunUiPartLocalRunner';
 import { digestOf, transportFixture, transportTarget } from './support/uiPartTransportFixture';
 import { configureTestProfile } from './support/uiPartTesterRepo';
@@ -244,3 +247,18 @@ test('tracker runner requires positive integer TRACKER_RUN_ID and forwards only 
 		else process.env.META_API_KEY = prevMeta;
 	}
 });
+
+test.each(['input', 'proof', 'bundle', 'compile', 'render'] as const)(
+	'formatUiPartRemoteFailure reports tester stage %s and a short redacted reason',
+	(stage) => {
+		const secret = 'Bearer secret-remote-token-1234567890';
+		const err = Object.assign(new Error(`check failed (${secret})`), {
+			code: 'PART_REVIEW_FAILED',
+			stage
+		});
+		const line = formatUiPartRemoteFailure(err);
+		expect(line).toContain(`[stage=${stage}]`);
+		expect(line).toContain('check failed');
+		expect(line).not.toContain(secret);
+	}
+);
