@@ -19,12 +19,12 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Derive Agents 4 port data locally from caller data with no I/O.",
+				"responsibility": "Load Agents 4 from port agents4 locally using only caller-supplied authorized data.",
 				"inputs": [
-					"callerData"
+					"agents4"
 				],
 				"outputs": [
-					"agents4"
+					"loaded-agents"
 				],
 				"errors": [
 					"MALFORMED_REQUEST"
@@ -33,61 +33,43 @@
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-agents",
-				"flow:load-agents-flow",
-				"transition:idle->loading",
-				"transition:loading->completed",
-				"transition:loading->rejected",
+				"flow:load-agents",
+				"transition:waiting->loaded",
+				"transition:waiting->rejected",
 				"failure:load-agents"
 			],
 			"judgeRows": [
 				{
-					"id": "load-agents:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-agents; verifies tools, inputs, and output shape.",
+					"id": "load-agents:call",
+					"lane": "call",
+					"description": "Verify load-agents returns declared outputs [loaded-agents] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"agents4"
+					],
+					"expectedOutputFields": [
+						"loaded-agents"
 					]
 				},
 				{
-					"id": "load-agents:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-agents; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-agents:failure",
+					"lane": "failure",
+					"description": "Verify load-agents honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"agents4"
 					]
-				},
-				{
-					"id": "load-agents:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-agents; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-agents:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [completed, rejected].",
+					"description": "Verify state machine transitions reach terminal states [loaded, rejected].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"callerData"
+						"agents4"
 					]
 				},
 				{
@@ -97,11 +79,14 @@
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"callerData"
+						"agents4"
+					],
+					"expectedOutputFields": [
+						"loaded-agents"
 					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -113,28 +98,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"load-agents"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"load-agents"
-			]
 		},
 		{
 			"id": "run-log",
@@ -150,33 +113,31 @@
 		"complete": true,
 		"requiredRows": [
 			"step:load-agents",
-			"transition:idle->loading",
-			"transition:loading->completed",
-			"transition:loading->rejected",
-			"flow:load-agents-flow",
+			"transition:waiting->loaded",
+			"transition:waiting->rejected",
+			"flow:load-agents",
 			"failure:load-agents"
 		],
 		"coveredRows": [
 			"step:load-agents",
-			"transition:idle->loading",
-			"transition:loading->completed",
-			"transition:loading->rejected",
-			"flow:load-agents-flow",
+			"transition:waiting->loaded",
+			"transition:waiting->rejected",
+			"flow:load-agents",
 			"failure:load-agents"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "9878f1f069178f8e48a829e2fa951aaaa09cd673d315eda8c5a6698c48908a64",
-	"judgeContentHash": "99a2b74db344ca5d28069eccb0eccfe73837f6ad221ace466ef8bd8692fc420c",
+	"approvalHash": "c9abd2f6085d3c79a93c387cd81e6065f8b5168e1b27ec7397a6c0eb9be9362d",
+	"judgeContentHash": "53478056a9ac49650d90309b8fad0e4d2f5a89aaadef60344950021aa21848e7",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadAgents | service | factory-specific | Derive Agents 4 port data locally from caller data with no I/O. | — | step:load-agents, flow:load-agents-flow, transition:idle->loading, transition:loading->completed, transition:loading->rejected, failure:load-agents | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadAgents | service | factory-specific | Load Agents 4 from port agents4 locally using only caller-supplied authorized data. | — | step:load-agents, flow:load-agents, transition:waiting->loaded, transition:waiting->rejected, failure:load-agents | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubhomeFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubhomeFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubhomeFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubhomeFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (9878f1f06917)?",
-		"approvalHash": "9878f1f069178f8e48a829e2fa951aaaa09cd673d315eda8c5a6698c48908a64",
+		"question": "Review the plan (c9abd2f6085d)?",
+		"approvalHash": "c9abd2f6085d3c79a93c387cd81e6065f8b5168e1b27ec7397a6c0eb9be9362d",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
