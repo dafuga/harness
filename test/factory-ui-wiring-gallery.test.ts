@@ -152,6 +152,17 @@ test('shell and project build briefs require working navigation and real platfor
 			const tiles = prompt(target, draft);
 			expect(tiles).toContain('square');
 			expect(tiles).toContain('broken image');
+			for (const rule of [
+				'strictly for end users',
+				'user-facing headings',
+				'Harness logo',
+				'breadcrumb',
+				'break-all',
+				'clipping',
+				'ui-local',
+				'returned by the operation'
+			])
+				expect(tiles).toContain(rule);
 		}
 		expect(prompt('Cart', draft)).not.toContain('Mac window');
 	}
