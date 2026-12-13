@@ -15,16 +15,16 @@
 		{
 			"name": "LoadCheckTabletLayout",
 			"stepId": "load-check-tablet-layout",
-			"unitId": "service.hubtaskspagefactory-load-check-tablet-layout",
-			"unitKind": "service",
+			"unitId": "adapter.hubtaskspagefactory-load-check-tablet-layout",
+			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Check tablet layout from caller data with no I/O.",
+				"responsibility": "Check tablet layout derived locally from caller data.",
 				"inputs": [
-					"callerData"
+					"tablet-layout-request"
 				],
 				"outputs": [
-					"tabletLayout"
+					"tablet-layout-result"
 				],
 				"errors": [
 					"MALFORMED_REQUEST"
@@ -33,65 +33,46 @@
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-check-tablet-layout",
-				"flow:hub-tasks-runtime"
+				"flow:check-tablet-layout"
 			],
 			"judgeRows": [
 				{
-					"id": "load-check-tablet-layout:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-check-tablet-layout; verifies tools, inputs, and output shape.",
+					"id": "load-check-tablet-layout:call",
+					"lane": "call",
+					"description": "Verify load-check-tablet-layout returns declared outputs [tablet-layout-result] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
+						"tablet-layout-request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"tabletLayout"
+						"tablet-layout-result"
 					]
 				},
 				{
-					"id": "load-check-tablet-layout:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-check-tablet-layout; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"tabletLayout"
-					]
-				},
-				{
-					"id": "load-check-tablet-layout:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-check-tablet-layout; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+					"id": "load-check-tablet-layout:failure",
+					"lane": "failure",
+					"description": "Verify load-check-tablet-layout honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadRestoreWorkspace",
 			"stepId": "load-restore-workspace",
-			"unitId": "service.hubtaskspagefactory-load-restore-workspace",
-			"unitKind": "service",
+			"unitId": "adapter.hubtaskspagefactory-load-restore-workspace",
+			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Restore workspace from caller data with no I/O.",
+				"responsibility": "Restore workspace derived locally from caller data.",
 				"inputs": [
-					"callerData"
+					"workspace-state"
 				],
 				"outputs": [
-					"workspaceState"
+					"restored-workspace"
 				],
 				"errors": [
 					"MALFORMED_REQUEST"
@@ -100,136 +81,98 @@
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-restore-workspace",
-				"flow:hub-tasks-runtime"
+				"flow:restore-workspace"
 			],
 			"judgeRows": [
 				{
-					"id": "load-restore-workspace:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-restore-workspace; verifies tools, inputs, and output shape.",
+					"id": "load-restore-workspace:call",
+					"lane": "call",
+					"description": "Verify load-restore-workspace returns declared outputs [restored-workspace] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
+						"workspace-state"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"workspaceState"
+						"restored-workspace"
 					]
 				},
 				{
-					"id": "load-restore-workspace:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-restore-workspace; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-restore-workspace:failure",
+					"lane": "failure",
+					"description": "Verify load-restore-workspace honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"workspaceState"
+						"workspace-state"
 					]
-				},
-				{
-					"id": "load-restore-workspace:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-restore-workspace; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadSetReminderTime",
 			"stepId": "load-set-reminder-time",
-			"unitId": "service.hubtaskspagefactory-load-set-reminder-time",
-			"unitKind": "service",
+			"unitId": "adapter.hubtaskspagefactory-load-set-reminder-time",
+			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Set reminder time via GET /api/hub-personal.",
+				"responsibility": "Set reminder time by producing a typed request for GET /api/hub-personal, never simulated success.",
 				"inputs": [
-					"callerData",
-					"reminderTime"
+					"reminder-time-request"
 				],
 				"outputs": [
-					"reminderResult"
+					"reminder-time-api-request"
 				],
 				"errors": [
-					"MALFORMED_REQUEST",
-					"HUB_PERSONAL_FETCH_FAILED"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-set-reminder-time",
-				"permission:http:get",
-				"failure:http:get",
-				"flow:hub-tasks-runtime"
+				"flow:set-reminder-time"
 			],
 			"judgeRows": [
 				{
-					"id": "load-set-reminder-time:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-set-reminder-time; verifies tools, inputs, and output shape.",
+					"id": "load-set-reminder-time:call",
+					"lane": "call",
+					"description": "Verify load-set-reminder-time returns declared outputs [reminder-time-api-request] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData",
-						"reminderTime"
+						"reminder-time-request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"reminderResult"
+						"reminder-time-api-request"
 					]
 				},
 				{
-					"id": "load-set-reminder-time:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-set-reminder-time; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-set-reminder-time:failure",
+					"lane": "failure",
+					"description": "Verify load-set-reminder-time honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData",
-						"reminderTime"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"reminderResult"
+						"reminder-time-request"
 					]
-				},
-				{
-					"id": "load-set-reminder-time:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-set-reminder-time; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadTestNewPalette",
 			"stepId": "load-test-new-palette",
-			"unitId": "service.hubtaskspagefactory-load-test-new-palette",
-			"unitKind": "service",
+			"unitId": "adapter.hubtaskspagefactory-load-test-new-palette",
+			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Test new palette from caller data with no I/O.",
+				"responsibility": "Test new palette derived locally from caller data.",
 				"inputs": [
-					"callerData"
+					"palette-request"
 				],
 				"outputs": [
-					"paletteConfig"
+					"palette-test-result"
 				],
 				"errors": [
 					"MALFORMED_REQUEST"
@@ -238,53 +181,38 @@
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-test-new-palette",
-				"flow:hub-tasks-runtime",
-				"transition:idle->running",
-				"transition:idle->rejected",
-				"transition:running->completed",
-				"transition:running->rejected",
-				"failure:validate-request",
-				"failure:http:get",
-				"permission:http:get"
+				"flow:test-new-palette",
+				"transition:waiting->processing",
+				"transition:processing->completed",
+				"transition:waiting->rejected",
+				"failure:load-check-tablet-layout",
+				"failure:load-set-reminder-time",
+				"failure:load-restore-workspace",
+				"failure:load-test-new-palette"
 			],
 			"judgeRows": [
 				{
-					"id": "load-test-new-palette:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-test-new-palette; verifies tools, inputs, and output shape.",
+					"id": "load-test-new-palette:call",
+					"lane": "call",
+					"description": "Verify load-test-new-palette returns declared outputs [palette-test-result] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
+						"palette-request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"paletteConfig"
+						"palette-test-result"
 					]
 				},
 				{
-					"id": "load-test-new-palette:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-test-new-palette; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-test-new-palette:failure",
+					"lane": "failure",
+					"description": "Verify load-test-new-palette honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"callerData"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"paletteConfig"
+						"palette-request"
 					]
-				},
-				{
-					"id": "load-test-new-palette:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-test-new-palette; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-test-new-palette:transition",
@@ -292,7 +220,9 @@
 					"description": "Verify state machine transitions reach terminal states [completed, rejected].",
 					"scenario": "transition",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"palette-request"
+					]
 				},
 				{
 					"id": "load-test-new-palette:flow-replay",
@@ -300,10 +230,12 @@
 					"description": "Replay declared factory flows end-to-end against HubTasksPageFactory.",
 					"scenario": "success",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"palette-request"
+					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -317,34 +249,6 @@
 			"usedBy": []
 		},
 		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"load-check-tablet-layout",
-				"load-set-reminder-time",
-				"load-restore-workspace",
-				"load-test-new-palette"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"load-check-tablet-layout",
-				"load-set-reminder-time",
-				"load-restore-workspace",
-				"load-test-new-palette"
-			]
-		},
-		{
 			"id": "run-log",
 			"name": "recordFactoryRun",
 			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
@@ -352,19 +256,6 @@
 			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "http:get",
-			"name": "http:get",
-			"does": "Handles the outside action http:get; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"http:get"
-			],
-			"usedBy": [
-				"load-set-reminder-time"
-			]
 		}
 	],
 	"coverage": {
@@ -374,48 +265,54 @@
 			"step:load-set-reminder-time",
 			"step:load-restore-workspace",
 			"step:load-test-new-palette",
-			"transition:idle->running",
-			"transition:idle->rejected",
-			"transition:running->completed",
-			"transition:running->rejected",
-			"flow:hub-tasks-runtime",
-			"failure:validate-request",
-			"failure:http:get",
-			"permission:http:get"
+			"transition:waiting->processing",
+			"transition:processing->completed",
+			"transition:waiting->rejected",
+			"flow:check-tablet-layout",
+			"flow:set-reminder-time",
+			"flow:restore-workspace",
+			"flow:test-new-palette",
+			"failure:load-check-tablet-layout",
+			"failure:load-set-reminder-time",
+			"failure:load-restore-workspace",
+			"failure:load-test-new-palette"
 		],
 		"coveredRows": [
 			"step:load-check-tablet-layout",
 			"step:load-set-reminder-time",
 			"step:load-restore-workspace",
 			"step:load-test-new-palette",
-			"transition:idle->running",
-			"transition:idle->rejected",
-			"transition:running->completed",
-			"transition:running->rejected",
-			"flow:hub-tasks-runtime",
-			"failure:validate-request",
-			"failure:http:get",
-			"permission:http:get"
+			"transition:waiting->processing",
+			"transition:processing->completed",
+			"transition:waiting->rejected",
+			"flow:check-tablet-layout",
+			"flow:set-reminder-time",
+			"flow:restore-workspace",
+			"flow:test-new-palette",
+			"failure:load-check-tablet-layout",
+			"failure:load-set-reminder-time",
+			"failure:load-restore-workspace",
+			"failure:load-test-new-palette"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "12cc2a6732e39a072486136082a699c95829716a6aa019091701245ea172b927",
-	"judgeContentHash": "7df4fd47b84375fb589001a7e519e94c55ed48a2565650304df4febcc46f013b",
+	"approvalHash": "4424a42eac266ee0804868c9d4e78399062ba3054a901d587263437529402af7",
+	"judgeContentHash": "927b5f5b6cb8beb0ec8e3f492c9772269e6d7e4be055d7c615a490cf1c2a9712",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadCheckTabletLayout | service | factory-specific | Check tablet layout from caller data with no I/O. | — | step:load-check-tablet-layout, flow:hub-tasks-runtime | ai-replay |\n| LoadRestoreWorkspace | service | factory-specific | Restore workspace from caller data with no I/O. | — | step:load-restore-workspace, flow:hub-tasks-runtime | ai-replay |\n| LoadSetReminderTime | service | factory-specific | Set reminder time via GET /api/hub-personal. | — | step:load-set-reminder-time, permission:http:get, failure:http:get, flow:hub-tasks-runtime | ai-replay |\n| LoadTestNewPalette | service | factory-specific | Test new palette from caller data with no I/O. | — | step:load-test-new-palette, flow:hub-tasks-runtime, transition:idle->running, transition:idle->rejected, transition:running->completed, transition:running->rejected, failure:validate-request, failure:http:get, permission:http:get | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadCheckTabletLayout | adapter | factory-specific | Check tablet layout derived locally from caller data. | — | step:load-check-tablet-layout, flow:check-tablet-layout | call, failure |\n| LoadRestoreWorkspace | adapter | factory-specific | Restore workspace derived locally from caller data. | — | step:load-restore-workspace, flow:restore-workspace | call, failure |\n| LoadSetReminderTime | adapter | factory-specific | Set reminder time by producing a typed request for GET /api/hub-personal, never simulated success. | — | step:load-set-reminder-time, flow:set-reminder-time | call, failure |\n| LoadTestNewPalette | adapter | factory-specific | Test new palette derived locally from caller data. | — | step:load-test-new-palette, flow:test-new-palette, transition:waiting->processing, transition:processing->completed, transition:waiting->rejected, failure:load-check-tablet-layout, failure:load-set-reminder-time, failure:load-restore-workspace, failure:load-test-new-palette | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubTasksPageFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubTasksPageFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubTasksPageFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubTasksPageFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (12cc2a6732e3)?",
-		"approvalHash": "12cc2a6732e39a072486136082a699c95829716a6aa019091701245ea172b927",
+		"question": "Review the plan (4424a42eac26)?",
+		"approvalHash": "4424a42eac266ee0804868c9d4e78399062ba3054a901d587263437529402af7",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "service.hubtaskspagefactory-load-check-tablet-layout",
+			"unitId": "adapter.hubtaskspagefactory-load-check-tablet-layout",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -423,7 +320,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.hubtaskspagefactory-load-set-reminder-time",
+			"unitId": "adapter.hubtaskspagefactory-load-set-reminder-time",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -431,7 +328,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.hubtaskspagefactory-load-restore-workspace",
+			"unitId": "adapter.hubtaskspagefactory-load-restore-workspace",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
@@ -439,7 +336,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.hubtaskspagefactory-load-test-new-palette",
+			"unitId": "adapter.hubtaskspagefactory-load-test-new-palette",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
