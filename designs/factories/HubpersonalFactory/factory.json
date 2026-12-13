@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "name": "HubpersonalFactory",
-  "summary": "Nonvisual runtime HubpersonalFactory for the signed-in Harness Hub that derives activeScopeWorkPersonal from caller data.",
+  "summary": "Loads and ports the active Work or Personal scope for the signed-in Harness Hub user from the authorized GET /api/hub-personal response, rejecting malformed requests without side effects and never fabricating a response.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
+    "actsFor": "signed-in user",
     "readableData": [
-      "caller"
+      "hub-personal",
+      "activeScopeWorkPersonal"
     ]
   },
   "budget": {
@@ -18,90 +19,86 @@
   "steps": [
     {
       "id": "load-hub-personal",
-      "summary": "Derive activeScopeWorkPersonal from caller data for GET /api/hub-personal without I/O.",
-      "kind": "ai",
-      "ai": {
-        "model": "none",
-        "effort": "low",
-        "fallbackOrder": [
-          "none"
-        ],
-        "promptFile": "none",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.01,
-          "perMinuteUsd": 0.01
-        },
-        "timeoutMs": 1000,
-        "validationCheck": {
-          "name": "active-scope-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Port the active scope (Work / Personal) from supplied authorized response data for GET /api/hub-personal and produce a typed request, without network calls inside the step.",
+      "kind": "code",
       "inputs": [
-        "caller"
+        "activeScopeWorkPersonal"
       ],
       "outputs": [
-        "activeScopeWorkPersonal"
+        "hubPersonalRequest",
+        "activeScope"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       }
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "caller",
-        "type": "object",
-        "description": "Signed-in Harness Hub caller data for GET /api/hub-personal."
+        "name": "activeScopeWorkPersonal",
+        "type": "string",
+        "description": "Authorized response value for the active scope, Work or Personal, for GET /api/hub-personal for the signed-in Harness Hub user."
       }
     ],
     "outputs": [
       {
-        "name": "activeScopeWorkPersonal",
+        "name": "hubPersonalRequest",
         "type": "string",
-        "description": "Active scope (Work / Personal) derived locally from caller data."
+        "description": "Typed request for GET /api/hub-personal; never a simulated success response."
+      },
+      {
+        "name": "activeScope",
+        "type": "string",
+        "description": "Validated active scope (Work or Personal) ported by load-hub-personal from supplied authorized response data."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request or caller data is malformed; rejected without side effects."
+        "when": "The supplied activeScopeWorkPersonal value is malformed or is not Work or Personal."
+      },
+      {
+        "code": "MISSING_ACTIVE_SCOPE",
+        "when": "No authorized activeScopeWorkPersonal value is supplied."
+      },
+      {
+        "code": "UNAUTHORIZED_RESPONSE",
+        "when": "No authorized hub-personal response data is supplied for the signed-in user."
       }
     ]
   },
   "states": {
-    "initial": "ready",
+    "initial": "waiting",
     "terminal": [
-      "completed",
+      "loaded",
       "rejected"
     ],
     "nodes": [
       {
-        "id": "ready",
-        "description": "Ready to load activeScopeWorkPersonal."
+        "id": "waiting",
+        "description": "Waiting for supplied authorized hub-personal response data."
       },
       {
-        "id": "completed",
-        "description": "Returned activeScopeWorkPersonal."
+        "id": "loaded",
+        "description": "Active scope (Work or Personal) validated and ported."
       },
       {
         "id": "rejected",
-        "description": "Rejected malformed request without side effects."
+        "description": "Malformed or missing request rejected without side effects."
       }
     ],
     "transitions": [
       {
-        "from": "ready",
-        "to": "completed",
-        "on": "load-hub-personal"
+        "from": "waiting",
+        "to": "loaded",
+        "on": "load-hub-personal receives a valid authorized activeScopeWorkPersonal value"
       },
       {
-        "from": "ready",
+        "from": "waiting",
         "to": "rejected",
-        "on": "MALFORMED_REQUEST"
+        "on": "load-hub-personal receives malformed, missing, or unauthorized data"
       }
     ]
   },
@@ -111,24 +108,24 @@
       "steps": [
         "load-hub-personal"
       ],
-      "description": "Derive activeScopeWorkPersonal locally from caller data for GET /api/hub-personal."
+      "description": "Derive the active scope (Work / Personal) locally from caller-supplied authorized data for GET /api/hub-personal."
     }
   ],
   "failures": [
     {
       "action": "load-hub-personal",
-      "failure": "MALFORMED_REQUEST",
-      "handling": "Reject malformed requests without side effects and without fabricating a response or exposing secrets."
+      "failure": "Malformed, missing, or unauthorized activeScopeWorkPersonal data",
+      "handling": "Reject the request without side effects, never fabricate a response, and never expose secrets."
     }
   ],
   "data": [
     {
-      "name": "activeScopeWorkPersonal",
-      "owner": "HubpersonalFactory",
+      "name": "hub-personal",
+      "owner": "Harness Hub API",
       "fields": [
-        "activeScopeWorkPersonal"
+        "activeScope"
       ],
-      "persistence": "memory"
+      "persistence": "external"
     }
   ]
 }
