@@ -15,6 +15,7 @@ import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 import { runUiPartOverTransport, uiPartTransportInputFromBag } from './factoryRunUiPartLocalRunner';
 import type { BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
+import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from './factoryRunUiScreenshotProof';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
@@ -183,7 +184,16 @@ export async function runUiPartTester(
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
 		const shots = await render(root, modules, input.proof.part, mounted);
-		const screenshots = saveUiPart(outDir, shots, input.proof);
+		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
+		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
+		const screenshots = saveUiPart(outDir, shots, {
+			...input.proof,
+			state,
+			buildId,
+			projectId: uiScreenshotProjectId(root, request.projectId),
+			capturedAt: new Date().toISOString(),
+			capturedHost: UI_SCREENSHOT_HOST
+		});
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {
 		forgetUiRuntime(outDir);

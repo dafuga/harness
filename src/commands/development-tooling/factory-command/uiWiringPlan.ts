@@ -8,10 +8,11 @@ import {
 	correctCollectionInventory,
 	isCollectionProp
 } from './uiWiringCollections';
+import { isDomainProp } from './domainRegistry';
+import { collectDomainIssues, resolveDomainBinding } from './domainRegistryPlan';
 import { compositionIssues } from './uiWiringComposition';
 import { needsInventory } from './uiWiringNeedsCommand';
 import { needsPlanAdjustment, wiringTypedIssue } from './uiWiringNeedsTyped';
-import { resolveOwner } from './uiWiringRegistry';
 import { typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
@@ -135,6 +136,8 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	);
 	const typed = typedCatalogue(root);
 	if (typed && 'error' in typed) issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
+	const catalogue = typed && !('error' in typed) ? typed.catalogue : null;
+	const fallbackKeys = new Set<string>();
 	const bindings = effective.flatMap((row) => {
 		if (
 			row.kind !== 'field' &&
@@ -153,13 +156,20 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		)
 			return [];
 		try {
-			const resolved = [{ ...row, ...resolveOwner(root, row) }];
-			if (!typed || 'error' in typed) return resolved;
+			const { row: chosen, owner, fallbackPreserved } = resolveDomainBinding(
+				root,
+				target,
+				row,
+				catalogue
+			);
+			if (fallbackPreserved) fallbackKeys.add(`${chosen.factory}/${chosen.step}`);
+			const resolved = [{ ...chosen, ...owner }];
+			if (!catalogue) return resolved;
 			const issue = wiringTypedIssue(
 				root,
-				typed.catalogue,
-				row,
-				adjustment !== null || isCollectionProp(target, row.prop)
+				catalogue,
+				chosen,
+				adjustment !== null || isCollectionProp(target, chosen.prop) || isDomainProp(target, chosen.prop)
 			);
 			if (issue) {
 				issues.push(issue);
@@ -182,6 +192,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 			return [];
 		}
 	});
+	issues.push(...collectDomainIssues(target, bindings, fallbackKeys));
 	return wiring.parse({
 		version: 1,
 		target,

@@ -7,6 +7,10 @@ import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { verifyPageContent } from './factoryRunUiPageProof';
 import { uiStage } from './factoryRunUiStage';
+import {
+	uiScreenshotTargetKind,
+	uiScreenshotViewportForSize
+} from './factoryRunUiScreenshotProof';
 
 const origin = 'https://candidate.invalid';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -136,18 +140,50 @@ export async function captureUiPart(
 	return shots;
 }
 
+export type UiPartSaveProof = {
+	target: string;
+	part: string;
+	planSha256?: string;
+	codeSha256?: string;
+	rowSha256?: string;
+	state?: string;
+	buildId?: string;
+	projectId?: string;
+	capturedAt?: string;
+	capturedHost?: string;
+};
+
 export function saveUiPart(
 	outDir: string,
 	shots: Awaited<ReturnType<typeof captureUiPart>>,
-	proof: { target: string; part: string }
+	proof: UiPartSaveProof
 ) {
 	// The eye adapter requires exactly part-XXXXXX. Label each verified set inside its folder.
 	const dir = mkdtempSync(join(outDir, 'part-'));
+	const capturedAt = proof.capturedAt ?? new Date().toISOString();
+	const state = proof.state?.trim() || 'default';
+	const targetKind = uiScreenshotTargetKind(proof.target);
 	const screenshots = shots.map(({ bytes, ...shot }) => {
 		const path = join(dir, shot.width + '.png');
 		writeFileSync(path, bytes, { flag: 'wx' });
 		requireProof(hash(readFileSync(path)) === shot.sha256, 'Capture digest mismatch');
-		return { ...shot, path };
+		const viewport = uiScreenshotViewportForSize(shot.width, shot.height);
+		return {
+			...shot,
+			path,
+			bytes: bytes.length,
+			targetKind,
+			targetId: proof.part,
+			target: proof.target,
+			state,
+			...(viewport ? { viewport } : {}),
+			capturedAt,
+			...(proof.capturedHost ? { capturedHost: proof.capturedHost } : {}),
+			...(proof.buildId ? { buildId: proof.buildId } : {}),
+			...(proof.projectId ? { projectId: proof.projectId } : {}),
+			...(proof.codeSha256 ? { codeSha256: proof.codeSha256 } : {}),
+			...(proof.planSha256 ? { planSha256: proof.planSha256 } : {})
+		};
 	});
 	const label = basename(proof.target, '.svelte') + '.json';
 	writeFileSync(join(dir, label), JSON.stringify({ ...proof, screenshots }, null, 2), {

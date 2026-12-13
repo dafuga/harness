@@ -5,6 +5,10 @@ import { isDeepStrictEqual } from 'node:util';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryOutsideAdapter, FactoryRunReceipt } from './factoryRun.types';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
+import {
+	gateUiScreenshotProofs,
+	uiScreenshotPlanStates
+} from './factoryRunUiScreenshotProof';
 
 const childProof = Symbol('TestFactory invocation');
 const moduleProof = Symbol('ModuleUnitTestFactory invocation');
@@ -181,13 +185,37 @@ export function uiTestChild(inputs: FactoryJsonRecord, liveDir?: string) {
 	};
 }
 
+function proofTargets(inputs: FactoryJsonRecord, fallback: string) {
+	const prepared = inputs['prepared-targets'];
+	if (Array.isArray(prepared) && prepared.length) {
+		return (prepared as FactoryJsonRecord[]).map((row) => ({
+			part: String(row.part),
+			path: String(row.path ?? row.target ?? fallback)
+		}));
+	}
+	const landed = inputs['landed-parts'] as FactoryJsonRecord | undefined;
+	const parts = Array.isArray(landed?.parts) ? (landed.parts as string[]) : [];
+	return parts.map((part) => ({ part, path: fallback }));
+}
+
 /** The symbol travels through trusted adapter spreads but cannot come from JSON or a previous run. */
 export function bindUiTestChild(
 	request: FactoryJsonRecord,
 	result: FactoryJsonRecord,
 	inputs: FactoryJsonRecord
 ) {
-	return { ...request, [childProof]: { result, ...uiTarget(inputs) } };
+	const target = uiTarget(inputs);
+	return {
+		...request,
+		[childProof]: {
+			result,
+			...target,
+			targets: proofTargets(inputs, String(target.target)),
+			planCommit: typeof inputs.planCommit === 'string' ? inputs.planCommit : undefined,
+			projectId: typeof inputs.projectId === 'string' ? inputs.projectId : undefined,
+			planStates: uiScreenshotPlanStates(inputs.approvedPlan ?? inputs.uiWiring ?? inputs.plan)
+		}
+	};
 }
 
 const requiredSteps =
@@ -248,7 +276,7 @@ function checkSource(
 
 /** Consume this step's already-run children once. Never rerun a model or read a stale receipt. */
 export async function runUiTestFactory(
-	_root: string,
+	root: string,
 	request: FactoryJsonRecord,
 	outDir?: string
 ): Promise<FactoryJsonRecord> {
@@ -267,10 +295,33 @@ export async function runUiTestFactory(
 	checkSource(request, proof);
 	const receipts = proof.result.receipts as Record<string, FactoryRunReceipt>;
 	const entries = modes.map((mode) => [mode, checkedReceipt(receipts[mode], mode, outDir)]);
+	if (!mock && (typeof proof.codeSha256 !== 'string' || typeof proof.planSha256 !== 'string'))
+		fail('Missing source or plan digest for screenshot proof');
+	const screenshots = mock
+		? undefined
+		: gateUiScreenshotProofs({
+				root,
+				outDir,
+				targets: proof.targets,
+				codeSha256: proof.codeSha256 as string,
+				planSha256: proof.planSha256 as string,
+				planCommit: proof.planCommit,
+				projectId: proof.projectId,
+				planStates: proof.planStates
+			});
 	return {
 		ok: true,
 		passed: true,
 		codeSha256: proof.codeSha256,
-		receipts: Object.fromEntries(entries)
+		receipts: Object.fromEntries(entries),
+		...(screenshots
+			? {
+					screenshots: {
+						indexPath: screenshots.indexPath,
+						count: screenshots.entries.length,
+						entries: screenshots.entries
+					}
+				}
+			: {})
 	};
 }

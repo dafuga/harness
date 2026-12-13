@@ -9,6 +9,7 @@ import { hubBody, hubHttp } from '../../../../utils/networking-security/hub-http
 import { hubHttpFailure, hubQuery } from './hubHttp';
 import { hubFail } from '../../../../utils/development-tooling/hubJson';
 import { hubEvidenceRead } from './hubEvidenceRead';
+import { hubProofRead } from './hubProofRead';
 import { hubDesignCanvasRead } from './hubDesignCanvasRead';
 
 export class HubApiController {
@@ -65,6 +66,7 @@ export class HubApiController {
 		if (!/^[a-f0-9-]{36}$/.test(context.projectId)) return hubFail('invalid-input');
 		if (parts[3] === 'agent')
 			return new HubAgentController({ ...context, executor: this.runtime.agent }).handle();
+		if (parts[3] === 'proof') return hubProofRead(context, parts);
 		if (['evidence', 'artifact'].includes(parts[3])) return hubEvidenceRead(context, parts[3]);
 		if (parts[3] === 'parts' && context.request.method === 'GET') return readParts(context, parts);
 		if (context.request.method === 'GET') return readProject(context, parts[3] ?? '');

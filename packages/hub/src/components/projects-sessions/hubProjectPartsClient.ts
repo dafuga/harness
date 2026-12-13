@@ -4,8 +4,12 @@ import type {
 	ExplorerOverview,
 	ExplorerPartDetailFor,
 	ExplorerPartKind,
-	ExplorerPartSummary
+	ExplorerPartSummary,
+	ExplorerProofCatalog,
+	ProofArtifactQuery,
+	ProofQuery
 } from './hubProjectPartsClient.types';
+import type { AttestedMedia } from '../../../../desktop/src/models/verification-evidence/DesktopEvidence.types';
 
 export type {
 	ExplorerComponentDetail,
@@ -19,7 +23,11 @@ export type {
 	ExplorerPartDetailFor,
 	ExplorerPartKind,
 	ExplorerPartsData,
-	ExplorerPartSummary
+	ExplorerPartSummary,
+	ExplorerProof,
+	ExplorerProofCatalog,
+	ProofArtifactQuery,
+	ProofQuery
 } from './hubProjectPartsClient.types';
 
 const projectsRoot = '/api/projects/';
@@ -70,4 +78,61 @@ export function readPartsDetail<K extends ExplorerPartKind>(
 		partsPath(projectId, `/${kind}/${encodeURIComponent(partId)}`),
 		{ commit }
 	);
+}
+
+function proofPath(projectId: string, suffix: string): string {
+	return `${projectsRoot}${encodeURIComponent(projectId)}/proof${suffix}`;
+}
+
+function proofFields(query: ProofQuery): Record<string, string> {
+	return {
+		branch: query.branch,
+		commit: query.commit,
+		mode: query.mode,
+		targetId: query.targetId
+	};
+}
+
+/**
+ * Proof catalog of one page or component at one pinned commit: actual Playwright captures
+ * that stand as proof, by state and viewport, with build, UTC capture time and hash.
+ * Refusals reject; nothing synthesized, and totals are the catalog's own counts.
+ * Path: GET /api/projects/:projectId/proof?branch&commit&mode&targetId
+ */
+export function readProofCatalog(
+	api: BrowserApi,
+	projectId: string,
+	query: ProofQuery
+): Promise<ExplorerProofCatalog> {
+	return api.get<ExplorerProofCatalog>(proofPath(projectId, ''), proofFields(query));
+}
+
+function proofArtifactFields(query: ProofArtifactQuery): Record<string, string> {
+	return {
+		...proofFields(query),
+		state: query.state,
+		buildId: query.buildId,
+		viewport: query.viewport,
+		sha256: query.sha256,
+		...(query.side ? { side: query.side } : {})
+	};
+}
+
+/**
+ * Same-origin path of one listed proof's bytes, for an img or lightbox. Every field is a
+ * query value the server matches against its catalog; no path is taken from the caller.
+ * Path: GET /api/projects/:projectId/proof/artifact?<proofFields>&state&buildId&viewport&sha256
+ */
+export function proofArtifactPath(projectId: string, query: ProofArtifactQuery): string {
+	const fields = new URLSearchParams(proofArtifactFields(query));
+	return `${proofPath(projectId, '/artifact')}?${fields.toString()}`;
+}
+
+/** Bytes of one listed proof through the authenticated API; integrity is checked server-side. */
+export function readProofArtifact(
+	api: BrowserApi,
+	projectId: string,
+	query: ProofArtifactQuery
+): Promise<AttestedMedia> {
+	return api.media(proofPath(projectId, '/artifact'), proofArtifactFields(query));
 }

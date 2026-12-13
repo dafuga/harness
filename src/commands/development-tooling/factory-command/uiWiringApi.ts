@@ -9,24 +9,27 @@ export interface RouteDestination {
 	apiRequest: string;
 }
 
+// Canonical domain steps (domainFactoryInputs): one backend factory per
+// domain, each backed by an existing client/server API path. /home keeps the
+// Home counts passthrough until its canonical Status step is built.
 const ROUTE_HINTS: Record<string, { factory: string; step: string; apiPath: string }> = {
 	'/home': { factory: 'HomeFactory', step: 'load-overview', apiPath: '/api/hub-home' },
-	'/tasks': { factory: 'TasksFactory', step: 'load-tasks', apiPath: '/api/tracker-overview' },
-	'/tasks/:id': { factory: 'TaskDetailFactory', step: 'read-card', apiPath: '/api/tracker-overview' },
-	'/reminders': { factory: 'RemindersFactory', step: 'read-reminders', apiPath: '/api/hub-personal' },
-	'/agents': { factory: 'AgentsFactory', step: 'load-agents', apiPath: '/api/hub-home/agents' },
-	'/projects': { factory: 'ProjectsFactory', step: 'load-projects', apiPath: '/api/project-overview' },
+	'/tasks': { factory: 'TasksFactory', step: 'read-tasks', apiPath: '/api/hub-home' },
+	'/tasks/:id': { factory: 'TasksFactory', step: 'read-task-detail', apiPath: '/api/hub-home' },
+	'/reminders': { factory: 'RemindersFactory', step: 'read-reminders', apiPath: '/api/hub-home' },
+	'/agents': { factory: 'AgentsFactory', step: 'read-agents', apiPath: '/api/hub-home' },
+	'/projects': { factory: 'ProjectsFactory', step: 'list-projects', apiPath: '/api/projects' },
 	'/projects/:id': {
-		factory: 'ProjectDetailFactory',
-		step: 'select-project',
-		apiPath: '/api/project-overview'
+		factory: 'ProjectsFactory',
+		step: 'read-project',
+		apiPath: '/api/projects/:projectId'
 	},
-	'/scheduled': { factory: 'ScheduledFactory', step: 'load-scheduled', apiPath: '/api/tracker-overview' },
-	'/plans': { factory: 'PlansFactory', step: 'load-plans', apiPath: '/api/hub-home/doc' },
-	'/plans/:id': { factory: 'PlanDetailFactory', step: 'load-plan', apiPath: '/api/hub-home/doc' },
-	'/settings': { factory: 'SettingsFactory', step: 'load-settings', apiPath: '/api/hub-home' },
-	'/vault': { factory: 'VaultRequestsFactory', step: 'read-summaries', apiPath: '/api/hub-home' },
-	'/needs-you': { factory: 'NeedsYouFactory', step: 'load-needs-you', apiPath: '/api/tracker-overview' }
+	'/scheduled': { factory: 'ScheduledFactory', step: 'read-scheduled', apiPath: '/api/hub-home' },
+	'/plans': { factory: 'PlansFactory', step: 'read-plans', apiPath: '/api/hub-home' },
+	'/plans/:id': { factory: 'PlansFactory', step: 'read-plan-steps', apiPath: '/api/hub-home' },
+	'/settings': { factory: 'SettingsFactory', step: 'read-session', apiPath: '/api/auth/status' },
+	'/vault': { factory: 'VaultFactory', step: 'read-requests', apiPath: '/api/tracker-overview' },
+	'/needs-you': { factory: 'NeedsYouFactory', step: 'read-open-asks', apiPath: '/api/hub-home' }
 };
 
 const LOCAL_ONLY_STEP_RE =

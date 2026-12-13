@@ -18,6 +18,7 @@ import { resolvePlanModel } from './uiWiringViews';
 import { collectionsPromptText } from './uiWiringCollections';
 import { needsPromptForTarget } from './uiWiringNeedsCommand';
 import { compositionPromptText } from './uiWiringComposition';
+import { galleryPromptText } from './uiWiringGallery';
 import { wireDesignStep } from './uiDesignRun';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
@@ -59,6 +60,7 @@ function instruction(root: string, rawInput: Record<string, unknown>) {
 		'Available factories and endpoints: ' + JSON.stringify(discovered),
 		needsPromptForTarget(targetName),
 		compositionPromptText(targetName),
+		galleryPromptText(targetName),
 		collectionsPromptText(targetName)
 	].join('\n');
 }
@@ -225,6 +227,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 			reminderExamples(plan),
 			needsPromptForTarget(plan.target),
 			compositionPromptText(plan.target),
+			galleryPromptText(plan.target),
 			collectionsPromptText(plan.target)
 		].join('\n');
 
@@ -236,6 +239,7 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		JSON.stringify(plan.states),
 		needsPromptForTarget(plan.target),
 		compositionPromptText(plan.target),
+		galleryPromptText(plan.target),
 		collectionsPromptText(plan.target)
 	].join('\n');
 }

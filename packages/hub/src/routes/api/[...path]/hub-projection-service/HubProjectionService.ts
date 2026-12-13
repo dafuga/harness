@@ -32,6 +32,12 @@ import { hubAttachedCanvas, hubDesignCanvases } from './hubDesignCanvases';
 import { hubEntity } from './hubEntity';
 import { hubExplorerPart, hubExplorerParts } from './hub-explorer-parts/hubExplorerLoad';
 import type { ExplorerPartKind } from './hub-explorer-parts/hubExplorerParts.types';
+import { HubProofService } from './hub-proof-service/HubProofService';
+import type {
+	ExplorerProofCatalog,
+	ProofArtifactQuery,
+	ProofQuery
+} from './hub-proof-service/hubProof.types';
 import { hubProjectionCache } from '../../../../utils/development-tooling/hubProjectionCache';
 import { RemoteProjectResponseValidator } from '../../../../../../desktop/src/validators/RemoteProjectResponseValidator';
 import type {
@@ -42,8 +48,10 @@ import type { ProjectSnapshot } from '../../../../../../desktop/src/models/devel
 import type { HistoryEvent } from '../../../../../../desktop/src/models/development-tooling/DesktopEntity.types';
 export class HubProjectionService {
 	private readonly recorded: HubEvidenceService;
+	private readonly proofs: HubProofService;
 	constructor(private context: Dependencies) {
 		this.recorded = new HubEvidenceService(context);
+		this.proofs = new HubProofService(context, this.recorded);
 	}
 	evidence(
 		actor: Actor,
@@ -95,6 +103,16 @@ export class HubProjectionService {
 		partId: string
 	) {
 		return hubExplorerPart(await this.load(actor, projectId, commit), projectId, kind, partId);
+	}
+	proofCatalog(actor: Actor, projectId: string, query: ProofQuery): Promise<ExplorerProofCatalog> {
+		return this.proofs.catalog(actor, projectId, query);
+	}
+	proofArtifact(
+		actor: Actor,
+		projectId: string,
+		query: ProofArtifactQuery
+	): Promise<EvidenceArtifactResult> {
+		return this.proofs.artifact(actor, projectId, query);
 	}
 	async entity(
 		actor: Actor,

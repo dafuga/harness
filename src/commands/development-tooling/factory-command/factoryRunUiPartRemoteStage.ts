@@ -24,7 +24,37 @@ const requireRemote: typeof requireUiPartTransport = requireUiPartTransport;
 const isRecord: typeof isUiPartTransportRecord = isUiPartTransportRecord;
 const sha256 = uiPartTransportSha256;
 
-export type UiPartRemoteShot = { path: string; width: number; height: number; sha256: string };
+export type UiPartRemoteShot = {
+	path: string;
+	width: number;
+	height: number;
+	sha256: string;
+	[key: string]: unknown;
+};
+
+const SHOT_META_KEYS = [
+	'targetKind',
+	'targetId',
+	'target',
+	'state',
+	'viewport',
+	'bytes',
+	'capturedAt',
+	'capturedHost',
+	'buildId',
+	'projectId',
+	'codeSha256',
+	'planSha256'
+] as const;
+
+function copyShotMeta(shot: Record<string, unknown>) {
+	const extra: Record<string, unknown> = {};
+	for (const key of SHOT_META_KEYS) {
+		const value = shot[key];
+		if (typeof value === 'string' || typeof value === 'number') extra[key] = value;
+	}
+	return extra;
+}
 
 function readJson(path: string, label: string): Record<string, unknown> {
 	let parsed: unknown;
@@ -131,6 +161,7 @@ export function relativizeUiPartRemoteShots(outDir: string, raw: unknown): UiPar
 		);
 		requireRemote(sha256(readFileSync(file)) === shotHash, 'Tester screenshot digest mismatch');
 		return {
+			...copyShotMeta(shot),
 			path: rel.split(sep).join('/'),
 			width,
 			height,

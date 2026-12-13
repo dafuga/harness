@@ -13,6 +13,7 @@ import type {
 	CompositionRequirement,
 	CompositionSpec
 } from './uiWiringComposition.types';
+import { galleryIssues } from './uiWiringGallery';
 
 export type { CompositionBindingRow, CompositionRequirement, CompositionSpec };
 
@@ -127,15 +128,17 @@ export function compositionIssues(
 	rows: readonly CompositionBindingRow[]
 ): string[] {
 	const spec = compositionSpecFor(target);
-	if (!spec || !rows.length) return [];
-	const gone = missing(
-		spec,
-		rows.map((r) => r.component)
-	);
-	return gone.map(
-		(r) =>
-			`Hub page ${target} must compose catalog component ${r.name} (${canonicalComponentPath(r.component)}); monolith page bindings are rejected`
-	);
+	const baseIssues =
+		spec && rows.length
+			? missing(
+					spec,
+					rows.map((r) => r.component)
+				).map(
+					(r) =>
+						`Hub page ${target} must compose catalog component ${r.name} (${canonicalComponentPath(r.component)}); monolith page bindings are rejected`
+				)
+			: [];
+	return [...baseIssues, ...galleryIssues(target, rows)];
 }
 
 /** Bundle check for emitted files: a page file alone is a monolith. */

@@ -1,13 +1,8 @@
 // @harness-uid u_kw7hf3onif
-// Needs-you generation contract. Every choice comes from released Tracker
-// flag data (HomeOpenAsk in hubHome.types.ts, mirrored by homePayload.ts):
-// 2-4 options {label, effect, recommended?} plus optional confirm
-// (deploy|money|secret). Submission is the tracker answer API
-// POST /api/hub-home/chat (HomeChatInput kind "answer") through ONE factory
-// submit action (submit-answer); the runtime Other modal submits trimmed
-// free text through submit-other-answer. Per-sample handlers baked from
-// artboard labels are refused. Step names mirror the adopted
-// NeedsYouAnswerFactory design (load-open-ask/load-open-asks/submit-*).
+// Needs-you generation contract: choices come from released Tracker flag data
+// (HomeOpenAsk: 2-4 options {label, effect, recommended?} + optional confirm
+// deploy|money|secret). Submission uses POST /api/hub-home/chat via submit-answer
+// and submit-other-answer (NeedsYouAnswerFactory); per-sample handlers are refused.
 
 export const NEEDS_FACTORY = 'NeedsYouAnswerFactory';
 export const NEEDS_SUBMIT_STEP = 'submit-answer';
@@ -21,6 +16,12 @@ export const NEEDS_HOME_PATH = '/api/hub-home';
 export const NEEDS_ANSWER_COMPONENT = 'packages/hub/src/built/pages/HubNeedsYouAnswerPage.svelte';
 export const NEEDS_LIST_COMPONENT = 'packages/hub/src/built/pages/HubNeedsYouListPage.svelte';
 export const NEEDS_ROUTE = '/needs-you';
+const SECTION_HEADING_COMPONENT =
+	'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+const CARD_FRAME_COMPONENT =
+	'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+const HUB_HOME_CHOICES_COMPONENT =
+	'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
 
 export interface NeedsBindingRow {
 	kind: 'action' | 'field' | 'route';
@@ -46,72 +47,32 @@ export function isNeedsListTarget(target: string): boolean {
 	return /(NeedsYouList|HubNeedsYouListPage)/.test(target);
 }
 
-// Answer fields all load through load-open-ask with port named by the prop
-// (the adopted design outputs title/question/options/confirm).
 function field(component: string, selector: string, label: string, prop: string): NeedsBindingRow {
-	return {
-		kind: 'field',
-		selector,
-		label,
-		component,
-		prop,
-		factory: NEEDS_FACTORY,
-		step: NEEDS_LOAD_ASK_STEP,
-		port: prop,
-		apiRequest: homeGet
-	};
+	return { kind: 'field', selector, label, component, prop, factory: NEEDS_FACTORY, step: NEEDS_LOAD_ASK_STEP, port: prop, apiRequest: homeGet };
 }
 
 function listField(component: string): NeedsBindingRow {
-	return {
-		kind: 'field',
-		selector: 'section#ny-list',
-		label: 'Open asks',
-		component,
-		prop: 'asks',
-		factory: NEEDS_FACTORY,
-		step: NEEDS_LOAD_ASKS_STEP,
-		port: 'openAsks',
-		apiRequest: homeGet
-	};
+	return { kind: 'field', selector: 'section#ny-list', label: 'Open asks', component, prop: 'asks', factory: NEEDS_FACTORY, step: NEEDS_LOAD_ASKS_STEP, port: 'openAsks', apiRequest: homeGet };
 }
 
-/** Answer page: collection fields plus the single submit action. */
+/** Answer page: composed across SectionHeading, HubHomeChoices and the page route/question. */
 export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT): NeedsBindingRow[] {
 	return [
-		{
-			kind: 'route',
-			selector: 'a#pg-needs-you',
-			label: 'Needs you',
-			component,
-			prop: 'needsYou',
-			factory: 'route',
-			step: NEEDS_ROUTE,
-			port: 'navigate',
-			route: NEEDS_ROUTE,
-			apiRequest: 'local only'
-		},
-		field(component, 'h1#ny-title', 'Question title', 'title'),
+		{ kind: 'route', selector: 'a#pg-needs-you', label: 'Needs you', component, prop: 'needsYou', factory: 'route', step: NEEDS_ROUTE, port: 'navigate', route: NEEDS_ROUTE, apiRequest: 'local only' },
+		field(SECTION_HEADING_COMPONENT, 'h1#ny-title', 'Question title', 'title'),
 		field(component, 'p.ny-summary', 'Question', 'question'),
-		field(component, 'ul.ny-answer-grid', 'Answer options', 'options'),
-		field(component, 'div#ny-confirm', 'Confirm warning', 'confirm'),
-		{
-			kind: 'action',
-			selector: 'button.ny-choice',
-			label: 'Submit answer',
-			component,
-			prop: NEEDS_SUBMIT_PROP,
-			factory: NEEDS_FACTORY,
-			step: NEEDS_SUBMIT_STEP,
-			port: NEEDS_SUBMIT_PORT,
-			apiRequest: answerPost
-		}
+		field(HUB_HOME_CHOICES_COMPONENT, 'ul.ny-answer-grid', 'Answer options', 'options'),
+		field(HUB_HOME_CHOICES_COMPONENT, 'div#ny-confirm', 'Confirm warning', 'confirm'),
+		{ kind: 'action', selector: 'button.ny-choice', label: 'Submit answer', component: HUB_HOME_CHOICES_COMPONENT, prop: NEEDS_SUBMIT_PROP, factory: NEEDS_FACTORY, step: NEEDS_SUBMIT_STEP, port: NEEDS_SUBMIT_PORT, apiRequest: answerPost }
 	];
 }
 
-/** List page: tiles show the recommended choice only; no picks, no forms. */
-export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
-	return [listField(component)];
+/** List page: composed across SectionHeading and CardFrame; recommended choice only, no picks or forms. */
+export function needsListBindings(_component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
+	return [
+		{ kind: 'route', selector: 'a#pg-needs-you', label: 'Needs you', component: SECTION_HEADING_COMPONENT, prop: 'needsYou', factory: 'route', step: NEEDS_ROUTE, port: 'navigate', route: NEEDS_ROUTE, apiRequest: 'local only' },
+		listField(CARD_FRAME_COMPONENT)
+	];
 }
 
 const kindOrder = { route: 0, field: 1, action: 2 } as const;

@@ -117,7 +117,37 @@ export function uiPartTransportInputFromBag(
 	};
 }
 
-type ReturnedShot = { path: string; width: number; height: number; sha256: string };
+type ReturnedShot = {
+	path: string;
+	width: number;
+	height: number;
+	sha256: string;
+	[key: string]: unknown;
+};
+
+const RETURNED_META_KEYS = [
+	'targetKind',
+	'targetId',
+	'target',
+	'state',
+	'viewport',
+	'bytes',
+	'capturedAt',
+	'capturedHost',
+	'buildId',
+	'projectId',
+	'codeSha256',
+	'planSha256'
+] as const;
+
+function returnedShotMeta(shot: Record<string, unknown>) {
+	const extra: Record<string, unknown> = {};
+	for (const key of RETURNED_META_KEYS) {
+		const value = shot[key];
+		if (typeof value === 'string' || typeof value === 'number') extra[key] = value;
+	}
+	return extra;
+}
 
 function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>, outDir: string) {
 	const returned = join(plan.stageDir, 'returned');
@@ -142,6 +172,7 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 		writeFileSync(dest, bytes, { flag: 'wx' });
 		requireTransport(sha256(readFileSync(dest)) === shotHash, 'Copied screenshot digest mismatch');
 		return {
+			...returnedShotMeta(shot),
 			path: dest,
 			width,
 			height,

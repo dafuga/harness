@@ -28,6 +28,13 @@ export type ExplorerPartSummary<K extends ExplorerPartKind = ExplorerPartKind> =
 		? ExplorerComponentSummary
 		: ExplorerFactorySummary;
 
+export type {
+	ExplorerProof,
+	ExplorerProofCatalog,
+	ProofArtifactQuery,
+	ProofQuery
+} from '../../routes/api/[...path]/hub-projection-service/hub-proof-service/hubProof.types';
+
 /** Detail DTO for one explorer section kind. */
 export type ExplorerPartDetailFor<K extends ExplorerPartKind = ExplorerPartKind> = K extends 'pages'
 	? ExplorerPageDetail

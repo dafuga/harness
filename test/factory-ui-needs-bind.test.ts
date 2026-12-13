@@ -178,15 +178,16 @@ test('planUi corrects the list plan: asks field only, pick action removed with a
 			states: needsListStates()
 		});
 		expect(plan.bindings.filter((b) => b.kind === 'action')).toEqual([]);
-		expect(plan.bindings).toHaveLength(1);
-		expect(plan.bindings[0]).toMatchObject({
+		expect(plan.bindings).toHaveLength(2);
+		expect(plan.bindings[0]).toMatchObject({ kind: 'route', route: '/needs-you' });
+		expect(plan.bindings[1]).toMatchObject({
 			kind: 'field',
 			prop: 'asks',
 			step: 'load-open-asks',
 			port: 'openAsks',
 			apiRequest: 'GET /api/hub-home'
 		});
-		expect(plan.bindings[0].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(plan.bindings[1].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		expect(plan.issues.join('\n')).toMatch(/list tiles[\s\S]*must not bind actions/);
 	});
 });

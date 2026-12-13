@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
@@ -11,6 +11,10 @@ import { bindUiTestChild } from '../src/commands/development-tooling/factory-com
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { withTempDir, withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
+import { syntheticPng } from './support/syntheticPng';
+import { saveUiPart } from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
+import { UI_SCREENSHOT_HOST, UI_SCREENSHOT_VIEWPORTS, uiScreenshotBuildId } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
+
 const item = 'UI-1042';
 const branch = 'build/' + item;
 const pin = 'b'.repeat(40);
@@ -85,6 +89,7 @@ function gateInputs() {
 	return {
 		item,
 		planCommit: pin,
+		projectId: 'test-hub',
 		'ui-part-code': code,
 		'prepared-targets': prepared,
 		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
@@ -105,6 +110,18 @@ function gateInputs() {
 test('live run-test-factory passes on the default host after land-wave', async () => {
 	await withTempRepo(async (repo) => {
 		const out = await workspace(repo);
+		mkdirSync(out, {recursive:true});
+		const shots = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => {
+			const bytes = syntheticPng(width, height);
+			return { width, height, bytes, sha256: createHash('sha256').update(bytes).digest('hex') };
+		});
+		for (const { part, target } of prepared) {
+			saveUiPart(out, shots, {
+				part, target, planSha256, codeSha256, state: 'default', projectId: 'test-hub',
+				capturedHost: UI_SCREENSHOT_HOST, capturedAt: new Date().toISOString(),
+				buildId: uiScreenshotBuildId({ planCommit: pin, planSha256, codeSha256 })
+			});
+		}
 		const host = hostOutsideAdapter(repo.root, out);
 		const outputs: Record<string, unknown> = {};
 		const run = await runFactory('UIBuildFactory', {

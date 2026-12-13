@@ -75,26 +75,58 @@ const wrongAnswerRows: NeedsBindingRow[] = [
 		apiRequest: 'GET /api/tracker-overview'
 	}
 ];
-const wave = (path: string, content: string) => JSON.stringify({ files: [{ path, content }] });
+const SECTION_HEADING_COMPONENT =
+	'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+const CARD_FRAME_COMPONENT =
+	'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+const HUB_HOME_CHOICES_COMPONENT =
+	'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+const wave = (files: { path: string; content: string }[]) => JSON.stringify({ files });
+const headingAnswerSource = [
+	'<script lang="ts">',
+	"import type { SectionHeadingProps } from './SectionHeading.types';",
+	'let {title}: SectionHeadingProps = $props();',
+	'</script>',
+	'<h1 data-field="title">{title}</h1>'
+].join('\n');
+const choicesSource = [
+	'<script lang="ts">',
+	"import type { HubHomeChoicesProps } from './HubHomeChoices.types';",
+	'let {options,confirm,submitAnswer}: HubHomeChoicesProps = $props();',
+	'</script>',
+	'{#if confirm}<p data-field="confirm">{confirm}</p>{/if}',
+	'<ul data-field="options">{#each options as option}<li><button type="button" data-action="submitAnswer" onclick={submitAnswer}>{option.label}</button></li>{/each}</ul>'
+].join('\n');
 const answerSource = [
 	'<script lang="ts">',
 	"import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';",
-	'let {title,question,options,confirm,submitAnswer}: HubNeedsYouAnswerPageProps = $props();',
+	'let {question}: HubNeedsYouAnswerPageProps = $props();',
 	'</script>',
 	'<main>',
 	'<a href="/needs-you">Needs you</a>',
-	'<h1 data-field="title">{title}</h1>',
 	'<p data-field="question">{question}</p>',
-	'{#if confirm}<p data-field="confirm">{confirm}</p>{/if}',
-	'<ul>{#each options as option}<li><button type="button" data-action="submitAnswer" onclick={submitAnswer}>{option.label}</button></li>{/each}</ul>',
 	'</main>'
+].join('\n');
+const listHeadingSource = [
+	'<script lang="ts">',
+	"import type { SectionHeadingProps } from './SectionHeading.types';",
+	'let {}: SectionHeadingProps = $props();',
+	'</script>',
+	'<a href="/needs-you">Needs you</a>'
+].join('\n');
+const listCardSource = [
+	'<script lang="ts">',
+	"import type { CardFrameProps } from './CardFrame.types';",
+	'let {asks}: CardFrameProps = $props();',
+	'</script>',
+	'<section data-field="asks">{#each asks as ask}<article><h2>{ask.title}</h2></article>{/each}</section>'
 ].join('\n');
 const listSource = [
 	'<script lang="ts">',
 	"import type { HubNeedsYouListPageProps } from './HubNeedsYouListPage.types';",
-	'let {asks}: HubNeedsYouListPageProps = $props();',
+	'let {}: HubNeedsYouListPageProps = $props();',
 	'</script>',
-	'<section data-field="asks">{#each asks as ask}<article><h2>{ask.title}</h2></article>{/each}</section>'
+	'<main class="ny"><p>Open asks</p></main>'
 ].join('\n');
 
 test('correction collapses per-sample actions into the options collection and one submit', () => {
@@ -156,7 +188,16 @@ test('corrected answer and list plans pass planUi and the strict source validato
 		});
 		expect(answerPlan.issues).toEqual([]);
 		expect(answerPlan.bindings.map((b) => b.prop)).toContain('submitAnswer');
-		expect(verifyUi(answerPlan, wave(NEEDS_ANSWER_COMPONENT, answerSource))).toEqual([]);
+		expect(
+			verifyUi(
+				answerPlan,
+				wave([
+					{ path: SECTION_HEADING_COMPONENT, content: headingAnswerSource },
+					{ path: HUB_HOME_CHOICES_COMPONENT, content: choicesSource },
+					{ path: NEEDS_ANSWER_COMPONENT, content: answerSource }
+				])
+			)
+		).toEqual([]);
 		const list = needsListBindings();
 		const listPlan = planUi(repo.root, 'HubNeedsYouListPage', needsInventory(list), {
 			bindings: list,
@@ -164,7 +205,16 @@ test('corrected answer and list plans pass planUi and the strict source validato
 		});
 		expect(listPlan.issues).toEqual([]);
 		expect(listPlan.bindings.filter((b) => b.kind === 'action')).toEqual([]);
-		expect(verifyUi(listPlan, wave(NEEDS_LIST_COMPONENT, listSource))).toEqual([]);
+		expect(
+			verifyUi(
+				listPlan,
+				wave([
+					{ path: SECTION_HEADING_COMPONENT, content: listHeadingSource },
+					{ path: CARD_FRAME_COMPONENT, content: listCardSource },
+					{ path: NEEDS_LIST_COMPONENT, content: listSource }
+				])
+			)
+		).toEqual([]);
 	});
 });
 
