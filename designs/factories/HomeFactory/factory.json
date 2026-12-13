@@ -1,297 +1,225 @@
 {
   "schemaVersion": 1,
   "name": "HomeFactory",
-  "summary": "Supplies the Hub Home page field values from existing Hub contracts, with no network writes.",
+  "summary": "Nonvisual runtime HomeFactory for the signed-in Harness Hub that derives Needs you 4, Blocked 1, In progress 2, and the linked computers and quota value from authorized caller-supplied response data.",
   "context": {
-    "app": "hub",
+    "app": "Harness Hub",
     "environment": "live",
-    "actsFor": "the Hub user viewing Home",
+    "actsFor": "signed-in user",
     "readableData": [
-      "GET /api/tracker-overview",
-      "GET /api/hub-home"
+      "trackerOverview",
+      "hubHome"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "https:get",
-      "scope": "hub",
-      "limits": {
-        "maxPerRun": 4,
-        "readOnly": true
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "load-needs-you4",
-      "summary": "Port needsYou4 for NeedsYouTilesGrid from GET /api/tracker-overview, first ny-grid tile count.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-needs-you4.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "needs-you4-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Derive needsYou4 as Needs you 4 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint.",
+      "kind": "code",
       "inputs": [
-        "GET /api/tracker-overview"
+        "trackerOverview"
       ],
       "outputs": [
         "needsYou4"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "fixture"
+        "mode": "local-fake"
       }
     },
     {
       "id": "load-blocked1",
-      "summary": "Port blocked1 for NeedsYouTilesGrid from GET /api/tracker-overview, second ny-grid tile count.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-blocked1.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "blocked1-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Derive blocked1 as Blocked 1 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint.",
+      "kind": "code",
       "inputs": [
-        "GET /api/tracker-overview"
+        "trackerOverview"
       ],
       "outputs": [
         "blocked1"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "fixture"
+        "mode": "local-fake"
       }
     },
     {
       "id": "load-in-progress2",
-      "summary": "Port inProgress2 for NeedsYouTilesGrid from GET /api/tracker-overview, third ny-grid tile count.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-in-progress2.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "in-progress2-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Derive inProgress2 as In progress 2 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint.",
+      "kind": "code",
       "inputs": [
-        "GET /api/tracker-overview"
+        "trackerOverview"
       ],
       "outputs": [
         "inProgress2"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "fixture"
+        "mode": "local-fake"
       }
     },
     {
       "id": "load-value",
-      "summary": "Port value for LinkedComputersAndQuotaStatus from GET /api/hub-home, linked computers and quota remaining quiet line.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-value.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "value-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Derive value as 3 linked computers · 72% quota remaining from authorized GET /api/hub-home response data and produce a typed request for that endpoint.",
+      "kind": "code",
       "inputs": [
-        "GET /api/hub-home"
+        "hubHome"
       ],
       "outputs": [
         "value"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "fixture"
+        "mode": "local-fake"
       }
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "home-request",
-        "type": "string",
-        "description": "The Hub Home page requests its initial field values."
+        "name": "trackerOverview",
+        "type": "object",
+        "description": "Authorized response data from GET /api/tracker-overview supplied by the caller."
+      },
+      {
+        "name": "hubHome",
+        "type": "object",
+        "description": "Authorized response data from GET /api/hub-home supplied by the caller."
       }
     ],
     "outputs": [
       {
         "name": "needsYou4",
-        "type": "number",
-        "description": "First ny-grid tile count for NeedsYouTilesGrid from GET /api/tracker-overview."
+        "type": "integer",
+        "description": "Needs you 4 derived from tracker-overview data."
       },
       {
         "name": "blocked1",
-        "type": "number",
-        "description": "Second ny-grid tile count for NeedsYouTilesGrid from GET /api/tracker-overview."
+        "type": "integer",
+        "description": "Blocked 1 derived from tracker-overview data."
       },
       {
         "name": "inProgress2",
-        "type": "number",
-        "description": "Third ny-grid tile count for NeedsYouTilesGrid from GET /api/tracker-overview."
+        "type": "integer",
+        "description": "In progress 2 derived from tracker-overview data."
       },
       {
         "name": "value",
         "type": "string",
-        "description": "Linked computers and quota remaining quiet line for LinkedComputersAndQuotaStatus from GET /api/hub-home."
+        "description": "3 linked computers · 72% quota remaining derived from hub-home data."
       }
     ],
     "errors": [
       {
-        "code": "LOAD_FAILED",
-        "when": "A tracker-overview or hub-home request fails or the user is offline."
+        "code": "MALFORMED_REQUEST",
+        "when": "The supplied request or authorized response data is malformed."
+      },
+      {
+        "code": "MISSING_AUTHORIZED_DATA",
+        "when": "Required authorized tracker-overview or hub-home data is missing."
       }
     ]
   },
   "states": {
-    "initial": "loading",
+    "initial": "waiting",
     "terminal": [
       "loaded",
-      "empty",
-      "error"
+      "failed"
     ],
     "nodes": [
       {
-        "id": "loading",
-        "description": "Loading shows no final counts."
+        "id": "waiting",
+        "description": "Waiting for authorized caller-supplied tracker-overview and hub-home data."
       },
       {
         "id": "loaded",
-        "description": "Counts and the linked computers and quota line are supplied."
+        "description": "Needs you 4, Blocked 1, In progress 2, and value have been derived."
       },
       {
-        "id": "empty",
-        "description": "Empty shows zero counts."
-      },
-      {
-        "id": "error",
-        "description": "Error or offline shows an error indication instead of invented counts."
+        "id": "failed",
+        "description": "Malformed or missing data was rejected without side effects."
       }
     ],
     "transitions": [
       {
-        "from": "loading",
+        "from": "waiting",
         "to": "loaded",
-        "on": "Counts received from GET /api/tracker-overview and GET /api/hub-home."
+        "on": "valid authorized data supplied"
       },
       {
-        "from": "loading",
-        "to": "empty",
-        "on": "Empty response shows zero counts."
-      },
-      {
-        "from": "loading",
-        "to": "error",
-        "on": "Error or offline shows an error indication instead of invented counts."
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed or missing authorized data"
       }
     ]
   },
   "flows": [
     {
-      "name": "supply-home-values",
+      "name": "load-home-ports",
       "steps": [
         "load-needs-you4",
         "load-blocked1",
         "load-in-progress2",
         "load-value"
       ],
-      "description": "Supply Hub Home page field values from existing Hub contracts with no network writes."
+      "description": "Derive needsYou4, blocked1, and inProgress2 from trackerOverview and value from hubHome."
     }
   ],
   "failures": [
     {
       "action": "load-needs-you4",
-      "failure": "GET /api/tracker-overview fails or the user is offline.",
-      "handling": "Show an error indication instead of invented counts."
+      "failure": "Malformed or missing tracker-overview data",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
     },
     {
       "action": "load-blocked1",
-      "failure": "GET /api/tracker-overview fails or the user is offline.",
-      "handling": "Show an error indication instead of invented counts."
+      "failure": "Malformed or missing tracker-overview data",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
     },
     {
       "action": "load-in-progress2",
-      "failure": "GET /api/tracker-overview fails or the user is offline.",
-      "handling": "Show an error indication instead of invented counts."
+      "failure": "Malformed or missing tracker-overview data",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
     },
     {
       "action": "load-value",
-      "failure": "GET /api/hub-home fails or the user is offline.",
-      "handling": "Show an error indication instead of invented counts."
+      "failure": "Malformed or missing hub-home data",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
     }
   ],
   "data": [
     {
-      "name": "tracker-overview",
-      "owner": "hub",
+      "name": "trackerOverview",
+      "owner": "signed-in user",
       "fields": [
         "needsYou4",
         "blocked1",
         "inProgress2"
       ],
-      "persistence": "external"
+      "persistence": "memory"
     },
     {
-      "name": "hub-home",
-      "owner": "hub",
+      "name": "hubHome",
+      "owner": "signed-in user",
       "fields": [
-        "linked computers",
-        "quota remaining"
+        "value"
       ],
-      "persistence": "external"
+      "persistence": "memory"
+    },
+    {
+      "name": "homePorts",
+      "owner": "signed-in user",
+      "fields": [
+        "needsYou4",
+        "blocked1",
+        "inProgress2",
+        "value"
+      ],
+      "persistence": "memory"
     }
   ]
 }
