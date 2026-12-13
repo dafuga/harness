@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "PlansFactory",
-  "summary": "Nonvisual runtime factory for the Hub Plans page only; derives the count4 integer port locally from the already-loaded plans array returned by GET /api/hub-home and performs local router hops only, with no UI, no network writes, and no invented endpoint.",
+  "summary": "Nonvisual runtime factory for the Hub Plans page only, bindings factory HubPlansPageFactory: load-count4 derives count4 locally from the already-loaded plans array returned by GET /api/hub-home; the /plans/:id router hop is outside this factory and is not a factory step.",
   "context": {
     "app": "hub",
     "environment": "live",
@@ -16,87 +16,29 @@
   },
   "permissions": [
     {
-      "action": "apiRequest",
-      "scope": "local",
+      "action": "apiRequest:local",
+      "scope": "hub-home",
       "limits": {
-        "maxPerRun": 1
+        "maxPerRun": 1,
+        "readOnly": true
       }
     }
   ],
   "steps": [
     {
       "id": "load-count4",
-      "summary": "Bindings factory HubPlansPageFactory: apiRequest local only; derive count4 locally as the validated length of the already-loaded plans array from GET /api/hub-home, never hardcoding 4 and never inventing fake data; empty plans yields 0.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-count4.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "count4-is-validated-plans-length",
-          "mode": "shape"
-        }
-      },
+      "summary": "Derive count4 locally from the already-loaded validated plans array from GET /api/hub-home via module output/built-factories/HubPlansPageFactory/steps/load-count4/load-count4.ts; apiRequest local only, no network writes.",
+      "kind": "code",
       "inputs": [
         "plans"
       ],
       "outputs": [
         "count4"
       ],
-      "placement": "server",
-      "mock": {
-        "mode": "noop"
-      }
-    },
-    {
-      "id": "/plans/:id",
-      "summary": "Route step: apiRequest local only, props openSteps openSteps2 openSteps3 openSteps4; local router hops only to /plans/:id issuing the navigate port, with no network call and no invented endpoint.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/plans-route.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "navigate-port-present",
-          "mode": "shape"
-        }
-      },
-      "inputs": [
-        "count4",
-        "id",
-        "openSteps",
-        "openSteps2",
-        "openSteps3",
-        "openSteps4"
-      ],
-      "outputs": [
-        "navigate"
-      ],
       "placement": "client",
       "mock": {
-        "mode": "noop"
-      },
-      "after": [
-        "load-count4"
-      ]
+        "mode": "local-fake"
+      }
     }
   ],
   "interface": {
@@ -104,54 +46,24 @@
       {
         "name": "plans",
         "type": "array",
-        "description": "The already-loaded plans array from GET /api/hub-home."
-      },
-      {
-        "name": "id",
-        "type": "string",
-        "description": "The plan id for the local route /plans/:id."
-      },
-      {
-        "name": "openSteps",
-        "type": "string",
-        "description": "Local router prop passed to the /plans/:id route step."
-      },
-      {
-        "name": "openSteps2",
-        "type": "string",
-        "description": "Local router prop passed to the /plans/:id route step."
-      },
-      {
-        "name": "openSteps3",
-        "type": "string",
-        "description": "Local router prop passed to the /plans/:id route step."
-      },
-      {
-        "name": "openSteps4",
-        "type": "string",
-        "description": "Local router prop passed to the /plans/:id route step."
+        "description": "Already-loaded plans array from GET /api/hub-home; load-count4 derives the count locally from this array."
       }
     ],
     "outputs": [
       {
         "name": "count4",
         "type": "integer",
-        "description": "The validated plans length as an integer; 0 when the plans array is empty."
-      },
-      {
-        "name": "navigate",
-        "type": "string",
-        "description": "The local router hop to /plans/:id; no network call."
+        "description": "Validated plans length as the count4 integer port; 0 when the plans array is empty, never a hardcoded example value."
       }
     ],
     "errors": [
       {
         "code": "PLANS_UNAVAILABLE",
-        "when": "The already-loaded plans array is missing or invalid in the load-count4 step."
+        "when": "The already-loaded plans array is missing."
       },
       {
-        "code": "NAVIGATION_FAILED",
-        "when": "The local router hop to /plans/:id cannot be issued."
+        "code": "PLANS_INVALID",
+        "when": "The already-loaded plans value is not a validated plans array."
       }
     ]
   },
@@ -165,72 +77,66 @@
     "nodes": [
       {
         "id": "loading",
-        "description": "Loading the already-loaded plans array locally."
+        "description": "Loading and validating the already-loaded plans array locally."
       },
       {
         "id": "populated",
-        "description": "Plans validated and count4 is the populated plans length greater than zero."
+        "description": "Validated plans array is non-empty; count4 is its validated length."
       },
       {
         "id": "empty",
-        "description": "Plans array is empty and count4 is 0."
+        "description": "Validated plans array is empty; count4 is 0."
       },
       {
         "id": "error",
-        "description": "Terminal failure state with a declared error; never a silent success."
+        "description": "Terminal failure when the plans array is missing or invalid; declared error, never a silent success."
       }
     ],
     "transitions": [
       {
         "from": "loading",
         "to": "populated",
-        "on": "plans array validated with length greater than zero; count4 is that length"
+        "on": "Validated non-empty plans array; output count4 as its length."
       },
       {
         "from": "loading",
         "to": "empty",
-        "on": "plans array validated with length zero; count4 is 0"
+        "on": "Validated empty plans array; output count4 as 0."
       },
       {
         "from": "loading",
         "to": "error",
-        "on": "plans array missing or invalid; PLANS_UNAVAILABLE declared"
-      },
-      {
-        "from": "populated",
-        "to": "error",
-        "on": "local router hop to /plans/:id fails; NAVIGATION_FAILED declared"
+        "on": "Plans array missing or invalid; raise PLANS_UNAVAILABLE or PLANS_INVALID."
       }
     ]
   },
   "flows": [
     {
-      "name": "load-count-and-navigate",
+      "name": "load-count4-for-plans-page",
       "steps": [
-        "load-count4",
-        "/plans/:id"
+        "load-count4"
       ],
-      "description": "Derive count4 locally from the already-loaded plans array, then perform the local router hop for /plans/:id; no UI, no network writes, no secrets."
+      "description": "For the Hub Plans page, load-count4 derives count4 locally from the already-loaded plans array from GET /api/hub-home with apiRequest local only; the /plans/:id router hop with navigate port is outside this factory."
     }
   ],
   "failures": [
     {
       "action": "load-count4",
-      "failure": "The already-loaded plans array is missing or invalid.",
-      "handling": "Transition to the terminal error state with the declared PLANS_UNAVAILABLE error; never a silent success and never fake data."
+      "failure": "Plans array missing or invalid.",
+      "handling": "Enter terminal error state with PLANS_UNAVAILABLE or PLANS_INVALID; never return a silent success or hardcoded count."
     },
     {
-      "action": "/plans/:id",
-      "failure": "The local router hop cannot be issued.",
-      "handling": "Transition to the terminal error state with the declared NAVIGATION_FAILED error; never a silent success."
+      "action": "load-count4",
+      "failure": "Network write, secret use, UI creation, or page assembly would be required.",
+      "handling": "Refuse; this factory performs no network writes, uses no secrets, creates no UI components, and performs no page assembly."
     }
   ],
   "data": [
     {
       "name": "plans",
-      "owner": "HubPlansPageFactory",
+      "owner": "PlansFactory",
       "fields": [
-        "id"
+        "plans"
       ],
       "persistence": "memory"
     },
