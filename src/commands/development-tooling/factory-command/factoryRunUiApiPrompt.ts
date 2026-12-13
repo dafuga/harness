@@ -9,7 +9,7 @@ import {
 	type MethodPath,
 	type WiringBinding
 } from './factoryRunUiApiPromptFormat';
-import { readUiTargetApis } from './factoryRunUiTargetApis';
+import { isReplacedHubPageTarget, readUiTargetApis } from './factoryRunUiTargetApis';
 
 const commitSchema = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
 const planPathSchema = z.string().regex(/^(?!.*(?:^|\/)\.{1,2}\/)(?:[^/\\\0]+\/)*plan\.json$/);
@@ -173,10 +173,11 @@ function readPinnedEndpoints(root: string, commit: string): MethodPath[] {
 }
 
 function isReplacedPageTarget(
-	row: { path: string; componentName: string },
+	row: { path: string; componentName: string; content: string },
 	planName: string | undefined,
 	bindings: WiringBinding[]
 ): boolean {
+	if (isReplacedHubPageTarget(row)) return true;
 	return Boolean(
 		planName &&
 			row.componentName === planName &&

@@ -18,29 +18,27 @@ function formatPropsLines(
 	planned: WiringBinding[],
 	isShell: boolean
 ): string[] {
+	if (api) {
+		const required = api.props.filter((p) => !p.optional).map((p) => p.name);
+		const propsBlock = api.props.length
+			? 'Props:\n' +
+				api.props
+					.map((p) => `- ${p.name}: ${p.type} (${p.optional ? 'optional' : 'required'})`)
+					.join('\n')
+			: 'Props: none';
+		return [propsBlock, `Required props: ${required.length ? required.join(', ') : 'none'}`];
+	}
 	const plannedNonRoute = planned.filter((b) => b.kind !== 'route' && typeof b.prop === 'string' && b.prop);
 	if (plannedNonRoute.length) {
-		const byName = new Map((api?.props ?? []).map((p) => [p.name, p]));
 		const names = [...new Set(plannedNonRoute.map((b) => b.prop!))];
 		if (isShell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
 		const lines = names.map((name) => {
-			const existing = byName.get(name);
 			const kind = plannedNonRoute.find((b) => b.prop === name)?.kind;
-			const type = existing?.type ?? (kind === 'action' ? '() => void' : 'unknown');
-			return `- ${name}: ${type} (${existing?.optional ? 'optional' : 'required'})`;
+			return `- ${name}: ${kind === 'action' ? '() => void' : 'unknown'} (required)`;
 		});
-		const required = names.filter((name) => !byName.get(name)?.optional);
-		return ['Props:\n' + lines.join('\n'), `Required props: ${required.length ? required.join(', ') : 'none'}`];
+		return ['Props:\n' + lines.join('\n'), `Required props: ${names.join(', ')}`];
 	}
-	if (!api) return ['Props: new file (not in pinned commit)', 'Required props: none'];
-	const required = api.props.filter((p) => !p.optional).map((p) => p.name);
-	const propsBlock = api.props.length
-		? 'Props:\n' +
-			api.props
-				.map((p) => `- ${p.name}: ${p.type} (${p.optional ? 'optional' : 'required'})`)
-				.join('\n')
-		: 'Props: none';
-	return [propsBlock, `Required props: ${required.length ? required.join(', ') : 'none'}`];
+	return ['Props: new file (not in pinned commit)', 'Required props: none'];
 }
 
 function formatSlotsLine(

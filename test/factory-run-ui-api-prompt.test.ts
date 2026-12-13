@@ -268,7 +268,7 @@ test('pinnedApiPrompt takes replaced page API from plan, keeps strict check on r
 		expect(prompt).toContain('- all:');
 		expect(prompt).not.toContain('morningSync');
 		expect(prompt).not.toContain('openChat2');
-		expect(prompt).not.toContain('- groups:');
+		expect(prompt).toContain('- groups:');
 		expect(prompt).toContain('Pick<');
 		expect(prompt).toContain('Record<string, string>');
 		// Strict check remains on reused catalog components: broken catalog component still throws
@@ -289,3 +289,89 @@ test('pinnedApiPrompt takes replaced page API from plan, keeps strict check on r
 			})
 		).toThrow('Cannot verify the declared target API against the pinned plan.');
 	}));
+
+test('Tasks regression: assertUiTargetApis accepts replaced page with planned API while strictly rejecting changed catalog component APIs', async () => {
+	const { assertUiTargetApis, uiTargetApiIssues } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiTargetApis'
+	);
+	await withTempRepo((repo) => {
+		const pagePath = 'packages/reports/src/built/pages/HubTasksPage.svelte';
+		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const headingTypes = 'packages/reports/src/built/components/shared-primitives/SectionHeading.types.ts';
+		const boardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte';
+		// Old hand-adapted page at planCommit
+		write(
+			repo.root,
+			pagePath,
+			'<script lang="ts">let { taskId, taskId2 }: { taskId?: string; taskId2?: string } = $props();</script>'
+		);
+		// Pinned catalog components at planCommit
+		write(repo.root, headingTypes, 'export interface SectionHeadingProps { title: string; groups: string[]; }\n');
+		write(
+			repo.root,
+			headingPath,
+			`<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types'; let { title, groups }: SectionHeadingProps = $props();</script>`
+		);
+		write(
+			repo.root,
+			boardPath,
+			`<script lang="ts">let { cards, label, now, show }: { cards: { id: string; title: string }[]; label: string; now: number; show: (key: string) => void } = $props();</script>`
+		);
+		const planText = JSON.stringify({ schemaVersion: 1, name: 'HubTasksPage' });
+		write(repo.root, planPath, planText);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'tasks pin');
+		const commit = repo.git('rev-parse', 'HEAD');
+		const sha = createHash('sha256').update(planText).digest('hex');
+		const prepared = [
+			{
+				...targetRow('HubTasksPage', pagePath, 'HubTasksPage', sha),
+				content: 'HubTasksPage\ntasks -> ReadTasks.read-tasks\nStates: loading, empty, populated',
+				sharedDependencies: ['HubHomeBoardCards', 'SectionHeading']
+			},
+			targetRow('HubHomeBoardCards', boardPath, 'HubHomeBoardCards', sha),
+			targetRow('SectionHeading', headingPath, 'SectionHeading', sha)
+		];
+		const goodPage = `<script lang="ts">import type { HubTasksPageProps } from './HubTasksPage.types'; let { tasks }: HubTasksPageProps = $props();</script><main></main>`;
+		const goodHeading = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types'; let { title = '', groups = [] }: SectionHeadingProps = $props();</script><h1>{title}</h1>`;
+		const goodBoard = `<script lang="ts">let { cards = [], label = '', now = 0, show = () => {} }: { cards: { id: string; title: string }[]; label: string; now: number; show: (key: string) => void } = $props();</script><ul></ul>`;
+		const goodBundle = JSON.stringify({
+			files: [
+				{ path: pagePath, content: goodPage },
+				{ path: boardPath, content: goodBoard },
+				{ path: headingPath, content: goodHeading }
+			]
+		});
+		// Good: replaced page takes new `tasks` API; reused catalog components preserve their pinned APIs
+		expect(() => assertUiTargetApis(repo.root, commit, prepared, goodBundle)).not.toThrow();
+		expect(uiTargetApiIssues(repo.root, commit, prepared, goodBundle)).toEqual([]);
+
+		// Bad 1: SectionHeading drops required `groups` prop -> MUST be rejected by both code-part and remote proof
+		const badHeading = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types'; let { title = '' }: SectionHeadingProps = $props();</script><h1>{title}</h1>`;
+		const badHeadingBundle = JSON.stringify({
+			files: [
+				{ path: pagePath, content: goodPage },
+				{ path: boardPath, content: goodBoard },
+				{ path: headingPath, content: badHeading }
+			]
+		});
+		expect(() => assertUiTargetApis(repo.root, commit, prepared, badHeadingBundle)).toThrow(
+			'Generated target does not preserve its pinned component API.'
+		);
+		expect(uiTargetApiIssues(repo.root, commit, prepared, badHeadingBundle)[0]).toContain(headingPath);
+
+		// Bad 2: HubHomeBoardCards changes `now: number` to `now: string` -> MUST be rejected by both
+		const badBoard = goodBoard.replace('now: number', 'now: string').replace('now = 0', "now = ''");
+		const badBoardBundle = JSON.stringify({
+			files: [
+				{ path: pagePath, content: goodPage },
+				{ path: boardPath, content: badBoard },
+				{ path: headingPath, content: goodHeading }
+			]
+		});
+		expect(() => assertUiTargetApis(repo.root, commit, prepared, badBoardBundle)).toThrow(
+			'Generated target does not preserve its pinned component API.'
+		);
+		expect(uiTargetApiIssues(repo.root, commit, prepared, badBoardBundle)[0]).toContain(boardPath);
+	});
+});

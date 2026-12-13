@@ -34,7 +34,7 @@ const roles = new Set([
 	'slider',
 	'option'
 ]);
-function propNames(s: ts.Statement) {
+function propNames(s: ts.Statement, allowDefaults = false) {
 	if (
 		!ts.isVariableStatement(s) ||
 		s.declarationList.declarations.length !== 1 ||
@@ -44,7 +44,7 @@ function propNames(s: ts.Statement) {
 	const d = s.declarationList.declarations[0];
 	if (d.initializer?.getText() !== '$props()' || !ts.isObjectBindingPattern(d.name)) throw Error();
 	return d.name.elements.map((item) => {
-		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken || item.initializer)
+		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken || (!allowDefaults && item.initializer))
 			throw Error();
 		return item.name.text;
 	});
@@ -157,7 +157,7 @@ function safeChildrenCall(render: Record<string, unknown>) {
 		? call
 		: undefined;
 }
-function declared(source: string, path: string, target: string) {
+function declared(source: string, path: string, target: string, allowDefaults = false) {
 	const file = uiInstance(source);
 	const allowed = approvedCatalogComponents(target);
 	const imported = new Map<string, string>();
@@ -170,7 +170,7 @@ function declared(source: string, path: string, target: string) {
 			imported.set(match.name, canonicalComponentPath(match.component));
 			continue;
 		}
-		for (const key of propNames(s)) {
+		for (const key of propNames(s, allowDefaults)) {
 			if (props.has(key)) throw Error();
 			props.add(key);
 		}
@@ -444,13 +444,13 @@ function sourceBindings(
 	source: string,
 	expected: Set<string>,
 	routes: Map<string, string[]>,
-	context: { path: string; plan: z.infer<typeof wiring> }
+	context: { path: string; plan: z.infer<typeof wiring>; pinnedProps?: ReadonlySet<string> }
 ) {
 	const shell = isShellPath(context.path);
 	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const { props, imported } = declared(source, context.path, context.plan.target);
+	const { props, imported } = declared(source, context.path, context.plan.target, Boolean(context.pinnedProps));
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	checkTemplateScope(doc.fragment, props, issues);
@@ -553,11 +553,19 @@ function sourceBindings(
 	}
 	const importedPaths = new Set(imported.values());
 	for (const prop of props)
-		if (!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings))
+		if (
+			!context.pinnedProps?.has(prop) &&
+			!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings)
+		)
 			issues.push('Unmapped prop ' + prop);
 	return issues;
 }
-export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?: unknown) {
+export function verifyUi(
+	plan: z.infer<typeof wiring>,
+	code: unknown,
+	approved?: unknown,
+	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>
+) {
 	const issues = [...plan.issues];
 	const paths = new Set(plan.bindings.map((b) => b.component));
 	const seen = new Set<string>();
@@ -596,7 +604,7 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 				issues.push(...checkPageBoundary(content, walk));
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
-				: sourceBindings(content, expected, routes, { path, plan });
+				: sourceBindings(content, expected, routes, { path, plan, pinnedProps: pinnedCatalogProps?.get(path) });
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
 			issues.push(

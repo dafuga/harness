@@ -51,15 +51,23 @@ function local(root: string, ...args: string[]) {
 	);
 }
 
+export function isReplacedHubPageTarget(row: { path: string; content: string }): boolean {
+	return (
+		/^packages\/(?:reports|hub)\/src\/built\/pages\/Hub[A-Z]\w*Page\.svelte$/.test(row.path) &&
+		row.content.includes('\nStates: ') &&
+		row.content.includes(' -> ')
+	);
+}
+
 function targets(prepared: unknown) {
 	const list = rows.parse(prepared);
-	const result = new Map<string, string>();
+	const result = new Map<string, { componentName: string; replacedPage: boolean }>();
 	const parts = new Set<string>();
 	for (const row of list) {
 		if (row.target !== row.path || basename(row.path, '.svelte') !== row.componentName) invalid();
 		if (row.planSha256 !== list[0].planSha256 || parts.has(row.part)) invalid();
 		parts.add(row.part);
-		result.set(row.path, row.componentName);
+		result.set(row.path, { componentName: row.componentName, replacedPage: isReplacedHubPageTarget(row) });
 	}
 	return result;
 }
@@ -141,7 +149,8 @@ function readFacts(root: string, planCommit: string, prepared: unknown) {
 	if (head !== planCommit) invalid();
 	const resolve = typeResolver(root, planCommit);
 	const facts = [];
-	for (const [path, componentName] of paths) {
+	for (const [path, info] of paths) {
+		if (info.replacedPage) continue;
 		const blob = blobAt(root, planCommit, path);
 		if (!blob) continue;
 		const source = local(root, 'cat-file', 'blob', blob);
@@ -149,11 +158,11 @@ function readFacts(root: string, planCommit: string, prepared: unknown) {
 		const load = (file: string) => blobSource(root, planCommit, file) ?? invalid();
 		const reminder = reminderFacts(path, text, load);
 		if (reminder) {
-			facts.push({ path, componentName, blob, ...reminder });
+			facts.push({ path, componentName: info.componentName, blob, ...reminder });
 			continue;
 		}
 		const props = uiProps(text, false, resolve, path);
-		facts.push({ path, componentName, blob, props });
+		facts.push({ path, componentName: info.componentName, blob, props });
 	}
 	if (JSON.stringify(facts).length > 65536) invalid();
 	return { facts, resolve };
@@ -216,5 +225,41 @@ export function assertUiTargetApis(
 		throw Object.assign(new Error('Generated target does not preserve its pinned component API.'), {
 			code: 'PART_REVIEW_FAILED'
 		});
+	}
+}
+
+/** Shared check for code-part: returns exact per-file API mismatches using the same check as assertUiTargetApis. */
+export function uiTargetApiIssues(
+	root: string,
+	planCommit: unknown,
+	prepared: unknown,
+	code: unknown
+): string[] {
+	if (typeof planCommit !== 'string' || typeof code !== 'string') return [];
+	try {
+		assertUiTargetApis(root, planCommit, prepared, code);
+		return [];
+	} catch {
+		try {
+			const candidate = new Map(files.parse(JSON.parse(code)).files.map((f) => [f.path, f.content]));
+			const { facts, resolve } = readFacts(root, planCommit, prepared);
+			const issues: string[] = [];
+			for (const fact of facts) {
+				const src = candidate.get(fact.path);
+				if (!src) {
+					issues.push(`${fact.path} — Missing target file in bundle`);
+					continue;
+				}
+				try {
+					checkGenerated(root, fact, src, resolve);
+				} catch {
+					const sig = fact.props.map((p) => `${p.name}${p.optional ? '?' : ''}: ${p.type}`).join('; ');
+					issues.push(`${fact.path} — Generated target does not preserve its pinned component API (preserve exact $props: { ${sig} })`);
+				}
+			}
+			return issues.length ? issues : ['Generated target does not preserve its pinned component API.'];
+		} catch {
+			return ['Generated target does not preserve its pinned component API.'];
+		}
 	}
 }

@@ -25,12 +25,23 @@ function literal(node: ts.Expression, depth: number): boolean {
 	return !!scalar(node);
 }
 
+function noopArrow(node: ts.Expression): boolean {
+	return (
+		ts.isArrowFunction(node) &&
+		!node.modifiers?.length &&
+		!node.parameters.length &&
+		ts.isBlock(node.body) &&
+		node.body.statements.length === 0
+	);
+}
+
 export function safeUiPropDefault(
 	value: ts.Expression | undefined,
 	type: string,
 	optional: boolean
 ): boolean {
 	if (!value) return optional;
+	if (type.startsWith('(') && type.includes('=>') && !type.endsWith('[]')) return noopArrow(value);
 	if (!literal(value, 0)) return false;
 	if (type.endsWith('[]'))
 		return (

@@ -19,6 +19,7 @@ import { repairUiCode } from './factoryRunUiPrompt';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
+import { readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
 import { wireDesignStep } from './uiDesignRun';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { fixtureRowShapeIssues } from './uiWiringPropShapes';
@@ -148,12 +149,28 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 		const design = plan.design?.length ? plan.design : resolveUiWiringDesign(root, { ...ctx.bag, ...input }, plan.target);
 		const promptPlan = design.length && !plan.design?.length ? { ...plan, design } : plan;
 		const draft = isDraftPlan(input, plan);
+		const pinnedCatalogProps =
+			!cfg.mock && typeof input.planCommit === 'string' && Array.isArray(input['prepared-targets'])
+				? new Map(
+						readUiTargetApis(root, input.planCommit, input['prepared-targets']).map((api) => [
+							api.path,
+							new Set(api.props.map((p) => p.name))
+						])
+					)
+				: undefined;
 		const { output, issues } = await repairUiCode(
 			[buildInstructions(promptPlan, draft, root), cfg.mock ? '' : pinnedApiPrompt(root, input)].join('\n'),
 			async (prompt) => {
 				const output = record.parse(await fn(input, promptModel(deps, prompt)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
-				const issues = verifyUi(promptPlan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
+				const apiIssues =
+					!cfg.mock && !draft && input.planCommit && input['prepared-targets']
+						? uiTargetApiIssues(root, input.planCommit, input['prepared-targets'], output['ui-part-code'])
+						: [];
+				const issues = [
+					...verifyUi(promptPlan, output['ui-part-code'], draft ? input.approvedPlan : undefined, pinnedCatalogProps),
+					...apiIssues
+				];
 				return { output, issues };
 			},
 			repairBudget(cfg)
