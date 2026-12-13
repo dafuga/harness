@@ -76,6 +76,10 @@ export function resolveOwner(
 	row: { factory: string; step: string; port: string; kind: string }
 ) {
 	const { factory, step, kind } = row;
+	if (kind === 'route') {
+		const path = step.startsWith('/') ? step : '/' + step.replace(/^\/+/, '');
+		return { module: `route ${path}`, moduleSha256: null, definitionSha256: null };
+	}
 	segment.parse(factory);
 	segment.parse(step);
 	port.parse(row.port);

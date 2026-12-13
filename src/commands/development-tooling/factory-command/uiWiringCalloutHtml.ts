@@ -34,9 +34,11 @@ export const CALLOUT_CSS = `
 .callout-legend td{padding:.5rem .55rem;border-bottom:1px solid #eef2f6;vertical-align:top;overflow-wrap:anywhere}
 .callout-legend tr.is-missing{background:#fffbeb}
 .num-pill{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 .35rem;border-radius:999px;background:#00746f;color:#fff;font-weight:700;font-size:.76rem}
+.num-pill.route{background:#334155;color:#fff}
 .num-pill.amber{background:#d97706;color:#fff}
 .num-pill.muted{background:#94a3b8;color:#fff}
 .step-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:#0f4c5c}
+.step-code.route{color:#334155;font-weight:600}
 .step-code.amber{color:#92400e;font-weight:700}
 .amber-tag{display:inline-block;margin-left:.4rem;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:.3rem;padding:.05rem .35rem;font-size:.72rem;font-weight:700}
 .state-card{background:#fff;border:1px solid #d4dfe6;border-radius:.75em;padding:1em;display:flex;flex-direction:column;gap:.45rem}
@@ -101,15 +103,44 @@ function placeBadge(
 	return { cx: Math.round(fallback[0]), cy: Math.round(fallback[1]), r };
 }
 
+function calloutColors(c: Pick<AnnotatedCallout, 'kind' | 'missing'>) {
+	if (c.kind === 'route')
+		return {
+			stroke: '#334155',
+			fill: 'rgba(51,65,85,0.08)',
+			dash: '',
+			pill: 'num-pill route',
+			code: 'step-code route'
+		};
+	if (c.missing)
+		return {
+			stroke: '#d97706',
+			fill: 'rgba(245,158,11,0.14)',
+			dash: ' stroke-dasharray="6 3"',
+			pill: 'num-pill amber',
+			code: 'step-code amber'
+		};
+	return {
+		stroke: '#00746f',
+		fill: 'rgba(0,116,111,0.08)',
+		dash: '',
+		pill: 'num-pill',
+		code: 'step-code'
+	};
+}
+
+function targetLabel(c: Pick<AnnotatedCallout, 'kind' | 'factory' | 'step'>): string {
+	return c.kind === 'route' ? `route ${c.step}` : `${c.factory}.${c.step}`;
+}
+
 function svgCallout(c: AnnotatedCallout, badge: { cx: number; cy: number; r: number }): string {
-	const stroke = c.missing ? '#d97706' : '#00746f';
-	const fill = c.missing ? 'rgba(245,158,11,0.14)' : 'rgba(0,116,111,0.08)';
-	const dash = c.missing ? ' stroke-dasharray="6 3"' : '';
+	const { stroke, fill, dash } = calloutColors(c);
 	const ax = Math.round(clamp(badge.cx, c.box.x, c.box.x + c.box.width));
 	const ay = Math.round(clamp(badge.cy, c.box.y, c.box.y + c.box.height));
 	const fontSize = Math.max(10, Math.round(badge.r * 0.92));
+	const target = targetLabel(c);
 	return [
-		`<g data-callout-index="${c.index}" data-callout-selector="${esc(c.selector)}" data-callout-factory="${esc(c.factory)}.${esc(c.step)}" data-callout-missing="${c.missing}" data-box-x="${c.box.x}" data-box-y="${c.box.y}" data-box-w="${c.box.width}" data-box-h="${c.box.height}" data-badge-cx="${badge.cx}" data-badge-cy="${badge.cy}" data-badge-r="${badge.r}">`,
+		`<g data-callout-index="${c.index}" data-callout-selector="${esc(c.selector)}" data-callout-factory="${esc(target)}" data-callout-missing="${c.missing}" data-box-x="${c.box.x}" data-box-y="${c.box.y}" data-box-w="${c.box.width}" data-box-h="${c.box.height}" data-badge-cx="${badge.cx}" data-badge-cy="${badge.cy}" data-badge-r="${badge.r}">`,
 		`<rect x="${c.box.x}" y="${c.box.y}" width="${c.box.width}" height="${c.box.height}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>`,
 		`<line x1="${badge.cx}" y1="${badge.cy}" x2="${ax}" y2="${ay}" stroke="${stroke}" stroke-width="2"/>`,
 		`<circle cx="${badge.cx}" cy="${badge.cy}" r="${badge.r}" fill="${stroke}" stroke="#ffffff" stroke-width="2"/>`,
@@ -120,19 +151,18 @@ function svgCallout(c: AnnotatedCallout, badge: { cx: number; cy: number; r: num
 
 function legendTable(view: AnnotatedView): string {
 	const matchedRows = view.callouts.map((c) => {
-		const pillCls = c.missing ? 'num-pill amber' : 'num-pill';
-		const codeCls = c.missing ? 'step-code amber' : 'step-code';
+		const { pill, code } = calloutColors(c);
 		const badge = c.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pillCls}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${codeCls}">${esc(c.factory)}.${esc(c.step)}</span>${badge}</td><td>${esc(c.kind)}</td></tr>`;
+		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pill}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${code}">${esc(targetLabel(c))}</span>${badge}</td><td>${esc(c.kind)}</td></tr>`;
 	});
 	const unmatchedRows = (view.unmatched ?? []).map((u) => {
-		const codeCls = u.missing ? 'step-code amber' : 'step-code';
+		const { code } = calloutColors(u);
 		const badge = u.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${codeCls}">${esc(u.factory)}.${esc(u.step)}</span>${badge}</td><td>${esc(u.kind)}</td></tr>`;
+		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${code}">${esc(targetLabel(u))}</span>${badge}</td><td>${esc(u.kind)}</td></tr>`;
 	});
 	const body = [...matchedRows, ...unmatchedRows].join('');
 	if (!body) return '<p>No callouts mapped for this view.</p>';
-	return `<table class="callout-legend" data-callout-legend><thead><tr><th>#</th><th>Element</th><th>Factory step</th><th>Kind</th></tr></thead><tbody>${body}</tbody></table>`;
+	return `<table class="callout-legend" data-callout-legend><thead><tr><th>#</th><th>Element</th><th>Factory step / Route</th><th>Kind</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
 function renderViewCard(view: AnnotatedView): string {

@@ -24,7 +24,7 @@ export const calloutBoxSchema = z.strictObject({
 
 export const annotatedCalloutSchema = z.strictObject({
 	index: z.number().int().positive(),
-	kind: z.enum(['action', 'field']),
+	kind: z.enum(['action', 'field', 'route']),
 	label,
 	selector: label,
 	component: z.string().min(1).max(240),
@@ -37,7 +37,7 @@ export const annotatedCalloutSchema = z.strictObject({
 });
 
 export const unmatchedCalloutSchema = z.strictObject({
-	kind: z.enum(['action', 'field']),
+	kind: z.enum(['action', 'field', 'route']),
 	label,
 	selector: label,
 	component: z.string().min(1).max(240),

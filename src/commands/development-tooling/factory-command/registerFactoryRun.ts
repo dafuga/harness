@@ -91,15 +91,23 @@ export function registerFactoryRun(build: Command): void {
 		});
 }
 
+const SUBSCRIPTION_MODELS: Record<string, string> = {
+	'claude-haiku-5-5': 'claude-haiku-5-5:medium',
+	'claude-haiku-5-5:medium': 'claude-haiku-5-5:medium',
+	'gpt-6-luna': 'gpt-6-luna:medium',
+	'gpt-6-luna:medium': 'gpt-6-luna:medium',
+	'gpt-6.1-terra': 'gpt-6.1-terra:low',
+	'gpt-6.1-terra:low': 'gpt-6.1-terra:low'
+};
+
 /** A mock may exercise a historical fixture ladder. A live command can only select subscription models. */
 export function factoryCommandModel(options: { model?: string; mock?: boolean }) {
 	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1') return options.model;
 	const model = options.model ?? 'gpt-6-luna';
-	if (model === 'claude-haiku-5-5' || model === 'claude-haiku-5-5:medium')
-		return 'claude-haiku-5-5:medium';
-	if (model === 'gpt-6-luna' || model === 'gpt-6-luna:medium') return 'gpt-6-luna:medium';
-	if (model === 'gpt-6.1-terra' || model === 'gpt-6.1-terra:low') return 'gpt-6.1-terra:low';
+	if (Object.hasOwn(SUBSCRIPTION_MODELS, model)) return SUBSCRIPTION_MODELS[model];
+	const gemini = /^(gemini-4-(?:hydrogen|neon))(?::(low|medium|high|xhigh))?$/.exec(model);
+	if (gemini) return `${gemini[1]}:${gemini[2] ?? 'medium'}`;
 	throw new ExpectedCliError(
-		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, or claude-haiku-5-5 through Claude Code.'
+		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 through Claude Code, or gemini-4-hydrogen / gemini-4-neon through Antigravity.'
 	);
 }

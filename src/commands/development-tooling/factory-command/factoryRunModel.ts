@@ -2,6 +2,7 @@
 import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { HAIKU, claudeSubscription } from './factoryRunClaude';
+import { geminiSubscription, isGeminiModel } from './factoryRunGemini';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -86,6 +87,8 @@ export function liveModelCaller(
 		try {
 			if (request.model === HAIKU)
 				return await claudeSubscription(cwd, request, subscriptionInput(request));
+			if (isGeminiModel(request.model))
+				return await geminiSubscription(cwd, request, subscriptionInput(request));
 			return await subscriptionCall(cwd, request);
 		} finally {
 			await rm(cwd, { recursive: true, force: true });

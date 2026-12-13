@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
+import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
 import { resolveOwner } from './uiWiringRegistry';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
@@ -22,7 +23,7 @@ const component = z
 	.string()
 	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w-]+\/)*[A-Za-z]\w*\.svelte$/);
 const binding = z.object({
-	kind: z.enum(['action', 'field']),
+	kind: z.enum(['action', 'field', 'route']),
 	selector: label,
 	label,
 	component,
@@ -52,7 +53,7 @@ export const wiring = z.strictObject({
 	kind: z.enum(['page', 'component']).optional(),
 	model: z.string().trim().min(1).max(160).optional(),
 	inventory: z
-		.array(z.object({ kind: z.enum(['action', 'field']), selector: label, label }))
+		.array(z.object({ kind: z.enum(['action', 'field', 'route']), selector: label, label }))
 		.max(1000),
 	bindings: z
 		.array(
@@ -111,6 +112,16 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const data = parsed.data ?? { bindings: [], states: [] };
 	coverage(items, data, issues);
 	const bindings = data.bindings.flatMap((row) => {
+		if (
+			row.kind !== 'field' &&
+			row.factory !== 'route' &&
+			isDestructiveStepMatch(`${row.label} ${row.selector} ${row.prop}`, `${row.step} ${row.port}`)
+		) {
+			issues.push(
+				`Destructive step ${row.factory}.${row.step} cannot bind to non-destructive element ${row.label}`
+			);
+			return [];
+		}
 		try {
 			return [{ ...row, ...resolveOwner(root, row) }];
 		} catch {
@@ -152,10 +163,12 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 			fields: [],
 			missingFactories: new Set<string>()
 		};
-		const entry = `${b.prop} -> ${b.factory}.${b.step}`;
-		if (b.kind === 'action') row.actions.push(entry);
-		else row.fields.push(entry);
-		if (!b.moduleSha256 || !b.definitionSha256) row.missingFactories.add(b.factory);
+		const entry =
+			b.kind === 'route' ? `${b.prop} -> route ${b.step}` : `${b.prop} -> ${b.factory}.${b.step}`;
+		if (b.kind === 'field') row.fields.push(entry);
+		else row.actions.push(entry);
+		if (b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
+			row.missingFactories.add(b.factory);
 		map.set(b.component, row);
 	}
 	return [...map.values()].map((r) => ({
@@ -169,7 +182,9 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 export function missingFactories(plan: z.infer<typeof wiring>) {
 	return [
 		...new Set(
-			plan.bindings.filter((b) => !b.moduleSha256 || !b.definitionSha256).map((b) => b.factory)
+			plan.bindings
+				.filter((b) => b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
+				.map((b) => b.factory)
 		)
 	];
 }
