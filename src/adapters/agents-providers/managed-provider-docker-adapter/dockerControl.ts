@@ -21,7 +21,8 @@ const volumeSchema = z.object({
 });
 
 export async function dockerDaemon(context?: string): Promise<DockerTaskDaemon> {
-	const env = { PATH: process.env.PATH, HOME: process.env.HOME };
+	const account = await resolveDockerAccount();
+	const env = { PATH: process.env.PATH, HOME: process.env.HOME, USER: account, LOGNAME: account };
 	const args = ['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'];
 	if (context) args.push('--', context);
 	const host = await control(args, env).catch(() => '');
@@ -29,6 +30,19 @@ export async function dockerDaemon(context?: string): Promise<DockerTaskDaemon> 
 		throw new ModuleTaskRunError('The Linux Docker pilot requires a local Unix socket context.');
 	const endpoint = { env, host };
 	return { ...endpoint, id: await serverId(endpoint) };
+}
+
+async function resolveDockerAccount(): Promise<string> {
+	const existing = [process.env.USER, process.env.LOGNAME].find(Boolean);
+	if (existing) return existing;
+	const { stdout } = await docker('/usr/bin/id', ['-un'], {
+		timeout: 5000,
+		killSignal: 'SIGKILL',
+		maxBuffer: 1024
+	});
+	const account = stdout.trim();
+	if (!account) throw new ModuleTaskRunError('Could not establish the local account name.');
+	return account;
 }
 
 export async function requireWorkspaceImage(

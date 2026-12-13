@@ -6,7 +6,18 @@ import process from 'node:process';
 import { ManagedProviderDockerAdapter } from '../../src/adapters/agents-providers/ManagedProviderDockerAdapter';
 import { readFrames, writeFrame } from './frames.mjs';
 
-const dockerEnv = { PATH: process.env.PATH, HOME: process.env.HOME };
+function dockerAccount() {
+	const existing = process.env.USER || process.env.LOGNAME;
+	if (existing) return existing;
+	const account = execFileSync('/usr/bin/id', ['-un'], { encoding: 'utf8', timeout: 5000 }).trim();
+	assert(account.length > 0, 'An operating system account name is required');
+	return account;
+}
+
+function dockerEnvironment() {
+	const account = dockerAccount();
+	return { PATH: process.env.PATH, HOME: process.env.HOME, USER: account, LOGNAME: account };
+}
 
 class ProofDockerAdapter extends ManagedProviderDockerAdapter {
 	command(args, task) {
@@ -17,12 +28,13 @@ class ProofDockerAdapter extends ManagedProviderDockerAdapter {
 }
 
 export function localDocker() {
+	const env = dockerEnvironment();
 	const endpoint = execFileSync(
 		'docker',
 		['context', 'inspect', '--format', '{{.Endpoints.docker.Host}}'],
 		{
 			encoding: 'utf8',
-			env: dockerEnv,
+			env,
 			timeout: 15_000
 		}
 	).trim();
@@ -30,7 +42,7 @@ export function localDocker() {
 	return (...args) =>
 		execFileSync('docker', ['--host', endpoint, ...args], {
 			encoding: 'utf8',
-			env: dockerEnv,
+			env,
 			timeout: 15_000
 		}).trim();
 }

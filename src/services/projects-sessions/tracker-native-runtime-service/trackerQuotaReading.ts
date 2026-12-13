@@ -105,7 +105,15 @@ export function trackerAntigravityQuotaRefresh(
 		if (!agy || at < next) return;
 		next = at + 60_000;
 		const timeout = AbortSignal.any([signal, AbortSignal.timeout(8_000)]);
-		const environment = { HOME: homedir(), PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin' };
+		const account = await quotaAccountName(timeout);
+		signal.throwIfAborted();
+		if (!account) return;
+		const environment = {
+			HOME: homedir(),
+			USER: account,
+			LOGNAME: account,
+			PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
+		};
 		const read = (args: string[]) =>
 			runTrackerHostCommand(agy, args, timeout, { environment }).catch(() => undefined);
 		const [output, models] = await Promise.all([read(['usage', '--json']), read(['models'])]);
@@ -135,4 +143,13 @@ function recordAntigravitySample(
 	store.writeMeta({ [agyQuotaMeta]: JSON.stringify(sample) });
 	if (previous?.[antigravityClaudePool] === 0 && (sample[antigravityClaudePool] ?? 0) > 0)
 		partnerRefilled();
+}
+
+async function quotaAccountName(signal: AbortSignal): Promise<string | undefined> {
+	const existing = [process.env.USER, process.env.LOGNAME].find(Boolean);
+	if (existing) return existing;
+	const { code, stdout } = await runTrackerHostCommand('/usr/bin/id', ['-un'], signal).catch(
+		() => ({ code: 1, stdout: '' })
+	);
+	return code === 0 ? stdout.trim() || undefined : undefined;
 }

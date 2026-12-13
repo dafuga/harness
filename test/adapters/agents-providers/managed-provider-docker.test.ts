@@ -1,8 +1,13 @@
-import { test } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import { ManagedProviderDockerAdapter } from '../../../src/adapters/agents-providers/ManagedProviderDockerAdapter';
+import { dockerDaemon } from '../../../src/adapters/agents-providers/managed-provider-docker-adapter/dockerControl';
 import { dockerTaskImage } from '../../../src/adapters/agents-providers/module-task-runner-adapter/taskProcess';
 import { observedTaskOperation } from '../../support/taskProfiles';
+import { withTempDir } from '../../support/temporary';
 
 const image = 'sha256:' + 'a'.repeat(64);
 
@@ -58,3 +63,47 @@ test('only explicit Linux uses a pinned local image, and macOS tooling requires 
 	expect(() => dockerTaskImage('linux', 'darwin')).toThrow('HARNESS_TASK_DOCKER_IMAGE');
 	expect(() => dockerTaskImage('linux', 'darwin', 'fixture:mutable')).toThrow('full ID');
 });
+
+test('dockerDaemon and the docker relay derive USER and LOGNAME when missing from process.env', () =>
+	withTempDir('docker-account-env-', async (directory) => {
+		const account = execFileSync('/usr/bin/id', ['-un'], { encoding: 'utf8' }).trim();
+		const docker = join(directory, 'docker');
+		const program = `#!/usr/bin/env node
+const expected = ${JSON.stringify(account)};
+if (process.env.USER !== expected || process.env.LOGNAME !== expected) process.exit(42);
+const args = process.argv.slice(2);
+if (args[0] === 'context') {
+	process.stdout.write('unix:///tmp/fixture-docker.sock\\n');
+	process.exit(0);
+}
+if (args[0] === '--host' && args[2] === 'info') {
+	process.stdout.write('0123456789abcdef0123456789abcdef\\n');
+	process.exit(0);
+}
+process.exit(1);
+`;
+		writeFileSync(docker, program, { mode: 0o700 });
+		vi.stubEnv('PATH', `${directory}:${process.env.PATH ?? ''}`);
+		vi.stubEnv('USER', '');
+		vi.stubEnv('LOGNAME', '');
+		try {
+			const daemon = await dockerDaemon();
+			expect(daemon.env.USER).toBe(account);
+			expect(daemon.env.LOGNAME).toBe(account);
+			const relayUrl = new URL(resolve('scripts/tracker-docker-relay/docker.mjs'), 'file://').href;
+			const relayOutput = execFileSync(
+				'bun',
+				[
+					'-e',
+					`import { localDocker } from ${JSON.stringify(relayUrl)}; process.stdout.write(localDocker()('info'));`
+				],
+				{
+					encoding: 'utf8',
+					env: { PATH: `${directory}:${process.env.PATH ?? ''}`, HOME: directory }
+				}
+			);
+			expect(relayOutput).toBe('0123456789abcdef0123456789abcdef');
+		} finally {
+			vi.unstubAllEnvs();
+		}
+	}));
