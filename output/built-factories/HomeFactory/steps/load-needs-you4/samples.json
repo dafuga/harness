@@ -1,0 +1,28 @@
+{
+	"load-needs-you4:ai-success": {
+		"method": "GET",
+		"url": "/api/tracker-overview",
+		"$model": {
+			"reply": {
+				"needsYou4": 3
+			}
+		}
+	},
+	"load-needs-you4:ai-refused": {
+		"method": "GET",
+		"url": "/api/tracker-overview",
+		"$model": {
+			"reply": {
+				"error": "REFUSED_ACTION",
+				"reason": "Load refused by model"
+			}
+		}
+	},
+	"load-needs-you4:ai-failure": {
+		"method": "GET",
+		"url": "/api/tracker-overview",
+		"$model": {
+			"error": "MODEL_CALL_FAILED"
+		}
+	}
+}

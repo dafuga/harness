@@ -1,0 +1,41 @@
+{
+	"load-value:ai-success": {
+		"endpoint": "GET /api/hub-home",
+		"$model": {
+			"reply": {
+				"value": "2 linked computers · 68% quota remaining"
+			}
+		}
+	},
+	"load-value:ai-refused": {
+		"endpoint": "GET /api/hub-home",
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Refused to load LinkedComputersAndQuotaStatus value"
+			}
+		}
+	},
+	"load-value:ai-failure": {
+		"endpoint": "GET /api/hub-home",
+		"$model": {
+			"error": "MODEL_FAILED"
+		}
+	},
+	"load-value:transition": {
+		"endpoint": "GET /api/hub-home",
+		"$model": {
+			"reply": {
+				"value": "2 linked computers · 68% quota remaining"
+			}
+		}
+	},
+	"load-value:flow-replay": {
+		"endpoint": "GET /api/hub-home",
+		"$model": {
+			"reply": {
+				"value": "2 linked computers · 68% quota remaining"
+			}
+		}
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"load-blocked1:ai-success": {
+		"endpoint": "GET /api/tracker-overview",
+		"$model": {
+			"reply": {
+				"blocked1": 2
+			}
+		}
+	},
+	"load-blocked1:ai-refused": {
+		"endpoint": "GET /api/tracker-overview",
+		"$model": {
+			"reply": {
+				"refused": true,
+				"error": "REFUSED",
+				"blocked1": 2
+			}
+		}
+	},
+	"load-blocked1:ai-failure": {
+		"endpoint": "GET /api/tracker-overview",
+		"$model": {
+			"error": "LOAD_FAILED"
+		}
+	}
+}

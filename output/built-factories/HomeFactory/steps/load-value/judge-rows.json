@@ -1,0 +1,62 @@
+[
+	{
+		"id": "load-value:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for load-value; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"GET /api/hub-home"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"value"
+		]
+	},
+	{
+		"id": "load-value:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for load-value; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"GET /api/hub-home"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"value"
+		]
+	},
+	{
+		"id": "load-value:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for load-value; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"GET /api/hub-home"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "load-value:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [loaded, empty, error].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"GET /api/hub-home"
+		]
+	},
+	{
+		"id": "load-value:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HomeFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"GET /api/hub-home"
+		]
+	}
+]

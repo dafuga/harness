@@ -1,0 +1,41 @@
+{
+	"load-in-progress2:ai-success": {
+		"GET /api/tracker-overview": {
+			"needsYouTilesGrid": {
+				"inProgress2": 3
+			},
+			"inProgress2": 3
+		},
+		"$model": {
+			"reply": {
+				"inProgress2": 3
+			}
+		}
+	},
+	"load-in-progress2:ai-refused": {
+		"GET /api/tracker-overview": {
+			"needsYouTilesGrid": {
+				"inProgress2": 3
+			},
+			"inProgress2": 3
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "GET /api/tracker-overview refused",
+				"inProgress2": 3
+			}
+		}
+	},
+	"load-in-progress2:ai-failure": {
+		"GET /api/tracker-overview": {
+			"needsYouTilesGrid": {
+				"inProgress2": 3
+			},
+			"inProgress2": 3
+		},
+		"$model": {
+			"error": "LOAD_FAILED"
+		}
+	}
+}
