@@ -8,7 +8,7 @@
 	import HubNewReminderDialog from '$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte';
 	import { todayIso } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
 	import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import HubRemindersPage from '../../built/pages/HubRemindersPage.svelte';
+	import HubRemindersPage from '../../built/pages/HubLegacyRemindersPage.svelte';
 	import type { HubRemindersRow } from '../../built/pages/HubRemindersPage.types';
 	import { builtRemindersView, reminderCommand } from './builtRemindersView';
 	import type { BuiltReminderItem } from './builtRemindersView.types';
