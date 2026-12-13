@@ -1,0 +1,26 @@
+[
+	{
+		"id": "present-guidance:call",
+		"lane": "call",
+		"description": "Verify present-guidance returns declared outputs [approvalGuidance, reviewLabel] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"vaultAvailable"
+		],
+		"expectedOutputFields": [
+			"approvalGuidance",
+			"reviewLabel"
+		],
+		"fixture": "mock-present-guidance"
+	},
+	{
+		"id": "present-guidance:failure",
+		"lane": "failure",
+		"description": "Verify present-guidance honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-present-guidance"
+	}
+]

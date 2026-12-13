@@ -1,0 +1,26 @@
+[
+	{
+		"id": "open-native:call",
+		"lane": "call",
+		"description": "Verify open-native returns declared outputs [launched] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onReview",
+			"vaultAvailable"
+		],
+		"expectedOutputFields": [
+			"launched"
+		],
+		"fixture": "mock-open-native"
+	},
+	{
+		"id": "open-native:failure",
+		"lane": "failure",
+		"description": "Verify open-native honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-open-native"
+	}
+]

@@ -1,0 +1,32 @@
+[
+	{
+		"id": "read-summaries:call",
+		"lane": "call",
+		"description": "Verify read-summaries returns declared outputs [requests, agent, task, status, time, outcome] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"rawRequests",
+			"authorized",
+			"timeZone"
+		],
+		"expectedOutputFields": [
+			"requests",
+			"agent",
+			"task",
+			"status",
+			"time",
+			"outcome"
+		],
+		"fixture": "mock-read-summaries"
+	},
+	{
+		"id": "read-summaries:failure",
+		"lane": "failure",
+		"description": "Verify read-summaries honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-read-summaries"
+	}
+]

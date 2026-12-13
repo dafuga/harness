@@ -1,0 +1,27 @@
+[
+	{
+		"id": "return-home:call",
+		"lane": "call",
+		"description": "Verify return-home returns declared outputs [closed, restoredContext] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onBack",
+			"previousContext"
+		],
+		"expectedOutputFields": [
+			"closed",
+			"restoredContext"
+		],
+		"fixture": "mock-return-home"
+	},
+	{
+		"id": "return-home:failure",
+		"lane": "failure",
+		"description": "Verify return-home honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-return-home"
+	}
+]

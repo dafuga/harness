@@ -1,0 +1,177 @@
+{
+	"schemaVersion": 1,
+	"name": "VaultRequestsFactory",
+	"summary": "Supplies authorized, strictly redacted Hub Vault request summaries (agent, redacted task label, status, time, safe terminal outcome) and native iPhone launcher actions; never retrieves or exposes credentials, request bodies, or secret values.",
+	"context": {
+		"app": "hub",
+		"environment": "live",
+		"actsFor": "Hub user reviewing redacted Vault request summaries before deciding on iPhone",
+		"readableData": [
+			"authorized read-only redacted Vault request summary projection",
+			"native iPhone Vault launcher availability",
+			"local Pending/History filter state"
+		]
+	},
+	"budget": { "maxRunUsd": 0.25, "reserveBeforeCallUsd": 0.05, "onCap": "stop" },
+	"permissions": [],
+	"parallelGroups": [],
+	"steps": [
+		{
+			"id": "read-summaries",
+			"summary": "Require an authorized request list and project only approved redacted display fields (agent, task, status, time, outcome); never emit credentials, request bodies, or secret values.",
+			"inputs": ["rawRequests", "authorized", "timeZone"],
+			"outputs": ["requests", "agent", "task", "status", "time", "outcome"],
+			"after": [],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-read-summaries", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "filter-requests",
+			"summary": "Handle onPending and onHistory locally, starting on Pending and preserving tab on refresh.",
+			"inputs": ["onPending", "onHistory", "currentTab", "requests"],
+			"outputs": ["selectedTab", "filteredRequests"],
+			"after": ["read-summaries"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-filter-requests", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "resolve-launch",
+			"summary": "Return vaultAvailable true only when an authorized native iPhone Vault handler exists.",
+			"inputs": ["nativeHandlerAvailable", "authorized"],
+			"outputs": ["vaultAvailable"],
+			"after": ["read-summaries"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-resolve-launch", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "present-guidance",
+			"summary": "Provide approvalGuidance explaining decisions stay on iPhone and reviewLabel when launch is supported.",
+			"inputs": ["vaultAvailable"],
+			"outputs": ["approvalGuidance", "reviewLabel"],
+			"after": ["resolve-launch"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-present-guidance", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "open-native",
+			"summary": "Handle onReview by launching only the available native Vault; never post an approval or denial decision from web.",
+			"inputs": ["onReview", "vaultAvailable"],
+			"outputs": ["launched"],
+			"after": ["resolve-launch"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-open-native", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "return-home",
+			"summary": "Handle onBack by closing Vault and restoring the previous Home context.",
+			"inputs": ["onBack", "previousContext"],
+			"outputs": ["closed", "restoredContext"],
+			"after": ["read-summaries"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-return-home", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "shell-handoff",
+			"summary": "Provide assembly-only shell copy (chiefLabel, phoneLabel) and onChief handoff while VaultChief remains an inert spacer.",
+			"inputs": ["onChief"],
+			"outputs": ["chiefLabel", "phoneLabel"],
+			"after": ["read-summaries"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-shell-handoff", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{ "name": "rawRequests", "type": "array", "description": "Authorized raw Vault request metadata list." },
+			{ "name": "authorized", "type": "boolean", "description": "Actor authorization." },
+			{ "name": "timeZone", "type": "string", "description": "Viewer IANA time zone." }
+		],
+		"outputs": [
+			{ "name": "requests", "type": "array", "description": "Strictly redacted Vault request summaries." },
+			{ "name": "vaultAvailable", "type": "boolean", "description": "Native iPhone Vault launcher availability." }
+		],
+		"errors": [
+			{ "code": "INVALID_INPUT", "when": "Required Vault summary input is missing or malformed." },
+			{ "code": "UNAUTHORIZED", "when": "Viewer is not authorized to read Vault summaries." },
+			{ "code": "NATIVE_VAULT_UNAVAILABLE", "when": "onReview is invoked without an available native Vault launcher." }
+		]
+	},
+	"states": {
+		"initial": "loading",
+		"terminal": ["populated", "empty", "error"],
+		"nodes": [
+			{ "id": "loading", "description": "Loading redacted Vault summaries." },
+			{ "id": "populated", "description": "Redacted request summaries ready." },
+			{ "id": "empty", "description": "No pending or historical requests." },
+			{ "id": "error", "description": "Authorized summary read failed." }
+		],
+		"transitions": [
+			{ "from": "loading", "to": "populated", "on": "loaded" },
+			{ "from": "loading", "to": "empty", "on": "empty" },
+			{ "from": "loading", "to": "error", "on": "failed" }
+		]
+	},
+	"flows": [
+		{
+			"name": "vault-requests-view",
+			"steps": [
+				"read-summaries",
+				"filter-requests",
+				"resolve-launch",
+				"present-guidance",
+				"open-native",
+				"return-home",
+				"shell-handoff"
+			],
+			"description": "Project strictly redacted Vault request summaries and bind native iPhone launcher and navigation."
+		}
+	],
+	"failures": [
+		{
+			"action": "read-summaries",
+			"failure": "Viewer is unauthorized.",
+			"handling": "Return UNAUTHORIZED with no synthetic rows."
+		},
+		{
+			"action": "open-native",
+			"failure": "Native iPhone Vault launcher is unavailable.",
+			"handling": "Return NATIVE_VAULT_UNAVAILABLE; never post a decision from web."
+		}
+	],
+	"data": [
+		{
+			"name": "VaultRequestSummary",
+			"owner": "hub",
+			"fields": ["agent", "task", "status", "time", "outcome"],
+			"persistence": "memory"
+		}
+	]
+}

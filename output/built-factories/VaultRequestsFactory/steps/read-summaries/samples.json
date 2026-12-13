@@ -1,0 +1,25 @@
+{
+	"read-summaries:call": {
+		"rawRequests": [
+			{
+				"agent": "ReleaseBot",
+				"task": "Use deploy token=sk_live_998877665544 for staging release",
+				"status": "pending",
+				"time": "2026-12-13T10:15:00.000Z",
+				"secret": "top-secret-value",
+				"body": "{\"apiKey\":\"should-never-appear\"}"
+			},
+			{
+				"agent": "BillingSync",
+				"task": "Verify card 4111111111111111 invoice summary",
+				"status": "approved",
+				"time": "2026-12-12T18:30:00.000Z",
+				"outcome": "Approved on iPhone",
+				"cvv": "999"
+			}
+		],
+		"authorized": true,
+		"timeZone": "UTC"
+	},
+	"read-summaries:failure": {}
+}

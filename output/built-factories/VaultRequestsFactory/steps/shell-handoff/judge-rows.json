@@ -1,0 +1,42 @@
+[
+	{
+		"id": "shell-handoff:call",
+		"lane": "call",
+		"description": "Verify shell-handoff returns declared outputs [chiefLabel, phoneLabel] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onChief"
+		],
+		"expectedOutputFields": [
+			"chiefLabel",
+			"phoneLabel"
+		],
+		"fixture": "mock-shell-handoff"
+	},
+	{
+		"id": "shell-handoff:failure",
+		"lane": "failure",
+		"description": "Verify shell-handoff honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-shell-handoff"
+	},
+	{
+		"id": "shell-handoff:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [populated, empty, error].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "shell-handoff:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against VaultRequestsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

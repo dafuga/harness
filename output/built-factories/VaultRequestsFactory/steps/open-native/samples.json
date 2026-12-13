@@ -1,0 +1,7 @@
+{
+	"open-native:call": {
+		"onReview": "vault://requests",
+		"vaultAvailable": true
+	},
+	"open-native:failure": {}
+}
