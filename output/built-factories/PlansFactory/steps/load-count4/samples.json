@@ -2,14 +2,14 @@
 	"load-count4:call": {
 		"plans": [
 			{
-				"id": "plan-1",
-				"title": "Foundations",
+				"id": "plan-starter",
+				"name": "Starter",
 				"status": "active"
 			},
 			{
-				"id": "plan-2",
-				"title": "Launch",
-				"status": "draft"
+				"id": "plan-growth",
+				"name": "Growth",
+				"status": "active"
 			}
 		]
 	},
@@ -17,27 +17,32 @@
 	"load-count4:transition": {
 		"plans": [
 			{
-				"id": "plan-1",
-				"title": "Foundations",
+				"id": "plan-starter",
+				"name": "Starter",
 				"status": "active"
+			},
+			{
+				"id": "plan-growth",
+				"name": "Growth",
+				"status": "active"
+			},
+			{
+				"id": "plan-scale",
+				"name": "Scale",
+				"status": "draft"
 			}
 		]
 	},
 	"load-count4:flow-replay": {
 		"plans": [
 			{
-				"id": "plan-1",
-				"title": "Foundations",
+				"id": "plan-starter",
+				"name": "Starter",
 				"status": "active"
 			},
 			{
-				"id": "plan-2",
-				"title": "Launch",
-				"status": "draft"
-			},
-			{
-				"id": "plan-3",
-				"title": "Growth",
+				"id": "plan-growth",
+				"name": "Growth",
 				"status": "active"
 			}
 		]

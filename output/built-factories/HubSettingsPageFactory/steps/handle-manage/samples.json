@@ -1,13 +1,10 @@
 {
 	"handle-manage:call": {
 		"manage": {
-			"section": "overview",
-			"query": {
-				"locale": "en"
-			}
+			"method": "GET",
+			"path": "/api/hub-home",
+			"query": {}
 		}
 	},
-	"handle-manage:failure": {
-		"manage": null
-	}
+	"handle-manage:failure": {}
 }
