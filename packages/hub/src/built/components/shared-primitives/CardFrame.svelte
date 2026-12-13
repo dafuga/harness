@@ -1,177 +1,106 @@
-<!-- @harness-uid u_vtdir4z4f6 -->
-<script module lang="ts">
-	export const example = {
-		heading: 'Work',
-		count: '7 · 2 due now',
-		rows: [
-			{ title: 'Run the weekly approvals', dueLabel: 'Due now', sourceLabel: 'Atlas · Weekly' },
-			{
-				title: 'Check the Birch payment balance',
-				dueLabel: 'Due now',
-				sourceLabel: 'Birch · Daily'
-			},
-			{ title: 'Renew the Cedar test build', dueLabel: 'Today 18:00', sourceLabel: 'Cedar' },
-			{ title: 'Review the Delta store listing', dueLabel: 'Tomorrow 09:00', sourceLabel: 'Delta' },
-			{ title: 'Send the Atlas invoice', dueLabel: 'Wed 2 Dec', sourceLabel: 'Atlas · Monthly' },
-			{
-				title: 'Rotate the Birch signing key',
-				dueLabel: 'Fri 4 Dec',
-				sourceLabel: 'Birch · Due Mon 7 Dec'
-			},
-			{ title: 'Plan the Cedar January release', dueLabel: 'Mon 7 Dec', sourceLabel: 'Cedar' }
-		]
-	};
-</script>
-
 <script lang="ts">
-	// @harness-tier molecule
-	let {
-		heading,
-		count,
-		rows
-	}: {
-		heading: string;
-		count: string;
-		rows: {
-			title: string;
-			dueLabel: string;
-			sourceLabel: string;
-		}[];
-	} = $props();
+	let { heading = "", count = "", rows = [] }: { heading: string; count: string; rows: { title: string; dueLabel: string; sourceLabel: string }[] } = $props();
 </script>
 
-<section class="card-frame">
-	<header class="card-frame-head">
+<section class="card-frame" data-part="CardFrame">
+	<header class="card-frame-header">
 		<h2 class="card-frame-heading">{heading}</h2>
 		<span class="card-frame-count">{count}</span>
 	</header>
-	<ul class="card-frame-list">
-		{#each rows as row, index (index)}
-			<li class="card-frame-row">
-				<div class="card-frame-main">
-					<p class="card-frame-title">{row.title}</p>
-					<p class="card-frame-meta">
-						<span class="card-frame-due">{row.dueLabel}</span>
-						<span class="card-frame-source">{row.sourceLabel}</span>
-					</p>
-				</div>
-				<span class="card-frame-actions" aria-hidden="true">
-					<span class="card-frame-icon">
-						<svg viewBox="0 0 16 16">
-							<path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
-						</svg>
-					</span>
-					<span class="card-frame-icon">
-						<svg viewBox="0 0 16 16">
-							<circle cx="8" cy="8" r="5.5" />
-							<path d="M8 5v3l2 1.5" />
-						</svg>
-					</span>
-				</span>
-			</li>
-		{/each}
-	</ul>
+
+	{#if rows.length === 0}
+		<p class="card-frame-empty">No items</p>
+	{:else}
+		<ul class="card-frame-rows">
+			{#each rows as row}
+				<li class="card-frame-row">
+					<span class="row-title">{row.title}</span>
+					<div class="row-meta">
+						<span class="row-due">{row.dueLabel}</span>
+						<span class="row-source">{row.sourceLabel}</span>
+					</div>
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </section>
 
 <style>
 	.card-frame {
-		background: var(--hx-surface);
-		border: 1px solid var(--hx-border);
-		border-radius: var(--hx-radius-card);
-		overflow: hidden;
-		color: var(--hx-text);
+		font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		background-color: #ffffff;
+		border: 1px solid #e2e1dc;
+		border-radius: 16px;
+		padding: 18px;
+		color: #141824;
+		box-sizing: border-box;
 	}
 
-	.card-frame-head {
+	.card-frame-header {
 		display: flex;
 		align-items: baseline;
-		gap: var(--hx-space-2);
-		padding: var(--hx-space-3) var(--hx-space-4);
-		border-bottom: 1px solid var(--hx-border);
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 14px;
 	}
 
 	.card-frame-heading {
 		margin: 0;
-		font-size: var(--hx-font-size-body);
-		font-weight: 600;
+		font-size: 16px;
+		line-height: 1.3;
+		font-weight: 700;
+		color: #141824;
 	}
 
 	.card-frame-count {
-		color: var(--hx-text-muted);
-		font-size: var(--hx-font-size-caption);
+		font-size: 13px;
+		line-height: 1.3;
+		font-weight: 600;
+		color: #5f5c52;
 	}
 
-	.card-frame-list {
+	.card-frame-rows {
 		list-style: none;
 		margin: 0;
 		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
 	}
 
 	.card-frame-row {
 		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding-top: 10px;
+		border-top: 1px solid #eeede8;
+	}
+
+	.card-frame-row:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	.row-title {
+		font-size: 14px;
+		line-height: 1.35;
+		font-weight: 600;
+		color: #141824;
+	}
+
+	.row-meta {
+		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--hx-space-3);
-		min-height: 44px;
-		padding: var(--hx-space-3) var(--hx-space-4);
-		border-bottom: 1px solid var(--hx-border);
+		gap: 10px;
+		font-size: 12px;
+		line-height: 1.35;
+		color: #5f5c52;
 	}
 
-	.card-frame-row:last-child {
-		border-bottom: none;
-	}
-
-	.card-frame-main {
-		min-width: 0;
-	}
-
-	.card-frame-title {
+	.card-frame-empty {
 		margin: 0;
-		font-size: var(--hx-font-size-body);
-	}
-
-	.card-frame-meta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--hx-space-2);
-		margin: var(--hx-space-1) 0 0;
-		color: var(--hx-text-muted);
-		font-size: var(--hx-font-size-caption);
-	}
-
-	.card-frame-due {
-		padding: 0 var(--hx-space-2);
-		border-radius: var(--hx-radius-pill);
-		border: 1px solid var(--hx-border);
-		background: var(--hx-surface-muted);
-		color: var(--hx-text);
-	}
-
-	.card-frame-actions {
-		display: flex;
-		flex: none;
-		gap: var(--hx-space-2);
-	}
-
-	.card-frame-icon svg {
-		width: 16px;
-		height: 16px;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-
-	.card-frame-icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 32px;
-		height: 32px;
-		border: 1px solid var(--hx-border);
-		border-radius: var(--hx-radius-pill);
-		color: var(--hx-text-muted);
+		font-size: 13px;
+		color: #5f5c52;
 	}
 </style>

@@ -1,0 +1,38 @@
+{
+  "components": {
+    "vault-heading-controls": {
+      "part": "vault-heading-controls",
+      "path": "packages/hub/src/components/projects-sessions/VaultView.svelte",
+      "planSha256": "4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97",
+      "codeSha256": "b7f584340f067c6790ece9c6f3e058621e7bff3f0e44a84e98d0918025dd5fdb",
+      "item": "8ag3qc"
+    },
+    "vault-requests": {
+      "part": "vault-requests",
+      "path": "packages/hub/src/components/projects-sessions/VaultRequests.svelte",
+      "planSha256": "4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97",
+      "codeSha256": "b7f584340f067c6790ece9c6f3e058621e7bff3f0e44a84e98d0918025dd5fdb",
+      "item": "8ag3qc"
+    },
+    "vault-chief": {
+      "part": "vault-chief",
+      "path": "packages/hub/src/components/projects-sessions/VaultChief.svelte",
+      "planSha256": "4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97",
+      "codeSha256": "b7f584340f067c6790ece9c6f3e058621e7bff3f0e44a84e98d0918025dd5fdb",
+      "item": "8ag3qc"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "4236cdbc7f1327aee91a57f163f9a90fba5f5c74f0ec8c0ae02850b503f5bd97",
+      "codeSha256": "b7f584340f067c6790ece9c6f3e058621e7bff3f0e44a84e98d0918025dd5fdb",
+      "item": "8ag3qc"
+    }
+  },
+  "landed-parts": [
+    "vault-heading-controls",
+    "vault-requests",
+    "vault-chief",
+    "CardFrame"
+  ]
+}
