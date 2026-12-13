@@ -6,7 +6,16 @@ import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
 
 const MUSE_MODEL_RE = /^muse-ember-[\w.-]+$/i;
-const VALID_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
+const VALID_EFFORTS = new Set([
+	'none',
+	'minimal',
+	'low',
+	'medium',
+	'high',
+	'xhigh',
+	'max',
+	'ultra'
+]);
 
 export const MUSE_ENV = {
 	NODE_OPTIONS: undefined,
@@ -121,5 +130,23 @@ export async function museSubscription(
 			)
 		);
 		return { model, costUsd: 0, data: decodeMuseReply(request, retryOutput) };
+	}
+}
+
+// Only retry a caller's explicit schema rejection. Never replay the step or its host actions.
+export async function withMuseSchemaRetry<T>(
+	model: string,
+	text: boolean,
+	prompt: string,
+	call: (input: string) => Promise<T>
+): Promise<T> {
+	try {
+		return await call(prompt);
+	} catch (error) {
+		if (text || !isMuseModel(model)) throw error;
+		if ((error as { code?: string } | null)?.code !== 'E_MUSE_BAD_OUTPUT') throw error;
+		return call(
+			prompt + '\nReturn only valid JSON matching the requested schema. Do not use code fences.'
+		);
 	}
 }

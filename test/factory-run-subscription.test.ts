@@ -42,15 +42,19 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 		outputTokens: 11
 	});
 	await expect(caller({ ...req, model: 'claude-legacy' })).resolves.toEqual(result);
-	await expect(caller({ ...req, model: 'muse-ember-1.1' })).resolves.toEqual(result);
+	await expect(caller({ ...req, model: 'muse-ember-1.1' })).resolves.toEqual({
+		...result,
+		model: 'muse-ember-1.1'
+	});
+	expect(read('muse-calls')).toContain('exec --model muse-ember-1.1');
 	set('fail', 'model is unavailable');
 	await expect(caller(req)).resolves.toEqual({ ...result, model: 'gpt-6.1-terra' });
 	const calls = read('calls').trim().split('\n');
-	expect(calls).toHaveLength(5);
+	expect(calls).toHaveLength(4);
 	for (const [i, args] of calls.entries()) {
-		expect(args).toContain(i === 4 ? 'gpt-6.1-terra' : 'gpt-6-luna');
+		expect(args).toContain(i === 3 ? 'gpt-6.1-terra' : 'gpt-6-luna');
 		expect(args).toContain(
-			i === 4 ? 'model_reasoning_effort="low"' : 'model_reasoning_effort="medium"'
+			i === 3 ? 'model_reasoning_effort="low"' : 'model_reasoning_effort="medium"'
 		);
 		expect(args).toContain('forced_login_method="chatgpt"');
 		expect(args).toContain('model_provider="openai"');
@@ -68,7 +72,7 @@ it('uses only forced ChatGPT for Luna and legacy requests, with a single Terra l
 	});
 	set('status', 'Logged in using an API key');
 	await expect(caller(req)).rejects.toMatchObject({ code: 'E_MODEL_AUTH' });
-	expect(read('calls').trim().split('\n')).toHaveLength(8);
+	expect(read('calls').trim().split('\n')).toHaveLength(7);
 });
 
 it('preserves raw text, system instructions and facts on an unpinned live step without paid calls', async () => {
