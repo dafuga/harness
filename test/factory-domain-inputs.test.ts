@@ -94,6 +94,7 @@ it('builds the exact-step design goal and the pinned Ember stage sequence', () =
 	const goal = domainFactoryGoal(tasks);
 	for (const step of tasks.steps)
 		expect(goal).toContain(`${step.id} port ${step.port} ${step.apiRequest}`);
+	expect(goal).toContain('Declare no outside actions');
 	const stages = domainFactoryStages(tasks, { designCommit: 'abc123', planCommit: 'def456' });
 	expect(stages.map((s) => s.stage)).toEqual([
 		'design',
