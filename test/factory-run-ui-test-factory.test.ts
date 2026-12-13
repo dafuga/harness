@@ -22,6 +22,7 @@ import {
 	boundUiTestFactoryHandler,
 	plannedStateProps
 } from '../src/commands/development-tooling/factory-command/factoryRunUiTestFactory';
+import { executeFinishBuild } from '../output/built-factories/UIBuildFactory/steps/finish-build/finish-build';
 
 const item = 'UI-1042';
 const branch = 'build/' + item;
@@ -321,4 +322,47 @@ test('testerBag preserves planPath and uiTheme for TestFactory live state render
 		uiTheme: 'light',
 		projectId: 'test-hub'
 	});
+});
+
+test('finish-build accepts landed Svelte path for component/page build kind and still refuses mismatched targets', async () => {
+	const baseInput = {
+		'initial-receipt': {
+			item: '3992nz',
+			trackerItem: '3992nz',
+			branch: 'build/3992nz',
+			requestedBranch: 'build/3992nz',
+			name: 'PageHeading',
+			file: 'build.json',
+			from: pin,
+			target: 'component',
+			parts: ['PageHeading'],
+			mode: 'create',
+			mock: false
+		},
+		'landed-parts': {
+			branch: 'build/3992nz',
+			remote: 'origin',
+			target: 'packages/reports/src/built/components/PageHeading.svelte',
+			parts: ['PageHeading'],
+			updated: 1
+		},
+		'test-factory-result': { ok: true, passed: true }
+	};
+	const git = async () => ({ ok: true, branch: 'build/3992nz' });
+	const out = await executeFinishBuild(baseInput, { git });
+	expect((out.receipt as Record<string, unknown>).target).toBe('component');
+	expect((out.receipt as Record<string, unknown>).status).toBe('completed');
+
+	await expect(
+		executeFinishBuild(
+			{
+				...baseInput,
+				'initial-receipt': {
+					...baseInput['initial-receipt'],
+					target: 'packages/reports/src/built/components/Other.svelte'
+				}
+			},
+			{ git }
+		)
+	).rejects.toThrow(/Landed target differs from the requested target/);
 });

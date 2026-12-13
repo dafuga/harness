@@ -74,7 +74,8 @@ function completedBuild(initial: Record<string, unknown>, landed: Record<string,
 	const target = text(landed.target) ?? text(initial.target);
 	if (!Array.isArray(parts) || !parts.length || parts.some((part) => !text(part)) || !target)
 		fail('INVALID_BUILD_REQUEST', 'Missing landed parts or target');
-	if (initial.target && target !== initial.target)
+	const isBuildKind = initial.target === 'component' || initial.target === 'page';
+	if (initial.target && target !== initial.target && !(isBuildKind && target.endsWith('.svelte')))
 		fail('INVALID_BUILD_REQUEST', 'Landed target differs from the requested target');
 	if (
 		Array.isArray(initial.parts) &&
@@ -93,7 +94,7 @@ function completedBuild(initial: Record<string, unknown>, landed: Record<string,
 		name: text(initial.name) ?? 'ui-build-factory',
 		file: text(initial.file) ?? 'build.json',
 		from: text(initial.from) ?? 'main',
-		target,
+		target: isBuildKind ? String(initial.target) : target,
 		parts: [...parts],
 		mode: text(initial.mode) ?? 'resume',
 		mock: initial.mock === true,
