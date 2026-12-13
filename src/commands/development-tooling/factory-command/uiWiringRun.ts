@@ -91,9 +91,17 @@ async function resolvePlan(
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
 		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const base = wiring.parse({ ...planUi(ctx.root, target, planningInventory(input), proposal), kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
+	const base = wiring.parse({
+		...planUi(ctx.root, target, planningInventory(input), proposal),
+		kind,
+		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
+	});
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
-	return wiring.parse({ ...base, ...(captured.views.length ? { views: captured.views } : {}), ...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {}) });
+	return wiring.parse({
+		...base,
+		...(captured.views.length ? { views: captured.views } : {}),
+		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
+	});
 }
 async function save(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
