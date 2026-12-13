@@ -86,6 +86,58 @@ async function invokeModuleTests(deps: StepCallDeps, request: Record<string, unk
 	return verifyModuleChild(deps, request);
 }
 
+async function testedPartTester(deps: StepCallDeps, request: Record<string, unknown>) {
+	if (!deps.cfg.mock || !deps.options.testActions?.has('part-tester:run')) return undefined;
+	const result = await deps.ctx.outsideAdapter('part-tester', 'run', request);
+	if (result.ok !== true || result.passed !== true)
+		throw coded('PART_REVIEW_FAILED', 'UI part tester returned no pass result');
+	return result;
+}
+
+function rejectPartTesterOverrides(request: Record<string, unknown>) {
+	for (const key of 'ui-part-code prepared-targets judge-rows module-test-result planCommit planSha256'.split(
+		' '
+	)) {
+		if (Object.hasOwn(request, key))
+			throw coded(
+				'PART_REVIEW_FAILED',
+				'UI part tester does not accept caller-supplied runner inputs'
+			);
+	}
+}
+
+async function runPartTester(deps: StepCallDeps, request: Record<string, unknown>) {
+	// Mock replay answers from scripts; only a testActions opt-in reaches
+	// the test adapter above, which decides the pass/fail mapping.
+	const tested = await testedPartTester(deps, request);
+	if (tested) return tested;
+	rejectPartTesterOverrides(request);
+	const declared = declaredCall(deps.cfg, 'run-module-unit-tests', 'ModuleUnitTestFactory');
+	const modes = moduleModes(declared);
+	const inputs = {
+		planCommit: deps.ctx.bag.planCommit,
+		planSha256: deps.ctx.bag.planSha256,
+		'prepared-targets': deps.ctx.bag['prepared-targets'],
+		'judge-rows': deps.ctx.bag['judge-rows'],
+		'ui-part-code': deps.ctx.bag['ui-part-code'],
+		'module-test-result': deps.ctx.bag['module-test-result']
+	};
+	checkedUiModuleResult(
+		inputs['module-test-result'] as Record<string, unknown>,
+		inputs,
+		deps.cfg.mock ? ['mock'] : modes
+	);
+	const { bindUiPartTester } = await import('./factoryRunUiPartTester');
+	const result = await deps.ctx.outsideAdapter(
+		'part-tester',
+		'run',
+		bindUiPartTester(request, inputs)
+	);
+	if (result.ok !== true || result.passed !== true)
+		throw coded('PART_REVIEW_FAILED', 'UI part tester returned no pass result');
+	return result;
+}
+
 function targetPrepareRequest(ctx: FactoryRunContext, request: Record<string, unknown>) {
 	return {
 		item: ctx.bag.item,
@@ -125,6 +177,7 @@ export async function stepOutsideAdapter(
 ) {
 	const key = family + ':' + action;
 	if (deps.ui && key === 'module-tests:invoke') return invokeModuleTests(deps, request);
+	if (deps.ui && key === 'part-tester:run') return runPartTester(deps, request);
 	if (deps.ui && key === 'target:prepare')
 		return deps.ctx.outsideAdapter(family, action, targetPrepareRequest(deps.ctx, request));
 	if (!deps.ui || key !== 'test-factory:invoke')

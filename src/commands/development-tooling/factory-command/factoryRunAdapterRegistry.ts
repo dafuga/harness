@@ -140,6 +140,10 @@ export const EXTENDED_HANDLERS: Record<
 		const { runBoundUiModuleTests } = await import('./factoryRunUiModuleTests');
 		return runBoundUiModuleTests(req);
 	},
+	'part-tester:run': async (root, req, outDir) => {
+		const { runBoundUiPartTester } = await import('./factoryRunUiPartTester');
+		return runBoundUiPartTester(root, req, outDir ?? root);
+	},
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.
