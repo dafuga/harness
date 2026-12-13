@@ -1390,4 +1390,13 @@ test('Settings v13 plan fails closed on /api/hub-home snapshot, local-only serve
 			{ factories: [], endpoints: [] }
 		)
 	).toBe('GET /api/projects/:projectId/parts/overview');
+	// Main Hub catalogue now includes ReadSession, ReadDevices, ReadComputers with typed non-secret results
+	const authEp = cat.catalogue.endpoints.find((e) => e.method === 'GET' && e.path === '/api/auth/status');
+	expect(authEp?.response.name).toBe('AuthStatus');
+	expect(JSON.stringify(authEp?.response)).toContain('"name"');
+	expect(JSON.stringify(authEp?.response)).not.toMatch(/token|sessionId/i);
+	const devEp = cat.catalogue.endpoints.find((e) => e.method === 'GET' && e.path === '/api/account/devices');
+	expect(devEp?.response.name).toBe('AccountDeviceInventory');
+	const compEp = cat.catalogue.endpoints.find((e) => e.method === 'GET' && e.path === '/api/remote/hosts');
+	expect(compEp?.response.name).toBe('ReadComputersResult');
 });

@@ -19,9 +19,10 @@ const ENTRY_FILES = [
 	'packages/hub/src/routes/tracker-overview/overviewClient.ts'
 ];
 const OPTIONAL_ENTRY_FILES = [
- ...['needsYou','plans','agents','reminders','vaultRequests','scheduled','feedback'].map(name=>'packages/hub/src/components/projects-sessions/'+name+'Client.ts'),
+ ...['needsYou','plans','agents','reminders','vaultRequests','scheduled','feedback','devices','computers'].map(name=>'packages/hub/src/components/projects-sessions/'+name+'Client.ts'),
 	'packages/hub/src/components/projects-sessions/tasksClient.ts',
-	'packages/hub/src/components/projects-sessions/operationClient.ts'
+	'packages/hub/src/components/projects-sessions/operationClient.ts',
+	'packages/hub/src/utils/accounts-access/browserAuth.ts'
 ];
 
 function fail(reason: string): never {

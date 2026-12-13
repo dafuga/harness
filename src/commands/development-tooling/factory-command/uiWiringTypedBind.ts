@@ -51,8 +51,11 @@ function matchesName(candidates: string[], wanted: string[]): boolean {
 function verifiedResponseOutputs(ep: HubEndpointProjection): string[] {
 	if (ep.method !== 'GET') return [];
 	const { kind, name, variants } = ep.response;
-	if (ep.path === '/api/projects' && kind === 'array' && name === 'ProjectSummary[]' && variants?.[0]?.name === 'ProjectSummary') return ['projects'];
+	if (ep.path === '/api/projects' && kind === 'array' && name === 'ProjectSummary[]' && variants?.[0]?.name === 'ProjectSummary') return ['projects', 'request'];
 	if (ep.path === '/api/projects/:projectId' && kind === 'interface' && name === 'ProjectSummary') return ['project'];
+	if (ep.path === '/api/auth/status' && kind === 'interface' && name === 'AuthStatus') return ['session', 'request'];
+	if (ep.path === '/api/account/devices' && kind === 'interface' && name === 'AccountDeviceInventory') return ['devices', 'request'];
+	if (ep.path === '/api/remote/hosts' && kind === 'interface' && name === 'ReadComputersResult') return ['computers', 'request'];
 	if (/^\/api\/projects\/:projectId\/parts\/(?:pages|components|factories)\/:partId$/.test(ep.path) && kind === 'interface') return ['part'];
 	if (ep.path === '/api/projects/:projectId/parts/overview' && kind === 'interface') return ['overview'];
 	if (/^\/api\/projects\/:projectId\/parts\/(?:pages|components|factories)$/.test(ep.path) && kind === 'array') return ['parts', 'pages', 'components', 'factories'];

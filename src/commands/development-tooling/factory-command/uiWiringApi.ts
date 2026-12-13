@@ -125,6 +125,10 @@ export function resolveStepApiRequest(
 	if (binding.kind === 'action' && LOCAL_ONLY_STEP_RE.test(binding.step)) {
 		return 'local only';
 	}
+	if (binding.factory === 'ReadSession') return 'GET /api/auth/status';
+	if (binding.factory === 'SignOut') return 'POST /api/auth/logout';
+	if (binding.factory === 'ReadDevices') return 'GET /api/account/devices';
+	if (binding.factory === 'ReadComputers') return 'GET /api/remote/hosts';
 	if (binding.factory === 'ReadPartsOverview') return 'GET /api/projects/:projectId/parts/overview';
 	if (binding.factory === 'ReadPartsList' || binding.factory === 'ReadPartDetail') {
 		const ctx = `${binding.component ?? ''} ${binding.label}`;
