@@ -49,14 +49,19 @@ export const wiring = z.strictObject({
 });
 
 const hubSpecFor = (target: string) => HUB_SPECS.find((s) => s.re.test(target.trim()));
-export const isHubComponentTarget = (target: string): boolean => Boolean(hubSpecFor(target));
+const isPageHeadingTarget = (target: string) => /(?:^|\/)PageHeading(?:\.svelte)?$/.test(target.trim());
+const PAGE_HEADING_BUILT = 'packages/reports/src/built/components/PageHeading.svelte';
+export const isHubComponentTarget = (target: string): boolean => Boolean(hubSpecFor(target)) || isPageHeadingTarget(target);
 export function hubComponentPath(root: string, target: string): string | undefined {
+	if (isPageHeadingTarget(target)) return PAGE_HEADING_BUILT;
 	const spec = hubSpecFor(target);
 	if (!spec) return undefined;
 	const found = rebindComponentPath(root, `src/components/${spec.name}.svelte`, false);
 	return found?.startsWith('packages/reports/src/built/components/') ? found : spec.component;
 }
 export function correctHubComponentBindings<T extends PlanRow>(root: string, target: string, rows: readonly T[]): T[] {
+	if (isPageHeadingTarget(target))
+		return rows.map((row) => ({ ...row, component: PAGE_HEADING_BUILT, factory: 'ui-local', step: row.prop, port: row.prop, apiRequest: 'local only' }));
 	const spec = hubSpecFor(target);
 	if(target==='HubPagesShell')return rows.map(row=>{
  if(row.kind==='route')return row;

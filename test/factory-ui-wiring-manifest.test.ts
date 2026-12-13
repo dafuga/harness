@@ -909,3 +909,29 @@ test('all Hub composition pages pin PageHeading and typed cards instead of Secti
 		apiRequest: 'GET /api/projects/:projectId/parts/pages/:partId'
 	});
 });
+
+test('PageHeading standalone component binds all fields as ui-local without PageHeadingFactory', () => {
+	const inferred = mergeInferredProposal(
+		process.cwd(),
+		{
+			kind: 'component',
+			'target name': 'PageHeading',
+			domElements: [
+				{ tag: 'h1', selector: 'h1#ny-title', field: 'title', label: 'Page title' },
+				{ tag: 'p', selector: 'p.ny-summary', field: 'subtitle', label: 'Optional subtitle' },
+				{ tag: 'span', selector: 'span.hx-pill', field: 'countLabel', label: 'Optional count pill' }
+			]
+		},
+		{
+			bindings: [
+				{ kind: 'field', selector: 'h1#ny-title', label: 'title', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
+				{ kind: 'field', selector: 'p.ny-summary', label: 'subtitle', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'subtitle', factory: 'PageHeadingFactory', step: 'load-subtitle', port: 'subtitle' },
+				{ kind: 'field', selector: 'span.hx-pill', label: 'countLabel', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'countLabel', factory: 'ui-local', step: 'countLabel', port: 'countLabel', apiRequest: 'local only' }
+			],
+			states: []
+		}
+	);
+	expect(inferred.bindings.map((b) => b.prop).sort()).toEqual(['countLabel', 'subtitle', 'title']);
+	expect(inferred.bindings.every((b) => b.factory === 'ui-local' && b.apiRequest === 'local only')).toBe(true);
+	expect(inferred.bindings.every((b) => b.component === 'packages/reports/src/built/components/PageHeading.svelte')).toBe(true);
+});
