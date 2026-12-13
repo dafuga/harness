@@ -7,6 +7,7 @@ import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './fact
 import { prepareUiTargets } from './factoryRunUiTargets';
 import { runBoundUiRegistryUpdate } from './factoryRunUiRegistryUpdate';
 import { DATA_MODULE_HANDLERS } from './factoryRunDataModule';
+import { redactGitDiagnostic, replayCommitOnRemote } from './factoryRunUiWaveCommit';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -16,13 +17,26 @@ function run(cmd: string, args: string[], cwd: string): string {
 	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
 }
 
+function gitErrorText(error: unknown): string {
+	if (!error || typeof error !== 'object') return '';
+	const rec = error as { stderr?: unknown; stdout?: unknown; message?: unknown };
+	const parts = [rec.stderr, rec.stdout].filter((v) => typeof v === 'string' && v.trim()) as string[];
+	if (parts.length) return parts.join(' ');
+	return typeof rec.message === 'string' ? rec.message : '';
+}
+
 function pushGit(cwd: string, ...args: string[]) {
 	try {
 		const options = { cwd, timeout: 60_000, encoding: 'utf8', stdio: 'pipe' } as const;
 		return execFileSync('git', args, options).trimEnd();
-	} catch {
-		// Avoid disclosing remote URLs in Git diagnostics.
-		throw coded('E_GIT_PUSH_FAILED', 'Could not resolve, push or verify the requested Git ref');
+	} catch (error) {
+		const detail = redactGitDiagnostic(gitErrorText(error));
+		throw coded(
+			'E_GIT_PUSH_FAILED',
+			detail
+				? `Could not resolve, push or verify the requested Git ref (${detail})`
+				: 'Could not resolve, push or verify the requested Git ref'
+		);
 	}
 }
 
@@ -39,7 +53,7 @@ function pushTarget(root: string, ref: string) {
 		? pushGit(root, 'rev-parse', '--verify', pin + '^{commit}')
 		: pushGit(root, 'show-ref', '--verify', '--hash', dest);
 	if (pin && pin !== sha) throw coded('E_BAD_ACTION_REQUEST', 'Invalid commit pin');
-	return { dest, sha };
+	return { dest, sha, pinned: Boolean(pin) };
 }
 
 function checkRemote(root: string, remote: unknown): asserts remote is string {
@@ -54,15 +68,47 @@ export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	const { ref = request.branch, remote = 'origin' } = request;
 	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
-	const { dest, sha } = pushTarget(root, ref);
+	const { dest, sha: initialSha, pinned } = pushTarget(root, ref);
 	checkRemote(root, remote);
-	const spec = sha + ':' + dest;
 	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
-	const result = pushGit(root, 'push', ...flags, '--', remote, spec);
-	const updated = /^[ *]\t/m.test(result); // New ref or fast-forward, never '=' (no-op).
-	if (!updated || pushGit(root, 'ls-remote', '--refs', '--', remote, dest) !== sha + '\t' + dest)
-		throw coded('E_GIT_PUSH_FAILED', 'No verified update to the requested Git ref');
-	return { ok: true, ref };
+	let sha = initialSha;
+	const maxAttempts = pinned ? 1 : 3;
+	for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+		const spec = sha + ':' + dest;
+		let result: string;
+		try {
+			const options = { cwd: root, timeout: 60_000, encoding: 'utf8', stdio: 'pipe' } as const;
+			result = execFileSync('git', ['push', ...flags, '--', remote, spec], options).trimEnd();
+		} catch (error) {
+			const raw = gitErrorText(error);
+			const moved = /non-fast-forward|fetch first|\[rejected\]/i.test(raw);
+			if (!pinned && moved && attempt < maxAttempts) {
+				pushGit(root, 'fetch', '--no-tags', '--', remote, dest);
+				const remoteTip = pushGit(root, 'rev-parse', '--verify', 'FETCH_HEAD^{commit}');
+				sha = replayCommitOnRemote(root, dest, sha, remoteTip);
+				continue;
+			}
+			const detail = redactGitDiagnostic(raw);
+			throw coded(
+				'E_GIT_PUSH_FAILED',
+				detail
+					? `Could not resolve, push or verify the requested Git ref (${detail})`
+					: 'Could not resolve, push or verify the requested Git ref'
+			);
+		}
+		const updated = /^[ *]\t/m.test(result); // New ref or fast-forward, never '=' (no-op).
+		if (!updated || pushGit(root, 'ls-remote', '--refs', '--', remote, dest) !== sha + '\t' + dest) {
+			const detail = redactGitDiagnostic(result || 'remote ref mismatch');
+			throw coded(
+				'E_GIT_PUSH_FAILED',
+				detail
+					? `No verified update to the requested Git ref (${detail})`
+					: 'No verified update to the requested Git ref'
+			);
+		}
+		return { ok: true, ref };
+	}
+	throw coded('E_GIT_PUSH_FAILED', 'Could not resolve, push or verify the requested Git ref');
 }
 
 export const DESIGN_ACTIONS: Record<string, [string, string]> = {

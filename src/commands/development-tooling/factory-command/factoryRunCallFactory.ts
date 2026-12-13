@@ -20,6 +20,12 @@ import {
 } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 import { bindUiRegistryChild, uiRegistryEvidence } from './factoryRunUiRegistryUpdate';
+import {
+	commitUiCompletedReceipt,
+	commitUiWaveParts,
+	hasLocalBranchRef,
+	localBranchHash
+} from './factoryRunUiWaveCommit';
 import type { runFactory } from './factoryRunRunner';
 import type { runFactoryRunStep } from './factoryRunStep';
 
@@ -182,6 +188,8 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 	let moduleInputs: Record<string, unknown> | undefined;
 	let moduleVerified: Record<string, unknown> | undefined;
 	let registryLand: Record<string, unknown> | undefined;
+	let waveCommit: string | undefined;
+	const projectRoot = options.uiProjectRoot ?? cfg.root;
 	const callFactory: FactoryCallFactoryCaller = async (request) => {
 		called = true;
 		const result = await caller(request);
@@ -300,7 +308,24 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		registryLand = verified;
 		return verified;
 	};
+	const runGitPushBranch: FactoryOutsideAdapter = async (family, action, request) => {
+		const branch = typeof request.branch === 'string' ? request.branch : '';
+		let landedWave = false;
+		if (!cfg.mock && branch && hasLocalBranchRef(projectRoot, branch)) {
+			if (ctx.bag['test-factory-result'] && waveCommit) {
+				await commitUiCompletedReceipt(projectRoot, branch, ctx.bag, waveCommit);
+			} else if (ctx.bag['part-review-result'] && ctx.bag['ui-part-code'] && !waveCommit) {
+				waveCommit = commitUiWaveParts(projectRoot, branch, ctx.bag).commit;
+				landedWave = true;
+			}
+		}
+		const pushed = await ctx.outsideAdapter(family, action, request);
+		if (landedWave && branch) waveCommit = localBranchHash(projectRoot, branch) ?? waveCommit;
+		return pushed;
+	};
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
+		if (ui && family + ':' + action === 'git:push-branch')
+			return runGitPushBranch(family, action, request);
 		if (ui && family + ':' + action === 'module-tests:invoke')
 			return runModuleTests(family, action, request);
 		if (ui && family + ':' + action === 'part-tester:run')
