@@ -90,6 +90,8 @@ export const taskResponsibilities = {
 	ownership: [
 		{ selector: '.ny-back', label: 'Back to Tasks', component: taskPage, prop: 'onBack', category: 'ui-only-local-control' as const, reason: 'Page Back navigation' },
 		{ selector: '.ny-glyph--mark', label: 'Project mark', component: taskPage, prop: 'mark', category: 'ui-only-local-control' as const, reason: 'Project mark icon' },
+		{ selector: '.ny-eyebrow', label: 'Project name', component: taskPage, prop: 'project', category: 'verified-business' as const },
+		{ selector: '#ny-title', label: 'Task title', component: taskPage, prop: 'title', category: 'verified-business' as const },
 		{ selector: '.ny-status', label: 'Status', component: taskPage, prop: 'status', category: 'ui-only-local-control' as const, reason: 'Status badge presentation' },
 		{ selector: '.ny-task-start strong', label: 'Started', component: statusCard, prop: 'started', category: 'ui-only-formatting' as const, formattingHelper: 'boardTime', rawInputs: ['id', 'startedAt'] },
 		{ selector: 'TaskDetailStatus.id', label: 'Task identifier', component: statusCard, prop: 'id', category: 'verified-business' as const, nonvisual: true },

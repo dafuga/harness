@@ -36,11 +36,12 @@ function categoryClass(category: Responsibilities['ownership'][number]['category
 	if (category.startsWith('ui-only')) return 'resp-tag ui';
 	return 'resp-tag warn';
 }
-export function responsibilitiesText(resp?: Responsibilities): string[] {
+export function responsibilitiesText(resp?: Responsibilities, kind: 'page' | 'component' = 'page'): string[] {
 	if (!resp) return [];
+	const topHeading = kind === 'component' ? '## Component scope' : '## Page composition and navigation';
 	const lines: string[] = [
 		'',
-		'## Page composition and navigation',
+		topHeading,
 		`- Page • ${resp.page.component} • owns: ${resp.page.owns.join('; ')} • children: ${resp.page.childComponents.join(', ') || 'none'}`,
 		...resp.page.navigation.map(
 			(n) => `- Nav • ${n.label} (${n.selector}) • kind: ${n.kind}${n.target ? ` → ${n.target}` : ''}`
@@ -156,9 +157,10 @@ function ownershipAndApprovalsHtml(resp: Responsibilities): string {
 <div class="wiring-panel" data-approval-requirements><ul class="resp-list">${approvals || '<li>No new approvals required</li>'}</ul></div>`;
 }
 
-export function responsibilitiesHtml(resp?: Responsibilities): string {
+export function responsibilitiesHtml(resp?: Responsibilities, kind: 'page' | 'component' = 'page'): string {
 	if (!resp) return '';
-	return `<h2>Page composition &amp; navigation</h2>
+	const topHeading = kind === 'component' ? 'Component scope' : 'Page composition &amp; navigation';
+	return `<h2>${topHeading}</h2>
 ${pageCompositionHtml(resp.page)}
 <h2>Component breakdown</h2>
 <div class="resp-grid" data-component-breakdown>${componentsHtml(resp.components)}</div>

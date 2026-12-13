@@ -72,7 +72,7 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 		'',
 		'## UI states',
 		...states,
-		...responsibilitiesText(plan.responsibilities),
+		...responsibilitiesText(plan.responsibilities, plan.kind ?? 'page'),
 		'',
 		...plan.issues.map((i) => '- Review • ' + i),
 		''
@@ -107,7 +107,7 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 export function wiringSheet(plan: z.infer<typeof wiring>) {
 	const e = escape;
 	const summary = reviewSummary(plan);
-	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
+	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}${plan.mock ? ' (mock)' : ''}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
 	const cards = plan.bindings.map(
 		(
 			b
@@ -123,7 +123,7 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
  ${missingFactories(plan)
 		.map((f) => '<aside>Missing factory · ' + e(f) + ' · register before assembly</aside>')
 		.join('')}
- ${responsibilitiesHtml(plan.responsibilities)}
+ ${responsibilitiesHtml(plan.responsibilities, plan.kind ?? 'page')}
  ${annotatedViewsHtml(plan.views, plan.responsibilities)}
  <h2>Wiring</h2><div class="wiring-panel" data-wiring-panel>${wiringPanelHtml(plan)}</div>
  <h2>Actions and data · ${cards.length}</h2><section>${cards.join('')}</section>

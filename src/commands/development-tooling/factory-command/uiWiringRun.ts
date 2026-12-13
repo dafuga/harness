@@ -9,6 +9,7 @@ import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
 import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
 import { planUi, uiStates, wiring } from './uiWiringPlan';
+import { proposeUiWiring } from './uiWiringPropose';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
@@ -81,27 +82,20 @@ function inferredWiring(value: unknown) {
 	const dn = record.safeParse(rec.dataNeeds).data;
 	return dn?.uiWiring;
 }
+const targetName = (input: Record<string, unknown>) =>
+	String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
+
 async function resolvePlan(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
 	input: Record<string, unknown>
 ) {
-	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
-	const proposal =
-		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const proposalWithKind =
-		proposal && typeof proposal === 'object' ? { ...proposal, kind } : proposal;
-	const base = wiring.parse({
-		...planUi(ctx.root, target, planningInventory(input), proposalWithKind),
-		kind,
-		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
-	});
+	const inferredRaw = inferredWiring(input[infer]);
+	const proposal = input.uiWiring ?? (ctx.cfg.mock && !inferredRaw ? proposeUiWiring(ctx.root, input) : mergeInferredProposal(ctx.root, input, inferredRaw));
+	const withKind = typeof proposal === 'object' && proposal ? { ...proposal, kind } : proposal;
+	const base = wiring.parse({ ...planUi(ctx.root, targetName(input), planningInventory(input), withKind), kind, mock: ctx.cfg.mock || undefined, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
-	return wiring.parse({
-		...base,
-		...(captured.views.length ? { views: captured.views } : {}),
-		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
-	});
+	return wiring.parse({ ...base, views: captured.views.length ? captured.views : undefined, stateThumbnails: captured.stateThumbnails.length ? captured.stateThumbnails : undefined });
 }
 async function save(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },

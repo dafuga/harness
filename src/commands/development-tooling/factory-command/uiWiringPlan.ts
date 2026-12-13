@@ -52,6 +52,7 @@ export const wiring = z.strictObject({
 	version: z.literal(1),
 	target: label,
 	kind: z.enum(['page', 'component']).optional(),
+	mock: z.boolean().optional(),
 	model: z.string().trim().min(1).max(160).optional(),
 	inventory: z
 		.array(z.object({ kind: z.enum(['action', 'field']), selector: label, label }))

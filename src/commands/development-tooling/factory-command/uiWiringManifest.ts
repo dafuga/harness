@@ -173,7 +173,7 @@ function mergeBindingLists(
 export function mergeInferredProposal(root: string, input: Record<string, unknown>, raw: unknown) {
 	const fallback = proposeUiWiring(root, input);
 	const rec = record.safeParse(raw).data;
-	if (!rec) return fallback;
+	if (!rec) return { bindings: fallback.bindings, states: fallback.states, missingProposal: true };
 	const parsedResp = responsibilitiesSchema.safeParse(rec.responsibilities);
 	const uiOnlySelectors = new Set(
 		(parsedResp.success ? parsedResp.data.ownership : [])

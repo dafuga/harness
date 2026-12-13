@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { withTempRepo } from './support/temporary';
 import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
+import { wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { measureBindings } from '../src/commands/development-tooling/factory-command/uiWiringMeasure';
 import inputs from '../output/built-factories/UIPlanFactory/plan-ui-mock.inputs.json';
@@ -108,4 +110,23 @@ test('public CLI plan ui generates TaskDetail page (10 markers) + TaskDetailStat
 		for (const attr of ['data-page-composition', 'data-component-breakdown', 'data-factory-boundaries', 'data-ownership-classification', 'data-approval-requirements']) {
 			expect(html).toContain(attr);
 		}
+		expect(html).toContain('(mock)');
 	}), 15000);
+
+test('flags omitted components, factories, and ownership, requires approval, and labels component scope', () =>
+	withTempRepo(({ root }) => {
+		const emptyResp = { page: { component: taskPage, owns: ['Page'], navigation: [], childComponents: [statusCard], approvalRequired: false }, components: [], factories: [], ownership: [], approvals: [] };
+		const pagePlan = planUi(root, 'TaskDetail', taskDomElements, { bindings: taskBindings, states: taskStates, responsibilities: emptyResp });
+		expect(pagePlan.issues.join('\n')).toContain(`Missing component breakdown entry for ${statusCard}`);
+		expect(pagePlan.issues).toContain('Missing capability factory breakdown');
+		expect(pagePlan.issues).toContain('Missing ownership classification for .ny-back');
+		expect(pagePlan.responsibilities?.approvals.some((a) => a.kind === 'page')).toBe(true);
+		const compPlan = planUi(root, 'TaskDetailStatus', taskDomElements.slice(5), { kind: 'component', bindings: taskBindings.slice(5), states: taskStates, responsibilities: { ...emptyResp, page: { ...emptyResp.page, component: statusCard, childComponents: [] } } });
+		expect(compPlan.issues).toContain('Missing component responsibility breakdown entry');
+		expect(compPlan.responsibilities?.approvals.some((a) => a.kind === 'component' && a.target === statusCard)).toBe(true);
+		expect(wiringSheet({ ...compPlan, kind: 'component' })).toContain('Component scope');
+		const missingLive = mergeInferredProposal(root, { kind: 'page', 'target name': 'TaskDetail', domElements: taskDomElements }, undefined);
+		const missingPlan = planUi(root, 'TaskDetail', taskDomElements, missingLive);
+		expect(missingPlan.issues).toContain('Needs review: planner omitted structured responsibility proposal');
+		expect(missingPlan.responsibilities).toBeUndefined();
+	}));

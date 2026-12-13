@@ -31,6 +31,8 @@ function buildApprovals(
 	const out: Responsibilities['approvals'] = [];
 	if (kind === 'page' && page.approvalRequired)
 		out.push({ kind: 'page', target: page.component, status: 'required', reason: 'Page composition, navigation, and child assembly require explicit approval' });
+	if (kind === 'component' && !components.length)
+		out.push({ kind: 'component', target: page.component, status: 'required', reason: 'Component requires explicit approval before build' });
 	for (const c of components)
 		if (c.approvalRequired)
 			out.push({ kind: 'component', target: c.component, status: 'required', reason: `Component (${c.decision}) requires explicit approval before build` });
@@ -144,6 +146,45 @@ function validateFactoryRefs(f: Responsibilities['factories'][number], bindings:
 	return { matched, allResolved };
 }
 
+function checkComponentGaps(opts: {
+	kind: 'page' | 'component';
+	pageComp: string;
+	childComponents: string[];
+	components: Responsibilities['components'];
+	bindings: BindingLike[];
+	items: ItemLike[];
+	issues: string[];
+}) {
+	const { kind, pageComp, childComponents, components, bindings, items, issues } = opts;
+	const compSet = new Set(components.map((c) => c.component));
+	if (kind === 'page') {
+		for (const comp of new Set(bindings.map((b) => b.component))) {
+			if (comp !== pageComp && !childComponents.includes(comp)) issues.push(`Omitted child component ${comp} from page.childComponents`);
+		}
+	} else if ((bindings.length || items.length) && !components.length) {
+		issues.push('Missing component responsibility breakdown entry');
+	}
+	for (const child of childComponents) if (!compSet.has(child)) issues.push(`Missing component breakdown entry for ${child}`);
+}
+
+function checkCoverageGaps(opts: {
+	kind: 'page' | 'component';
+	pageComp: string;
+	childComponents: string[];
+	components: Responsibilities['components'];
+	factories: Responsibilities['factories'];
+	ownership: Responsibilities['ownership'];
+	bindings: BindingLike[];
+	items: ItemLike[];
+	issues?: string[];
+}) {
+	if (!opts.issues) return;
+	checkComponentGaps({ ...opts, issues: opts.issues });
+	if (opts.bindings.length && !opts.factories.length) opts.issues.push('Missing capability factory breakdown');
+	const ownSels = new Set(opts.ownership.map((o) => o.selector));
+	for (const b of opts.bindings) if (!ownSels.has(b.selector)) opts.issues.push(`Missing ownership classification for ${b.selector}`);
+}
+
 export function reconcileResponsibilities(params: {
 	target: string;
 	kind: 'page' | 'component';
@@ -164,14 +205,8 @@ export function reconcileResponsibilities(params: {
 	});
 	const pageComp = params.proposed.page.component;
 	const childComponents = params.proposed.page.childComponents.filter((c) => c !== pageComp);
-	if (params.kind === 'page') {
-		for (const comp of new Set(params.bindings.map((b) => b.component))) {
-			if (comp !== pageComp && !childComponents.includes(comp)) {
-				params.issues?.push(`Omitted child component ${comp} from page.childComponents`);
-			}
-		}
-	}
 	const page = { ...params.proposed.page, childComponents, approvalRequired: params.kind === 'page' };
-	const components = params.proposed.components.filter((c) => params.kind === 'component' || c.component !== page.component).map((c) => ({ ...c, approvalRequired: c.decision === 'reuse' ? c.approvalRequired : true }));
+	const components = params.proposed.components.filter((c) => params.kind === 'component' || c.component !== pageComp).map((c) => ({ ...c, approvalRequired: c.decision === 'reuse' ? c.approvalRequired : true }));
+	checkCoverageGaps({ kind: params.kind, pageComp, childComponents, components, factories, ownership, bindings: params.bindings, items: params.items, issues: params.issues });
 	return responsibilitiesSchema.parse({ page, components, factories, ownership, approvals: buildApprovals(page, components, factories, params.kind) });
 }
