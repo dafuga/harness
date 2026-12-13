@@ -79,14 +79,6 @@ function catalogueFieldShape(
 	return undefined;
 }
 
-function mergeFields(
-	primary: Array<{ name: string; type?: string }>,
-	secondary: Array<{ name: string; type?: string }>
-): Array<{ name: string; type?: string }> {
-	const seen = new Set(primary.map((f) => f.name));
-	return [...primary, ...secondary.filter((f) => !seen.has(f.name))];
-}
-
 export function fieldPropShape(plan: WiringPlan, binding: Binding, root?: string): FieldPropShape {
 	const fromCat = catalogueFieldShape(root, binding);
 	const sample = fixtureSample(plan, binding.component, binding.prop);
@@ -97,7 +89,7 @@ export function fieldPropShape(plan: WiringPlan, binding: Binding, root?: string
 			: undefined;
 	const kind: FieldKind =
 		fromCat?.kind ?? sampleKind ?? (isCollectionProp(plan.target, binding.prop) ? 'array' : 'scalar');
-	const fields = mergeFields(fromCat?.fields ?? [], fieldsFromSample(sample));
+	const fields = fromCat?.fields.length ? fromCat.fields : fieldsFromSample(sample);
 	return {
 		component: binding.component,
 		prop: binding.prop,
@@ -105,6 +97,90 @@ export function fieldPropShape(plan: WiringPlan, binding: Binding, root?: string
 		...(fromCat?.typeName ? { typeName: fromCat.typeName } : {}),
 		fields
 	};
+}
+
+const CHILD_ROW_PROP_MATCH: Record<string, string[]> = {
+	agent: ['agents'],
+	project: ['projects'],
+	plans: ['plans'],
+	cards: ['tasks']
+};
+
+function resolvedRowShape(
+	root: string | undefined,
+	binding: Binding,
+	allBindings: readonly Binding[]
+): { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> } | undefined {
+	const direct = catalogueFieldShape(root, binding);
+	if (direct && direct.kind !== 'scalar' && direct.fields.length) return direct as { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> };
+	if (binding.factory !== 'ui-local') return undefined;
+	const parents = CHILD_ROW_PROP_MATCH[binding.prop];
+	if (!parents) return undefined;
+	const parentBinding = allBindings.find((b) => b.kind === 'field' && parents.includes(b.prop) && b.apiRequest && b.apiRequest !== 'local only');
+	const parentShape = parentBinding ? catalogueFieldShape(root, parentBinding) : undefined;
+	if (!parentShape || !parentShape.fields.length) return undefined;
+	const kind = binding.prop === 'plans' || binding.prop === 'cards' ? 'array' : 'object';
+	return { kind, typeName: parentShape.typeName, fields: parentShape.fields };
+}
+
+function checkRowKeys(
+	row: Record<string, unknown>,
+	allowed: Set<string>,
+	ctx: { state: string; target: string; typeName: string },
+	issues: string[]
+): void {
+	for (const key of Object.keys(row)) {
+		if (!allowed.has(key)) {
+			issues.push(
+				`State "${ctx.state}" fixtureProps "${ctx.target}" has unknown ${ctx.typeName} field "${key}" (allowed: ${[...allowed].join(', ')})`
+			);
+		}
+	}
+}
+
+/** Reject state.fixtureProps rows/objects containing fields absent from the bound operation's typed result. */
+export function fixtureRowShapeIssues(root: string, plan: Pick<WiringPlan, 'bindings' | 'states'>): string[] {
+	const issues: string[] = [];
+	for (const binding of plan.bindings) {
+		if (binding.kind !== 'field') continue;
+		const shape = resolvedRowShape(root, binding, plan.bindings);
+		if (!shape || !shape.fields.length) continue;
+		const allowed = new Set(shape.fields.map((f) => f.name));
+		const typeName = shape.typeName ?? 'row';
+		const target = `${binding.component}.${binding.prop}`;
+		for (const state of plan.states) {
+			if (!('fixtureProps' in state) || !state.fixtureProps) continue;
+			const val = state.fixtureProps[binding.component]?.[binding.prop];
+			if (val === undefined || val === null) continue;
+			if (shape.kind === 'array') {
+				if (!Array.isArray(val)) {
+					issues.push(`State "${state.name}" fixtureProps "${target}" must be an array of ${typeName}`);
+					continue;
+				}
+				for (const item of val)
+					if (isPlainObject(item)) checkRowKeys(item, allowed, { state: state.name, target, typeName }, issues);
+			} else if (isPlainObject(val)) {
+				checkRowKeys(val, allowed, { state: state.name, target, typeName }, issues);
+			}
+		}
+	}
+	return [...new Set(issues)];
+}
+
+/** Prompt section listing exact typed row fields for every operation-backed binding during infer-data. */
+export function operationRowShapesPrompt(root: string, bindings: readonly Binding[]): string {
+	const rows = bindings
+		.filter((b) => b.kind === 'field')
+		.map((b) => {
+			const shape = resolvedRowShape(root, b, bindings);
+			return shape ? { component: b.component, prop: b.prop, kind: shape.kind, typeName: shape.typeName, allowedFields: shape.fields.map((f) => f.name) } : undefined;
+		})
+		.filter((r): r is NonNullable<typeof r> => Boolean(r));
+	if (!rows.length) return '';
+	return (
+		'Typed operation row shapes (every fixtureProps row/object for these props MUST use ONLY the exact allowedFields listed below; unknown or invented fields are rejected): ' +
+		JSON.stringify(rows)
+	);
 }
 
 export function nonScalarFieldKinds(plan: WiringPlan, component: string): Map<string, 'array' | 'object'> {

@@ -21,6 +21,7 @@ import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { wireDesignStep } from './uiDesignRun';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
+import { fixtureRowShapeIssues } from './uiWiringPropShapes';
 import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
 
@@ -90,12 +91,12 @@ function resolveWiring(root: string, rawInput: Record<string, unknown>, inferred
 					inferredOverride === undefined ? inferredWiring(input[infer]) : inferredOverride
 				);
 	const plan=planUi(root,target,planningInventory(input),proposal);
- plan.issues.push(...widgetStateIssues(target,plan.states));
+ plan.issues.push(...widgetStateIssues(target,plan.states), ...fixtureRowShapeIssues(root, plan));
  return {input,target,plan};
 }
-function assertStateFixtures(cfg: FactoryRunConfig, target: string, base: z.infer<typeof wiring>) {
+function assertStateFixtures(cfg: FactoryRunConfig, root: string, target: string, base: z.infer<typeof wiring>) {
 	if (cfg.mock || !isStrictHub(target)) return;
-	const errors = [...widgetStateIssues(target,base.states), ...stateFixtureIssues(base)];
+	const errors = [...widgetStateIssues(target,base.states), ...stateFixtureIssues(base), ...fixtureRowShapeIssues(root, base)];
 	if (errors.length)
 		throw Object.assign(new Error(errors.slice(0, 8).join(' / ')), { code: 'E_CHECK_FAILED' });
 }
@@ -107,7 +108,7 @@ async function resolvePlan(
 	const { input, target, plan } = resolveWiring(ctx.root, rawInput);
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const base = wiring.parse({ ...plan, kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
-	assertStateFixtures(ctx.cfg, target, base);
+	assertStateFixtures(ctx.cfg, ctx.root, target, base);
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	const design = resolveUiWiringDesign(ctx.root, input, target);
 	const framingIssues = designFramingIssues(target, kind, design);

@@ -706,3 +706,85 @@ test('coverage skips redundant Unmapped action for plain <a> links already bound
 	expect(issues.some((i) => i.includes('parts/pages'))).toBe(false);
 	expect(issues).toContain('Unmapped action a#unbound-link (Unbound)');
 });
+
+test('fixtureRowShapeIssues rejects unknown row fields against typed operation result and fieldPropShape keeps exact typed fields', async () => {
+	const { fixtureRowShapeIssues, fieldPropShape } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPropShapes'
+	);
+	const { instruction } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRunPrompts'
+	);
+	const page = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
+	const card = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+	const agentsBinding = {
+		kind: 'field' as const,
+		selector: 'ul.ny-grid',
+		label: 'Agents',
+		component: page,
+		prop: 'agents',
+		factory: 'ReadAgents',
+		step: 'read-agents',
+		port: 'agents',
+		apiRequest: 'GET /api/agents',
+		module: 'designs/factories/ReadAgents/factory.json',
+		moduleSha256: null,
+		definitionSha256: null
+	};
+	const cardBinding = {
+		kind: 'field' as const,
+		selector: 'main .ny-grid',
+		label: 'HubAgentCard',
+		component: card,
+		prop: 'agent',
+		factory: 'ui-local',
+		step: 'agent',
+		port: 'agent',
+		apiRequest: 'local only',
+		module: 'ui-local',
+		moduleSha256: null,
+		definitionSha256: null
+	};
+	const badPlan = {
+		version: 1 as const,
+		target: 'HubAgentsPage',
+		inventory: [],
+		bindings: [agentsBinding, cardBinding],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Agents',
+				fixtureProps: {
+					[page]: { agents: [{ id: 'a1', title: 'Triage', status: 'Running', project: 'Harness', kind: 'Agent' }] },
+					[card]: { agent: { id: 'a1', title: 'Triage' } }
+				}
+			}
+		],
+		issues: []
+	};
+	const badIssues = fixtureRowShapeIssues(process.cwd(), badPlan);
+	expect(badIssues.some((i) => i.includes('"title"'))).toBe(true);
+	expect(badIssues.some((i) => i.includes('"status"'))).toBe(true);
+	expect(badIssues.some((i) => i.includes(card) && i.includes('"title"'))).toBe(true);
+	const shape = fieldPropShape(badPlan, agentsBinding, process.cwd());
+	expect(shape.fields.map((f) => f.name)).toContain('currentTask');
+	expect(shape.fields.map((f) => f.name)).not.toContain('title');
+	const goodPlan = {
+		...badPlan,
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Agents',
+				fixtureProps: {
+					[page]: { agents: [{ id: 'a1', name: 'Astra', state: 'running', machine: 'mac', model: 'opus', currentTask: 'Triage' }] },
+					[card]: { agent: { id: 'a1', name: 'Astra', state: 'running', currentTask: 'Triage' } }
+				}
+			}
+		]
+	};
+	expect(fixtureRowShapeIssues(process.cwd(), goodPlan)).toEqual([]);
+	const prompt = instruction(process.cwd(), { kind: 'page', 'target name': 'HubAgentsPage', domElements: [] }, [agentsBinding, cardBinding]);
+	expect(prompt).toContain('currentTask');
+	expect(prompt).toContain('AgentSummary');
+});
