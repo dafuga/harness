@@ -103,7 +103,7 @@ export function redactUiPartTransportText(raw: string): string {
 		.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[REDACTED]')
 		.replace(/\s+/g, ' ')
 		.trim();
-	return clean.length > 200 ? clean.slice(0, 197) + '...' : clean;
+	return clean.length > 320 ? clean.slice(0, 317) + '...' : clean;
 }
 
 export async function executeUiPartTransport(

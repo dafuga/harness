@@ -185,8 +185,8 @@ async function observe(
 		requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
 		return { width, height, bytes, sha256: hash(bytes) };
 	} finally {
-		page.off('pageerror', onPageError);
-		page.off('console', onConsole);
+		page.off?.('pageerror', onPageError);
+		page.off?.('console', onConsole);
 	}
 }
 

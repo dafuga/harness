@@ -64,7 +64,15 @@ const browser = { newContext: vi.fn(), close: vi.fn() };
 const origin = 'https://candidate.invalid';
 const route = vi.fn();
 const locator = () => ({ evaluateAll: inspect });
-const page = { on: vi.fn(), goto: navigate, locator, screenshot, setViewportSize: vi.fn() };
+const page = {
+	on: vi.fn(),
+	off: vi.fn(),
+	goto: navigate,
+	locator,
+	screenshot,
+	setViewportSize: vi.fn(),
+	evaluate: vi.fn(async () => [])
+};
 
 beforeEach(async () => {
 	vi.clearAllMocks();
@@ -505,11 +513,11 @@ test('compiles reused catalog components imported by a generated page from planC
 	execFileSync('git', ['commit', '-qm', 'add reused catalog component'], { cwd: root });
 	planCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 
-	const pagePath = 'packages/reports/src/DemoPage.svelte';
+	const pagePath = 'packages/reports/src/DemoView.svelte';
 	const pageRow = {
-		part: 'DemoPage',
-		componentName: 'DemoPage',
-		content: 'Demo page',
+		part: 'DemoView',
+		componentName: 'DemoView',
+		content: 'Demo view',
 		target: pagePath,
 		path: pagePath,
 		sharedDependencies: [reusedPath],
@@ -517,9 +525,9 @@ test('compiles reused catalog components imported by a generated page from planC
 	};
 	const pageSrc =
 		"<script lang=\"ts\">import SectionHeading from './components/SectionHeading.svelte';</script>" +
-		'<section data-part="DemoPage"><SectionHeading title="Tasks" /></section>';
+		'<section data-part="DemoView"><SectionHeading title="Tasks" /></section>';
 	const code = JSON.stringify({ files: [{ path: pagePath, content: pageSrc }] });
-	inspect.mockResolvedValue([{ part: 'DemoPage', visible: true, meaningful: true, fits: true }]);
+	inspect.mockResolvedValue([{ part: 'DemoView', visible: true, meaningful: true, fits: true }]);
 	navigate.mockImplementation(async (url: string) => {
 		const handle = route.mock.calls[0][1];
 		for (const resource of [url, origin + '/' + pagePath, origin + '/' + reusedPath, origin + '/mount.js']) {
@@ -534,10 +542,10 @@ test('compiles reused catalog components imported by a generated page from planC
 	});
 	const res = await invoke({
 		...request(code, [pageRow]),
-		part: 'DemoPage',
+		part: 'DemoView',
 		target: pagePath
 	});
-	expect(res).toMatchObject({ ok: true, passed: true, part: 'DemoPage' });
+	expect(res).toMatchObject({ ok: true, passed: true, part: 'DemoView' });
 	expect(modules.get(origin + '/' + reusedPath)).toContain('Tasks');
 });
 
@@ -563,4 +571,33 @@ test('render failures name the state, viewport, and redacted browser error', asy
 	expect((err as Error).message).toContain('1440x900');
 	expect((err as Error).message).toContain('TypeError: Cannot read properties of undefined');
 	expect((err as Error).message).not.toContain('secret-token-999999');
+});
+
+test('mounts visualFixture props for components using imported prop type files', async () => {
+	const { computeVisualFixtureSha256 } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture'
+	);
+	const { uiPartMount } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiFixtureMount'
+	);
+	const source =
+		'<script lang="ts">import type { ShellProps } from "./Shell.types"; let { label = "" }: ShellProps = $props();</script><div>{label}</div>';
+	const bound = {
+		part: 'Shell',
+		target: 'packages/reports/src/Shell.svelte',
+		state: 'disabled',
+		planSha256,
+		props: { label: 'Pending' },
+		designBindingSha256: '0'.repeat(64)
+	};
+	const visualFixture = { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) };
+	const mounted = await uiPartMount(
+		{ part: 'Shell', target: bound.target, state: 'disabled', planSha256, visualFixture },
+		bound.target,
+		source,
+		false,
+		[{ name: 'label', type: 'string', optional: true }]
+	);
+	expect(mounted.fixture).toBe(true);
+	expect(mounted.entry).toContain('Pending');
 });

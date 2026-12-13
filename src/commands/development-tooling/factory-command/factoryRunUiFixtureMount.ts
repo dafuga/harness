@@ -24,9 +24,6 @@ function literal(data: unknown) {
 	return JSON.stringify(JSON.stringify(data)).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
 }
 
-function mountFields(target: string, source: string) {
-	return reviewedProps(target, source) ?? uiProps(source);
-}
 function hasChild(fields: ReturnType<typeof uiProps>) {
 	return fields.some((f) => f.name === 'children' && f.type === 'Snippet' && !f.optional);
 }
@@ -85,12 +82,17 @@ function matchesFieldType(type: string, value: unknown): boolean {
 	if (type.startsWith('{') && type.endsWith('}')) return isPlainObject(value);
 	return value !== null && value !== undefined;
 }
-function mountData(target: string, source: string, selected: unknown) {
+function mountData(
+	target: string,
+	source: string,
+	selected: unknown,
+	resolvedFields?: ReturnType<typeof uiProps>
+) {
 	assertNoForbiddenKeys(selected);
 	const parsed = z.record(z.string(), z.json()).safeParse(selected);
 	if (!parsed.success) failMount('Invalid visual fixture props');
 	const props = parsed.data;
-	const fields = mountFields(target, source);
+	const fields = reviewedProps(target, source) ?? resolvedFields ?? uiProps(source);
 	const snippets: string[] = [];
 	for (const [name, value] of Object.entries(props)) {
 		const field = fields.find((f) => f.name === name);
@@ -124,7 +126,8 @@ export async function uiPartMount(
 	request: Record<string, unknown>,
 	target: string,
 	source: string,
-	pageSlot = false
+	pageSlot = false,
+	resolvedFields?: ReturnType<typeof uiProps>
 ) {
 	const mountTarget = pageSlot ? 'document.querySelector("[data-page-slot]")' : 'document.body';
 	const component = 'import App from "/' + target + '";';
@@ -136,7 +139,7 @@ export async function uiPartMount(
 		};
 	}
 	const selected: unknown = uiVisualFixtureProps(request);
-	const { props, snippets } = mountData(target, source, selected);
+	const { props, snippets } = mountData(target, source, selected, resolvedFields);
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){

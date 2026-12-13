@@ -212,7 +212,14 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		stage = 'render';
 		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 		const styles = hubStyles(root, request, input.proof);
-		const mounted = await uiPartMount(request, input.proof.target, selected.content, !!styles?.slot);
+		const resolvedFields = facts.find((f) => f.path === input.proof.target)?.props;
+		const mounted = await uiPartMount(
+			request,
+			input.proof.target,
+			selected.content,
+			!!styles?.slot,
+			resolvedFields
+		);
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
