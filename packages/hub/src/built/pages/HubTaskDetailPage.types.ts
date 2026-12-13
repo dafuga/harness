@@ -2,5 +2,6 @@
 export interface HubTaskDetailPageProps {
 	openChat?: () => void;
 	statusRunning?: string;
-	allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOne?: string;
+	allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneCurrentWork?: string;
+	allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneLatestNote?: string;
 }

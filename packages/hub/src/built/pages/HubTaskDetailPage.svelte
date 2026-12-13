@@ -5,7 +5,8 @@
 	let {
 		openChat,
 		statusRunning = "Running",
-		allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOne = "All nine labels are visible. Next I’ll check the spacing around each one."
+		allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneCurrentWork = "Checking navigation at 768px",
+		allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneLatestNote = "All nine labels are visible. Next I’ll check the spacing around each one."
 	}: HubTaskDetailPageProps = $props();
 </script>
 
@@ -46,7 +47,7 @@
 			</div>
 			<div class="ny-current-work">
 				<span class="ny-label">Current work</span>
-				<h2>Checking navigation at 768px</h2>
+				<h2 data-field="allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneCurrentWork">{allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneCurrentWork}</h2>
 			</div>
 			<div class="ny-latest-note">
 				<span class="ny-note-mark">
@@ -55,7 +56,7 @@
 						<path d="M9 8h6M9 11.5h6" />
 					</svg>
 				</span>
-				<p data-field="allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOne">{allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOne}</p>
+				<p data-field="allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneLatestNote">{allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneLatestNote}</p>
 			</div>
 			<button id="pg-open-chat" aria-label="Open chat" class="ny-open-chat" type="button" data-action="openChat" onclick={openChat}>
 				<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true">
