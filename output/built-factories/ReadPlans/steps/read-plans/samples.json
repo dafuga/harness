@@ -1,93 +1,102 @@
 {
 	"read-plans:call": {
-		"snapshot": {
-			"plans": [
-				{
-					"id": "plan-1",
-					"state": "running",
-					"stage": "build",
-					"totals": {
-						"steps": 3,
-						"done": 1,
-						"failed": 0
-					},
-					"steps": [
+		"cursor": "cursor-0",
+		"limit": 10,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"plans": [
 						{
-							"id": "step-1",
-							"state": "done"
-						},
-						{
-							"id": "step-2",
-							"state": "running"
-						},
-						{
-							"id": "step-3",
-							"state": "pending"
+							"id": "plan-1",
+							"state": "active",
+							"stage": "review",
+							"totals": {
+								"steps": 3,
+								"completedSteps": 1
+							},
+							"steps": [
+								{
+									"id": "step-1",
+									"state": "completed"
+								},
+								{
+									"id": "step-2",
+									"state": "active"
+								}
+							]
 						}
-					]
+					],
+					"nextCursor": "cursor-1"
 				}
-			]
+			}
 		}
 	},
-	"read-plans:failure": {},
+	"read-plans:failure": {
+		"cursor": "cursor-0",
+		"limit": 0
+	},
 	"read-plans:transition": {
-		"snapshot": {
-			"plans": [
-				{
-					"id": "plan-1",
-					"state": "running",
-					"stage": "build",
-					"totals": {
-						"steps": 3,
-						"done": 1,
-						"failed": 0
-					},
-					"steps": [
+		"cursor": "cursor-8",
+		"limit": 5,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"plans": [
 						{
-							"id": "step-1",
-							"state": "done"
-						},
-						{
-							"id": "step-2",
-							"state": "running"
-						},
-						{
-							"id": "step-3",
-							"state": "pending"
+							"id": "plan-9",
+							"state": "completed",
+							"stage": "done",
+							"totals": {
+								"steps": 2,
+								"completedSteps": 2
+							},
+							"steps": [
+								{
+									"id": "step-1",
+									"state": "completed"
+								},
+								{
+									"id": "step-2",
+									"state": "completed"
+								}
+							]
 						}
-					]
+					],
+					"nextCursor": null
 				}
-			]
+			}
 		}
 	},
 	"read-plans:flow-replay": {
-		"snapshot": {
-			"plans": [
-				{
-					"id": "plan-1",
-					"state": "running",
-					"stage": "build",
-					"totals": {
-						"steps": 3,
-						"done": 1,
-						"failed": 0
-					},
-					"steps": [
+		"cursor": "cursor-0",
+		"limit": 10,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"plans": [
 						{
-							"id": "step-1",
-							"state": "done"
-						},
-						{
-							"id": "step-2",
-							"state": "running"
-						},
-						{
-							"id": "step-3",
-							"state": "pending"
+							"id": "plan-1",
+							"state": "active",
+							"stage": "review",
+							"totals": {
+								"steps": 3,
+								"completedSteps": 1
+							},
+							"steps": [
+								{
+									"id": "step-1",
+									"state": "completed"
+								},
+								{
+									"id": "step-2",
+									"state": "active"
+								}
+							]
 						}
-					]
+					],
+					"nextCursor": "cursor-10"
 				}
-			]
+			}
 		}
 	}
 }

@@ -1,89 +1,125 @@
 {
   "schemaVersion": 1,
   "name": "ReadRequests",
-  "summary": "Reads redacted request summaries for the signed-in Harness Hub via a GET /api/tracker-overview request descriptor.",
+  "summary": "Reads redacted Vault request summaries for the signed-in owner via the shared VaultData module.",
   "context": {
-    "app": "hub",
-    "environment": "live",
-    "actsFor": "signed-in user",
+    "app": "harness-hub",
+    "environment": "mock",
+    "actsFor": "signed-in owner",
     "readableData": [
-      "overview"
+      "hub_vault_requests"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_vault_requests",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-requests",
-      "summary": "Return a GET /api/tracker-overview request descriptor to read redacted request summaries: agent, task label, status, time, safe outcome.",
+      "summary": "Read redacted request summaries (agent, task label, status, time, safe outcome) for the authenticated owner from D1 hub_vault_requests with bound parameters, via GET /api/vault/requests and VaultData.ReadRequests.",
       "kind": "code",
       "inputs": [
-        "overview"
+        "cursor",
+        "limit"
       ],
       "outputs": [
-        "requests"
+        "requests",
+        "nextCursor"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
         "mode": "fixture"
-      }
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "overview",
-        "type": "object",
-        "description": "Caller overview data for the tracker-overview request."
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor for the next page of redacted request summaries."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "description": "Optional maximum number of redacted request summaries to return."
       }
     ],
     "outputs": [
       {
         "name": "requests",
-        "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/tracker-overview, for the Hub adapter to execute later, yielding redacted request summaries."
+        "type": "array",
+        "description": "Redacted request summaries with agent, task label, status, time and safe outcome for the signed-in owner."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Cursor for the next page of redacted request summaries, when more remain."
       }
     ],
     "errors": [
       {
-        "code": "MALFORMED_REQUEST",
-        "when": "The overview input is malformed; reject without side effects."
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed, including an invalid cursor or limit; rejected without side effects."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "There is no authenticated session from which to derive the owner."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "done",
+      "completed",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for overview input."
+        "description": "Waiting for a signed-in ReadRequests call."
       },
       {
-        "id": "done",
-        "description": "Request descriptor returned."
+        "id": "reading",
+        "description": "Reading owner-scoped redacted request summaries from D1 via VaultData."
+      },
+      {
+        "id": "completed",
+        "description": "Exact typed result returned with requests and nextCursor."
       },
       {
         "id": "failed",
-        "description": "Malformed request rejected."
+        "description": "Request rejected or read failed without exposing secrets or fabricating a response."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "done",
-        "on": "descriptor-returned"
+        "to": "reading",
+        "on": "read-requests"
       },
       {
-        "from": "waiting",
+        "from": "reading",
+        "to": "completed",
+        "on": "requests returned"
+      },
+      {
+        "from": "reading",
         "to": "failed",
-        "on": "malformed-input"
+        "on": "malformed request, unauthenticated session, or read failure"
       }
     ]
   },
@@ -93,20 +129,30 @@
       "steps": [
         "read-requests"
       ],
-      "description": "Derive the GET /api/tracker-overview request descriptor from caller overview data with no I/O."
+      "description": "The signed-in client calls GET /api/vault/requests and the server invokes VaultData.ReadRequests to return redacted summaries for the authenticated owner."
     }
   ],
   "failures": [
     {
-      "action": "read-requests",
-      "failure": "Malformed overview input.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "action": "d1:read",
+      "failure": "Malformed cursor or limit, or caller-supplied identity or SQL.",
+      "handling": "Reject the request without side effects; derive owner only from the authenticated session and use bound parameters only."
+    },
+    {
+      "action": "d1:read",
+      "failure": "No authenticated session.",
+      "handling": "Reject as unauthorized and return no request summaries."
+    },
+    {
+      "action": "d1:read",
+      "failure": "VaultData or D1 read fails.",
+      "handling": "Fail without fabricating a response and without exposing secrets or unredacted fields."
     }
   ],
   "data": [
     {
-      "name": "requests",
-      "owner": "hub",
+      "name": "hub_vault_requests",
+      "owner": "signed-in owner",
       "fields": [
         "agent",
         "taskLabel",

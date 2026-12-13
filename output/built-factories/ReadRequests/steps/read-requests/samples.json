@@ -1,42 +1,77 @@
 {
 	"read-requests:call": {
-		"overview": {
-			"view": "requests",
-			"redacted": true,
-			"include": [
-				"agent",
-				"taskLabel",
-				"status",
-				"time",
-				"safeOutcome"
-			]
+		"cursor": "page-two",
+		"limit": 20,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"requests": [
+						{
+							"id": "req-0001",
+							"agent": "agent-alpha",
+							"taskLabel": "Review vault access",
+							"status": "completed",
+							"createdAt": "2026-12-13T10:00:00Z",
+							"outcome": "allowed"
+						}
+					],
+					"nextCursor": "page-three"
+				}
+			}
 		}
 	},
-	"read-requests:failure": {},
+	"read-requests:failure": {
+		"cursor": "page-two",
+		"limit": 0,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"requests": [],
+					"nextCursor": "page-three"
+				}
+			}
+		}
+	},
 	"read-requests:transition": {
-		"overview": {
-			"view": "requests",
-			"redacted": true,
-			"include": [
-				"agent",
-				"taskLabel",
-				"status",
-				"time",
-				"safeOutcome"
-			]
+		"cursor": "page-two",
+		"limit": 20,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"requests": [
+						{
+							"id": "req-0002",
+							"agent": "agent-beta",
+							"taskLabel": "Export summary",
+							"status": "completed",
+							"createdAt": "2026-12-13T10:05:00Z",
+							"outcome": "allowed"
+						}
+					],
+					"nextCursor": "page-three"
+				}
+			}
 		}
 	},
 	"read-requests:flow-replay": {
-		"overview": {
-			"view": "requests",
-			"redacted": true,
-			"include": [
-				"agent",
-				"taskLabel",
-				"status",
-				"time",
-				"safeOutcome"
-			]
+		"cursor": "page-two",
+		"limit": 20,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"requests": [
+						{
+							"id": "req-0003",
+							"agent": "agent-alpha",
+							"taskLabel": "Review vault access",
+							"status": "completed",
+							"createdAt": "2026-12-13T10:10:00Z",
+							"outcome": "allowed"
+						}
+					],
+					"nextCursor": "page-three"
+				}
+			}
 		}
 	}
 }

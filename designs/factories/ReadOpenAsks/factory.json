@@ -1,89 +1,125 @@
 {
   "schemaVersion": 1,
   "name": "ReadOpenAsks",
-  "summary": "List open asks from snapshot.openAsks, oldest first, for the signed-in Harness Hub.",
+  "summary": "Lists open asks from the signed-in owner's queue, oldest first, with every choice, effect, recommendation and confirmation kind.",
   "context": {
-    "app": "harness-hub",
+    "app": "Harness Hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
+    "actsFor": "owner",
     "readableData": [
-      "snapshot.openAsks"
+      "hub_needs_you"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0
+    "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_needs_you",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-open-asks",
-      "summary": "List open asks from snapshot.openAsks, oldest first, as port asks GET /api/hub-home.",
+      "summary": "List open asks from the owner queue with every choice, effect, recommendation and confirmation kind, oldest first, via GET /api/needs-you using NeedsYouData with bound parameters and owner derived from the authenticated session.",
       "kind": "code",
       "inputs": [
-        "snapshot"
+        "cursor",
+        "limit"
       ],
       "outputs": [
-        "asks"
+        "asks",
+        "nextCursor"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "snapshot",
-        "type": "object",
-        "description": "Caller snapshot containing openAsks."
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor for the owner-scoped asks query."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "description": "Optional maximum number of open asks to return."
       }
     ],
     "outputs": [
       {
         "name": "asks",
         "type": "array",
-        "description": "Open asks from snapshot.openAsks, oldest first, returned as the typed request descriptor for GET /api/hub-home."
+        "description": "Open asks from the owner queue, oldest first, each with every choice, effect, recommendation and confirmation kind."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Pagination cursor for the next page of open asks, if any."
       }
     ],
     "errors": [
       {
-        "code": "MALFORMED_REQUEST",
-        "when": "The snapshot input is malformed."
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed, or caller identity or SQL is supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "There is no authenticated session from which to derive the owner."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "done",
+      "completed",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for the snapshot input."
+        "description": "Waiting for a signed-in ReadOpenAsks request."
       },
       {
-        "id": "done",
-        "description": "Open asks listed oldest first."
+        "id": "reading",
+        "description": "Reading open asks from the owner queue via NeedsYouData."
+      },
+      {
+        "id": "completed",
+        "description": "The exact typed asks and nextCursor have been returned."
       },
       {
         "id": "failed",
-        "description": "Malformed snapshot rejected without side effects."
+        "description": "The request was rejected or the read failed without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "done",
+        "to": "reading",
         "on": "read-open-asks"
       },
       {
-        "from": "waiting",
+        "from": "reading",
+        "to": "completed",
+        "on": "asks-returned"
+      },
+      {
+        "from": "reading",
         "to": "failed",
-        "on": "malformed-snapshot"
+        "on": "malformed-request-or-read-failure"
       }
     ]
   },
@@ -93,32 +129,40 @@
       "steps": [
         "read-open-asks"
       ],
-      "description": "List open asks from snapshot.openAsks, oldest first, via the GET /api/hub-home port."
+      "description": "Signed-in client calls GET /api/needs-you and the server invokes NeedsYouData.ReadOpenAsks once to return the owner queue oldest first."
     }
   ],
   "failures": [
     {
       "action": "read-open-asks",
-      "failure": "Malformed snapshot input.",
-      "handling": "Reject the request without side effects, fabricate no response, and expose no secrets."
+      "failure": "Malformed request, caller-supplied identity or SQL, or missing authenticated session.",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
+    },
+    {
+      "action": "read-open-asks",
+      "failure": "A Vault summary would expose non-redacted content.",
+      "handling": "Expose only redacted summaries for Vault."
+    },
+    {
+      "action": "d1:read",
+      "failure": "The owner-scoped read of hub_needs_you fails, or no authenticated session is available to derive the owner.",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
     }
   ],
   "data": [
     {
-      "name": "snapshot",
-      "owner": "client",
+      "name": "hub_needs_you",
+      "owner": "NeedsYouData",
       "fields": [
-        "openAsks"
+        "choice",
+        "effect",
+        "recommendation",
+        "confirmationKind",
+        "createdAt",
+        "asks",
+        "nextCursor"
       ],
-      "persistence": "memory"
-    },
-    {
-      "name": "asks",
-      "owner": "client",
-      "fields": [
-        "openAsks"
-      ],
-      "persistence": "memory"
+      "persistence": "database"
     }
   ]
 }

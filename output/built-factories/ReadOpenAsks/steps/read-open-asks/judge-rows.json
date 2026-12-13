@@ -2,14 +2,16 @@
 	{
 		"id": "read-open-asks:call",
 		"lane": "call",
-		"description": "Verify read-open-asks returns declared outputs [asks] for valid inputs.",
+		"description": "Verify read-open-asks returns declared outputs [asks, nextCursor] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"asks"
+			"asks",
+			"nextCursor"
 		]
 	},
 	{
@@ -19,17 +21,19 @@
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
 		"id": "read-open-asks:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [done, failed].",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
@@ -39,10 +43,12 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"asks"
+			"asks",
+			"nextCursor"
 		]
 	}
 ]

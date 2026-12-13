@@ -2,14 +2,19 @@
 	{
 		"id": "read-requests:call",
 		"lane": "call",
-		"description": "Verify read-requests returns declared outputs [requests] for valid inputs.",
+		"description": "Verify read-requests returns declared outputs [requests, nextCursor] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"overview"
+			"cursor",
+			"limit"
+		],
+		"expectedTools": [
+			"d1:read"
 		],
 		"expectedOutputFields": [
-			"requests"
+			"requests",
+			"nextCursor"
 		]
 	},
 	{
@@ -19,17 +24,19 @@
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"overview"
+			"cursor",
+			"limit"
 		]
 	},
 	{
 		"id": "read-requests:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [done, failed].",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"overview"
+			"cursor",
+			"limit"
 		]
 	},
 	{
@@ -39,7 +46,8 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"overview"
+			"cursor",
+			"limit"
 		]
 	}
 ]

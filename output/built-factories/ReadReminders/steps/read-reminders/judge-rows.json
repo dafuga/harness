@@ -2,14 +2,16 @@
 	{
 		"id": "read-reminders:call",
 		"lane": "call",
-		"description": "Verify read-reminders returns declared outputs [liveReminders] for valid inputs.",
+		"description": "Verify read-reminders returns declared outputs [liveReminders, nextCursor] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"liveReminders"
+			"liveReminders",
+			"nextCursor"
 		]
 	},
 	{
@@ -19,17 +21,19 @@
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
 		"id": "read-reminders:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [done].",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
@@ -39,7 +43,12 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
+		],
+		"expectedOutputFields": [
+			"liveReminders",
+			"nextCursor"
 		]
 	}
 ]

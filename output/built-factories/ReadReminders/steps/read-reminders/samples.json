@@ -1,57 +1,80 @@
 {
 	"read-reminders:call": {
-		"snapshot": {
-			"generatedAt": "2026-12-13T08:00:00.000Z",
-			"reminders": [
-				{
-					"id": "rem-1",
-					"text": "Take medicine",
-					"armedAt": "2026-12-13T09:00:00.000Z",
-					"receiptState": "delivered"
-				},
-				{
-					"id": "rem-2",
-					"text": "Water the plants",
-					"armedAt": "2026-12-13T12:30:00.000Z",
-					"receiptState": "pending"
+		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
+		"limit": 25,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"liveReminders": [
+						{
+							"id": "reminder-1001",
+							"title": "Call the dentist",
+							"armedFor": "2026-12-13T10:00:00.000Z",
+							"receiptState": "pending",
+							"acknowledgedAt": null
+						},
+						{
+							"id": "reminder-1002",
+							"title": "Water the plants",
+							"armedFor": "2026-12-13T12:00:00.000Z",
+							"receiptState": "acknowledged",
+							"acknowledgedAt": "2026-12-13T09:05:00.000Z"
+						}
+					],
+					"nextCursor": "2026-12-13T12:00:00.000Z:reminder-1002"
 				}
-			]
+			}
 		}
 	},
-	"read-reminders:failure": {},
-	"read-reminders:transition": {
-		"snapshot": {
-			"generatedAt": "2026-12-13T08:05:00.000Z",
-			"reminders": [
-				{
-					"id": "rem-10",
-					"message": "Call the dentist",
-					"remindAt": "2026-12-14T10:00:00.000Z",
-					"acknowledged": true
+	"read-reminders:failure": {
+		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
+		"limit": 0,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"liveReminders": [],
+					"nextCursor": null
 				}
-			]
+			}
+		}
+	},
+	"read-reminders:transition": {
+		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
+		"limit": 10,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"liveReminders": [
+						{
+							"id": "reminder-2001",
+							"title": "Submit the report",
+							"armedFor": "2026-12-14T09:00:00.000Z",
+							"receiptState": "pending",
+							"acknowledgedAt": null
+						}
+					],
+					"nextCursor": "2026-12-14T09:00:00.000Z:reminder-2001"
+				}
+			}
 		}
 	},
 	"read-reminders:flow-replay": {
-		"snapshot": {
-			"data": {
-				"generatedAt": "2026-12-13T08:10:00.000Z",
-				"reminders": [
-					{
-						"id": "rem-20",
-						"title": "Review weekly plan",
-						"scheduledAt": "2026-12-13T18:00:00.000Z",
-						"status": "delivered",
-						"deliveredAt": "2026-12-13T08:01:00.000Z"
-					},
-					{
-						"id": "rem-21",
-						"text": "Feed the cat",
-						"armedAt": "2026-12-13T19:00:00.000Z",
-						"receiptState": "read",
-						"readAt": "2026-12-13T08:02:00.000Z"
-					}
-				]
+		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
+		"limit": 25,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"liveReminders": [
+						{
+							"id": "reminder-1001",
+							"title": "Call the dentist",
+							"armedFor": "2026-12-13T10:00:00.000Z",
+							"receiptState": "pending",
+							"acknowledgedAt": null
+						}
+					],
+					"nextCursor": null
+				}
 			}
 		}
 	}

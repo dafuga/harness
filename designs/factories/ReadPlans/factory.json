@@ -1,89 +1,131 @@
 {
   "schemaVersion": 1,
   "name": "ReadPlans",
-  "summary": "Reads plan rows with state, stage, totals and steps for the signed-in Harness Hub.",
+  "summary": "Reads plan rows with state, stage, totals and steps for the signed-in Harness Hub owner via PlansData.",
   "context": {
-    "app": "hub",
+    "app": "Harness Hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
+    "actsFor": "owner",
     "readableData": [
-      "snapshot"
+      "hub_plans"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_plans",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-plans",
-      "summary": "Read plan rows with state, stage, totals and steps via GET /api/hub-home, returning the typed request descriptor {method, path, body} for the Hub adapter to execute later.",
+      "summary": "Read plan rows with state, stage, totals and steps.",
       "kind": "code",
       "inputs": [
-        "snapshot"
+        "cursor",
+        "limit"
       ],
       "outputs": [
-        "plans"
+        "plans",
+        "nextCursor"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "snapshot",
-        "type": "object",
-        "description": "Caller snapshot used to derive the typed request descriptor for GET /api/hub-home."
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "description": "Optional maximum number of plan rows to return."
       }
     ],
     "outputs": [
       {
         "name": "plans",
-        "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/hub-home; its execution returns plan rows with state, stage, totals and steps."
+        "type": "array",
+        "description": "Plan rows with state, stage, totals and steps for the authenticated owner."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Cursor for the next page of plan rows, if any."
       }
     ],
     "errors": [
       {
-        "code": "INVALID_REQUEST",
-        "when": "The request is malformed."
+        "code": "MALFORMED_REQUEST",
+        "when": "The request is malformed, or it supplies a caller identity or SQL instead of deriving the owner from the authenticated session."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The caller is not signed in."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "done",
+      "completed",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a snapshot to derive the request descriptor."
+        "description": "Waiting for a signed-in ReadPlans request."
       },
       {
-        "id": "done",
-        "description": "The typed request descriptor for GET /api/hub-home has been returned as plans."
+        "id": "reading",
+        "description": "Reading owner-scoped plan rows through PlansData."
+      },
+      {
+        "id": "completed",
+        "description": "Plan rows and nextCursor have been returned."
       },
       {
         "id": "failed",
-        "description": "The request was malformed and was rejected without side effects."
+        "description": "The request was rejected without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "done",
+        "to": "reading",
         "on": "read-plans"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "plans-returned"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "INVALID_REQUEST"
+        "on": "malformed-request"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "read-failed"
       }
     ]
   },
@@ -93,20 +135,25 @@
       "steps": [
         "read-plans"
       ],
-      "description": "Derive the GET /api/hub-home request descriptor from the snapshot and return it as plans for the Hub adapter to execute later."
+      "description": "The signed-in client calls GET /api/plans and the server invokes PlansData.ReadPlans to return plans and nextCursor."
     }
   ],
   "failures": [
     {
       "action": "read-plans",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "failure": "Malformed request, caller-supplied identity or SQL, or unauthenticated caller.",
+      "handling": "Reject without side effects, fabricate no response, and expose no secrets."
+    },
+    {
+      "action": "d1:read",
+      "failure": "The hub_plans read fails.",
+      "handling": "Return an error and transition to failed without exposing unrelated data."
     }
   ],
   "data": [
     {
-      "name": "plans",
-      "owner": "hub-server",
+      "name": "hub_plans",
+      "owner": "PlansData",
       "fields": [
         "state",
         "stage",
@@ -114,14 +161,6 @@
         "steps"
       ],
       "persistence": "database"
-    },
-    {
-      "name": "snapshot",
-      "owner": "caller",
-      "fields": [
-        "snapshot"
-      ],
-      "persistence": "memory"
     }
   ]
 }

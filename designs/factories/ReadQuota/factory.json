@@ -1,87 +1,98 @@
 {
   "schemaVersion": 1,
   "name": "ReadQuota",
-  "summary": "Reads subscription limits, credits, history and fleet quota usage for the signed-in Harness Hub.",
+  "summary": "Read subscription limits, credits, history and fleet quota usage for the signed-in Harness Hub owner.",
   "context": {
-    "app": "hub",
-    "environment": "live",
-    "actsFor": "signed-in-user",
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "owner",
     "readableData": [
-      "snapshot"
+      "hub_status_quota"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_status_quota",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-quota",
-      "summary": "Read subscription limits, credits, history and fleet quota usage via GET /api/hub-home, returning the typed request descriptor {method, path, body} for the Hub adapter to execute.",
+      "summary": "Read subscription limits, credits, history and fleet quota usage via GET /api/status/quota and the shared typed StatusData module.",
       "kind": "code",
-      "inputs": [
-        "snapshot"
-      ],
+      "inputs": [],
       "outputs": [
         "quota",
         "quotaUsage"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
-    "inputs": [
-      {
-        "name": "snapshot",
-        "type": "object",
-        "description": "The caller snapshot passed to readHome."
-      }
-    ],
+    "inputs": [],
     "outputs": [
       {
         "name": "quota",
         "type": "object",
-        "description": "Subscription limits, credits and history."
+        "description": "Subscription limits, credits and history quota for the authenticated owner."
       },
       {
         "name": "quotaUsage",
         "type": "object",
-        "description": "Fleet quota usage."
+        "description": "Fleet quota usage for the authenticated owner."
       }
     ],
     "errors": [
       {
-        "code": "MALFORMED_REQUEST",
+        "code": "INVALID_REQUEST",
         "when": "The request is malformed."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No authenticated owner session is present."
+      },
+      {
+        "code": "FORBIDDEN_INPUT",
+        "when": "The caller supplies an identity or SQL instead of deriving the owner from the authenticated session."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "read",
+      "completed",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a snapshot."
+        "description": "Waiting for a signed-in ReadQuota request."
       },
       {
         "id": "reading",
-        "description": "Reading quota via GET /api/hub-home."
+        "description": "Reading owner-scoped quota from hub_status_quota with bound parameters."
       },
       {
-        "id": "read",
-        "description": "Quota and quota usage read."
+        "id": "completed",
+        "description": "Exact typed quota and quotaUsage returned."
       },
       {
         "id": "failed",
-        "description": "Malformed request rejected."
+        "description": "Request rejected or failed without side effects."
       }
     ],
     "transitions": [
@@ -92,13 +103,18 @@
       },
       {
         "from": "reading",
-        "to": "read",
-        "on": "read-quota"
+        "to": "completed",
+        "on": "quota-read"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "invalid-request"
       },
       {
         "from": "reading",
         "to": "failed",
-        "on": "malformed-request"
+        "on": "error"
       }
     ]
   },
@@ -108,42 +124,35 @@
       "steps": [
         "read-quota"
       ],
-      "description": "Read subscription limits, credits, history and fleet quota usage via GET /api/hub-home."
+      "description": "Client calls the proposed GET /api/status/quota route and the server invokes StatusData.ReadQuota to return quota and quotaUsage."
     }
   ],
   "failures": [
     {
       "action": "read-quota",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects, never fabricate a response and never expose secrets."
+      "failure": "Malformed request or caller-supplied identity or SQL.",
+      "handling": "Reject without side effects and never fabricate a response or expose secrets."
+    },
+    {
+      "action": "read-quota",
+      "failure": "Unauthenticated request.",
+      "handling": "Reject and derive the owner only from the authenticated session."
+    },
+    {
+      "action": "d1:read",
+      "failure": "Database read fails.",
+      "handling": "Return failed state with no fabricated quota data."
     }
   ],
   "data": [
     {
-      "name": "snapshot",
-      "owner": "hub",
+      "name": "hub_status_quota",
+      "owner": "owner",
       "fields": [
-        "snapshot"
+        "quota",
+        "quotaUsage"
       ],
-      "persistence": "memory"
-    },
-    {
-      "name": "quota",
-      "owner": "StatusData",
-      "fields": [
-        "subscriptionLimits",
-        "credits",
-        "history"
-      ],
-      "persistence": "external"
-    },
-    {
-      "name": "quotaUsage",
-      "owner": "StatusData",
-      "fields": [
-        "fleetQuotaUsage"
-      ],
-      "persistence": "external"
+      "persistence": "database"
     }
   ]
 }

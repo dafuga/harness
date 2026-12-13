@@ -2,24 +2,27 @@
 	{
 		"id": "read-scheduled:call",
 		"lane": "call",
-		"description": "Verify read-scheduled returns declared outputs [runs] for valid inputs.",
+		"description": "Verify read-scheduled returns declared outputs [runs, nextCursor] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"runs"
+			"runs",
+			"nextCursor"
 		]
 	},
 	{
 		"id": "read-scheduled:failure",
 		"lane": "failure",
-		"description": "Verify read-scheduled honors failurePolicy (stop) on error.",
+		"description": "Verify read-scheduled honors failurePolicy (stop) on error and surfaces MALFORMED_REQUEST or UNAUTHENTICATED without returning runs.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
@@ -29,7 +32,8 @@
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
@@ -39,10 +43,12 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"runs"
+			"runs",
+			"nextCursor"
 		]
 	}
 ]

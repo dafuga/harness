@@ -1,167 +1,75 @@
 {
 	"read-agents:call": {
-		"snapshot": {
-			"agents": [
-				{
-					"id": "agent-1",
-					"name": "atlas",
-					"state": "ready",
-					"sessions": [
+		"cursor": "agent-cursor-001",
+		"limit": 20,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"agents": [
 						{
-							"id": "session-1",
-							"agentId": "agent-1",
-							"status": "active"
+							"id": "agent-001",
+							"name": "research-agent",
+							"state": "idle",
+							"ownerId": "owner-001",
+							"activeSessionId": "session-001",
+							"taskCount": 3,
+							"messageCount": 12,
+							"updatedAt": "2026-12-13T10:00:00.000Z"
 						}
 					],
-					"tasks": [
-						{
-							"id": "task-1",
-							"agentId": "agent-1",
-							"title": "Review pull request",
-							"status": "done"
-						}
-					],
-					"messages": [
-						{
-							"id": "msg-1",
-							"agentId": "agent-1",
-							"text": "ready"
-						}
-					]
-				},
-				{
-					"id": "agent-2",
-					"name": "beacon",
-					"state": "busy",
-					"status": "busy"
+					"nextCursor": "agent-cursor-002"
 				}
-			],
-			"sessions": [
-				{
-					"id": "session-2",
-					"agentId": "agent-2",
-					"status": "idle"
-				}
-			],
-			"tasks": [
-				{
-					"id": "task-2",
-					"agentId": "agent-2",
-					"title": "Write tests",
-					"status": "pending"
-				}
-			],
-			"messages": [
-				{
-					"id": "msg-2",
-					"sessionId": "session-2",
-					"text": "hello"
-				},
-				{
-					"id": "msg-3",
-					"agentId": "agent-1",
-					"text": "done"
-				}
-			]
+			}
 		}
 	},
-	"read-agents:failure": {},
+	"read-agents:failure": {
+		"cursor": "agent-cursor-001",
+		"limit": -1
+	},
 	"read-agents:transition": {
-		"snapshot": {
-			"agents": [
-				{
-					"id": "agent-1",
-					"name": "atlas",
-					"state": "ready",
-					"sessions": [
+		"cursor": "agent-cursor-002",
+		"limit": 20,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"agents": [
 						{
-							"id": "session-1",
-							"agentId": "agent-1",
-							"status": "closed"
+							"id": "agent-002",
+							"name": "build-agent",
+							"state": "running",
+							"ownerId": "owner-001",
+							"activeSessionId": "session-002",
+							"taskCount": 1,
+							"messageCount": 4,
+							"updatedAt": "2026-12-13T10:05:00.000Z"
 						}
 					],
-					"tasks": [
-						{
-							"id": "task-1",
-							"agentId": "agent-1",
-							"title": "Finish build",
-							"status": "done"
-						}
-					],
-					"messages": [
-						{
-							"id": "msg-1",
-							"agentId": "agent-1",
-							"sessionId": "session-1",
-							"text": "build finished"
-						}
-					]
-				},
-				{
-					"id": "agent-2",
-					"name": "beacon",
-					"state": "failed",
-					"sessions": [],
-					"tasks": [
-						{
-							"id": "task-2",
-							"agentId": "agent-2",
-							"title": "Deploy",
-							"status": "failed"
-						}
-					],
-					"messages": [
-						{
-							"id": "msg-2",
-							"agentId": "agent-2",
-							"text": "deploy failed"
-						}
-					]
+					"nextCursor": null
 				}
-			],
-			"sessions": [
-				{
-					"id": "session-2",
-					"agentId": "agent-2",
-					"status": "closed"
-				}
-			],
-			"tasks": [],
-			"messages": []
+			}
 		}
 	},
 	"read-agents:flow-replay": {
-		"snapshot": {
-			"agents": [
-				{
-					"id": "agent-1",
-					"name": "atlas",
-					"state": "ready"
+		"cursor": "agent-cursor-001",
+		"limit": 10,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"agents": [
+						{
+							"id": "agent-001",
+							"name": "research-agent",
+							"state": "idle",
+							"ownerId": "owner-001",
+							"activeSessionId": "session-001",
+							"taskCount": 3,
+							"messageCount": 12,
+							"updatedAt": "2026-12-13T10:00:00.000Z"
+						}
+					],
+					"nextCursor": "agent-cursor-002"
 				}
-			],
-			"sessions": [
-				{
-					"id": "session-1",
-					"agentId": "agent-1",
-					"status": "active"
-				}
-			],
-			"tasks": [
-				{
-					"id": "task-1",
-					"agentId": "agent-1",
-					"title": "Replay flow",
-					"status": "in_progress"
-				}
-			],
-			"messages": [
-				{
-					"id": "msg-1",
-					"agentId": "agent-1",
-					"sessionId": "session-1",
-					"text": "replaying"
-				}
-			]
+			}
 		}
 	}
 }

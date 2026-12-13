@@ -1,79 +1,128 @@
 {
 	"read-quota:call": {
-		"snapshot": {
-			"subscription": {
-				"plan": "pro",
-				"limits": {
-					"seats": 5,
-					"apiCallsPerMonth": 10000
-				},
-				"credits": {
-					"balance": 42.5,
-					"currency": "USD"
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"quota": {
+						"plan": "pro",
+						"monthlyCreditLimit": 1000,
+						"currency": "USD",
+						"periodStart": "2026-12-01",
+						"periodEnd": "2026-12-31",
+						"limits": {
+							"requestsPerMinute": 600
+						}
+					},
+					"quotaUsage": {
+						"creditsUsed": 250.5,
+						"creditsRemaining": 749.5,
+						"usagePercent": 25.05,
+						"history": [
+							{
+								"period": "2026-11",
+								"creditsUsed": 210
+							}
+						],
+						"fleet": [
+							{
+								"account": "fleet-a",
+								"creditsUsed": 100
+							},
+							{
+								"account": "fleet-b",
+								"creditsUsed": 150.5
+							}
+						]
+					}
 				}
-			},
-			"history": [
-				{
-					"id": "evt-1",
-					"type": "credit_grant",
-					"amount": 50
-				}
-			],
-			"fleetQuotas": [
-				{
-					"account": "acct-a",
-					"used": 120,
-					"limit": 1000
-				},
-				{
-					"account": "acct-b",
-					"used": 30,
-					"limit": 500
-				}
-			]
+			}
 		}
 	},
-	"read-quota:failure": {},
+	"read-quota:failure": {
+		"forbiddenField": "not-allowed",
+		"$actions": {
+			"d1:read": {
+				"error": {
+					"code": "UNAUTHENTICATED",
+					"message": "Authentication required."
+				}
+			}
+		}
+	},
 	"read-quota:transition": {
-		"snapshot": {
-			"subscription": {
-				"plan": "team",
-				"limits": {
-					"seats": 10,
-					"apiCallsPerMonth": 50000
-				},
-				"credits": {
-					"balance": 100,
-					"currency": "USD"
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"quota": {
+						"plan": "pro",
+						"monthlyCreditLimit": 1000,
+						"currency": "USD",
+						"periodStart": "2026-12-01",
+						"periodEnd": "2026-12-31",
+						"limits": {
+							"requestsPerMinute": 600
+						}
+					},
+					"quotaUsage": {
+						"creditsUsed": 250.5,
+						"creditsRemaining": 749.5,
+						"usagePercent": 25.05,
+						"history": [
+							{
+								"period": "2026-11",
+								"creditsUsed": 210
+							}
+						],
+						"fleet": [
+							{
+								"account": "fleet-a",
+								"creditsUsed": 100
+							},
+							{
+								"account": "fleet-b",
+								"creditsUsed": 150.5
+							}
+						]
+					}
 				}
-			},
-			"fleetQuotas": [
-				{
-					"account": "acct-a",
-					"used": 10,
-					"limit": 1000
-				}
-			]
+			}
 		}
 	},
 	"read-quota:flow-replay": {
-		"snapshot": {
-			"hubHome": {
-				"quota": {
-					"plan": "pro",
-					"limits": {
-						"seats": 5
-					}
-				},
-				"quotaUsage": {
-					"creditsUsed": 7.5,
-					"fleet": [
-						{
-							"account": "acct-a",
-							"used": 120,
-							"limit": 1000
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"quota": {
+						"plan": "pro",
+						"monthlyCreditLimit": 1000,
+						"currency": "USD",
+						"periodStart": "2026-12-01",
+						"periodEnd": "2026-12-31",
+						"limits": {
+							"requestsPerMinute": 600
 						}
-					]
+					},
+					"quotaUsage": {
+						"creditsUsed": 250.5,
+						"creditsRemaining": 749.5,
+						"usagePercent": 25.05,
+						"history": [
+							{
+								"period": "2026-11",
+								"creditsUsed": 210
+							}
+						],
+						"fleet": [
+							{
+								"account": "fleet-a",
+								"creditsUsed": 100
+							},
+							{
+								"account": "fleet-b",
+								"creditsUsed": 150.5
+							}
+						]
+					}
 				}
 			}
 		}

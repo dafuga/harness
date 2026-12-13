@@ -1,57 +1,83 @@
 {
   "schemaVersion": 1,
   "name": "ReadScheduled",
-  "summary": "Reads scheduled runs plus overdue runs with when-due state for the signed-in Harness Hub via GET /api/hub-home, reusing the shared ScheduledData data module.",
+  "summary": "Reads scheduled runs plus overdue runs with when-due state for the signed-in Harness Hub owner from D1 hub_scheduled.",
   "context": {
-    "app": "hub",
-    "environment": "live",
-    "actsFor": "signed-in-user",
+    "app": "harness-hub",
+    "environment": "mock",
+    "actsFor": "owner",
     "readableData": [
-      "scheduled-runs",
-      "overdue-runs"
+      "hub_scheduled"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_scheduled",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-scheduled",
-      "summary": "Read scheduled runs plus overdue runs with when-due state via GET /api/hub-home.",
+      "summary": "Read scheduled runs plus overdue runs with when-due state via ScheduledData.ReadScheduled using bound parameters and the authenticated-session owner.",
       "kind": "code",
       "inputs": [
-        "snapshot"
+        "cursor",
+        "limit"
       ],
       "outputs": [
-        "runs"
+        "runs",
+        "nextCursor"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "snapshot",
-        "type": "object",
-        "description": "Caller snapshot input for reading scheduled runs via GET /api/hub-home."
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "description": "Optional maximum number of scheduled runs to return."
       }
     ],
     "outputs": [
       {
         "name": "runs",
-        "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/hub-home yielding scheduled runs plus overdue runs with when-due state."
+        "type": "array",
+        "description": "Scheduled runs plus overdue runs with when-due state, owner-scoped with only allowed fields and redacted Vault summaries."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Cursor for the next page of scheduled runs, if any."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request derived from snapshot is malformed."
+        "when": "The request has malformed cursor or limit values, or supplies caller identity or SQL."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "There is no authenticated session from which to derive the owner."
       }
     ]
   },
@@ -64,36 +90,36 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for snapshot input."
+        "description": "Waiting for a validated signed-in ReadScheduled request."
       },
       {
         "id": "reading",
-        "description": "Reading scheduled runs plus overdue runs with when-due state."
+        "description": "Reading owner-scoped scheduled and overdue runs from D1 hub_scheduled."
       },
       {
         "id": "completed",
-        "description": "Runs request descriptor returned."
+        "description": "Typed scheduled runs and nextCursor returned."
       },
       {
         "id": "failed",
-        "description": "Malformed request rejected without side effects."
+        "description": "Request rejected or read failed without side effects or a fabricated response."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
         "to": "reading",
-        "on": "snapshot received"
+        "on": "read-scheduled"
       },
       {
         "from": "reading",
         "to": "completed",
-        "on": "runs descriptor returned"
+        "on": "runs returned"
       },
       {
         "from": "reading",
         "to": "failed",
-        "on": "malformed request"
+        "on": "malformed request, unauthenticated request, or read failure"
       }
     ]
   },
@@ -103,34 +129,35 @@
       "steps": [
         "read-scheduled"
       ],
-      "description": "Read scheduled runs plus overdue runs with when-due state via GET /api/hub-home for the Hub adapter to execute."
+      "description": "The signed-in client calls GET /api/scheduled and the server invokes ScheduledData.ReadScheduled to return the exact typed runs and nextCursor result."
     }
   ],
   "failures": [
     {
       "action": "read-scheduled",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects, never fabricate a response and never expose secrets."
+      "failure": "Malformed request, caller-supplied identity or SQL, or missing authenticated session.",
+      "handling": "Reject without side effects, never accept caller identity or SQL, and do not fabricate a response."
+    },
+    {
+      "action": "read-scheduled",
+      "failure": "D1 hub_scheduled read fails.",
+      "handling": "Return failure without exposing secrets or unrelated data; only redacted Vault summaries are exposed."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1 hub_scheduled read fails.",
+      "handling": "Return failure without exposing secrets or unrelated data; only redacted Vault summaries are exposed."
     }
   ],
   "data": [
     {
-      "name": "runs",
-      "owner": "ScheduledData",
+      "name": "hub_scheduled",
+      "owner": "owner",
       "fields": [
-        "scheduled-runs",
-        "overdue-runs",
-        "when-due-state"
+        "runs",
+        "nextCursor"
       ],
       "persistence": "database"
-    },
-    {
-      "name": "snapshot",
-      "owner": "caller",
-      "fields": [
-        "snapshot"
-      ],
-      "persistence": "memory"
     }
   ]
 }

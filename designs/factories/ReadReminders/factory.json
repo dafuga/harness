@@ -1,89 +1,117 @@
 {
   "schemaVersion": 1,
   "name": "ReadReminders",
-  "summary": "Reads live snapshot reminders with armed times and receipt state for the signed-in Harness Hub.",
+  "summary": "Reads live reminders with armed times and receipt state for the signed-in owner via the proposed GET /api/reminders endpoint.",
   "context": {
-    "app": "hub",
+    "app": "harness-hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
+    "actsFor": "owner",
     "readableData": [
-      "snapshot",
-      "liveReminders"
+      "hub_reminders"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_reminders",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-reminders",
-      "summary": "Read live snapshot reminders with armed times and receipt state via GET /api/hub-home.",
+      "summary": "Read live reminders with armed times and receipt state via GET /api/reminders using the shared RemindersData module.",
       "kind": "code",
       "inputs": [
-        "snapshot"
+        "cursor",
+        "limit"
       ],
       "outputs": [
-        "liveReminders"
+        "liveReminders",
+        "nextCursor"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "snapshot",
-        "type": "object",
-        "description": "Live snapshot provided by the caller to read reminders from."
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor for reading reminders."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "description": "Optional maximum number of live reminders to return."
       }
     ],
     "outputs": [
       {
         "name": "liveReminders",
-        "type": "object",
-        "description": "Live snapshot reminders with armed times and receipt state, returned as the typed GET /api/hub-home request descriptor for the Hub adapter."
+        "type": "array",
+        "description": "Live reminders with armed times and receipt state for the signed-in owner."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Cursor for the next page of live reminders, when more remain."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request is malformed; reject it without side effects."
+        "when": "The request inputs are malformed."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "There is no authenticated session from which to derive the owner."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "done"
+      "completed",
+      "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for the snapshot request."
+        "description": "Waiting to read live reminders for the signed-in owner."
       },
       {
-        "id": "reading",
-        "description": "Reading live snapshot reminders."
+        "id": "completed",
+        "description": "Live reminders and next cursor have been returned."
       },
       {
-        "id": "done",
-        "description": "Live reminders have been returned."
+        "id": "failed",
+        "description": "The read was rejected without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "reading",
+        "to": "completed",
         "on": "read-reminders"
       },
       {
-        "from": "reading",
-        "to": "done",
-        "on": "complete"
+        "from": "waiting",
+        "to": "failed",
+        "on": "error"
       }
     ]
   },
@@ -93,22 +121,32 @@
       "steps": [
         "read-reminders"
       ],
-      "description": "Read live snapshot reminders with armed times and receipt state."
+      "description": "Client calls GET /api/reminders and the server invokes RemindersData.ReadReminders, which queries D1 hub_reminders with bound parameters and returns the exact typed result."
     }
   ],
   "failures": [
     {
       "action": "read-reminders",
-      "failure": "Malformed request",
-      "handling": "Reject the request without side effects and do not fabricate a response."
+      "failure": "Malformed request or missing authenticated session.",
+      "handling": "Reject without side effects, fabricate no response, and expose no secrets."
+    },
+    {
+      "action": "read-reminders",
+      "failure": "Read fails or no reminders are available.",
+      "handling": "Return the typed failure or an empty live reminders result with no unrelated reads."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1 read of hub_reminders fails or is unavailable.",
+      "handling": "Return the typed failure without side effects, fabricate no reminders, and expose no secrets."
     }
   ],
   "data": [
     {
-      "name": "liveReminders",
+      "name": "hub_reminders",
       "owner": "RemindersData",
       "fields": [
-        "armedTimes",
+        "armedTime",
         "receiptState"
       ],
       "persistence": "database"

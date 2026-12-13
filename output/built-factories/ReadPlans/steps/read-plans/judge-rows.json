@@ -2,14 +2,16 @@
 	{
 		"id": "read-plans:call",
 		"lane": "call",
-		"description": "Verify read-plans returns declared outputs [plans] for valid inputs.",
+		"description": "Verify read-plans returns declared outputs [plans, nextCursor] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"plans"
+			"plans",
+			"nextCursor"
 		]
 	},
 	{
@@ -18,15 +20,21 @@
 		"description": "Verify read-plans honors failurePolicy (stop) on error.",
 		"scenario": "failure",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [
+			"cursor",
+			"limit"
+		]
 	},
 	{
 		"id": "read-plans:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [done, failed].",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [
+			"cursor",
+			"limit"
+		]
 	},
 	{
 		"id": "read-plans:flow-replay",
@@ -34,6 +42,13 @@
 		"description": "Replay declared factory flows end-to-end against ReadPlans.",
 		"scenario": "success",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [
+			"cursor",
+			"limit"
+		],
+		"expectedOutputFields": [
+			"plans",
+			"nextCursor"
+		]
 	}
 ]

@@ -1,53 +1,90 @@
 {
 	"read-open-asks:call": {
-		"snapshot": {
-			"openAsks": [
-				{
-					"id": "ask-2",
-					"title": "Review deployment plan",
-					"status": "open",
-					"createdAt": "2026-12-02T09:00:00.000Z"
-				},
-				{
-					"id": "ask-1",
-					"title": "Confirm budget approval",
-					"status": "open",
-					"createdAt": "2026-12-01T09:00:00.000Z"
+		"cursor": "cursor-0",
+		"limit": 25,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"asks": [
+						{
+							"id": "ask-1",
+							"question": "Approve the production deployment?",
+							"choices": [
+								{
+									"label": "Deploy",
+									"effect": "Deploy the queued release.",
+									"recommended": true
+								},
+								{
+									"label": "Hold",
+									"effect": "Keep the release queued.",
+									"recommended": false
+								}
+							],
+							"effect": "Deploy the queued release.",
+							"recommendation": "Deploy",
+							"confirmationKind": "deploy"
+						}
+					],
+					"nextCursor": "cursor-1"
 				}
-			]
+			}
 		}
 	},
 	"read-open-asks:failure": {
-		"snapshot": {}
+		"cursor": "cursor-0",
+		"limit": 0,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"asks": [],
+					"nextCursor": null
+				}
+			}
+		}
 	},
 	"read-open-asks:transition": {
-		"snapshot": {
-			"openAsks": [
-				{
-					"id": "ask-1",
-					"title": "Confirm budget approval",
-					"status": "open",
-					"createdAt": "2026-12-01T09:00:00.000Z"
+		"cursor": "cursor-1",
+		"limit": 10,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"asks": [
+						{
+							"id": "ask-2",
+							"question": "Approve the expenditure?",
+							"choices": [
+								{
+									"label": "Approve",
+									"effect": "Spend the queued amount.",
+									"recommended": true
+								},
+								{
+									"label": "Reject",
+									"effect": "Decline the queued amount.",
+									"recommended": false
+								}
+							],
+							"effect": "Spend the queued amount.",
+							"recommendation": "Approve",
+							"confirmationKind": "money"
+						}
+					],
+					"nextCursor": "cursor-2"
 				}
-			]
+			}
 		}
 	},
 	"read-open-asks:flow-replay": {
-		"snapshot": {
-			"openAsks": [
-				{
-					"id": "ask-2",
-					"title": "Review deployment plan",
-					"status": "open",
-					"createdAt": "2026-12-02T09:00:00.000Z"
-				},
-				{
-					"id": "ask-1",
-					"title": "Confirm budget approval",
-					"status": "open",
-					"createdAt": "2026-12-01T09:00:00.000Z"
+		"cursor": "cursor-2",
+		"limit": 50,
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"asks": [],
+					"nextCursor": "cursor-3"
 				}
-			]
+			}
 		}
 	}
 }

@@ -1,99 +1,134 @@
 {
   "schemaVersion": 1,
   "name": "ReadAgents",
-  "summary": "Reads agent rows with state, sessions, tasks and messages for the signed-in Harness Hub via GET /api/hub-home.",
+  "summary": "Reads agent rows with state, sessions, tasks and messages for the signed-in owner via AgentsData from D1 hub_agents and returns agents and nextCursor.",
   "context": {
-    "app": "hub",
-    "environment": "live",
-    "actsFor": "signed-in-user",
+    "app": "harness-hub",
+    "environment": "mock",
+    "actsFor": "owner",
     "readableData": [
-      "agents",
-      "snapshot"
+      "hub_agents"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "owner",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-agents",
-      "summary": "Read agent rows with state, sessions, tasks and messages.",
+      "summary": "Read agent rows with state, sessions, tasks and messages via AgentsData.ReadAgents from D1 hub_agents with bound parameters, deriving owner only from the authenticated session.",
       "kind": "code",
       "inputs": [
-        "snapshot"
+        "cursor",
+        "limit"
       ],
       "outputs": [
-        "agents"
+        "agents",
+        "nextCursor"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "snapshot",
-        "type": "object",
-        "description": "Caller snapshot for the hub home request."
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor."
+      },
+      {
+        "name": "limit",
+        "type": "integer",
+        "description": "Optional maximum number of agent rows to return."
       }
     ],
     "outputs": [
       {
         "name": "agents",
-        "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/hub-home and the agent rows with state, sessions, tasks and messages."
+        "type": "array",
+        "description": "Agent rows with state, sessions, tasks and messages, exposing only redacted summaries for Vault."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Cursor for the next page of agent rows."
       }
     ],
     "errors": [
       {
-        "code": "MALFORMED_REQUEST",
-        "when": "The request is malformed."
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed, supplies caller identity or SQL, or fails validation."
       },
       {
-        "code": "READ_FAILED",
-        "when": "Agent rows cannot be read from the existing service or D1."
+        "code": "UNAUTHENTICATED",
+        "when": "No authenticated session is present to derive the owner."
+      },
+      {
+        "code": "CSRF_VALIDATION_FAILED",
+        "when": "CSRF validation fails on a write."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "ready",
+      "succeeded",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a valid snapshot to read agents."
+        "description": "Waiting for a signed-in ReadAgents request."
       },
       {
-        "id": "ready",
-        "description": "Agent rows with state, sessions, tasks and messages are available."
+        "id": "reading",
+        "description": "Reading owner-scoped agent rows via AgentsData."
+      },
+      {
+        "id": "succeeded",
+        "description": "Agents and nextCursor returned."
       },
       {
         "id": "failed",
-        "description": "The read failed or the request was malformed."
+        "description": "Request rejected or read failed without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "ready",
-        "on": "read-agents succeeds"
+        "to": "reading",
+        "on": "read-agents request received"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "malformed request rejected"
+        "on": "malformed or unauthenticated request rejected"
       },
       {
-        "from": "waiting",
+        "from": "reading",
+        "to": "succeeded",
+        "on": "agents and nextCursor returned"
+      },
+      {
+        "from": "reading",
         "to": "failed",
-        "on": "read-agents fails"
+        "on": "read failed"
       }
     ]
   },
@@ -103,33 +138,35 @@
       "steps": [
         "read-agents"
       ],
-      "description": "Read agent rows with state, sessions, tasks and messages for HubAgentsPage via the typed GET /api/hub-home descriptor."
+      "description": "Client calls GET /api/agents and the server invokes AgentsData.ReadAgents once with cursor and limit, returning agents and nextCursor."
     }
   ],
   "failures": [
     {
       "action": "read-agents",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects and never fabricate a response."
+      "failure": "Malformed request, caller-supplied identity or SQL, or missing authenticated session.",
+      "handling": "Reject without side effects, never fabricate a response, and never expose secrets."
     },
     {
       "action": "read-agents",
-      "failure": "Read from the existing service or D1 fails or would expose secrets.",
-      "handling": "Fail without side effects, expose no secrets, and reuse AgentsData typed access with no duplicated SQL."
+      "failure": "D1 read fails or returns unredacted Vault data.",
+      "handling": "Fail the run, return no fabricated data, and expose only redacted summaries for Vault."
+    },
+    {
+      "action": "read-agents",
+      "failure": "CSRF validation fails on a write.",
+      "handling": "Reject the write without side effects."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1 read fails or returns unredacted Vault data.",
+      "handling": "Fail the run, return no fabricated data, and expose only redacted summaries for Vault."
     }
   ],
   "data": [
     {
-      "name": "snapshot",
-      "owner": "hubHomeClient",
-      "fields": [
-        "snapshot"
-      ],
-      "persistence": "memory"
-    },
-    {
-      "name": "agents",
-      "owner": "AgentsData",
+      "name": "hub_agents",
+      "owner": "owner",
       "fields": [
         "state",
         "sessions",

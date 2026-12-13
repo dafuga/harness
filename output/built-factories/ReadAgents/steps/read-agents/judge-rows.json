@@ -2,14 +2,16 @@
 	{
 		"id": "read-agents:call",
 		"lane": "call",
-		"description": "Verify read-agents returns declared outputs [agents] for valid inputs.",
+		"description": "Verify read-agents returns declared outputs [agents, nextCursor] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		],
 		"expectedOutputFields": [
-			"agents"
+			"agents",
+			"nextCursor"
 		]
 	},
 	{
@@ -19,17 +21,19 @@
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
 		"id": "read-agents:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"description": "Verify state machine transitions reach terminal states [succeeded, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	},
 	{
@@ -39,7 +43,8 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"snapshot"
+			"cursor",
+			"limit"
 		]
 	}
 ]
