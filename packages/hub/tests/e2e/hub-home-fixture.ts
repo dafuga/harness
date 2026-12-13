@@ -9,7 +9,7 @@ import {
 	disableCollaboration,
 	waitForHubStatus
 } from './hosted-fixture';
-import { homeClock, homeData, mockup } from './hub-home-fixture-data';
+import { homeClock, hostedHomeData, mockup } from './hub-home-fixture-data';
 import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { fit, liveWorkspaceFixture, openTasks, workspaceDialog } from './hub-workspace-fixture';
@@ -62,10 +62,22 @@ async function projectFixture(page: Page, projects: FixtureProject[], held?: Pro
 	});
 }
 
+async function homeChatFixture(page: Page, sent: unknown[]) {
+	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
+		if (route.request().method() === 'POST') {
+			const message = route.request().postDataJSON();
+			sent.push(message);
+			return route.fulfill({ status: 202, json: { id: message.id, status: 'queued' } });
+		}
+		const id = new URL(route.request().url()).searchParams.get('id');
+		return route.fulfill({ json: { id, status: 'sent' } });
+	});
+}
+
 export async function hubHomeFixture(
 	page: Page,
 	mode: HomeFixtureState,
-	{ live = false, outgoingDrafts = false, freezeTime = true } = {}
+	{ live = false, outgoingDrafts = false, freezeTime = true, twoAsks = false } = {}
 ) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await liveWorkspaceFixture(page);
@@ -76,12 +88,8 @@ export async function hubHomeFixture(
 		route.fulfill({ status: 200, contentType: 'text/html', body: '' })
 	);
 	if (freezeTime) await page.clock.setFixedTime(homeClock);
-	const data = mockup(mode);
-	const snapshot = homeData(data);
+	const snapshot = await hostedHomeData(mode, twoAsks);
 	await planArtifacts(page, snapshot.plans[0]);
-	if (mode === 'busy')
-		snapshot.providers.routinesReadAt = new Date(homeClock - 10_800_000).toISOString();
-	if (mode === 'empty') snapshot.providers.quota = null;
 	let release = () => {};
 	let released = false;
 	const pending = new Promise<void>((resolve) => {
@@ -98,7 +106,7 @@ export async function hubHomeFixture(
 		else controlled.delete(id);
 		await route.fulfill({ json: { controlled: [...controlled] } });
 	});
-	await projectFixture(page, data.projects, mode === 'loading' ? pending : undefined);
+	await projectFixture(page, mockup(mode).projects, mode === 'loading' ? pending : undefined);
 	await page.route('**/api/hub-home', async (route) => {
 		if (mode === 'loading') await pending;
 		const granted = state.signedIn && state.actor.id === ada.id;
@@ -113,15 +121,7 @@ export async function hubHomeFixture(
 			}
 		});
 	});
-	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
-		if (route.request().method() === 'POST') {
-			const message = route.request().postDataJSON();
-			sent.push(message);
-			return route.fulfill({ status: 202, json: { id: message.id, status: 'queued' } });
-		}
-		const id = new URL(route.request().url()).searchParams.get('id');
-		return route.fulfill({ json: { id, status: 'sent' } });
-	});
+	await homeChatFixture(page, sent);
 	return { release, sent, state, snapshot, controlled };
 }
 
@@ -189,23 +189,8 @@ export async function needsYouHome(
 	await page.setViewportSize(needsYouSizes[size]);
 	await chooseTheme(page, size === 'tablet' ? 'light' : 'dark');
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	const fixture = await hubHomeFixture(page, 'default', { live });
-	const [chief] = fixture.snapshot.agents;
-	if (change === 'two-asks')
-		fixture.snapshot.agents.push({
-			...chief,
-			id: 'harbor',
-			name: 'harbor',
-			itemId: 'item-harbor',
-			question: 'Ship harbor?',
-			confirm: undefined,
-			messages: [],
-			options: [
-				{ label: 'Ship harbor now', effect: 'Merges and releases.', recommended: true },
-				{ label: 'Hold harbor', effect: 'Waits a day.' }
-			]
-		});
-	else
+	const fixture = await hubHomeFixture(page, 'default', { live, twoAsks: change === 'two-asks' });
+	if (change === 'no-choices')
 		for (const agent of fixture.snapshot.agents) {
 			delete agent.options;
 			delete agent.confirm;

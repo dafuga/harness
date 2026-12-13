@@ -96,6 +96,12 @@ While Home is visible and the account remains signed in, it re-reads the stored 
 linked computers and Hub projects every 20 seconds, including when the live socket
 stays connected without a Home change notice.
 
+The Home tests replay anonymized Tracker items and runs through the Mac's reader
+and projection. A project can have an open question and a live run on different
+items. The working session total must still equal the number of live runs,
+including sub-agents. Quiet and completed projects contribute zero sessions.
+Refresh the recording when the Tracker response format changes.
+
 ### Scheduled shows only the future
 
 Scheduled lists only runs whose time is still ahead. Work whose time has passed is Running,

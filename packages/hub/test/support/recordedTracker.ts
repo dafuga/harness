@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import {
+	formatHubDeliveredNote,
+	formatHubMessageNote,
+	formatHubReplyNote
+} from '../../../../src/utils/projects-sessions/hubSessionMessages';
 import type { RecordedTracker } from './recordedTracker.types';
 export type { RecordedTracker } from './recordedTracker.types';
 
@@ -10,6 +15,74 @@ export type { RecordedTracker } from './recordedTracker.types';
 export function recordedTracker(): RecordedTracker {
 	const file = resolve(import.meta.dirname, 'recordedTracker.json');
 	return JSON.parse(readFileSync(file, 'utf8')) as RecordedTracker;
+}
+
+/** Keep the recorded runs and their item joins. Add questions on separate items in live projects. */
+export function seedHomeAsks(tracker: RecordedTracker, twoAsks = false) {
+	for (const item of tracker.items) {
+		if (item.agent === 'project-01') item.agent = 'cos';
+		if (twoAsks && item.agent === 'project-05') item.agent = 'harbor';
+	}
+	const at = (minutes: number) =>
+		new Date(Date.parse(tracker.recordedAt) - minutes * 60_000).toISOString();
+	const task = { ...tracker.items[0], due: null, auto: null, needs_daniel: true };
+	const chief = {
+		...task,
+		id: 'item-0',
+		agent: 'cos',
+		title: 'Review the Nudge production window',
+		question: 'Approve the Nudge production window, Sat 09:00?',
+		updated_at: at(15),
+		options: [
+			{
+				label: 'Approve Saturday 09:00',
+				effect: 'Schedules the production deploy for Saturday at 09:00.',
+				recommended: true
+			},
+			{ label: 'Move to Monday', effect: 'Holds the deploy until Monday morning.' }
+		],
+		confirm: 'deploy'
+	};
+	const harbor = {
+		...task,
+		id: 'item-harbor',
+		agent: 'harbor',
+		title: 'Review Harbor release',
+		question: 'Ship harbor?',
+		updated_at: at(10),
+		options: [
+			{ label: 'Ship harbor now', effect: 'Merges and releases.', recommended: true },
+			{ label: 'Hold harbor', effect: 'Waits a day.' }
+		]
+	};
+	tracker.items.push(chief, ...(twoAsks ? [harbor] : []), chiefThread(tracker, at));
+	tracker.machines.push(
+		{ node: 'studio-mac', status: 'busy' },
+		{ node: 'travel-mac', status: 'ok' }
+	);
+}
+
+function chiefThread(tracker: RecordedTracker, at: (minutes: number) => string) {
+	const id = 'chatcos234-1a2b3c4d';
+	return {
+		...tracker.items[0],
+		id: 'chatcos234',
+		agent: 'cos',
+		kind: 'plan',
+		title: 'Hub chat with Chief of Staff',
+		status: 'open',
+		due: null,
+		auto: null,
+		updated_at: at(1),
+		notes_log: [
+			{
+				at: at(4),
+				text: formatHubMessageNote(id, { kind: 'cos' }, 'Does staging include the voicemail path?')
+			},
+			{ at: at(3), text: formatHubDeliveredNote(id, 'chief-of-staff-channel') },
+			{ at: at(2), text: formatHubReplyNote(id, 'Yes, voicemail and carrier-busy passed.') }
+		]
+	};
 }
 
 /** The three Tracker reads the Mac issues, answered from a recording. */
