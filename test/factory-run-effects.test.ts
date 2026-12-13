@@ -125,7 +125,6 @@ test.each([
 	'test:run-part-tester',
 	'judge:prepare',
 	'factory:run-module-unit-tests',
-	'test-factory:invoke',
 	'factory:run-test-factory'
 ])('%s cannot certify work without an implementation', async (key) => {
 	await withTempRepo(async ({ root, git }) => {
@@ -195,6 +194,27 @@ test('part-tester:run is wired but refuses direct calls without runner proof', a
 		expect(EXTENDED_HANDLERS['part-tester:run'], 'part-tester:run must be registered').toBeTypeOf(
 			'function'
 		);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('test-factory:invoke is wired but refuses direct calls without runner proof', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const request of [
+			{},
+			{ target: 'dev', modes: ['mock', 'live'], budgetUsd: 0.5 },
+			{ target: 'dev', modes: ['mock'], budgetUsd: 0, passed: true }
+		]) {
+			await expect(host('test-factory', 'invoke', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['test-factory:invoke'])).toEqual([]);
+		expect(
+			EXTENDED_HANDLERS['test-factory:invoke'],
+			'test-factory:invoke must be registered'
+		).toBeTypeOf('function');
 		expect(git('status', '--porcelain')).toBe('');
 	});
 });

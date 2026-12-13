@@ -228,7 +228,15 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 			throw coded('TEST_FACTORY_FAILED', 'ModuleUnitTestFactory returned no pass result');
 		return moduleVerified;
 	};
-	const runPartTester: FactoryOutsideAdapter = async (_family, _action, request) => {
+	const runPartTester: FactoryOutsideAdapter = async (family, action, request) => {
+		// Mock replay answers from scripts; only a testActions opt-in reaches
+		// the test adapter, which decides the pass/fail mapping below.
+		if (cfg.mock && options.testActions?.has('part-tester:run')) {
+			const result = await ctx.outsideAdapter(family, action, request);
+			if (result.ok !== true || result.passed !== true)
+				throw coded('PART_REVIEW_FAILED', 'UI part tester returned no pass result');
+			return result;
+		}
 		for (const key of 'ui-part-code prepared-targets judge-rows module-test-result planCommit planSha256'.split(
 			' '
 		)) {
@@ -315,7 +323,21 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		}
 		if (!child || verified)
 			throw coded('E_SUB_FACTORY_FAILED', 'Expected fresh TestFactory receipts');
-		verified = await ctx.outsideAdapter(family, action, bindUiTestChild(request, child, ctx.bag));
+		// The step request carries only target/modes/budget; the verifier also
+		// rechecks the bag-bound source evidence against the proof hashes.
+		verified = await ctx.outsideAdapter(
+			family,
+			action,
+			bindUiTestChild(
+				{
+					...request,
+					'ui-part-code': ctx.bag['ui-part-code'],
+					'module-test-result': ctx.bag['module-test-result']
+				},
+				child,
+				ctx.bag
+			)
+		);
 		return verified;
 	};
 	return {

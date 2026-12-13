@@ -1,0 +1,234 @@
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
+import {
+	hostOutsideAdapter,
+	unwiredOutsideActions
+} from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { bindUiTestChild } from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
+import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import { withTempDir, withTempRepo } from './support/temporary';
+import type { TemporaryRepo } from './support/temporary.types';
+
+const item = 'UI-1042';
+const branch = 'build/' + item;
+const pin = 'b'.repeat(40);
+const header = 'packages/reports/src/Panel.svelte';
+const footer = 'src/Footer.svelte';
+const planSha256 = 'a'.repeat(64);
+const prepared = ['Header', 'Title', 'Footer'].map((part, i) => ({
+	part,
+	target: i === 2 ? footer : header,
+	path: i === 2 ? footer : header,
+	planSha256,
+	componentName: i === 2 ? 'Footer' : 'Panel',
+	content: 'Design instructions',
+	sharedDependencies: []
+}));
+const files = [
+	{
+		path: header,
+		content: '<section data-part="Header"><h2 data-part="Title">Welcome</h2></section>'
+	},
+	{ path: footer, content: '<footer data-part="Footer">Copyright</footer>' }
+];
+const code = ' ' + JSON.stringify({ files }) + '\n';
+const codeSha256 = createHash('sha256').update(code).digest('hex');
+const moduleResult = {
+	ok: true,
+	passed: true,
+	status: 'passed',
+	factory: 'ModuleUnitTestFactory',
+	modes: ['mock'],
+	costUsd: 0,
+	paidCalls: 0,
+	codeSha256,
+	planSha256,
+	paths: [header, footer],
+	parts: prepared.map((row) => row.part)
+};
+const receipt = {
+	item,
+	branch,
+	from: pin,
+	file: 'build.json',
+	status: 'initial',
+	mock: false,
+	parts: moduleResult.parts
+};
+const landedParts = { target: header, paths: [header, footer], parts: moduleResult.parts };
+
+function seedReceipt(repo: TemporaryRepo) {
+	writeFileSync(join(repo.root, 'seed.txt'), 'fixture');
+	repo.git('add', '--', 'seed.txt');
+	repo.git('commit', '-qm', 'seed');
+	repo.git('switch', '-qc', branch);
+	writeFileSync(join(repo.root, 'build.json'), JSON.stringify(receipt));
+	repo.git('add', '--', 'build.json');
+	repo.git('commit', '-qm', 'receipt');
+	repo.git('switch', '-q', 'main');
+}
+
+async function workspace(repo: TemporaryRepo) {
+	for (const layer of ['designs/factories', 'output/built-factories'])
+		for (const name of ['UIBuildFactory', 'TestFactory'])
+			cpSync(join(layer, name), join(repo.root, layer, name), { recursive: true });
+	const specPath = join(repo.root, 'designs/factories/UIBuildFactory/factory.json');
+	const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+	spec.flows = [
+		{ name: 'gate', steps: ['run-module-unit-tests', 'land-wave', 'run-test-factory'] }
+	];
+	writeFileSync(specPath, JSON.stringify(spec));
+	seedReceipt(repo);
+	return join(repo.root, 'out');
+}
+
+function gateInputs() {
+	return {
+		item,
+		planCommit: pin,
+		'ui-part-code': code,
+		'prepared-targets': prepared,
+		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
+		'module-test-result': moduleResult,
+		'part-review-result': {
+			ok: true,
+			passed: true,
+			results: prepared.map((row) => ({
+				part: row.part,
+				target: row.path,
+				testerPassed: true,
+				eyeReviewPassed: true
+			}))
+		},
+		'initial-receipt': receipt
+	};
+}
+
+test('live run-test-factory passes on the default host after land-wave', async () => {
+	await withTempRepo(async (repo) => {
+		const out = await workspace(repo);
+		const host = hostOutsideAdapter(repo.root, out);
+		const outputs: Record<string, unknown> = {};
+		const run = await runFactory('UIBuildFactory', {
+			root: repo.root,
+			outDir: out,
+			inputs: gateInputs(),
+			env: {},
+			onStepOutput: (_id, values) => Object.assign(outputs, values),
+			modelCaller: async ({ model }) => ({
+				model,
+				costUsd: 0,
+				data: { 'test-factory-result': { ok: true, passed: true } }
+			}),
+			outsideAdapter: async (family, action, request) =>
+				family === 'git' && action === 'push-branch'
+					? { ok: true, branch: request.branch }
+					: host(family, action, request)
+		});
+		expect(run.status, 'run-test-factory must pass on the default host').toBe('passed');
+		expect(outputs['landed-parts']).toMatchObject({
+			parts: moduleResult.parts,
+			target: header,
+			paths: [header, footer],
+			codeSha256,
+			planSha256
+		});
+		const result = outputs['test-factory-result'] as Record<string, unknown>;
+		expect(result).toMatchObject({ ok: true, passed: true, codeSha256 });
+		for (const mode of ['mock', 'live']) {
+			const path = join(out, 'sub-factories/TestFactory', mode, 'run-receipt.json');
+			expect(result.receipts).toMatchObject({ [mode]: { receiptPath: path, status: 'passed' } });
+			expect(existsSync(path)).toBe(true);
+		}
+		expect(existsSync(join(out, 'component-registry.json'))).toBe(true);
+	});
+});
+
+test('default host refuses test-factory:invoke without runner proof and writes nothing', async () => {
+	await withTempRepo(async (repo) => {
+		seedReceipt(repo);
+		const host = hostOutsideAdapter(repo.root, join(repo.root, 'out'));
+		for (const request of [
+			{},
+			{ target: header, modes: ['mock', 'live'], budgetUsd: 0.5 },
+			{ target: header, modes: ['mock'], budgetUsd: 0, passed: true }
+		]) {
+			await expect(host('test-factory', 'invoke', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['test-factory:invoke'])).toEqual([]);
+		expect(
+			EXTENDED_HANDLERS['test-factory:invoke'],
+			'test-factory:invoke must be registered'
+		).toBeTypeOf('function');
+		expect(existsSync(join(repo.root, 'out'))).toBe(false);
+		expect(repo.git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('bound handler refuses a tampered budget and stale child receipts', async () => {
+	await withTempRepo(async (repo) => {
+		const bag = {
+			'ui-part-code': code,
+			'prepared-targets': prepared,
+			'module-test-result': moduleResult,
+			'landed-parts': landedParts
+		};
+		const request = {
+			target: header,
+			modes: ['mock', 'live'],
+			budgetUsd: 0.5,
+			'ui-part-code': code,
+			'module-test-result': moduleResult
+		};
+		const child = {
+			factory: 'TestFactory',
+			status: 'passed',
+			modes: ['mock', 'live'],
+			receipts: { mock: {}, live: {} }
+		};
+		const bound = bindUiTestChild(request, child, bag);
+		const handler = EXTENDED_HANDLERS['test-factory:invoke'];
+		const out = join(repo.root, 'out');
+		await expect(handler(repo.root, { ...bound, budgetUsd: 99 }, out)).rejects.toMatchObject({
+			code: 'TEST_FACTORY_FAILED'
+		});
+		await expect(handler(repo.root, bound, out)).rejects.toMatchObject({
+			code: 'TEST_FACTORY_FAILED'
+		});
+	});
+});
+
+test('mock handoff case 9: a failing part tester stops at PART_REVIEW_FAILED', async () => {
+	await withTempDir('ui-test-factory-mock-', async (outDir) => {
+		const run = await runFactory('UIBuildFactory', {
+			outDir,
+			flow: 'build-approved-ui-page',
+			mock: true,
+			inputs: {
+				name: 'Widget',
+				from: 'main',
+				parts: ['base', 'widget'],
+				target: 'component',
+				item: 'UI-1042',
+				concurrency: 1,
+				mode: 'create'
+			},
+			env: {},
+			modelCaller: async () => {
+				throw Error('Unexpected live call');
+			},
+			outsideAdapter: async () => ({ ok: true, passed: false }),
+			testActions: new Set(['part-tester:run'])
+		});
+		expect(run).toMatchObject({ status: 'failed', stoppedAt: 'test-part-and-eye-review' });
+		expect(run.steps.find((s) => s.stepId === 'test-part-and-eye-review')).toMatchObject({
+			status: 'failed',
+			errorCode: 'PART_REVIEW_FAILED'
+		});
+	});
+});
