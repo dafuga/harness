@@ -1,0 +1,7 @@
+{
+	"open-detail:call": {
+		"onOpen": null,
+		"rowKey": "live:rem-1"
+	},
+	"open-detail:failure": {}
+}

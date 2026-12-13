@@ -1,0 +1,25 @@
+{
+	"group-rows:call": {
+		"rows": [
+			{
+				"rowKey": "live:rem-1",
+				"source": "live",
+				"title": "Submit Q3 budget review",
+				"group": "work",
+				"at": "2026-12-13T09:00:00.000Z",
+				"highlighted": true
+			},
+			{
+				"rowKey": "stored:rem-1",
+				"source": "stored",
+				"title": "Pick up groceries",
+				"group": "personal",
+				"dueAt": "2026-12-14T18:00:00.000Z",
+				"highlighted": false
+			}
+		],
+		"selectedScope": "all",
+		"day": "2026-12-13"
+	},
+	"group-rows:failure": {}
+}

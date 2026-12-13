@@ -1,0 +1,25 @@
+[
+	{
+		"id": "open-create:call",
+		"lane": "call",
+		"description": "Verify open-create returns declared outputs [opened] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onNewReminder"
+		],
+		"expectedOutputFields": [
+			"opened"
+		],
+		"fixture": "mock-open-create"
+	},
+	{
+		"id": "open-create:failure",
+		"lane": "failure",
+		"description": "Verify open-create honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-open-create"
+	}
+]

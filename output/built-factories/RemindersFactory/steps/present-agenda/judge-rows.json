@@ -1,0 +1,29 @@
+[
+	{
+		"id": "present-agenda:call",
+		"lane": "call",
+		"description": "Verify present-agenda returns declared outputs [pageTitle, helperText, newReminderLabel, doneLabel, snoozeLabel] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"summary"
+		],
+		"expectedOutputFields": [
+			"pageTitle",
+			"helperText",
+			"newReminderLabel",
+			"doneLabel",
+			"snoozeLabel"
+		],
+		"fixture": "mock-present-agenda"
+	},
+	{
+		"id": "present-agenda:failure",
+		"lane": "failure",
+		"description": "Verify present-agenda honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-present-agenda"
+	}
+]

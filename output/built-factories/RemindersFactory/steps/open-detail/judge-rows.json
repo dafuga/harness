@@ -1,0 +1,27 @@
+[
+	{
+		"id": "open-detail:call",
+		"lane": "call",
+		"description": "Verify open-detail returns declared outputs [selectedRowKey, focusRetained] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onOpen",
+			"rowKey"
+		],
+		"expectedOutputFields": [
+			"selectedRowKey",
+			"focusRetained"
+		],
+		"fixture": "mock-open-detail"
+	},
+	{
+		"id": "open-detail:failure",
+		"lane": "failure",
+		"description": "Verify open-detail honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-open-detail"
+	}
+]

@@ -1,0 +1,28 @@
+[
+	{
+		"id": "authorize-row:call",
+		"lane": "call",
+		"description": "Verify authorize-row returns declared outputs [showActions] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"source",
+			"armedAt",
+			"currentArmedAt",
+			"acceptedAction"
+		],
+		"expectedOutputFields": [
+			"showActions"
+		],
+		"fixture": "mock-authorize-row"
+	},
+	{
+		"id": "authorize-row:failure",
+		"lane": "failure",
+		"description": "Verify authorize-row honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-authorize-row"
+	}
+]

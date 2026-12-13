@@ -1,0 +1,28 @@
+[
+	{
+		"id": "read-reminders:call",
+		"lane": "call",
+		"description": "Verify read-reminders returns declared outputs [rows, rowKey] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"liveReminders",
+			"storedReminders",
+			"authorized"
+		],
+		"expectedOutputFields": [
+			"rows",
+			"rowKey"
+		],
+		"fixture": "mock-read-reminders"
+	},
+	{
+		"id": "read-reminders:failure",
+		"lane": "failure",
+		"description": "Verify read-reminders honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-read-reminders"
+	}
+]
