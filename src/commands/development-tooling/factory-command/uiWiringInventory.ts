@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import { canonicalSelectorId, inferRoutePath } from './uiWiringGuard';
+import { canonicalSelectorId, inferRoutePath, isShellChromeSelector } from './uiWiringGuard';
 
 const record = z.record(z.string(), z.unknown());
 const controls = new Set(['button', 'input', 'select', 'textarea', 'a', 'form', 'summary']);
@@ -62,7 +62,7 @@ function identify(row: z.infer<typeof record>, i: number) {
 			...base,
 			kind: 'route',
 			selector,
-			label: first(row.label, row.text, route.slice(1), selector),
+			label: first(row.label, row.text, attrs['aria-label'], attrs.title, route.slice(1), selector),
 			route
 		});
 	} else if (action) {
@@ -70,7 +70,7 @@ function identify(row: z.infer<typeof record>, i: number) {
 			...base,
 			kind: 'action',
 			selector,
-			label: first(row.label, row.text, row.action, selector)
+			label: first(row.label, row.text, attrs['aria-label'], attrs.title, row.action, selector)
 		});
 	}
 	if (field || ['input', 'select', 'textarea', 'output'].includes(tag))
@@ -87,6 +87,20 @@ function rows(value: unknown): unknown[] {
 	return Array.isArray(elements) ? elements : [];
 }
 
+function isFramedPage(input: Record<string, unknown>): boolean {
+	if (input.kind === 'component') return false;
+	const manifest = record.safeParse(input.manifest).data;
+	return Boolean(manifest && text(manifest.contextFrame));
+}
+
+function isFrameChromeRow(raw: unknown): boolean {
+	const row = record.safeParse(raw).data;
+	if (!row) return false;
+	const attrs = record.safeParse(row.attributes).data;
+	const sel = first(row.selector, row.id ? `#${text(row.id)}` : '');
+	return isShellChromeSelector(sel, attrs);
+}
+
 export function planningInventory(input: Record<string, unknown>) {
 	const scope = record.safeParse(input.applicationScope).data ?? {};
 	const named = (value: unknown, key: string) =>
@@ -95,9 +109,10 @@ export function planningInventory(input: Record<string, unknown>) {
 			const entry = record.safeParse(item).data ?? {};
 			return { ...entry, [key]: first(entry[key], entry.name, entry.label, entry.selector, key) };
 		});
-	return [input['DOM element inventory'], input.domElements, input.elements, input.manifest]
+	const combined = [input['DOM element inventory'], input.domElements, input.elements, input.manifest]
 		.flatMap(rows)
 		.concat(named(scope.actions, 'action'), named(scope.dataFields, 'field'));
+	return isFramedPage(input) ? combined.filter((row) => !isFrameChromeRow(row)) : combined;
 }
 
 function mergeDuplicate(

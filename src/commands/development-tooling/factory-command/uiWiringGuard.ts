@@ -110,6 +110,14 @@ export function canonicalSelectorId(selector: string): string | undefined {
 	return match ? `#${match[1]}` : undefined;
 }
 
+const SHELL_CHROME_ID_RE = /^#(brand-logo|scope-[\w-]+|account-btn|nav-[\w-]+|chief-btn)$/i;
+
+export function isShellChromeSelector(selector: string, attrs?: Record<string, unknown>): boolean {
+	if (attrs?.['data-context-frame'] === 'true') return true;
+	const id = canonicalSelectorId(selector);
+	return Boolean(id && SHELL_CHROME_ID_RE.test(id));
+}
+
 export function isEligibleFactoryPort(
 	portTokens: string[],
 	own: Set<string>,

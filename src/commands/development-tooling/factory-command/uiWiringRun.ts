@@ -41,7 +41,7 @@ function instruction(root: string, input: Record<string, unknown>) {
 	const discovered = discoverCatalog(root, input);
 	return [
 		'In the existing infer-data output string return serialized JSON {needs:string,uiWiring:{bindings:[],states:[]}}.',
-		`Target kind: ${kind}. For every control, link and data field (per component and per page) provide {kind:"action"|"field",label,selector,component,prop,factory,step,port}. Use the exact DOM selector, target Svelte path and prop name. Use the owning step input for actions and output for fields. Write "unresolved" where evidence is missing. Never invent a factory.`,
+		`Target kind: ${kind}. For every control, link and data field (per component and per page) provide {kind:"action"|"field"|"route",label,selector,component,prop,factory,step,port}. For navigation links use kind:"route", factory:"route", step:"/<path>", port:"navigate". Use the exact DOM selector, target Svelte path and prop name. Use the owning step input for actions and output for fields. Write "unresolved" where evidence is missing. Never invent a factory.`,
 		'For ' +
 			uiStates.join(', ') +
 			' and other relevant states give {name,when,shows} with trigger and visible UI or {name,notApplicable} with a reason. Include populated.',
