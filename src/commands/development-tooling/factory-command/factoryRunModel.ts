@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
-import { HAIKU, claudeSubscription } from './factoryRunClaude';
+import { HAIKU, claudeSubscription, hydrogenSubscription } from './factoryRunClaude';
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -84,6 +84,8 @@ export function liveModelCaller(
 	return async (request) => {
 		const cwd = await mkdtemp(join(tmpdir(), 'factory-subscription-'));
 		try {
+			if (request.model === 'gemini-4-hydrogen')
+				return await hydrogenSubscription(cwd, request, subscriptionInput(request));
 			if (request.model === HAIKU)
 				return await claudeSubscription(cwd, request, subscriptionInput(request));
 			return await subscriptionCall(cwd, request);

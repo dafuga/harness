@@ -94,7 +94,10 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		inputs,
 		mock,
 		budgetUsd,
-		model: factoryCommandModel(options),
+		model:
+			mode === 'plan' && options.model === 'gemini-4-hydrogen:medium'
+				? options.model
+				: factoryCommandModel(options),
 		maxModel: options.maxModel,
 		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
 		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)
