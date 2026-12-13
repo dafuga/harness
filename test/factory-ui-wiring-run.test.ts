@@ -706,6 +706,17 @@ test('coverage skips redundant Unmapped action for plain <a> links already bound
 	expect(issues.some((i) => i.includes('a.tile'))).toBe(false);
 	expect(issues.some((i) => i.includes('parts/pages'))).toBe(false);
 	expect(issues).toContain('Unmapped action a#unbound-link (Unbound)');
+	const tabIssues: string[] = [];
+	coverage(
+		[
+			{ kind: 'action', selector: 'a.active', label: 'a.active' },
+			{ kind: 'action', selector: 'a.ex-tab-active', label: 'a.ex-tab-active' },
+			{ kind: 'action', selector: 'a.ex-crumb-current', label: 'a.ex-crumb-current' }
+		],
+		{ bindings: [], states },
+		tabIssues
+	);
+	expect(tabIssues).toEqual([]);
 });
 
 test('fixtureRowShapeIssues rejects unknown row fields against typed operation result and fieldPropShape keeps exact typed fields', async () => {
