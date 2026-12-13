@@ -207,3 +207,38 @@ test('detail mark slots resolve the approved icons before review without touchin
 	expect(output[2]).toEqual(files[2]);
 	expect(resolveProjectMarks(resolved)).toBe(resolved);
 });
+
+test('repair returns the checked output and relays the exact wiring diagnostics', async () => {
+	const { repairUiCode } =
+		await import('../src/commands/development-tooling/factory-command/factoryRunUiPrompt');
+	const prompts: string[] = [];
+	const issue = 'HubTasksPage: button#open needs data-action="openTask"';
+	const result = await repairUiCode('pinned routes', async (prompt) => {
+		prompts.push(prompt);
+		return { output: prompts.length, issues: prompts.length === 1 ? [issue] : [] };
+	});
+	expect(prompts).toHaveLength(2);
+	expect(prompts[1]).toContain('pinned routes');
+	expect(prompts[1]).toContain(issue);
+	expect(result).toMatchObject({ output: 2, issues: [] });
+});
+
+test('repair stops after two corrections and propagates provider errors immediately', async () => {
+	const { repairUiCode } =
+		await import('../src/commands/development-tooling/factory-command/factoryRunUiPrompt');
+	let attempts = 0;
+	const result = await repairUiCode('base', async () => ({
+		output: ++attempts,
+		issues: ['missing route']
+	}));
+	expect(attempts).toBe(3);
+	expect(result.issues).toEqual(['missing route']);
+	attempts = 0;
+	await expect(
+		repairUiCode('base', async () => {
+			attempts++;
+			throw new Error('429');
+		})
+	).rejects.toThrow('429');
+	expect(attempts).toBe(1);
+});

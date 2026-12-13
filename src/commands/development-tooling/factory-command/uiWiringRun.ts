@@ -19,6 +19,7 @@ import { collectionsPromptText } from './uiWiringCollections';
 import { needsPromptForTarget } from './uiWiringNeedsCommand';
 import { compositionPromptText } from './uiWiringComposition';
 import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
+import { repairUiCode } from './factoryRunUiPrompt';
 import { wireDesignStep } from './uiDesignRun';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
@@ -260,13 +261,23 @@ function buildStep(
 			plan.bindings.length &&
 			plan.bindings.every((b) => b.moduleSha256 === null)
 		);
-		const output = record.parse(await fn(input, promptModel(deps, buildInstructions(plan, draft))));
-		if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
-		const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
+		const subscription = cfg.modelLadder?.every((r) =>
+			['muse-ember-1.1', 'gemini-4-hydrogen'].includes(r.model)
+		);
+		const { output, issues } = await repairUiCode(
+			buildInstructions(plan, draft),
+			async (prompt) => {
+				const output = record.parse(await fn(input, promptModel(deps, prompt)));
+				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
+				const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
+				return { output, issues };
+			},
+			!cfg.mock && subscription && cfg.modelLadder?.length ? 2 : 0
+		);
 		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);
 		if (issues.length)
 			throw Object.assign(Error('UI wiring failed: ' + issues.slice(0, 4).join(' / ')), {
-				code: 'INVALID_BUILD_REQUEST'
+				code: cfg.mock ? 'INVALID_BUILD_REQUEST' : 'E_CHECK_FAILED'
 			});
 		return output;
 	};
