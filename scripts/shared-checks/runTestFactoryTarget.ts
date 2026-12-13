@@ -43,6 +43,34 @@ function gateFlow(spec: ReturnType<typeof readRunSpec>) {
 	return spec.flows?.find((flow) => flow.steps.some((id) => ai.has(id)));
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// One flow shares one input bag, so samples for an input consumed by several
+// steps must be unioned or later consumers lose the fields they require.
+function mergeSampleValue(existing: unknown, incoming: unknown): unknown {
+	if (Array.isArray(existing) && Array.isArray(incoming)) {
+		const merged = [...existing];
+		const seen = new Set(existing.map((entry) => JSON.stringify(entry)));
+		for (const entry of incoming) {
+			const key = JSON.stringify(entry);
+			if (!seen.has(key)) {
+				seen.add(key);
+				merged.push(entry);
+			}
+		}
+		return merged;
+	}
+	if (isRecord(existing) && isRecord(incoming)) {
+		const merged = { ...existing };
+		for (const [key, value] of Object.entries(incoming))
+			merged[key] = key in merged ? mergeSampleValue(merged[key], value) : value;
+		return merged;
+	}
+	return existing;
+}
+
 function targetSample(root: string, name: string) {
 	const spec = readRunSpec(root, name);
 	const available: Record<string, unknown> = {};
@@ -51,7 +79,10 @@ function targetSample(root: string, name: string) {
 		const step = spec.steps.find((entry) => entry.id === id);
 		if (!step) continue;
 		for (const [key, value] of Object.entries(stepSample(root, name, id))) {
-			if (!produced.has(key) && !Object.hasOwn(available, key)) available[key] = value;
+			if (produced.has(key)) continue;
+			available[key] = Object.hasOwn(available, key)
+				? mergeSampleValue(available[key], value)
+				: value;
 		}
 		for (const output of step.outputs ?? []) {
 			produced.add(output);
