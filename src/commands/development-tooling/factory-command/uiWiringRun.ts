@@ -15,6 +15,7 @@ import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
+import { collectionsPromptText } from './uiWiringCollections';
 import { needsPromptForTarget } from './uiWiringNeedsCommand';
 import { compositionPromptText } from './uiWiringComposition';
 import { wireDesignStep } from './uiDesignRun';
@@ -57,7 +58,8 @@ function instruction(root: string, rawInput: Record<string, unknown>) {
 			JSON.stringify(inventoryItems(planningInventory(input))),
 		'Available factories and endpoints: ' + JSON.stringify(discovered),
 		needsPromptForTarget(targetName),
-		compositionPromptText(targetName)
+		compositionPromptText(targetName),
+		collectionsPromptText(targetName)
 	].join('\n');
 }
 function inferred(value: unknown) {
@@ -222,7 +224,8 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 			),
 			reminderExamples(plan),
 			needsPromptForTarget(plan.target),
-			compositionPromptText(plan.target)
+			compositionPromptText(plan.target),
+			collectionsPromptText(plan.target)
 		].join('\n');
 
 	return [
@@ -232,7 +235,8 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states),
 		needsPromptForTarget(plan.target),
-		compositionPromptText(plan.target)
+		compositionPromptText(plan.target),
+		collectionsPromptText(plan.target)
 	].join('\n');
 }
 function buildStep(
