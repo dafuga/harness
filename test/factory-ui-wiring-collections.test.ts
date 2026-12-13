@@ -13,7 +13,8 @@ import {
 	collectionsCommandIssues,
 	collectionsPromptText,
 	collectionsStates,
-	correctCollectionBindings
+	correctCollectionBindings,
+	correctCollectionInventory
 } from '../src/commands/development-tooling/factory-command/uiWiringCollections';
 import { withTempRepo } from './support/temporary';
 import {
@@ -275,4 +276,9 @@ test('Vault filter and review actions match artboard #pg- selectors and ProjectD
 	]);
 	expect(detailRows.some((r) => r.prop === 'apps3')).toBe(false);
 	expect(detailRows.some((r) => r.prop === 'apps')).toBe(true);
+	expect(detailRows.find((r) => r.prop === 'openApp')?.selector).toBe('button#pg-open');
+	const detailInv = correctCollectionInventory('HubProjectDetailPage', detailRows, [
+		{ kind: 'field', selector: 'main .ny-head .hx-pill', label: 'Count 3 apps' }
+	]);
+	expect(detailInv.some((i) => i.selector === 'main .ny-head .hx-pill')).toBe(false);
 });
