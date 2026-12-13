@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { canonicalSelectorId, inferRoutePath, isShellChromeSelector } from './uiWiringGuard';
+import { collapseRepeatedItems } from './uiWiringRepeated';
 
 const record = z.record(z.string(), z.unknown());
 const controls = new Set(['button', 'input', 'select', 'textarea', 'a', 'form', 'summary']);
@@ -152,5 +153,7 @@ export function inventoryItems(value: unknown) {
 		const prev = merged.get(key);
 		merged.set(key, prev ? mergeDuplicate(prev, item) : item);
 	}
-	return [...merged.values()];
+	// Repeated DOM examples (nth-of-type rows, numbered open buttons) reach
+	// the planner as ONE collection row with nested item fields + ONE route.
+	return collapseRepeatedItems([...merged.values()]);
 }
