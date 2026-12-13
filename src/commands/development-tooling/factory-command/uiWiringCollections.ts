@@ -85,7 +85,9 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 			selector:
 				spec.factory === 'ReadScheduled' || spec.factory === 'ReadRequests'
 					? `button#pg-${filter.prop}`
-					: `button[data-filter="${filter.prop}"]`,
+					: filter.prop === 'changeHistory'
+						? 'button#pg-change-history'
+						: `button[data-filter="${filter.prop}"]`,
 			label: filter.label,
 			component,
 			prop: filter.prop,

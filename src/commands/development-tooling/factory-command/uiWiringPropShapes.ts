@@ -60,6 +60,7 @@ function catalogueFieldShape(
 	binding: Binding
 ): { kind: FieldKind; typeName?: string; fields: Array<{ name: string; type?: string }> } | undefined {
 	if (!root || !binding.apiRequest) return undefined;
+	if (binding.port === 'task' && binding.prop !== 'task') return undefined;
 	const parsed = parseApiRequest(binding.apiRequest);
 	if (!parsed || parsed === 'local') return undefined;
 	const typed = typedCatalogue(root);

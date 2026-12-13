@@ -160,6 +160,15 @@ export const collectionSpecs: CollectionSpec[] = [
 		step: 'read-project',
 		apiRequest: 'GET /api/projects/:projectId',
 		key: 'id',
+		filters: [
+			{
+				prop: 'changeHistory',
+				label: 'Change history',
+				port: 'onChangeHistory',
+				factory: 'ui-local',
+				step: 'select-tab'
+			}
+		],
 		rowAction: {
 			prop: 'openApp',
 			port: 'onOpenApp',

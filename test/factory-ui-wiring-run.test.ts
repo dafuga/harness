@@ -789,6 +789,17 @@ test('fixtureRowShapeIssues rejects unknown row fields against typed operation r
 	const prompt = instruction(process.cwd(), { kind: 'page', 'target name': 'HubAgentsPage', domElements: [] }, [agentsBinding, cardBinding]);
 	expect(prompt).toContain('currentTask');
 	expect(prompt).toContain('AgentSummary');
+	// TaskDetail scalar props with port="task" remain scalar, not TaskSummary objects
+	const taskDetailProp = {
+		...agentsBinding,
+		component: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte',
+		prop: 'status',
+		factory: 'ReadTaskDetail',
+		step: 'read-task-detail',
+		port: 'task',
+		apiRequest: 'GET /api/tasks/:id'
+	};
+	expect(fieldPropShape({ ...goodPlan, bindings: [taskDetailProp] }, taskDetailProp, process.cwd()).kind).toBe('scalar');
 });
 
 test('row-parameterized routes are rejected on filter/tab controls and allowed on row tiles', async () => {
