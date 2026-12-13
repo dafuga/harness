@@ -1,0 +1,109 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.function.networking-security-agent-chat-mock",
+	"uid": "u_73gs2seb2p",
+	"kind": "function",
+	"title": "agentChatMock",
+	"responsibility": "Build an in-memory transport that runs the real chat codec against synthetic messages and simulates replies without starting a network client.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/utils/networking-security/agentChatMock.ts",
+			"packages/remote/src/utils/networking-security/agentChatMock.types.ts"
+		],
+		"symbols": [
+			"agentChatMock",
+			"AgentChatMockFixture",
+			"AgentChatMockOptions",
+			"AgentChatMockTransport"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "agentChatMock.options",
+				"type": "AgentChatMockOptions",
+				"required": true,
+				"description": "Test scope keys, preseeded conversation scenarios and a log sink. Production callers are refused."
+			}
+		],
+		"outputs": [
+			{
+				"name": "agentChatMock",
+				"type": "Promise<AgentChatMockTransport>",
+				"description": "A marked mock transport that reads, pages and appends ciphertext using the normal chat interface."
+			}
+		],
+		"errors": [
+			{
+				"name": "SealedError",
+				"type": "thrown",
+				"description": "Mock mode was requested in production, a fixture conversation was missing, or the fixture refused delivery."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "agentChatMock",
+				"inputs": [
+					{
+						"name": "agentChatMock.options",
+						"type": "AgentChatMockOptions",
+						"required": true,
+						"description": "Test scope keys, preseeded conversation scenarios and a log sink. Production callers are refused."
+					}
+				],
+				"outputs": [
+					{
+						"name": "agentChatMock",
+						"type": "Promise<AgentChatMockTransport>",
+						"description": "A marked mock transport that reads, pages and appends ciphertext using the normal chat interface."
+					}
+				],
+				"errors": [
+					{
+						"name": "SealedError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "remote.function.networking-security-sealed-agent-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/utils/networking-security/agentChatMock.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/utils/networking-security/agentChatMock.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

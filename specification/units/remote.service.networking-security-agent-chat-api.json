@@ -1,0 +1,359 @@
+{
+	"schemaVersion": 1,
+	"id": "remote.service.networking-security-agent-chat-api",
+	"uid": "u_vu3fax5ahm",
+	"kind": "service",
+	"title": "AgentChatApiService",
+	"responsibility": "Call the Hub’s signed chat endpoints to page records, persist sealed messages, and handle delivery and read receipts.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/remote/src/services/networking-security/AgentChatApiService.ts",
+			"packages/remote/src/services/networking-security/AgentChatApiService.types.ts"
+		],
+		"symbols": [
+			"AgentChatApiService",
+			"AgentChatApiService.constructor",
+			"AgentChatApiService.threads",
+			"AgentChatApiService.read",
+			"AgentChatApiService.append",
+			"AgentChatApiService.putThread",
+			"AgentChatApiService.markRead",
+			"AgentChatApiService.outbox",
+			"AgentChatApiService.acknowledge",
+			"AgentChatApiOptions",
+			"AgentChatApiRequest",
+			"AgentChatThreadSummary"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "AgentChatApiService.constructor.options",
+				"type": "AgentChatApiOptions",
+				"required": true,
+				"description": "Trusted API origin, owner account, scope, enrolled signing key and injected HTTP request and clock functions."
+			},
+			{
+				"name": "AgentChatApiService.read.chatId",
+				"type": "string",
+				"required": true,
+				"description": "Opaque chat identifier used in the request path."
+			},
+			{
+				"name": "AgentChatApiService.read.cursor",
+				"type": "AgentChatPageCursor",
+				"required": false,
+				"default": {},
+				"description": "Older or newer message sequence boundary. The default loads the newest page."
+			},
+			{
+				"name": "AgentChatApiService.append.message",
+				"type": "SealedAgentChatMessage",
+				"required": true,
+				"description": "Ciphertext and opaque identifiers for a single message."
+			},
+			{
+				"name": "AgentChatApiService.append.target",
+				"type": "string",
+				"required": false,
+				"description": "Optional enrolled recipient device ID that receives the message through its outbox."
+			},
+			{
+				"name": "AgentChatApiService.putThread.thread",
+				"type": "SealedAgentChatThread",
+				"required": true,
+				"description": "Ciphertext and revision for the chat summary to persist."
+			},
+			{
+				"name": "AgentChatApiService.markRead.chatId",
+				"type": "string",
+				"required": true,
+				"description": "Opaque chat identifier used in the request path."
+			},
+			{
+				"name": "AgentChatApiService.markRead.sequence",
+				"type": "number",
+				"required": true,
+				"description": "Sequence of a message in this chat to mark read."
+			},
+			{
+				"name": "AgentChatApiService.acknowledge.id",
+				"type": "string",
+				"required": true,
+				"description": "Opaque message identifier to acknowledge through this device’s outbox."
+			},
+			{
+				"name": "AgentChatApiService.acknowledge.status",
+				"type": "Exclude<AgentChatDelivery, 'queued'>",
+				"required": true,
+				"description": "Terminal delivery result for the queued message."
+			}
+		],
+		"outputs": [
+			{
+				"name": "AgentChatApiService.threads",
+				"type": "unknown",
+				"description": "A list of sealed chat summaries with read cursors and unread counts."
+			},
+			{
+				"name": "AgentChatApiService.read",
+				"type": "Promise<AgentChatMessagePage>",
+				"description": "A bounded page of sealed messages in the requested sequence direction."
+			},
+			{
+				"name": "AgentChatApiService.append",
+				"type": "Promise<{ sequence: number }>",
+				"description": "The sequence assigned to the message, shared by retries of its opaque ID."
+			},
+			{
+				"name": "AgentChatApiService.putThread",
+				"type": "Promise<{ chatId: string; revision: number }>",
+				"description": "The conversation ID and revision stored for the summary."
+			},
+			{
+				"name": "AgentChatApiService.markRead",
+				"type": "Promise<{ readSequence: number }>",
+				"description": "The updated read sequence after advancing the shared cursor."
+			},
+			{
+				"name": "AgentChatApiService.outbox",
+				"type": "Promise<AgentChatMessagePage>",
+				"description": "The next bounded page of queued envelopes for the signing device."
+			},
+			{
+				"name": "AgentChatApiService.acknowledge",
+				"type": "Promise<{ delivery: string }>",
+				"description": "The accepted terminal state for this delivery."
+			}
+		],
+		"errors": [
+			{
+				"name": "SealedError",
+				"type": "thrown",
+				"description": "The origin or ID was invalid, or the Hub request failed. Provider response bodies stay private."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "AgentChatApiService.threads",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.threads",
+						"type": "unknown",
+						"description": "A list of sealed chat summaries with read cursors and unread counts."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatApiService.read",
+				"inputs": [
+					{
+						"name": "AgentChatApiService.read.chatId",
+						"type": "string",
+						"required": true,
+						"description": "Opaque chat identifier used in the request path."
+					},
+					{
+						"name": "AgentChatApiService.read.cursor",
+						"type": "AgentChatPageCursor",
+						"required": false,
+						"default": {},
+						"description": "Older or newer message sequence boundary. The default loads the newest page."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.read",
+						"type": "Promise<AgentChatMessagePage>",
+						"description": "A bounded page of sealed messages in the requested sequence direction."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatApiService.append",
+				"inputs": [
+					{
+						"name": "AgentChatApiService.append.message",
+						"type": "SealedAgentChatMessage",
+						"required": true,
+						"description": "Ciphertext and opaque identifiers for a single message."
+					},
+					{
+						"name": "AgentChatApiService.append.target",
+						"type": "string",
+						"required": false,
+						"description": "Optional enrolled recipient device ID that receives the message through its outbox."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.append",
+						"type": "Promise<{ sequence: number }>",
+						"description": "The sequence assigned to the message, shared by retries of its opaque ID."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatApiService.putThread",
+				"inputs": [
+					{
+						"name": "AgentChatApiService.putThread.thread",
+						"type": "SealedAgentChatThread",
+						"required": true,
+						"description": "Ciphertext and revision for the chat summary to persist."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.putThread",
+						"type": "Promise<{ chatId: string; revision: number }>",
+						"description": "The conversation ID and revision stored for the summary."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatApiService.markRead",
+				"inputs": [
+					{
+						"name": "AgentChatApiService.markRead.chatId",
+						"type": "string",
+						"required": true,
+						"description": "Opaque chat identifier used in the request path."
+					},
+					{
+						"name": "AgentChatApiService.markRead.sequence",
+						"type": "number",
+						"required": true,
+						"description": "Sequence of a message in this chat to mark read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.markRead",
+						"type": "Promise<{ readSequence: number }>",
+						"description": "The updated read sequence after advancing the shared cursor."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatApiService.outbox",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.outbox",
+						"type": "Promise<AgentChatMessagePage>",
+						"description": "The next bounded page of queued envelopes for the signing device."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "AgentChatApiService.acknowledge",
+				"inputs": [
+					{
+						"name": "AgentChatApiService.acknowledge.id",
+						"type": "string",
+						"required": true,
+						"description": "Opaque message identifier to acknowledge through this device’s outbox."
+					},
+					{
+						"name": "AgentChatApiService.acknowledge.status",
+						"type": "Exclude<AgentChatDelivery, 'queued'>",
+						"required": true,
+						"description": "Terminal delivery result for the queued message."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.acknowledge",
+						"type": "Promise<{ delivery: string }>",
+						"description": "The accepted terminal state for this delivery."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "AgentChatApiService.constructor",
+				"inputs": [
+					{
+						"name": "AgentChatApiService.constructor.options",
+						"type": "AgentChatApiOptions",
+						"required": true,
+						"description": "Trusted API origin, owner account, scope, enrolled signing key and injected HTTP request and clock functions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "AgentChatApiService.constructor",
+						"type": "unknown",
+						"description": "Initializes the transport for one origin, scope and enrolled device."
+					}
+				],
+				"errors": [
+					{
+						"name": "SealedError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "remote.function.networking-security-agent-chat-proof",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-sealed-agent-chat",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.function.networking-security-sealed-agent-chat-thread",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.networking-security-sealed-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/remote/src/services/networking-security/AgentChatApiService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/remote/src/services/networking-security/AgentChatApiService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
