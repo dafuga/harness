@@ -124,7 +124,6 @@ test.each([
 	'part-tester:run',
 	'judge:prepare',
 	'target:prepare',
-	'module-tests:invoke',
 	'factory:run-module-unit-tests',
 	'test-factory:invoke',
 	'factory:run-test-factory'
@@ -150,6 +149,19 @@ test.each([
 			});
 		}
 		expect(unwiredOutsideActions([key])).toEqual([key]);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('module-tests:invoke is wired but refuses direct calls without runner proof', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const request of [{}, { part: 'card' }, { item, part: 'card', parts: ['card'] }]) {
+			await expect(host('module-tests', 'invoke', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['module-tests:invoke'])).toEqual([]);
 		expect(git('status', '--porcelain')).toBe('');
 	});
 });

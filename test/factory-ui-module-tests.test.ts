@@ -3,6 +3,7 @@ import { cpSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
 import type * as UiAdapters from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
@@ -204,6 +205,61 @@ test('the generated steps consume both real child gates once and retain each rec
 	expect(failed.receipt.stoppedAt).toBe('run-test-factory');
 	expect(failed.trace).toEqual(['run-module-unit-tests', 'run-test-factory']);
 	expect(failed.outputs['test-factory-result']).toBeUndefined();
+});
+
+async function moduleOnly(root: string, bag: Record<string, unknown>) {
+	const path = join(root, 'designs/factories/UIBuildFactory/factory.json');
+	const spec = JSON.parse(readFileSync(path, 'utf8'));
+	spec.flows = [{ name: 'module-only', steps: ['run-module-unit-tests'] }];
+	writeFileSync(path, JSON.stringify(spec));
+	const outputs: Record<string, unknown> = {};
+	const receipt = await runFactory('UIBuildFactory', {
+		root,
+		outDir: join(root, 'out-live'),
+		inputs: bag,
+		env: {},
+		onStepOutput(_id, result) {
+			Object.assign(outputs, result);
+		}
+	});
+	return { receipt, outputs };
+}
+
+test('live run-module-unit-tests uses the default host adapter with the actual bundle', async () => {
+	const { receipt, outputs } = await moduleOnly(await workspace(), inputs);
+	expect(receipt.status).toBe('passed');
+	expect(receipt.steps.find((s) => s.stepId === 'run-module-unit-tests')?.status).toBe('passed');
+	expect(outputs['module-test-result']).toMatchObject({
+		ok: true,
+		passed: true,
+		codeSha256,
+		planSha256,
+		paths: [header, footer],
+		parts: prepared.map((row) => row.part)
+	});
+});
+
+test('live run-module-unit-tests fails closed on a malformed bundle', async () => {
+	const { receipt } = await moduleOnly(await workspace(), {
+		...inputs,
+		'ui-part-code': 'not JSON'
+	});
+	expect(receipt.status).toBe('failed');
+	expect(receipt.stoppedAt).toBe('run-module-unit-tests');
+	expect(receipt.steps.find((s) => s.stepId === 'run-module-unit-tests')?.errorCode).toBe(
+		'MODULE_UNIT_TESTS_FAILED'
+	);
+});
+
+test('default host refuses module-tests:invoke without runner proof', async () => {
+	const root = await workspace();
+	const host = hostOutsideAdapter(root, join(root, 'out'));
+	await expect(host('module-tests', 'invoke', { part: code })).rejects.toMatchObject({
+		code: 'E_ACTION_NOT_WIRED'
+	});
+	await expect(host('module-tests', 'invoke', {})).rejects.toMatchObject({
+		code: 'E_ACTION_NOT_WIRED'
+	});
 });
 
 test('a model reply or invented child summary cannot replace the current run', async () => {
