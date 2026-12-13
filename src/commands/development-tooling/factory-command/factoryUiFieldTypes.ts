@@ -3,12 +3,15 @@ import { z } from 'zod';
 const name = z.string().regex(/^[A-Za-z_$][\w$]{0,79}$/);
 const leading = "'monitor' | 'dot'";
 const handler = '(event: MouseEvent) => void';
+const callback =
+	/^\((?:[A-Za-z_$][\w$]*\??:\s*(?:string|number|boolean)(?:,\s*[A-Za-z_$][\w$]*\??:\s*(?:string|number|boolean))*)?\)\s*=>\s*(?:void|boolean|string|number)$/;
 const field = z.object({
 	name,
 	type: z
 		.string()
 		.max(2048)
 		.regex(/^[\w$?;: {}[\]]+$/)
+		.or(z.string().max(256).regex(callback))
 		.or(z.enum([leading, handler])),
 	optional: z.boolean()
 });

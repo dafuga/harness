@@ -188,7 +188,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		const input = candidate(request);
 		stage = 'proof';
 		const facts = assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code']);
-		if (request.visualFixture !== undefined) assertUiTargetFields(facts, request['ui-part-code']);
+		assertUiTargetFields(facts, request['ui-part-code']);
 		stage = 'bundle';
 		const modules = components(root, input);
 		stage = 'host';

@@ -184,3 +184,17 @@ test('uses standard typed members without turning invalid chains or keys into am
 		refusal(() => check(each(bad)));
 	refusal(() => check('{tiles.at(0)?.missing}'));
 });
+
+test('accepts typed zero-arg and primitive callback props while still rejecting invalid fields', () => {
+	const props = [
+		field('pathname', 'string', true),
+		field('workScope', '() => void', true),
+		field('onSelect', '(id: string) => void', true)
+	];
+	const ok =
+		'<script lang="ts">let {pathname="/",workScope,onSelect}:{pathname?:string;workScope?:()=>void;onSelect?:(id:string)=>void}=$props();</script><button onclick={workScope}>{pathname}</button>';
+	expect(() => guard([{ path, props }], code(ok))).not.toThrow();
+	expect(refusal(() => guard([{ path, props }], code(ok.replace('{pathname}', '{pathname.bad}'))))).toContain(
+		'pathname.bad'
+	);
+});
