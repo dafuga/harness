@@ -1,3 +1,5 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
 	repos,
 	haiku,
@@ -162,4 +164,58 @@ it('stops on Claude usage limits without retry or private output', async () => {
 		message: expect.not.stringContaining('private')
 	});
 	expect(read('calls').trim().split('\n')).toHaveLength(1);
+});
+
+it('pins Hydrogen medium with credits disabled and refuses substitution or fallback', async () => {
+	const { caller, root, read, set } = subscription();
+	const model = 'gemini-4-hydrogen';
+	const request = {
+		model,
+		stepId: 'infer-data',
+		effort: 'medium',
+		maxBudgetUsd: 1,
+		prompt: 'Private plan',
+		schema: z.object({ draft: z.string() }),
+		onUsage: vi.fn()
+	};
+	vi.stubEnv('GEMINI_API_KEY', 'synthetic').stubEnv('GOOGLE_API_KEY', 'synthetic');
+	writeFileSync(
+		join(root, 'agy'),
+		`#!/bin/sh
+[ -z "$GOOGLE_API_KEY$GEMINI_API_KEY$OPENAI_API_KEY" ] || exit 1
+echo "$@" >> "$HOME/agy-calls"
+/bin/cat > "$HOME/input"
+/bin/cat "$HOME/reply"
+`,
+		{ mode: 0o700 }
+	);
+	const init = JSON.stringify({ event: 'init', init: { model: model + '-medium' } });
+	const result = JSON.stringify({
+		event: 'result',
+		result: { status: 'SUCCESS', response: '{"draft":"ready"}' }
+	});
+	set('reply', init + '\n' + result);
+	await expect(caller(request)).resolves.toMatchObject({
+		model,
+		costUsd: 0,
+		data: { draft: 'ready' }
+	});
+	expect(read('agy-calls')).toContain('--model gemini-4-hydrogen-medium');
+	expect(read('agy-calls')).toContain('"useG1Credits":false');
+	expect(read('agy-calls')).not.toContain(request.prompt);
+	expect(read('input')).toContain(request.prompt);
+	expect(request.onUsage).toHaveBeenCalledWith(model, expect.any(Object));
+	for (const bad of [
+		init.replace('medium', 'high') + '\n' + result,
+		result,
+		'private error',
+		init + '\n' + result.replace('SUCCESS', 'FAILED')
+	]) {
+		set('reply', bad);
+		await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	}
+	await expect(caller({ ...request, effort: 'high' })).rejects.toMatchObject({
+		code: 'E_MODEL_EXEC'
+	});
+	expect(read('calls')).toBe('');
 });

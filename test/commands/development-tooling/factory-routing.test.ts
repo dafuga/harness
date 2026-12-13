@@ -189,3 +189,20 @@ test('rejects missing, stale or mismatched selections and invalid artboard recta
 		cropFields({ ...cropFacts, 'plan-shared output': [{ name: 'NEEDS-YOU' }] })
 	).rejects.toThrow(/duplicate/i);
 });
+
+test.each([false, true])('pins Hydrogen for UI planning (shared only %s)', async (shared) => {
+	vi.stubEnv('HARNESS_BUILD_MOCK', '0');
+	vi.spyOn(console, 'log').mockImplementation(() => {});
+	const model = 'gemini-4-hydrogen:medium';
+	const args = ['plan', 'ui', 'Plans', '--model', model];
+	if (shared) args.push('--shared-only');
+	await cli().parseAsync(args, { from: 'user' });
+	expect(runFactory).toHaveBeenCalledExactlyOnceWith(
+		'UIPlanFactory',
+		expect.objectContaining({ model, flow: shared ? 'plan-ui-shared-only' : 'plan-ui' })
+	);
+	await expect(
+		cli().parseAsync([...args, '--model', 'gemini-4-hydrogen:high'], { from: 'user' })
+	).rejects.toThrow();
+	expect(runFactory).toHaveBeenCalledTimes(1);
+});
