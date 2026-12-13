@@ -4,7 +4,7 @@
 	"uid": "u_5b5ebs2fng",
 	"kind": "workflow",
 	"title": "factoryLineRun",
-	"responsibility": "Types shared inside one line run: the run state, the plan, branch tasks, call context, attempt outcomes and receipt timing.",
+	"responsibility": "Defines internal run state, host permission adapters, audit entries, branch tasks, attempts and receipt timing. Step call data excludes outside adapters.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -43,6 +43,11 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-permission-guard",
 			"via": "import",
 			"origin": "derived"
 		},

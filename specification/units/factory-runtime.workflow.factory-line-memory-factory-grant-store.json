@@ -1,0 +1,147 @@
+{
+	"schemaVersion": 1,
+	"id": "factory-runtime.workflow.factory-line-memory-factory-grant-store",
+	"uid": "u_lvca2fwnby",
+	"kind": "workflow",
+	"title": "MemoryFactoryGrantStore",
+	"responsibility": "Stores copies of grants for offline tests. Matches exact factory, app, principal, environment, action, scope and target on every read and revocation.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/factory-runtime/src/workflows/factory-line/MemoryFactoryGrantStore.ts"],
+		"symbols": [
+			"MemoryFactoryGrantStore",
+			"MemoryFactoryGrantStore.put",
+			"MemoryFactoryGrantStore.revoke",
+			"MemoryFactoryGrantStore.read"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "MemoryFactoryGrantStore.put.grant",
+				"type": "FactoryGrant",
+				"required": true,
+				"description": "Current consent and limits for one exact binding."
+			},
+			{
+				"name": "MemoryFactoryGrantStore.revoke.query",
+				"type": "FactoryGrantQuery",
+				"required": true,
+				"description": "Exact consent binding for this action and recipient."
+			},
+			{
+				"name": "MemoryFactoryGrantStore.read.query",
+				"type": "FactoryGrantQuery",
+				"required": true,
+				"description": "Exact consent binding for this action and recipient."
+			}
+		],
+		"outputs": [
+			{
+				"name": "MemoryFactoryGrantStore.put",
+				"type": "void",
+				"description": "Replaces consent with a copy and returns no value."
+			},
+			{
+				"name": "MemoryFactoryGrantStore.revoke",
+				"type": "void",
+				"description": "Removes a matching grant if present and returns no value."
+			},
+			{
+				"name": "MemoryFactoryGrantStore.read",
+				"type": "Promise<FactoryGrant | undefined>",
+				"description": "A copy of active consent, or undefined when absent or revoked."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "MemoryFactoryGrantStore.put",
+				"inputs": [
+					{
+						"name": "MemoryFactoryGrantStore.put.grant",
+						"type": "FactoryGrant",
+						"required": true,
+						"description": "Current consent and limits for one exact binding."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MemoryFactoryGrantStore.put",
+						"type": "void",
+						"description": "Replaces consent with a copy and returns no value."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "MemoryFactoryGrantStore.revoke",
+				"inputs": [
+					{
+						"name": "MemoryFactoryGrantStore.revoke.query",
+						"type": "FactoryGrantQuery",
+						"required": true,
+						"description": "Exact consent binding for this action and recipient."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MemoryFactoryGrantStore.revoke",
+						"type": "void",
+						"description": "Removes a matching grant if present and returns no value."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "MemoryFactoryGrantStore.read",
+				"inputs": [
+					{
+						"name": "MemoryFactoryGrantStore.read.query",
+						"type": "FactoryGrantQuery",
+						"required": true,
+						"description": "Exact consent binding for this action and recipient."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MemoryFactoryGrantStore.read",
+						"type": "Promise<FactoryGrant | undefined>",
+						"description": "A copy of active consent, or undefined when absent or revoked."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-permission-guard",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/factory-runtime/src/workflows/factory-line/MemoryFactoryGrantStore.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/factory-runtime/src/workflows/factory-line/MemoryFactoryGrantStore.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

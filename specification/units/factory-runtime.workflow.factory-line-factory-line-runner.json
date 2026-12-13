@@ -4,7 +4,7 @@
 	"uid": "u_rqeozlznyx",
 	"kind": "workflow",
 	"title": "FactoryLineRunner",
-	"responsibility": "Runs a validated factory.json line in-process for an app or the Harness CLI: order, fan-out and join, retries, fix loops, timeouts, events, failure policy, spend reservations and per-step receipts that let a stopped run resume. Every attempt passes one guard hook (open until #1254).",
+	"responsibility": "Runs a validated factory line with branch scheduling, retries, receipts and a budget. Keeps permission adapters on the host and exposes audit entries on the run handle.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -47,22 +47,26 @@
 			{
 				"name": "FactoryLineRunner.constructor.options",
 				"type": "FactoryLineRunnerOptions",
-				"required": true
+				"required": true,
+				"description": "Validated design, implementations, optional admission hook and trusted permission adapters. Without adapters, outside calls cannot dispatch."
 			},
 			{
 				"name": "FactoryLineRunner.start.request",
 				"type": "FactoryRunRequest",
-				"required": true
+				"required": true,
+				"description": "Run ID for receipts and per-run limits, plus optional initial inputs."
 			}
 		],
 		"outputs": [
 			{
 				"name": "openFactoryStepGuard",
-				"type": "FactoryStepGuard"
+				"type": "FactoryStepGuard",
+				"description": "Default attempt admission. It provides no outside actions."
 			},
 			{
 				"name": "FactoryLineRunner.start",
-				"type": "FactoryRunHandle"
+				"type": "FactoryRunHandle",
+				"description": "Handle for the result, audit entries, event delivery and cancellation."
 			}
 		],
 		"errors": [],
@@ -74,17 +78,19 @@
 					{
 						"name": "FactoryLineRunner.start.request",
 						"type": "FactoryRunRequest",
-						"required": true
+						"required": true,
+						"description": "Run ID for receipts and per-run limits, plus optional initial inputs."
 					}
 				],
 				"outputs": [
 					{
 						"name": "FactoryLineRunner.start",
-						"type": "FactoryRunHandle"
+						"type": "FactoryRunHandle",
+						"description": "Handle for the result, audit entries, event delivery and cancellation."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -94,17 +100,19 @@
 					{
 						"name": "FactoryLineRunner.constructor.options",
 						"type": "FactoryLineRunnerOptions",
-						"required": true
+						"required": true,
+						"description": "Validated design, implementations, optional admission hook and trusted permission adapters. Without adapters, outside calls cannot dispatch."
 					}
 				],
 				"outputs": [
 					{
 						"name": "FactoryLineRunner.constructor",
-						"type": "unknown"
+						"type": "unknown",
+						"description": "Runner bound to a snapshot of the factory design."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
 			}
 		]
 	},
@@ -136,6 +144,11 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-line-factory-line-scheduler",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-permission-guard",
 			"via": "import",
 			"origin": "derived"
 		},

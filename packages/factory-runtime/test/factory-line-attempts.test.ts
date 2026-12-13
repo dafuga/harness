@@ -93,7 +93,7 @@ it('refuses a spend reservation once the factory budget is used up, without call
 	expect(result.receipts.find((r) => r.key === 'one')?.costUsd).toBeCloseTo(0.6);
 });
 
-it('sends every step attempt through the guard hook and hands its actions to the step', async () => {
+it('sends every step attempt through the guard hook without exposing injected adapters', async () => {
 	const requests: FactoryGuardRequest[] = [];
 	let handed: unknown;
 	const spec = lineSpec([{ id: 'a' }, { id: 'b', after: ['a'] }]);
@@ -114,7 +114,7 @@ it('sends every step attempt through the guard hook and hands its actions to the
 		'TestLine/a/1',
 		'TestLine/b/1'
 	]);
-	expect(handed).toEqual({ sms: 'adapter' });
+	expect(handed).toEqual({ request: expect.any(Function) });
 	expect(result.status).toBe('failed');
 	expect(result.error).toContain('no grant for b');
 });

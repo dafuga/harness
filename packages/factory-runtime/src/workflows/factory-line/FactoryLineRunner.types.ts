@@ -1,5 +1,10 @@
 // @harness-uid u_rqeozlznyx
 import type {
+	FactoryActionAudit,
+	FactoryActions,
+	FactoryPermissionOptions
+} from './FactoryPermissionGuard.types';
+import type {
 	FactoryAiEffort,
 	FactoryAiLadderRung,
 	FactoryCallFactoryMode,
@@ -35,10 +40,8 @@ export interface FactoryGuardRequest {
 	attempt: number;
 }
 
-/** What the guard (#1254) answers before a step runs. Outside adapters are only handed out here. */
-export type FactoryGuardDecision =
-	| { allowed: true; actions: Record<string, unknown> }
-	| { allowed: false; reason: string };
+/** An optional admission hook may veto an attempt. It cannot provide outside adapters. */
+export type FactoryGuardDecision = { allowed: true } | { allowed: false; reason: string };
 
 /** The one hook every step attempt passes through. */
 export interface FactoryStepGuard {
@@ -59,7 +62,7 @@ export interface FactoryStepContext {
 	rungIndex?: number;
 	feedback?: string;
 	signal: AbortSignal;
-	actions: Record<string, unknown>;
+	actions: FactoryActions;
 	waitForEvent(name: string): Promise<unknown>;
 }
 
@@ -134,6 +137,7 @@ export interface FactoryLineRunnerOptions {
 	callFactory?: FactorySubFactoryCaller;
 	receipts?: FactoryReceiptStore;
 	guard?: FactoryStepGuard;
+	permissions?: FactoryPermissionOptions;
 	clock?: FactoryClock;
 	checks?: Record<string, FactoryExitCheck>;
 	stepTimeoutMs?: Record<string, number>;
@@ -158,6 +162,7 @@ export interface FactoryRunResult {
 export interface FactoryRunHandle {
 	runId: string;
 	result: Promise<FactoryRunResult>;
+	readonly actionAudit: readonly FactoryActionAudit[];
 	deliver(event: string, payload?: unknown): void;
 	cancel(reason?: string): void;
 }

@@ -63,6 +63,20 @@ export {
 	FactoryLineRunner,
 	openFactoryStepGuard
 } from './workflows/factory-line/FactoryLineRunner';
+export type {
+	FactoryActionAdapter,
+	FactoryActionAudit,
+	FactoryActionRequest,
+	FactoryActions,
+	FactoryGrant,
+	FactoryGrantQuery,
+	FactoryGrantStore,
+	FactoryLimitCounter,
+	FactoryLimitUse,
+	FactoryPermissionOptions
+} from './workflows/factory-line/FactoryPermissionGuard.types';
+export { MemoryFactoryGrantStore } from './workflows/factory-line/MemoryFactoryGrantStore';
+export { MemoryFactoryLimitCounter } from './workflows/factory-line/MemoryFactoryLimitCounter';
 export { MemoryFactoryReceiptStore } from './workflows/factory-line/MemoryFactoryReceiptStore';
 export { FactoryLineError } from './workflows/factory-line/FactoryLineError';
 export { systemFactoryClock } from './workflows/factory-line/systemFactoryClock';

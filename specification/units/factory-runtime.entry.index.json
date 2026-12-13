@@ -4,7 +4,7 @@
 	"uid": "u_44ptlusxlm",
 	"kind": "entry",
 	"title": "index",
-	"responsibility": "Public entry point exporting the factory.json v1 schema, validator, Mermaid diagram serializer, and TypeScript types.",
+	"responsibility": "Exports factory validation, diagrams, the line runner, permission adapter contracts, in-memory test stores, model adapters and optimization records.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -56,6 +56,18 @@
 			"MuseTokenUsage",
 			"FactoryLineRunner",
 			"openFactoryStepGuard",
+			"FactoryActionAdapter",
+			"FactoryActionAudit",
+			"FactoryActionRequest",
+			"FactoryActions",
+			"FactoryGrant",
+			"FactoryGrantQuery",
+			"FactoryGrantStore",
+			"FactoryLimitCounter",
+			"FactoryLimitUse",
+			"FactoryPermissionOptions",
+			"MemoryFactoryGrantStore",
+			"MemoryFactoryLimitCounter",
 			"MemoryFactoryReceiptStore",
 			"FactoryLineError",
 			"systemFactoryClock",
@@ -159,11 +171,11 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [],
 		"outputs": [],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},
@@ -205,6 +217,21 @@
 		},
 		{
 			"unit": "factory-runtime.workflow.factory-line-factory-line-runner",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-factory-permission-guard",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-memory-factory-grant-store",
+			"via": "reexport",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-memory-factory-limit-counter",
 			"via": "reexport",
 			"origin": "derived"
 		},

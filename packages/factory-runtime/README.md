@@ -32,8 +32,18 @@ const result = await run.result; // { status, data, receipts, spentUsd, error? }
 - **Timeouts:** an AI step's `ai.timeoutMs`, or `stepTimeoutMs[stepId]` for any step. The step's `signal` aborts on timeout or stop.
 - **Spend:** an AI step reserves `budget.reserveBeforeCallUsd` before each call; a reservation that would pass `maxRunUsd` is refused. The step's returned `costUsd` is settled after.
 - **Receipts and resume:** each branch writes a receipt (inputs hash, output, cost, attempts, times, result). Starting the same `runId` again reuses passed receipts whose inputs hash still matches, so finished steps are not called again.
-- **Guard hook:** every attempt calls `guard.enter(...)` first; only the actions it hands back reach the step. The default `openFactoryStepGuard` allows everything until the permission guard (#1254) plugs in.
 - **Clock:** pass `clock` (`now`, `sleep`) to drive time in tests.
+- **Outside actions:** the optional `guard.enter` hook can veto a step attempt. Its return value cannot inject an adapter. Steps use only `await actions.request({ action, target, input })`. An AI tool request also names its `tool`, a declared code step whose `outsideActions` must include the action.
+
+### Permission adapters
+
+Set `FactoryLineRunnerOptions.permissions` on the host. Bind each action and target to a trusted adapter with a fixed scope, maximum price in USD and read-only status. Its implementation must enforce that binding, including when interpreting input. Do not pass providers in step inputs, closures or outputs. This capability boundary does not sandbox arbitrary JavaScript.
+
+- `grants.read` reads current app consent per request. Match the app, principal, environment, factory, action, scope and target. Revoking a grant affects the next request.
+- `counter.consume` must atomically check and charge the stricter design and grant limits. Count across targets within one permission scope. Run limits use the run ID, hour and day use UTC, and spend accumulates across runs. Keep reservations on dispatch failure. The memory implementations are offline fixtures only, with prices in whole microdollars.
+- `audit` must durably record each decision before dispatch. The run handle also exposes `actionAudit` for inspection, including refusals without a configured provider. An allow records permission to attempt the action, not provider success. An audit failure prevents dispatch.
+- The host sets `spec.context.environment`. Only use `mock` for offline runs. It records `MOCK` decisions with zero cost and returns no provider result. No grant, counter or external adapter is called. Edit `test/support/factory-line/permissionFixture.ts` for offline scenarios.
+- Guarded costs count toward the factory budget and branch receipt, even if a later request fails. Report only additional costs in the step outcome.
 
 ## Depending on this package from an external app (e.g. Nudge)
 
