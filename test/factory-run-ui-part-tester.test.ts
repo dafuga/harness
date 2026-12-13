@@ -491,3 +491,52 @@ test('classifies transport failures into finite secret-safe stages without leaki
 	);
 	expect(badProof).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'proof' });
 });
+
+test('compiles reused catalog components imported by a generated page from planCommit', async () => {
+	const { execFileSync } = await import('node:child_process');
+	const sharedDir = join(root, 'packages/reports/src/components');
+	mkdirSync(sharedDir, { recursive: true });
+	const reusedPath = 'packages/reports/src/components/SectionHeading.svelte';
+	writeFileSync(
+		join(root, reusedPath),
+		'<script lang="ts">let { title = "Tasks" }: { title?: string } = $props();</script><h2>{title}</h2>'
+	);
+	execFileSync('git', ['add', reusedPath], { cwd: root });
+	execFileSync('git', ['commit', '-qm', 'add reused catalog component'], { cwd: root });
+	planCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+
+	const pagePath = 'packages/reports/src/DemoPage.svelte';
+	const pageRow = {
+		part: 'DemoPage',
+		componentName: 'DemoPage',
+		content: 'Demo page',
+		target: pagePath,
+		path: pagePath,
+		sharedDependencies: [reusedPath],
+		planSha256
+	};
+	const pageSrc =
+		"<script lang=\"ts\">import SectionHeading from './components/SectionHeading.svelte';</script>" +
+		'<section data-part="DemoPage"><SectionHeading title="Tasks" /></section>';
+	const code = JSON.stringify({ files: [{ path: pagePath, content: pageSrc }] });
+	inspect.mockResolvedValue([{ part: 'DemoPage', visible: true, meaningful: true, fits: true }]);
+	navigate.mockImplementation(async (url: string) => {
+		const handle = route.mock.calls[0][1];
+		for (const resource of [url, origin + '/' + pagePath, origin + '/' + reusedPath, origin + '/mount.js']) {
+			await handle({
+				request: () => ({ url: () => resource }),
+				fulfill: ({ body }: { body: string }) => modules.set(resource, body),
+				abort: () => {
+					throw new Error('unexpected abort for ' + resource);
+				}
+			});
+		}
+	});
+	const res = await invoke({
+		...request(code, [pageRow]),
+		part: 'DemoPage',
+		target: pagePath
+	});
+	expect(res).toMatchObject({ ok: true, passed: true, part: 'DemoPage' });
+	expect(modules.get(origin + '/' + reusedPath)).toContain('Tasks');
+});

@@ -13,6 +13,7 @@ import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
+import { addReusedPlanModules } from './factoryRunUiReusedModules';
 import { runUiPartOverTransport, uiPartTransportInputFromBag, type BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
 import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from './factoryRunUiScreenshotProof';
@@ -191,6 +192,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		assertUiTargetFields(facts, request['ui-part-code']);
 		stage = 'bundle';
 		const modules = components(root, input);
+		addReusedPlanModules(root, request.planCommit, modules);
 		stage = 'host';
 		requireProof(isUiPartTesterHost(), 'host');
 		stage = 'input';

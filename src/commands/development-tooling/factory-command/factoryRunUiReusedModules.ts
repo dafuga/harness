@@ -1,0 +1,115 @@
+import { execFileSync } from 'node:child_process';
+import { posix } from 'node:path';
+import { compile } from 'svelte/compiler';
+import ts from 'typescript';
+
+const COMMIT_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
+const SAFE_REPO_PATH = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[\w.-]+$/;
+const IMPORT_RE =
+	/\b(?:import|export)\b[^'"]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]/g;
+const MAX_REUSED_MODULES = 64;
+
+function readGitBlob(root: string, commit: string, path: string): string | undefined {
+	if (!SAFE_REPO_PATH.test(path) || path.split('/').includes('..')) return undefined;
+	try {
+		return execFileSync(
+			'git',
+			['--git-dir=.git', '--no-replace-objects', '--literal-pathspecs', 'show', `${commit}:${path}`],
+			{
+				cwd: root,
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'pipe'],
+				timeout: 5000,
+				maxBuffer: 1024 * 1024,
+				env: {
+					PATH: process.env.PATH,
+					GIT_NO_LAZY_FETCH: '1',
+					GIT_ALLOW_PROTOCOL: '',
+					GIT_CONFIG_NOSYSTEM: '1',
+					GIT_CONFIG_GLOBAL: '/dev/null'
+				}
+			}
+		);
+	} catch {
+		return undefined;
+	}
+}
+
+function resolveImportPath(fromPath: string, spec: string): string | undefined {
+	if (spec.startsWith('$reports/')) return 'packages/reports/src/' + spec.slice('$reports/'.length);
+	if (spec.startsWith('$desktop/')) return 'packages/desktop/src/' + spec.slice('$desktop/'.length);
+	if (spec.startsWith('$hub/')) return 'packages/hub/src/' + spec.slice('$hub/'.length);
+	if (!spec.startsWith('./') && !spec.startsWith('../')) return undefined;
+	const dir = posix.dirname(fromPath.replace(/^\/+/, ''));
+	return posix.normalize(posix.join(dir, spec));
+}
+
+function extractImports(code: string): string[] {
+	const found: string[] = [];
+	for (const match of code.matchAll(IMPORT_RE)) {
+		const spec = match[1] ?? match[2];
+		if (spec) found.push(spec);
+	}
+	return found;
+}
+
+function compileReusedBlob(path: string, source: string): string | undefined {
+	if (path.endsWith('.svelte')) {
+		return compile(source, { filename: path, modernAst: true, css: 'injected' }).js.code;
+	}
+	if (path.endsWith('.css')) {
+		return `const s = document.createElement('style'); s.textContent = ${JSON.stringify(source)}; document.head.append(s); export {};`;
+	}
+	if (path.endsWith('.ts') || path.endsWith('.js') || path.endsWith('.mjs')) {
+		return ts.transpileModule(source, {
+			compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext }
+		}).outputText;
+	}
+	return undefined;
+}
+
+function resolveBlobForSpec(root: string, commit: string, resolved: string) {
+	const candidates = /\.[a-z]+$/i.test(resolved)
+		? [resolved]
+		: [resolved + '.ts', resolved + '.js', resolved + '/index.ts', resolved + '/index.js'];
+	for (const candidate of candidates) {
+		const source = readGitBlob(root, commit, candidate);
+		if (source !== undefined) return { path: candidate, source };
+	}
+	return undefined;
+}
+
+/**
+ * Compile read-only catalog components and local helpers imported by generated
+ * candidate modules from the pinned planCommit so the offline browser resolves them.
+ */
+export function addReusedPlanModules(
+	root: string,
+	planCommit: unknown,
+	modules: Map<string, string>
+): void {
+	if (typeof planCommit !== 'string' || !COMMIT_RE.test(planCommit)) return;
+	const queue: Array<{ path: string; code: string }> = [...modules.entries()].map(([k, code]) => ({
+		path: k.replace(/^\/+/, ''),
+		code
+	}));
+	let added = 0;
+	while (queue.length > 0 && added < MAX_REUSED_MODULES) {
+		const current = queue.shift()!;
+		for (const spec of extractImports(current.code)) {
+			const resolved = resolveImportPath(current.path, spec);
+			if (!resolved) continue;
+			const key = '/' + resolved;
+			if (modules.has(key)) continue;
+			const found = resolveBlobForSpec(root, planCommit, resolved);
+			if (!found) continue;
+			const compiled = compileReusedBlob(found.path, found.source);
+			if (compiled === undefined) continue;
+			modules.set(key, compiled);
+			if (found.path !== resolved) modules.set('/' + found.path, compiled);
+			queue.push({ path: found.path, code: compiled });
+			added++;
+			if (added >= MAX_REUSED_MODULES) break;
+		}
+	}
+}
