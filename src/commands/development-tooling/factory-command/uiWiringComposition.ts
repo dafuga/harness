@@ -31,17 +31,27 @@ const cardFrame: CompositionRequirement = {
 	component: built + 'CardFrame.svelte',
 	role: 'the framed card region with heading, count and rows'
 };
-const req = (name: string, component: string, role: string): CompositionRequirement => ({
+const builtRoot = 'packages/reports/src/built/components/';
+const req = (
+	name: string,
+	component: string,
+	role: string,
+	alt?: { name: string; component: string }
+): CompositionRequirement => ({
 	name,
 	component,
-	role
+	role,
+	...(alt ? { alt } : {})
 });
 const specs: CompositionSpec[] = [
 	{
 		page: 'HubTasksPage',
 		required: [
 			heading,
-			req('HubHomeBoardCards', hubHome + 'HubHomeBoardCards.svelte', 'the task list (TaskList)')
+			req('HubHomeBoardCards', hubHome + 'HubHomeBoardCards.svelte', 'the task list (TaskList)', {
+				name: 'TaskCard',
+				component: builtRoot + 'TaskCard.svelte'
+			})
 		]
 	},
 	{
@@ -51,7 +61,8 @@ const specs: CompositionSpec[] = [
 			req(
 				'HubHomeProjectCard',
 				hubHome + 'HubHomeProjectCard.svelte',
-				'each project card (ProjectCard)'
+				'each project card (ProjectCard)',
+				{ name: 'ProjectCard', component: builtRoot + 'ProjectCard.svelte' }
 			)
 		]
 	},
@@ -59,7 +70,10 @@ const specs: CompositionSpec[] = [
 		page: 'HubPlansPage',
 		required: [
 			heading,
-			req('HubHomePlans', hubHome + 'HubHomePlans.svelte', 'the grouped plan list (PlanCard list)')
+			req('HubHomePlans', hubHome + 'HubHomePlans.svelte', 'the grouped plan list (PlanCard list)', {
+				name: 'PlanCard',
+				component: builtRoot + 'PlanCard.svelte'
+			})
 		]
 	},
 	{
@@ -113,12 +127,13 @@ function suffix(path: string): string {
 	return parts.slice(-2).join('/');
 }
 function present(paths: string[], requirement: CompositionRequirement): boolean {
-	const wanted = suffix(requirement.component);
-	return paths.some(
-		(p) =>
-			canonicalComponentPath(p) === canonicalComponentPath(requirement.component) ||
-			suffix(p) === wanted
-	);
+	const candidates = [requirement.component, ...(requirement.alt ? [requirement.alt.component] : [])];
+	return candidates.some((comp) => {
+		const wanted = suffix(comp);
+		return paths.some(
+			(p) => canonicalComponentPath(p) === canonicalComponentPath(comp) || suffix(p) === wanted
+		);
+	});
 }
 function missing(spec: CompositionSpec, paths: string[]): CompositionRequirement[] {
 	return spec.required.filter((r) => !present(paths, r));
@@ -169,10 +184,13 @@ export function compositionPromptText(target: string): string {
 
 /** Exact approved catalog components for a target across Hub and gallery specs. */
 export function approvedCatalogComponents(target: string): CompositionRequirement[] {
-	const items = [
+	const base = [
 		...(compositionSpecFor(target)?.required ?? []),
 		...(gallerySpecFor(target)?.required ?? [])
 	];
+	const items = base.flatMap((item) =>
+		item.alt ? [item, { name: item.alt.name, component: item.alt.component, role: item.role }] : [item]
+	);
 	const seen = new Set<string>();
 	return items.filter((item) => {
 		const key = canonicalComponentPath(item.component);

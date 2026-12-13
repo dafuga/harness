@@ -15,6 +15,7 @@ export interface CompositionRequirement {
 	name: string;
 	component: string;
 	role: string;
+	alt?: { name: string; component: string };
 }
 
 export interface CompositionSpec {

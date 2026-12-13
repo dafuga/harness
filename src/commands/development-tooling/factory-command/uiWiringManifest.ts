@@ -20,6 +20,7 @@ import {
 	uiStates
 } from './uiWiringPlan';
 import { normalizeRepeatedSelector } from './uiWiringRepeated';
+import { typedCatalogue, typedPropIssue } from './uiWiringTypedBind';
 export { hydrateManifestObject, wrapManifestDeps } from './uiWiringManifestHydrate';
 
 const record = z.record(z.string(), z.unknown());
@@ -217,26 +218,43 @@ function catalogPinFor(name: string, target: string): CatalogPin {
 	}
 	return { prop: 'title', selector: 'main .ny-grid', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
 }
+const ALT_ROW_PROP: Record<string, string> = { TaskCard: 'task', PlanCard: 'plan', ProjectCard: 'project' };
+function resolveCatalogPart(
+	root: string,
+	part: { name: string; component: string; alt?: { name: string; component: string } },
+	pin: CatalogPin
+): { name: string; component: string; pin: CatalogPin } {
+	if (!part.alt || pin.factory === 'ui-local') return { name: part.name, component: part.component, pin };
+	const cat = typedCatalogue(root);
+	if (!cat || 'error' in cat) return { name: part.name, component: part.component, pin };
+	const incompatible = typedPropIssue(root, cat.catalogue, { kind: 'field', component: part.component, ...pin });
+	if (!incompatible) return { name: part.name, component: part.component, pin };
+	const prop = ALT_ROW_PROP[part.alt.name] ?? pin.prop;
+	return { name: part.alt.name, component: part.alt.component, pin: { ...pin, prop } };
+}
 function pinCatalog(root:string,target:string,corrected: ReturnType<typeof correctNeedsBindings>, {states,emptyProposal}:{states:ReturnType<typeof mergeStates>;emptyProposal:boolean}){
 	const catalogSpec = compositionSpecFor(target) ?? gallerySpecFor(target);
 	const spec = catalogSpec?.required.every(p => existsSync(join(root,p.component))) ? catalogSpec : undefined;
 	const active = spec && !spec.page.startsWith('HubNeedsYou');
 	const normalized = active ? correctCollectionBindings(target,corrected) : corrected;
 	if (!active) return normalized;
-	const byComp = new Map(spec.required.map(p => [p.component, catalogPinFor(p.name, target)]));
+	const resolved = spec.required.map(p => ({ orig: p, ...resolveCatalogPart(root, p, catalogPinFor(p.name, target)) }));
+	const byComp = new Map(resolved.flatMap(r => [[r.component, r], [r.orig.component, r]]));
 	for (let i = 0; i < normalized.length; i++) {
-		const r = normalized[i];
-		if (r.component.endsWith('/SectionHeading.svelte') && r.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(r.selector))
-			normalized[i] = { ...r, selector: 'h1#ny-title' };
-		const pin = byComp.get(normalized[i].component);
-		if (pin && normalized[i].kind === 'field' && (pin.factory === 'ui-local' ? normalized[i].factory !== 'ui-local' : normalized[i].factory === 'ui-local' || normalized[i].port !== pin.port))
-			normalized[i] = { ...normalized[i], factory: pin.factory, step: pin.step, port: pin.port, apiRequest: pin.apiRequest };
+		const row = normalized[i];
+		if (row.component.endsWith('/SectionHeading.svelte') && row.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(row.selector))
+			normalized[i] = { ...row, selector: 'h1#ny-title' };
+		const entry = byComp.get(normalized[i].component);
+		if (entry && normalized[i].kind === 'field') {
+			const { pin, component } = entry;
+			const needsFix = component !== normalized[i].component || (pin.factory === 'ui-local' ? normalized[i].factory !== 'ui-local' : normalized[i].factory === 'ui-local' || normalized[i].port !== pin.port);
+			if (needsFix) normalized[i] = { ...normalized[i], component, prop: component !== normalized[i].component ? pin.prop : normalized[i].prop, factory: pin.factory, step: pin.step, port: pin.port, apiRequest: pin.apiRequest };
+		}
 	}
-	for (const part of spec.required) {
-		if (normalized.some(row => row.component === part.component)) continue;
-		if (emptyProposal && !states.some(s => 'fixtureProps' in s && s.fixtureProps?.[part.component])) continue;
-		const pin = catalogPinFor(part.name, target);
-		normalized.push({kind:'field',component:part.component,label:part.name,...pin});
+	for (const entry of resolved) {
+		if (normalized.some(row => row.component === entry.component)) continue;
+		if (emptyProposal && !states.some(s => 'fixtureProps' in s && (s.fixtureProps?.[entry.component] || s.fixtureProps?.[entry.orig.component]))) continue;
+		normalized.push({kind:'field',component:entry.component,label:entry.name,...entry.pin});
 	}
 	return normalized;
 }

@@ -120,6 +120,8 @@ export function fieldPropShape(plan: WiringPlan, binding: Binding, root?: string
 const CHILD_ROW_PROP_MATCH: Record<string, string[]> = {
 	agent: ['agents'],
 	project: ['projects'],
+	task: ['tasks'],
+	plan: ['plans'],
 	plans: ['plans'],
 	cards: ['tasks']
 };
