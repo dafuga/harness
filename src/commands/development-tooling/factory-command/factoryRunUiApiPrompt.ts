@@ -10,7 +10,11 @@ import {
 	type MethodPath,
 	type WiringBinding
 } from './factoryRunUiApiPromptFormat';
-import { isReplacedHubPageTarget, readUiTargetApis } from './factoryRunUiTargetApis';
+import {
+	isReplacedHubPageTarget,
+	readReusedTargetApis,
+	readUiTargetApis
+} from './factoryRunUiTargetApis';
 
 const commitSchema = z.string().regex(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/);
 const planPathSchema = z.string().regex(/^(?!.*(?:^|\/)\.{1,2}\/)(?:[^/\\\0]+\/)*plan\.json$/);
@@ -231,7 +235,7 @@ export function pinnedApiPrompt(root: string, input: Record<string, unknown>): s
 			sharedDependencies: [] as string[],
 			planSha256: prepared.data[0].planSha256
 		}));
-		const reusedApis = readUiTargetApis(root, commit.data, synthetic);
+		const reusedApis = readReusedTargetApis(root, commit.data, synthetic);
 		const reusedApiByPath = new Map(reusedApis.map((api) => [api.path, api]));
 		for (const row of reusedParsed.data) {
 			sections.push(formatReusedComponentSection(row, reusedApiByPath.get(row.path), row.commit));

@@ -716,3 +716,47 @@ test('NeedsYouAnswer: allows forwarding reused catalog props (agent, onpick, ono
 		expect(modules.has('/packages/reports/src/components/shared-primitives/LinkifiedText.svelte')).toBe(true);
 	});
 });
+
+test('readReusedTargetApis and pinnedApiPrompt handle landed reused component without sibling .types.ts and include target+reason on strict failures', async () => {
+	const { readUiTargetApis, readReusedTargetApis } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiTargetApis'
+	);
+	await withTempRepo((repo) => {
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const pagePath = 'packages/reports/src/built/pages/HubTasksPage.svelte';
+		write(
+			repo.root,
+			headingPath,
+			`<script lang="ts">import type { PageHeadingProps } from './PageHeading.types';\nlet { countLabel, subtitle, title }: PageHeadingProps = $props();</script><header><h1>{title}</h1></header>`
+		);
+		const planObj = { schemaVersion: 1, name: 'HubTasksPage', uiWiring: { bindings: [] } };
+		const planText = JSON.stringify(planObj);
+		write(repo.root, planPath, planText);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'landed pageheading without types file');
+		const commit = repo.git('rev-parse', 'HEAD');
+		const sha = createHash('sha256').update(planText).digest('hex');
+
+		// Reused PageHeading without sibling .types.ts succeeds via readReusedTargetApis & pinnedApiPrompt
+		const reusedRow = targetRow('PageHeading', headingPath, 'PageHeading', sha);
+		const reusedApis = readReusedTargetApis(repo.root, commit, [reusedRow]);
+		expect(reusedApis[0].props.map((p) => p.name)).toEqual(['countLabel', 'subtitle', 'title']);
+
+		const prompt = pinnedApiPrompt(repo.root, {
+			planCommit: commit,
+			planPath,
+			planSha256: sha,
+			approvedPlan: planObj,
+			'prepared-targets': [targetRow('HubTasksPage', pagePath, 'HubTasksPage', sha)],
+			reusedComponents: [{ part: 'PageHeading', path: headingPath, componentName: 'PageHeading', commit }]
+		});
+		expect(prompt).toContain('Reused read-only catalog component');
+		expect(prompt).toContain('- title:');
+		expect(prompt).toContain('- countLabel:');
+
+		// Strict readUiTargetApis on a writable target without sibling .types.ts STILL throws and names target + reason
+		expect(() => readUiTargetApis(repo.root, commit, [reusedRow])).toThrow(
+			new RegExp(`Cannot verify the declared target API against the pinned plan.*${headingPath.replace(/\./g, '\\.')}`)
+		);
+	});
+});

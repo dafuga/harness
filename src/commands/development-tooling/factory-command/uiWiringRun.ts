@@ -19,7 +19,7 @@ import { repairUiCode } from './factoryRunUiPrompt';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
-import { readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
+import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
@@ -173,7 +173,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 							(api) => [api.path, new Set(api.props.map((p) => p.name))] as const
 						),
 						...(reusedList.length
-							? readUiTargetApis(
+							? readReusedTargetApis(
 									root,
 									input.planCommit,
 									reusedList.map((r) => ({

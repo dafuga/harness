@@ -25,10 +25,12 @@ const files = z.strictObject({
 		.min(1)
 		.max(100)
 });
-function invalid(): never {
-	throw Object.assign(new Error('Cannot verify the declared target API against the pinned plan.'), {
-		code: 'INVALID_BUILD_REQUEST'
-	});
+function invalid(detail?: string): never {
+	const suffix = detail ? ` (${detail})` : '';
+	throw Object.assign(
+		new Error(`Cannot verify the declared target API against the pinned plan.${suffix}`),
+		{ code: 'INVALID_BUILD_REQUEST' }
+	);
 }
 
 function local(root: string, ...args: string[]) {
@@ -156,14 +158,36 @@ function extractPinnedHeader(source: string): string | undefined {
 	const joined = lines.join(' ');
 	return joined && joined.length <= 1200 ? joined : undefined;
 }
-function readFacts(root: string, planCommit: string, prepared: unknown) {
+function extractDestructuredProps(source: string) {
+	const file = uiInstance(source);
+	if (!file) return undefined;
+	for (const stmt of file.statements) {
+		if (!ts.isVariableStatement(stmt)) continue;
+		for (const d of stmt.declarationList.declarations) {
+			if (d.initializer?.getText(file) !== '$props()' || !ts.isObjectBindingPattern(d.name)) continue;
+			const out: Array<{ name: string; type: string; optional: boolean }> = [];
+			for (const el of d.name.elements) {
+				if (el.dotDotDotToken || !ts.isIdentifier(el.name)) return undefined;
+				out.push({ name: el.name.text, type: 'unknown', optional: Boolean(el.initializer) });
+			}
+			return out;
+		}
+	}
+	return undefined;
+}
+function readFacts(
+	root: string,
+	planCommit: string,
+	prepared: unknown,
+	allowMissingSiblingTypes = false
+) {
 	const paths = targets(prepared);
 	if (typeof planCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(planCommit))
-		invalid();
+		invalid('invalid planCommit');
 	const head = local(root, 'rev-parse', '--verify', planCommit + '^{commit}')
 		.toString()
 		.trim();
-	if (head !== planCommit) invalid();
+	if (head !== planCommit) invalid(`unverified commit ${planCommit}`);
 	const resolve = typeResolver(root, planCommit);
 	const facts = [];
 	for (const [path, info] of paths) {
@@ -172,25 +196,45 @@ function readFacts(root: string, planCommit: string, prepared: unknown) {
 		if (!blob) continue;
 		const source = local(root, 'cat-file', 'blob', blob);
 		const text = new TextDecoder('utf-8', { fatal: true }).decode(source);
-		const load = (file: string) => blobSource(root, planCommit, file) ?? invalid();
+		const load = (file: string) => blobSource(root, planCommit, file) ?? invalid(`missing type file ${file}`);
 		const reminder = reminderFacts(path, text, load);
 		if (reminder) {
 			facts.push({ path, componentName: info.componentName, blob, ...reminder });
 			continue;
 		}
-		const props = uiProps(text, false, resolve, path);
+		let props: ReturnType<typeof uiProps>;
+		try {
+			props = uiProps(text, false, resolve, path);
+		} catch (err) {
+			const fallback = allowMissingSiblingTypes ? extractDestructuredProps(text) : undefined;
+			if (!fallback) {
+				const reason = err instanceof Error ? err.message : 'unsupported prop contract';
+				invalid(`${path}: ${reason}`);
+			}
+			props = fallback;
+		}
 		const declaration = extractPinnedHeader(text);
 		facts.push({ path, componentName: info.componentName, blob, props, ...(declaration ? { declaration } : {}) });
 	}
-	if (JSON.stringify(facts).length > 65536) invalid();
+	if (JSON.stringify(facts).length > 65536) invalid('target API facts exceed 64KB');
 	return { facts, resolve };
 }
 /** prepared must be the verified target:prepare output, never command or model input. */
 export function readUiTargetApis(root: string, planCommit: string, prepared: unknown) {
 	try {
-		return readFacts(root, planCommit, prepared).facts;
-	} catch {
-		return invalid();
+		return readFacts(root, planCommit, prepared, false).facts;
+	} catch (err) {
+		if (err instanceof Error && (err as { code?: string }).code === 'INVALID_BUILD_REQUEST') throw err;
+		return invalid(err instanceof Error ? err.message : undefined);
+	}
+}
+/** Read-only catalog context for reused components (falls back to destructured $props names if sibling .types.ts was not committed). */
+export function readReusedTargetApis(root: string, planCommit: string, prepared: unknown) {
+	try {
+		return readFacts(root, planCommit, prepared, true).facts;
+	} catch (err) {
+		if (err instanceof Error && (err as { code?: string }).code === 'INVALID_BUILD_REQUEST') throw err;
+		return invalid(err instanceof Error ? err.message : undefined);
 	}
 }
 
