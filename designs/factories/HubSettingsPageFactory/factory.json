@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 1,
+  "name": "HubSettingsPageFactory",
+  "summary": "Executes the eight wired steps for HubSettingsPage bindings in a granted runtime context, returning each port value to existing page wiring.",
+  "context": {
+    "app": "hub-settings",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub-home",
+      "project-overview"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "api:get",
+      "scope": "/api/hub-home",
+      "limits": {
+        "maxPerRun": 2
+      }
+    },
+    {
+      "action": "api:get",
+      "scope": "/api/project-overview",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "handle-appearance",
+      "summary": "Handle appearance port locally with no network I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-appearance.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "appearance-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "appearance"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-manage",
+      "summary": "Handle manage port with real API GET /api/hub-home.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-manage.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "manage-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "manage"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "api:get"
+      ]
+    },
+    {
+      "id": "handle-open",
+      "summary": "Handle open port locally with no network I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-open.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "open-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "open"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "handle-download",
+      "summary": "Handle download port with real API GET /api/hub-home.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-download.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "download-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "download"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "api:get"
+      ]
+    },
+    {
+      "id": "load-light-mode",
+      "summary": "Load lightMode port locally with no network I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-light-mode.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "lightMode-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "lightMode"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-value",
+      "summary": "Load value port locally with no network I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-value.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "value-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "value"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-value2",
+      "summary": "Load value2 port locally with no network I/O.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-value2.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "value2-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "value2"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "load-mac-app",
+      "summary": "Load macApp port with real API GET /api/project-overview.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-mac-app.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.1,
+          "perMinuteUsd": 0.1
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "macApp-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        "macApp"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "api:get"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "appearance",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by handle-appearance."
+      },
+      {
+        "name": "manage",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by handle-manage via GET /api/hub-home."
+      },
+      {
+        "name": "open",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by handle-open."
+      },
+      {
+        "name": "download",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by handle-download via GET /api/hub-home."
+      },
+      {
+        "name": "lightMode",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by load-light-mode."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by load-value."
+      },
+      {
+        "name": "value2",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by load-value2."
+      },
+      {
+        "name": "macApp",
+        "type": "string",
+        "description": "Port value returned to existing page wiring by load-mac-app via GET /api/project-overview."
+      }
+    ],
+    "errors": [
+      {
+        "code": "API_FAILURE",
+        "when": "A real API GET to /api/hub-home or /api/project-overview fails."
+      },
+      {
+        "code": "STEP_FAILURE",
+        "when": "A wired step fails to return its port value."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting to execute the eight wired steps."
+      },
+      {
+        "id": "running",
+        "description": "Executing the eight wired steps."
+      },
+      {
+        "id": "completed",
+        "description": "All eight port values returned to existing page wiring."
+      },
+      {
+        "id": "failed",
+        "description": "A step failed and execution stopped."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "running",
+        "on": "start"
+      },
+      {
+        "from": "running",
+        "to": "completed",
+        "on": "all-steps-returned"
+      },
+      {
+        "from": "running",
+        "to": "failed",
+        "on": "step-failure"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "run-hub-settings-bindings",
+      "steps": [
+        "handle-appearance",
+        "handle-manage",
+        "handle-open",
+        "handle-download",
+        "load-light-mode",
+        "load-value",
+        "load-value2",
+        "load-mac-app"
+      ],
+      "description": "Execute the eight wired steps for HubSettingsPage bindings in order, returning each port value to existing page wiring; local-only steps do no network I/O and invent no data."
+    }
+  ],
+  "failures": [
+    {
+      "action": "api:get",
+      "failure": "GET /api/hub-home or GET /api/project-overview fails.",
+      "handling": "Stop the run, mark the state failed, and report API_FAILURE without inventing data."
+    },
+    {
+      "action": "run-step",
+      "failure": "A local-only step fails to return its port value.",
+      "handling": "Stop the run, mark the state failed, and report STEP_FAILURE."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub-home",
+      "owner": "owner",
+      "fields": [
+        "value"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "project-overview",
+      "owner": "owner",
+      "fields": [
+        "value"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "port-values",
+      "owner": "owner",
+      "fields": [
+        "appearance",
+        "manage",
+        "open",
+        "download",
+        "lightMode",
+        "value",
+        "value2",
+        "macApp"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
