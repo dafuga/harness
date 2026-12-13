@@ -591,6 +591,8 @@ test('save-plan embeds scoped page design without shell chrome, shell design wit
 		expect(shellOut.uiWiring.design?.[0].css).toContain('font-family:inherit');
 		expect(shellOut.uiWiring.design?.[0].css).toContain('.shell button.chief-btn');
 		expect(shellOut.uiWiring.design?.[0].css).toContain('.shell button.acct-btn');
+		// Topbar resets global workspace-0.css min-height:105px / hub.css min-height:84px so height:60px wins
+		expect(shellOut.uiWiring.design?.[0].css).toContain('.shell header.topbar{min-height:0;');
 
 		// Old plan without uiWiring.design still parses and receives design at build time via manifestPath
 		const { design: _omitted, ...legacyWiring } = pageOut.uiWiring;

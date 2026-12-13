@@ -45,7 +45,9 @@ function normalizeShellCss(style: string): string {
 		})
 		.replace(/(\.shell\s*\{[^}]*?)height\s*:\s*100%/gi, '$1min-height:100vh;height:100dvh')
 		.replace(/(^|[},;\n]\s*)\.(scope-btn|acct-btn|chief-btn)(?=[\s{[:.])/g, '$1.shell button.$2')
-		.replace(/(\.shell button\.(?:scope-btn|acct-btn|chief-btn)\s*\{)/g, '$1appearance:none;');
+		.replace(/(\.shell button\.(?:scope-btn|acct-btn|chief-btn)\s*\{)/g, '$1appearance:none;')
+		.replace(/(^|[},;\n]\s*)\.topbar(?=\s*\{)/g, '$1.shell header.topbar')
+		.replace(/(\.shell header\.topbar\s*\{)(?![^}]*min-height)/g, '$1min-height:0;');
 	return normalizeFontInherit(promoted);
 }
 
@@ -265,7 +267,7 @@ export function designFramingIssues(
 export function designPromptSection(design?: readonly UiWiringDesignViewport[]): string {
 	if (!design?.length) return '';
 	const parts = [
-		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, keep no sample data in the source, and Never add elements that the approved design lacks such as extra count pills or badges; keep artboard html/body background, font and full-viewport height min-height:100vh;height:100dvh on the component root, scope button rules as <root> button.<class> with appearance:none so global app button styles never override them, and never put "inherit" inside a CSS font shorthand):'
+		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, keep no sample data in the source, and Never add elements that the approved design lacks such as extra count pills or badges; keep artboard html/body background, font and full-viewport height min-height:100vh;height:100dvh on the component root, scope button rules as <root> button.<class> with appearance:none so global app button styles never override them, keep min-height:0 on .shell header.topbar so global .topbar min-height never stretches it, and never put "inherit" inside a CSS font shorthand):'
 	];
 	for (const vp of design) {
 		parts.push(`--- ${vp.viewport} HTML ---\n${vp.html}`);
