@@ -1,0 +1,148 @@
+{
+	"schemaVersion": 1,
+	"revision": "42904b7155ef50fdf8abba9819b1986010808961",
+	"bugClass": {
+		"id": "revoked-reservation-cleanup",
+		"title": "Revoked startup reservations remain blocking after launch failure",
+		"cause": "A cancelled or failed queued startup reservation continues to block equivalent requests after launch returns a known error. Cleanup is delayed or the reservation is discarded without checking the owning host for session or receipt evidence, so stale reservation state persists through the startup grace period.",
+		"criteria": "Classify a site when either (1) callers defer cleanup of a cancelled/failed reservation despite a known launch error and verified absence of session or receipt on its owning host, or (2) callers drop reservation tracking without checking that host evidence, allowing the stale reservation to block new requests until a timeout or grace period expires.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "Promise.all(",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "AbortSignal",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "AbortController",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "reservation",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "receipt",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "startupGrace",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "startup_grace",
+				"weight": 3
+			},
+			{
+				"kind": "text",
+				"value": "sessionId",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "cancelled",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "revoked",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "setTimeout",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "clearTimeout",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "release",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "cancel",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "delete",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "exists",
+				"weight": 2
+			}
+		],
+		"contextTerms": [
+			"reservation",
+			"receipt",
+			"session",
+			"startup",
+			"grace",
+			"cancelled",
+			"revoked",
+			"host"
+		],
+		"pathHints": [
+			{
+				"contains": "src/services/",
+				"weight": 3
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 3
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "src/commands/",
+				"weight": 2
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": -1
+			},
+			{
+				"contains": "packages/reports/",
+				"weight": -1
+			}
+		]
+	}
+}

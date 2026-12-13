@@ -765,7 +765,10 @@ To replace a pending managed launch, run `tracker unlaunch <item>` and then
 same write that cancels the request. After five minutes, it also retires an undispatched retry whose item
 became ineligible, preserving any open question. For a dispatched reservation,
 expiry requires absence of the exact tmux session and all startup or exit
-markers. An eligible request can retry within its existing retry limit. Old
+markers. When the request is cancelled after a startup error, its owner checks
+for that evidence on the next reconciliation tick. Once absence is confirmed,
+the owner retires the reservation and peers can admit a replacement. An eligible
+request can retry within its existing retry limit. Old
 rows remain in run history as abandoned. Live or uncertain attempts continue to
 fence new launches for the same item while the scheduler considers other work.
 A queued legacy run without a native reservation can also expire after five minutes
