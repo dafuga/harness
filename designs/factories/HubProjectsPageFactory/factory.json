@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "name": "HubProjectsPageFactory",
+  "summary": "Supplies the Hub Projects page header count from the already-loaded local project collection as integer count4.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "the Hub user viewing Projects",
+    "readableData": [
+      "projects"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "load-count4",
+      "summary": "Read the already-loaded local project collection for the active scope and return its length as integer count4.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-count4.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "count4-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "projects"
+      ],
+      "outputs": [
+        "count4"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projects",
+        "type": "array",
+        "description": "The already-loaded local project collection for the active scope."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "count4",
+        "type": "integer",
+        "description": "The length of the local project collection as a finite integer greater than or equal to 0."
+      }
+    ],
+    "errors": [
+      {
+        "code": "LOAD_ERROR",
+        "when": "The project collection input is missing or invalid."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "loaded",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the local project collection."
+      },
+      {
+        "id": "loaded",
+        "description": "The integer count4 has been returned."
+      },
+      {
+        "id": "failed",
+        "description": "Loading failed closed with a load error."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "loaded",
+        "on": "load-count4 succeeds"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "load error"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "load-count4",
+      "steps": [
+        "load-count4"
+      ],
+      "description": "Load the project count from the local project collection."
+    }
+  ],
+  "failures": [
+    {
+      "action": "load-count4",
+      "failure": "The project collection input is missing or invalid.",
+      "handling": "Fail closed with a load error and return no count."
+    }
+  ],
+  "data": [
+    {
+      "name": "projects",
+      "owner": "hub",
+      "fields": [
+        "projects"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
