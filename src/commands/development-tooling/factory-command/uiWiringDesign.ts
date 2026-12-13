@@ -179,11 +179,26 @@ function isDarkHex(hex: string): boolean {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2;
 }
 
+function stripDarkMediaQueries(css: string): string {
+	let out = '';
+	let cursor = 0;
+	const re = /@media[^{]*prefers-color-scheme\s*:\s*dark[^{]*\{/gi;
+	let match: RegExpExecArray | null;
+	while ((match = re.exec(css)) !== null) {
+		out += css.slice(cursor, match.index);
+		const block = extractBalancedBlock(css, match.index + match[0].length - 1);
+		cursor = block ? block.end : css.length;
+		re.lastIndex = cursor;
+	}
+	return out + css.slice(cursor);
+}
+
 function hasDarkThemeCss(css: string): boolean {
-	if (DARK_SCHEME_RE.test(css)) return true;
+	const base = stripDarkMediaQueries(css);
+	if (DARK_SCHEME_RE.test(base)) return true;
 	DARK_TOKEN_RE.lastIndex = 0;
 	let match: RegExpExecArray | null;
-	while ((match = DARK_TOKEN_RE.exec(css)) !== null) {
+	while ((match = DARK_TOKEN_RE.exec(base)) !== null) {
 		if (isDarkHex(match[1])) return true;
 	}
 	return false;

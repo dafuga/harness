@@ -619,7 +619,7 @@ test('save-plan embeds scoped page design without shell chrome, shell design wit
 							files: [
 								{
 									path: 'src/pages/SamplePage.svelte',
-									content: `<script lang="ts">import type { SamplePageProps } from './SamplePage.types';let {go}: SamplePageProps = $props();</script><button type="button" data-action="go" onclick={go}>Go</button>`
+									content: `<script lang="ts">import type { SamplePageProps } from './SamplePage.types';let {go}: SamplePageProps = $props();</script><main class="ny"><ul class="ny-grid"></ul><button type="button" data-action="go" onclick={go}>Go</button></main><style>main .ny-grid{display:grid}</style>`
 								}
 							]
 						})
@@ -651,7 +651,7 @@ test('designFramingIssues rejects page designs with duplicate sidebar/topbar or 
 		{
 			viewport: 'desktop' as const,
 			html: '<main class="ny"><h1 id="ny-title">Agents</h1><ul class="ny-grid"></ul></main>',
-			css: 'main.ny{--ny-bg:var(--hx-color-background,#f2efe3);background:var(--ny-bg)}'
+			css: 'main.ny{--ny-bg:var(--hx-color-background,#f2efe3);color-scheme:light;background:var(--ny-bg)}@media (prefers-color-scheme: dark){main.ny{color-scheme:dark}}'
 		}
 	];
 	expect(designFramingIssues('HubAgentsPage', 'page', cleanLightPage)).toEqual([]);
