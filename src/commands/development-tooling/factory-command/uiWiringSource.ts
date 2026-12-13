@@ -125,23 +125,24 @@ export function walk(value: unknown, visit: (node: Record<string, unknown>) => v
 	for (const [key, item] of Object.entries(node))
 		if (!['loc', 'metadata', 'parent'].includes(key)) walk(item, visit);
 }
-function readsMember(value: unknown, key: string): boolean {
-	let found = false;
-	walk(value, (n) => {
-		if (n.type !== 'MemberExpression') return;
-		let obj = n.object as Record<string, unknown> | undefined;
-		while (obj?.type === 'MemberExpression') obj = obj.object as Record<string, unknown> | undefined;
-		if (obj?.type === 'Identifier' && obj.name === key) found = true;
-	});
-	return found;
+function readsIdentifier(value: unknown, key: string): boolean {
+	if (!value || typeof value !== 'object') return false;
+	if (Array.isArray(value)) return value.some((item) => readsIdentifier(item, key));
+	const node = value as Record<string, unknown>;
+	if (node.type === 'Identifier' && node.name === key) return true;
+	if (node.type === 'MemberExpression') {
+		return readsIdentifier(node.object, key) || (node.computed === true && readsIdentifier(node.property, key));
+	}
+	for (const [k, item] of Object.entries(node)) {
+		if (['loc', 'metadata', 'parent'].includes(k)) continue;
+		if (readsIdentifier(item, key)) return true;
+	}
+	return false;
 }
 function reads(node: AST.RegularElement, key: string) {
 	let found = false;
 	walk(node.fragment, (n) => {
-		if (n.type === 'ExpressionTag') {
-			if ((n.expression as { name?: string })?.name === key || readsMember(n.expression, key))
-				found = true;
-		}
+		if (n.type === 'ExpressionTag' && readsIdentifier(n.expression, key)) found = true;
 		if (n.type === 'EachBlock' && (n.expression as { name?: string })?.name === key) found = true;
 	});
 	return found;

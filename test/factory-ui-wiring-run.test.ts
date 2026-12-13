@@ -500,7 +500,8 @@ test('save-plan embeds scoped page design without shell chrome, shell design wit
 		].join('\n');
 		const shellHtml = [
 			'<!doctype html><html><head><style>',
-			'.shell{display:flex}.topbar{height:60px}.preview-head h1{font-size:30px}.pcard{padding:18px}',
+			'html,body{width:1440px;height:900px;overflow:hidden;background:#f2efe3;color:#0d1a26;font:15px/1.4 sans-serif}',
+			'.shell{display:flex;height:100%}.topbar{height:60px}.scope-btn{border:0;background:transparent;font:600 13px/1 inherit}.acct-btn{border:0;background:transparent;font:500 14px/1 inherit}.chief-btn{border:0;background:#111b2d;color:#fff;font:600 14px/1 inherit}.preview-head h1{font-size:30px}.pcard{padding:18px}',
 			'</style></head><body><div class="shell">',
 			'<header class="topbar">Top</header><div class="body-row"><nav class="sidebar">Nav</nav>',
 			'<main class="content"><div class="preview-head"><h1>Home</h1></div><div class="preview-grid"><div class="pcard">Sample</div></div></main>',
@@ -582,6 +583,14 @@ test('save-plan embeds scoped page design without shell chrome, shell design wit
 		expect(shellOut.uiWiring.design?.[0].html).not.toContain('preview-grid');
 		expect(shellOut.uiWiring.design?.[0].css).toContain('.topbar');
 		expect(shellOut.uiWiring.design?.[0].css).not.toContain('.pcard');
+		// (A) Shell root gets full viewport height instead of html,body fixed height
+		expect(shellOut.uiWiring.design?.[0].css).toContain('min-height:100vh');
+		expect(shellOut.uiWiring.design?.[0].css).not.toContain('html,body{');
+		// (C) Invalid `font: ... inherit` shorthand is expanded and button selectors are scoped to beat global button defaults
+		expect(shellOut.uiWiring.design?.[0].css).not.toMatch(/font:\s*\d+\s+[0-9.]+px(?:\/[0-9.]+)?\s+inherit/);
+		expect(shellOut.uiWiring.design?.[0].css).toContain('font-family:inherit');
+		expect(shellOut.uiWiring.design?.[0].css).toContain('.shell button.chief-btn');
+		expect(shellOut.uiWiring.design?.[0].css).toContain('.shell button.acct-btn');
 
 		// Old plan without uiWiring.design still parses and receives design at build time via manifestPath
 		const { design: _omitted, ...legacyWiring } = pageOut.uiWiring;

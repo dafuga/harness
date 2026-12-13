@@ -395,7 +395,16 @@ test('shell prompt and strict validator keep the nested slot, exact routes and a
 		const prompt = buildInstructions(plan, false);
 		expect(prompt).toContain('Example for ' + shellPath + ':\n' + shellExample);
 		expect(prompt).toContain('{@render children?.()}');
+		expect(prompt).toContain('aria-pressed');
 		expect(verifyUi(plan, waveShell(shellExample))).toEqual([]);
+		// (B) Shell scope container can drive aria-pressed from activeScopeWorkPersonal without hidden text span
+		const dynamicScopeShell = shellExample
+			.replace('<span data-field="activeScopeWorkPersonal">{activeScopeWorkPersonal}</span>', '')
+			.replace(
+				'<button type="button" data-action="workScope" onclick={workScope}>Work</button>\n<button type="button" data-action="personalScope" onclick={personalScope}>Personal</button>',
+				'<div class="scope" data-field="activeScopeWorkPersonal"><button type="button" aria-pressed={activeScopeWorkPersonal !== \'personal\'} data-action="workScope" onclick={workScope}>Work</button><button type="button" aria-pressed={activeScopeWorkPersonal === \'personal\'} data-action="personalScope" onclick={personalScope}>Personal</button></div>'
+			);
+		expect(verifyUi(plan, waveShell(dynamicScopeShell))).toEqual([]);
 		expect(
 			verifyUi(
 				plan,

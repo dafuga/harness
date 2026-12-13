@@ -19,22 +19,34 @@ const isShellTarget = (target: string) => target.trim().endsWith('Shell');
 function extractBalancedBlock(source: string, openBrace: number): { inner: string; end: number } | undefined {
 	let depth = 0;
 	for (let i = openBrace; i < source.length; i++) {
-		const ch = source[i];
-		if (ch === '{') depth++;
-		else if (ch === '}') {
-			depth--;
-			if (depth === 0) return { inner: source.slice(openBrace + 1, i).trim(), end: i + 1 };
-		}
+		if (source[i] === '{') depth++;
+		else if (source[i] === '}' && --depth === 0) return { inner: source.slice(openBrace + 1, i).trim(), end: i + 1 };
 	}
 	return undefined;
 }
-
 function extractStyleText(html: string): string {
 	const styles: string[] = [];
 	const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
-	let match: RegExpExecArray | null;
-	while ((match = re.exec(html)) !== null) styles.push(match[1]);
+	for (let match = re.exec(html); match; match = re.exec(html)) styles.push(match[1]);
 	return styles.join('\n').trim();
+}
+function normalizeFontInherit(css: string): string {
+	return css.replace(
+		/font\s*:\s*(\d+)\s+([0-9.]+px)(?:\/([0-9.]+))?\s+inherit\b/gi,
+		(_m, w: string, sz: string, lh?: string) => `font-weight:${w};font-size:${sz};${lh ? `line-height:${lh};` : ''}font-family:inherit`
+	);
+}
+
+function normalizeShellCss(style: string): string {
+	const promoted = style
+		.replace(/html\s*,\s*body\s*\{([^}]*)\}/gi, (_m, body: string) => {
+			const cleaned = body.replace(/(?:^|;)\s*(?:width|height)\s*:\s*\d+px\s*/gi, '').replace(/^;/, '');
+			return `.shell{width:100%;min-height:100vh;height:100dvh;${cleaned}}`;
+		})
+		.replace(/(\.shell\s*\{[^}]*?)height\s*:\s*100%/gi, '$1min-height:100vh;height:100dvh')
+		.replace(/(^|[},;\n]\s*)\.(scope-btn|acct-btn|chief-btn)(?=[\s{[:.])/g, '$1.shell button.$2')
+		.replace(/(\.shell button\.(?:scope-btn|acct-btn|chief-btn)\s*\{)/g, '$1appearance:none;');
+	return normalizeFontInherit(promoted);
 }
 
 function extractScopedPageCss(style: string): string {
@@ -48,7 +60,7 @@ function extractScopedPageCss(style: string): string {
 			re.lastIndex = block.end;
 		}
 	}
-	return blocks.length ? blocks.join('\n').trim() : style.trim();
+	return normalizeFontInherit(blocks.length ? blocks.join('\n').trim() : style.trim());
 }
 
 function stripScopedPageCss(style: string): string {
@@ -63,22 +75,21 @@ function stripScopedPageCss(style: string): string {
 		re.lastIndex = cursor;
 	}
 	out += style.slice(cursor);
-	return out
-		.replace(/\.content\.design-page[^{]*\{[^}]*\}/g, '')
-		.replace(/\.(?:preview-head|preview-grid|pcard(?:-hi)?|plbl|pbtn(?:-gold)?)[^{]*\{[^}]*\}/g, '')
-		.replace(/\n{3,}/g, '\n\n')
-		.trim();
+	return normalizeShellCss(
+		out
+			.replace(/\.content\.design-page[^{]*\{[^}]*\}/g, '')
+			.replace(/\.(?:preview-head|preview-grid|pcard(?:-hi)?|plbl|pbtn(?:-gold)?)[^{]*\{[^}]*\}/g, '')
+			.replace(/\n{3,}/g, '\n\n')
+			.trim()
+	);
 }
 
 function extractTagSubtree(html: string, start: number, tag: string): string | undefined {
 	const tagRe = new RegExp(`<(\\/)?${tag}\\b[^>]*>`, 'gi');
 	tagRe.lastIndex = start;
 	let depth = 0;
-	let match: RegExpExecArray | null;
-	while ((match = tagRe.exec(html)) !== null) {
-		const closing = Boolean(match[1]);
-		if (!closing) depth++;
-		else depth--;
+	for (let match = tagRe.exec(html); match; match = tagRe.exec(html)) {
+		depth += match[1] ? -1 : 1;
 		if (depth === 0) return html.slice(start, match.index + match[0].length).trim();
 	}
 	return undefined;
@@ -198,7 +209,7 @@ export function designFramingIssues(
 export function designPromptSection(design?: readonly UiWiringDesignViewport[]): string {
 	if (!design?.length) return '';
 	const parts = [
-		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, and keep no sample data in the source):'
+		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, and keep no sample data in the source; keep artboard html/body background, font and full-viewport height min-height:100vh;height:100dvh on the component root, scope button rules as <root> button.<class> with appearance:none so global app button styles never override them, and never put "inherit" inside a CSS font shorthand):'
 	];
 	for (const vp of design) {
 		parts.push(`--- ${vp.viewport} HTML ---\n${vp.html}`);
