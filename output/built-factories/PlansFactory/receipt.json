@@ -1,0 +1,150 @@
+{
+	"mode": "LIVE",
+	"status": "partial",
+	"costUsd": 0,
+	"paidCalls": 1,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "LoadCount4",
+			"stepId": "load-count4",
+			"unitId": "adapter.plansfactory-load-count4",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174466087,
+			"finishedAt": 1797174484214,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-count4:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [count4] for success.",
+					"sample": {
+						"plans": [
+							{
+								"id": "plan-1",
+								"title": "Foundations",
+								"status": "active"
+							},
+							{
+								"id": "plan-2",
+								"title": "Launch",
+								"status": "draft"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "load-count4:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with PLANS_UNAVAILABLE.",
+					"sample": {}
+				},
+				{
+					"rowId": "load-count4:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [count4] for transition.",
+					"sample": {
+						"plans": [
+							{
+								"id": "plan-1",
+								"title": "Foundations",
+								"status": "active"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "load-count4:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [count4] for success.",
+					"sample": {
+						"plans": [
+							{
+								"id": "plan-1",
+								"title": "Foundations",
+								"status": "active"
+							},
+							{
+								"id": "plan-2",
+								"title": "Launch",
+								"status": "draft"
+							},
+							{
+								"id": "plan-3",
+								"title": "Growth",
+								"status": "active"
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 13.989,
+				"memoryBytes": 5601078,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/steps/load-count4/load-count4.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/steps/load-count4/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/steps/load-count4/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "PlansFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.plansfactory-load-count4",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "c804549fa00ff2c24c1ce3a52ec94b4b559a1053b2181b73ff2cb0877a5836fa",
+	"waves": [
+		[
+			"load-count4"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 2,
+	"run": {
+		"factory": "PlansFactory",
+		"runId": "build-mxlzaayg",
+		"mode": "live",
+		"commit": "3c02c66987244bf934c8cc579ec9f64403d936d0",
+		"recordedAt": "2026-12-13T15:08:04.225Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "load-count4",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 18127
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/PlansFactory/receipt.json"
+}

@@ -1,0 +1,45 @@
+{
+	"load-count4:call": {
+		"plans": [
+			{
+				"id": "plan-1",
+				"title": "Foundations",
+				"status": "active"
+			},
+			{
+				"id": "plan-2",
+				"title": "Launch",
+				"status": "draft"
+			}
+		]
+	},
+	"load-count4:failure": {},
+	"load-count4:transition": {
+		"plans": [
+			{
+				"id": "plan-1",
+				"title": "Foundations",
+				"status": "active"
+			}
+		]
+	},
+	"load-count4:flow-replay": {
+		"plans": [
+			{
+				"id": "plan-1",
+				"title": "Foundations",
+				"status": "active"
+			},
+			{
+				"id": "plan-2",
+				"title": "Launch",
+				"status": "draft"
+			},
+			{
+				"id": "plan-3",
+				"title": "Growth",
+				"status": "active"
+			}
+		]
+	}
+}

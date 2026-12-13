@@ -1,0 +1,48 @@
+[
+	{
+		"id": "load-count4:call",
+		"lane": "call",
+		"description": "Verify load-count4 returns declared outputs [count4] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plans"
+		],
+		"expectedOutputFields": [
+			"count4"
+		]
+	},
+	{
+		"id": "load-count4:failure",
+		"lane": "failure",
+		"description": "Verify load-count4 honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"plans"
+		]
+	},
+	{
+		"id": "load-count4:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [populated, empty, error].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"plans"
+		]
+	},
+	{
+		"id": "load-count4:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against PlansFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"plans"
+		],
+		"expectedOutputFields": [
+			"count4"
+		]
+	}
+]
