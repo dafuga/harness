@@ -1,0 +1,125 @@
+// Remote entry on harbor-mbp-2, invoked only by the fixed transport argv:
+//   bun factoryRunUiPartRemote.ts --stage <stage> --plan-commit <pin>
+//     --part <part> --target <target>
+// Reads bundle+manifest+request from the isolated stage, re-verifies every
+// hash via verifyUiPartProof, runs the real UI part tester (Chromium only
+// on this host) and writes out/result.json with relativized screenshot
+// paths. Refuses non-MB2 hosts, META_API_KEY, tampered bundles and wrong
+// pins; never runs arbitrary commands and never deletes outside the stage.
+import { existsSync, lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { runUiPartTester } from './factoryRunUiPartTester';
+import { isUiPartTesterHost } from './factoryRunUiPartHost';
+import { isUiPartTransportRecord, requireUiPartTransport } from './factoryRunUiPartTransport';
+import { loadUiPartRemoteStage, relativizeUiPartRemoteShots } from './factoryRunUiPartRemoteStage';
+import type { UiPartRemoteShot } from './factoryRunUiPartRemoteStage';
+
+const requireRemote: typeof requireUiPartTransport = requireUiPartTransport;
+const isRecord: typeof isUiPartTransportRecord = isUiPartTransportRecord;
+
+export type { UiPartRemoteShot } from './factoryRunUiPartRemoteStage';
+export type UiPartRemoteTester = (
+	root: string,
+	request: Record<string, unknown>,
+	outDir: string
+) => Promise<Record<string, unknown>>;
+export type UiPartRemoteOutcome = {
+	ok: true;
+	passed: true;
+	part: string;
+	target: string;
+	planSha256: string;
+	codeSha256: string;
+	rowSha256: string;
+	screenshots: UiPartRemoteShot[];
+};
+export type UiPartRemoteArgs = {
+	stageDir: string;
+	planCommit: string;
+	part: string;
+	target: string;
+};
+
+const flags: Record<string, keyof UiPartRemoteArgs> = {
+	'--stage': 'stageDir',
+	'--plan-commit': 'planCommit',
+	'--part': 'part',
+	'--target': 'target'
+};
+
+/** Parse the exact fixed CLI pins. Unknown, duplicate or missing flags refuse. */
+export function parseUiPartRemoteArgs(argv: string[]): UiPartRemoteArgs {
+	requireRemote(Array.isArray(argv) && argv.length === 8, 'Remote arguments refused');
+	const out = {} as UiPartRemoteArgs;
+	for (let index = 0; index < argv.length; index += 2) {
+		const key = flags[argv[index]];
+		const value = argv[index + 1];
+		requireRemote(key !== undefined && !out[key], 'Remote arguments refused');
+		requireRemote(
+			typeof value === 'string' &&
+				value.length > 0 &&
+				![...value].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127),
+			'Remote arguments refused'
+		);
+		out[key] = value;
+	}
+	return out;
+}
+
+/** Verify the staged bundle and run the tester. Root is the remote repo checkout. */
+export async function runUiPartRemoteStage(options: {
+	stageDir: string;
+	repoRoot: string;
+	planCommit: string;
+	part: string;
+	target: string;
+	tester: UiPartRemoteTester;
+	env?: Record<string, string | undefined>;
+	isTesterHost?: () => boolean;
+}): Promise<UiPartRemoteOutcome> {
+	const env = options.env ?? process.env;
+	requireRemote(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');
+	requireRemote(
+		(options.isTesterHost ?? isUiPartTesterHost)(),
+		'UI rendering requires harbor-mbp-2'
+	);
+	const repoRoot = resolve(options.repoRoot);
+	const rootStats = lstatSync(repoRoot, { throwIfNoEntry: false });
+	requireRemote(Boolean(rootStats) && rootStats!.isDirectory(), 'Repo root is unsafe');
+	const { stage, manifest, request } = loadUiPartRemoteStage(options.stageDir, options);
+	const outDir = join(stage, 'out');
+	requireRemote(!existsSync(outDir), 'Remote out dir already exists');
+	mkdirSync(outDir);
+	const result = await options.tester(repoRoot, request, outDir);
+	requireRemote(
+		isRecord(result) && result['ok'] === true && result['passed'] === true,
+		'Tester proof did not pass'
+	);
+	for (const key of ['part', 'target', 'planSha256', 'codeSha256', 'rowSha256'] as const)
+		requireRemote(result[key] === manifest[key], 'Tester proof mismatch: ' + key);
+	const written: UiPartRemoteOutcome = {
+		ok: true,
+		passed: true,
+		part: manifest.part,
+		target: manifest.target,
+		planSha256: manifest.planSha256,
+		codeSha256: manifest.codeSha256,
+		rowSha256: manifest.rowSha256,
+		screenshots: relativizeUiPartRemoteShots(outDir, result['screenshots'])
+	};
+	writeFileSync(join(outDir, 'result.json'), JSON.stringify(written, null, 2) + '\n', {
+		flag: 'wx',
+		mode: 0o600
+	});
+	return written;
+}
+
+if (import.meta.main) {
+	try {
+		const args = parseUiPartRemoteArgs(process.argv.slice(2));
+		await runUiPartRemoteStage({ ...args, repoRoot: process.cwd(), tester: runUiPartTester });
+	} catch {
+		process.stderr.write('UI part remote failed\n');
+		process.exit(1);
+	}
+}

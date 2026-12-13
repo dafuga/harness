@@ -1,0 +1,140 @@
+// Staged-bundle verification for the harbor-mbp-2 remote runner: manifest
+// and request hashes are recomputed with verifyUiPartProof, the bundle
+// bytes must match exactly, and tester screenshots are relativized under
+// the stage out dir with every digest rechecked.
+import { lstatSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import {
+	isUiPartTransportRecord,
+	requireUiPartTransport,
+	uiPartTransportFail,
+	uiPartTransportSha256,
+	verifyUiPartProof,
+	UI_PART_REMOTE_STAGE_ROOT,
+	UI_PART_TRANSPORT_HOST
+} from './factoryRunUiPartTransport';
+import type {
+	UiPartTransportInput,
+	UiPartTransportManifest
+} from './factoryRunUiPartTransport.types';
+
+const fail = uiPartTransportFail;
+const requireRemote: typeof requireUiPartTransport = requireUiPartTransport;
+const isRecord: typeof isUiPartTransportRecord = isUiPartTransportRecord;
+const sha256 = uiPartTransportSha256;
+
+export type UiPartRemoteShot = { path: string; width: number; height: number; sha256: string };
+
+function readJson(path: string, label: string): Record<string, unknown> {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(readFileSync(path, 'utf8'));
+	} catch {
+		fail(label + ' is not JSON');
+	}
+	requireRemote(isRecord(parsed), label + ' is not an object');
+	return parsed;
+}
+
+function checkPlainFile(path: string, label: string) {
+	const stats = lstatSync(path, { throwIfNoEntry: false });
+	requireRemote(
+		Boolean(stats) && stats!.isFile() && !stats!.isSymbolicLink(),
+		label + ' is unsafe'
+	);
+}
+
+function checkStageDir(stageDir: string, runId: string): string {
+	const resolved = resolve(stageDir);
+	const [cache, root] = UI_PART_REMOTE_STAGE_ROOT.split('/');
+	requireRemote(basename(resolved) === runId, 'Stage run id mismatch');
+	requireRemote(basename(dirname(resolved)) === root, 'Stage root refused');
+	requireRemote(basename(dirname(dirname(resolved))) === cache, 'Stage root refused');
+	const stats = lstatSync(resolved, { throwIfNoEntry: false });
+	requireRemote(
+		Boolean(stats) && stats!.isDirectory() && !stats!.isSymbolicLink(),
+		'Stage dir is unsafe'
+	);
+	return resolved;
+}
+
+function checkManifest(raw: Record<string, unknown>, runId: string): UiPartTransportManifest {
+	requireRemote(raw['version'] === 1, 'Manifest version refused');
+	requireRemote(raw['host'] === UI_PART_TRANSPORT_HOST, 'Manifest host refused');
+	requireRemote(raw['runId'] === runId, 'Manifest run id mismatch');
+	requireRemote(Array.isArray(raw['files']) && raw['files'].length > 0, 'Manifest files refused');
+	return raw as unknown as UiPartTransportManifest;
+}
+
+function transportInput(request: Record<string, unknown>): UiPartTransportInput {
+	return {
+		part: request['part'] as string,
+		target: request['target'] as string,
+		planCommit: request['planCommit'] as string,
+		planSha256: request['planSha256'] as string,
+		'prepared-targets': request['prepared-targets'] as UiPartTransportInput['prepared-targets'],
+		'judge-rows': request['judge-rows'] as UiPartTransportInput['judge-rows'],
+		'ui-part-code': request['ui-part-code'] as string,
+		'module-test-result': request[
+			'module-test-result'
+		] as UiPartTransportInput['module-test-result']
+	};
+}
+
+/** Load and hash-verify bundle+manifest+request from the isolated stage. */
+export function loadUiPartRemoteStage(
+	stageDir: string,
+	pins: { planCommit: string; part: string; target: string }
+) {
+	const resolved = resolve(stageDir);
+	const manifestRaw = readJson(join(resolved, 'manifest.json'), 'Manifest');
+	const runId = String(manifestRaw['runId'] ?? '');
+	requireRemote(/^part-[a-f0-9]{12}$/.test(runId), 'Manifest run id refused');
+	const manifest = checkManifest(manifestRaw, runId);
+	const stage = checkStageDir(resolved, runId);
+	for (const name of ['bundle.json', 'manifest.json', 'request.json'])
+		checkPlainFile(join(stage, name), name);
+	const request = readJson(join(stage, 'request.json'), 'Request');
+	const input = transportInput(request);
+	requireRemote(isDeepStrictEqual(verifyUiPartProof(input), manifest), 'Manifest proof mismatch');
+	requireRemote(
+		readFileSync(join(stage, 'bundle.json'), 'utf8') === input['ui-part-code'],
+		'Bundle digest mismatch'
+	);
+	requireRemote(
+		input.part === pins.part &&
+			input.target === pins.target &&
+			input.planCommit === pins.planCommit,
+		'Remote pin mismatch'
+	);
+	return { stage, manifest, request };
+}
+
+/** Relativize tester screenshots under outDir, rechecking every digest. */
+export function relativizeUiPartRemoteShots(outDir: string, raw: unknown): UiPartRemoteShot[] {
+	requireRemote(Array.isArray(raw) && raw.length > 0, 'Tester proof lacks screenshots');
+	return raw.map((shot) => {
+		requireRemote(isRecord(shot), 'Tester screenshot is malformed');
+		const { path, width, height, sha256: shotHash } = shot;
+		requireRemote(
+			typeof path === 'string' && typeof width === 'number' && typeof height === 'number',
+			'Tester screenshot is malformed'
+		);
+		const rel = relative(outDir, path);
+		requireRemote(/^part-[A-Za-z0-9]+\/[\w.-]+\.png$/.test(rel), 'Tester screenshot path refused');
+		const file = join(outDir, rel);
+		const stats = lstatSync(file, { throwIfNoEntry: false });
+		requireRemote(
+			Boolean(stats) && stats!.isFile() && !stats!.isSymbolicLink(),
+			'Tester screenshot is unsafe'
+		);
+		requireRemote(sha256(readFileSync(file)) === shotHash, 'Tester screenshot digest mismatch');
+		return {
+			path: rel.split(sep).join('/'),
+			width,
+			height,
+			sha256: String(shotHash)
+		};
+	});
+}

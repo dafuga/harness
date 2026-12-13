@@ -1,0 +1,189 @@
+// Primary-side runner for the harbor-mbp-2 UI part transport. Spawns only
+// the pinned tracker host-work argv (no shell), strips META_API_KEY from the
+// child env, stages a hash-verified bundle, executes the fixed plan and
+// copies the re-verified screenshots back under the caller's run directory.
+// Dry-run: stage a bundle and inspect plan argv; without a runner the
+// transport executor refuses instead of going live.
+import {
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	writeFileSync
+} from 'node:fs';
+import { basename, join } from 'node:path';
+import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
+import {
+	isUiPartTransportRecord,
+	requireUiPartTransport,
+	uiPartTransportDigest,
+	uiPartTransportSha256,
+	UI_PART_TRANSPORT_HOST
+} from './factoryRunUiPartTransport';
+import { disposeUiPartStage, stageUiPartBundle } from './factoryRunUiPartTransportPlan';
+import { executeUiPartTransport } from './factoryRunUiPartTransportExecute';
+import type {
+	UiPartTransportInput,
+	UiPartTransportPlan,
+	UiPartTransportRunner
+} from './factoryRunUiPartTransport.types';
+
+const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
+const sha256 = uiPartTransportSha256;
+
+export type UiPartCommandOptions = {
+	cwd: string;
+	timeoutMs: number;
+	maxBuffer: number;
+	env: Record<string, string | undefined>;
+};
+export type UiPartCommand = (
+	command: string,
+	args: string[],
+	options: UiPartCommandOptions
+) => Promise<{ code: number; stdout: Buffer; stderr: string }>;
+
+function checkArgv(argv: string[]) {
+	const prefix = ['tracker', 'host-work', 'ssh', UI_PART_TRANSPORT_HOST, '--'];
+	requireTransport(Array.isArray(argv), 'Transport argv refused');
+	requireTransport(
+		prefix.every((value, index) => argv[index] === value),
+		'Transport argv host refused'
+	);
+	requireTransport(!argv.some((arg) => arg === '--delete'), 'Delete flag refused');
+	requireTransport(
+		argv.every(
+			(arg) =>
+				typeof arg === 'string' &&
+				arg.length > 0 &&
+				![...arg].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)
+		),
+		'Transport argv malformed'
+	);
+}
+
+/** Real runner: `tracker host-work ssh harbor-mbp-2 -- ...` with no shell. */
+export function createTrackerUiPartRunner(options: { command?: UiPartCommand; cwd?: string } = {}) {
+	const bounded = new BoundedCommandAdapter();
+	const command: UiPartCommand =
+		options.command ?? ((cmd, args, opts) => bounded.run(cmd, args, opts));
+	const runner: UiPartTransportRunner = async (argv) => {
+		checkArgv(argv);
+		const result = await command('tracker', argv.slice(1), {
+			cwd: options.cwd ?? process.cwd(),
+			timeoutMs: 600_000,
+			maxBuffer: 8 * 1024 * 1024,
+			env: { META_API_KEY: undefined }
+		});
+		return {
+			exitCode: result.code,
+			stdout: result.stdout.toString('utf8'),
+			stderr: result.stderr
+		};
+	};
+	return runner;
+}
+
+/** Trusted in-process wiring only. Request JSON never supplies these values. */
+export type BoundUiPartTesterDeps = {
+	direct?: (
+		root: string,
+		request: Record<string, unknown>,
+		outDir?: string
+	) => Promise<Record<string, unknown>>;
+	isTesterHost?: () => boolean;
+	runner?: UiPartTransportRunner;
+	remoteRepoDir?: string;
+	env?: Record<string, string | undefined>;
+};
+
+/** Pick the exact transport inputs from bag-bound proof; host keys refuse. */
+export function uiPartTransportInputFromBag(
+	inputs: Record<string, unknown>,
+	request: Record<string, unknown>
+): UiPartTransportInput {
+	for (const key of ['host', 'runner', 'remoteRepoDir', 'transportRunner'])
+		requireTransport(!(key in inputs), 'Host bypass refused');
+	return {
+		part: request.part as string,
+		target: request.target as string,
+		planCommit: inputs.planCommit as string,
+		planSha256: inputs.planSha256 as string,
+		'prepared-targets': inputs['prepared-targets'] as UiPartTransportInput['prepared-targets'],
+		'judge-rows': inputs['judge-rows'] as UiPartTransportInput['judge-rows'],
+		'ui-part-code': inputs['ui-part-code'] as string,
+		'module-test-result': inputs['module-test-result'] as UiPartTransportInput['module-test-result']
+	};
+}
+
+type ReturnedShot = { path: string; width: number; height: number; sha256: string };
+
+function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>, outDir: string) {
+	const returned = join(plan.stageDir, 'returned');
+	mkdirSync(outDir, { recursive: true });
+	requireTransport(lstatSync(outDir).isDirectory(), 'Run directory is unsafe');
+	const dir = mkdtempSync(join(outDir, 'part-'));
+	const raw = proof['screenshots'];
+	requireTransport(Array.isArray(raw) && raw.length > 0, 'Returned proof lacks screenshots');
+	const screenshots: ReturnedShot[] = raw.map((shot) => {
+		requireTransport(isUiPartTransportRecord(shot), 'Returned screenshot is malformed');
+		const { path, width, height, sha256: shotHash } = shot;
+		requireTransport(
+			typeof path === 'string' &&
+				typeof width === 'number' &&
+				typeof height === 'number' &&
+				uiPartTransportDigest.test(String(shotHash)),
+			'Returned screenshot is malformed'
+		);
+		const bytes = readFileSync(join(returned, path));
+		requireTransport(sha256(bytes) === shotHash, 'Returned screenshot digest mismatch');
+		const dest = join(dir, basename(path));
+		writeFileSync(dest, bytes, { flag: 'wx' });
+		requireTransport(sha256(readFileSync(dest)) === shotHash, 'Copied screenshot digest mismatch');
+		return {
+			path: dest,
+			width,
+			height,
+			sha256: String(shotHash)
+		};
+	});
+	const base = {
+		part: proof['part'],
+		target: proof['target'],
+		planSha256: proof['planSha256'],
+		codeSha256: proof['codeSha256'],
+		rowSha256: proof['rowSha256']
+	};
+	writeFileSync(
+		join(dir, basename(String(base.target), '.svelte') + '.json'),
+		JSON.stringify({ ...base, screenshots }, null, 2),
+		{
+			flag: 'wx'
+		}
+	);
+	return { ok: true as const, passed: true as const, ...base, screenshots };
+}
+
+/** Stage, execute over MB2 and copy verified screenshots home. Stage always disposed. */
+export async function runUiPartOverTransport(
+	input: UiPartTransportInput,
+	options: {
+		outDir: string;
+		runner?: UiPartTransportRunner;
+		remoteRepoDir?: string;
+		env?: Record<string, string | undefined>;
+	}
+): Promise<Record<string, unknown>> {
+	const staged = stageUiPartBundle(input, { remoteRepoDir: options.remoteRepoDir });
+	try {
+		const outcome = await executeUiPartTransport(
+			staged.plan,
+			options.runner ?? createTrackerUiPartRunner(),
+			{ env: options.env ?? process.env }
+		);
+		return copyReturned(staged.plan, outcome.proof, options.outDir);
+	} finally {
+		if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
+	}
+}

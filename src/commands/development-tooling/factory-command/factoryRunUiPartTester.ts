@@ -13,6 +13,8 @@ import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
+import { runUiPartOverTransport, uiPartTransportInputFromBag } from './factoryRunUiPartLocalRunner';
+import type { BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
@@ -105,23 +107,43 @@ export function bindUiPartTester(
 
 /**
  * Consume this run's bag-bound tester inputs once per part. Never run the tester from
- * caller-supplied JSON. Transport seam: a cross-host transport replaces the direct
- * runUiPartTester call below behind this same verified-proof check.
+ * caller-supplied JSON. On harbor-mbp-2 render direct; elsewhere ship the verified
+ * bundle to harbor-mbp-2 over the fixed transport and copy the proof back.
  */
-export async function runBoundUiPartTester(
+export async function runBoundUiPartTesterWithDeps(
 	root: string,
 	request: Record<string, unknown>,
-	outDir?: string
+	outDir: string | undefined,
+	deps: BoundUiPartTesterDeps
 ): Promise<Record<string, unknown>> {
 	const proof = (request as Record<symbol, unknown>)[partTesterProof] as
 		| { inputs: Record<string, unknown> }
 		| undefined;
 	if (!proof) throw coded('E_ACTION_NOT_WIRED', 'part-tester:run has no live adapter');
-	return runUiPartTester(
-		root,
-		{ ...proof.inputs, part: request.part, target: request.target },
-		outDir
-	);
+	if ((deps.isTesterHost ?? isUiPartTesterHost)())
+		return (deps.direct ?? runUiPartTester)(
+			root,
+			{ ...proof.inputs, part: request.part, target: request.target },
+			outDir
+		);
+	try {
+		return await runUiPartOverTransport(uiPartTransportInputFromBag(proof.inputs, request), {
+			outDir: outDir ?? root,
+			runner: deps.runner,
+			remoteRepoDir: deps.remoteRepoDir,
+			env: deps.env
+		});
+	} catch {
+		throw coded('PART_REVIEW_FAILED', 'UI part verification failed');
+	}
+}
+
+export async function runBoundUiPartTester(
+	root: string,
+	request: Record<string, unknown>,
+	outDir?: string
+): Promise<Record<string, unknown>> {
+	return runBoundUiPartTesterWithDeps(root, request, outDir, {});
 }
 
 function coded(code: string, message: string): Error {
