@@ -15,6 +15,8 @@ export type UiPartTransportInput = {
 	target: string;
 	planCommit: string;
 	planSha256: string;
+	planPath?: string;
+	uiTheme?: 'light' | 'dark';
 	'prepared-targets': UiPartTransportPreparedRow[];
 	'judge-rows': Record<string, unknown>[];
 	'ui-part-code': string;
@@ -39,6 +41,8 @@ export type UiPartTransportManifest = {
 	target: string;
 	planCommit: string;
 	planSha256: string;
+	planPath?: string;
+	uiTheme?: 'light' | 'dark';
 	codeSha256: string;
 	rowSha256: string;
 	visualFixtureSha256?: string;

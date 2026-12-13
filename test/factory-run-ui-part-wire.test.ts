@@ -49,10 +49,16 @@ test('primary bound tester routes over MB2 transport and copies verified proof b
 	const tester = fakeWireTesterSpy();
 	const calls: string[][] = [];
 	const bag = transportFixture();
-	const result = await runBoundUiPartTesterWithDeps(root, boundBag(), out, {
-		runner: fakeWireTransportRunner(remoteHome, root, tester, calls),
-		env: {}
-	});
+	const withPlanPath = { ...bag, planPath: 'output/build-plans/pages/HubTasksPage/plan.json' };
+	const result = await runBoundUiPartTesterWithDeps(
+		root,
+		bindUiPartTester({ part: 'Header', target: transportTarget }, withPlanPath),
+		out,
+		{
+			runner: fakeWireTransportRunner(remoteHome, root, tester, calls),
+			env: {}
+		}
+	);
 	expect(result).toMatchObject({
 		ok: true,
 		passed: true,
@@ -62,6 +68,9 @@ test('primary bound tester routes over MB2 transport and copies verified proof b
 		codeSha256: digestOf(bag['ui-part-code'])
 	});
 	expect(tester).toHaveBeenCalledOnce();
+	expect(tester.mock.calls[0]?.[1]).toMatchObject({
+		planPath: 'output/build-plans/pages/HubTasksPage/plan.json'
+	});
 	expect(calls.map((argv) => argv[3])).toEqual(Array(6).fill('harbor-mbp-2'));
 	const shots = result.screenshots as { path: string; sha256: string }[];
 	expect(shots).toHaveLength(2);

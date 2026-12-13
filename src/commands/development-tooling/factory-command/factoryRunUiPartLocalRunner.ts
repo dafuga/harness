@@ -135,6 +135,8 @@ export function uiPartTransportInputFromBag(
 		target: request.target as string,
 		planCommit: inputs.planCommit as string,
 		planSha256: inputs.planSha256 as string,
+		...(inputs.planPath !== undefined ? { planPath: inputs.planPath as string } : {}),
+		...(inputs.uiTheme !== undefined ? { uiTheme: inputs.uiTheme as 'light' | 'dark' } : {}),
 		'prepared-targets': inputs['prepared-targets'] as UiPartTransportInput['prepared-targets'],
 		'judge-rows': inputs['judge-rows'] as UiPartTransportInput['judge-rows'],
 		'ui-part-code': inputs['ui-part-code'] as string,

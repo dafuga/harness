@@ -141,6 +141,8 @@ export function stageUiPartBundle(
 		target: input.target,
 		planCommit: input.planCommit,
 		planSha256: input.planSha256,
+		...(input.planPath !== undefined ? { planPath: input.planPath } : {}),
+		...(input.uiTheme !== undefined ? { uiTheme: input.uiTheme } : {}),
 		'prepared-targets': input['prepared-targets'],
 		'judge-rows': input['judge-rows'],
 		'ui-part-code': input['ui-part-code'],

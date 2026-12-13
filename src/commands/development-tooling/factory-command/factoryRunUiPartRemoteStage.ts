@@ -103,6 +103,10 @@ function transportInput(request: Record<string, unknown>): UiPartTransportInput 
 		target: request['target'] as string,
 		planCommit: request['planCommit'] as string,
 		planSha256: request['planSha256'] as string,
+		...(request['planPath'] !== undefined ? { planPath: request['planPath'] as string } : {}),
+		...(request['uiTheme'] !== undefined
+			? { uiTheme: request['uiTheme'] as 'light' | 'dark' }
+			: {}),
 		'prepared-targets': request['prepared-targets'] as UiPartTransportInput['prepared-targets'],
 		'judge-rows': request['judge-rows'] as UiPartTransportInput['judge-rows'],
 		'ui-part-code': request['ui-part-code'] as string,

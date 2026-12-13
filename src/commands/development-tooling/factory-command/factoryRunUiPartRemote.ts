@@ -11,6 +11,7 @@ import { join, resolve } from 'node:path';
 import { runUiPartTester } from './factoryRunUiPartTester';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { isUiPartTransportRecord, requireUiPartTransport } from './factoryRunUiPartTransport';
+import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 import { loadUiPartRemoteStage, relativizeUiPartRemoteShots } from './factoryRunUiPartRemoteStage';
 import type { UiPartRemoteShot } from './factoryRunUiPartRemoteStage';
 
@@ -118,8 +119,9 @@ if (import.meta.main) {
 	try {
 		const args = parseUiPartRemoteArgs(process.argv.slice(2));
 		await runUiPartRemoteStage({ ...args, repoRoot: process.cwd(), tester: runUiPartTester });
-	} catch {
-		process.stderr.write('UI part remote failed\n');
+	} catch (error) {
+		const detail = error instanceof Error ? redactUiPartTransportText(error.message) : '';
+		process.stderr.write(`UI part remote failed${detail ? `: ${detail}` : ''}\n`);
 		process.exit(1);
 	}
 }

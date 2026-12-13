@@ -237,7 +237,7 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 				throw coded('PART_REVIEW_FAILED', 'UI part tester returned no pass result');
 			return result;
 		}
-		for (const key of 'ui-part-code prepared-targets judge-rows module-test-result planCommit planSha256'.split(
+		for (const key of 'ui-part-code prepared-targets judge-rows module-test-result planCommit planSha256 planPath'.split(
 			' '
 		)) {
 			if (Object.hasOwn(request, key))
@@ -256,6 +256,8 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		const inputs = {
 			planCommit: ctx.bag.planCommit,
 			planSha256: ctx.bag.planSha256,
+			...(ctx.bag.planPath !== undefined ? { planPath: ctx.bag.planPath } : {}),
+			...(ctx.bag.uiTheme !== undefined ? { uiTheme: ctx.bag.uiTheme } : {}),
 			'prepared-targets': ctx.bag['prepared-targets'],
 			'judge-rows': ctx.bag['judge-rows'],
 			'ui-part-code': ctx.bag['ui-part-code'],
