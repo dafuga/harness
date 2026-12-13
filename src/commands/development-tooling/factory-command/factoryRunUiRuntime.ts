@@ -4,22 +4,31 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { uiStage } from './factoryRunUiStage';
 
-const names = [
+export const UI_RUNTIME_PACKAGES = [
 	'svelte',
 	'svelte/internal/client',
 	'svelte/internal/disclose-version',
-	'svelte/internal/flags/legacy'
-];
+	'svelte/internal/flags/legacy',
+	'svelte/store',
+	'svelte/transition',
+	'svelte/easing',
+	'svelte-i18n'
+] as const;
+const names = UI_RUNTIME_PACKAGES;
 
 // Only the trusted Svelte runtime is bundled. Candidate imports never reach Bun or the filesystem.
 async function bundle() {
 	const dir = mkdtempSync(join(tmpdir(), 'ui-runtime-'));
 	try {
 		const resolve = createRequire(import.meta.url).resolve;
-		const client = join(dirname(resolve('svelte/package.json')), 'src/index-client.js');
+		const svelteDir = dirname(resolve('svelte/package.json'));
+		const client = join(svelteDir, 'src/index-client.js');
+		const storeClient = join(svelteDir, 'src/store/index-client.js');
+		const resolveEntry = (name: string) =>
+			name === 'svelte' ? client : name === 'svelte/store' ? storeClient : resolve(name);
 		const entrypoints = names.map((name, i) => {
 			const path = join(dir, 'lib' + i + '.js');
-			writeFileSync(path, 'export * from ' + JSON.stringify(i ? resolve(name) : client));
+			writeFileSync(path, 'export * from ' + JSON.stringify(resolveEntry(name)));
 			return path;
 		});
 		const built = await uiStage('runtime-build', async () => {

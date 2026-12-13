@@ -760,3 +760,11 @@ test('readReusedTargetApis and pinnedApiPrompt handle landed reused component wi
 		);
 	});
 });
+
+test('uiRuntime bundles svelte-i18n into the browser importmap so reused components like HubHomeChoices mount', async () => {
+	const { UI_RUNTIME_PACKAGES } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiRuntime'
+	);
+	expect(UI_RUNTIME_PACKAGES).toContain('svelte-i18n');
+	expect(UI_RUNTIME_PACKAGES).toContain('svelte/store');
+});
