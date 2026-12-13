@@ -238,3 +238,48 @@ test('refuses a committed source link even after the working copy changes', asyn
 		expect(() => prepare(repo.root, req)).toThrowError(expect.objectContaining(invalid));
 	});
 });
+
+test('prepare-targets-and-judge step accepts reused catalog components covering settled parts and names missing parts on error', async () => {
+	const { executePrepareTargetsAndJudge } = await import(
+		'../output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/prepare-targets-and-judge'
+	);
+	const settledPlan = {
+		parts: ['HubProjectDetailPage', 'CardFrame', 'SectionHeading'],
+		target: 'page'
+	};
+	const pageRow = {
+		part: 'HubProjectDetailPage',
+		target: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte'
+	};
+	const reusedRows = [
+		{ part: 'CardFrame', path: 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte', commit: 'a'.repeat(40) },
+		{ part: 'SectionHeading', path: 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte', commit: 'a'.repeat(40) }
+	];
+	const ok = await executePrepareTargetsAndJudge(
+		{ 'settled-plan': settledPlan, target: 'page' },
+		{
+			target: async () => ({
+				ok: true,
+				prepared: [pageRow],
+				judgeRows: [{ ...pageRow, status: 'pending-review' }],
+				reused: reusedRows
+			})
+		}
+	);
+	expect(ok['prepared-targets']).toEqual([pageRow]);
+	expect(ok['judge-rows']).toEqual([{ ...pageRow, status: 'pending-review' }]);
+
+	await expect(
+		executePrepareTargetsAndJudge(
+			{ 'settled-plan': settledPlan, target: 'page' },
+			{
+				target: async () => ({
+					ok: true,
+					prepared: [pageRow],
+					judgeRows: [{ ...pageRow, status: 'pending-review' }],
+					reused: [reusedRows[1]]
+				})
+			}
+		)
+	).rejects.toThrow(/Incomplete target evidence.*missing=CardFrame/);
+});

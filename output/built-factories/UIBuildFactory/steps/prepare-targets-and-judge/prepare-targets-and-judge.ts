@@ -42,16 +42,42 @@ function remainingNames(plan: Record<string, unknown>) {
 
 function bindings(rows: unknown, parts: string[]) {
 	const files = new Map<string, string>();
-	if (!Array.isArray(rows) || rows.length !== parts.length)
-		throw makeError('BUILD_CANCELLED', 'Incomplete target evidence');
+	if (!Array.isArray(rows))
+		throw makeError('BUILD_CANCELLED', `Incomplete target evidence (expected target list for ${parts.join(', ')})`);
 	for (const row of rows) {
 		if (!isRecord(row) || typeof row.part !== 'string' || !textOrEmpty(row.target))
 			throw makeError('BUILD_CANCELLED', 'Invalid target evidence');
 		files.set(row.part, String(row.target));
 	}
-	if (parts.some((part) => !files.has(part)))
-		throw makeError('BUILD_CANCELLED', 'Target evidence does not cover the settled parts');
+	const missing = parts.filter((part) => !files.has(part));
+	const extra = [...files.keys()].filter((part) => !parts.includes(part));
+	if (missing.length || extra.length || rows.length !== parts.length) {
+		const details = [
+			missing.length ? `missing=${missing.join(',')}` : '',
+			extra.length ? `unexpected=${extra.join(',')}` : ''
+		].filter(Boolean).join(' ');
+		throw makeError(
+			'BUILD_CANCELLED',
+			`Incomplete target evidence (${details || `got ${rows.length}, expected ${parts.length}`})`
+		);
+	}
 	return files;
+}
+
+function reusedPartNames(reused: unknown, parts: string[]): Set<string> {
+	const names = new Set<string>();
+	if (reused === undefined) return names;
+	if (!Array.isArray(reused))
+		throw makeError('BUILD_CANCELLED', 'Invalid reused target evidence');
+	for (const row of reused) {
+		if (!isRecord(row) || !textOrEmpty(row.part) || !textOrEmpty(row.path) || !textOrEmpty(row.commit))
+			throw makeError('BUILD_CANCELLED', 'Invalid reused target evidence');
+		const name = textOrEmpty(row.part);
+		if (!parts.includes(name) || names.has(name))
+			throw makeError('BUILD_CANCELLED', `Unexpected reused target evidence (${name})`);
+		names.add(name);
+	}
+	return names;
 }
 
 function requestedTargets(value: unknown): unknown[] {
@@ -101,10 +127,14 @@ function confirmPreparation(result: unknown) {
 	if (result.ok !== true) throw makeError('BUILD_CANCELLED', 'Target preparation not confirmed');
 }
 
-function verifyEvidence(prepared: unknown, judgeRows: unknown, parts: string[]) {
-	const files = bindings(prepared, parts);
-	const reviewed = bindings(judgeRows, parts);
-	if (parts.some((part) => files.get(part) !== reviewed.get(part)))
+function verifyEvidence(prepared: unknown, judgeRows: unknown, parts: string[], reused: unknown) {
+	const reusedNames = reusedPartNames(reused, parts);
+	const activeParts = parts.filter((part) => !reusedNames.has(part));
+	if (!activeParts.length)
+		throw makeError('BUILD_CANCELLED', `Incomplete target evidence (no writable targets left for ${parts.join(', ')})`);
+	const files = bindings(prepared, activeParts);
+	const reviewed = bindings(judgeRows, activeParts);
+	if (activeParts.some((part) => files.get(part) !== reviewed.get(part)))
 		throw makeError('BUILD_CANCELLED', 'Review target differs from prepared file');
 	return { 'prepared-targets': prepared, 'judge-rows': judgeRows };
 }
@@ -138,7 +168,7 @@ export async function executePrepareTargetsAndJudge(
 		throw normalizeThrown(err, 'BUILD_CANCELLED', 'target preparation failed');
 	}
 	confirmPreparation(result);
-	const { prepared, judgeRows } = result;
+	const { prepared, judgeRows, reused } = result;
 	const request = input['validated-request'];
 	if (
 		isRecord(request) &&
@@ -148,5 +178,5 @@ export async function executePrepareTargetsAndJudge(
 	) {
 		return mockEvidence(targets, parts, settledPlan);
 	}
-	return verifyEvidence(prepared, judgeRows, parts);
+	return verifyEvidence(prepared, judgeRows, parts, reused);
 }
