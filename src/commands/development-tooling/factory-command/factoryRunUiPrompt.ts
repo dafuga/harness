@@ -1,0 +1,85 @@
+// @harness-uid u_kw7hf3onif
+import { z } from 'zod';
+
+const HUB_CONTENT_ONLY =
+	'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. ';
+
+const preparedComponentPath = z
+	.string()
+	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w+()[\]-]+\/)*[\w+.-]+\.svelte$/);
+const preparedRow = z.object({
+	part: z.string().refine((value) => value.trim().length > 0),
+	path: preparedComponentPath,
+	target: preparedComponentPath,
+	planSha256: z.string().regex(/^[a-f0-9]{64}$/),
+	componentName: z.string().min(1),
+	content: z.string(),
+	sharedDependencies: z.array(z.string())
+});
+
+// Mirror the module-unit validator shape without changing it: only rows it would
+// accept may drive marker enumeration or shell exemption. Anything else fails closed.
+export function validatedPreparedTargets(facts: Record<string, unknown>) {
+	const parsed = z.array(preparedRow).min(1).safeParse(facts['prepared-targets']);
+	if (!parsed.success) return undefined;
+	const seen = new Set<string>();
+	let planSha256: string | undefined;
+	const out: { part: string; target: string; componentName: string }[] = [];
+	for (const row of parsed.data) {
+		if (
+			row.target !== row.path ||
+			row.planSha256 !== (planSha256 ?? row.planSha256) ||
+			seen.has(row.part)
+		)
+			return undefined;
+		planSha256 = row.planSha256;
+		seen.add(row.part);
+		out.push({ part: row.part, target: row.target, componentName: row.componentName });
+	}
+	return out;
+}
+
+function isShellTarget(row: { target: string; componentName: string }) {
+	return (
+		row.componentName.endsWith('Shell') &&
+		row.target.split('/').pop() === row.componentName + '.svelte'
+	);
+}
+
+export function uiBoundary(
+	id: string,
+	prepared: { part: string; target: string; componentName: string }[] | undefined
+) {
+	if (!['code-part', 'test-part-and-eye-review'].includes(id)) return '';
+	if (!prepared) return HUB_CONTENT_ONLY;
+	const shells = prepared.filter(isShellTarget);
+	if (!shells.length) return HUB_CONTENT_ONLY;
+	const shellTargets = shells.map((row) => row.target).join(', ');
+	const shellScope = `Validated shell target${shells.length > 1 ? 's' : ''} (${shellTargets}): include the required sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, and Work/Personal switch planned for the shell. Do not strip required shell navigation from ${shellTargets}. `;
+	if (shells.length === prepared.length) return `Hub shell scope: ${shellScope}`;
+	const rest = prepared.filter((row) => !isShellTarget(row));
+	return `${shellScope}For the non-shell targets (${rest.map((row) => row.target).join(', ')}): ${HUB_CONTENT_ONLY}`;
+}
+
+export function partMarkers(
+	id: string,
+	prepared: { part: string; target: string; componentName: string }[] | undefined
+) {
+	if (id !== 'code-part') return '';
+	if (!prepared)
+		return 'Marker requirement: render each prepared part exactly once in its exact target file with a literal data-part="<part>" attribute; use no dynamic data-part expression and no other data-part values. ';
+	const rows = prepared.map((row) => `- ${row.target}: data-part="${row.part}"`).join('\n');
+	return `Marker requirement: in each exact target file below render that part with the literal attribute shown, exactly once, with no other data-part values and no dynamic data-part expression:\n${rows}\n`;
+}
+
+export function stepPrompt(
+	name: string,
+	id: string,
+	prompt: string,
+	facts: Record<string, unknown>
+) {
+	const rows = facts['judge-rows'];
+	if (name === 'UIBuildFactory' && id === 'code-part' && Array.isArray(rows) && rows.length > 1)
+		return 'Return one complete ui-part-code module covering every judge row in wave dependency order. Use the prepared target and wave-work. Implement each named part with working content, accessible landmarks and labels. Keep the module concise.';
+	return prompt;
+}
