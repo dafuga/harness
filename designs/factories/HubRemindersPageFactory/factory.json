@@ -1,222 +1,155 @@
 {
   "schemaVersion": 1,
   "name": "HubRemindersPageFactory",
-  "summary": "Nonvisual runtime factory supplying Hub Reminders page ports only, handling new reminders and loading review and share reminders from the authorized snapshot without creating UI or fabricated data.",
+  "summary": "Nonvisual runtime HubRemindersPageFactory for the signed-in Harness Hub handling new reminders and loading local review and share drafts.",
   "context": {
-    "app": "hub",
+    "app": "harness-hub",
     "environment": "live",
-    "actsFor": "owner",
+    "actsFor": "signed-in user",
     "readableData": [
-      "snapshot.reminders",
-      "snapshot",
-      "newReminderInput"
+      "newReminder",
+      "reviewReleaseNotes",
+      "sharePaletteDraft"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "api:post",
-      "scope": "/api/hub-personal",
-      "limits": {
-        "maxPerRun": 1
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "handle-new-reminder",
-      "summary": "Handle the New reminder action by POSTing NewReminderInput to /api/hub-personal with credentials included and bounded JSON.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-new-reminder.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "new-reminder-input-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Handle new reminder via newReminder POST /api/hub-personal.",
+      "kind": "code",
       "inputs": [
-        "newReminderInput"
+        "newReminder"
       ],
       "outputs": [
-        "newReminderResult"
+        "newReminderRequest"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      },
-      "outsideActions": [
-        "api:post"
-      ]
+        "mode": "fixture"
+      }
     },
     {
       "id": "load-review-release-notes",
-      "summary": "Locally select the Review release notes reminder from the authorized snapshot reminders with no network call and no invented rows.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-review-release-notes.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "review-release-notes-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Load review release notes from caller data locally.",
+      "kind": "code",
       "inputs": [
-        "snapshot.reminders"
-      ],
-      "outputs": [
         "reviewReleaseNotes"
       ],
-      "placement": "client",
+      "outputs": [
+        "reviewReleaseNotesResult"
+      ],
+      "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "fixture"
       }
     },
     {
       "id": "load-share-palette-draft",
-      "summary": "Locally select the Share palette draft reminder from the same authorized snapshot with no network call and no invented rows.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-share-palette-draft.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "share-palette-draft-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Load share palette draft from caller data locally.",
+      "kind": "code",
       "inputs": [
-        "snapshot.reminders"
-      ],
-      "outputs": [
         "sharePaletteDraft"
       ],
-      "placement": "client",
+      "outputs": [
+        "sharePaletteDraftResult"
+      ],
+      "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "fixture"
       }
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "snapshot",
+        "name": "newReminder",
         "type": "object",
-        "description": "The authorized snapshot containing snapshot.reminders as PersonalWorkspaceReminder items with id, title, dueAt, scope and context."
-      },
-      {
-        "name": "newReminderInput",
-        "type": "object",
-        "description": "NewReminderInput with title, area, date in YYYY-MM-DD format, and time in HH:MM format or null, supplied by the caller."
-      }
-    ],
-    "outputs": [
-      {
-        "name": "newReminderResult",
-        "type": "object",
-        "description": "The result of POSTing the new reminder to /api/hub-personal under the owner-gated personalApiHandlers discriminated-union contract."
+        "description": "New reminder data supplied by the caller for POST /api/hub-personal."
       },
       {
         "name": "reviewReleaseNotes",
         "type": "object",
-        "description": "The Review release notes reminder selected from the authorized snapshot, absent if not present."
+        "description": "Review release notes data supplied by the caller, local only."
       },
       {
         "name": "sharePaletteDraft",
         "type": "object",
-        "description": "The Share palette draft reminder selected from the same authorized snapshot, absent if not present."
+        "description": "Share palette draft data supplied by the caller, local only."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "newReminderRequest",
+        "type": "object",
+        "description": "Typed request for the existing POST /api/hub-personal API."
+      },
+      {
+        "name": "reviewReleaseNotesResult",
+        "type": "object",
+        "description": "Review release notes derived from caller data."
+      },
+      {
+        "name": "sharePaletteDraftResult",
+        "type": "object",
+        "description": "Share palette draft derived from caller data."
       }
     ],
     "errors": [
       {
-        "code": "invalid-request",
-        "when": "POST /api/hub-personal returns 400 for an invalid new-reminder request."
-      },
-      {
-        "code": "unauthorized",
-        "when": "POST /api/hub-personal returns 401 unauthorized."
-      },
-      {
-        "code": "forbidden",
-        "when": "POST /api/hub-personal returns 403 forbidden."
-      },
-      {
-        "code": "personal-unavailable",
-        "when": "POST /api/hub-personal returns 503 personal-unavailable."
+        "code": "MALFORMED_REQUEST",
+        "when": "A request is malformed and must be rejected without side effects."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "ready",
+      "done",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for an authorized snapshot or caller-supplied new-reminder input."
+        "description": "Waiting for caller data."
       },
       {
-        "id": "loading",
-        "description": "Selecting reminders locally from the authorized snapshot or posting a new reminder."
+        "id": "handling",
+        "description": "Handling a reminder or loading local drafts."
       },
       {
-        "id": "ready",
-        "description": "The requested reminder ports are supplied from the authorized snapshot or the new reminder is handled."
+        "id": "done",
+        "description": "Typed request or local result produced."
       },
       {
         "id": "failed",
-        "description": "The new-reminder request failed with a contract error and no data was fabricated."
+        "description": "Malformed request rejected without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "loading",
-        "on": "snapshot or new-reminder input received"
+        "to": "handling",
+        "on": "valid caller data received"
       },
       {
-        "from": "loading",
-        "to": "ready",
-        "on": "authorized reminders selected locally or new reminder posted"
+        "from": "handling",
+        "to": "done",
+        "on": "step completed"
       },
       {
-        "from": "loading",
+        "from": "waiting",
         "to": "failed",
-        "on": "invalid-request, unauthorized, forbidden or personal-unavailable"
+        "on": "malformed request"
+      },
+      {
+        "from": "handling",
+        "to": "failed",
+        "on": "malformed request"
       }
     ]
   },
@@ -226,66 +159,62 @@
       "steps": [
         "handle-new-reminder"
       ],
-      "description": "POST caller-supplied NewReminderInput to /api/hub-personal with credentials included and bounded JSON."
+      "description": "Produce a typed POST /api/hub-personal request from a new reminder."
     },
     {
       "name": "review-release-notes",
       "steps": [
         "load-review-release-notes"
       ],
-      "description": "Select the Review release notes reminder locally from the authorized snapshot with no network call."
+      "description": "Derive review release notes locally from caller data."
     },
     {
       "name": "share-palette-draft",
       "steps": [
         "load-share-palette-draft"
       ],
-      "description": "Select the Share palette draft reminder locally from the same authorized snapshot with no network call."
+      "description": "Derive share palette draft locally from caller data."
     }
   ],
   "failures": [
     {
       "action": "handle-new-reminder",
-      "failure": "POST /api/hub-personal returns 400 invalid-request, 401 unauthorized, 403 forbidden, or 503 personal-unavailable.",
-      "handling": "Surface the discriminated-union contract error and do not fabricate a reminder or fake data."
-    },
-    {
-      "action": "api:post",
-      "failure": "POST /api/hub-personal returns 400 invalid-request, 401 unauthorized, 403 forbidden, or 503 personal-unavailable.",
-      "handling": "Surface the discriminated-union contract error and do not fabricate a reminder or fake data."
+      "failure": "Malformed new reminder request",
+      "handling": "Reject without side effects and never fabricate a response."
     },
     {
       "action": "load-review-release-notes",
-      "failure": "The Review release notes reminder is absent from the authorized snapshot.",
-      "handling": "Leave the row absent and never invent a reminder row."
+      "failure": "Malformed review release notes input",
+      "handling": "Reject without side effects."
     },
     {
       "action": "load-share-palette-draft",
-      "failure": "The Share palette draft reminder is absent from the authorized snapshot.",
-      "handling": "Leave the row absent and never invent a reminder row."
+      "failure": "Malformed share palette draft input",
+      "handling": "Reject without side effects."
     }
   ],
   "data": [
     {
-      "name": "snapshot.reminders",
-      "owner": "owner",
+      "name": "newReminder",
+      "owner": "Harness Hub",
       "fields": [
-        "id",
-        "title",
-        "dueAt",
-        "scope",
-        "context"
+        "newReminder"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "reviewReleaseNotes",
+      "owner": "caller",
+      "fields": [
+        "reviewReleaseNotes"
       ],
       "persistence": "memory"
     },
     {
-      "name": "newReminderInput",
-      "owner": "owner",
+      "name": "sharePaletteDraft",
+      "owner": "caller",
       "fields": [
-        "title",
-        "area",
-        "date",
-        "time"
+        "sharePaletteDraft"
       ],
       "persistence": "memory"
     }
