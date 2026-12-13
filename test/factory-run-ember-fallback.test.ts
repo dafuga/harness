@@ -3,11 +3,29 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import { emberFallbackReason } from '../src/commands/development-tooling/factory-command/factoryRunFallback';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
 import { writeRelayFactory } from './support/factories/factoryRunFixture';
 
 const repos = factoryRepos();
 const tempDirs: string[] = [];
+
+it('does not rerun a deterministic UI tester failure through model fallback', () => {
+	const rungHistory = [
+		{
+			rungIndex: 0,
+			model: 'muse-ember-1.1',
+			effort: 'medium',
+			status: 'failed' as const,
+			costUsd: 0,
+			error: 'PART_REVIEW_FAILED: UI part tester returned no pass result'
+		}
+	];
+	const error = Object.assign(new Error('UI part tester returned no pass result'), {
+		code: 'PART_REVIEW_FAILED'
+	});
+	expect(emberFallbackReason(rungHistory, error)).toBeUndefined();
+});
 
 afterEach(() => {
 	repos.cleanup();

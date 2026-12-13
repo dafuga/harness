@@ -5,6 +5,7 @@ import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
 import type { UiStateRenderRequest } from './factoryRunUiStateCapture';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { runUiTestFactory } from './factoryRunUiModuleTests';
+import type { UiTestFactoryDeps } from './factoryRunUiModuleTests';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -18,11 +19,20 @@ function coded(code: string, message: string): Error {
 export async function runBoundUiTestFactory(
 	root: string,
 	request: FactoryJsonRecord,
-	outDir?: string
+	outDir?: string,
+	deps: UiTestFactoryDeps = {}
 ) {
 	if (!Object.getOwnPropertySymbols(request).length)
 		throw coded('E_ACTION_NOT_WIRED', 'test-factory:invoke has no live adapter');
-	return runUiTestFactory(root, request, outDir, { renderState: renderPlannedState });
+	return runUiTestFactory(root, request, outDir, {
+		renderState: deps.renderState ?? renderPlannedState
+	});
+}
+
+/** Register the TestFactory invocation handler with optional test-only render dependencies. */
+export function boundUiTestFactoryHandler(deps: UiTestFactoryDeps = {}) {
+	return (root: string, request: FactoryJsonRecord, outDir?: string) =>
+		runBoundUiTestFactory(root, request, outDir, deps);
 }
 
 export async function renderPlannedState(req: UiStateRenderRequest) {

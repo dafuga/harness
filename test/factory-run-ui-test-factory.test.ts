@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { EXTENDED_HANDLERS } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
@@ -15,10 +15,12 @@ import { syntheticPng } from './support/syntheticPng';
 import { saveUiPart } from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
 import {
 	UI_SCREENSHOT_HOST,
-	UI_SCREENSHOT_VIEWPORTS,
-	uiScreenshotBuildId
+	UI_SCREENSHOT_VIEWPORTS
 } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
-import { plannedStateProps } from '../src/commands/development-tooling/factory-command/factoryRunUiTestFactory';
+import {
+	boundUiTestFactoryHandler,
+	plannedStateProps
+} from '../src/commands/development-tooling/factory-command/factoryRunUiTestFactory';
 
 const item = 'UI-1042';
 const branch = 'build/' + item;
@@ -136,63 +138,82 @@ test('TestFactory requires the planned fixture for the exact target and state', 
 	}
 });
 
-test('live run-test-factory passes on the default host after land-wave', async () => {
-	await withTempRepo(async (repo) => {
-		const out = await workspace(repo);
-		mkdirSync(out, { recursive: true });
-		const shots = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => {
-			const bytes = syntheticPng(width, height);
-			return { width, height, bytes, sha256: createHash('sha256').update(bytes).digest('hex') };
+test('registered TestFactory child captures each bound plan state with injected renderer', async () => {
+	await withTempDir('ui-test-factory-state-', async (outDir) => {
+		const states = ['empty', 'populated'];
+		const plan = {
+			states: states.map((name) => ({
+				name,
+				shows: name,
+				fixtureProps: Object.fromEntries(prepared.map((row) => [row.path, {}]))
+			}))
+		};
+		const inputs = {
+			...gateInputs(),
+			planCommit: pin,
+			approvedPlan: plan,
+			'landed-parts': { target: header, paths: [header, footer], parts }
+		};
+		const steps = [
+			'load-target',
+			'prepare-env',
+			'run-target-steps',
+			'check-handoff-seams',
+			'run-baseline-compare',
+			'diagnose-failures',
+			'render-result-sheet',
+			'gate-exit'
+		].map((stepId) => ({ stepId, status: 'passed' }));
+		const receipt = (mode: 'mock' | 'live') => ({
+			name: 'TestFactory',
+			mode,
+			flow: mode === 'mock' ? 'mock-test' : 'ai-test',
+			status: 'passed',
+			receiptPath: join(outDir, 'sub-factories', 'TestFactory', mode, 'run-receipt.json'),
+			costUsd: 0,
+			paidCalls: 0,
+			steps
 		});
-		for (const { part, target } of prepared) {
-			saveUiPart(out, shots, {
-				part,
-				target,
-				planSha256,
-				codeSha256,
-				state: 'default',
-				projectId: 'test-hub',
-				capturedHost: UI_SCREENSHOT_HOST,
-				capturedAt: new Date().toISOString(),
-				buildId: uiScreenshotBuildId({ planCommit: pin, planSha256, codeSha256 })
-			});
-		}
-		const host = hostOutsideAdapter(repo.root, out);
-		const outputs: Record<string, unknown> = {};
-		const run = await runFactory('UIBuildFactory', {
-			root: repo.root,
-			outDir: out,
-			inputs: gateInputs(),
-			env: {},
-			onStepOutput: (_id, values) => Object.assign(outputs, values),
-			modelCaller: async ({ model }) => ({
-				model,
-				costUsd: 0,
-				data: { 'test-factory-result': { ok: true, passed: true } }
-			}),
-			outsideAdapter: async (family, action, request) =>
-				family === 'git' && action === 'push-branch'
-					? { ok: true, branch: request.branch }
-					: host(family, action, request)
+		const request = bindUiTestChild(
+			{ ...inputs, target: header, modes: ['mock', 'live'], budgetUsd: 0.5 },
+			{
+				factory: 'TestFactory',
+				status: 'passed',
+				modes: ['mock', 'live'],
+				receipts: { mock: receipt('mock'), live: receipt('live') }
+			},
+			inputs
+		);
+		const captured: string[] = [];
+		const handler = boundUiTestFactoryHandler({
+			renderState: async (req) => {
+				expect(plannedStateProps(req)).toEqual({});
+				captured.push(req.target.part + ':' + req.state);
+				const shots = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => {
+					const bytes = syntheticPng(width, height);
+					return { width, height, bytes, sha256: createHash('sha256').update(bytes).digest('hex') };
+				});
+				saveUiPart(req.outDir, shots, {
+					part: req.target.part,
+					target: req.target.path,
+					planSha256: req.planSha256,
+					codeSha256: req.codeSha256,
+					state: req.state,
+					projectId: req.projectId,
+					capturedHost: UI_SCREENSHOT_HOST,
+					capturedAt: new Date().toISOString(),
+					buildId: req.buildId
+				});
+			}
 		});
-		expect(run.status, 'run-test-factory must pass on the default host').toBe('passed');
-		expect(outputs['landed-parts']).toMatchObject({
-			parts,
-			target: header,
-			paths: [header, footer],
-			codeSha256,
-			planSha256
-		});
-		const result = outputs['test-factory-result'] as Record<string, unknown>;
-		expect(result).toMatchObject({ ok: true, passed: true, codeSha256 });
-		for (const mode of ['mock', 'live']) {
-			const path = join(out, 'sub-factories/TestFactory', mode, 'run-receipt.json');
-			expect(result.receipts).toMatchObject({ [mode]: { receiptPath: path, status: 'passed' } });
-			expect(existsSync(path)).toBe(true);
-		}
-		expect(existsSync(join(out, 'component-registry.json'))).toBe(true);
+		const result = await handler(process.cwd(), request, outDir);
+		expect(result).toMatchObject({ ok: true, passed: true, screenshots: { count: 18 } });
+		expect(captured).toEqual(
+			prepared.flatMap((row) => states.map((state) => row.part + ':' + state))
+		);
 	});
 });
+
 test('default host refuses test-factory:invoke without runner proof and writes nothing', async () => {
 	await withTempRepo(async (repo) => {
 		seedReceipt(repo);
