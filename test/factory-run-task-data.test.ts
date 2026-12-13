@@ -194,3 +194,26 @@ it('checks every offered answer, Other and confirm against the signed-in wire co
 		await answerContractIssue(async (input) => valid({ ...input, choice: { option: 2 } }))
 	).toMatch(/answer/);
 });
+
+it('restricts source to scheduled reads and verifies it survives the D1 call', () => {
+	const reply = {runs: [], nextCursor: null};
+	const check = (source:string, sent:string) => taskCallReason({
+		step:'read-scheduled', inputs:{source},scripts:{'d1:read':{reply}},value:reply,
+		calls:[{action:'d1:read',request:{operation:'ReadScheduled',source:sent}}]
+	});
+	for(const source of ['tracker','claude','all']) expect(check(source,source)).toBeUndefined();
+	expect(check('tracker','all')).toMatch(/request/);
+	expect(check('unknown','unknown')).toMatch(/request/);
+});
+
+it('rejects a scheduled list that requires a cursor or drops the selected source', async () => {
+	const { contractIssue } = await import('../src/commands/development-tooling/factory-command/factoryBuildDeps');
+	const part = { name:'ReadScheduled', stepId:'read-scheduled', contract:{outputs:['runs','nextCursor']} } as Parameters<typeof contractIssue>[0];
+	const read = async (input:Record<string,unknown>,deps?:unknown) => {
+		const db = deps as {d1:(mode:string,query:Record<string,unknown>)=>Promise<unknown>};
+		return db.d1('read',{operation:'ReadScheduled',...input});
+	};
+	expect(await contractIssue(part,read)).toBeUndefined();
+	expect(await contractIssue(part,(_input,deps)=>read({},deps))).toMatch(/First page/);
+	expect(await contractIssue(part,async()=>{throw Error('cursor required');})).toMatch(/First page/);
+});

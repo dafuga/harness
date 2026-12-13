@@ -1,79 +1,67 @@
 {
 	"read-reminders:call": {
-		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
-		"limit": 25,
+		"cursor": "page-two",
+		"limit": 20,
 		"$actions": {
 			"d1:read": {
 				"reply": {
 					"liveReminders": [
 						{
-							"id": "reminder-1001",
-							"title": "Call the dentist",
-							"armedFor": "2026-12-13T10:00:00.000Z",
-							"receiptState": "pending",
-							"acknowledgedAt": null
-						},
-						{
-							"id": "reminder-1002",
-							"title": "Water the plants",
-							"armedFor": "2026-12-13T12:00:00.000Z",
-							"receiptState": "acknowledged",
-							"acknowledgedAt": "2026-12-13T09:05:00.000Z"
+							"id": "rem-1",
+							"source": "tracker",
+							"title": "Follow up on reminder",
+							"scheduledFor": "2026-12-14T09:00:00.000Z",
+							"armed": true,
+							"receiptState": "pending"
 						}
 					],
-					"nextCursor": "2026-12-13T12:00:00.000Z:reminder-1002"
+					"nextCursor": "page-three"
 				}
 			}
 		}
 	},
 	"read-reminders:failure": {
-		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
-		"limit": 0,
-		"$actions": {
-			"d1:read": {
-				"reply": {
-					"liveReminders": [],
-					"nextCursor": null
-				}
-			}
-		}
+		"cursor": "page-two",
+		"limit": 0
 	},
 	"read-reminders:transition": {
-		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
-		"limit": 10,
+		"cursor": "page-two",
+		"limit": 20,
 		"$actions": {
 			"d1:read": {
 				"reply": {
 					"liveReminders": [
 						{
-							"id": "reminder-2001",
-							"title": "Submit the report",
-							"armedFor": "2026-12-14T09:00:00.000Z",
-							"receiptState": "pending",
-							"acknowledgedAt": null
+							"id": "rem-1",
+							"source": "tracker",
+							"title": "Follow up on reminder",
+							"scheduledFor": "2026-12-14T09:00:00.000Z",
+							"armed": true,
+							"receiptState": "pending"
 						}
 					],
-					"nextCursor": "2026-12-14T09:00:00.000Z:reminder-2001"
+					"nextCursor": "page-three"
 				}
 			}
 		}
 	},
 	"read-reminders:flow-replay": {
-		"cursor": "2026-12-13T09:00:00.000Z:reminder-1001",
-		"limit": 25,
+		"cursor": "page-two",
+		"limit": 20,
 		"$actions": {
 			"d1:read": {
 				"reply": {
 					"liveReminders": [
 						{
-							"id": "reminder-1001",
-							"title": "Call the dentist",
-							"armedFor": "2026-12-13T10:00:00.000Z",
-							"receiptState": "pending",
-							"acknowledgedAt": null
+							"id": "rem-1",
+							"source": "tracker",
+							"title": "Follow up on reminder",
+							"scheduledFor": "2026-12-14T09:00:00.000Z",
+							"armed": true,
+							"receiptState": "pending"
 						}
 					],
-					"nextCursor": null
+					"nextCursor": "page-three"
 				}
 			}
 		}

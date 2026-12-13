@@ -78,6 +78,7 @@ function dedicatedRead(
 	if (!path) return step;
 	const single = ['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(name);
 	const inputs = single ? [] : ['cursor?', 'limit?'];
+	if (name === 'ReadScheduled') inputs.push('source?');
 	const outputs = single ? step.outputs : [...step.outputs, 'nextCursor'];
 	const table = 'hub_' + path.replace(/[-/]/g, '_');
 	const label = step.label
@@ -91,7 +92,7 @@ function dedicatedRead(
 	return {
 		...step,
 		port: outputs[0],
-		label,
+		label: name === 'ReadScheduled' ? label + ' Accept optional source all, tracker or claude, reject other values. Pass source to D1 before pagination.' : label,
 		apiRequest: 'GET /api/' + path,
 		inputs,
 		outputs,
@@ -172,7 +173,7 @@ export function readLines(part: { name: string; contract: { outputs: string[] } 
 	if (authBrief(part.name)) return [authBrief(part.name)];
 	if (domainReadNames.includes(part.name))
 		return [
-			`Call deps.d1("read",{operation:"${part.name}",...validatedInputs}) exactly once. No SQL, identity, request descriptor or HTTP calls. Return exactly its reply with ${part.contract.outputs.join(', ')}. Omit absent optional keys. Valid cursor is a nonempty string, NEVER null, including samples. Limit must be an integer 1 to 100. Use {cursor:"page-two",limit:20} for list success inputs. Script $actions: {"d1:read":{reply:{...}}} for successful samples.`
+			`Call deps.d1("read",{operation:"${part.name}",...validatedInputs}) exactly once. No SQL, identity, request descriptor or HTTP calls. Return exactly its reply with ${part.contract.outputs.join(', ')}. For list reads cursor and limit are BOTH OPTIONAL. Accept {} on first page, forwarding only operation. Scheduled accepts source alone (all, tracker or claude). Do not default absent keys. Omit absent optional keys. Valid cursor is a nonempty string, NEVER null, including samples. Limit must be an integer 1 to 100. Use {cursor:"page-two",limit:20} for list success inputs. Script $actions: {"d1:read":{reply:{...}}} for successful samples.`
 		];
 	return null;
 }

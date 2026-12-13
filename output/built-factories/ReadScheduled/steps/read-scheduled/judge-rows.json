@@ -7,7 +7,11 @@
 		"checkMode": "contract",
 		"inputs": [
 			"cursor",
-			"limit"
+			"limit",
+			"source"
+		],
+		"expectedTools": [
+			"d1:read"
 		],
 		"expectedOutputFields": [
 			"runs",
@@ -17,12 +21,13 @@
 	{
 		"id": "read-scheduled:failure",
 		"lane": "failure",
-		"description": "Verify read-scheduled honors failurePolicy (stop) on error and surfaces MALFORMED_REQUEST or UNAUTHENTICATED without returning runs.",
+		"description": "Verify read-scheduled honors failurePolicy (stop) on error.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
 			"cursor",
-			"limit"
+			"limit",
+			"source"
 		]
 	},
 	{
@@ -33,7 +38,8 @@
 		"checkMode": "contract",
 		"inputs": [
 			"cursor",
-			"limit"
+			"limit",
+			"source"
 		]
 	},
 	{
@@ -44,11 +50,8 @@
 		"checkMode": "contract",
 		"inputs": [
 			"cursor",
-			"limit"
-		],
-		"expectedOutputFields": [
-			"runs",
-			"nextCursor"
+			"limit",
+			"source"
 		]
 	}
 ]

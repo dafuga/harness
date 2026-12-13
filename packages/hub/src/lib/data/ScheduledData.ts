@@ -15,6 +15,7 @@ export interface ScheduledRunSummary {
 export interface ReadScheduledQuery {
 	cursor?: string;
 	limit?: number;
+	source?: 'all' | 'tracker' | 'claude';
 }
 
 export interface ReadScheduledResult {
@@ -74,24 +75,27 @@ export async function listScheduled(
 	const limit = query.limit ?? DEFAULT_LIMIT;
 	if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT)
 		fail('invalid-input', 'Invalid limit');
+	const filter = query.source ?? 'all';
+	if (!['all', 'tracker', 'claude'].includes(filter)) fail('invalid-input', 'Invalid source');
+	const source = filter === 'all' ? '%' : filter;
 	const take = limit + 1;
 	const cursor = query.cursor ? parseCursor(query.cursor) : null;
 	const result = cursor
 		? await db
 				.prepare(
-					'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? AND (due_at, id) > (?, ?) ORDER BY due_at ASC, id ASC LIMIT ?'
+					'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? AND source LIKE ? AND (due_at, id) > (?, ?) ORDER BY due_at ASC, id ASC LIMIT ?'
 				)
-				.bind(ownerId, cursor.sort, cursor.id, take)
+				.bind(ownerId, source, cursor.sort, cursor.id, take)
 				.all<Row>()
 		: await db
 				.prepare(
-					'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? ORDER BY due_at ASC, id ASC LIMIT ?'
+					'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? AND source LIKE ? ORDER BY due_at ASC, id ASC LIMIT ?'
 				)
-				.bind(ownerId, take)
+				.bind(ownerId, source, take)
 				.all<Row>();
 	const rows = result.results;
 	const hasMore = rows.length > limit;
-	const page = (hasMore ? rows.slice(0, limit) : rows).map(toSummary);
+	const page = rows.slice(0, limit).map(toSummary);
 	const last = page.at(-1);
 	return { runs: page, nextCursor: hasMore && last ? `${last.dueAt}:${last.id}` : null };
 }

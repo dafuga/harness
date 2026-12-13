@@ -17,5 +17,5 @@ import type * as ${ns} from '${dataModule}';
 
 export type ${spec.factory}Query = Parameters<typeof ${ns}.${spec.dataExport}>[2];
 export type ${spec.factory}Result = Awaited<ReturnType<typeof ${ns}.${spec.dataExport}>>;
-export const ${spec.clientExport} = (api: BrowserApi, query: ${spec.factory}Query = {}): Promise<${spec.factory}Result> => api.get('/api/${spec.apiPath}', Object.fromEntries(Object.entries(query ?? {}).map(([key, value]) => [key, value == null ? undefined : String(value)])));`;
+export const ${spec.clientExport} = (api: BrowserApi, query: ${spec.factory}Query = {}): Promise<${spec.factory}Result> => api.get('/api/${spec.apiPath}', ${spec.factory === 'ReadScheduled' ? '{cursor: query.cursor, limit: query.limit === undefined ? undefined : String(query.limit), source: query.source}' : 'Object.fromEntries(Object.entries(query ?? {}).map(([key, value]) => [key, value == null ? undefined : String(value)]))'});`;
 }

@@ -186,9 +186,15 @@ export const taskCalls = {
 		}),
 		z.strictObject({ operation: z.literal('ReadTaskDetail'), ...taskKey }),
 		z.strictObject({
+			operation: z.literal('ReadScheduled'),
+			source: z.enum(['all','tracker','claude']).optional(),
+			cursor: token.optional(),
+			limit: z.number().int().min(1).max(100).optional()
+		}),
+		z.strictObject({
 			operation: z.enum(
 				domainReadNames.filter(
-					(n) => !['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(n)
+					(n) => !['ReadScheduled','ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(n)
 				)
 			),
 			cursor: token.optional(),

@@ -3,55 +3,66 @@ function fail(code: string, message: string): never {
   error.code = code;
   throw error;
 }
-
+function codeOf(value: unknown): string {
+  if (value !== null && typeof value === "object" && "code" in value) {
+    const code: unknown = (value as Record<string, unknown>).code;
+    if (typeof code === "string") return code;
+  }
+  if (typeof value === "string") return value;
+  return "";
+}
+function messageOf(value: unknown): string {
+  if (value instanceof Error) return value.message;
+  if (value !== null && typeof value === "object" && "message" in value) {
+    const message: unknown = (value as Record<string, unknown>).message;
+    if (typeof message === "string") return message;
+  }
+  if (typeof value === "string") return value;
+  return "";
+}
 export async function executeReadRequests(input: Record<string, unknown>, deps: { d1: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
   if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    fail("INVALID_REQUEST", "Input must be an object");
+    fail("INVALID_REQUEST", "Input must be an object.");
   }
-  const cursor: unknown = input.cursor;
-  if (typeof cursor !== "string" || cursor.trim().length === 0) {
-    fail("INVALID_REQUEST", "cursor must be a nonempty string");
+  const validated: Record<string, unknown> = { operation: "ReadRequests" };
+  if ("cursor" in input) {
+    const cursor: unknown = input.cursor;
+    if (typeof cursor !== "string" || cursor.trim().length === 0) {
+      fail("INVALID_REQUEST", "Cursor must be a nonempty string.");
+    }
+    validated.cursor = cursor;
   }
-  const limit: unknown = input.limit;
-  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 100) {
-    fail("INVALID_REQUEST", "limit must be an integer from 1 to 100");
+  if ("limit" in input) {
+    const limit: unknown = input.limit;
+    if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+      fail("INVALID_REQUEST", "Limit must be an integer from 1 to 100.");
+    }
+    validated.limit = limit;
   }
   let reply: Record<string, unknown>;
   try {
-    reply = await deps.d1("read", { operation: "ReadRequests", cursor, limit });
+    reply = await deps.d1("read", validated);
   } catch (caught: unknown) {
-    if (caught instanceof Error) {
-      const maybeCode: unknown = (caught as Error & { code?: unknown }).code;
-      if (maybeCode === "UNAUTHORIZED" || maybeCode === "INVALID_REQUEST") {
-        throw caught;
-      }
-      fail("INVALID_REQUEST", caught.message);
+    const caughtCode = codeOf(caught);
+    const caughtMessage = messageOf(caught);
+    if (caughtCode === "UNAUTHORIZED" || caughtMessage.includes("UNAUTHORIZED")) {
+      fail("UNAUTHORIZED", caughtMessage.length > 0 ? caughtMessage : "Unauthorized.");
     }
-    fail("INVALID_REQUEST", "ReadRequests failed");
+    fail("INVALID_REQUEST", caughtMessage.length > 0 ? caughtMessage : caughtCode.length > 0 ? caughtCode : "ReadRequests failed.");
   }
   if (reply === null || typeof reply !== "object" || Array.isArray(reply)) {
-    fail("INVALID_REQUEST", "ReadRequests reply must be an object");
+    fail("INVALID_REQUEST", "ReadRequests reply must be an object.");
   }
-  const rawError: unknown = reply.error;
-  if (rawError !== undefined && rawError !== null) {
-    let errorCode = "INVALID_REQUEST";
-    if (typeof rawError === "string" && (rawError === "UNAUTHORIZED" || rawError === "INVALID_REQUEST")) {
-      errorCode = rawError;
-    } else if (typeof rawError === "object") {
-      const nestedCode: unknown = (rawError as Record<string, unknown>).code;
-      if (nestedCode === "UNAUTHORIZED" || nestedCode === "INVALID_REQUEST") {
-        errorCode = nestedCode;
-      }
-    }
-    fail(errorCode, "ReadRequests failed");
+  const replyCode = codeOf(reply);
+  const replyMessage = messageOf(reply.error) || messageOf(reply);
+  if (replyCode === "UNAUTHORIZED" || replyMessage.includes("UNAUTHORIZED")) {
+    fail("UNAUTHORIZED", replyMessage.length > 0 ? replyMessage : "Unauthorized.");
   }
-  const replyCode: unknown = reply.code;
-  if (replyCode === "UNAUTHORIZED" || replyCode === "INVALID_REQUEST") {
-    fail(replyCode, "ReadRequests failed");
+  if (replyCode === "INVALID_REQUEST" || reply.error !== undefined) {
+    fail("INVALID_REQUEST", replyMessage.length > 0 ? replyMessage : "Invalid request.");
   }
-  const requestsValue: unknown = reply.requests;
-  const requests: unknown[] = Array.isArray(requestsValue) ? requestsValue : [];
-  const nextCursorValue: unknown = reply.nextCursor;
-  const nextCursor: string | null = typeof nextCursorValue === "string" && nextCursorValue.length > 0 ? nextCursorValue : null;
-  return { requests, nextCursor };
+  if (!("requests" in reply) || !("nextCursor" in reply)) {
+    fail("INVALID_REQUEST", "ReadRequests reply must contain requests and nextCursor.");
+  }
+  return { requests: reply.requests, nextCursor: reply.nextCursor };
 }

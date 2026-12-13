@@ -134,6 +134,7 @@ export const settingsDomainFactoryInput: DomainFactoryInput = {
 
 import { isDeepStrictEqual } from 'node:util';
 const authRequests = new Map([
+	['OpenAgentChat','POST /api/hub-home/chat'],
 	['SetScope', 'POST /api/hub-personal'],
 	['ReadProject', 'GET /api/projects/:projectId'],
 	['ListProjects', 'GET /api/projects'],
@@ -150,6 +151,8 @@ export function authBrief(name: string) {
 	const [method, path] = endpoint.split(' ');
 	if (name === 'SetScope')
 		return 'Accept scope only, one of work, personal, both in lowercase. Return exactly {request:{method:"POST",path:"/api/hub-personal",body:{action:"set-scope",scope}}}. Reject invalid or unexpected inputs. Never simulate a saved result.';
+	if (name === 'OpenAgentChat')
+		return 'Return exactly {request:{method:"POST",path:"/api/hub-home/chat",body:{kind:"message",question:null,id,agentId,itemId,runId,text}}}. No type property. Use caller fields unchanged. Require nonblank strings, UUID id, runId computer#positiveNumber and text up to 2000 chars. Use valid sample id 3c2b495a-63bb-4d47-8977-716753fa71d4 and runId laptop#123. Never send HTTP yourself.';
 	if (name === 'ReadProject')
 		return 'Use only projectId (validated nonempty safe slug), no supplied identity. Return exactly {request:{method:"GET",path:"/api/projects/"+encodeURIComponent(projectId),body:null}}. Reject invalid input. Only the authenticated browserProjects client may obtain a project.';
 	const body =
@@ -179,6 +182,7 @@ export async function authOperationIssue(
 	const [method, pattern] = endpoint.split(' ');
 	const path = pattern.replace(':projectId', 'harness-test');
 	const samples: Record<string, Record<string, unknown>> = {
+		OpenAgentChat: {id:'3c2b495a-63bb-4d47-8977-716753fa71d4',agentId:'agent',itemId:'task',runId:'laptop#123',text:'Status?'},
 		SetScope: { scope: 'personal' },
 		SignInGoogle: { credential: 'test-provider-assertion', csrf: 'test-form-nonce' },
 		SubmitFeedback: {
@@ -193,6 +197,7 @@ export async function authOperationIssue(
 		name === 'SendChiefMessage'
 			? { ...input, agentId: 'cos', itemId: 'cos', kind: 'message', question: null }
 			: input;
+	if (name === 'OpenAgentChat') body = {...input,kind:'message',question:null};
 	if (name === 'SetScope') body = { action: 'set-scope', ...input };
 	const issue = authBrief(name);
 	try {

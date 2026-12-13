@@ -31,12 +31,13 @@ export const GET: RequestHandler = ({ request, platform }) => ${handler}(request
 export function verifyOperationPlanContract(spec: OperationSpec): string | undefined {
 	const plan = operationPlans(spec.domain).find((entry) => entry.factory === spec.factory);
 	const step = plan?.steps[0];
-	if (!plan || !step) return `Missing dedicated operation plan for ${spec.factory}`;
+	if (!step) return `Missing dedicated operation plan for ${spec.factory}`;
 	if (step.id !== spec.step) return `${spec.factory} step mismatch: expected ${spec.step}`;
 	if (step.apiRequest !== `GET /api/${spec.apiPath}`)
 		return `${spec.factory} route mismatch: expected GET /api/${spec.apiPath}`;
-	if (step.inputs.join(',') !== 'cursor?,limit?')
-		return `${spec.factory} inputs mismatch: expected cursor?,limit?`;
+	const inputs = spec.factory === 'ReadScheduled' ? 'cursor?,limit?,source?' : 'cursor?,limit?';
+	if (step.inputs.join(',') !== inputs)
+		return `${spec.factory} inputs mismatch: expected ${inputs}`;
 	if (step.outputs.join(',') !== `${spec.outputKey},nextCursor`)
 		return `${spec.factory} outputs mismatch: expected ${spec.outputKey},nextCursor`;
 	if (step.proposal?.storage !== `D1 ${spec.table} (proposed)`)
@@ -61,14 +62,22 @@ export function verifyOperationStep(root: string, spec: OperationSpec): string |
 
 function operationHandlerBody(spec: OperationSpec): string {
 	const key = spec.outputKey;
+	const scheduled = spec.factory === 'ReadScheduled';
+	const sourceType = scheduled ? "source?: 'all' | 'tracker' | 'claude';" : '';
+	const sourceCheck = scheduled ? `const source = url.searchParams.get('source');
+	if (source !== null) {
+		if (source !== 'tracker' && source !== 'claude' && source !== 'all') return null;
+		input.source = source;
+	}` : '';
 	return `export type ${spec.factory}PlatformEnv = App.Platform['env'];
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
 
-function parseQuery(url: URL): { cursor?: string; limit?: number } | null {
+function parseQuery(url: URL): { cursor?: string; limit?: number; ${sourceType} } | null {
 	for (const name of url.searchParams.keys()) {
-		if (name !== 'cursor' && name !== 'limit') return null;
+		if (name !== 'cursor' && name !== 'limit'${scheduled ? " && name !== 'source'" : ''}) return null;
 	}
-	const input: { cursor?: string; limit?: number } = {};
+	const input: { cursor?: string; limit?: number; ${sourceType} } = {};
+	${sourceCheck}
 	if (url.searchParams.has('cursor')) {
 		const cursor = url.searchParams.get('cursor')?.trim() ?? '';
 		if (!cursor || cursor.length > 200) return null;
@@ -121,7 +130,7 @@ function operationHandlerExport(spec: OperationSpec): string {
 		const ownerId = session.actor.id;
 		const d1 = async (action: string, req: Record<string, unknown>): Promise<Record<string, unknown>> => {
 			if (action !== 'read' || req.operation !== '${spec.factory}') throw Object.assign(new Error('Unsupported operation'), { code: 'invalid-input' });
-			return (await Data.${spec.dataExport}(db, ownerId, { cursor: typeof req.cursor === 'string' ? req.cursor : undefined, limit: typeof req.limit === 'number' ? req.limit : undefined })) as unknown as Record<string, unknown>;
+			return (await Data.${spec.dataExport}(db, ownerId, { ${spec.factory === 'ReadScheduled' ? 'source: query.source,' : ''} cursor: typeof req.cursor === 'string' ? req.cursor : undefined, limit: typeof req.limit === 'number' ? req.limit : undefined })) as unknown as Record<string, unknown>;
 		};
 		const output = validateOutput(await ${fn}(query, { d1 }));
 		if (!output) return json({ error: 'invalid-output' }, 502);

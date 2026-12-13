@@ -186,7 +186,27 @@ import { answerContractIssue } from './domainNeedsYouFactoryInputs';
 export { answerContractIssue };
 import { authOperationIssue } from './domainSettingsFactoryInputs';
 
+async function firstPageIssue(name: string, key: string, fn: StepFn) {
+	const cases = name === 'ReadScheduled' ? [{}, {source:'tracker'}, {source:'claude'}, {source:'all'}] : [{}];
+	const issue = 'First page must work without cursor or limit. Pass only supplied inputs to d1 read and return its exact reply.';
+	for (const input of cases) {
+		const calls: unknown[] = [];
+		const reply = { [key]: [], nextCursor: '123:next' };
+		const d1 = async (action: string, request: unknown) => {
+			calls.push({action, request});
+			return globalThis.structuredClone(reply);
+		};
+		try {
+			const value = await fn({...input}, {d1});
+			if (!isDeepStrictEqual(calls, [{action:'read',request:{operation:name,...input}}]) || !isDeepStrictEqual(value,reply)) return issue;
+		} catch { return issue; }
+	}
+	return undefined;
+}
+
 export function contractIssue(part: FactoryPlannedPart, fn: StepFn) {
+	if (domainReadNames.includes(part.name) && part.contract.outputs.includes('nextCursor'))
+		return firstPageIssue(part.name,part.contract.outputs[0],fn);
 	if (part.stepId === 'submit-answer') return answerContractIssue(fn);
 	return authOperationIssue(part.name, fn);
 }

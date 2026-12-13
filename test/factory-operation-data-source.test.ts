@@ -17,7 +17,7 @@ type D1Like = ReturnType<typeof createSqliteD1>['db'];
 type ListFn = (
 	db: D1Like,
 	ownerId: string,
-	query?: { cursor?: string; limit?: number }
+	query?: { cursor?: string; limit?: number; source?: string }
 ) => Promise<Record<string, unknown>>;
 
 function createSqliteD1() {
@@ -168,4 +168,21 @@ test('Needs-you preserves option order and confirmation requirements and rejects
 	} finally {
 		d1.close();
 	}
+});
+
+test('Scheduled filters by source before pagination without broadening owner scope', async () => {
+	const d1 = createSqliteD1();
+	const spec = OPERATION_SPECS.find(s=>s.factory==='ReadScheduled')!;
+	try {
+		for(const id of ['a','b','c','d']) seedRow(d1.sqlite,spec,[id==='d'?'other':'owner',id,100]);
+		d1.sqlite.exec("UPDATE hub_scheduled SET source = CASE WHEN id = 'a' THEN 'Claude' ELSE 'Tracker' END");
+		const list = loadGeneratedDataModule(spec);
+		const query = (source:string,cursor?:string)=>list(d1.db,'owner',{source,limit:1,cursor});
+		const first = await query('tracker');
+		expect(first.runs).toMatchObject([{id:'b'}]);
+		expect((await query('tracker',first.nextCursor as string)).runs).toMatchObject([{id:'c'}]);
+		expect((await query('claude')).nextCursor).toBeNull();
+		expect((await query('all')).runs).toMatchObject([{id:'a'}]);
+		await expect(query('bogus')).rejects.toMatchObject({code:'invalid-input'});
+	} finally { d1.close(); }
 });

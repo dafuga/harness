@@ -1,0 +1,61 @@
+[
+	{
+		"id": "open-agent-chat:call",
+		"lane": "call",
+		"description": "Verify open-agent-chat returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agentId",
+			"itemId",
+			"runId",
+			"id",
+			"text"
+		],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "open-agent-chat:failure",
+		"lane": "failure",
+		"description": "Verify open-agent-chat honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agentId",
+			"itemId",
+			"runId",
+			"id",
+			"text"
+		]
+	},
+	{
+		"id": "open-agent-chat:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [requested, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"agentId",
+			"itemId",
+			"runId",
+			"id",
+			"text"
+		]
+	},
+	{
+		"id": "open-agent-chat:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against OpenAgentChat.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agentId",
+			"itemId",
+			"runId",
+			"id",
+			"text"
+		]
+	}
+]

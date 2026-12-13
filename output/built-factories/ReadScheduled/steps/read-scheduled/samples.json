@@ -1,70 +1,81 @@
 {
 	"read-scheduled:call": {
-		"cursor": "cursor-001",
-		"limit": 10,
+		"cursor": "page-two",
+		"limit": 20,
+		"source": "all",
 		"$actions": {
 			"d1:read": {
 				"reply": {
 					"runs": [
 						{
-							"id": "run_001",
-							"operation": "SendReminder",
-							"status": "scheduled",
-							"scheduledFor": "2026-12-14T09:00:00.000Z",
-							"whenDue": "upcoming"
+							"id": "sched-1001",
+							"source": "tracker",
+							"title": "Overdue tracker follow-up",
+							"dueAt": "2026-12-13T08:00:00.000Z",
+							"overdue": true
+						},
+						{
+							"id": "sched-1002",
+							"source": "claude",
+							"title": "Scheduled review",
+							"dueAt": "2026-12-13T10:00:00.000Z",
+							"overdue": false
 						}
 					],
-					"nextCursor": "cursor-002"
+					"nextCursor": "page-three"
 				}
 			}
 		}
 	},
 	"read-scheduled:failure": {
-		"cursor": "cursor-001"
-	},
-	"read-scheduled:transition": {
-		"cursor": "cursor-002",
-		"limit": 25,
+		"source": "bogus",
 		"$actions": {
 			"d1:read": {
 				"reply": {
-					"runs": [
-						{
-							"id": "run_002",
-							"operation": "SendReminder",
-							"status": "overdue",
-							"scheduledFor": "2026-12-12T09:00:00.000Z",
-							"whenDue": "overdue"
-						}
-					],
+					"runs": [],
 					"nextCursor": null
 				}
 			}
 		}
 	},
-	"read-scheduled:flow-replay": {
-		"cursor": "cursor-001",
-		"limit": 10,
+	"read-scheduled:transition": {
+		"cursor": "page-two",
+		"limit": 20,
+		"source": "tracker",
 		"$actions": {
 			"d1:read": {
 				"reply": {
 					"runs": [
 						{
-							"id": "run_001",
-							"operation": "SendReminder",
-							"status": "scheduled",
-							"scheduledFor": "2026-12-14T09:00:00.000Z",
-							"whenDue": "upcoming"
-						},
-						{
-							"id": "run_002",
-							"operation": "SendReminder",
-							"status": "overdue",
-							"scheduledFor": "2026-12-12T09:00:00.000Z",
-							"whenDue": "overdue"
+							"id": "sched-2001",
+							"source": "tracker",
+							"title": "Tracker maintenance",
+							"dueAt": "2026-12-13T09:00:00.000Z",
+							"overdue": false
 						}
 					],
-					"nextCursor": "cursor-003"
+					"nextCursor": "page-three"
+				}
+			}
+		}
+	},
+	"read-scheduled:flow-replay": {
+		"cursor": "page-two",
+		"limit": 20,
+		"source": "claude",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"runs": [
+						{
+							"id": "sched-3001",
+							"source": "claude",
+							"title": "Claude nightly run",
+							"dueAt": "2026-12-13T11:00:00.000Z",
+							"overdue": false
+						}
+					],
+					"nextCursor": "page-three"
 				}
 			}
 		}

@@ -130,10 +130,11 @@ export function operationSql(spec: OperationSpec): { base: string; cursor: strin
 	const select = spec.columns.filter((c) => c.name !== 'owner_id').map((c) => c.name).join(', ');
 	const dir = spec.sortDirection;
 	const op = dir === 'DESC' ? '<' : '>';
+	const filter = spec.factory === 'ReadScheduled' ? ' AND source LIKE ?' : '';
 	const order = `ORDER BY ${spec.sortColumn} ${dir}, id ${dir} LIMIT ?`;
 	return {
-		base: `SELECT ${select} FROM ${spec.table} WHERE owner_id = ? ${order}`,
-		cursor: `SELECT ${select} FROM ${spec.table} WHERE owner_id = ? AND (${spec.sortColumn}, id) ${op} (?, ?) ${order}`
+		base: `SELECT ${select} FROM ${spec.table} WHERE owner_id = ?${filter} ${order}`,
+		cursor: `SELECT ${select} FROM ${spec.table} WHERE owner_id = ?${filter} AND (${spec.sortColumn}, id) ${op} (?, ?) ${order}`
 	};
 }
 
@@ -166,7 +167,7 @@ export function verifyOperationDataSpecs(root: string, targetSpec?: OperationSpe
 		for (const [statement, params] of [[sql.base, baseParams], [sql.cursor, cursorParams]] as const) {
 			prepareDataModule(root, {
 				target: spec.dataPath,
-				operation: { kind: 'query', name: spec.dataExport, sql: statement, params: [...params] },
+				operation: { kind: 'query', name: spec.dataExport, sql: statement, params: spec.factory === 'ReadScheduled' ? [params[0], {name: 'source', type: 'string'}, ...params.slice(1)] : [...params] },
 				schema,
 				ownerScope: { column: 'owner_id', parameter: 'ownerId' },
 				caller
@@ -214,5 +215,8 @@ export function operationDataSource(spec: OperationSpec): string {
 	}).join('\n');
 	const arrayHelper = hasJson ? `function parseJsonArray<T>(raw: string): T {\n\tconst parsed: unknown = JSON.parse(raw);\n\treturn (Array.isArray(parsed) ? parsed : []) as T;\n}\n\n` : '';
 	const jsonHelper = spec.factory === 'ReadOpenAsks' ? decisionHelpers : arrayHelper;
-	return `export interface ${spec.itemType} {\n${itemFields}\n}\n\nexport interface ${spec.factory}Query {\n\tcursor?: string;\n\tlimit?: number;\n}\n\nexport interface ${spec.factory}Result {\n\t${spec.outputKey}: ${spec.itemType}[];\n\tnextCursor: string | null;\n}\n\ninterface Row {\n${rowFields}\n}\n\nconst DEFAULT_LIMIT = 25;\nconst MAX_LIMIT = 100;\n\nfunction fail(code: string, message: string): never {\n\tthrow Object.assign(new Error(message), { code });\n}\n\n${jsonHelper}function parseCursor(cursor: string): { sort: number; id: string } {\n\tconst at = cursor.indexOf(':');\n\tif (at <= 0 || at === cursor.length - 1) fail('invalid-input', 'Invalid cursor');\n\tconst sort = Number(cursor.slice(0, at));\n\tconst id = cursor.slice(at + 1);\n\tif (!Number.isSafeInteger(sort) || sort < 0 || !id) fail('invalid-input', 'Invalid cursor');\n\treturn { sort, id };\n}\n\nfunction toSummary(row: Row): ${spec.itemType} {\n\treturn {\n${mapped}\n\t};\n}\n\nexport async function ${spec.dataExport}(\n\tdb: D1Database,\n\townerId: string,\n\tquery: ${spec.factory}Query = {}\n): Promise<${spec.factory}Result> {\n\tconst limit = query.limit ?? DEFAULT_LIMIT;\n\tif (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) fail('invalid-input', 'Invalid limit');\n\tconst take = limit + 1;\n\tconst cursor = query.cursor ? parseCursor(query.cursor) : null;\n\tconst result = cursor\n\t\t? await db.prepare(${JSON.stringify(sql.cursor)}).bind(ownerId, cursor.sort, cursor.id, take).all<Row>()\n\t\t: await db.prepare(${JSON.stringify(sql.base)}).bind(ownerId, take).all<Row>();\n\tconst rows = result.results;\n\tconst hasMore = rows.length > limit;\n\tconst page = rows.slice(0, limit).map(toSummary);\n\tconst last = page.at(-1);\n\treturn { ${spec.outputKey}: page, nextCursor: hasMore && last ? \`\${last.${sortProp}}:\${last.id}\` : null };\n}`;
+	const scheduled = spec.factory === 'ReadScheduled';
+	const sourceParam = scheduled ? ' source,' : '';
+	const check = scheduled ? "const filter = query.source ?? 'all'; if (!['all','tracker','claude'].includes(filter)) fail('invalid-input','Invalid source'); const source = filter === 'all' ? '%' : filter;" : '';
+	return `export interface ${spec.itemType} {\n${itemFields}\n}\n\nexport interface ${spec.factory}Query {\n\tcursor?: string;\n\tlimit?: number;${scheduled ? " source?: 'all' | 'tracker' | 'claude';" : ''}\n}\n\nexport interface ${spec.factory}Result {\n\t${spec.outputKey}: ${spec.itemType}[];\n\tnextCursor: string | null;\n}\n\ninterface Row {\n${rowFields}\n}\n\nconst DEFAULT_LIMIT = 25;\nconst MAX_LIMIT = 100;\n\nfunction fail(code: string, message: string): never {\n\tthrow Object.assign(new Error(message), { code });\n}\n\n${jsonHelper}function parseCursor(cursor: string): { sort: number; id: string } {\n\tconst at = cursor.indexOf(':');\n\tif (at <= 0 || at === cursor.length - 1) fail('invalid-input', 'Invalid cursor');\n\tconst sort = Number(cursor.slice(0, at));\n\tconst id = cursor.slice(at + 1);\n\tif (!Number.isSafeInteger(sort) || sort < 0 || !id) fail('invalid-input', 'Invalid cursor');\n\treturn { sort, id };\n}\n\nfunction toSummary(row: Row): ${spec.itemType} {\n\treturn {\n${mapped}\n\t};\n}\n\nexport async function ${spec.dataExport}(\n\tdb: D1Database,\n\townerId: string,\n\tquery: ${spec.factory}Query = {}\n): Promise<${spec.factory}Result> {\n\tconst limit = query.limit ?? DEFAULT_LIMIT;\n\tif (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) fail('invalid-input', 'Invalid limit');\n\t${check}const take = limit + 1;\n\tconst cursor = query.cursor ? parseCursor(query.cursor) : null;\n\tconst result = cursor\n\t\t? await db.prepare(${JSON.stringify(sql.cursor)}).bind(ownerId,${sourceParam} cursor.sort, cursor.id, take).all<Row>()\n\t\t: await db.prepare(${JSON.stringify(sql.base)}).bind(ownerId,${sourceParam} take).all<Row>();\n\tconst rows = result.results;\n\tconst hasMore = rows.length > limit;\n\tconst page = rows.slice(0, limit).map(toSummary);\n\tconst last = page.at(-1);\n\treturn { ${spec.outputKey}: page, nextCursor: hasMore && last ? \`\${last.${sortProp}}:\${last.id}\` : null };\n}`;
 }

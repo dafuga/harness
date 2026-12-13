@@ -1,0 +1,30 @@
+{
+	"open-agent-chat:call": {
+		"agentId": "agent-1",
+		"itemId": "item-1",
+		"runId": "laptop#123",
+		"id": "3c2b495a-63bb-4d47-8977-716753fa71d4",
+		"text": "Hello agent, please continue the run."
+	},
+	"open-agent-chat:failure": {
+		"agentId": "agent-1",
+		"itemId": "item-1",
+		"runId": "laptop#123",
+		"id": "not-a-uuid",
+		"text": "Hello agent, please continue the run."
+	},
+	"open-agent-chat:transition": {
+		"agentId": "agent-1",
+		"itemId": "item-1",
+		"runId": "laptop#123",
+		"id": "3c2b495a-63bb-4d47-8977-716753fa71d4",
+		"text": "Hello agent, please continue the run."
+	},
+	"open-agent-chat:flow-replay": {
+		"agentId": "agent-1",
+		"itemId": "item-1",
+		"runId": "laptop#123",
+		"id": "3c2b495a-63bb-4d47-8977-716753fa71d4",
+		"text": "Hello agent, please continue the run."
+	}
+}

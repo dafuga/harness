@@ -7,12 +7,11 @@
 				"reply": {
 					"requests": [
 						{
-							"id": "req-0001",
-							"agent": "agent-alpha",
-							"taskLabel": "Review vault access",
+							"agent": "codex-session",
+							"taskLabel": "Fix login bug",
 							"status": "completed",
-							"createdAt": "2026-12-13T10:00:00Z",
-							"outcome": "allowed"
+							"time": "2026-12-13T10:00:00Z",
+							"outcome": "ok"
 						}
 					],
 					"nextCursor": "page-three"
@@ -40,12 +39,11 @@
 				"reply": {
 					"requests": [
 						{
-							"id": "req-0002",
-							"agent": "agent-beta",
-							"taskLabel": "Export summary",
+							"agent": "codex-session",
+							"taskLabel": "Fix login bug",
 							"status": "completed",
-							"createdAt": "2026-12-13T10:05:00Z",
-							"outcome": "allowed"
+							"time": "2026-12-13T10:00:00Z",
+							"outcome": "ok"
 						}
 					],
 					"nextCursor": "page-three"
@@ -61,12 +59,11 @@
 				"reply": {
 					"requests": [
 						{
-							"id": "req-0003",
-							"agent": "agent-alpha",
-							"taskLabel": "Review vault access",
+							"agent": "codex-session",
+							"taskLabel": "Fix login bug",
 							"status": "completed",
-							"createdAt": "2026-12-13T10:10:00Z",
-							"outcome": "allowed"
+							"time": "2026-12-13T10:00:00Z",
+							"outcome": "ok"
 						}
 					],
 					"nextCursor": "page-three"

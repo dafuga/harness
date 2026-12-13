@@ -228,3 +228,9 @@ it('replaces broad owner snapshot reads with dedicated owner-bound operation pro
 		expect(domainFactoryGoal(p)).toContain('d1:read');
 	}
 });
+
+it('rejects an agent chat type label instead of the signed-in HTTP request', async () => {
+	const { authOperationIssue } = await import('../src/commands/development-tooling/factory-command/domainSettingsFactoryInputs');
+	expect(await authOperationIssue('OpenAgentChat', async input => ({request:{...input,kind:'HomeChatInput'}}))).toContain('/api/hub-home/chat');
+	expect(await authOperationIssue('OpenAgentChat', async input => ({request:{method:'POST',path:'/api/hub-home/chat',body:{...input,kind:'message',question:null}}}))).toBeUndefined();
+});

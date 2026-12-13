@@ -64,8 +64,8 @@ export const agentsDomainFactoryInput: DomainFactoryInput = {
 			label: 'Message the live agent run with a typed HomeChatInput request.',
 			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:browserChat',
 			client: 'packages/hub/src/components/projects-sessions/hubHomeReads.ts:hubHomeReads.chat',
-			inputs: ['runId', 'text'],
-			outputs: ['receipt']
+			inputs: ['agentId', 'itemId', 'runId', 'id', 'text'],
+			outputs: ['request']
 		},
 		{
 			id: 'control-agent',

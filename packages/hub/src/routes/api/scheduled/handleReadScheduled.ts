@@ -14,11 +14,18 @@ const json = (value: unknown, status = 200) =>
 		headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
 	});
 
-function parseQuery(url: URL): { cursor?: string; limit?: number } | null {
+function parseQuery(
+	url: URL
+): { cursor?: string; limit?: number; source?: 'all' | 'tracker' | 'claude' } | null {
 	for (const name of url.searchParams.keys()) {
-		if (name !== 'cursor' && name !== 'limit') return null;
+		if (name !== 'cursor' && name !== 'limit' && name !== 'source') return null;
 	}
-	const input: { cursor?: string; limit?: number } = {};
+	const input: { cursor?: string; limit?: number; source?: 'all' | 'tracker' | 'claude' } = {};
+	const source = url.searchParams.get('source');
+	if (source !== null) {
+		if (source !== 'tracker' && source !== 'claude' && source !== 'all') return null;
+		input.source = source;
+	}
 	if (url.searchParams.has('cursor')) {
 		const cursor = url.searchParams.get('cursor')?.trim() ?? '';
 		if (!cursor || cursor.length > 200) return null;
@@ -91,6 +98,7 @@ export async function handleReadScheduled(
 			if (action !== 'read' || req.operation !== 'ReadScheduled')
 				throw Object.assign(new Error('Unsupported operation'), { code: 'invalid-input' });
 			return (await Data.listScheduled(db, ownerId, {
+				source: query.source,
 				cursor: typeof req.cursor === 'string' ? req.cursor : undefined,
 				limit: typeof req.limit === 'number' ? req.limit : undefined
 			})) as unknown as Record<string, unknown>;

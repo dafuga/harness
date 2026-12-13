@@ -4,70 +4,79 @@ function fail(code: string, message: string): never {
   throw error;
 }
 
-function errorCodeOf(value: unknown): string | undefined {
-  if (typeof value === "object" && value !== null && "code" in value) {
-    const code: unknown = (value as { code: unknown }).code;
-    if (typeof code === "string") return code;
-  }
-  return undefined;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function errorMessageOf(value: unknown, fallback: string): string {
-  if (value instanceof Error && value.message.length > 0) return value.message;
-  if (typeof value === "object" && value !== null && "message" in value) {
-    const message: unknown = (value as { message: unknown }).message;
-    if (typeof message === "string" && message.length > 0) return message;
-  }
-  if (typeof value === "string" && value.length > 0) return value;
-  return fallback;
+function declaredCode(value: unknown): string | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.code === "string") return value.code;
+  if (typeof value.errorCode === "string") return value.errorCode;
+  if (typeof value.error === "string") return value.error;
+  if (isRecord(value.error) && typeof value.error.code === "string") return value.error.code;
+  if (isRecord(value.error) && typeof value.error.errorCode === "string") return value.error.errorCode;
+  return null;
 }
 
 export async function executeReadReminders(input: Record<string, unknown>, deps: { d1: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    fail("MALFORMED_REQUEST", "Input must be an object.");
+  if (!isRecord(input)) {
+    fail("MALFORMED_REQUEST", "Input must be an object");
   }
-  const cursorRaw: unknown = input["cursor"];
-  if (cursorRaw === undefined) fail("MALFORMED_REQUEST", "Missing required input: cursor.");
-  let cursor: string | null;
-  if (cursorRaw === null) cursor = null;
-  else if (typeof cursorRaw === "string") cursor = cursorRaw;
-  else if (typeof cursorRaw === "number" && Number.isFinite(cursorRaw)) cursor = String(cursorRaw);
-  else fail("MALFORMED_REQUEST", "Input cursor must be a string or null.");
-  const limitRaw: unknown = input["limit"];
-  if (limitRaw === undefined) fail("MALFORMED_REQUEST", "Missing required input: limit.");
-  let limit: number;
-  if (typeof limitRaw === "number") limit = limitRaw;
-  else if (typeof limitRaw === "string" && limitRaw.trim() !== "" && Number.isInteger(Number(limitRaw))) limit = Number(limitRaw);
-  else fail("MALFORMED_REQUEST", "Input limit must be a positive integer.");
-  if (!Number.isInteger(limit) || limit <= 0) fail("MALFORMED_REQUEST", "Input limit must be a positive integer.");
+  const validatedInputs: Record<string, unknown> = {};
+  if (Object.prototype.hasOwnProperty.call(input, "cursor")) {
+    const cursor: unknown = input.cursor;
+    if (typeof cursor !== "string" || cursor.length === 0) {
+      fail("MALFORMED_REQUEST", "cursor must be a nonempty string");
+    }
+    validatedInputs.cursor = cursor;
+  }
+  if (Object.prototype.hasOwnProperty.call(input, "limit")) {
+    const limit: unknown = input.limit;
+    if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 100) {
+      fail("MALFORMED_REQUEST", "limit must be an integer from 1 to 100");
+    }
+    validatedInputs.limit = limit;
+  }
   let reply: Record<string, unknown>;
   try {
-    reply = await deps.d1("read", { operation: "ReadReminders", cursor, limit });
-  } catch (thrown: unknown) {
-    const code: string | undefined = errorCodeOf(thrown);
-    if (code === "UNAUTHENTICATED" || code === "MALFORMED_REQUEST") fail(code, errorMessageOf(thrown, code));
-    const message: string = errorMessageOf(thrown, "ReadReminders failed.");
-    if (message.toLowerCase().includes("unauthenticated")) fail("UNAUTHENTICATED", message);
-    fail("MALFORMED_REQUEST", message);
+    reply = await deps.d1("read", { operation: "ReadReminders", ...validatedInputs });
+  } catch (caught: unknown) {
+    const code: string | null = declaredCode(caught);
+    if (code === "UNAUTHENTICATED") {
+      fail("UNAUTHENTICATED", "Unauthenticated");
+    }
+    if (code === "MALFORMED_REQUEST") {
+      fail("MALFORMED_REQUEST", "Malformed request");
+    }
+    fail("MALFORMED_REQUEST", "ReadReminders failed");
   }
-  if (typeof reply !== "object" || reply === null || Array.isArray(reply)) fail("MALFORMED_REQUEST", "Malformed reply from ReadReminders.");
-  const replyCode: string | undefined = errorCodeOf(reply);
-  if (replyCode === "UNAUTHENTICATED") fail("UNAUTHENTICATED", errorMessageOf(reply, "Unauthenticated."));
-  if (replyCode === "MALFORMED_REQUEST") fail("MALFORMED_REQUEST", errorMessageOf(reply, "Malformed reply from ReadReminders."));
-  if (replyCode !== undefined && !("liveReminders" in reply)) fail("MALFORMED_REQUEST", errorMessageOf(reply, "Malformed reply from ReadReminders."));
-  const liveRemindersValue: unknown = reply["liveReminders"];
-  let liveReminders: unknown[];
-  if (liveRemindersValue === undefined) liveReminders = [];
-  else if (Array.isArray(liveRemindersValue)) liveReminders = liveRemindersValue;
-  else fail("MALFORMED_REQUEST", "Reply field liveReminders must be an array.");
-  const nextCursorValue: unknown = reply["nextCursor"];
-  let nextCursor: string | null;
-  if (nextCursorValue === undefined || nextCursorValue === null) nextCursor = null;
-  else if (typeof nextCursorValue === "string") nextCursor = nextCursorValue;
-  else if (typeof nextCursorValue === "number" && Number.isFinite(nextCursorValue)) nextCursor = String(nextCursorValue);
-  else fail("MALFORMED_REQUEST", "Reply field nextCursor must be a string or null.");
-  const output: Record<string, unknown> = {};
-  output["liveReminders"] = liveReminders;
-  output["nextCursor"] = nextCursor;
+  if (!isRecord(reply)) {
+    fail("MALFORMED_REQUEST", "Malformed reply");
+  }
+  const replyCode: string | null = declaredCode(reply);
+  if (replyCode === "UNAUTHENTICATED") {
+    fail("UNAUTHENTICATED", "Unauthenticated");
+  }
+  if (replyCode === "MALFORMED_REQUEST") {
+    fail("MALFORMED_REQUEST", "Malformed request");
+  }
+  if (Object.prototype.hasOwnProperty.call(reply, "error") && !Object.prototype.hasOwnProperty.call(reply, "liveReminders")) {
+    fail("MALFORMED_REQUEST", "ReadReminders failed");
+  }
+  if (!Object.prototype.hasOwnProperty.call(reply, "liveReminders") || !Object.prototype.hasOwnProperty.call(reply, "nextCursor")) {
+    fail("MALFORMED_REQUEST", "Reply must contain liveReminders and nextCursor");
+  }
+  const liveReminders: unknown = reply.liveReminders;
+  const nextCursor: unknown = reply.nextCursor;
+  if (!Array.isArray(liveReminders)) {
+    fail("MALFORMED_REQUEST", "liveReminders must be an array");
+  }
+  if (nextCursor !== null && typeof nextCursor !== "string") {
+    fail("MALFORMED_REQUEST", "nextCursor must be a string or null");
+  }
+  const output: Record<string, unknown> = {
+    liveReminders: liveReminders,
+    nextCursor: nextCursor,
+  };
   return output;
 }

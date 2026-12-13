@@ -8,12 +8,8 @@ export const readScheduled = (
 	api: BrowserApi,
 	query: ReadScheduledQuery = {}
 ): Promise<ReadScheduledResult> =>
-	api.get(
-		'/api/scheduled',
-		Object.fromEntries(
-			Object.entries(query ?? {}).map(([key, value]) => [
-				key,
-				value == null ? undefined : String(value)
-			])
-		)
-	);
+	api.get('/api/scheduled', {
+		cursor: query.cursor,
+		limit: query.limit === undefined ? undefined : String(query.limit),
+		source: query.source
+	});
