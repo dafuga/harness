@@ -1154,6 +1154,17 @@ test('single-row cards reject array fixtures, self-links are rejected, PersonalA
 		apiRequest: 'GET /api/agents'
 	});
 	expect(agentPropErr).toContain('incompatible');
+	expect(
+		typedPropIssue(process.cwd(), cat.catalogue, {
+			kind: 'field',
+			component: 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte',
+			prop: 'items',
+			port: 'part',
+			factory: 'ReadPartDetail',
+			step: 'read-part-detail',
+			apiRequest: 'GET /api/projects/:projectId/parts/components/:partId'
+		})
+	).toBeNull();
 	expect(isShellChromeSelector('a')).toBe(true);
 	expect(isShellChromeSelector('button')).toBe(true);
 	expect(isShellChromeSelector('a.tile')).toBe(false);

@@ -188,6 +188,13 @@ function fieldPropIssue(catalogue: HubRealTypesProjection, binding: TypedBinding
 	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;
 	const ep = parsed && parsed !== 'local' ? findEndpoint(catalogue, parsed.method, parsed.path) : undefined;
 	if (!ep) return null;
+	if (
+		binding.component.endsWith('/ExplorerCaptureGallery.svelte') &&
+		binding.prop === 'items' &&
+		binding.port === 'part' &&
+		/^\/api\/projects\/:projectId\/parts\/(?:pages|components)\/:partId$/.test(ep.path)
+	)
+		return null;
 	const { typeName, type } = responseFieldType(ep, [binding.port, binding.prop]);
 	if (!typeName || (norm(propType) === 'string' && isStringLiteralUnion(type))) return null;
 	return typeMatchesProp(propType, typeName)

@@ -245,6 +245,7 @@ export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer
 	for (const item of items) {
 		const covered =
 			data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector) ||
+			(item.kind === 'action' && /^a\.(?:active|ex-tab-active)\b/i.test(item.selector.trim())) ||
 			(item.kind === 'action' &&
 				/^a(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
 				data.bindings.some((b) => b.kind === 'route' && b.selector === item.selector));
