@@ -75,6 +75,7 @@ function assignComponent(
 				.split('/')
 				.pop()
 				?.replace(/\.svelte$/, '') ?? '';
+		if (name.endsWith('Shell')) continue;
 		const score = tokens(name).filter((t) => itemTokens.has(t)).length;
 		if (score > bestScore) {
 			bestScore = score;

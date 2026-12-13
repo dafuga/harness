@@ -198,3 +198,45 @@ test('UIPlanFactory generates mapping without explicit uiWiring for a UI compone
 		});
 		await assertSheetLayout(run.uiWiring!.sheet);
 	}));
+
+test('discoverCatalog never offers page-shaped or umbrella Hub factories', () => {
+	const discovered = discoverCatalog(process.cwd());
+	const names = new Set(discovered.factories.map((f) => f.name));
+	for (const retired of [
+		'HubSettingsPageFactory',
+		'HubTasksPageFactory',
+		'HubProjectsPageFactory',
+		'ProjectDetailFactory',
+		'TaskDetailFactory',
+		'ProjectsFactory',
+		'SettingsFactory',
+		'AgentsFactory',
+		'PlansFactory',
+		'VaultFactory',
+		'HomeFactory'
+	]) {
+		expect(names.has(retired), retired).toBe(false);
+	}
+	for (const op of ['ReadAgents', 'ReadTasks', 'ReadProject', 'ListProjects', 'ReadPlans', 'ReadRequests']) {
+		expect(names.has(op), op).toBe(true);
+	}
+});
+
+test('assignComponent never assigns page links or tabs to a Shell component', () =>
+	withTempRepo(({ root }) => {
+		const proposed = proposeUiWiring(root, {
+			kind: 'page',
+			'validated target name': 'ProjectPageDetail',
+			'shared library index': [
+				{ name: 'HubPagesShell', path: 'packages/reports/src/built/components/HubPagesShell.svelte' }
+			],
+			domElements: [
+				{ tag: 'a', selector: 'a[href="/projects/:id/parts/pages"]', label: 'Pages', route: '/projects/:id/parts/pages' },
+				{ tag: 'span', selector: '#pages-count', field: 'Pages' }
+			]
+		});
+		expect(proposed.bindings.length).toBe(2);
+		for (const b of proposed.bindings) {
+			expect(b.component).not.toContain('HubPagesShell');
+		}
+	}));

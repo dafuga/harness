@@ -8,7 +8,18 @@ import {
 	safeRead,
 	type DiscoveredEndpoint
 } from './uiWiringEndpoints';
+import { domainFactoryInputs } from './domainFactoryInputs';
+import { legacyFactories } from './domainRegistry';
 import { catalog } from './uiWiringRegistry';
+
+const RETIRED_HUB_FACTORIES = new Set([
+	...legacyFactories(),
+	...domainFactoryInputs.map((d) => d.factory),
+	'HomeFactory',
+	'HubhomeFactory',
+	'HubPagesShellFactory',
+	'SyncFactory'
+]);
 
 export { endpointToFactoryStep, type DiscoveredEndpoint };
 
@@ -162,6 +173,6 @@ export function discoverCatalog(root: string, input?: Record<string, unknown>): 
 		...pkgLists,
 		discoverAppRegistries(root, input),
 		discoverBuiltInDir(join(root, 'output/built-factories'))
-	]);
+	]).filter((f) => !RETIRED_HUB_FACTORIES.has(f.name));
 	return { factories, endpoints: discoverEndpoints(root, input) };
 }
