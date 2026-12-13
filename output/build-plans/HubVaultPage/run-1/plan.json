@@ -2227,40 +2227,40 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadRequests read-requests has not yet returned",
-        "shows": "Quiet placeholder rows in the list container with the list marked busy, heading and filters visible, review actions unavailable",
+        "when": "ReadRequests read-requests GET /api/vault/requests is in flight on page load",
+        "shows": "Quiet placeholder rows in the list container below the Pending and History filters, heading and Back to Home link visible",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": []
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Loading requests"
+            "heading": "Vault requests"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault requests"
+            "title": "Vault"
           }
         }
       },
       {
         "name": "empty",
-        "when": "ReadRequests returns an empty requests array",
-        "shows": "Empty-state line in place of cards, zero count beside the heading or filter chips, filters visible",
+        "when": "GET /api/vault/requests returns zero rows or the active Pending or History filter matches zero rows",
+        "shows": "Empty-state line in the list container, no cards and no placeholder siblings, filters and Back to Home link visible",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": []
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "No requests yet"
+            "heading": "No vault requests"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault requests"
+            "title": "Vault — nothing here"
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadRequests read-requests fails with a server or network error",
-        "shows": "Error message with a retry action in the list region, heading and filters visible, no cards",
+        "when": "GET /api/vault/requests fails or returns malformed data",
+        "shows": "Error message with retry in the list region, no cards, heading and Back to Home link visible",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": []
@@ -2269,102 +2269,134 @@
             "heading": "Requests unavailable"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault requests"
+            "title": "Vault — error"
           }
         }
       },
       {
         "name": "populated",
-        "when": "ReadRequests returns one or more request rows",
-        "shows": "One card per row rendered for every row with its question, project, kind metadata and single review action, total and filter counts shown",
+        "when": "GET /api/vault/requests returns one or more valid rows including for 1 row and for 9 or more rows scrolling inside the list container",
+        "shows": "One card per row rendered for every row with heading, quiet metadata and one Review action per card, Pending and History filters above the list",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": [
               {
-                "task": "vault-request-1",
-                "question": "Approve the credential rotation?",
-                "project": "Hub",
-                "kind": "approval",
-                "status": "pending"
+                "id": "req-101",
+                "agent": "builder",
+                "taskLabel": "Review vault request 101",
+                "status": "pending",
+                "safeOutcome": "Awaiting review",
+                "requestedAt": "2026-12-13T09:00:00.000Z",
+                "updatedAt": "2026-12-13T09:05:00.000Z",
+                "syncedAt": "2026-12-13T09:06:00.000Z"
               },
               {
-                "task": "vault-request-2",
-                "question": "Confirm the registry snapshot?",
-                "project": "Reports",
-                "kind": "review",
-                "status": "history"
+                "id": "req-102",
+                "agent": "reviewer",
+                "taskLabel": "Review vault request 102",
+                "status": "completed",
+                "safeOutcome": "Completed safely",
+                "requestedAt": "2026-12-12T14:00:00.000Z",
+                "updatedAt": "2026-12-12T14:20:00.000Z",
+                "syncedAt": "2026-12-12T14:21:00.000Z"
+              },
+              {
+                "id": "req-103",
+                "agent": "builder",
+                "taskLabel": "Review vault request 103",
+                "status": "pending",
+                "safeOutcome": "Awaiting review",
+                "requestedAt": "2026-12-13T10:00:00.000Z",
+                "updatedAt": "2026-12-13T10:02:00.000Z",
+                "syncedAt": "2026-12-13T10:03:00.000Z"
               }
             ]
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Requests"
+            "heading": "Vault requests"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault requests"
+            "title": "Vault"
           }
         }
       },
       {
         "name": "disabled",
-        "when": "The current row action is not available for the displayed request",
-        "shows": "Quieted card rows with the review action disabled and removed from tab order, metadata still readable",
+        "when": "Review or filter controls are disabled while a request is processed or permissions do not allow the action",
+        "shows": "Cards with quiet metadata and a disabled Review action, disabled Pending or History controls, heading and Back to Home link visible",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": [
               {
-                "task": "vault-request-3",
-                "question": "Review the archived access log?",
-                "project": "Hub",
-                "kind": "approval",
-                "status": "history"
+                "id": "req-201",
+                "agent": "builder",
+                "taskLabel": "Review vault request 201",
+                "status": "pending",
+                "safeOutcome": "Review disabled",
+                "requestedAt": "2026-12-13T08:00:00.000Z",
+                "updatedAt": "2026-12-13T08:01:00.000Z",
+                "syncedAt": "2026-12-13T08:02:00.000Z"
               }
             ]
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Requests"
+            "heading": "Vault requests — review disabled"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault archive"
+            "title": "Vault — disabled"
           }
         }
       },
       {
         "name": "offline",
-        "when": "The browser is offline and ReadRequests read-requests cannot complete",
-        "shows": "Offline message with a retry action in the list region, heading and filters visible, no cards",
+        "when": "The browser is offline or GET /api/vault/requests cannot reach the network",
+        "shows": "Offline message with retry in the list region, no cards, heading and Back to Home link visible",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": []
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "You are offline"
+            "heading": "Vault requests — offline"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault requests"
+            "title": "Vault — offline"
           }
         }
       },
       {
         "name": "pending approval",
-        "when": "A request row is awaiting approval before its review can proceed",
-        "shows": "Pending request cards with metadata and the review action quieted until validation and approval complete, pending count shown beside the Pending filter",
+        "when": "A returned row has status pending approval and its review action is quiet until approval completes",
+        "shows": "Cards with pending approval status in quiet metadata and a quiet Review action, filters above the list",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": [
               {
-                "task": "vault-request-4",
-                "question": "Approve the pending vault change?",
-                "project": "Hub",
-                "kind": "approval",
-                "status": "pending"
+                "id": "req-301",
+                "agent": "builder",
+                "taskLabel": "Review vault request 301",
+                "status": "pending approval",
+                "safeOutcome": "Pending approval",
+                "requestedAt": "2026-12-13T07:00:00.000Z",
+                "updatedAt": "2026-12-13T07:10:00.000Z",
+                "syncedAt": "2026-12-13T07:11:00.000Z"
+              },
+              {
+                "id": "req-302",
+                "agent": "reviewer",
+                "taskLabel": "Review vault request 302",
+                "status": "pending approval",
+                "safeOutcome": "Pending approval",
+                "requestedAt": "2026-12-13T07:30:00.000Z",
+                "updatedAt": "2026-12-13T07:35:00.000Z",
+                "syncedAt": "2026-12-13T07:36:00.000Z"
               }
             ]
           },
           "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Awaiting approval"
+            "heading": "Pending approval"
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Vault requests pending approval"
+            "title": "Vault — pending approval"
           }
         }
       }
