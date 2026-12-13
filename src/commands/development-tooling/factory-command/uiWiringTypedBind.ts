@@ -109,24 +109,33 @@ function readLocal(root: string, rel: string): string | undefined {
 		return undefined;
 	}
 }
+function collectMembers(file: ts.SourceFile, members: readonly ts.TypeElement[]): Map<string, string> {
+	const out = new Map<string, string>();
+	for (const m of members)
+		if (ts.isPropertySignature(m) && ts.isIdentifier(m.name) && m.type)
+			out.set(m.name.text, m.type.getText(file).replace(/\s+/g, ' ').trim());
+	return out;
+}
 function parsePropInterface(source: string, typeName: string): Map<string, string> | null {
 	const file = ts.createSourceFile('props.ts', source, ts.ScriptTarget.Latest, true);
-	const collect = (members: readonly ts.TypeElement[]) => {
-		const out = new Map<string, string>();
-		for (const m of members)
-			if (ts.isPropertySignature(m) && ts.isIdentifier(m.name) && m.type)
-				out.set(m.name.text, m.type.getText(file).replace(/\s+/g, ' ').trim());
-		return out;
-	};
 	for (const stmt of file.statements) {
 		if (ts.isInterfaceDeclaration(stmt) && stmt.name.text === typeName)
-			return collect(stmt.members);
-		if (
-			ts.isTypeAliasDeclaration(stmt) &&
-			stmt.name.text === typeName &&
-			ts.isTypeLiteralNode(stmt.type)
-		)
-			return collect(stmt.type.members);
+			return collectMembers(file, stmt.members);
+		if (ts.isTypeAliasDeclaration(stmt) && stmt.name.text === typeName && ts.isTypeLiteralNode(stmt.type))
+			return collectMembers(file, stmt.type.members);
+	}
+	return null;
+}
+function parseInlineProps(source: string): Map<string, string> | null {
+	for (const m of source.matchAll(/<script\b(?![^>]*\bmodule\b)[^>]*>([\s\S]*?)<\/script>/gi)) {
+		const file = ts.createSourceFile('comp.ts', m[1], ts.ScriptTarget.Latest, true);
+		for (const stmt of file.statements) {
+			if (!ts.isVariableStatement(stmt)) continue;
+			for (const d of stmt.declarationList.declarations) {
+				if (d.initializer && ts.isCallExpression(d.initializer) && d.initializer.expression.getText(file) === '$props' && d.type && ts.isTypeLiteralNode(d.type))
+					return collectMembers(file, d.type.members);
+			}
+		}
 	}
 	return null;
 }
@@ -137,7 +146,7 @@ export function componentPropTypes(root: string, component: string): Map<string,
 	let result: Map<string, string> | null = null;
 	const source = readLocal(root, component);
 	const decl = source ? /:\s*([A-Za-z]\w*)\s*=\s*\$props\(\)/.exec(source) : null;
-	if (source && !decl) result = parsePropInterface(source, 'Props');
+	if (source && !decl) result = parseInlineProps(source) ?? parsePropInterface(source, 'Props');
 	else if (source && decl) {
 		const sibling = readLocal(root, component.replace(/\.svelte$/, '.types.ts'));
 		result = sibling ? parsePropInterface(sibling, decl[1]) : null;
@@ -159,8 +168,15 @@ function isStringLiteralUnion(type: HubTypeProjection | undefined): boolean {
 }
 function responseFieldType(ep: HubEndpointProjection, wanted: string[]) {
 	const field = ep.response.fields.find((f) => wanted.some((w) => norm(w) === norm(f.name)));
+	const propName = wanted[1];
+	const nested =
+		propName && field && norm(field.name) !== norm(propName)
+			? (field.type?.fields.find((f) => norm(f.name) === norm(propName)) ??
+				field.type?.variants?.[0]?.fields.find((f) => norm(f.name) === norm(propName)))
+			: undefined;
+	const chosen = nested ?? field;
 	const matched = matchesName(wanted, typeNames(ep.response)) || verifiedResponseOutputs(ep).includes(wanted[0] ?? '');
-	return { typeName: field?.typeName ?? (matched ? ep.response.name : undefined), type: field?.type };
+	return { typeName: chosen?.typeName ?? (matched ? ep.response.name : undefined), type: chosen?.type };
 }
 function fieldPropIssue(catalogue: HubRealTypesProjection, binding: TypedBindingLike, propType: string): string | null {
 	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;

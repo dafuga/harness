@@ -383,3 +383,21 @@ test('replaced built page skips stale prop check while reused catalog components
 		'is not declared by existing component'
 	);
 });
+
+test('componentPropTypes parses inline $props() type literals on existing catalog components', async () => {
+	const { componentPropTypes } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringTypedBind'
+	);
+	const cardProps = componentPropTypes(
+		repoRoot,
+		'packages/reports/src/built/components/shared-primitives/CardFrame.svelte'
+	);
+	expect(cardProps).not.toBeNull();
+	expect([...(cardProps?.keys() ?? [])].sort()).toEqual(['count', 'heading', 'rows']);
+	const headingProps = componentPropTypes(
+		repoRoot,
+		'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte'
+	);
+	expect(headingProps).not.toBeNull();
+	expect([...(headingProps?.keys() ?? [])].sort()).toEqual(['groups', 'title']);
+});
