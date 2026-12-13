@@ -655,4 +655,54 @@ test('designFramingIssues rejects page designs with duplicate sidebar/topbar or 
 		}
 	];
 	expect(designFramingIssues('HubAgentsPage', 'page', cleanLightPage)).toEqual([]);
+	// Light design with injected shared appStyleTokens (:root dark default overridden by later light rules) passes
+	const lightWithSharedTokens = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main class="ny"><h1 id="ny-title">Components</h1></main>',
+			css: [
+				':root{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d}',
+				':root[data-theme="light"]{--hx-color-background:#f2efe3;--hx-color-surface:#fafcfe}',
+				'body{background:#f2efe3}main{--hx-color-background:#f2efe3;--hx-color-surface:#fafcfe}'
+			].join('\n')
+		}
+	];
+	expect(designFramingIssues('ProjectComponents', 'page', lightWithSharedTokens)).toEqual([]);
+	// Old dark ProjectPageDetail design (dark tokens with no light override) is still rejected
+	const oldDarkDetail = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main><h1>Page</h1></main>',
+			css: 'main{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d;background:var(--hx-color-background)}'
+		}
+	];
+	expect(designFramingIssues('ProjectPageDetail', 'page', oldDarkDetail).some((i) => /dark theme/i.test(i))).toBe(true);
+});
+
+test('coverage skips redundant Unmapped action for plain <a> links already bound as route, but flags unbound links', async () => {
+	const { coverage, uiStates } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPlan'
+	);
+	const comp = 'packages/reports/src/built/pages/ProjectComponentsPage.svelte';
+	const states = uiStates.map((name) => ({ name, when: name, shows: name }));
+	const issues: string[] = [];
+	coverage(
+		[
+			{ kind: 'action', selector: 'a.tile', label: 'a.tile' },
+			{ kind: 'route', selector: 'a.tile', label: 'Component tile' },
+			{ kind: 'action', selector: 'a[href="/projects/:id/parts/pages"]', label: 'Pages' },
+			{ kind: 'action', selector: 'a#unbound-link', label: 'Unbound' }
+		],
+		{
+			bindings: [
+				{ kind: 'route', selector: 'a.tile', label: 'Component tile', component: comp, prop: 'openPart', factory: 'route', step: '/projects/:id/parts/components/:partId', port: 'navigate', route: '/projects/:id/parts/components/:partId' },
+				{ kind: 'route', selector: 'a[href="/projects/:id/parts/pages"]', label: 'Pages', component: comp, prop: 'openPages', factory: 'route', step: '/projects/:id/parts/pages', port: 'navigate', route: '/projects/:id/parts/pages' }
+			],
+			states
+		},
+		issues
+	);
+	expect(issues.some((i) => i.includes('a.tile'))).toBe(false);
+	expect(issues.some((i) => i.includes('parts/pages'))).toBe(false);
+	expect(issues).toContain('Unmapped action a#unbound-link (Unbound)');
 });

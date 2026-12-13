@@ -152,9 +152,14 @@ export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer
 	unique(data.bindings.map((b) => b.component + ' ' + b.prop), issues);
 	unique(data.bindings.map((b) => b.kind + ' ' + b.selector), issues);
 	unique(data.states.map((s) => s.name), issues);
-	for (const item of items)
-		if (!data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector))
-			issues.push('Unmapped ' + item.kind + ' ' + item.selector + ' (' + item.label + ')');
+	for (const item of items) {
+		const covered =
+			data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector) ||
+			(item.kind === 'action' &&
+				/^a(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
+				data.bindings.some((b) => b.kind === 'route' && b.selector === item.selector));
+		if (!covered) issues.push('Unmapped ' + item.kind + ' ' + item.selector + ' (' + item.label + ')');
+	}
 	for (const name of uiStates)
 		if (!data.states.some((s) => s.name === name)) issues.push('Describe or exclude ' + name);
 	if (!data.states.some((s) => s.name === 'populated' && 'shows' in s))

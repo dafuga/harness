@@ -168,8 +168,9 @@ export function resolveUiWiringDesign(
 
 const PAGE_CHROME_RE =
 	/<aside\b|<(?:header|div|nav|section)\b[^>]*class=["'][^"']*\b(?:topbar|sidebar|side)\b/i;
-const DARK_TOKEN_RE = /--hx-color-(?:background|surface)\s*:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/gi;
-const DARK_SCHEME_RE = /color-scheme\s*:\s*dark\b/i;
+const DARK_TOKEN_RE = /--hx-color-(background|surface)\s*:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/gi;
+const ROOT_BG_RE = /(?:^|[}\s])(?:body|main|html)\b[^{]*\{[^}]*\bbackground(?:-color)?\s*:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/gi;
+const SCHEME_RE = /color-scheme\s*:\s*(light|dark)\b/gi;
 
 function isDarkHex(hex: string): boolean {
 	const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex;
@@ -179,10 +180,10 @@ function isDarkHex(hex: string): boolean {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2;
 }
 
-function stripDarkMediaQueries(css: string): string {
+function stripCssBlocks(css: string, re: RegExp): string {
 	let out = '';
 	let cursor = 0;
-	const re = /@media[^{]*prefers-color-scheme\s*:\s*dark[^{]*\{/gi;
+	re.lastIndex = 0;
 	let match: RegExpExecArray | null;
 	while ((match = re.exec(css)) !== null) {
 		out += css.slice(cursor, match.index);
@@ -193,15 +194,29 @@ function stripDarkMediaQueries(css: string): string {
 	return out + css.slice(cursor);
 }
 
-function hasDarkThemeCss(css: string): boolean {
-	const base = stripDarkMediaQueries(css);
-	if (DARK_SCHEME_RE.test(base)) return true;
+function hasDarkThemeCss(html: string, css: string): boolean {
+	if (/data-theme=["']light["']/i.test(html)) return false;
+	const base = stripCssBlocks(
+		stripCssBlocks(css, /@media[^{]*prefers-color-scheme\s*:\s*dark[^{]*\{/gi),
+		/\[data-theme=["']dark["']\][^{]*\{/gi
+	);
+	let lastBg: string | undefined;
+	let lastSurface: string | undefined;
 	DARK_TOKEN_RE.lastIndex = 0;
 	let match: RegExpExecArray | null;
 	while ((match = DARK_TOKEN_RE.exec(base)) !== null) {
-		if (isDarkHex(match[1])) return true;
+		if (match[1].toLowerCase() === 'background') lastBg = match[2];
+		else lastSurface = match[2];
 	}
-	return false;
+	let lastRootBg: string | undefined;
+	ROOT_BG_RE.lastIndex = 0;
+	while ((match = ROOT_BG_RE.exec(base)) !== null) lastRootBg = match[1];
+	const effectiveHex = lastRootBg ?? lastBg ?? lastSurface;
+	if (effectiveHex) return isDarkHex(effectiveHex);
+	let lastScheme: string | undefined;
+	SCHEME_RE.lastIndex = 0;
+	while ((match = SCHEME_RE.exec(base)) !== null) lastScheme = match[1].toLowerCase();
+	return lastScheme === 'dark';
 }
 
 /** Reject Hub/Explorer page designs that bring their own sidebar/topbar or dark theme outside HubPagesShell. */
@@ -215,7 +230,7 @@ export function designFramingIssues(
 	for (const vp of design) {
 		if (PAGE_CHROME_RE.test(vp.html))
 			issues.push(`Page design for ${target} (${vp.viewport}) includes its own sidebar or top bar outside HubPagesShell`);
-		if (hasDarkThemeCss(vp.css))
+		if (hasDarkThemeCss(vp.html, vp.css))
 			issues.push(`Page design for ${target} (${vp.viewport}) uses a dark theme instead of the HubPagesShell light palette`);
 	}
 	return issues;
@@ -224,7 +239,7 @@ export function designFramingIssues(
 export function designPromptSection(design?: readonly UiWiringDesignViewport[]): string {
 	if (!design?.length) return '';
 	const parts = [
-		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, and keep no sample data in the source; keep artboard html/body background, font and full-viewport height min-height:100vh;height:100dvh on the component root, scope button rules as <root> button.<class> with appearance:none so global app button styles never override them, and never put "inherit" inside a CSS font shorthand):'
+		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, keep no sample data in the source, and Never add elements that the approved design lacks such as extra count pills or badges; keep artboard html/body background, font and full-viewport height min-height:100vh;height:100dvh on the component root, scope button rules as <root> button.<class> with appearance:none so global app button styles never override them, and never put "inherit" inside a CSS font shorthand):'
 	];
 	for (const vp of design) {
 		parts.push(`--- ${vp.viewport} HTML ---\n${vp.html}`);
