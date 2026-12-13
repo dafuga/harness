@@ -8,6 +8,7 @@ import type { NativeHostedStatus } from '../../../models/projects-sessions/Proje
 import { NativeAccountStatusService } from './NativeAccountStatusService';
 import { responseRecord } from '../../../validators/projects-sessions/RemoteProjectResponseValidator';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
+import type { HubRequestInput } from '../../../models/development-tooling/DesktopBridge.types';
 
 /** The owner-only Hub overview; only the verified native account of this device may read it. */
 const overviewPath = '/api/tracker-overview';
@@ -55,6 +56,58 @@ async function outgoingDrafts(
 	return result;
 }
 
+const hubMethods = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
+const hubPathPattern = /^\/api(?:\/[a-z0-9][a-z0-9_-]*)+$/;
+
+/**
+ * The one assembly target a window may name: an HTTP verb and a plain /api path. No query,
+ * fragment, traversal or absolute URL, so a window cannot name another origin or endpoint shape.
+ */
+function hubTarget(input: HubRequestInput): { method: string; path: string } | undefined {
+	const method = typeof input?.method === 'string' ? input.method.toUpperCase() : '';
+	const path = typeof input?.path === 'string' ? input.path : '';
+	return hubMethods.has(method) && path.length <= 200 && hubPathPattern.test(path)
+		? { method, path }
+		: undefined;
+}
+
+/**
+ * One assembly request, using only the current native account in the main process. Non-GET
+ * requests carry an empty JSON body; the renderer has no body channel and none is invented here.
+ */
+async function hubRequest(
+	{ http, store }: AuthOptions,
+	input: HubRequestInput,
+	isCurrent: () => boolean
+): Promise<unknown> {
+	const target = hubTarget(input);
+	if (!target) throw new Error('Invalid Hub request.');
+	const session = store.generation;
+	const credential = await http.authorize();
+	const sameAccount = () => isCurrent() && store.generation === session;
+	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
+	const request =
+		target.method === 'GET'
+			? { method: target.method }
+			: { method: target.method, body: JSON.stringify({}) };
+	const response = await http.request(target.path, credential, request);
+	const result: unknown = await response.json();
+	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
+	return result;
+}
+
+/** One design preview, using only the current native account in the main process. */
+async function askDesign(
+	{ http, store }: AuthOptions,
+	id: string,
+	isCurrent: () => boolean
+): Promise<DesignCanvasData | null> {
+	if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	const session = store.generation;
+	const value = await http.json(`/api/hub-home/design?id=${id}`);
+	return isCurrent() && store.generation === session ? (value as DesignCanvasData) : null;
+}
+
 export class NativeAuthService {
 	private pending: Pending | null = null;
 	private signedIn = false;
@@ -98,20 +151,19 @@ export class NativeAuthService {
 		return readOverview(this.options);
 	}
 
-	async homeAskDesign(id: string): Promise<DesignCanvasData | null> {
-		if (!/^[a-f0-9]{64}$/.test(id)) return null;
+	homeAskDesign(id: string): Promise<DesignCanvasData | null> {
 		const generation = this.generation;
-		const { http, store } = this.options;
-		const session = store.generation;
-		const value = await http.json(`/api/hub-home/design?id=${id}`);
-		return this.generation === generation && store.generation === session
-			? (value as DesignCanvasData)
-			: null;
+		return askDesign(this.options, id, () => this.generation === generation);
 	}
 
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
 		return outgoingDrafts(this.options, input, () => this.generation === generation);
+	}
+
+	hubRequest(input: HubRequestInput): Promise<unknown> {
+		const generation = this.generation;
+		return hubRequest(this.options, input, () => this.generation === generation);
 	}
 
 	private serial(action: () => Promise<NativeHostedStatus>): Promise<NativeHostedStatus> {

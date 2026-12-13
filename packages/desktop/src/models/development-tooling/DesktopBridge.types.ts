@@ -147,6 +147,12 @@ export interface ProjectRunRequest extends ProjectContext {
 	designOptions?: number;
 }
 
+/** One Hub API call the assembly UI may ask the main process to make with the stored credential. */
+export interface HubRequestInput {
+	method: string;
+	path: string;
+}
+
 /** What the preload script exposes as `window.harness`. Without it a page is a preview. */
 export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 	/** Live registrations of the selected repository; absent on unsupported hosts. */
@@ -156,6 +162,12 @@ export interface DesktopBridge extends GameDesktopBridge, DeploymentBridge {
 		input: EntityQuery & { page: number; branch?: string }
 	): Promise<{ entries: HistoryEvent[]; complete: boolean; nextPage: number | null }>;
 	hostedStatus?(): Promise<NativeHostedStatus>;
+	/**
+	 * One authorized Hub API request for the shared assembly UI, executed in the main process
+	 * with this device's stored credential. Method and /api path are validated there; the
+	 * credential itself never reaches the renderer. Absent where no Hub session exists.
+	 */
+	hubRequest?(input: HubRequestInput): Promise<unknown>;
 	connectHosted?(input?: { google?: boolean }): Promise<NativeHostedStatus>;
 	disconnectHosted?(): Promise<NativeHostedStatus>;
 	/** The design canvases of this computer's checkout; absent for hosted and paired projects. */

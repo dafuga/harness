@@ -76,6 +76,7 @@ const bridge: DesktopBridge = {
 	history: call('history'),
 	onCacheStatus: (listener) => transport.on('cache', (value) => listener(value as CacheStatus)),
 	hostedStatus: call('hostedStatus'),
+	hubRequest: call('hubRequest'),
 	connectHosted: call('connectHosted'),
 	disconnectHosted: call('disconnectHosted'),
 	projectOverview: call('projectOverview'),

@@ -58,6 +58,7 @@ export class LocalOperationsService {
 			input: Fields = { ...request.input };
 		delete input.epoch;
 		if (method === 'projectOverview') return overview(input, this.options.hubOverview);
+		if (method === 'hubRequest') return this.hubAssembly(input);
 		if (method === 'outgoingDrafts' || method === 'homeAskDesign')
 			return this.accountRead(method, input);
 		if (homeMethods.some((name) => name === method)) return this.home(method, input);
@@ -74,6 +75,21 @@ export class LocalOperationsService {
 		}
 		if (typeof input.id !== 'string' || Object.keys(input).length !== 1) return null;
 		return (await this.options.homeAskDesign?.({ id: input.id })) ?? null;
+	}
+	/**
+	 * One assembly request: exactly a method and a path, nothing else. The account service
+	 * validates both against its allowlist before any credential is used.
+	 */
+	private async hubAssembly(input: Fields) {
+		const keys = Object.keys(input);
+		if (
+			!this.options.hubRequest ||
+			keys.length !== 2 ||
+			typeof input.method !== 'string' ||
+			typeof input.path !== 'string'
+		)
+			throw new DesktopOperationUnavailableError('Hub request unavailable.');
+		return this.options.hubRequest({ method: input.method, path: input.path });
 	}
 	private async bridge(method: RemoteMethod, input: Fields) {
 		const payload = this.payloads.parse(channels[method as keyof typeof channels], input),
