@@ -105,7 +105,7 @@ it('builds the exact-step design goal and the pinned Ember stage sequence', () =
 	]);
 	expect(stages[0]?.argv.join(' ')).toContain('--model muse-ember-1.1');
 	expect(stages[0]?.argv.join(' ')).toContain('--max-model muse-ember-1.1');
-	expect(stages.at(-1)?.argv.join(' ')).toContain('--parts 6');
+	expect(stages.at(-1)?.argv.join(' ')).toContain('--no-publish');
 	expect(domainPlanPngPaths('TasksFactory')).toEqual({
 		desktop: 'output/build-plans/factories/TasksFactory/plan-table.png',
 		phone: 'output/build-plans/factories/TasksFactory/plan-table.phone.png',

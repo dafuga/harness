@@ -113,3 +113,14 @@ it('quotes verbatim phrase output keys in prompts and rejects camelCase aliases 
 	const accepted = await judgeFactoryStep(part, verbatim);
 	expect(accepted.verdicts[0].passed).toBe(true);
 });
+
+it('completes and counts a full local build without publishing a PR', async () => {
+	const root = await approvedPlanRepo(repos.make('factory-build-local-'));
+	const { run, pr } = liveBuild(root, undefined, { publish: false });
+	const receipt = await run;
+	expect(receipt.status).toBe('complete');
+	expect(receipt.steps).toHaveLength(readDoorLockPlan(root).parts.length);
+	expect(receipt.pr).toBeUndefined();
+	expect(pr.calls).toHaveLength(0);
+	expect(readBuiltFactoriesCount(root)).toBe(1);
+});
