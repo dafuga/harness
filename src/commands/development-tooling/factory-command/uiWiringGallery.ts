@@ -50,10 +50,7 @@ export function isGalleryTarget(target: string): boolean {
 }
 
 /** Fail-closed gallery composition check for planned bindings (empty = composed). */
-export function galleryIssues(
-	target: string,
-	rows: readonly CompositionBindingRow[]
-): string[] {
+export function galleryIssues(target: string, rows: readonly CompositionBindingRow[]): string[] {
 	const spec = gallerySpecFor(target);
 	if (!spec || !rows.length) return [];
 	return missing(
@@ -88,4 +85,45 @@ export function galleryPromptText(target: string): string {
 		'- Render only real TestFactory captures from the build with "Captured from build" captions; prohibit synthetic, placeholder, or invented captures.',
 		'- Preserve the approved design tokens, layout, and keyboard lightbox navigation (Escape, ArrowLeft, ArrowRight) from ExplorerCaptureGallery.'
 	].join('\n');
+}
+
+/** Shared by plan inference and both UI build modes. Never infer a native platform from width. */
+export function navigationEvidencePrompt(target: string): string {
+	const key = targetKey(target);
+	if (key === 'pagesshell')
+		return [
+			'Keep one persistent SvelteKit layout. Use plain internal anchors at the planned mount.',
+			'No page picker, forced reload, external target, location assignment or redirect.',
+			'The phone More button opens the same destinations as the sidebar.',
+			'Set display:flex; align-items:center; gap:11px on each sidebar anchor.',
+			'Use one 18px icon set with stroke-width:1.75 and a complete symmetric Settings gear.',
+			'Center the stacked phone icons horizontally over their labels.'
+		].join(' ');
+	if (
+		![
+			'projects',
+			'projectdetail',
+			'projectparts',
+			'projectpages',
+			'projectcomponents',
+			'projectfactories',
+			'projectpagedetail',
+			'projectcomponentdetail',
+			'projectfactorydetail'
+		].includes(key)
+	)
+		return '';
+	const rules = [
+		'Use responsive square tiles. Bind real totals and working internal routes by project and part id.',
+		'Show only TestFactory build captures from the Explorer factory for the exact project, part, state and viewport.',
+		'Plan loading, captured, missing and failed states. Show “No screenshot yet” on absent or failed media, never a broken image or a mock.',
+		'Page and component tiles show the capture and title. Factory tiles show name and one short description.'
+	];
+	if (key === 'projectdetail')
+		rules.push(
+			'Apps lists the project’s actual platforms. For Harness use Web desktop, Mac window and iPhone.',
+			'Each tile needs its own platform Home capture from the current build, name, one-line status and a working Open route.',
+			'Never substitute a browser viewport capture for native evidence. Keep the app route usable without media.'
+		);
+	return rules.join(' ');
 }

@@ -32,11 +32,16 @@ const monolithRows = [row(page, 'title'), row(page, 'captureUrl')];
 const composedRows = [row(gallery, 'items'), row(page, 'counts')];
 
 test('gallery spec covers explorer detail targets with the capture gallery component', () => {
-	for (const target of ['ProjectPageDetail', 'ProjectComponentDetail', 'HubProjectPageDetailPage']) {
+	for (const target of [
+		'ProjectPageDetail',
+		'ProjectComponentDetail',
+		'HubProjectPageDetailPage'
+	]) {
 		expect(isGalleryTarget(target), target).toBe(true);
-		expect(gallerySpecFor(target)?.required.map((r) => r.name), target).toEqual([
-			'ExplorerCaptureGallery'
-		]);
+		expect(
+			gallerySpecFor(target)?.required.map((r) => r.name),
+			target
+		).toEqual(['ExplorerCaptureGallery']);
 	}
 	expect(gallerySpecFor('ProjectPages')).toBeUndefined();
 	expect(gallerySpecFor('ProjectComponents')).toBeUndefined();
@@ -119,4 +124,35 @@ test('verifyUi rejects a bundle without the gallery component', () => {
 	const issues = verifyUi(plan as never, code);
 	expect(issues.join('\n')).toContain('ExplorerCaptureGallery');
 	expect(repoRoot).toContain('');
+});
+
+test('shell and project build briefs require working navigation and real platform evidence', () => {
+	const prompt = (target: string, draft: boolean) =>
+		buildInstructions(planUi(repoRoot, target, [], { bindings: [], states: [] }), draft);
+	for (const draft of [true, false]) {
+		const shell = prompt('HubPagesShell', draft);
+		for (const rule of [
+			'display:flex',
+			'align-items:center',
+			'1.75',
+			'gear',
+			'page picker',
+			'SvelteKit'
+		])
+			expect(shell).toContain(rule);
+		const detail = prompt('HubProjectDetailPage', draft);
+		for (const rule of ['Web', 'Mac window', 'iPhone', 'TestFactory', 'No screenshot yet', 'Open'])
+			expect(detail).toContain(rule);
+		for (const target of [
+			'HubProjectsPage',
+			'ProjectPages',
+			'ProjectComponents',
+			'ProjectFactories'
+		]) {
+			const tiles = prompt(target, draft);
+			expect(tiles).toContain('square');
+			expect(tiles).toContain('broken image');
+		}
+		expect(prompt('Cart', draft)).not.toContain('Mac window');
+	}
 });
