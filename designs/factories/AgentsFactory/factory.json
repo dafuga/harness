@@ -1,275 +1,130 @@
 {
   "schemaVersion": 1,
   "name": "AgentsFactory",
-  "summary": "Supplies the Hub Agents page data and Open chat actions through the existing POST /api/hub-home/chat contract, returning its receipt with no invented API, plus local-only ReviewItemsGrid fields. The triageRequests field stays with VaultRequestsFactory.read-summaries, not this factory.",
+  "summary": "Nonvisual runtime AgentsFactory for the signed-in Harness Hub that produces typed requests for opening chat and derives local layout, workspace and palette values from caller data.",
   "context": {
-    "app": "hub",
+    "app": "harness-hub",
     "environment": "live",
-    "actsFor": "owner",
+    "actsFor": "signed-in-user",
     "readableData": [
-      "ReviewItemsGrid",
       "openChat",
       "openChat2",
       "openChat3",
-      "openChat4"
+      "openChat4",
+      "checkTabletLayout",
+      "restoreWorkspace",
+      "testNewPalette"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [
-    {
-      "action": "POST /api/hub-home/chat",
-      "scope": "hub-home",
-      "limits": {
-        "maxPerRun": 4
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "handle-open-chat",
-      "summary": "Handle Open chat (port openChat) through the existing POST /api/hub-home/chat contract and return its receipt; invent no new API.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-open-chat.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.25,
-          "perMinuteUsd": 0.25
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "chat-receipt-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Open chat via openChat POST /api/hub-home/chat.",
+      "kind": "code",
       "inputs": [
         "openChat"
       ],
       "outputs": [
-        "chatReceipt"
+        "openChatRequest"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
-      },
-      "outsideActions": [
-        "POST /api/hub-home/chat"
-      ]
+        "mode": "noop"
+      }
     },
     {
       "id": "handle-open-chat2",
-      "summary": "Handle Open chat (port openChat2) through the existing POST /api/hub-home/chat contract and return its receipt; invent no new API.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-open-chat2.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.25,
-          "perMinuteUsd": 0.25
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "chat-receipt-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Open chat via openChat2 POST /api/hub-home/chat.",
+      "kind": "code",
       "inputs": [
         "openChat2"
       ],
       "outputs": [
-        "chatReceipt2"
+        "openChat2Request"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
-      },
-      "outsideActions": [
-        "POST /api/hub-home/chat"
-      ]
+        "mode": "noop"
+      }
     },
     {
       "id": "handle-open-chat3",
-      "summary": "Handle Open chat (port openChat3) through the existing POST /api/hub-home/chat contract and return its receipt; invent no new API.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-open-chat3.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.25,
-          "perMinuteUsd": 0.25
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "chat-receipt-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Open chat via openChat3 POST /api/hub-home/chat.",
+      "kind": "code",
       "inputs": [
         "openChat3"
       ],
       "outputs": [
-        "chatReceipt3"
+        "openChat3Request"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
-      },
-      "outsideActions": [
-        "POST /api/hub-home/chat"
-      ]
+        "mode": "noop"
+      }
     },
     {
       "id": "handle-open-chat4",
-      "summary": "Handle Open chat (port openChat4) through the existing POST /api/hub-home/chat contract and return its receipt; invent no new API.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "medium",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-open-chat4.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.25,
-          "perMinuteUsd": 0.25
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "chat-receipt-present",
-          "mode": "shape"
-        }
-      },
+      "summary": "Open chat via openChat4 POST /api/hub-home/chat.",
+      "kind": "code",
       "inputs": [
         "openChat4"
       ],
       "outputs": [
-        "chatReceipt4"
+        "openChat4Request"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
-      },
-      "outsideActions": [
-        "POST /api/hub-home/chat"
-      ]
+        "mode": "noop"
+      }
     },
     {
       "id": "load-check-tablet-layout",
-      "summary": "Supply the local-only field checkTabletLayout (\"Check tablet layout\") for ReviewItemsGrid.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-check-tablet-layout.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.1,
-          "perMinuteUsd": 0.1
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "field-present",
-          "mode": "shape"
-        }
-      },
-      "inputs": [],
-      "outputs": [
+      "summary": "Check tablet layout locally from caller data via checkTabletLayout.",
+      "kind": "code",
+      "inputs": [
         "checkTabletLayout"
+      ],
+      "outputs": [
+        "tabletLayout"
       ],
       "placement": "client",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
+        "mode": "local-fake"
       }
     },
     {
       "id": "load-restore-workspace",
-      "summary": "Supply the local-only field restoreWorkspace (\"Restore workspace\") for ReviewItemsGrid.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-restore-workspace.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.1,
-          "perMinuteUsd": 0.1
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "field-present",
-          "mode": "shape"
-        }
-      },
-      "inputs": [],
-      "outputs": [
+      "summary": "Restore workspace locally from caller data via restoreWorkspace.",
+      "kind": "code",
+      "inputs": [
         "restoreWorkspace"
+      ],
+      "outputs": [
+        "restoredWorkspace"
       ],
       "placement": "client",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
+        "mode": "local-fake"
       }
     },
     {
       "id": "load-test-new-palette",
-      "summary": "Supply the local-only field testNewPalette (\"Test new palette\") for ReviewItemsGrid.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/load-test-new-palette.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.1,
-          "perMinuteUsd": 0.1
-        },
-        "timeoutMs": 60000,
-        "validationCheck": {
-          "name": "field-present",
-          "mode": "shape"
-        }
-      },
-      "inputs": [],
-      "outputs": [
+      "summary": "Test new palette locally from caller data via testNewPalette.",
+      "kind": "code",
+      "inputs": [
         "testNewPalette"
+      ],
+      "outputs": [
+        "paletteTestResult"
       ],
       "placement": "client",
       "mock": {
-        "mode": "noop",
-        "refusePaidCalls": true
+        "mode": "local-fake"
       }
     }
   ],
@@ -277,113 +132,114 @@
     "inputs": [
       {
         "name": "openChat",
-        "type": "string",
-        "description": "Open chat input for port openChat."
+        "type": "object",
+        "description": "Typed request data for openChat POST /api/hub-home/chat."
       },
       {
         "name": "openChat2",
-        "type": "string",
-        "description": "Open chat input for port openChat2."
+        "type": "object",
+        "description": "Typed request data for openChat2 POST /api/hub-home/chat."
       },
       {
         "name": "openChat3",
-        "type": "string",
-        "description": "Open chat input for port openChat3."
+        "type": "object",
+        "description": "Typed request data for openChat3 POST /api/hub-home/chat."
       },
       {
         "name": "openChat4",
-        "type": "string",
-        "description": "Open chat input for port openChat4."
+        "type": "object",
+        "description": "Typed request data for openChat4 POST /api/hub-home/chat."
+      },
+      {
+        "name": "checkTabletLayout",
+        "type": "object",
+        "description": "Caller data used locally to check tablet layout."
+      },
+      {
+        "name": "restoreWorkspace",
+        "type": "object",
+        "description": "Caller data used locally to restore workspace."
+      },
+      {
+        "name": "testNewPalette",
+        "type": "object",
+        "description": "Caller data used locally to test new palette."
       }
     ],
     "outputs": [
       {
-        "name": "chatReceipt",
+        "name": "openChatRequest",
         "type": "object",
-        "description": "Receipt returned by POST /api/hub-home/chat for openChat."
+        "description": "Typed openChat request for POST /api/hub-home/chat."
       },
       {
-        "name": "chatReceipt2",
+        "name": "openChat2Request",
         "type": "object",
-        "description": "Receipt returned by POST /api/hub-home/chat for openChat2."
+        "description": "Typed openChat2 request for POST /api/hub-home/chat."
       },
       {
-        "name": "chatReceipt3",
+        "name": "openChat3Request",
         "type": "object",
-        "description": "Receipt returned by POST /api/hub-home/chat for openChat3."
+        "description": "Typed openChat3 request for POST /api/hub-home/chat."
       },
       {
-        "name": "chatReceipt4",
+        "name": "openChat4Request",
         "type": "object",
-        "description": "Receipt returned by POST /api/hub-home/chat for openChat4."
+        "description": "Typed openChat4 request for POST /api/hub-home/chat."
       },
       {
-        "name": "checkTabletLayout",
-        "type": "string",
-        "description": "Local-only field \"Check tablet layout\" for ReviewItemsGrid."
+        "name": "tabletLayout",
+        "type": "object",
+        "description": "Tablet layout derived locally from caller data."
       },
       {
-        "name": "restoreWorkspace",
-        "type": "string",
-        "description": "Local-only field \"Restore workspace\" for ReviewItemsGrid."
+        "name": "restoredWorkspace",
+        "type": "object",
+        "description": "Workspace restored locally from caller data."
       },
       {
-        "name": "testNewPalette",
-        "type": "string",
-        "description": "Local-only field \"Test new palette\" for ReviewItemsGrid."
+        "name": "paletteTestResult",
+        "type": "object",
+        "description": "New palette test result derived locally from caller data."
       }
     ],
     "errors": [
       {
-        "code": "INVALID_CHAT_INPUT",
-        "when": "Chat input is invalid; the request fails without posting to POST /api/hub-home/chat."
-      },
-      {
-        "code": "CHAT_POST_FAILED",
-        "when": "The existing POST /api/hub-home/chat contract returns an error."
+        "code": "MALFORMED_REQUEST",
+        "when": "A request is malformed; it is rejected without side effects."
       }
     ]
   },
   "states": {
-    "initial": "loading",
+    "initial": "waiting",
     "terminal": [
-      "populated",
-      "empty",
-      "error"
+      "completed",
+      "failed"
     ],
     "nodes": [
       {
-        "id": "loading",
-        "description": "Loading Hub Agents page data."
+        "id": "waiting",
+        "description": "Waiting for a typed request."
       },
       {
-        "id": "populated",
-        "description": "Hub Agents page data and requested actions are available."
+        "id": "completed",
+        "description": "A typed request or local result was produced."
       },
       {
-        "id": "empty",
-        "description": "No Hub Agents page data is available."
-      },
-      {
-        "id": "error",
-        "description": "Loading or chat failed; invalid chat input fails without posting."
+        "id": "failed",
+        "description": "A malformed request was rejected without side effects."
       }
     ],
     "transitions": [
       {
-        "from": "loading",
-        "to": "populated",
-        "on": "data loaded"
+        "from": "waiting",
+        "to": "completed",
+        "on": "valid-request"
       },
       {
-        "from": "loading",
-        "to": "empty",
-        "on": "no data"
-      },
-      {
-        "from": "loading",
-        "to": "error",
-        "on": "load or chat failure"
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
       }
     ]
   },
@@ -396,66 +252,76 @@
         "handle-open-chat3",
         "handle-open-chat4"
       ],
-      "description": "Handle each Open chat port through the existing POST /api/hub-home/chat contract and return its receipt, with no new or invented API."
+      "description": "Produce typed open chat requests for POST /api/hub-home/chat."
     },
     {
-      "name": "local-review-fields",
+      "name": "local-loads",
       "steps": [
         "load-check-tablet-layout",
         "load-restore-workspace",
         "load-test-new-palette"
       ],
-      "description": "Supply local-only checkTabletLayout, restoreWorkspace and testNewPalette fields for ReviewItemsGrid on the client."
+      "description": "Derive tablet layout, restored workspace and palette test result locally from caller data."
     }
   ],
   "failures": [
     {
       "action": "handle-open-chat",
-      "failure": "Invalid chat input.",
-      "handling": "Fail without posting to POST /api/hub-home/chat and enter the error state."
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects and do not fabricate a response."
     },
     {
       "action": "handle-open-chat2",
-      "failure": "Invalid chat input.",
-      "handling": "Fail without posting to POST /api/hub-home/chat and enter the error state."
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects and do not fabricate a response."
     },
     {
       "action": "handle-open-chat3",
-      "failure": "Invalid chat input.",
-      "handling": "Fail without posting to POST /api/hub-home/chat and enter the error state."
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects and do not fabricate a response."
     },
     {
       "action": "handle-open-chat4",
-      "failure": "Invalid chat input.",
-      "handling": "Fail without posting to POST /api/hub-home/chat and enter the error state."
+      "failure": "Malformed request.",
+      "handling": "Reject without side effects and do not fabricate a response."
     },
     {
-      "action": "POST /api/hub-home/chat",
-      "failure": "The chat POST fails.",
-      "handling": "Surface the error and enter the error state; use no mock substitute for the real call."
+      "action": "load-check-tablet-layout",
+      "failure": "Malformed caller data.",
+      "handling": "Reject without side effects."
+    },
+    {
+      "action": "load-restore-workspace",
+      "failure": "Malformed caller data.",
+      "handling": "Reject without side effects."
+    },
+    {
+      "action": "load-test-new-palette",
+      "failure": "Malformed caller data.",
+      "handling": "Reject without side effects."
     }
   ],
   "data": [
     {
-      "name": "agentsPageData",
-      "owner": "AgentsFactory",
+      "name": "chat-requests",
+      "owner": "signed-in-user",
+      "fields": [
+        "openChat",
+        "openChat2",
+        "openChat3",
+        "openChat4"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "local-caller-data",
+      "owner": "signed-in-user",
       "fields": [
         "checkTabletLayout",
         "restoreWorkspace",
         "testNewPalette"
       ],
       "persistence": "memory"
-    },
-    {
-      "name": "chatReceipts",
-      "owner": "AgentsFactory",
-      "fields": [
-        "chatReceipt",
-        "chatReceipt2",
-        "chatReceipt3",
-        "chatReceipt4"
-      ],
-      "persistence": "external"
     }
   ]
 }
