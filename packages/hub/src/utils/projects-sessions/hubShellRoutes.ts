@@ -9,6 +9,7 @@ import type {
  * Plain routes from the HubPagesShell wiring output: the logo and Home go to
  * /home, then Tasks, Reminders, Agents, Projects, Scheduled, Plans, Settings
  * and Vault. The existing root page is also Home, so / activates Home too.
+ * Needs-you routes are part of Home, so they intentionally activate Home.
  */
 export const hubShellNavItems: readonly HubShellNavItem[] = [
 	{ id: 'home', label: 'Home', href: '/home' },
@@ -36,7 +37,7 @@ export function hubShellHref(id: HubNavId): string {
 /** @pure The active shell destination for a pathname, or null when frameless. */
 export function hubNavForPathname(pathname: string): HubNavId | null {
 	const segment = pathname.split('/').filter(Boolean)[0];
-	if (segment === undefined || segment === 'home') return 'home';
+	if (segment === undefined || segment === 'home' || segment === 'needs-you') return 'home';
 	const match = hubShellNavItems.find((item) => item.id === segment);
 	return match ? match.id : null;
 }

@@ -43,7 +43,9 @@ describe('hub shell plain routes', () => {
 			['/scheduled', 'scheduled'],
 			['/plans', 'plans'],
 			['/settings', 'settings'],
-			['/vault', 'vault']
+			['/vault', 'vault'],
+			['/needs-you', 'home'],
+			['/needs-you/ask-1', 'home']
 		];
 		for (const [pathname, nav] of cases) expect(hubNavForPathname(pathname)).toBe(nav);
 	});

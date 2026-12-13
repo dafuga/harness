@@ -21,6 +21,15 @@
 	font: 500 14px/1.2 inherit;
 	padding: 10px 12px;
 	border-radius: 10px;
+	text-decoration: none;
+}
+.hub-shell .nav-item:visited,
+.hub-shell .nav-item:hover {
+	text-decoration: none;
+}
+.hub-shell .nav-item:focus-visible {
+	outline: 2px solid #8a6200;
+	outline-offset: 2px;
 }
 .hub-shell .ico {
 	width: 18px;
