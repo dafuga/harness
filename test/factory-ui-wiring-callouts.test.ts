@@ -1,40 +1,24 @@
 import { test, expect } from 'vitest';
-import { dirname, join } from 'node:path';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import type { Browser } from '@playwright/test';
 import { withTempRepo } from './support/temporary';
 import {
 	emptyHtml,
+	fluoraArtboards,
 	fluoraDom,
 	fluoraHtml,
 	fluoraSelectors,
-	nudgeHtml
+	fluoraShared,
+	nudgeDom,
+	nudgeHtml,
+	writeFixtureFactory
 } from './support/fixtures/ui-wiring-callouts.fixture';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { mediaFacts } from '../src/utils/verification-evidence/mediaFacts';
 import inputs from '../output/built-factories/UIPlanFactory/plan-ui-mock.inputs.json';
-
-function write(root: string, file: string, content: string) {
-	const full = join(root, file);
-	mkdirSync(dirname(full), { recursive: true });
-	writeFileSync(full, content);
-}
-
-function writeFactory(
-	root: string,
-	name: string,
-	step: { id: string; inputs: string[]; outputs: string[] },
-	fnName: string
-) {
-	write(root, `designs/factories/${name}/factory.json`, JSON.stringify({ name, steps: [step] }));
-	write(
-		root,
-		`output/built-factories/${name}/steps/${step.id}/${step.id}.ts`,
-		`export async function ${fnName}(){return {}}`
-	);
-}
 
 async function measureDesignBoxes(browser: Browser) {
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -63,6 +47,34 @@ async function measureDesignBoxes(browser: Browser) {
 	}
 }
 
+function assertCalloutGeometry(
+	nodes: Array<{
+		selector: string;
+		missing: boolean;
+		stroke: string | null | undefined;
+		badge: { cx: number; cy: number; r: number };
+		box: { x: number; y: number; width: number; height: number };
+	}>,
+	realBoxes: Record<string, { x: number; y: number; width: number; height: number }>
+) {
+	expect(nodes).toHaveLength(6);
+	for (const node of nodes) {
+		const exp = realBoxes[node.selector];
+		expect(Math.abs(node.box.x - exp.x)).toBeLessThanOrEqual(2);
+		expect(Math.abs(node.box.y - exp.y)).toBeLessThanOrEqual(2);
+		expect(Math.abs(node.box.width - exp.width)).toBeLessThanOrEqual(2);
+		expect(Math.abs(node.box.height - exp.height)).toBeLessThanOrEqual(2);
+		const nx = Math.min(Math.max(node.badge.cx, node.box.x), node.box.x + node.box.width);
+		const ny = Math.min(Math.max(node.badge.cy, node.box.y), node.box.y + node.box.height);
+		expect(Math.hypot(node.badge.cx - nx, node.badge.cy - ny)).toBeGreaterThanOrEqual(node.badge.r);
+	}
+	expect(nodes.find((n) => n.selector === '#water-btn')?.stroke).toBe('#00746f');
+	expect(nodes.find((n) => n.selector === '#snooze-alert-btn')).toMatchObject({
+		missing: true,
+		stroke: '#d97706'
+	});
+}
+
 async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 	const realBoxes = await measureDesignBoxes(browser);
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -79,6 +91,11 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 				selector: el.getAttribute('data-callout-selector')!,
 				missing: el.getAttribute('data-callout-missing') === 'true',
 				stroke: el.querySelector('rect')?.getAttribute('stroke'),
+				badge: {
+					cx: Number(el.getAttribute('data-badge-cx')),
+					cy: Number(el.getAttribute('data-badge-cy')),
+					r: Number(el.getAttribute('data-badge-r'))
+				},
 				box: {
 					x: Number(el.getAttribute('data-box-x')),
 					y: Number(el.getAttribute('data-box-y')),
@@ -87,19 +104,14 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 				}
 			}))
 		);
-		expect(nodes).toHaveLength(6);
-		for (const node of nodes) {
-			const exp = realBoxes[node.selector];
-			expect(Math.abs(node.box.x - exp.x)).toBeLessThanOrEqual(2);
-			expect(Math.abs(node.box.y - exp.y)).toBeLessThanOrEqual(2);
-			expect(Math.abs(node.box.width - exp.width)).toBeLessThanOrEqual(2);
-			expect(Math.abs(node.box.height - exp.height)).toBeLessThanOrEqual(2);
-		}
-		expect(nodes.find((n) => n.selector === '#water-btn')?.stroke).toBe('#00746f');
-		expect(nodes.find((n) => n.selector === '#snooze-alert-btn')).toMatchObject({
-			missing: true,
-			stroke: '#d97706'
+		assertCalloutGeometry(nodes, realBoxes);
+		const layout = await desktopView.evaluate((viewEl) => {
+			const canvas = viewEl.querySelector('[data-callout-canvas]')!.getBoundingClientRect();
+			const legend = viewEl.querySelector('[data-callout-legend]')!.getBoundingClientRect();
+			return { canvasW: canvas.width, canvasBottom: canvas.bottom, legendTop: legend.top };
 		});
+		expect(layout.canvasW).toBeGreaterThanOrEqual(1100);
+		expect(layout.legendTop).toBeGreaterThanOrEqual(layout.canvasBottom - 2);
 		const legendText = await desktopView.locator('[data-callout-legend]').innerText();
 		expect(legendText).toContain('FluoraPlantFactory.water-plant');
 		expect(legendText).toContain('Missing');
@@ -119,22 +131,15 @@ const fluoraPlanInputs = {
 	kind: 'page',
 	'target name': 'FluoraPlantCare',
 	planModel: 'claude-sonnet-4-6:medium',
-	designArtboards: [
-		{ name: 'FluoraPlantCare desktop', html: fluoraHtml, viewport: 'desktop' },
-		{ name: 'FluoraPlantCare tablet', html: fluoraHtml, viewport: 'tablet' },
-		{ name: 'FluoraPlantCare phone', html: fluoraHtml, viewport: 'phone' }
-	],
+	designArtboards: fluoraArtboards,
 	stateArtboards: [{ name: 'FluoraPlantCare — empty', state: 'empty', html: emptyHtml }],
-	'plan-shared output': [
-		{ name: 'PlantMoistureCard', path: 'src/components/PlantMoistureCard.svelte' },
-		{ name: 'SoilAlertBanner', path: 'src/components/SoilAlertBanner.svelte' }
-	],
+	'plan-shared output': fluoraShared,
 	domElements: fluoraDom
 };
 
 test('UIPlanFactory captures DOM callouts per page and component across desktop, tablet, and phone with amber missing factories, model, and state thumbnails', async () =>
 	withTempRepo(async ({ root }) => {
-		writeFactory(
+		writeFixtureFactory(
 			root,
 			'FluoraPlantFactory',
 			{
@@ -178,7 +183,7 @@ test('UIPlanFactory captures DOM callouts per page and component across desktop,
 
 test('UIPlanFactory renders standalone Nudge component views at desktop, tablet, and phone and records plan model', async () =>
 	withTempRepo(async ({ root }) => {
-		writeFactory(
+		writeFixtureFactory(
 			root,
 			'NudgeFactory',
 			{ id: 'snooze-nudge', inputs: ['snooze'], outputs: ['nextFireAt'] },
@@ -191,11 +196,7 @@ test('UIPlanFactory renders standalone Nudge component views at desktop, tablet,
 				kind: 'component',
 				'target name': 'NudgeBanner',
 				designArtboards: [{ name: 'NudgeBanner', html: nudgeHtml }],
-				domElements: [
-					{ tag: 'span', selector: '#next-fire', field: 'nextFireAt' },
-					{ tag: 'button', selector: '#snooze', label: 'Snooze' },
-					{ tag: 'button', selector: '#dismiss', label: 'Dismiss' }
-				]
+				domElements: nudgeDom
 			},
 			flow: 'plan-ui-mock',
 			mock: true,

@@ -7,7 +7,7 @@ import type { FactoryStepFn } from './factoryBuild.types';
 import { captureAnnotatedViews } from './uiWiringCapture';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { discoverCatalog } from './uiWiringDiscovery';
-import { proposeUiWiring } from './uiWiringPropose';
+import { hydrateManifestObject, mergeInferredProposal, wrapManifestDeps } from './uiWiringManifest';
 import { planUi, uiStates, wiring } from './uiWiringPlan';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
@@ -72,22 +72,27 @@ function planWriter(deps: unknown, plan: z.infer<typeof wiring>) {
 		writer(action, { ...req, content: decorate(plan, req.path, req.content) });
 	return { ...host, [write]: Object.assign(wrapped, writer) };
 }
+function inferredWiring(value: unknown) {
+	const rec = inferred(value);
+	if (!rec) return undefined;
+	if (rec.uiWiring) return rec.uiWiring;
+	const dn = record.safeParse(rec.dataNeeds).data;
+	return dn?.uiWiring;
+}
 async function resolvePlan(
-	root: string,
-	cfg: FactoryRunConfig,
-	ctx: FactoryRunContext,
+	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
 	input: Record<string, unknown>
 ) {
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
-		input.uiWiring ?? inferred(input[infer])?.uiWiring ?? proposeUiWiring(root, input);
+		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
 	const base = wiring.parse({
-		...planUi(root, target, planningInventory(input), proposal),
+		...planUi(ctx.root, target, planningInventory(input), proposal),
 		kind,
-		model: resolvePlanModel(cfg, ctx, input)
+		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
 	});
-	const captured = await captureAnnotatedViews(root, input, base);
+	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	return wiring.parse({
 		...base,
 		...(captured.views.length ? { views: captured.views } : {}),
@@ -95,12 +100,12 @@ async function resolvePlan(
 	});
 }
 async function save(
-	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext },
+	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
 	fn: FactoryStepFn,
 	input: Record<string, unknown>,
 	deps: unknown
 ) {
-	const plan = await resolvePlan(ctx.root, ctx.cfg, ctx.run, input);
+	const plan = await resolvePlan(ctx, input);
 	const result = record.parse(await fn(input, planWriter(deps, plan)));
 	for (const key of ['plan.md', 'plan.txt', 'plan.json'])
 		if (key in result) result[key] = decorate(plan, key, result[key]);
@@ -180,12 +185,26 @@ export function wireStep(
 		const { fn } = loaded;
 		const root = options.uiProjectRoot ?? cfg.root;
 		const operation = cfg.spec.name + '/' + step;
+		if (operation === 'UIPlanFactory/load-and-capture') {
+			loaded.fn = (input, deps) => {
+				const hydrated = {
+					...input,
+					...(input.manifest ? { manifest: hydrateManifestObject(root, input.manifest) } : {})
+				};
+				return fn(hydrated, wrapManifestDeps(root, deps));
+			};
+		}
 		if (operation === 'UIPlanFactory/infer-data') {
 			loaded.fn = (input, deps) => fn(input, promptModel(deps, instruction(root, input)));
 		}
 		if (operation === 'UIPlanFactory/save-plan') {
 			loaded.fn = async (input, deps) => {
-				const { plan, result } = await save({ root, cfg, run: ctx }, fn, input, deps);
+				const { plan, result } = await save(
+					{ root, cfg, run: ctx, model: options.model },
+					fn,
+					input,
+					deps
+				);
 				await publishWiringArtifacts(cfg, ctx, plan);
 				return result;
 			};

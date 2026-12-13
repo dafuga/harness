@@ -1,3 +1,6 @@
+import { dirname, join } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
 export const fluoraHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fluora Plant Care</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px/1.4 system-ui;background:#f4f7f2;color:#1b2a1f;padding:24px}
@@ -70,3 +73,38 @@ export const fluoraDom = [
 		component: 'src/components/SoilAlertBanner.svelte'
 	}
 ];
+
+export const fluoraArtboards = [
+	{ name: 'FluoraPlantCare desktop', html: fluoraHtml, viewport: 'desktop' },
+	{ name: 'FluoraPlantCare tablet', html: fluoraHtml, viewport: 'tablet' },
+	{ name: 'FluoraPlantCare phone', html: fluoraHtml, viewport: 'phone' }
+];
+
+export const fluoraShared = [
+	{ name: 'PlantMoistureCard', path: 'src/components/PlantMoistureCard.svelte' },
+	{ name: 'SoilAlertBanner', path: 'src/components/SoilAlertBanner.svelte' }
+];
+
+export const nudgeDom = [
+	{ tag: 'span', selector: '#next-fire', field: 'nextFireAt' },
+	{ tag: 'button', selector: '#snooze', label: 'Snooze' },
+	{ tag: 'button', selector: '#dismiss', label: 'Dismiss' }
+];
+
+export function writeFixtureFactory(
+	root: string,
+	name: string,
+	step: { id: string; inputs: string[]; outputs: string[] },
+	fnName: string
+) {
+	const write = (file: string, content: string) => {
+		const full = join(root, file);
+		mkdirSync(dirname(full), { recursive: true });
+		writeFileSync(full, content);
+	};
+	write(`designs/factories/${name}/factory.json`, JSON.stringify({ name, steps: [step] }));
+	write(
+		`output/built-factories/${name}/steps/${step.id}/${step.id}.ts`,
+		`export async function ${fnName}(){return {}}`
+	);
+}

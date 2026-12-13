@@ -71,9 +71,10 @@ export const stateThumbnailSchema = z.strictObject({
 export function resolvePlanModel(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
-	input: Record<string, unknown>
+	input: Record<string, unknown>,
+	explicitModel?: string
 ): string {
-	for (const raw of [input.planModel, input.model]) {
+	for (const raw of [input.planModel, input.model, explicitModel]) {
 		if (typeof raw === 'string' && raw.trim()) return raw.trim();
 	}
 	const models = [...new Set((ctx.tally.tokenCalls ?? []).map((c) => c.model).filter(Boolean))];
