@@ -1,0 +1,292 @@
+{
+	"schemaVersion": 1,
+	"name": "TaskDetailFactory",
+	"summary": "Supplies Hub TaskDetail view fields and actions from an authorized selected board card in liveOverview.board.cards[], preserving blocked/offline states and existing overlay/navigation seams without network writes.",
+	"context": {
+		"app": "hub",
+		"environment": "live",
+		"actsFor": "Hub user viewing a selected authorized task card in Tasks",
+		"readableData": [
+			"authorized liveOverview.board.cards[] snapshot",
+			"selectedItemId and selectedBoard",
+			"agent chat overlay availability and offline status"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 0.25,
+		"reserveBeforeCallUsd": 0.05,
+		"onCap": "stop"
+	},
+	"permissions": [],
+	"parallelGroups": [],
+	"steps": [
+		{
+			"id": "read-card",
+			"summary": "Find the selected authorized card in liveOverview.board.cards[], format title via boardTitle, and extract project, id, agent, currentWork, newest authorized note, state, rowStatus and startedAt.",
+			"inputs": ["cards", "selectedItemId", "authorized"],
+			"outputs": [
+				"project",
+				"title",
+				"id",
+				"agent",
+				"currentWork",
+				"latestNote",
+				"state",
+				"rowStatus",
+				"startedAt"
+			],
+			"after": [],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "mock-read-card",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "present-card",
+			"summary": "Derive project mark from project identity (text fallback when no mark exists), normalize status from row.state and row.status preserving blocked and offline, and format started via boardTime omitting absent dates.",
+			"inputs": ["project", "state", "rowStatus", "startedAt", "now"],
+			"outputs": ["mark", "status", "started"],
+			"after": ["read-card"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "mock-present-card",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "resolve-chat",
+			"summary": "Determine whether agent chat is available by requiring an eligible task target, an available chat handler and online status; never substitute Chief.",
+			"inputs": ["id", "title", "agent", "chatHandlerAvailable", "offline"],
+			"outputs": ["chatAvailable", "chatTarget"],
+			"after": ["read-card"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "mock-resolve-chat",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "open-chat",
+			"summary": "Handle onOpenChat by passing selected itemId and title to the existing agent chat overlay only when chatAvailable is true; perform no write on open.",
+			"inputs": ["onOpenChat", "id", "title", "chatAvailable", "chatTarget"],
+			"outputs": ["chatOpened", "openedTarget"],
+			"after": ["resolve-chat"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "mock-open-chat",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "close-detail",
+			"summary": "Handle onBack by clearing the selected task id and returning to the same selected board with no network write.",
+			"inputs": ["onBack", "selectedBoard"],
+			"outputs": ["selectedItemId", "returnBoard"],
+			"after": ["read-card"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture",
+				"fixture": "mock-close-detail",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": false,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "cards",
+				"type": "array",
+				"description": "Authorized liveOverview.board.cards[] list."
+			},
+			{
+				"name": "selectedItemId",
+				"type": "string",
+				"description": "Selected task item identifier."
+			},
+			{
+				"name": "authorized",
+				"type": "boolean",
+				"description": "Whether the current viewer is authorized to read the board and notes."
+			},
+			{
+				"name": "selectedBoard",
+				"type": "string",
+				"description": "Board identifier to return to on Back."
+			},
+			{
+				"name": "chatHandlerAvailable",
+				"type": "boolean",
+				"description": "Whether the existing agent chat overlay handler is available."
+			},
+			{
+				"name": "offline",
+				"type": "boolean",
+				"description": "Whether the linked computer is offline."
+			}
+		],
+		"outputs": [
+			{
+				"name": "project",
+				"type": "string",
+				"description": "Selected task project name."
+			},
+			{
+				"name": "mark",
+				"type": "string",
+				"description": "Derived project mark or text fallback."
+			},
+			{
+				"name": "title",
+				"type": "string",
+				"description": "Formatted task title via boardTitle."
+			},
+			{
+				"name": "status",
+				"type": "string",
+				"description": "Normalized task status preserving blocked and offline."
+			},
+			{
+				"name": "id",
+				"type": "string",
+				"description": "Selected task itemId."
+			},
+			{
+				"name": "agent",
+				"type": "string",
+				"description": "Assigned agent owner when present."
+			},
+			{
+				"name": "started",
+				"type": "string",
+				"description": "Formatted start time via boardTime, empty when absent."
+			},
+			{
+				"name": "currentWork",
+				"type": "string",
+				"description": "Current work summary when supplied."
+			},
+			{
+				"name": "latestNote",
+				"type": "string",
+				"description": "Newest authorized note text by timestamp."
+			},
+			{
+				"name": "chatAvailable",
+				"type": "boolean",
+				"description": "Whether Open agent chat is enabled."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_INPUT",
+				"when": "Required card selection or board payload is missing or malformed."
+			},
+			{
+				"code": "TASK_NOT_FOUND",
+				"when": "No authorized task card matches selectedItemId."
+			},
+			{
+				"code": "CHAT_UNAVAILABLE",
+				"when": "onOpenChat is invoked without an eligible target or available handler."
+			}
+		]
+	},
+	"states": {
+		"initial": "loading",
+		"terminal": ["populated", "empty", "error"],
+		"nodes": [
+			{ "id": "loading", "description": "Opening a selected task." },
+			{ "id": "populated", "description": "Matching authorized card ready." },
+			{ "id": "empty", "description": "No visible matching item." },
+			{ "id": "error", "description": "Board read or validation failed." }
+		],
+		"transitions": [
+			{ "from": "loading", "to": "populated", "on": "card-found" },
+			{ "from": "loading", "to": "empty", "on": "card-missing" },
+			{ "from": "loading", "to": "error", "on": "read-failed" }
+		]
+	},
+	"flows": [
+		{
+			"name": "task-detail-view",
+			"steps": ["read-card", "present-card", "resolve-chat", "open-chat", "close-detail"],
+			"description": "Load, present and bind the selected authorized TaskDetail card and its Back/Open chat actions."
+		}
+	],
+	"failures": [
+		{
+			"action": "read-card",
+			"failure": "Selected task is absent or unauthorized.",
+			"handling": "Return TASK_NOT_FOUND so the UI renders Task unavailable with Back to Tasks."
+		},
+		{
+			"action": "open-chat",
+			"failure": "No eligible agent chat destination or handler.",
+			"handling": "Return CHAT_UNAVAILABLE without substituting Chief."
+		}
+	],
+	"data": [
+		{
+			"name": "TaskDetailCard",
+			"owner": "hub",
+			"fields": [
+				"id",
+				"project",
+				"mark",
+				"title",
+				"status",
+				"agent",
+				"started",
+				"currentWork",
+				"latestNote",
+				"chatAvailable"
+			],
+			"persistence": "memory"
+		}
+	]
+}

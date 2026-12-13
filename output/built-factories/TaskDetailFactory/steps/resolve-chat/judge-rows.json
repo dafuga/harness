@@ -1,0 +1,30 @@
+[
+	{
+		"id": "resolve-chat:call",
+		"lane": "call",
+		"description": "Verify resolve-chat returns declared outputs [chatAvailable, chatTarget] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"id",
+			"title",
+			"agent",
+			"chatHandlerAvailable",
+			"offline"
+		],
+		"expectedOutputFields": [
+			"chatAvailable",
+			"chatTarget"
+		],
+		"fixture": "mock-resolve-chat"
+	},
+	{
+		"id": "resolve-chat:failure",
+		"lane": "failure",
+		"description": "Verify resolve-chat honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-resolve-chat"
+	}
+]

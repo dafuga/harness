@@ -1,0 +1,400 @@
+{
+	"mode": "MOCK",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ReadCard",
+			"stepId": "read-card",
+			"unitId": "adapter.taskdetailfactory-read-card",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797119883873,
+			"finishedAt": 1797119883951,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-card:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [project, title, id, agent, currentWork, latestNote, state, rowStatus, startedAt] for success.",
+					"sample": {
+						"cards": [
+							{
+								"project": "harness",
+								"row": {
+									"itemId": "task-891",
+									"title": "Review https://github.com/org/harness/pull/128 on TaskDetail",
+									"owner": "Ada",
+									"now": "Wiring TaskDetail step adapters",
+									"state": "running",
+									"status": "active",
+									"startedAt": "2026-12-12T22:15:00Z"
+								},
+								"notes": [
+									{
+										"at": "2026-12-12T22:20:00Z",
+										"text": "Started reading board card"
+									},
+									{
+										"at": "2026-12-12T22:45:00Z",
+										"text": "Verified authorized note extraction"
+									}
+								]
+							},
+							{
+								"project": "hub",
+								"row": {
+									"itemId": "task-892",
+									"title": "Polish board header",
+									"owner": "Grace",
+									"now": "Queued",
+									"state": "queued",
+									"status": "queued",
+									"startedAt": ""
+								},
+								"notes": []
+							}
+						],
+						"selectedItemId": "task-891",
+						"authorized": true
+					}
+				},
+				{
+					"rowId": "read-card:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 25.372,
+				"memoryBytes": 11951112,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/read-card/read-card.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/read-card/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/read-card/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "CloseDetail",
+			"stepId": "close-detail",
+			"unitId": "adapter.taskdetailfactory-close-detail",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797119883951,
+			"finishedAt": 1797119883969,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "close-detail:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selectedItemId, returnBoard] for success.",
+					"sample": {
+						"onBack": "closeTaskDetail",
+						"selectedBoard": "active"
+					}
+				},
+				{
+					"rowId": "close-detail:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				},
+				{
+					"rowId": "close-detail:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [selectedItemId, returnBoard] for transition.",
+					"sample": {
+						"onBack": "closeTaskDetail",
+						"selectedBoard": "active"
+					}
+				},
+				{
+					"rowId": "close-detail:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [selectedItemId, returnBoard] for success.",
+					"sample": {
+						"onBack": "closeTaskDetail",
+						"selectedBoard": "active"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 15.341,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/close-detail/close-detail.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/close-detail/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/close-detail/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "PresentCard",
+			"stepId": "present-card",
+			"unitId": "adapter.taskdetailfactory-present-card",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797119883955,
+			"finishedAt": 1797119883971,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "present-card:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [mark, status, started] for success.",
+					"sample": {
+						"project": "harness",
+						"state": "running",
+						"rowStatus": "active",
+						"startedAt": "2026-12-12T22:15:00Z",
+						"now": 1797119700000
+					}
+				},
+				{
+					"rowId": "present-card:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 11.508,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/present-card/present-card.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/present-card/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/present-card/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ResolveChat",
+			"stepId": "resolve-chat",
+			"unitId": "adapter.taskdetailfactory-resolve-chat",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797119883963,
+			"finishedAt": 1797119883973,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "resolve-chat:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [chatAvailable, chatTarget] for success.",
+					"sample": {
+						"id": "task-891",
+						"title": "Review github.com on TaskDetail",
+						"agent": "Ada",
+						"chatHandlerAvailable": true,
+						"offline": false
+					}
+				},
+				{
+					"rowId": "resolve-chat:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 8.181,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/resolve-chat/resolve-chat.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/resolve-chat/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/resolve-chat/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "OpenChat",
+			"stepId": "open-chat",
+			"unitId": "adapter.taskdetailfactory-open-chat",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797119883973,
+			"finishedAt": 1797119883980,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "open-chat:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [chatOpened, openedTarget] for success.",
+					"sample": {
+						"onOpenChat": "openAgentChatOverlay",
+						"id": "task-891",
+						"title": "Review github.com on TaskDetail",
+						"chatAvailable": true,
+						"chatTarget": {
+							"itemId": "task-891",
+							"title": "Review github.com on TaskDetail",
+							"agent": "Ada"
+						}
+					}
+				},
+				{
+					"rowId": "open-chat:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 5.485,
+				"memoryBytes": 1538604,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/open-chat/open-chat.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/open-chat/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/steps/open-chat/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "TaskDetailFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [],
+	"judgeHash": "7f3520b41e80ab3a0254769e0f4ad3fe878ba4668832c004fff0da1381797d22",
+	"waves": [
+		[
+			"read-card"
+		],
+		[
+			"close-detail",
+			"present-card",
+			"resolve-chat"
+		],
+		[
+			"open-chat"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "TaskDetailFactory",
+		"runId": "build-mxl2s159",
+		"mode": "mock",
+		"commit": "e327d335840db9c8b9407162d48bb3f99d3753ca",
+		"recordedAt": "2026-12-12T23:58:03.990Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "read-card",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 78
+			},
+			{
+				"stepId": "present-card",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 16
+			},
+			{
+				"stepId": "resolve-chat",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 10
+			},
+			{
+				"stepId": "open-chat",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "close-detail",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 18
+			}
+		]
+	},
+	"pr": {
+		"opened": false,
+		"branch": "factory/TaskDetailFactory",
+		"title": "feat: build factory TaskDetailFactory",
+		"body": "Factory TaskDetailFactory built from its approved plan.\n- read-card: 2 rows passed, 0 attempt(s)\n- close-detail: 4 rows passed, 0 attempt(s)\n- present-card: 2 rows passed, 0 attempt(s)\n- resolve-chat: 2 rows passed, 0 attempt(s)\n- open-chat: 2 rows passed, 0 attempt(s)",
+		"files": [
+			"output/built-factories/TaskDetailFactory/steps/read-card/read-card.ts",
+			"output/built-factories/TaskDetailFactory/steps/read-card/judge-rows.json",
+			"output/built-factories/TaskDetailFactory/steps/read-card/samples.json",
+			"output/built-factories/TaskDetailFactory/steps/close-detail/close-detail.ts",
+			"output/built-factories/TaskDetailFactory/steps/close-detail/judge-rows.json",
+			"output/built-factories/TaskDetailFactory/steps/close-detail/samples.json",
+			"output/built-factories/TaskDetailFactory/steps/present-card/present-card.ts",
+			"output/built-factories/TaskDetailFactory/steps/present-card/judge-rows.json",
+			"output/built-factories/TaskDetailFactory/steps/present-card/samples.json",
+			"output/built-factories/TaskDetailFactory/steps/resolve-chat/resolve-chat.ts",
+			"output/built-factories/TaskDetailFactory/steps/resolve-chat/judge-rows.json",
+			"output/built-factories/TaskDetailFactory/steps/resolve-chat/samples.json",
+			"output/built-factories/TaskDetailFactory/steps/open-chat/open-chat.ts",
+			"output/built-factories/TaskDetailFactory/steps/open-chat/judge-rows.json",
+			"output/built-factories/TaskDetailFactory/steps/open-chat/samples.json"
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/TaskDetailFactory/receipt.json"
+}

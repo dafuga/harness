@@ -1,0 +1,43 @@
+[
+	{
+		"id": "close-detail:call",
+		"lane": "call",
+		"description": "Verify close-detail returns declared outputs [selectedItemId, returnBoard] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onBack",
+			"selectedBoard"
+		],
+		"expectedOutputFields": [
+			"selectedItemId",
+			"returnBoard"
+		],
+		"fixture": "mock-close-detail"
+	},
+	{
+		"id": "close-detail:failure",
+		"lane": "failure",
+		"description": "Verify close-detail honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-close-detail"
+	},
+	{
+		"id": "close-detail:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [populated, empty, error].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "close-detail:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against TaskDetailFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]
