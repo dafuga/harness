@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadProjectApps",
+  "summary": "Reads declared project platform apps with verified passed TestFactory home-page screenshot URLs or null for the authenticated project member.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "owner",
+    "readableData": [
+      "harness.platforms.json",
+      "verified-home-screenshots"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "data:read",
+      "scope": "project",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-project-apps",
+      "summary": "Validate projectId, require authenticated tenant membership, and read platform apps with verified passed home screenshots.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "commit"
+      ],
+      "outputs": [
+        "apps"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "projectId",
+        "type": "string",
+        "description": "Validated nonempty safe slug identifying the project in GET /api/projects/:projectId/apps."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "Optional pinned SHA for the project registry snapshot."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "apps",
+        "type": "object",
+        "description": "{ apps: Array<{ id: string; name: string; screenshot: string | null }> } with one entry per declared platform app."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "The caller is anonymous or lacks an authenticated session and tenant membership (401)."
+      },
+      {
+        "code": "INVALID_INPUT",
+        "when": "projectId is malformed and not a nonempty safe slug (400)."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an authenticated project request."
+      },
+      {
+        "id": "reading",
+        "description": "Validating projectId and membership and reading ProjectAppsData."
+      },
+      {
+        "id": "completed",
+        "description": "Returned typed apps with verified passed screenshots or null."
+      },
+      {
+        "id": "failed",
+        "description": "Request rejected with UNAUTHENTICATED or INVALID_INPUT."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-project-apps"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "apps-read"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "validation-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-project-apps",
+      "steps": [
+        "read-project-apps"
+      ],
+      "description": "Validate projectId and authenticated tenant membership, then return one typed entry per declared platform app from harness.platforms.json with its verified passed TestFactory home screenshot URL or null."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-project-apps",
+      "failure": "Anonymous caller without authenticated session and tenant membership",
+      "handling": "Reject with UNAUTHENTICATED (401) and return no apps."
+    },
+    {
+      "action": "read-project-apps",
+      "failure": "Malformed projectId that is not a nonempty safe slug",
+      "handling": "Reject with INVALID_INPUT (400) and return no apps."
+    },
+    {
+      "action": "read-project-apps",
+      "failure": "No verified passed TestFactory home-page capture exists for an app",
+      "handling": "Return screenshot null for that app; never substitute design artboards or mock screenshots."
+    }
+  ],
+  "data": [
+    {
+      "name": "project-platforms",
+      "owner": "Harness Hub",
+      "fields": [
+        "id",
+        "name"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "verified-home-screenshots",
+      "owner": "Harness Hub",
+      "fields": [
+        "id",
+        "screenshot"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
