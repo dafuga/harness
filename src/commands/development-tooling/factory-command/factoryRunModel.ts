@@ -174,7 +174,11 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 		);
 		return JSON.stringify(Object.fromEntries(entries));
 	}
-	if (name === 'UIPlanFactory' && step === 'plan-sections' && spec.inputs?.length) {
+	if (
+		name === 'UIPlanFactory' &&
+		['plan-sections', 'select-and-crop'].includes(step) &&
+		spec.inputs?.length
+	) {
 		const keys = new Set(spec.inputs);
 		return JSON.stringify(
 			Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)))
@@ -209,7 +213,12 @@ export function paidStepModel(
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
 		> & { facts: Record<string, unknown> }
 	) => {
-		const fields = stepFields(outputs, model, example);
+		const fields = stepFields(
+			outputs,
+			model,
+			example,
+			ctx.spec.name === 'UIPlanFactory' && step.id === 'select-and-crop' ? request.facts : undefined
+		);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
