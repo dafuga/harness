@@ -1,0 +1,224 @@
+{
+	"schemaVersion": 1,
+	"name": "ProjectDetailFactory",
+	"summary": "Supplies Hub ProjectDetail view fields and actions from authorized Harness project APIs and snapshots without writing to tracker or guessing unavailable app destinations.",
+	"context": {
+		"app": "hub",
+		"environment": "live",
+		"actsFor": "Hub user viewing an authorized shared project",
+		"readableData": [
+			"authorized GET /api/projects list",
+			"authorized GET /api/projects/{id}/snapshot entities and commits",
+			"local tab and selection state"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 0.25,
+		"reserveBeforeCallUsd": 0.05,
+		"onCap": "stop"
+	},
+	"permissions": [],
+	"parallelGroups": [],
+	"steps": [
+		{
+			"id": "select-project",
+			"summary": "Resolve the selected authorized project by id from the actor's projects list.",
+			"inputs": ["projects", "selectedProjectId", "authorized"],
+			"outputs": ["projectId", "name", "repositoryLabel", "active"],
+			"after": [],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-select-project", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "present-project",
+			"summary": "Derive project monogram mark from visible name and authorized repository label description.",
+			"inputs": ["name", "repositoryLabel"],
+			"outputs": ["mark", "description"],
+			"after": ["select-project"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-present-project", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "read-apps",
+			"summary": "Group authorized page and component entities by app without guessing unavailable platforms.",
+			"inputs": ["projectId", "entities", "authorized"],
+			"outputs": ["apps", "id", "name", "platform"],
+			"after": ["select-project"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-read-apps", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "resolve-access",
+			"summary": "Determine canOpenProject for an active authorized project and app availability when destination is supplied.",
+			"inputs": ["projectId", "active", "authorized", "appDestination"],
+			"outputs": ["canOpenProject", "available"],
+			"after": ["read-apps"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-resolve-access", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "present-app",
+			"summary": "Return neutral iconKind when app metadata is absent and Open or Unavailable actionLabel according to access.",
+			"inputs": ["id", "name", "available", "iconMetadata"],
+			"outputs": ["iconKind", "actionLabel"],
+			"after": ["resolve-access"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-present-app", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "read-history",
+			"summary": "Expose authorized commits collection with shortCommit hash, subject and formatted authoredAt.",
+			"inputs": ["projectId", "commits", "authorized", "now"],
+			"outputs": ["historyAvailable", "commitHash", "subject", "authoredAt"],
+			"after": ["select-project"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-read-history", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "select-tab",
+			"summary": "Handle onApps and onHistory locally, defaulting to Apps and resetting to Apps when project changes.",
+			"inputs": ["onApps", "onHistory", "currentTab", "previousProjectId", "projectId"],
+			"outputs": ["selectedTab"],
+			"after": ["select-project"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-select-tab", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "open-project",
+			"summary": "Handle onOpenProject using the current authorized project id only (/projects/{id}/harness/pages).",
+			"inputs": ["onOpenProject", "projectId", "canOpenProject"],
+			"outputs": ["route", "opened"],
+			"after": ["resolve-access"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-open-project", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "open-app",
+			"summary": "Handle onOpenApp only when an authorized app destination is supplied; stay disabled otherwise.",
+			"inputs": ["onOpenApp", "id", "available", "appDestination"],
+			"outputs": ["opened", "destination"],
+			"after": ["resolve-access"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-open-app", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		},
+		{
+			"id": "close-detail",
+			"summary": "Handle onBack by clearing selected project and returning to the projects list without tracker writes.",
+			"inputs": ["onBack"],
+			"outputs": ["selectedProjectId", "returnView"],
+			"after": ["select-project"],
+			"placement": "client",
+			"outsideActions": [],
+			"failurePolicy": "stop",
+			"mock": { "mode": "fixture", "fixture": "mock-close-detail", "refusePaidCalls": true },
+			"receipt": { "recordCost": false, "recordInputsHash": true, "resumable": true },
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{ "name": "projects", "type": "array", "description": "Authorized projects list." },
+			{ "name": "selectedProjectId", "type": "string", "description": "Selected project id." },
+			{ "name": "authorized", "type": "boolean", "description": "Whether actor has project access." }
+		],
+		"outputs": [
+			{ "name": "projectId", "type": "string", "description": "Authorized project id." },
+			{ "name": "name", "type": "string", "description": "Project display name." },
+			{ "name": "apps", "type": "array", "description": "Grouped app tiles." }
+		],
+		"errors": [
+			{ "code": "INVALID_INPUT", "when": "Required project or selection input is missing." },
+			{ "code": "PROJECT_NOT_FOUND", "when": "Selected project is absent or unauthorized." },
+			{ "code": "DESTINATION_UNAVAILABLE", "when": "Open action invoked without an authorized destination." }
+		]
+	},
+	"states": {
+		"initial": "loading",
+		"terminal": ["populated", "empty", "error"],
+		"nodes": [
+			{ "id": "loading", "description": "Loading selected project snapshot." },
+			{ "id": "populated", "description": "Authorized project inventory ready." },
+			{ "id": "empty", "description": "Project unavailable or no apps." },
+			{ "id": "error", "description": "Project snapshot read failed." }
+		],
+		"transitions": [
+			{ "from": "loading", "to": "populated", "on": "loaded" },
+			{ "from": "loading", "to": "empty", "on": "missing" },
+			{ "from": "loading", "to": "error", "on": "failed" }
+		]
+	},
+	"flows": [
+		{
+			"name": "project-detail-view",
+			"steps": [
+				"select-project",
+				"present-project",
+				"read-apps",
+				"resolve-access",
+				"present-app",
+				"read-history",
+				"select-tab",
+				"open-project",
+				"open-app",
+				"close-detail"
+			],
+			"description": "Load, present and bind an authorized Hub ProjectDetail view."
+		}
+	],
+	"failures": [
+		{
+			"action": "select-project",
+			"failure": "Selected project is missing or unauthorized.",
+			"handling": "Return PROJECT_NOT_FOUND."
+		},
+		{
+			"action": "open-app",
+			"failure": "No authorized per-app destination exists.",
+			"handling": "Return DESTINATION_UNAVAILABLE and keep tile disabled."
+		}
+	],
+	"data": [
+		{
+			"name": "ProjectDetailSnapshot",
+			"owner": "hub",
+			"fields": ["projectId", "name", "mark", "description", "apps", "selectedTab", "historyAvailable"],
+			"persistence": "memory"
+		}
+	]
+}
