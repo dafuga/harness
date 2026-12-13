@@ -1,38 +1,35 @@
 {
   "schemaVersion": 1,
   "name": "ReadProjectApps",
-  "summary": "Reads declared project platform apps with verified passed TestFactory home-page screenshot URLs or null for the authenticated project member.",
+  "summary": "Reads project apps from hub_project_apps for an authenticated project member and returns each app id, name, and verified passed TestFactory home screenshot URL or null.",
   "context": {
     "app": "Harness Hub",
     "environment": "mock",
-    "actsFor": "owner",
+    "actsFor": "authenticated project member",
     "readableData": [
-      "harness.platforms.json",
-      "verified-home-screenshots"
+      "hub_project_apps"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
   "permissions": [
     {
-      "action": "data:read",
-      "scope": "project",
+      "action": "d1:read",
+      "scope": "hub_project_apps",
       "limits": {
-        "maxPerRun": 1,
-        "readOnly": true
+        "maxPerRun": 1
       }
     }
   ],
   "steps": [
     {
       "id": "read-project-apps",
-      "summary": "Validate projectId, require authenticated tenant membership, and read platform apps with verified passed home screenshots.",
+      "summary": "Read apps for the validated projectId from hub_project_apps via ProjectAppsData and return id, name, and screenshot for each app.",
       "kind": "code",
       "inputs": [
-        "projectId",
-        "commit"
+        "projectId"
       ],
       "outputs": [
         "apps"
@@ -40,7 +37,10 @@
       "placement": "server",
       "mock": {
         "mode": "fixture"
-      }
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
     }
   ],
   "interface": {
@@ -48,71 +48,70 @@
       {
         "name": "projectId",
         "type": "string",
-        "description": "Validated nonempty safe slug identifying the project in GET /api/projects/:projectId/apps."
-      },
-      {
-        "name": "commit",
-        "type": "string",
-        "description": "Optional pinned SHA for the project registry snapshot."
+        "description": "Validated nonempty safe slug identifying the project."
       }
     ],
     "outputs": [
       {
         "name": "apps",
-        "type": "object",
-        "description": "{ apps: Array<{ id: string; name: string; screenshot: string | null }> } with one entry per declared platform app."
+        "type": "Array<{ id: string; name: string; screenshot: string | null }>",
+        "description": "Apps belonging to the project, each with id, name, and verified passed TestFactory home screenshot URL or null."
       }
     ],
     "errors": [
       {
         "code": "UNAUTHENTICATED",
-        "when": "The caller is anonymous or lacks an authenticated session and tenant membership (401)."
+        "when": "401: no authenticated session."
       },
       {
         "code": "INVALID_INPUT",
-        "when": "projectId is malformed and not a nonempty safe slug (400)."
+        "when": "400: projectId is missing, empty, or not a valid safe slug."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "404: project does not exist or the authenticated caller is not a member of that project, with the exact same code and message for both cases."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "completed",
+      "done",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for an authenticated project request."
+        "description": "Waiting for an authenticated request with a projectId."
       },
       {
         "id": "reading",
-        "description": "Validating projectId and membership and reading ProjectAppsData."
+        "description": "Validating input and reading hub_project_apps for the project."
       },
       {
-        "id": "completed",
-        "description": "Returned typed apps with verified passed screenshots or null."
+        "id": "done",
+        "description": "Apps returned."
       },
       {
         "id": "failed",
-        "description": "Request rejected with UNAUTHENTICATED or INVALID_INPUT."
+        "description": "Request rejected with UNAUTHENTICATED, INVALID_INPUT, or NOT_FOUND."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
         "to": "reading",
-        "on": "read-project-apps"
+        "on": "request-received"
       },
       {
         "from": "reading",
-        "to": "completed",
-        "on": "apps-read"
+        "to": "done",
+        "on": "apps-returned"
       },
       {
         "from": "reading",
         "to": "failed",
-        "on": "validation-failed"
+        "on": "error"
       }
     ]
   },
@@ -122,44 +121,41 @@
       "steps": [
         "read-project-apps"
       ],
-      "description": "Validate projectId and authenticated tenant membership, then return one typed entry per declared platform app from harness.platforms.json with its verified passed TestFactory home screenshot URL or null."
+      "description": "GET /api/projects/:projectId/apps reads hub_project_apps for an authenticated project member and returns apps with screenshot URLs or null."
     }
   ],
   "failures": [
     {
       "action": "read-project-apps",
-      "failure": "Anonymous caller without authenticated session and tenant membership",
-      "handling": "Reject with UNAUTHENTICATED (401) and return no apps."
+      "failure": "No authenticated session.",
+      "handling": "Return UNAUTHENTICATED (401)."
     },
     {
       "action": "read-project-apps",
-      "failure": "Malformed projectId that is not a nonempty safe slug",
-      "handling": "Reject with INVALID_INPUT (400) and return no apps."
+      "failure": "projectId is missing, empty, or not a valid safe slug.",
+      "handling": "Return INVALID_INPUT (400)."
     },
     {
       "action": "read-project-apps",
-      "failure": "No verified passed TestFactory home-page capture exists for an app",
-      "handling": "Return screenshot null for that app; never substitute design artboards or mock screenshots."
+      "failure": "Project does not exist or caller is not a member of the project.",
+      "handling": "Return NOT_FOUND (404) with the exact same code and message for both cases so callers cannot enumerate existing projects."
+    },
+    {
+      "action": "d1:read",
+      "failure": "Reading hub_project_apps fails.",
+      "handling": "Return an error for the request and do not return apps."
     }
   ],
   "data": [
     {
-      "name": "project-platforms",
+      "name": "hub_project_apps",
       "owner": "Harness Hub",
       "fields": [
         "id",
-        "name"
-      ],
-      "persistence": "git"
-    },
-    {
-      "name": "verified-home-screenshots",
-      "owner": "Harness Hub",
-      "fields": [
-        "id",
+        "name",
         "screenshot"
       ],
-      "persistence": "external"
+      "persistence": "database"
     }
   ]
 }
