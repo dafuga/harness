@@ -53,6 +53,9 @@
 	const activationDeps = $derived<HubAssemblyDeps | null>(
 		steps === null ? null : { manifest, steps, adapter: liveAdapter }
 	);
+	// Local-only bindings read the records above, which land asynchronously;
+	// the tick re-runs activation when they do instead of staying failed-closed.
+	const liveTick = $derived((source.home?.granted ? 1 : 0) + (source.snapshot ? 1 : 0));
 	onMount(() => {
 		void session.refresh();
 		void loadHubStepRegistry(manifest).then(({ steps: loaded }) => {
@@ -65,7 +68,8 @@
 	><HubPagesActivation
 		pathname={page.url.pathname}
 		actorId={session.actor?.id ?? null}
-		deps={activationDeps}>{@render children()}</HubPagesActivation
+		deps={activationDeps}
+		{liveTick}>{@render children()}</HubPagesActivation
 	></HubShellHost
 >
 {#if session.actor && docked}
