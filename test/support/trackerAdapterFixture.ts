@@ -55,13 +55,14 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 	});
 	const ids = () =>
 		['fixture-001', 'fixture-002', 'fixture-003'][runtime.store.maxSeq()] ?? 'fixture-004';
+	const provider = { readIssues, readIssue, readTimeline, readComments, markTracked };
 	const runtime: TrackerNativeRuntimeService = new TrackerNativeRuntimeService(database, {
 		node,
 		role: 'spoke',
 		now: () => feed.now,
 		adapter: {
 			lease: options.lease ?? { owner: node, tryAcquire: () => () => {} },
-			provider: { readIssues, readIssue, readTimeline, readComments, markTracked },
+			provider: { ...options.provider, ...provider },
 			redactText: options.redactText ?? ((text) => text),
 			intakePolicy: options.intakePolicy,
 			now: () => feed.now,
@@ -69,12 +70,11 @@ export function adapterFixture(options: TrackerAdapterFixtureOptions = {}) {
 			hasStarted: () => feed.started
 		}
 	});
-	const { adapter: service, store, items } = runtime;
 	seedLegacySource(database);
 	return {
-		service: service!,
-		store,
-		items,
+		service: runtime.adapter!,
+		store: runtime.store,
+		items: runtime.items,
 		database,
 		feed,
 		readIssues,
