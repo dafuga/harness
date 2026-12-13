@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
 import { needsInventory } from './uiWiringNeedsCommand';
+import { compositionIssues } from './uiWiringComposition';
 import { needsPlanAdjustment, wiringTypedIssue } from './uiWiringNeedsTyped';
 import { resolveOwner } from './uiWiringRegistry';
 import { typedCatalogue } from './uiWiringTypedBind';
@@ -118,6 +119,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const adjustment = needsPlanAdjustment(target, data.bindings);
 	const effective = adjustment?.rows ?? data.bindings;
 	if (adjustment) issues.push(...adjustment.issues);
+	issues.push(...compositionIssues(target, effective));
 	coverage(
 		adjustment ? needsInventory(effective) : items,
 		{ ...data, bindings: effective },
