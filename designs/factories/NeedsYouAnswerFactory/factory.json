@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "name": "NeedsYouAnswerFactory",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub that handles Needs You answer actions.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": [
+      "tracker-overview",
+      "caller-data"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker-overview:read",
+      "scope": "harness-hub",
+      "limits": {
+        "maxPerRun": 3
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "handle-approve-recommended-use-this-layout-on-remaining-pages",
+      "summary": "Port approveRecommendedUseThisLayoutOnRemainingPages using GET /api/tracker-overview for Approve Recommended Use this layout on remaining pages.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-approve-recommended-use-this-layout-on-remaining-pages.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 30000,
+        "validationCheck": {
+          "name": "response-shape",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "approveResult"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "handle-revise-request-changes-before-we-continue",
+      "summary": "Port reviseRequestChangesBeforeWeContinue using GET /api/tracker-overview for Revise Request changes before we continue.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-revise-request-changes-before-we-continue.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 30000,
+        "validationCheck": {
+          "name": "response-shape",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "reviseResult"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "handle-other-give-adifferent-answer",
+      "summary": "Port otherGiveADifferentAnswer using GET /api/tracker-overview for Other Give a different answer.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "low",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/handle-other-give-adifferent-answer.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 30000,
+        "validationCheck": {
+          "name": "response-shape",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "otherResult"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Typed caller request for the Needs You answer action."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "object",
+        "description": "Typed runtime result for the handled Needs You answer action."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The caller request is malformed or fails type validation."
+      }
+    ]
+  },
+  "states": {
+    "initial": "ready",
+    "terminal": [
+      "completed",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "ready",
+        "description": "Waiting for a typed Needs You answer request."
+      },
+      {
+        "id": "completed",
+        "description": "Request handled and typed output returned."
+      },
+      {
+        "id": "rejected",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "ready",
+        "to": "completed",
+        "on": "valid-request"
+      },
+      {
+        "from": "ready",
+        "to": "rejected",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "approve-recommended",
+      "steps": [
+        "handle-approve-recommended-use-this-layout-on-remaining-pages"
+      ],
+      "description": "Handle Approve Recommended Use this layout on remaining pages."
+    },
+    {
+      "name": "revise-request-changes",
+      "steps": [
+        "handle-revise-request-changes-before-we-continue"
+      ],
+      "description": "Handle Revise Request changes before we continue."
+    },
+    {
+      "name": "other-different-answer",
+      "steps": [
+        "handle-other-give-adifferent-answer"
+      ],
+      "description": "Handle Other Give a different answer."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-request",
+      "failure": "Malformed caller request",
+      "handling": "Reject without side effects and return MALFORMED_REQUEST without fabricating a response or exposing secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "tracker-overview",
+      "owner": "harness-hub",
+      "fields": [
+        "trackerItem",
+        "status",
+        "answer"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
