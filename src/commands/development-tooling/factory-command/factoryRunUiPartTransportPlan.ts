@@ -1,0 +1,145 @@
+// Fixed argv plan, isolated local staging and stage disposal for the
+// primary -> harbor-mbp-2 UI part transport. No process is spawned here.
+import {
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import {
+	checkUiPartTransportRepoDir,
+	checkUiPartTransportStageDir,
+	requireUiPartTransport,
+	uiPartTransportQuoted,
+	uiPartTransportSha256,
+	verifyUiPartProof,
+	UI_PART_DEFAULT_REMOTE_REPO_DIR,
+	UI_PART_REMOTE_RUNNER,
+	UI_PART_REMOTE_STAGE_ROOT,
+	UI_PART_TRANSPORT_HOST
+} from './factoryRunUiPartTransport';
+import type {
+	UiPartTransportInput,
+	UiPartTransportManifest,
+	UiPartTransportPlan,
+	UiPartTransportStep
+} from './factoryRunUiPartTransport.types';
+
+const quoted = uiPartTransportQuoted;
+const sha256 = uiPartTransportSha256;
+const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
+
+const remoteStage = (manifest: UiPartTransportManifest) =>
+	`${UI_PART_REMOTE_STAGE_ROOT}/${manifest.runId}`;
+
+const hostWork = (command: string[]) => [
+	'tracker',
+	'host-work',
+	'ssh',
+	UI_PART_TRANSPORT_HOST,
+	'--',
+	...command
+];
+const ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', UI_PART_TRANSPORT_HOST];
+const scp = ['scp', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
+
+/** Build the fixed argv sequence. Pure: validates tokens, spawns nothing. */
+export function buildUiPartTransportPlan(
+	input: UiPartTransportInput,
+	options: { stageDir: string; remoteRepoDir?: string }
+): UiPartTransportPlan {
+	const manifest = verifyUiPartProof(input);
+	const stageDir = checkUiPartTransportStageDir(options.stageDir);
+	const remoteRepoDir = checkUiPartTransportRepoDir(
+		options.remoteRepoDir ?? UI_PART_DEFAULT_REMOTE_REPO_DIR
+	);
+	const stage = remoteStage(manifest);
+	const homeStage = `"$HOME/${stage}"`;
+	const remoteRun =
+		`cd "$HOME/${remoteRepoDir}" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
+		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
+		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}`;
+	const steps: UiPartTransportStep[] = [
+		{ id: 'mkdir-remote', argv: hostWork([...ssh, `mkdir -p ${homeStage}`]) },
+		{
+			id: 'push-bundle',
+			argv: hostWork([
+				...scp,
+				join(stageDir, 'bundle.json'),
+				join(stageDir, 'manifest.json'),
+				join(stageDir, 'request.json'),
+				`${UI_PART_TRANSPORT_HOST}:${stage}/`
+			])
+		},
+		{ id: 'run-remote', argv: hostWork([...ssh, remoteRun]) },
+		{
+			id: 'fetch-result',
+			argv: hostWork([
+				...scp,
+				`${UI_PART_TRANSPORT_HOST}:${stage}/out/`,
+				join(stageDir, 'returned') + sep
+			])
+		},
+		{ id: 'cleanup-remote', argv: hostWork([...ssh, `rm -rf -- ${homeStage}`]) }
+	];
+	return { manifest, stageDir, remoteRepoDir, steps };
+}
+
+function writeStaged(stageDir: string, name: string, text: string) {
+	writeFileSync(join(stageDir, name), text, { flag: 'wx', mode: 0o600 });
+	requireTransport(
+		sha256(readFileSync(join(stageDir, name))) === sha256(text),
+		'Staged digest mismatch'
+	);
+}
+
+/** Stage bundle+manifest+request under an isolated local temp root. */
+export function stageUiPartBundle(
+	input: UiPartTransportInput,
+	options: { stageDir?: string; remoteRepoDir?: string } = {}
+): { stageDir: string; manifest: UiPartTransportManifest; plan: UiPartTransportPlan } {
+	const manifest = verifyUiPartProof(input);
+	const stageDir = options.stageDir
+		? checkUiPartTransportStageDir(options.stageDir)
+		: checkUiPartTransportStageDir(mkdtempSync(join(tmpdir(), 'harness-ui-part-transport-')));
+	if (options.stageDir) {
+		requireTransport(!existsSync(stageDir), 'Stage dir already exists');
+		mkdirSync(stageDir);
+	}
+	const stats = lstatSync(stageDir);
+	requireTransport(stats.isDirectory() && !stats.isSymbolicLink(), 'Stage dir is unsafe');
+	writeStaged(stageDir, 'bundle.json', input['ui-part-code']);
+	writeStaged(stageDir, 'manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+	const request = {
+		part: input.part,
+		target: input.target,
+		planCommit: input.planCommit,
+		planSha256: input.planSha256,
+		'prepared-targets': input['prepared-targets'],
+		'judge-rows': input['judge-rows'],
+		'ui-part-code': input['ui-part-code'],
+		'module-test-result': input['module-test-result']
+	};
+	writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');
+	mkdirSync(join(stageDir, 'returned'));
+	const plan = buildUiPartTransportPlan(input, { stageDir, remoteRepoDir: options.remoteRepoDir });
+	requireTransport(isDeepStrictEqual(plan.manifest, manifest), 'Plan manifest drift');
+	return { stageDir, manifest, plan };
+}
+
+/** Remove only the exact isolated stage dir created for this transport. */
+export function disposeUiPartStage(stageDir: string): void {
+	const resolved = checkUiPartTransportStageDir(stageDir);
+	const stats = lstatSync(resolved, { throwIfNoEntry: false });
+	requireTransport(
+		Boolean(stats) && stats!.isDirectory() && !stats!.isSymbolicLink(),
+		'Stage dir unsafe'
+	);
+	rmSync(resolved, { recursive: true, force: false });
+}

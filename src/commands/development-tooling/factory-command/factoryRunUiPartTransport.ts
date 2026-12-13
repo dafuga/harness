@@ -1,0 +1,229 @@
+// @harness-uid u_transport_ui_part
+// Secure deterministic primary -> harbor-mbp-2 transport for the host-gated
+// real runUiPartTester. Only pinned hosts, fixed argv templates and strictly
+// validated tokens cross the wire; the remote runner is a fixed checked-in
+// path owned by the livepart wiring. Dry-run = build a plan and inspect it;
+// nothing here spawns a process unless a caller injects a runner.
+import { createHash } from 'node:crypto';
+import { basename, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import type {
+	UiPartTransportFile,
+	UiPartTransportInput,
+	UiPartTransportManifest,
+	UiPartTransportPreparedRow
+} from './factoryRunUiPartTransport.types';
+
+export const UI_PART_TRANSPORT_HOST = 'harbor-mbp-2';
+export const UI_PART_REMOTE_RUNNER =
+	'src/commands/development-tooling/factory-command/factoryRunUiPartRemote.ts';
+export const UI_PART_REMOTE_STAGE_ROOT = '.cache/harness-ui-part-transport';
+export const UI_PART_DEFAULT_REMOTE_REPO_DIR = 'projects/harness';
+
+const code = 'UI_PART_TRANSPORT_FAILED';
+export const uiPartTransportDigest = /^[a-f0-9]{64}$/;
+const digest = uiPartTransportDigest;
+const sveltePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+const partToken = /^[A-Za-z][\w-]*$/;
+const secretPatterns = [
+	/META_API_KEY/,
+	/api[_-]?key\s*[:=]/i,
+	/bearer\s+[A-Za-z0-9._-]{12,}/i,
+	/-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+	/\bsk-[A-Za-z0-9]{16,}\b/
+];
+
+export function uiPartTransportFail(reason: string): never {
+	throw Object.assign(new Error(reason), { code });
+}
+
+export function requireUiPartTransport(condition: unknown, reason: string): asserts condition {
+	if (!condition) uiPartTransportFail(reason);
+}
+const fail = uiPartTransportFail;
+const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
+
+export const uiPartTransportSha256 = (bytes: string | Buffer) =>
+	createHash('sha256').update(bytes).digest('hex');
+const sha256 = uiPartTransportSha256;
+export const uiPartTransportQuoted = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
+export const isUiPartTransportRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRecord: typeof isUiPartTransportRecord = isUiPartTransportRecord;
+const nonempty = (value: unknown): value is string => typeof value === 'string' && /\S/.test(value);
+
+function checkRow(row: unknown): UiPartTransportPreparedRow {
+	requireTransport(isRecord(row), 'Prepared row is not an object');
+	const { part, target, path, componentName, content, sharedDependencies, planSha256 } = row;
+	requireTransport(
+		nonempty(part) &&
+			nonempty(target) &&
+			nonempty(path) &&
+			nonempty(componentName) &&
+			nonempty(content) &&
+			digest.test(String(planSha256)) &&
+			Array.isArray(sharedDependencies) &&
+			sharedDependencies.every(nonempty),
+		'Prepared row is malformed'
+	);
+	return row as UiPartTransportPreparedRow;
+}
+
+function parseFiles(codeText: string): { path: string; content: string }[] {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(codeText);
+	} catch {
+		fail('UI part code is not JSON');
+	}
+	requireTransport(isRecord(parsed) && Array.isArray(parsed['files']), 'UI part code lacks files');
+	return (parsed['files'] as unknown[]).map((file) => {
+		requireTransport(isRecord(file), 'Bundle file is not an object');
+		const { path, content } = file;
+		requireTransport(nonempty(path) && nonempty(content), 'Bundle file is malformed');
+		requireTransport(sveltePath.test(path), 'Invalid Svelte path');
+		return { path, content };
+	});
+}
+
+type UiPartIdentity = { part: string; target: string; planCommit: string; planSha256: string };
+
+function checkIdentity(input: UiPartTransportInput): UiPartIdentity {
+	const { part, target, planCommit, planSha256 } = input;
+	requireTransport(partToken.test(String(part)), 'Invalid part token');
+	requireTransport(sveltePath.test(String(target)), 'Invalid target path');
+	requireTransport(digest.test(String(planSha256)), 'Invalid plan digest');
+	requireTransport(
+		/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(String(planCommit)),
+		'Invalid plan commit'
+	);
+	requireTransport(
+		secretPatterns.every((p) => !p.test(String(part)) && !p.test(String(target))),
+		'Credential-shaped token refused'
+	);
+	return { part, target, planCommit, planSha256 };
+}
+
+function checkPrepared(input: UiPartTransportInput, id: UiPartIdentity) {
+	const raw = input['prepared-targets'];
+	requireTransport(Array.isArray(raw) && raw.length > 0, 'No prepared targets');
+	const prepared = raw.map(checkRow);
+	const parts = new Set(prepared.map((row) => row.part));
+	const selected = prepared.filter((row) => row.part === id.part && row.target === id.target);
+	requireTransport(
+		selected.length === 1 && parts.size === prepared.length,
+		'Missing or ambiguous part'
+	);
+	for (const row of prepared) {
+		requireTransport(row.target === row.path, 'Wrong prepared path');
+		requireTransport(row.planSha256 === id.planSha256, 'Wrong plan digest');
+		requireTransport(basename(row.path, '.svelte') === row.componentName, 'Wrong component');
+	}
+	return { prepared, parts, selected: selected[0] };
+}
+
+function checkModuleProof(
+	input: UiPartTransportInput,
+	prepared: UiPartTransportPreparedRow[],
+	parts: Set<string>,
+	codeSha256: string
+) {
+	const proof = input['module-test-result'];
+	requireTransport(isRecord(proof), 'Missing module test result');
+	requireTransport(proof['ok'] === true && proof['passed'] === true, 'Module tests did not pass');
+	requireTransport(proof['codeSha256'] === codeSha256, 'Wrong code digest');
+	const scope: Record<string, unknown> = {
+		paths: [...new Set(prepared.map((row) => row.path))],
+		parts: [...parts],
+		planSha256: input.planSha256
+	};
+	for (const [key, value] of Object.entries(scope))
+		requireTransport(
+			!(key in proof) || isDeepStrictEqual(proof[key], value),
+			'Wrong module ' + key
+		);
+}
+
+function checkBundle(
+	codeText: string,
+	prepared: UiPartTransportPreparedRow[]
+): UiPartTransportFile[] {
+	const files = parseFiles(codeText);
+	const wanted = new Set(prepared.map((row) => row.path));
+	const seen = new Set(files.map((file) => file.path));
+	requireTransport(seen.size === files.length, 'Duplicate bundle file');
+	requireTransport(
+		files.every((file) => wanted.has(file.path)),
+		'Unexpected bundle file'
+	);
+	requireTransport(wanted.size === seen.size, 'Missing bundle file');
+	const byPath = new Map(files.map((file) => [file.path, file.content]));
+	return prepared.map((row) => {
+		const content = byPath.get(row.path)!;
+		return { path: row.path, sha256: sha256(content), bytes: Buffer.byteLength(content) };
+	});
+}
+
+/** Recompute every proof hash the tester binds, without launching anything. */
+export function verifyUiPartProof(input: UiPartTransportInput): UiPartTransportManifest {
+	requireTransport(isRecord(input), 'Transport input is not an object');
+	const { part, target, planCommit, planSha256 } = checkIdentity(input);
+	const { prepared, parts, selected } = checkPrepared(input, {
+		part,
+		target,
+		planCommit,
+		planSha256
+	});
+	const judgeRows = input['judge-rows'];
+	const expected = prepared.map((row) => ({ ...row, status: 'pending-review' }));
+	requireTransport(isDeepStrictEqual(judgeRows, expected), 'Wrong judge rows');
+	const codeText = input['ui-part-code'];
+	requireTransport(nonempty(codeText), 'Missing UI part code');
+	requireTransport(
+		secretPatterns.every((p) => !p.test(codeText)),
+		'Credential-shaped code refused'
+	);
+	const codeSha256 = sha256(codeText);
+	checkModuleProof(input, prepared, parts, codeSha256);
+	const index = prepared.indexOf(selected);
+	return {
+		version: 1,
+		host: UI_PART_TRANSPORT_HOST,
+		runId: 'part-' + codeSha256.slice(0, 12),
+		part,
+		target,
+		planCommit,
+		planSha256,
+		codeSha256,
+		rowSha256: sha256(JSON.stringify(judgeRows[index])),
+		files: checkBundle(codeText, prepared)
+	};
+}
+
+export function checkUiPartTransportStageDir(stageDir: string): string {
+	requireTransport(
+		typeof stageDir === 'string' && stageDir.startsWith(sep),
+		'Stage dir must be absolute'
+	);
+	const controls = [...stageDir].some((ch) => {
+		const n = ch.charCodeAt(0);
+		return n < 32 || n === 127;
+	});
+	requireTransport(!controls, 'Stage dir has control characters');
+	const resolved = resolve(stageDir);
+	requireTransport(resolved.split(sep).length >= 3, 'Stage dir too shallow');
+	requireTransport(
+		basename(resolved).startsWith('harness-ui-part-transport-'),
+		'Stage dir name refused'
+	);
+	return resolved;
+}
+
+export function checkUiPartTransportRepoDir(value: string): string {
+	const valid = /^[A-Za-z0-9][\w.-]*(?:\/[A-Za-z0-9][\w.-]*)*$/;
+	requireTransport(
+		valid.test(value) && !value.split('/').includes('..'),
+		'Remote repo dir refused'
+	);
+	return value;
+}
