@@ -27,9 +27,8 @@ export function parseCheckProcesses(table: string): CheckProcess[] {
 }
 
 /**
- * Submission clients whose caller is gone. A land-check wrapper whose ssh died is
- * reparented to pid 1 and never runs its cleanup, so its client would wait (and
- * compete for the worker latch) forever.
+ * A one-shot SSH shell disappears with its caller. The detached run.sh supervisor
+ * instead owns cancellation and enforces a heartbeat deadline after disconnect.
  */
 export function orphanedCheckClients(table: CheckProcess[], uid: number): number[] {
 	const byPid = new Map(table.map((row) => [row.pid, row]));
@@ -40,7 +39,9 @@ export function orphanedCheckClients(table: CheckProcess[], uid: number): number
 }
 
 function isSubmissionClient(args: string): boolean {
-	return /\bscripts\/shared-checks\.ts\b/.test(args) && !/\s--(?:serve|cancel|part)\b/.test(args);
+	return (
+		/\bscripts\/shared-checks\.ts\b/.test(args) && !/\s--(?:serve|drain|cancel|part)\b/.test(args)
+	);
 }
 
 function callerGone(client: CheckProcess, byPid: Map<number, CheckProcess>): boolean {
@@ -53,8 +54,13 @@ function callerGone(client: CheckProcess, byPid: Map<number, CheckProcess>): boo
 	return false;
 }
 
+// Match both arguments of nohup bash "$dir/run.sh" "$dir", including their identical key.
+const detachedRunner =
+	/^\S+ (\/\S*\/\.cache\/harness\/land-checks\/[a-z0-9-]+-[a-f0-9]{40}-(?:main|[a-f0-9]{40}))\/run\.sh \1$/i;
+
 function endsWithSession(args: string): boolean {
 	const name = programName(args);
+	if (name === 'bash' && detachedRunner.test(args.trim())) return false;
 	return name === 'bun' || shells.has(name) || oneShot.test(args.trim());
 }
 

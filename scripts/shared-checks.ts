@@ -106,6 +106,7 @@ async function awaitResult(
 			console.error(
 				'This shared check client lost its caller; stopping. Its request stays queued.'
 			);
+			if (json && request.exact) console.error(`Orphaned exact check ${request.id}`);
 			return 75;
 		}
 		if (Date.now() - probed >= 5_000) {
@@ -132,6 +133,7 @@ function checkArguments(args: string[]) {
 			serve: { type: 'boolean' },
 			drain: { type: 'boolean' },
 			cancel: { type: 'string' },
+			watch: { type: 'string' },
 			supersede: { type: 'string' },
 			'ci-base': { type: 'string' }
 		}
@@ -145,7 +147,17 @@ function checkArguments(args: string[]) {
 		throw new ExpectedCliError('--drain runs the queue worker alone.');
 	if (values.supersede !== undefined && values.serve)
 		throw new ExpectedCliError('--supersede requires a candidate submission.');
-	for (const id of [values.cancel, values.supersede]) {
+	if (
+		values.watch !== undefined &&
+		(!values.item ||
+			!values.commit ||
+			!values.exact ||
+			Object.keys(values).some(
+				(key) => !['watch', 'item', 'commit', 'exact', 'json'].includes(key)
+			))
+	)
+		throw new ExpectedCliError('--watch requires an exact item and commit.');
+	for (const id of [values.cancel, values.supersede, values.watch]) {
 		if (id !== undefined && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
 			throw new ExpectedCliError('Expected a shared check request ID.');
 	}
@@ -154,6 +166,19 @@ function checkArguments(args: string[]) {
 
 function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): CheckRequest {
 	const request = buildCheckRequest(values);
+	if (values.watch) {
+		const pending = queue.pending().find((row) => row.id === values.watch);
+		if (
+			!pending?.exact ||
+			pending.release ||
+			pending.base !== request.base ||
+			pending.repo !== request.repo ||
+			pending.commit !== request.commit ||
+			pending.item !== request.item
+		)
+			throw new ExpectedCliError('The exact shared check is no longer pending or does not match.');
+		return pending;
+	}
 	pinCandidate(request);
 	let id: string;
 	try {

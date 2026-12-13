@@ -27,7 +27,14 @@ const alertScript = `${setup}
 `;
 const sweepScript = `${setup}
 	const killed = [];
+	const dir = '/home/me/.cache/harness/land-checks/self01-' + 'a'.repeat(40) + '-main';
 	const rows = [
+		{ pid: 30, ppid: 1, uid: 5, args: '/bin/bun /repo/scripts/shared-checks.ts --drain' },
+		{ pid: 40, ppid: 1, uid: 5, args: 'bash ' + dir + '/run.sh ' + dir },
+		{ pid: 41, ppid: 40, uid: 5, args: 'bun run check --item self01 --exact --json' },
+		{ pid: 42, ppid: 41, uid: 5, args: 'bun scripts/shared-checks.ts --item self01 --exact --json' },
+		{ pid: 50, ppid: 1, uid: 5, args: 'bash ' + dir + '/run.sh ' + dir + '-wrong' },
+		{ pid: 51, ppid: 50, uid: 5, args: 'bun scripts/shared-checks.ts --item self01 --exact --json' },
 		{ pid: 1, ppid: 0, uid: 0, args: '/sbin/launchd' },
 		{ pid: 10, ppid: 1, uid: 5, args: 'bash -c bun run check' },
 		{ pid: 11, ppid: 10, uid: 5, args: 'bun scripts/shared-checks.ts --item gone01' },
@@ -67,7 +74,7 @@ test('a stalled queue raises one Chief of Staff alert, repeated at most hourly',
 
 test('waiting clients stop orphaned clients and stop themselves when orphaned', async () => {
 	expect(await runBun(sweepScript)).toEqual({
-		killed: [11, 11, 20],
+		killed: [51, 11, 51, 11, 20],
 		self: 'orphaned',
 		other: 'kept'
 	});

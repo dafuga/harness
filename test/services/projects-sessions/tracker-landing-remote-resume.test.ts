@@ -9,7 +9,7 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
 
@@ -19,11 +19,11 @@ function git(cwd: string, ...args: string[]) {
 
 // A fake "ssh" that runs the remote script on this machine under a fake HOME. The first
 // connection drops (exit 255, "Broken pipe") while the remote check is still running.
-function droppingFixture(alwaysDrop = false) {
+function droppingFixture(alwaysDrop = false, fault = '') {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-land-drop-'));
 	const repo = join(folder, 'home', 'projects', 'harness');
 	const origin = join(folder, 'origin.git');
-	const bin = join(folder, 'bin');
+	const bin = join(folder, 'home', '.bun', 'bin');
 	const runs = join(folder, 'runs.log');
 	const release = join(folder, 'release');
 	for (const dir of [origin, bin, join(folder, 'tmp'), join(repo, 'scripts')])
@@ -37,7 +37,10 @@ function droppingFixture(alwaysDrop = false) {
 		join(repo, 'package.json'),
 		JSON.stringify({ private: true, scripts: { check: 'bun scripts/shared-checks.ts' } })
 	);
-	writeFileSync(join(repo, 'scripts/shared-checks.ts'), checkScript(runs, release));
+	writeFileSync(
+		join(repo, 'scripts/shared-checks.ts'),
+		fault ? orphanScript(runs, release, fault) : checkScript(runs, release)
+	);
 	git(repo, 'add', '.');
 	git(repo, 'commit', '-qm', 'base');
 	const base = git(repo, 'rev-parse', 'HEAD');
@@ -50,6 +53,31 @@ function droppingFixture(alwaysDrop = false) {
 	git(repo, 'remote', 'set-url', 'origin', 'https://github.com/dafuga/harness.git');
 	writeFakes({ folder, bin, release, base, head, tree }, alwaysDrop);
 	return { folder, repo, bin, runs, base, head, tree };
+}
+
+function orphanScript(runs: string, release: string, fault: string) {
+	return `
+		import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+		import { runSharedChecks } from ${JSON.stringify(resolve('scripts/shared-checks.ts'))};
+		import { CheckQueue } from ${JSON.stringify(resolve('scripts/shared-checks/checkQueue.ts'))};
+		const home = ${JSON.stringify(runs + '.queue')};
+		const queue = new CheckQueue(home);
+		const fault = ${JSON.stringify(fault)};
+		const prior = queue.pending()[0];
+		const watch = process.argv.indexOf('--watch');
+		appendFileSync(${JSON.stringify(runs)}, !prior ? 'run\\n' :
+			watch > 0 && process.argv[watch + 1] === prior.id ? 'watch\\n' : 'duplicate\\n');
+		if (prior && fault === 'cancel') queue.cancel(prior.repo, prior.id);
+		const housekeeping = () => async () => {
+			while (!existsSync(${JSON.stringify(release)})) await Bun.sleep(50);
+			if (!prior || fault === 'repeat') return 'orphaned';
+			const result = JSON.parse(readFileSync(${JSON.stringify(release)}, 'utf8'));
+			if (fault === 'fail') result.status = 'failed';
+			queue.finish(new Map([[prior.id, result]]), [prior]);
+		};
+		process.exitCode = await runSharedChecks({home, housekeeping});
+		queue.close();
+	`;
 }
 
 function checkScript(runs: string, release: string) {
@@ -77,6 +105,7 @@ function writeFakes(
 	const realBun = execFileSync('/bin/sh', ['-c', 'command -v bun'], { encoding: 'utf8' }).trim();
 	const bun = [
 		'#!/bin/sh',
+		'if [ "$1" = install ]; then exit 0; fi',
 		`case "$PWD" in *harness-land-check*) exec '${realBun}' "$@";; esac`,
 		`if [ "$1" = -e ]; then exec '${realBun}' "$@"; fi`,
 		`printf '%s\\n' '${blocked}'; exit 1`
@@ -144,3 +173,17 @@ test('a connection that stays down reports a still-running check, not a failed o
 		expect(readFileSync(fx.runs, 'utf8')).toBe('run\n');
 	});
 }, 60_000);
+
+test.each(['resume', 'repeat', 'cancel', 'fail'])(
+	'a dropped SSH watcher handles caller loss with a pending exact request (%s)',
+	(fault) => {
+		const fx = droppingFixture(false, fault);
+		return withFixture(fx, async () => {
+			if (fault === 'resume')
+				await expect(land(fx)).resolves.toMatchObject({ mode: 'focused', tree: fx.tree });
+			else await expect(land(fx)).rejects.toThrow(/Landing command failed/);
+			expect(readFileSync(fx.runs, 'utf8')).toBe('run\nwatch\n');
+		});
+	},
+	30_000
+);
