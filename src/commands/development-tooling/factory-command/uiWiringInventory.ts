@@ -89,6 +89,7 @@ function rows(value: unknown): unknown[] {
 
 function isFramedPage(input: Record<string, unknown>): boolean {
 	if (input.kind === 'component') return false;
+	if (input.kind === 'page' || text(input.contextFrame)) return true;
 	const manifest = record.safeParse(input.manifest).data;
 	return Boolean(manifest && text(manifest.contextFrame));
 }
