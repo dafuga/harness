@@ -14,6 +14,7 @@ import type { TemporaryRepo } from './support/temporary.types';
 import { syntheticPng } from './support/syntheticPng';
 import { saveUiPart } from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
 import { UI_SCREENSHOT_HOST, UI_SCREENSHOT_VIEWPORTS, uiScreenshotBuildId } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
+import { plannedStateProps } from '../src/commands/development-tooling/factory-command/factoryRunUiTestFactory';
 
 const item = 'UI-1042';
 const branch = 'build/' + item;
@@ -107,6 +108,30 @@ function gateInputs() {
 		'initial-receipt': receipt
 	};
 }
+
+test('TestFactory requires the planned fixture for the exact target and state', () => {
+	const request = {
+		target: { part: 'TaskDetail', path: 'src/TaskDetail.svelte' },
+		state: 'populated',
+		visualFixture: {
+			planState: {
+				name: 'populated',
+				fixtureProps: { 'src/TaskDetail.svelte': { task: { title: 'Fixture task' } } }
+			}
+		}
+	};
+	expect(plannedStateProps(request)).toEqual({ task: { title: 'Fixture task' } });
+	for (const invalid of [
+		{ ...request, visualFixture: { planState: undefined } },
+		{ ...request, visualFixture: { planState: { name: 'empty', fixtureProps: {} } } },
+		{ ...request, visualFixture: { planState: { name: 'populated', fixtureProps: {} } } }
+	]) {
+		expect(() => plannedStateProps(invalid)).toThrowError(
+			/No planned fixture for src\/TaskDetail\.svelte in state populated/
+		);
+	}
+});
+
 test('live run-test-factory passes on the default host after land-wave', async () => {
 	await withTempRepo(async (repo) => {
 		const out = await workspace(repo);
