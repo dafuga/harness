@@ -155,6 +155,46 @@ export function resolveUiWiringDesign(
 	return out;
 }
 
+const PAGE_CHROME_RE =
+	/<aside\b|<(?:header|div|nav|section)\b[^>]*class=["'][^"']*\b(?:topbar|sidebar|side)\b/i;
+const DARK_TOKEN_RE = /--hx-color-(?:background|surface)\s*:\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/gi;
+const DARK_SCHEME_RE = /color-scheme\s*:\s*dark\b/i;
+
+function isDarkHex(hex: string): boolean {
+	const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex;
+	const r = parseInt(full.slice(0, 2), 16) / 255;
+	const g = parseInt(full.slice(2, 4), 16) / 255;
+	const b = parseInt(full.slice(4, 6), 16) / 255;
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2;
+}
+
+function hasDarkThemeCss(css: string): boolean {
+	if (DARK_SCHEME_RE.test(css)) return true;
+	DARK_TOKEN_RE.lastIndex = 0;
+	let match: RegExpExecArray | null;
+	while ((match = DARK_TOKEN_RE.exec(css)) !== null) {
+		if (isDarkHex(match[1])) return true;
+	}
+	return false;
+}
+
+/** Reject Hub/Explorer page designs that bring their own sidebar/topbar or dark theme outside HubPagesShell. */
+export function designFramingIssues(
+	target: string,
+	kind: 'page' | 'component',
+	design: readonly UiWiringDesignViewport[]
+): string[] {
+	if (kind !== 'page' || isShellTarget(target) || !/^(?:Hub|Project)/.test(target.trim())) return [];
+	const issues: string[] = [];
+	for (const vp of design) {
+		if (PAGE_CHROME_RE.test(vp.html))
+			issues.push(`Page design for ${target} (${vp.viewport}) includes its own sidebar or top bar outside HubPagesShell`);
+		if (hasDarkThemeCss(vp.css))
+			issues.push(`Page design for ${target} (${vp.viewport}) uses a dark theme instead of the HubPagesShell light palette`);
+	}
+	return issues;
+}
+
 export function designPromptSection(design?: readonly UiWiringDesignViewport[]): string {
 	if (!design?.length) return '';
 	const parts = [

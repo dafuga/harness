@@ -621,3 +621,29 @@ test('save-plan embeds scoped page design without shell chrome, shell design wit
 		expect(buildPrompt).toContain('class="ny-grid"');
 		expect(buildPrompt).toContain('main .ny-grid');
 	}));
+
+test('designFramingIssues rejects page designs with duplicate sidebar/topbar or dark theme outside HubPagesShell', async () => {
+	const { designFramingIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringDesign'
+	);
+	const darkWithChrome = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main><div class="topbar">Top</div><div class="shell"><aside class="side">Side</aside></div></main>',
+			css: 'main{--hx-color-background:#0d1a26;--hx-color-surface:#101f2d}'
+		}
+	];
+	const badIssues = designFramingIssues('ProjectComponentDetail', 'page', darkWithChrome);
+	expect(badIssues.some((i) => /sidebar|top bar/i.test(i))).toBe(true);
+	expect(badIssues.some((i) => /dark theme/i.test(i))).toBe(true);
+	// Shell itself is allowed to have topbar/sidebar; framed light page passes
+	expect(designFramingIssues('HubPagesShell', 'component', darkWithChrome)).toEqual([]);
+	const cleanLightPage = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main class="ny"><h1 id="ny-title">Agents</h1><ul class="ny-grid"></ul></main>',
+			css: 'main.ny{--ny-bg:var(--hx-color-background,#f2efe3);background:var(--ny-bg)}'
+		}
+	];
+	expect(designFramingIssues('HubAgentsPage', 'page', cleanLightPage)).toEqual([]);
+});

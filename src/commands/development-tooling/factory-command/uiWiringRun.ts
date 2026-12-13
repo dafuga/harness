@@ -20,7 +20,7 @@ import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { wireDesignStep } from './uiDesignRun';
-import { resolveUiWiringDesign } from './uiWiringDesign';
+import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
 
@@ -110,8 +110,10 @@ async function resolvePlan(
 	assertStateFixtures(ctx.cfg, target, base);
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	const design = resolveUiWiringDesign(ctx.root, input, target);
+	const framingIssues = designFramingIssues(target, kind, design);
 	return wiring.parse({
 		...base,
+		...(framingIssues.length ? { issues: [...base.issues, ...framingIssues] } : {}),
 		...(design.length ? { design } : {}),
 		...(captured.views.length ? { views: captured.views } : {}),
 		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
