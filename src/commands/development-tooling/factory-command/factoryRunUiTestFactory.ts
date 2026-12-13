@@ -28,17 +28,33 @@ export async function runBoundUiTestFactory(
 export async function renderPlannedState(req: UiStateRenderRequest) {
 	const { part, path: target } = req.target;
 	const { state, planSha256, projectId } = req;
-	const entry = z
-		.object({
-			name: z.literal(state),
-			fixtureProps: z.record(z.string(), z.record(z.string(), z.json()))
-		})
-		.parse(req.visualFixture.planState);
-	const props = entry.fixtureProps[target];
-	if (!props) throw coded('TEST_FACTORY_FAILED', 'Missing fixture for ' + target + ' in ' + state);
+	const { entry, props } = resolvePlannedState(req);
 	const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
 	const bound = { part, target, state, planSha256, props, designBindingSha256 };
 	const visualFixture = { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) };
 	const inputs = { ...req.inputs, planSha256, state, projectId, visualFixture };
 	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
+}
+
+/** Resolve the exact target's props from this named plan state before browser work. */
+export function plannedStateProps(req: UiStateRenderRequest): Record<string, unknown> {
+	return resolvePlannedState(req).props;
+}
+
+function resolvePlannedState(req: UiStateRenderRequest) {
+	const { part, path: target } = req.target;
+	const { state, visualFixture } = req;
+	const entry = z
+		.object({
+			name: z.literal(state),
+			fixtureProps: z.record(z.string(), z.record(z.string(), z.json()))
+		})
+		.safeParse(visualFixture?.planState);
+	const props = entry.success ? entry.data.fixtureProps[target] : undefined;
+	if (!props)
+		throw coded(
+			'TEST_FACTORY_FAILED',
+			`No planned fixture for ${target} in state ${state} (${part})`
+		);
+	return { entry: entry.data, props };
 }
