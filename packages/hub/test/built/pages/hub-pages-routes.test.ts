@@ -60,6 +60,37 @@ describe('hub command binding manifest', () => {
 		expect(manifest.excluded).toEqual([]);
 	});
 
+	test('every binding names its installed component path with a unique prop', () => {
+		const seen = new Set<string>();
+		for (const plan of manifest.plans) {
+			for (const binding of plan.bindings) {
+				const key = `${plan.plan}:${binding.prop}`;
+				expect(binding.component, key).toMatch(/^packages\/hub\/src\/built\/.+\.svelte$/);
+				expect(existsSync(join(repoRoot, binding.component ?? '')), key).toBe(true);
+				const owner = `${binding.component}:${binding.prop}`;
+				expect(seen.has(owner), owner).toBe(false);
+				seen.add(owner);
+			}
+		}
+		expect(seen.size).toBe(109);
+	});
+
+	test('TaskDetail binds its two read-card outputs under distinct props', () => {
+		const taskDetail = manifest.plans.find((plan) => plan.plan === 'TaskDetail');
+		expect(taskDetail).toBeDefined();
+		const readCard = (taskDetail?.bindings ?? []).filter((binding) => binding.step === 'read-card');
+		expect(readCard.map((binding) => binding.port).sort()).toEqual(['currentWork', 'latestNote']);
+		const props = readCard.map((binding) => binding.prop);
+		expect(new Set(props).size).toBe(2);
+		expect(props).not.toContain('allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOne');
+		expect(readCard.find((binding) => binding.port === 'currentWork')?.prop).toBe(
+			'allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneCurrentWork'
+		);
+		expect(readCard.find((binding) => binding.port === 'latestNote')?.prop).toBe(
+			'allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOneLatestNote'
+		);
+	});
+
 	test('every nonroute binding hash recomputes from its built module and factory definition', () => {
 		const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 		for (const plan of manifest.plans) {
