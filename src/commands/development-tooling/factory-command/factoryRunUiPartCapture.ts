@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { verifyPageContent } from './factoryRunUiPageProof';
+import { auditRenderedDomIssues, collectRenderedDomSnapshot } from './factoryRunUiEyeChecks';
 import { uiStage } from './factoryRunUiStage';
 import { uiScreenshotTargetKind, uiScreenshotViewportForSize } from './factoryRunUiScreenshotProof';
 
@@ -168,6 +169,15 @@ async function observe(
 			formatRenderFailure(part, state, width, height, matches, expected, errors)
 		);
 		if (mount) await verifyPageContent(page, part, width, mount);
+		const isPage = part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target));
+		if (isPage || part.endsWith('Shell')) {
+			const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
+			const eyeIssues = auditRenderedDomIssues(snap);
+			requireProof(
+				!eyeIssues.length,
+				`Eye review hard check failed (state="${state}", part="${part}", viewport=${width}x${height}): ${eyeIssues.slice(0, 4).join(' / ')}`
+			);
+		}
 		const bytes = await uiStage('screenshot-' + width, () =>
 			page.screenshot({ type: 'png', timeout: 10000 })
 		);

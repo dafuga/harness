@@ -1,0 +1,234 @@
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { chromium, type Browser } from '@playwright/test';
+import {
+	auditRenderedDomIssues,
+	collectRenderedDomSnapshot,
+	extractDesignSections
+} from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { executeTestPartAndEyeReview } from '../output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review';
+
+let browser: Browser;
+
+beforeAll(async () => {
+	browser = await chromium.launch();
+});
+
+afterAll(async () => {
+	await browser?.close();
+});
+
+async function auditHtml(
+	html: string,
+	part: string,
+	options: {
+		isShell?: boolean;
+		designHtml?: string;
+		omitted?: string[];
+		viewport?: { width: number; height: number };
+	} = {}
+) {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize(options.viewport ?? { width: 1440, height: 900 });
+		await page.setContent(html, { waitUntil: 'load' });
+		const snapshot = await collectRenderedDomSnapshot(page, part, options.isShell === true);
+		const spec = options.designHtml
+			? extractDesignSections(options.designHtml, options.omitted)
+			: options.omitted?.length
+				? { expectedSections: [], omitted: options.omitted }
+				: undefined;
+		return auditRenderedDomIssues(snapshot, spec);
+	} finally {
+		await page.close();
+	}
+}
+
+test('output/show/225409 regression: all 7 broken built pages fail hard DOM eye checks', async () => {
+	// 1. Agents (225409): completely blank content area
+	const agentsIssues = await auditHtml(
+		`<main data-part="HubAgentsPage" class="ny" style="min-height:400px"></main>`,
+		'HubAgentsPage'
+	);
+	expect(agentsIssues.some((i) => /empty/i.test(i))).toBe(true);
+	expect(agentsIssues.some((i) => /h1/i.test(i))).toBe(true);
+
+	// 2. ProjectDetail (225409): no h1, says "3 apps" / "Apps 3" with 0 visible cards, unstyled "Apps3 apps"
+	const projectDetailIssues = await auditHtml(
+		`<style>.ny{padding:24px}.hx-pill{padding:2px 8px}</style>
+		<main data-part="HubProjectDetailPage" class="ny">
+			<a href="/projects">Projects</a>
+			<div><span>PROJECT</span><h2>HarnessProject</h2><span class="hx-pill">3 apps</span></div>
+			<div role="tablist"><button role="tab">Apps <span>3</span></button><button role="tab">Change history</button></div>
+			<div><strong>Apps</strong><span>3 apps</span></div>
+		</main>`,
+		'HubProjectDetailPage'
+	);
+	expect(projectDetailIssues.some((i) => /h1/i.test(i))).toBe(true);
+	expect(projectDetailIssues.some((i) => /count mismatch/i.test(i))).toBe(true);
+
+	// 3. Projects (225409): no h1, cards without a title (icon + Open project button only)
+	const projectsIssues = await auditHtml(
+		`<style>.ny{padding:24px}.ny-tile{width:240px;padding:16px;border:1px solid #ccc}</style>
+		<main data-part="HubProjectsPage" class="ny">
+			<h2>Projects</h2><p>Shared workspaces and recent activity.</p>
+			<article class="ny-tile"><svg width="24" height="24"><rect width="24" height="24"/></svg><button>Open project</button></article>
+			<article class="ny-tile"><svg width="24" height="24"><rect width="24" height="24"/></svg><button>Open project</button></article>
+		</main>`,
+		'HubProjectsPage'
+	);
+	expect(projectsIssues.some((i) => /h1/i.test(i))).toBe(true);
+	expect(projectsIssues.some((i) => /card without a title/i.test(i))).toBe(true);
+
+	// 4. Reminders (225409): no h1 with page title
+	const remindersIssues = await auditHtml(
+		`<style>.ny{padding:24px}.ny-tile{width:240px;padding:16px;border:1px solid #ccc}</style>
+		<main data-part="HubRemindersPage" class="ny">
+			<p>Fri 11 Dec · Lisbon · Today</p>
+			<article class="ny-tile"><h2>Review weekly notes</h2><button>Open</button></article>
+		</main>`,
+		'HubRemindersPage'
+	);
+	expect(remindersIssues.some((i) => /h1/i.test(i))).toBe(true);
+
+	// 5. Scheduled (225409): no h1, raw ISO dates, and cut-off text
+	const scheduledIssues = await auditHtml(
+		`<style>.ny{padding:24px}.ny-tile{width:220px;padding:16px;border:1px solid #ccc}.meta{display:block;width:140px;overflow:hidden;white-space:nowrap}</style>
+		<main data-part="HubScheduledPage" class="ny">
+			<h2>Scheduled</h2><span class="hx-pill">1</span>
+			<article class="ny-tile"><span class="meta">due · 2026-12-13T09:00:00Z</span><h3>Morning tracker digest</h3><button>Open chat</button></article>
+		</main>`,
+		'HubScheduledPage'
+	);
+	expect(scheduledIssues.some((i) => /h1/i.test(i))).toBe(true);
+	expect(scheduledIssues.some((i) => /ISO date/i.test(i))).toBe(true);
+	expect(scheduledIssues.some((i) => /cut-off/i.test(i))).toBe(true);
+
+	// 6. TaskDetail (225409): missing design sections (Current work, Latest note, Open chat)
+	const taskDetailDesign = `<main class="ny"><h1>Fix tracker sync</h1><section><h2>Current work</h2></section><section><h2>Latest note</h2></section><button>Open chat</button></main>`;
+	const taskDetailIssues = await auditHtml(
+		`<style>.ny{padding:24px}</style>
+		<main data-part="HubTaskDetailPage" class="ny">
+			<a href="/tasks">Tasks</a>
+			<h1>Fix tracker sync</h1>
+			<p>Task details</p>
+		</main>`,
+		'HubTaskDetailPage',
+		{ designHtml: taskDetailDesign }
+	);
+	expect(taskDetailIssues.some((i) => /missing design section/i.test(i))).toBe(true);
+
+	// 7. Vault (225409): title shown twice ("Vault" above "Vault") + loose icons floating outside cards
+	const vaultIssues = await auditHtml(
+		`<style>.ny{padding:24px}.ny-tile{width:240px;padding:16px;border:1px solid #ccc;display:inline-block}</style>
+		<main data-part="HubVaultPage" class="ny">
+			<h2>Vault</h2><h1>Vault</h1>
+			<div class="floating-icons"><svg width="16" height="16"><path d="M2 8l4 4 8-8"/></svg><svg width="16" height="16"><circle cx="8" cy="8" r="6"/></svg></div>
+			<article class="ny-tile"><h3>Review vault request 101</h3><button>Review</button></article>
+		</main>`,
+		'HubVaultPage'
+	);
+	expect(vaultIssues.some((i) => /duplicate.*title|shown twice/i.test(i))).toBe(true);
+	expect(vaultIssues.some((i) => /outside.*card/i.test(i))).toBe(true);
+});
+
+test('flags large empty top gap above content and allows elements omitted by plan', async () => {
+	const gapIssues = await auditHtml(
+		`<style>.ny{padding:24px}.spacer{height:300px}</style>
+		<main data-part="HubProjectDetailPage" class="ny">
+			<div class="spacer"></div>
+			<h1>Harness</h1>
+			<article class="ny-tile"><h2>Desktop</h2><button>Open</button></article>
+		</main>`,
+		'HubProjectDetailPage'
+	);
+	expect(gapIssues.some((i) => /empty gap|layout shift/i.test(i))).toBe(true);
+
+	const designHtml = `<main><h1>Harness</h1><section><h2>Apps</h2></section><section><h2>Change history</h2></section></main>`;
+	const omittedOk = await auditHtml(
+		`<style>.ny{padding:24px}.ny-tile{width:240px;padding:16px;border:1px solid #ccc}</style>
+		<main data-part="HubProjectDetailPage" class="ny">
+			<h1>Harness</h1>
+			<section><h2>Apps</h2><article class="ny-tile"><h3>Desktop</h3><button>Open</button></article></section>
+		</main>`,
+		'HubProjectDetailPage',
+		{ designHtml, omitted: ['Change history'] }
+	);
+	expect(omittedOk).toEqual([]);
+});
+
+test('passes HubPagesShell and a clean built Agents page', async () => {
+	const shellIssues = await auditHtml(
+		`<style>.shell{min-height:100vh;display:flex;flex-direction:column}.topbar{height:60px;display:flex;align-items:center;justify-content:space-between}.body{display:flex;flex:1}.sidebar{width:210px}</style>
+		<div class="shell" data-part="HubPagesShell">
+			<header class="topbar"><div><button aria-pressed="true">Work</button><button aria-pressed="false">Personal</button></div><button><span>D</span><span>Account</span></button></header>
+			<div class="body"><nav class="sidebar"><a href="/home" aria-current="page">Home</a><a href="/tasks">Tasks</a></nav><main class="content"></main></div>
+		</div>`,
+		'HubPagesShell',
+		{ isShell: true }
+	);
+	expect(shellIssues).toEqual([]);
+
+	const cleanAgents = await auditHtml(
+		`<style>.ny{padding:24px}.ny-tile{width:260px;padding:16px;border:1px solid #ccc}</style>
+		<main data-part="HubAgentsPage" class="ny">
+			<h1>Agents</h1><span class="hx-pill">2</span>
+			<p>Active coding agents</p>
+			<article class="ny-tile"><h2>Builder</h2><p>Running build</p><button>Open chat</button></article>
+			<article class="ny-tile"><h2>Planner</h2><p>Updating plans</p><button>Open chat</button></article>
+		</main>`,
+		'HubAgentsPage',
+		{ designHtml: `<main><h1>Agents</h1><article><h2>Builder</h2><button>Open chat</button></article></main>` }
+	);
+	expect(cleanAgents).toEqual([]);
+});
+
+test('executeTestPartAndEyeReview forwards approved design sections, omitted elements, last accepted screenshot and DOM audit to judge', async () => {
+	let capturedPrompt = '';
+	let capturedFacts: Record<string, unknown> = {};
+	const res = await executeTestPartAndEyeReview(
+		{
+			'module-test-result': { ok: true, passed: true },
+			'ui-part-code': '{"files":[{"path":"packages/reports/src/built/pages/HubAgentsPage.svelte","content":"<main></main>"}]}',
+			'judge-rows': [{ part: 'HubAgentsPage', target: 'packages/reports/src/built/pages/HubAgentsPage.svelte' }],
+			approvedPlan: {
+				uiWiring: {
+					design: [{ viewport: 'desktop', html: '<main><h1>Agents</h1><section><h2>Active</h2></section></main>', css: '' }],
+					omittedElements: ['Archived']
+				}
+			},
+			'last-accepted-screenshot': 'output/accepted/Agents/desktop.png'
+		},
+		{
+			'part-tester': async () => ({
+				ok: true,
+				passed: true,
+				screenshots: [{ viewport: 'desktop', path: '1440.png' }],
+				domAudit: { issues: [] }
+			}),
+			model: async (req) => {
+				capturedPrompt = req.prompt;
+				capturedFacts = req.facts;
+				return {
+					'part-review-result': {
+						ok: true,
+						passed: true,
+						results: [
+							{
+								part: 'HubAgentsPage',
+								target: 'packages/reports/src/built/pages/HubAgentsPage.svelte',
+								testerPassed: true,
+								eyeReviewPassed: true
+							}
+						]
+					}
+				};
+			}
+		}
+	);
+	expect(res['part-review-result']).toBeDefined();
+	expect(capturedPrompt).toContain('approved design');
+	expect(capturedPrompt).toContain('last accepted');
+	expect(capturedFacts['design-sections']).toBeDefined();
+	expect(capturedFacts['omitted-elements']).toEqual(['Archived']);
+	expect(capturedFacts['last-accepted-screenshot']).toBe('output/accepted/Agents/desktop.png');
+});

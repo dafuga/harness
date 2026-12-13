@@ -62,6 +62,47 @@ function checkResults(
 	return review;
 }
 
+function extractDesignSectionsFromHtml(html: string): string[] {
+	const clean = html.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, ' ');
+	const out = new Set<string>();
+	const re = /<(h1|h2|h3|button)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+	for (let m = re.exec(clean); m; m = re.exec(clean)) {
+		const text = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+		if (text && text.length <= 60 && !/^\d+$/.test(text)) out.add(text);
+	}
+	return [...out];
+}
+
+function designReviewContext(input: Record<string, unknown>) {
+	const approvedPlan = isRecord(input.approvedPlan) ? input.approvedPlan : undefined;
+	const uiWiring = approvedPlan && isRecord(approvedPlan.uiWiring) ? approvedPlan.uiWiring : undefined;
+	const design = Array.isArray(uiWiring?.design)
+		? uiWiring.design
+		: Array.isArray(input['approved-design'])
+			? input['approved-design']
+			: [];
+	const desktop = design.find((d) => isRecord(d) && d.viewport === 'desktop') ?? design[0];
+	const designSections =
+		isRecord(desktop) && typeof desktop.html === 'string'
+			? extractDesignSectionsFromHtml(desktop.html)
+			: [];
+	const rawOmitted = Array.isArray(uiWiring?.omittedElements)
+		? uiWiring.omittedElements
+		: Array.isArray(input['omitted-elements'])
+			? input['omitted-elements']
+			: [];
+	const omittedElements = rawOmitted.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+	const lastAccepted =
+		typeof input['last-accepted-screenshot'] === 'string' && input['last-accepted-screenshot'].trim()
+			? input['last-accepted-screenshot'].trim()
+			: undefined;
+	return { design, designSections, omittedElements, lastAccepted };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
 export async function executeTestPartAndEyeReview(
 	input: Record<string, unknown>,
 	deps: {
@@ -86,18 +127,34 @@ export async function executeTestPartAndEyeReview(
 	for (const { part, target } of rows) {
 		if (typeof part !== 'string' || !part.trim() || typeof target !== 'string' || !target.trim())
 			fail('Missing judge row part or target', 'INVALID_BUILD_REQUEST');
-		const result = await deps['part-tester']('run', { part, target });
-		if (!passed(record(result))) fail('Part tester did not pass');
-		testerResults.push({ part, target, ok: result.ok, passed: result.passed });
+		const result = record(await deps['part-tester']('run', { part, target }));
+		if (!passed(result)) fail('Part tester did not pass');
+		const domAudit = isRecord(result.domAudit) ? result.domAudit : undefined;
+		if (Array.isArray(domAudit?.issues) && domAudit.issues.length) {
+			fail(`Eye review hard DOM check failed for ${part}: ${domAudit.issues.slice(0, 4).join(' / ')}`);
+		}
+		testerResults.push({
+			part,
+			target,
+			ok: result.ok,
+			passed: result.passed,
+			...(result.screenshots ? { screenshots: result.screenshots } : {}),
+			...(domAudit ? { domAudit } : {})
+		});
 	}
+	const { design, designSections, omittedElements, lastAccepted } = designReviewContext(input);
 	const reply = await deps.model({
 		prompt:
-			'Review the code and tester results against every judge row. Return part-review-result with the overall verdict and per-part testerPassed and eyeReviewPassed for each requested part and target. Report any visual or structural failures.',
+			'Compare every built page picture and DOM audit against (a) the approved design at the same viewport size with its listed sections, and (b) the last accepted picture for that page if provided. Fail (eyeReviewPassed: false and non-empty visualFailures) on: no <h1> with the page title, the title shown twice, an empty page or content area, cards without a title, raw ISO dates, cut-off text, icons or buttons outside their card, a count that does not match the visible items, missing design sections, or a large layout shift / empty gap above content. Elements explicitly listed in omitted-elements were left out on purpose because no operation exists and do NOT count as missing. Return part-review-result with overall verdict and per-part testerPassed and eyeReviewPassed.',
 		facts: {
 			'module-test-result': tests,
 			'ui-part-code': code,
 			'judge-rows': rows,
-			'part-tester-results': testerResults
+			'part-tester-results': testerResults,
+			...(design.length ? { 'approved-design': design } : {}),
+			...(designSections.length ? { 'design-sections': designSections } : {}),
+			...(omittedElements.length ? { 'omitted-elements': omittedElements } : {}),
+			...(lastAccepted ? { 'last-accepted-screenshot': lastAccepted } : {})
 		}
 	});
 	const request = input['validated-request'] as Record<string, unknown> | undefined;
