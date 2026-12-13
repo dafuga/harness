@@ -1,8 +1,34 @@
 // @harness-uid u_kw7hf3onif
+import { readFileSync, realpathSync } from 'node:fs';
+import { join, sep } from 'node:path';
+import { computeJudgeHash } from './factoryBuildJudge';
+import { renderFactoryBuildSheet } from './factoryBuildSheet';
+import type { FactoryBuildReceipt } from './factoryBuild.types';
+import type { FactoryPlanReceipt } from './factoryPlan.types';
 import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
+
+async function renderExistingBuild(name: string, out?: string) {
+	if (!out) throw new Error('Use --out with a directory containing the plan and build receipts.');
+	const outDir = realpathSync(out);
+	const root = realpathSync(process.cwd());
+	if (!outDir.startsWith(root + sep)) throw new Error('Expected a directory inside the repo.');
+	const run = JSON.parse(readFileSync(join(outDir, 'receipt.json'), 'utf8')) as FactoryBuildReceipt;
+	const plan = JSON.parse(readFileSync(join(outDir, 'plan.json'), 'utf8')) as FactoryPlanReceipt;
+	if (name !== plan.name || name !== run.name || computeJudgeHash(plan.parts) !== run.judgeHash)
+		throw new Error('Build and plan mismatch.');
+	const paths = await renderFactoryBuildSheet({
+		root,
+		outDir,
+		factoryName: name,
+		parts: plan.parts,
+		run,
+		png: true
+	});
+	console.log(JSON.stringify(paths));
+}
 
 /** Registers `harness build factory <name>`. */
 export function registerFactoryBuild(build: Command): void {
@@ -21,9 +47,17 @@ export function registerFactoryBuild(build: Command): void {
 			'Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL).'
 		)
 		.option('--mock', 'Run offline with a fake model: 0 paid calls, prints the PR and opens none.')
+		.option(
+			'--render',
+			'Render an existing build receipt and plan from --out without executing steps.'
+		)
 		.option('--resume', 'Reuse already-built steps in --out that pass every judge row right now.')
 		.option('--json', 'Print the complete build receipt as JSON.')
-		.action(async (name: string, options: FactoryBuildCliOptions) => {
+		.action(async (name: string, options: FactoryBuildCliOptions & { render?: boolean }) => {
+			if (options.render) {
+				await renderExistingBuild(name, options.out);
+				return;
+			}
 			const receipt = await runFactoryBuild(name, {
 				root: process.cwd(),
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
@@ -41,20 +75,25 @@ export function registerFactoryBuild(build: Command): void {
 				console.log(JSON.stringify(receipt, null, 2));
 				return;
 			}
-			console.log(
-				[
-					`${receipt.name} (${receipt.mode}) — ${receipt.status}`,
-					`Waves: ${receipt.waves.length} · Steps: ${receipt.steps.length} · Factories built: ${receipt.factoriesBuilt}`,
-					`Judge hash: ${receipt.judgeHash}`,
-					...receipt.steps
-						.filter((s) => s.issue)
-						.map((s) => `Tracker item for ${s.stepId}: ${s.issue?.id}`),
-					receipt.pr
-						? `PR ${receipt.pr.opened ? `opened: ${receipt.pr.url}` : `(not opened): ${receipt.pr.branch} — ${receipt.pr.title} — ${receipt.pr.files.length} files`}`
-						: `PR: none (${receipt.status === 'complete' ? 'local build' : receipt.status === 'partial' ? 'partial run' : 'build failed'})`,
-					`Build sheet: ${receipt.sheet.desktopPng ?? receipt.sheet.htmlPath}`,
-					`Receipt: ${receipt.receiptPath}`
-				].join('\n')
-			);
+			printBuild(receipt);
 		});
+}
+
+function printBuild(receipt: FactoryBuildReceipt) {
+	const labels = { complete: 'local build', partial: 'partial run', failed: 'build failed' };
+	console.log(
+		[
+			`${receipt.name} (${receipt.mode}) — ${receipt.status}`,
+			`Waves: ${receipt.waves.length} · Steps: ${receipt.steps.length} · Factories built: ${receipt.factoriesBuilt}`,
+			`Judge hash: ${receipt.judgeHash}`,
+			...receipt.steps
+				.filter((s) => s.issue)
+				.map((s) => `Tracker item for ${s.stepId}: ${s.issue?.id}`),
+			receipt.pr
+				? `PR ${receipt.pr.opened ? `opened: ${receipt.pr.url}` : `(not opened): ${receipt.pr.branch} — ${receipt.pr.title} — ${receipt.pr.files.length} files`}`
+				: `PR: none (${labels[receipt.status]})`,
+			`Build sheet: ${receipt.sheet.desktopPng ?? receipt.sheet.htmlPath}`,
+			`Receipt: ${receipt.receiptPath}`
+		].join('\n')
+	);
 }

@@ -31,7 +31,26 @@ function builtTile(part: FactoryPlannedPart, index: number, run: FactoryBuildShe
 		: '';
 	return `<section class="tile built ${state}" data-built="${escapeHtml(part.stepId)}">${head}
 <span class="fig"><b>${passed}/${part.judgeRows.length}</b> test rows</span>
-<span class="fig">${step.attempts} attempt${step.attempts === 1 ? '' : 's'} · ${money(step.costUsd)}</span>${failedLane}</section>`;
+<span class="fig">${step.attempts} attempt${step.attempts === 1 ? '' : 's'} · ${step.costUsd === 0 ? '' : money(step.costUsd)}</span>${failedLane}</section>`;
+}
+
+function costSummary(run: FactoryBuildSheetRun) {
+	const models = run.modelCalls?.map((call) => call.model) ?? [run.model];
+	const subscription =
+		models.length > 0 &&
+		models.every((model) => model === 'gemini-4-hydrogen' || model === 'muse-ember-1.1');
+	if (run.mode === 'LIVE' && run.costUsd === 0 && subscription) {
+		const n = run.modelCalls?.length ?? run.paidCalls;
+		return (
+			n +
+			' subscription call' +
+			(n === 1 ? '' : 's') +
+			' · ' +
+			[...new Set(models)].join(', ') +
+			' · no per-call charge reported'
+		);
+	}
+	return money(run.costUsd) + ' · ' + run.paidCalls + ' paid calls';
 }
 
 /** Build sheet: each plan tile (top) with the part built from it (below): pass/fail, rows, attempts, cost. */
@@ -42,7 +61,7 @@ export function buildFactoryBuildSheetHtml(
 ): string {
 	const ordered = orderPartsForBuild(parts);
 	const passed = run.steps.filter((step) => step.status === 'passed').length;
-	const summary = `${run.mode} · ${run.status} · ${passed}/${ordered.length} parts passed · ${money(run.costUsd)} · ${run.paidCalls} paid calls`;
+	const summary = `${run.mode} · ${run.status} · ${passed}/${ordered.length} parts passed · ${costSummary(run)}`;
 	const cells = ordered
 		.map((part, index) => `${stepTile(part, index)}\n${builtTile(part, index, run)}`)
 		.join('\n');

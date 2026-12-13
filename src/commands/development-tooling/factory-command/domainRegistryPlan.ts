@@ -42,6 +42,12 @@ export function resolveDomainBinding<T extends DomainBindingRow>(
 	row: T,
 	catalogue: HubRealTypesProjection | null
 ): ResolvedDomainBinding<T> {
+	const task = taskOperationRow(target, row);
+	if (task) {
+		const owner = resolveOwner(root, task);
+		if (owner.moduleSha256 || task.factory !== 'ReadTasks')
+			return { row: task, owner, fallbackPreserved: false };
+	}
 	const candidate = correctDomainBindings(target, [row])[0] ?? row;
 	const canonicalOwner = canUseCanonical(root, row, candidate, catalogue);
 	if (canonicalOwner) return { row: candidate, owner: canonicalOwner, fallbackPreserved: false };
@@ -50,6 +56,56 @@ export function resolveDomainBinding<T extends DomainBindingRow>(
 		owner: resolveOwner(root, row),
 		fallbackPreserved: candidate !== row
 	};
+}
+
+function taskOperationRow<T extends DomainBindingRow>(target: string, row: T): T | undefined {
+	if (row.kind === 'route') return undefined;
+	const list = /^(Hub)?Tasks(Page)?$/.test(target);
+	const detail = /^(Hub)?TaskDetail(Page)?$/.test(target);
+	if (list && row.kind === 'field' && ['tasks', 'taskList'].includes(row.prop))
+		return {
+			...row,
+			factory: 'ReadTasks',
+			step: 'read-tasks',
+			prop: 'tasks',
+			port: 'tasks',
+			apiRequest: 'GET /api/tasks'
+		};
+	if (!detail) return undefined;
+	const base = '/api/tasks/:id';
+	if (row.kind === 'field') {
+		const port = /latestNote|latest[-_ ]note/i.test([row.port, row.prop, row.selector].join(' '))
+			? 'latestNote'
+			: 'task';
+		return {
+			...row,
+			factory: 'ReadTaskDetail',
+			step: 'read-task-detail',
+			port,
+			prop: port,
+			apiRequest: 'GET ' + base
+		};
+	}
+	const action = [row.selector, row.step, row.prop, row.label].join(' ');
+	if (/chat/i.test(action))
+		return {
+			...row,
+			factory: 'OpenTaskChat',
+			step: 'open-task-chat',
+			port: 'message',
+			prop: 'openChat',
+			apiRequest: 'POST ' + base + '/chat'
+		};
+	if (/control/i.test(action))
+		return {
+			...row,
+			factory: 'ControlTask',
+			step: 'control-task',
+			port: 'action',
+			prop: 'controlTask',
+			apiRequest: 'POST ' + base + '/control'
+		};
+	return undefined;
 }
 
 function specOwnedKeys(target: string): Set<string> {

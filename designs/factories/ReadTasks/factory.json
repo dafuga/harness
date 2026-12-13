@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadTasks",
+  "summary": "List a page of task summaries for the signed-in owner in Harness Hub, ordered by update time and id.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub_tasks"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_tasks",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-tasks",
+      "summary": "List a page of task summaries for the signed-in owner via GET /api/tasks using TasksData.tasks on D1 hub_tasks.",
+      "kind": "code",
+      "inputs": [
+        "cursor",
+        "limit",
+        "status"
+      ],
+      "outputs": [
+        "tasks",
+        "nextCursor"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "cursor",
+        "type": "string",
+        "description": "Optional pagination cursor."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "description": "Optional maximum number of task summaries to return."
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "description": "Optional task status filter."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "tasks",
+        "type": "array",
+        "description": "Page of task summaries for the signed-in owner, ordered by update time and id."
+      },
+      {
+        "name": "nextCursor",
+        "type": "string",
+        "description": "Cursor for the next page of task summaries."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Authenticated session is missing or owner cannot be derived."
+      },
+      {
+        "code": "BAD_REQUEST",
+        "when": "Request inputs (cursor, limit, or status) are malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "ready",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "ready",
+        "description": "Waiting to handle a ReadTasks request."
+      },
+      {
+        "id": "completed",
+        "description": "Returned the page of task summaries and nextCursor."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected the request due to missing session or malformed input."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "ready",
+        "to": "completed",
+        "on": "read-tasks.succeeded"
+      },
+      {
+        "from": "ready",
+        "to": "failed",
+        "on": "read-tasks.failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-tasks",
+      "steps": [
+        "read-tasks"
+      ],
+      "description": "Client calls GET /api/tasks via client.tasks and server invokes TasksData.tasks to query D1 hub_tasks for the signed-in owner."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-tasks",
+      "failure": "Malformed request or missing authenticated session",
+      "handling": "Reject without side effects, fabricated responses, or secret exposure."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1 hub_tasks query fails or times out",
+      "handling": "Return an error without fabricated responses or secret exposure."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_tasks",
+      "owner": "owner",
+      "fields": [
+        "id",
+        "status",
+        "updated_at"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

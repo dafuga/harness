@@ -1,0 +1,63 @@
+{
+	"open-task-chat:call": {
+		"taskId": "task_01HZX9A1",
+		"message": "Please summarize your current progress on the auth refactor.",
+		"requestId": "req_open_chat_01",
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"receipt": {
+						"id": "rcpt_01",
+						"taskId": "task_01HZX9A1",
+						"requestId": "req_open_chat_01",
+						"status": "queued"
+					}
+				}
+			}
+		}
+	},
+	"open-task-chat:failure": {
+		"taskId": "task_01HZX9A2",
+		"message": "Check the latest deployment logs.",
+		"requestId": "req_open_chat_02",
+		"$actions": {
+			"d1:write": {
+				"error": "ASSIGNMENT_REQUIRED"
+			}
+		}
+	},
+	"open-task-chat:transition": {
+		"taskId": "task_01HZX9A3",
+		"message": "Pause after finishing the current test suite.",
+		"requestId": "req_open_chat_03",
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"receipt": {
+						"id": "rcpt_03",
+						"taskId": "task_01HZX9A3",
+						"requestId": "req_open_chat_03",
+						"status": "queued"
+					}
+				}
+			}
+		}
+	},
+	"open-task-chat:flow-replay": {
+		"taskId": "task_01HZX9A4",
+		"message": "Proceed with creating the pull request.",
+		"requestId": "req_open_chat_04",
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"receipt": {
+						"id": "rcpt_04",
+						"taskId": "task_01HZX9A4",
+						"requestId": "req_open_chat_04",
+						"status": "queued"
+					}
+				}
+			}
+		}
+	}
+}

@@ -65,3 +65,17 @@ it('shows a failed part with its passing rows, attempts, cost and failed lane', 
 	expect(html).toContain('2 attempts · $0.12');
 	expect(html).toContain('Failed lane: failure');
 });
+
+it('explains subscription calls without labelling them paid calls', () => {
+	const html = buildFactoryBuildSheetHtml('ReadTasks', [], {
+		mode: 'LIVE',
+		status: 'complete',
+		steps: [],
+		costUsd: 0,
+		paidCalls: 2,
+		model: 'gemini-4-hydrogen'
+	});
+	expect(html).toContain('2 subscription calls');
+	expect(html).not.toContain('paid calls');
+	expect(html).toContain('no per-call charge reported');
+});

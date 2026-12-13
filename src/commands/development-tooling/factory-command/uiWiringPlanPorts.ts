@@ -139,6 +139,7 @@ function resolveBindingEntry(ctx: PlanRowContext, row: PlanRow) {
 		const issue = wiringTypedIssue(ctx.root, ctx.catalogue, chosen, isOwned);
 		if (!issue) return resolved;
 		ctx.issues.push(issue);
+		if (chosen.apiRequest?.includes('/api/tasks') && owner.moduleSha256) return resolved;
 		return [];
 	} catch {
 		ctx.issues.push(

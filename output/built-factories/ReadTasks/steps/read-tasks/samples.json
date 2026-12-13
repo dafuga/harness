@@ -1,0 +1,69 @@
+{
+	"read-tasks:call": {
+		"cursor": "cursor_01",
+		"limit": 20,
+		"status": "running",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"tasks": [
+						{
+							"id": "task_1",
+							"title": "Sync repository",
+							"status": "running"
+						}
+					],
+					"nextCursor": "cursor_02"
+				}
+			}
+		}
+	},
+	"read-tasks:failure": {
+		"cursor": "cursor_01",
+		"limit": 20,
+		"status": "running",
+		"$actions": {
+			"d1:read": {
+				"error": "UNAUTHORIZED"
+			}
+		}
+	},
+	"read-tasks:transition": {
+		"cursor": "cursor_02",
+		"limit": 10,
+		"status": "completed",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"tasks": [
+						{
+							"id": "task_2",
+							"title": "Deploy build",
+							"status": "completed"
+						}
+					],
+					"nextCursor": null
+				}
+			}
+		}
+	},
+	"read-tasks:flow-replay": {
+		"cursor": "cursor_01",
+		"limit": 25,
+		"status": "queued",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"tasks": [
+						{
+							"id": "task_3",
+							"title": "Index docs",
+							"status": "queued"
+						}
+					],
+					"nextCursor": "cursor_03"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,50 @@
+[
+	{
+		"id": "read-task-detail:call",
+		"lane": "call",
+		"description": "Verify read-task-detail returns declared outputs [task, latestNote] for a valid taskId.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId"
+		],
+		"expectedOutputFields": [
+			"task",
+			"latestNote"
+		]
+	},
+	{
+		"id": "read-task-detail:failure",
+		"lane": "failure",
+		"description": "Verify read-task-detail returns NOT_FOUND or MALFORMED_REQUEST and honors failurePolicy (stop) for missing, inaccessible, or invalid taskId.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId"
+		]
+	},
+	{
+		"id": "read-task-detail:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, not_found, rejected] for taskId.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId"
+		]
+	},
+	{
+		"id": "read-task-detail:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadTaskDetail with taskId.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId"
+		],
+		"expectedOutputFields": [
+			"task",
+			"latestNote"
+		]
+	}
+]

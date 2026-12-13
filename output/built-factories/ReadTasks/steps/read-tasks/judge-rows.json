@@ -1,0 +1,58 @@
+[
+	{
+		"id": "read-tasks:call",
+		"lane": "call",
+		"description": "Verify read-tasks returns declared outputs [tasks, nextCursor] for valid inputs [cursor, limit, status].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"cursor",
+			"limit",
+			"status"
+		],
+		"expectedOutputFields": [
+			"tasks",
+			"nextCursor"
+		]
+	},
+	{
+		"id": "read-tasks:failure",
+		"lane": "failure",
+		"description": "Verify read-tasks honors failurePolicy (stop) on error when called with [cursor, limit, status].",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"cursor",
+			"limit",
+			"status"
+		]
+	},
+	{
+		"id": "read-tasks:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed] for [cursor, limit, status].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"cursor",
+			"limit",
+			"status"
+		]
+	},
+	{
+		"id": "read-tasks:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadTasks using [cursor, limit, status].",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"cursor",
+			"limit",
+			"status"
+		],
+		"expectedOutputFields": [
+			"tasks",
+			"nextCursor"
+		]
+	}
+]

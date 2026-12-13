@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "name": "OpenTaskChat",
+  "summary": "Verifies current task assignment and queues a message for the assigned agent with an idempotency key via POST /api/tasks/:id/chat.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub_tasks",
+      "hub_home_chat"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0,
+    "onCap": "stop"
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_tasks",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    },
+    {
+      "action": "d1:write",
+      "scope": "hub_home_chat",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "open-task-chat",
+      "summary": "Verify current task assignment and queue a message for the assigned agent with an idempotency key via POST /api/tasks/:id/chat.",
+      "kind": "code",
+      "inputs": [
+        "taskId",
+        "message",
+        "requestId"
+      ],
+      "outputs": [
+        "receipt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read",
+        "d1:write"
+      ],
+      "failurePolicy": "stop"
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "taskId",
+        "type": "string",
+        "description": "Identifier of the task whose assigned agent will receive the message."
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "description": "Chat message content to queue for the assigned agent."
+      },
+      {
+        "name": "requestId",
+        "type": "string",
+        "description": "Idempotency key for deduplicating the queued message request."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "receipt",
+        "type": "object",
+        "description": "Confirmation receipt for the queued agent chat message."
+      }
+    ],
+    "errors": [
+      {
+        "code": "BAD_REQUEST",
+        "when": "The request payload, taskId, message, or requestId is malformed."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The caller does not have a valid authenticated owner session."
+      },
+      {
+        "code": "CSRF_INVALID",
+        "when": "CSRF validation fails on the write request."
+      },
+      {
+        "code": "ASSIGNMENT_REQUIRED",
+        "when": "The task has no fresh active agent assignment."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "The task does not exist for the authenticated owner."
+      }
+    ]
+  },
+  "states": {
+    "initial": "pending",
+    "terminal": [
+      "queued",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "pending",
+        "description": "Awaiting request validation, session owner derivation, and assignment verification."
+      },
+      {
+        "id": "queued",
+        "description": "Task assignment verified and message queued in hub_home_chat with idempotency key."
+      },
+      {
+        "id": "rejected",
+        "description": "Request rejected due to malformed input, failed auth or CSRF, or missing fresh assignment."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "pending",
+        "to": "queued",
+        "on": "open-task-chat:success"
+      },
+      {
+        "from": "pending",
+        "to": "rejected",
+        "on": "open-task-chat:error"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "open-task-chat",
+      "steps": [
+        "open-task-chat"
+      ],
+      "description": "Client task client.chat calls POST /api/tasks/:id/chat, which validates CSRF and session owner, verifies fresh task assignment via TasksData.chat, and queues the message in D1 hub_home_chat with the idempotency key."
+    }
+  ],
+  "failures": [
+    {
+      "action": "open-task-chat",
+      "failure": "Malformed request or missing required inputs",
+      "handling": "Reject without side effects and return BAD_REQUEST."
+    },
+    {
+      "action": "open-task-chat",
+      "failure": "Invalid session or failed CSRF check",
+      "handling": "Reject without side effects and return UNAUTHORIZED or CSRF_INVALID."
+    },
+    {
+      "action": "open-task-chat",
+      "failure": "Missing or stale task assignment",
+      "handling": "Reject write without side effects and return ASSIGNMENT_REQUIRED."
+    },
+    {
+      "action": "d1:read",
+      "failure": "Task lookup in hub_tasks fails or task is not found for the authenticated owner",
+      "handling": "Stop without writing to hub_home_chat and return NOT_FOUND or error."
+    },
+    {
+      "action": "d1:write",
+      "failure": "Insert into hub_home_chat fails",
+      "handling": "Stop execution and return error."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_tasks",
+      "owner": "owner",
+      "fields": [
+        "taskId",
+        "owner",
+        "assignedAgent",
+        "assignmentUpdatedAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_home_chat",
+      "owner": "owner",
+      "fields": [
+        "taskId",
+        "owner",
+        "message",
+        "requestId",
+        "receipt"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

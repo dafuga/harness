@@ -1,0 +1,56 @@
+[
+	{
+		"id": "open-task-chat:call",
+		"lane": "call",
+		"description": "Verify open-task-chat returns declared outputs [receipt] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"message",
+			"requestId"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "open-task-chat:failure",
+		"lane": "failure",
+		"description": "Verify open-task-chat honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"message",
+			"requestId"
+		]
+	},
+	{
+		"id": "open-task-chat:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [queued, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"message",
+			"requestId"
+		]
+	},
+	{
+		"id": "open-task-chat:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against OpenTaskChat.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"message",
+			"requestId"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	}
+]

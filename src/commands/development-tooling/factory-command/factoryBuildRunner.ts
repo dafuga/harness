@@ -200,7 +200,7 @@ function reviewStep(
 			outDir,
 			factoryName: name,
 			parts: plan.parts,
-			run: sheetRun,
+			run: { ...sheetRun, modelCalls },
 			png: options.sheetPng === true
 		});
 		const factoriesBuilt =

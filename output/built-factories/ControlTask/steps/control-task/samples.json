@@ -1,0 +1,63 @@
+{
+	"control-task:call": {
+		"taskId": "task-101",
+		"action": "pause",
+		"requestId": "req-call-001",
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"receipt": {
+						"requestId": "req-call-001",
+						"taskId": "task-101",
+						"action": "pause",
+						"status": "queued"
+					}
+				}
+			}
+		}
+	},
+	"control-task:failure": {
+		"taskId": "task-102",
+		"action": "resume",
+		"requestId": "req-fail-001",
+		"$actions": {
+			"d1:write": {
+				"error": "STALE_ASSIGNMENT"
+			}
+		}
+	},
+	"control-task:transition": {
+		"taskId": "task-103",
+		"action": "cancel",
+		"requestId": "req-trans-001",
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"receipt": {
+						"requestId": "req-trans-001",
+						"taskId": "task-103",
+						"action": "cancel",
+						"status": "queued"
+					}
+				}
+			}
+		}
+	},
+	"control-task:flow-replay": {
+		"taskId": "task-104",
+		"action": "retry",
+		"requestId": "req-replay-001",
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"receipt": {
+						"requestId": "req-replay-001",
+						"taskId": "task-104",
+						"action": "retry",
+						"status": "queued"
+					}
+				}
+			}
+		}
+	}
+}

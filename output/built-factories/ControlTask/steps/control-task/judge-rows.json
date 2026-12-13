@@ -1,0 +1,56 @@
+[
+	{
+		"id": "control-task:call",
+		"lane": "call",
+		"description": "Verify control-task validates the current task assignment and returns a queued receipt for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"action",
+			"requestId"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "control-task:failure",
+		"lane": "failure",
+		"description": "Verify control-task honors failurePolicy (stop) and surfaces declared errors such as INVALID_REQUEST, CSRF_INVALID, UNAUTHORIZED, or STALE_ASSIGNMENT.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"action",
+			"requestId"
+		]
+	},
+	{
+		"id": "control-task:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [queued, rejected] when processing a control change.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"action",
+			"requestId"
+		]
+	},
+	{
+		"id": "control-task:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ControlTask and verify receipt output.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"taskId",
+			"action",
+			"requestId"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	}
+]

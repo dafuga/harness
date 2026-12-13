@@ -28,7 +28,7 @@ function addSetEntry(map: Map<string, Set<string>>, key: string, value: string):
 function addStringProps(map: Map<string, Set<string>>, comp: string, list: unknown): void {
 	if (!Array.isArray(list)) return;
 	for (const item of list) {
-		if (typeof item === 'string') addSetEntry(map, comp, item);
+		if (typeof item === 'string') addSetEntry(map, comp, item.split(' -> ')[0]);
 	}
 }
 

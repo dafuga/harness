@@ -5,7 +5,8 @@ import type { FactoryBuildReceipt } from './factoryBuild.types';
 export type FactoryBuildSheetRun = Pick<
 	FactoryBuildReceipt,
 	'mode' | 'status' | 'costUsd' | 'paidCalls' | 'steps'
->;
+> &
+	Partial<Pick<FactoryBuildReceipt, 'model' | 'modelCalls'>>;
 
 export interface FactoryBuildSheetPaths {
 	htmlPath: string;

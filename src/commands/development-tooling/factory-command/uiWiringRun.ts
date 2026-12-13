@@ -18,7 +18,7 @@ import { repairUiCode } from './factoryRunUiPrompt';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { wireDesignStep } from './uiDesignRun';
-import { buildInstructions, instruction } from './uiWiringRunPrompts';
+import { buildInstructions, instruction, inferWithFixtures } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
@@ -191,7 +191,19 @@ export function wireStep(
 			};
 		}
 		if (operation === 'UIPlanFactory/infer-data') {
-			loaded.fn = (input, deps) => fn(input, promptModel(deps, instruction(root, input)));
+			loaded.fn = (input, deps) =>
+				inferWithFixtures(
+					instruction(root, input),
+					async (text) => record.parse(await fn(input, promptModel(deps, text))),
+					(result) =>
+						planUi(
+							root,
+							targetName(input),
+							planningInventory(withArtboardData(root, input)),
+							mergeInferredProposal(root, input, inferredWiring(result[infer]))
+						),
+					/^(Hub|Project)/.test(targetName(input)) ? repairBudget(cfg) : 0
+				);
 		}
 		if (operation === 'UIPlanFactory/save-plan') {
 			loaded.fn = async (input, deps) => {

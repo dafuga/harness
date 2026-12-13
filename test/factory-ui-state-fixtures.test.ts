@@ -197,3 +197,23 @@ describe('stateFixtureIssues - invalid values and duplicates', () => {
 		expect(issues.some((i) => i.includes('synthetic screenshot data URI'))).toBe(true);
 	});
 });
+
+test('fixture props use field names, never the display text for a factory binding', () => {
+	const plan = {
+		components: [
+			{
+				component: PAGE_COMP,
+				fields: ['title -> ReadTaskDetail.task'],
+				actions: ['open -> route /tasks']
+			}
+		],
+		states: [{ name: 'populated', fixtureProps: { [PAGE_COMP]: { title: 'Example' } } }]
+	};
+	expect(stateFixtureIssues(plan)).toEqual([]);
+	expect(
+		stateFixtureIssues({
+			...plan,
+			states: [{ name: 'populated', fixtureProps: { [PAGE_COMP]: { open: 'wrong' } } }]
+		}).join(' ')
+	).toContain('handler');
+});

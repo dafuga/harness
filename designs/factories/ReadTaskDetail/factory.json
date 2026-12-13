@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadTaskDetail",
+  "summary": "Nonvisual runtime ReadTaskDetail for the signed-in Harness Hub that reads one task and its latest note and returns 404 for missing or inaccessible tasks.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub_tasks",
+      "item_notes"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0,
+    "onCap": "stop"
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_tasks",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-task-detail",
+      "summary": "Read one task and its latest note via GET /api/tasks/:id using TasksData.taskDetail, returning 404 for missing or inaccessible tasks.",
+      "kind": "code",
+      "inputs": [
+        "taskId"
+      ],
+      "outputs": [
+        "task",
+        "latestNote"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "taskId",
+        "type": "string",
+        "description": "Identifier of the task to read."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "task",
+        "type": "object",
+        "description": "The requested task record."
+      },
+      {
+        "name": "latestNote",
+        "type": "object",
+        "description": "The latest note for the requested task."
+      }
+    ],
+    "errors": [
+      {
+        "code": "NOT_FOUND",
+        "when": "The task is missing or inaccessible to the authenticated owner (404)."
+      },
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "The request or taskId is malformed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "ready",
+    "terminal": [
+      "completed",
+      "not_found",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "ready",
+        "description": "Waiting for a taskId input."
+      },
+      {
+        "id": "reading",
+        "description": "Querying TasksData.taskDetail for the authenticated owner."
+      },
+      {
+        "id": "completed",
+        "description": "Returned the task and its latest note."
+      },
+      {
+        "id": "not_found",
+        "description": "Task was missing or inaccessible (404)."
+      },
+      {
+        "id": "rejected",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "ready",
+        "to": "reading",
+        "on": "read-task-detail"
+      },
+      {
+        "from": "ready",
+        "to": "rejected",
+        "on": "malformed-request"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "task-found"
+      },
+      {
+        "from": "reading",
+        "to": "not_found",
+        "on": "task-missing-or-inaccessible"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-task-detail",
+      "steps": [
+        "read-task-detail"
+      ],
+      "description": "Client calls taskDetail (GET /api/tasks/:id) and server invokes TasksData.taskDetail for the authenticated owner."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-task-detail",
+      "failure": "Task is missing or inaccessible",
+      "handling": "Return 404 without fabricating a response or exposing secrets."
+    },
+    {
+      "action": "read-task-detail",
+      "failure": "Malformed request",
+      "handling": "Reject without side effects."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1 read query fails or times out",
+      "handling": "Stop without fabricating a response or exposing secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_tasks",
+      "owner": "authenticated-owner",
+      "fields": [
+        "task",
+        "latestNote"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

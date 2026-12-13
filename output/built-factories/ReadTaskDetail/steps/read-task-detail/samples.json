@@ -1,0 +1,63 @@
+{
+	"read-task-detail:call": {
+		"taskId": "task-001",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"task": {
+						"id": "task-001",
+						"title": "Verify nightly build",
+						"status": "running"
+					},
+					"latestNote": {
+						"id": "note-101",
+						"body": "Build pipeline passed unit tests.",
+						"createdAt": "2026-12-13T19:00:00Z"
+					}
+				}
+			}
+		}
+	},
+	"read-task-detail:failure": {
+		"taskId": "task-missing",
+		"$actions": {
+			"d1:read": {
+				"error": "NOT_FOUND"
+			}
+		}
+	},
+	"read-task-detail:transition": {
+		"taskId": "task-002",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"task": {
+						"id": "task-002",
+						"title": "Deploy staging service",
+						"status": "completed"
+					},
+					"latestNote": {
+						"id": "note-102",
+						"body": "Deployment reached completed state.",
+						"createdAt": "2026-12-13T19:10:00Z"
+					}
+				}
+			}
+		}
+	},
+	"read-task-detail:flow-replay": {
+		"taskId": "task-003",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"task": {
+						"id": "task-003",
+						"title": "Sync task index",
+						"status": "queued"
+					},
+					"latestNote": null
+				}
+			}
+		}
+	}
+}

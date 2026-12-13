@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "name": "ControlTask",
+  "summary": "Validates current task assignment and requests an idempotent agent control change, returning a queued receipt.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub_tasks",
+      "hub_task_control"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_tasks",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "d1:write",
+      "scope": "hub_task_control",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "control-task",
+      "summary": "Validate current task assignment and request an idempotent agent control change, returning a queued receipt.",
+      "kind": "code",
+      "inputs": [
+        "taskId",
+        "action",
+        "requestId"
+      ],
+      "outputs": [
+        "receipt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read",
+        "d1:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "taskId",
+        "type": "string",
+        "description": "Identifier of the task to control."
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "description": "Requested agent control action."
+      },
+      {
+        "name": "requestId",
+        "type": "string",
+        "description": "Idempotency key for the control request."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "receipt",
+        "type": "object",
+        "description": "Queued control request receipt."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed or missing required fields."
+      },
+      {
+        "code": "CSRF_INVALID",
+        "when": "CSRF validation fails on the write request."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "No authenticated session owner is present."
+      },
+      {
+        "code": "STALE_ASSIGNMENT",
+        "when": "The task assignment is missing, not owned by the caller, or not fresh."
+      }
+    ]
+  },
+  "states": {
+    "initial": "validating",
+    "terminal": [
+      "queued",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "validating",
+        "description": "Validating CSRF, session owner, request payload, and fresh task assignment."
+      },
+      {
+        "id": "queued",
+        "description": "Idempotent control request recorded in hub_task_control outbox and receipt returned."
+      },
+      {
+        "id": "rejected",
+        "description": "Request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "validating",
+        "to": "queued",
+        "on": "control-task.ok"
+      },
+      {
+        "from": "validating",
+        "to": "rejected",
+        "on": "control-task.error"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "control-task",
+      "steps": [
+        "control-task"
+      ],
+      "description": "Validate task assignment and queue an idempotent agent control change."
+    }
+  ],
+  "failures": [
+    {
+      "action": "control-task",
+      "failure": "Malformed request, invalid CSRF, missing session, or stale task assignment.",
+      "handling": "Reject without side effects and return an error without exposing secrets."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1 read fails or times out while checking task assignment.",
+      "handling": "Abort without writing to hub_task_control and return an error without exposing secrets."
+    },
+    {
+      "action": "d1:write",
+      "failure": "D1 write fails or conflicts while recording the control request.",
+      "handling": "Return an error without exposing secrets; allow safe retry with the same requestId."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_tasks",
+      "owner": "TasksData",
+      "fields": [
+        "taskId",
+        "owner",
+        "assignment",
+        "status"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_task_control",
+      "owner": "TasksData",
+      "fields": [
+        "taskId",
+        "action",
+        "requestId",
+        "owner",
+        "receipt"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

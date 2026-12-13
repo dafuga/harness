@@ -61,3 +61,40 @@ it('rejects simulated queued receipts, changed requests and omitted reads in bui
 	expect(taskCallReason({ ...facts, inputs: { ...inputs, taskId: 'b' } })).toMatch(/request/);
 	expect(taskCallReason({ ...facts, step: 'read-tasks', calls: [] })).toMatch(/exactly once/);
 });
+
+import { resolveDomainBinding } from '../src/commands/development-tooling/factory-command/domainRegistryPlan';
+it('routes task detail through operation modules, never the old page factory', () => {
+	const base = {
+		selector: '.note',
+		label: 'Sample note',
+		component: 'src/pages/TaskDetail.svelte',
+		prop: 'sampleNote',
+		factory: 'TaskDetailFactory',
+		step: 'read-card',
+		port: 'latestNote',
+		kind: 'field' as const
+	};
+	for (const target of ['TaskDetail', 'HubTaskDetailPage']) {
+		const { row, owner } = resolveDomainBinding(process.cwd(), target, base, null);
+		expect(row).toMatchObject({
+			factory: 'ReadTaskDetail',
+			step: 'read-task-detail',
+			port: 'latestNote',
+			prop: 'latestNote',
+			apiRequest: 'GET /api/tasks/:id'
+		});
+		expect(owner.moduleSha256).toBeTruthy();
+		expect(
+			resolveDomainBinding(
+				process.cwd(),
+				target,
+				{ ...base, kind: 'action', step: 'open-chat', port: 'onOpenChat' },
+				null
+			).row
+		).toMatchObject({
+			factory: 'OpenTaskChat',
+			port: 'message',
+			apiRequest: 'POST /api/tasks/:id/chat'
+		});
+	}
+});
