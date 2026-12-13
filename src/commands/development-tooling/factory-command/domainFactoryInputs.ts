@@ -42,7 +42,7 @@ export function domainFactoryGoal(input: DomainFactoryInput): string {
 	const lines = input.steps.map((s) => `${s.id} port ${s.port} ${s.apiRequest} ${s.label}`);
 	return [
 		`Nonvisual runtime ${input.factory} for the signed-in Harness Hub. ${input.summary}`,
-		'Implement only the following EXACT step IDs.',
+		'Implement only the following EXACT step IDs. Every sink state, including failed if present, must appear in states.terminal. Include a transition to each reachable terminal.',
 		'One code step per ID. Use existing contracts and declared tools only, with no UI generation.',
 		...lines,
 		'Use typed inputs and outputs. Local only means derive the value from caller data, no I/O.',

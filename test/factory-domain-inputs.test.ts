@@ -197,3 +197,24 @@ it('proposes owner-scoped TasksData endpoints without fetching home', async () =
 			expect(goal).toContain(term);
 	}
 });
+
+import { operationPlans } from '../src/commands/development-tooling/factory-command/domainFactoryInputs';
+it('proposes one answer operation for all choices and Other, matching the tracker transport', () => {
+	const answers = operationPlans('NeedsYou').filter((p) => p.steps[0].id.startsWith('submit-'));
+	expect(answers.map((p) => p.factory)).toEqual(['SubmitAnswer']);
+	const goal = domainFactoryGoal(answers[0]);
+	for (const term of [
+		'POST /api/hub-home/chat',
+		'kind=answer',
+		'1-based',
+		'Other',
+		'confirmed',
+		'deploy',
+		'money',
+		'secret',
+		'answerRequest',
+		'2 to 4'
+	])
+		expect(goal).toContain(term);
+	expect(goal).not.toContain('Submit the recommended');
+});

@@ -49,22 +49,12 @@ export const needsYouDomainFactoryInput: DomainFactoryInput = {
 			port: 'receipt',
 			apiRequest: 'POST /api/hub-home/chat',
 			mock: 'fixture',
-			label: 'Submit the recommended tappable answer as a typed chat request.',
+			label:
+				'Submit any 1-based option from the current 2 to 4 choices, or Other. Follow needsAnswerClient.ts. POST kind=answer with id=answerId, agentId, itemId, question. For a choice use its actual trimmed label as text and its option number. Require confirmed=true when the ask has deploy, money or secret confirmation. For Other use 1-2000 trimmed characters without option or confirmed. Never select by recommendation. Reject stale questions or out-of-range choices.',
 			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:browserChat',
-			client: 'packages/hub/src/built/runtime/needsLiveSubmit.ts',
-			inputs: ['itemId', 'option'],
-			outputs: ['receipt']
-		},
-		{
-			id: 'submit-other-answer',
-			port: 'receipt',
-			apiRequest: 'POST /api/hub-home/chat',
-			mock: 'fixture',
-			label: 'Submit a free-text different answer as a typed chat request.',
-			server: 'packages/hub/src/routes/api/hub-home/homePolicy.ts:browserChat',
-			client: 'packages/hub/src/built/runtime/needsLiveSubmit.ts',
-			inputs: ['itemId', 'text'],
-			outputs: ['receipt']
+			client: 'packages/hub/src/routes/api/hub-home/needsAnswerClient.ts',
+			inputs: ['ask', 'choice', 'answerId'],
+			outputs: ['answerRequest']
 		},
 		{
 			id: 'read-answer-receipt',

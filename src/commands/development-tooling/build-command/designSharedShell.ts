@@ -85,9 +85,11 @@ export function loadSharedShell(root: string, input: Record<string, unknown>) {
 	if (!existsSync(join(root, reports, 'lib/styles/app-tokens.css'))) return undefined;
 	const target = [input['page-name'], input['canvas-name']].join(' ');
 	const useHub =
+		!/\bHub(?:SignIn(?:Page)?|ChiefOfStaff|Feedback)\b/i.test(target) &&
 		/\b(?:Hub|Needs[-_ ]?You|Tracker|Reminders|Tasks|Plans|Scheduled|Vault|Private|Lists|ConnectDevice|NewDevice|Xfeed|Projects|Agents|Settings)/i.test(
 			target
-		) && !/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay|Game)\b/i.test(target);
+		) &&
+		!/(?:Dialog|Sheet|Modal|Drawer|Popover|Overlay|Game)\b/i.test(target);
 	const tokens = ['app-tokens', 'app-theme-light']
 		.map((name) => source(root, 'lib/styles/' + name + '.css'))
 		.join('\n');

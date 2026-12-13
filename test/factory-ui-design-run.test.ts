@@ -180,3 +180,13 @@ test('design request inputs carry --goal as user-brief and honor --no-publish fo
 	expect(publishing['no-publish']).toBe(false);
 	expect(publishing.goal).toBeUndefined();
 });
+
+import { loadSharedShell } from '../src/commands/development-tooling/build-command/designSharedShell';
+test('signed-out sign-in and shell controls never get authenticated navigation in their own boards', () => {
+	for (const name of ['HubSignIn', 'HubFeedback', 'HubChiefOfStaff']) {
+		const skin = loadSharedShell(process.cwd(), { 'page-name': name, 'canvas-name': name });
+		expect(skin?.tokens).toBeTruthy();
+		expect(skin?.layout).toBeUndefined();
+	}
+	expect(loadSharedShell(process.cwd(), { 'page-name': 'HubTasksPage' })?.layout).toBeDefined();
+});
