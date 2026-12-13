@@ -131,7 +131,7 @@ export async function runBoundUiPartTesterWithDeps(
 		return await runUiPartOverTransport(uiPartTransportInputFromBag(proof.inputs, request), {
 			outDir: outDir ?? root,
 			runner: deps.runner,
-			remoteRepoDir: deps.remoteRepoDir,
+			remoteRepoDir: deps.remoteRepoDir ?? process.env.HARNESS_UI_TEST_REPO,
 			env: deps.env
 		});
 	} catch {

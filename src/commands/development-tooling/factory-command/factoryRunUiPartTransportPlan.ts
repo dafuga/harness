@@ -62,7 +62,7 @@ export function buildUiPartTransportPlan(
 	const stage = remoteStage(manifest);
 	const homeStage = `"$HOME/${stage}"`;
 	const remoteRun =
-		`cd "$HOME/${remoteRepoDir}" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
+		`cd "$HOME/${remoteRepoDir}" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}`;
 	const steps: UiPartTransportStep[] = [
@@ -81,7 +81,7 @@ export function buildUiPartTransportPlan(
 		{
 			id: 'fetch-result',
 			argv: hostWork([
-				...scp,
+				'rsync', '-rt', '-e', 'ssh -o BatchMode=yes -o ConnectTimeout=5',
 				`${UI_PART_TRANSPORT_HOST}:${stage}/out/`,
 				join(stageDir, 'returned') + sep
 			])

@@ -89,8 +89,10 @@ test('buildUiPartTransportPlan pins host and fixed argv templates', () => {
 	const byId = new Map(plan.steps.map((s) => [s.id, s.argv]));
 	expect(byId.get('mkdir-remote')!.at(-1)).toBe(`mkdir -p "$HOME/${stage}"`);
 	expect(byId.get('cleanup-remote')!.at(-1)).toBe(`rm -rf -- "$HOME/${stage}"`);
+	expect(byId.get('fetch-result')).toContain('rsync');
+	expect(byId.get('fetch-result')).toContain('-rt');
 	expect(byId.get('run-remote')!.at(-1)).toBe(
-		`cd "$HOME/projects/harness" && bun '${UI_PART_REMOTE_RUNNER}'` +
+		`cd "$HOME/projects/harness" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH" && bun '${UI_PART_REMOTE_RUNNER}'` +
 			` --stage "$HOME/${stage}" --plan-commit '${transportPlanCommit}' --part 'Header' --target '${transportTarget}'`
 	);
 	expect(buildUiPartTransportPlan(transportFixture(), { stageDir: stageOf() })).toEqual(plan);
