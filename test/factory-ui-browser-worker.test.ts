@@ -21,7 +21,8 @@ const reply = (result: unknown) => ({
 });
 test('a stuck page opens a fresh browser worker once and returns only checked images', async () => {
 	const shots = [
-		[1440, 844],
+		[1440, 900],
+		[768, 1024],
 		[390, 844]
 	].map(([width, height]) => {
 		const bytes = syntheticPng(width, height);
@@ -38,7 +39,7 @@ test('a stuck page opens a fresh browser worker once and returns only checked im
 		.mockResolvedValueOnce(reply({ shots }));
 	try {
 		const out = await renderWorker(...params);
-		expect(out).toHaveLength(2);
+		expect(out).toHaveLength(3);
 		expect(run).toHaveBeenCalledTimes(2);
 		expect(run.mock.calls[0][2]?.timeoutMs).toBeGreaterThan(0);
 		expect(run.mock.calls[0][1]?.join(' ')).not.toContain('SYNTHETIC_MODULE_MARKER_5CNEFY');

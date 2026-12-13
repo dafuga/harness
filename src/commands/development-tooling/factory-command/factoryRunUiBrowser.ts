@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { UI_SCREENSHOT_VIEWPORTS } from './factoryRunUiScreenshotProofCollect';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -18,17 +19,8 @@ const response = z.union([
 	z.strictObject({ error: z.string().max(256), stage: z.string().optional() })
 ]);
 
-function checked(shots: z.infer<typeof shot>[], fixture: boolean) {
-	const sizes = fixture
-		? [
-				[1440, 900],
-				[768, 1024],
-				[390, 844]
-			]
-		: [
-				[1440, 844],
-				[390, 844]
-			];
+function checked(shots: z.infer<typeof shot>[]) {
+	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	if (
 		!isDeepStrictEqual(
 			shots.map((s) => [s.width, s.height]),
@@ -79,7 +71,7 @@ export async function renderWorker(
 		result = await attempt(input);
 	if ('error' in result)
 		throw Object.assign(Error(result.error), { stage: result.stage, code: 'PART_REVIEW_FAILED' });
-	return checked(result.shots, mounted.fixture);
+	return checked(result.shots);
 }
 
 export function render(...args: Parameters<typeof renderPart>) {

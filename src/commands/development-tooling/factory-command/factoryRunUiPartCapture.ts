@@ -1,4 +1,5 @@
 import { isVaultClearance } from './factoryUiClearance';
+import { UI_SCREENSHOT_VIEWPORTS } from './factoryRunUiScreenshotProofCollect';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -7,10 +8,7 @@ import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { verifyPageContent } from './factoryRunUiPageProof';
 import { uiStage } from './factoryRunUiStage';
-import {
-	uiScreenshotTargetKind,
-	uiScreenshotViewportForSize
-} from './factoryRunUiScreenshotProof';
+import { uiScreenshotTargetKind, uiScreenshotViewportForSize } from './factoryRunUiScreenshotProof';
 
 const origin = 'https://candidate.invalid';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -125,16 +123,7 @@ export async function captureUiPart(
 	fixture: boolean,
 	mount?: Parameters<typeof verifyPageContent>[3]
 ) {
-	const sizes = fixture
-		? [
-				[1440, 900],
-				[768, 1024],
-				[390, 844]
-			]
-		: [
-				[1440, 844],
-				[390, 844]
-			];
+	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	const shots = [];
 	for (const size of sizes) shots.push(await observe(page, part, size, { fixture, mount }));
 	return shots;

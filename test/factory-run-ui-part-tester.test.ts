@@ -94,7 +94,10 @@ beforeEach(async () => {
 	});
 	inspect.mockResolvedValue([seen]);
 	screenshot.mockImplementation(() =>
-		syntheticPng(page.setViewportSize.mock.lastCall![0].width, 844)
+		syntheticPng(
+			page.setViewportSize.mock.lastCall![0].width,
+			page.setViewportSize.mock.lastCall![0].height
+		)
 	);
 });
 afterEach(() => {
@@ -133,7 +136,7 @@ test('binds fresh render proof to compiled target bytes and judge row', async ()
 	const url = () => 'https://external.invalid/';
 	await route.mock.calls[0][1]({ request: () => ({ url }), abort });
 	expect(abort).toHaveBeenCalledOnce();
-	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 390]);
+	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 768, 390]);
 	for (const shot of result.screenshots) {
 		const folder = basename(dirname(shot.path));
 		expect(folder).toMatch(/^part-[a-zA-Z0-9]{6}$/);
@@ -144,7 +147,7 @@ test('binds fresh render proof to compiled target bytes and judge row', async ()
 			codeSha256: result.codeSha256,
 			screenshots: result.screenshots
 		});
-		const png = syntheticPng(shot.width, 844);
+		const png = syntheticPng(shot.width, shot.height);
 		expect(shot.sha256).toBe(digest(png));
 		expect(readFileSync(shot.path)).toEqual(png);
 	}

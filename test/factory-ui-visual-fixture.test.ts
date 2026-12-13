@@ -75,7 +75,24 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 			expect(path.startsWith(f.out + '/part-')).toBe(true);
 			const bytes = readFileSync(path);
 			expect(bytes).toEqual(syntheticPng(width, height));
-			expect(shots[i]).toEqual({ width, height, path, sha256: digest(bytes) });
+			expect(shots[i]).toEqual({
+				width,
+				height,
+				path,
+				sha256: digest(bytes),
+				bytes: bytes.length,
+				target: f.target,
+				targetId: 'panel',
+				targetKind: 'component',
+				viewport: ['desktop', 'tablet', 'phone'][i],
+				state: 'default',
+				capturedHost: 'harbor-mbp-2',
+				capturedAt: expect.stringMatching(/^\d{4}-/),
+				buildId: expect.stringMatching(/^ui-build:/),
+				projectId: expect.any(String),
+				codeSha256: expect.stringMatching(/^[a-f0-9]{64}$/),
+				planSha256: 'b'.repeat(64)
+			});
 		}
 	}));
 
@@ -87,18 +104,15 @@ test('verified prop-free target still gets all three actual fixture viewports', 
 		expect(f.sizes).toEqual(sizes);
 	}));
 
-test('a second run without fixture renders the real empty state at the original pair', () =>
+test('a second run without fixture renders the real empty state at every viewport', () =>
 	withTempRepo(async (repo) => {
 		const f = setup(repo, load);
 		select.mockReturnValueOnce(props);
 		await f.run();
 		const empty = await f.run({});
-		expect(empty.screenshots).toHaveLength(2);
-		expect(f.sizes.slice(-2)).toEqual([
-			[1440, 844],
-			[390, 844]
-		]);
-		for (const html of f.html.slice(-2)) {
+		expect(empty.screenshots).toHaveLength(3);
+		expect(f.sizes.slice(-3)).toEqual(sizes);
+		for (const html of f.html.slice(-3)) {
 			expect(html).toContain('No invoices');
 			expect(html).not.toContain('Synthetic invoice');
 		}
