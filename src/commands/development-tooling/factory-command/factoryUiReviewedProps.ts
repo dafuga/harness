@@ -11,7 +11,7 @@ const page = hub + 'built/pages/HubRemindersPage.svelte';
 const button = hub + 'built/components/shared-primitives/NewReminderButton.svelte';
 const pins = new Map([
 	[frame, '244bea9acb6ca3b5946e3cba03a260dd079b1cac'],
-	[page, 'a207bb9c2863441dbcf0f7d7af84929faed0e49c'],
+	[page, '94f3156558669c7e75085a5101b5a50b598b0da9'],
 	[button, '468453e5fc591928f386c53f566493ec53b99517']
 ]);
 const chips = ['HubRemindersChip', 'HubRemindersRow', 'HubRemindersGroup'];

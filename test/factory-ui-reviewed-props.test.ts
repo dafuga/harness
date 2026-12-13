@@ -1,9 +1,11 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { verifiedPageDependency } from '../src/commands/development-tooling/factory-command/factoryUiPageDependencies';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
 import { test, expect } from 'vitest';
 import { withTempRepo } from './support/temporary';
+import type { TemporaryRepo } from './support/temporary.types';
 import {
 	assertUiTargetApis,
 	readUiTargetApis
@@ -22,13 +24,25 @@ const rows = $derived<HubRemindersRow[]>(work.rows);`,
 	'let {label="", onclick}: {label:string;onclick?: (event:MouseEvent)=>void}=$props();'
 ];
 const paths = [frame, page, button];
+const pinRev = '24cd8e0ba756557f59be19f19f17660e2a5ff15a';
 function prepare(dir: string, change = false) {
 	for (const path of [...paths, types]) {
 		const file = join(dir, path);
 		mkdirSync(dirname(file), { recursive: true });
-		const src = readFileSync(path, 'utf8');
+		const src = execFileSync('git', ['show', pinRev + ':' + path]).toString('utf8');
 		writeFileSync(file, change ? src.replace('onDone?:', 'onDone:') : src);
 	}
+}
+function denyPinnedDrift(repo: TemporaryRepo, rows: unknown) {
+	const pageFile = join(repo.root, page);
+	writeFileSync(pageFile, readFileSync(pageFile, 'utf8') + '\n');
+	repo.git('add', 'packages');
+	repo.git('commit', '-qm', 'format');
+	expect(() => readUiTargetApis(repo.root, repo.git('rev-parse', 'HEAD'), rows)).toThrow();
+	prepare(repo.root, true);
+	repo.git('add', 'packages');
+	repo.git('commit', '-qm', 'change');
+	expect(() => readUiTargetApis(repo.root, repo.git('rev-parse', 'HEAD'), rows)).toThrow();
 }
 test.each([0, 1, 2])(
 	'reviewed generated contract %i preserves imports, required layout and handlers',
@@ -79,12 +93,7 @@ test.each([0, 1, 2])(
 				]
 			];
 			for (const altered of bad[i]) expect(() => verify(altered)).toThrow();
-			if (i === 1) {
-				prepare(repo.root, true);
-				repo.git('add', 'packages');
-				repo.git('commit', '-qm', 'change');
-				expect(() => readUiTargetApis(repo.root, repo.git('rev-parse', 'HEAD'), rows)).toThrow();
-			}
+			if (i === 1) denyPinnedDrift(repo, rows);
 		})
 );
 

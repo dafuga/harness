@@ -44,7 +44,8 @@ export function reminderFacts(
 		return { props: buttonFields(uiInstance(source) ?? invalid()) };
 	}
 	if (path !== page) return undefined;
-	if (digest(source) !== 'c85b0fa981ff261755ee17ed19cc79af504d528ff91b267d5f5371c2cdd342ca')
+	// Formatted revision 24cd8e0: types digest below is unchanged and its script bytes match the parent.
+	if (digest(source) !== '7e48e5c2da4068080fb45bbdbd16b4700012dff1a88049e014482bb280eeb83a')
 		invalid();
 	const file = load(root + 'pages/HubRemindersPage.types.ts');
 	if (
