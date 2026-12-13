@@ -119,10 +119,11 @@ test('maps plain nav links to route /path without Missing, excludes meta-factori
 		expect(bySel['#nav-vault']).toMatchObject({ kind: 'route', factory: 'route', step: '/vault' });
 		expect(bySel['#scope-work'].factory).not.toBe('RemindersFactory');
 		expect(bySel['#nav-more'].factory).not.toBe('UIDesignFactory');
+		expect(bySel['#nav-more'].apiRequest).toBe('local only');
 		expect(bySel['#account-btn'].factory).toBe('HubPagesShellFactory');
 		expect(missingFactories(plan)).toEqual(['HubPagesShellFactory']);
 		expect(wiringText(plan)).toContain('route /tasks');
-		expect(wiringSheet(plan)).toContain('route /tasks');
+		expect(wiringSheet(plan)).toContain('API requests by factory');
 	}));
 
 test('planUi guard refuses destructive step bindings on non-destructive elements while allowing real delete buttons', () =>

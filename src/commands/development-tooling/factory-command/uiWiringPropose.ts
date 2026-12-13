@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { toCamelCase, toKebabCase, toPascalCase } from '../../../core/case';
+import { resolveStepApiRequest } from './uiWiringApi';
 import {
 	discoverCatalog,
 	endpointToFactoryStep,
@@ -146,11 +147,12 @@ function matchFactory(
 function matchEndpoint(
 	endpoints: DiscoveredEndpoint[],
 	ownTokens: Set<string>,
-	meta: { kind: 'action' | 'field'; prop: string; elementText: string }
+	meta: { kind: 'action' | 'field'; prop: string; elementText: string; target: string }
 ) {
-	const { kind, prop, elementText } = meta;
+	const { kind, prop, elementText, target } = meta;
 	let best: { endpoint: DiscoveredEndpoint; score: number } | undefined;
 	for (const ep of endpoints) {
+		if (/^\/api\/report/i.test(ep.path) && !/report/i.test(target)) continue;
 		const epTokens = tokens(ep.path);
 		const singular = epTokens.filter(
 			(t) => t.endsWith('s') && ownTokens.has(t.slice(0, -1))
@@ -206,16 +208,20 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 				?.replace(/\.svelte$/, '') ?? '';
 		if (item.kind === 'route') {
 			const route = item.route ?? '/' + toKebabCase(item.label || prop);
-			return { ...item, component, prop, factory: 'route', step: route, port: 'navigate' };
+			return { ...item, component, prop, factory: 'route', step: route, port: 'navigate', apiRequest: 'local only' };
 		}
 		const elementText = `${item.label} ${item.selector} ${prop}`;
 		const own = new Set(tokens(elementText));
 		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
 		const owner =
 			matchFactory(discovered.factories, own, ctx, { kind: item.kind, elementText, target }) ??
-			matchEndpoint(discovered.endpoints, own, { kind: item.kind, prop, elementText }) ??
+			matchEndpoint(discovered.endpoints, own, { kind: item.kind, prop, elementText, target }) ??
 			fallbackOwner(target, item.kind, prop);
-		return { ...item, component, prop, ...owner };
+		const apiRequest = resolveStepApiRequest(
+			{ kind: item.kind, label: item.label, factory: owner.factory, step: owner.step },
+			discovered
+		);
+		return { ...item, component, prop, ...owner, apiRequest };
 	});
 	return { bindings, states: proposeStates(target, kind) };
 }

@@ -22,6 +22,8 @@ export interface AnnotatedCallout {
 	factory: string;
 	step: string;
 	port: string;
+	route?: string;
+	apiRequest?: string;
 	missing: boolean;
 	box: CalloutBox;
 }
@@ -34,6 +36,8 @@ export interface UnmatchedCallout {
 	prop: string;
 	factory: string;
 	step: string;
+	route?: string;
+	apiRequest?: string;
 	missing: boolean;
 }
 

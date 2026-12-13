@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
+import { resolveStepApiRequest } from './uiWiringApi';
+import { discoverCatalog } from './uiWiringDiscovery';
 import { proposeUiWiring } from './uiWiringPropose';
 import { proposal, uiStates } from './uiWiringPlan';
 import { VIEWPORT_SIZES } from './uiWiringViews';
@@ -118,6 +120,12 @@ function isSafeBindingTarget(
 	return true;
 }
 
+function optionalMeta(b: Record<string, unknown>) {
+	const route = clip(b.route);
+	const apiRequest = clip(b.apiRequest);
+	return { ...(route ? { route } : {}), ...(apiRequest ? { apiRequest } : {}) };
+}
+
 function normalizeBinding(raw: unknown, target: string) {
 	const b = record.safeParse(raw).data;
 	if (!b || !isAllowedKind(b.kind)) return undefined;
@@ -129,7 +137,7 @@ function normalizeBinding(raw: unknown, target: string) {
 	if (!svelteRe.test(component) || !identRe.test(prop) || forbidden.has(prop)) return undefined;
 	if (!isSafeBindingTarget(b.kind, { selector, label, prop, factory, step, port }, target))
 		return undefined;
-	return { kind: b.kind, selector, label, component, prop, factory, step, port };
+	return { kind: b.kind, selector, label, component, prop, factory, step, port, ...optionalMeta(b) };
 }
 
 function normalizeState(
@@ -181,8 +189,15 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 		str(input['validated target name']) || str(input['target name']) || str(input.name);
 	const fallbackRoutes = fallback.bindings.filter((b) => b.kind === 'route');
 	const fallbackOther = fallback.bindings.filter((b) => b.kind !== 'route');
+	const catalog = discoverCatalog(root, input);
 	const rawBindings = Array.isArray(rec.bindings)
-		? rec.bindings.map((b) => normalizeBinding(b, target)).filter((b) => b !== undefined)
+		? rec.bindings
+				.map((b) => normalizeBinding(b, target))
+				.filter((b) => b !== undefined)
+				.map((b) => ({
+					...b,
+					apiRequest: b.apiRequest ?? resolveStepApiRequest(b, catalog)
+				}))
 		: [];
 	const usedKeys = new Set<string>();
 	const usedProps = new Set<string>();
