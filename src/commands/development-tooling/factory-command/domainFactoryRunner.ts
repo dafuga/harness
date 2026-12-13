@@ -1,6 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { spawn } from 'node:child_process';
-import { domainFactoryGoal, domainFactoryInput } from './domainFactoryInputs';
+import {
+	domainFactoryGoal,
+	domainFactoryInput,
+	domainFactoryInputs,
+	operationPlans
+} from './domainFactoryInputs';
 import type { DomainFactoryInput } from './domainFactoryInputs.types';
 
 export const DOMAIN_FACTORY_MODEL = 'muse-ember-1.1';
@@ -84,14 +89,7 @@ export function domainFactoryStages(
 		});
 	stages.push({
 		stage: 'build',
-		argv: domainFactoryArgv([
-			'build',
-			'factory',
-			name,
-			'--no-publish',
-			...pinned,
-			'--json'
-		])
+		argv: domainFactoryArgv(['build', 'factory', name, '--no-publish', ...pinned, '--json'])
 	});
 	return stages;
 }
@@ -137,14 +135,19 @@ function defaultExec(root: string) {
 }
 
 /**
- * Run one domain through design, approvals, plan and build. Plan PNG paths are
+ * Plan one operation and pause for forwarding. Plan PNG paths are
  * reported before the build stage runs. Dry runs only list the stage commands.
  */
 export async function runDomainFactory(
 	domain: string,
 	options: DomainFactoryRunOptions
 ): Promise<DomainFactoryRunResult> {
-	const input = domainFactoryInput(domain);
+	const op = domainFactoryInputs
+		.flatMap((d) => operationPlans(d.domain))
+		.find((o) => o.factory === domain);
+	if (options.execute && !op)
+		throw new Error('Select one operation from harness plan factory ' + domain);
+	const input = op ?? domainFactoryInput(domain);
 	const env: Record<string, string> = {};
 	for (const [key, value] of Object.entries(process.env)) {
 		if (key !== 'META_API_KEY' && value !== undefined) env[key] = value;
@@ -158,7 +161,7 @@ export async function runDomainFactory(
 	};
 	const progress = (line: string) => options.onProgress?.(line);
 	let designCommit: string | undefined;
-	let planCommit: string | undefined;
+
 	for (const stage of domainFactoryStages(input)) {
 		if (stage.stage === 'approve-design' || stage.stage === 'approve-plan') continue;
 		if (stage.stage === 'build' && !result.planPngs) {
@@ -166,6 +169,7 @@ export async function runDomainFactory(
 			result.planPngs = { desktop: pngs.desktop, phone: pngs.phone };
 			progress(`plan PNGs: ${pngs.desktop} ${pngs.phone} plan: ${pngs.planJson}`);
 		}
+		if (options.execute && stage.stage === 'build') break;
 		progress(`${stage.stage}: bun ${stage.argv.join(' ')}`);
 		if (!options.execute) {
 			result.steps.push({ stage: stage.stage, status: 'dry-run' });
@@ -175,26 +179,12 @@ export async function runDomainFactory(
 		const commit = askCommit(stdout);
 		result.steps.push({ stage: stage.stage, status: 'passed', commit });
 		if (stage.stage === 'design') designCommit = commit;
-		if (stage.stage === 'plan') planCommit = commit;
-		const followUp =
-			stage.stage === 'design' && designCommit
-				? {
-						stage: 'approve-design' as const,
-						argv: domainFactoryStages(input, { designCommit })[1]
-					}
-				: stage.stage === 'plan' && planCommit
-					? {
-							stage: 'approve-plan' as const,
-							argv: domainFactoryStages(input, { planCommit }).find(
-								(s) => s.stage === 'approve-plan'
-							)
-						}
-					: undefined;
-		if (followUp?.argv) {
-			progress(`${followUp.stage}: bun ${followUp.argv.argv.join(' ')}`);
-			const approved = await exec(followUp.argv.argv, env);
-			result.steps.push({ stage: followUp.stage, status: 'passed', commit: askCommit(approved) });
-		}
+		if (stage.stage !== 'design') continue;
+		if (!designCommit) throw new Error('Missing factory design commit');
+		const approval = domainFactoryStages(input, { designCommit })[1];
+		progress(`approve-design: bun ${approval.argv.join(' ')}`);
+		const approved = await exec(approval.argv, env);
+		result.steps.push({ stage: 'approve-design', status: 'passed', commit: askCommit(approved) });
 	}
 	return result;
 }

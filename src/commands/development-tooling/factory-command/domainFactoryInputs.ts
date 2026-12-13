@@ -14,7 +14,7 @@ import { vaultDomainFactoryInput } from './domainVaultFactoryInputs';
 
 export type { DomainFactoryInput, DomainFactoryStepInput } from './domainFactoryInputs.types';
 
-/** One factory per Hub domain. Each step is a real client call or a local derivation. */
+/** One inventory per Hub domain. Each step is a real client call or a local derivation. */
 export const domainFactoryInputs: DomainFactoryInput[] = [
 	tasksDomainFactoryInput,
 	remindersDomainFactoryInput,
@@ -50,4 +50,50 @@ export function domainFactoryGoal(input: DomainFactoryInput): string {
 		'Reject malformed requests without side effects. Never fabricate a response or expose secrets.',
 		'Use the exact step IDs above unchanged, and no other steps.'
 	].join('\n');
+}
+
+/** A domain is an inventory. Only one backend operation belongs in an executable factory. */
+export function operationPlans(name: string): DomainFactoryInput[] {
+	const domain = domainFactoryInputs.find((d) => d.domain === name || d.factory === name);
+	if (!domain) return [];
+	return domain.steps
+		.filter(
+			(step) =>
+				step.port !== 'navigate' &&
+				(step.id === 'read-task-detail' || step.apiRequest !== 'local only') &&
+				!/^(present-|select-|filter-|group-|summarize|count-|open-(task|plan|detail|create)$|authorize-row$)/.test(
+					step.id
+				)
+		)
+		.map((step) => {
+			const id = step.id === 'complete' || step.id === 'snooze' ? step.id + '-reminder' : step.id;
+			const factory = id
+				.split('-')
+				.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+				.join('');
+			const operation =
+				step.id === 'read-task-detail'
+					? { ...step, apiRequest: 'GET /api/hub-home', outputs: ['task', 'latestNote'] }
+					: step;
+			const module = domain.domain + 'Data';
+			return {
+				...domain,
+				factory,
+				steps: [operation],
+				summary: [
+					'One operation only. ' + operation.label,
+					'Reuse the shared ' +
+						module +
+						' data module for typed access to the existing service or D1 directly.',
+					'No duplicated SQL, intermediate models, formatting, navigation or unrelated steps.',
+					'Client ' + operation.client + '. Server ' + operation.server + '.',
+					'Inputs ' +
+						operation.inputs.join(', ') +
+						'. Outputs ' +
+						operation.outputs.join(', ') +
+						'.',
+					'Consumers ' + domain.consumers.join(', ') + '.'
+				].join(' ')
+			};
+		});
 }

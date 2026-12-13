@@ -3,7 +3,7 @@ import { runDomainFactory } from '../src/commands/development-tooling/factory-co
 
 /**
  * Repeatable domain-factory runner. Dry run lists commands; --execute runs
- * design, approvals, plan and build through Ember subscription (no paid calls).
+ * design, design approval and planning only. Wait for forwarding before any build.
  */
 async function main(): Promise<void> {
 	const args = process.argv.slice(2);

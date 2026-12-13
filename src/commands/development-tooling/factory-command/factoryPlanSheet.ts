@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { domainFactoryInputs, operationPlans } from './domainFactoryInputs';
 import type { FactoryPlanCoverage, FactoryPlannedPart } from './factoryPlan.types';
 import type { FactorySharedModule, FactorySharedStatus } from './factoryPlanShared.types';
 
@@ -18,6 +19,9 @@ export const SHEET_CSS = `*{box-sizing:border-box}body{margin:0;background:#f6f5
 .sh.exists{border-top:5px solid #2f7d5b}.sh.move{border-top:5px solid #c98a00}.sh.new{border-top:5px solid #2f5fd0}
 .uses{margin-top:auto;display:flex;gap:4px;flex-wrap:wrap}.use{font:700 12px system-ui;min-width:22px;text-align:center;padding:2px 6px;border-radius:999px;background:#efeee9;color:#3a3a3f}
 .cov{font-size:13px;color:#1f5e43;margin-top:4px}.cov.gap{color:#b42318}
+.operation{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;background:white;border-radius:12px;margin-top:18px;padding:18px;border:1px solid #deddd8;overflow-wrap:anywhere}
+.operation strong{display:block;font-size:12px;color:#5b5b60;margin-bottom:4px}
+.operation~.line{grid-template-columns:1fr}.operation~.line .tile{aspect-ratio:auto}.operation~.line .job{display:block;overflow-wrap:anywhere}
 @media (max-width:760px){.w{padding:20px 16px}.tile{aspect-ratio:auto}.line{grid-template-columns:repeat(2,1fr)}.groups{display:block}.grp{grid-template-columns:repeat(2,1fr);margin-bottom:16px}}`;
 
 export function escapeHtml(text: string): string {
@@ -113,6 +117,31 @@ function coverageLine(coverage?: FactoryPlanCoverage): string {
 	return `<div class="cov gap">Not covered yet: ${gaps}</div>`;
 }
 
+function operationCard(name: string, parts: FactoryPlannedPart[]) {
+	if (parts.length !== 1) return '';
+	const input = domainFactoryInputs
+		.flatMap((d) => operationPlans(d.domain))
+		.find((p) => p.factory === name && p.steps[0].id === parts[0].stepId);
+	if (!input) return '';
+	const step = input.steps[0];
+	const rows = [
+		['API request', step.apiRequest],
+		['Proposed shared module', input.domain + 'Data'],
+		['Inputs', step.inputs.join(', ')],
+		['Outputs', step.outputs.join(', ')],
+		['Server', step.server],
+		['Client', step.client],
+		['Used by', input.consumers.map((path) => path.split('/').pop()).join(', ')]
+	];
+	return (
+		'<section class="operation">' +
+		rows
+			.map(([label, value]) => '<div><strong>' + label + '</strong>' + escapeHtml(value) + '</div>')
+			.join('') +
+		'</section>'
+	);
+}
+
 /** Build the plan review sheet: the factory line as square tiles, then shared module tiles grouped by status. Details stay in plan.json. */
 export function buildPlanSheetHtml(
 	factoryName: string,
@@ -129,6 +158,7 @@ export function buildPlanSheetHtml(
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Plan: ${escapeHtml(factoryName)}</title><style>${SHEET_CSS}</style></head>
 <body><div class="w"><h1>Plan: ${escapeHtml(factoryName)}</h1><p class="sum">${escapeHtml(summary)}</p>${coverageLine(extra.coverage)}
+${operationCard(factoryName, ordered)}
 <div class="lbl">Factory line</div>
 <div class="line" data-area="line" style="--n:${Math.min(Math.max(ordered.length, 1), 9)}">${ordered.map(stepTile).join('\n')}</div>
 <div class="lbl">Shared modules</div>

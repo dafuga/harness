@@ -118,7 +118,7 @@ it('runs dry by default and reports plan PNG paths before build when executing',
 	expect(dry.steps.every((s) => s.status === 'dry-run')).toBe(true);
 	const seen: string[] = [];
 	const calls: string[][] = [];
-	const receipt = await runDomainFactory('Tasks', {
+	const receipt = await runDomainFactory('ReadTasks', {
 		root,
 		execute: true,
 		onProgress: (line) => seen.push(line),
@@ -127,17 +127,49 @@ it('runs dry by default and reports plan PNG paths before build when executing',
 			return JSON.stringify({ ask: { commit: 'deadbeef' } });
 		}
 	});
-	expect(receipt.steps.map((s) => s.stage)).toEqual([
-		'design',
-		'approve-design',
-		'plan',
-		'approve-plan',
-		'build'
-	]);
-	expect(receipt.planPngs?.desktop).toContain('TasksFactory/plan-table.png');
+	expect(receipt.steps.map((s) => s.stage)).toEqual(['design', 'approve-design', 'plan']);
+	expect(receipt.planPngs?.desktop).toContain('ReadTasks/plan-table.png');
 	const pngAt = seen.findIndex((l) => l.startsWith('plan PNGs:'));
 	const buildAt = seen.findIndex((l) => l.startsWith('build:'));
 	expect(pngAt).toBeGreaterThan(-1);
-	expect(buildAt).toBeGreaterThan(pngAt);
-	expect(calls).toHaveLength(5);
+	expect(buildAt).toBe(-1);
+	expect(calls).toHaveLength(3);
+});
+
+it('proposes one callable factory per operation and leaves presentation and navigation to UI', async () => {
+	const { operationPlans } =
+		await import('../src/commands/development-tooling/factory-command/domainFactoryInputs');
+	const tasks = operationPlans('TasksFactory');
+	expect(tasks.map((f) => f.factory).sort()).toEqual([
+		'ControlTask',
+		'OpenTaskChat',
+		'ReadTaskDetail',
+		'ReadTasks'
+	]);
+	for (const domain of domainFactoryInputs) {
+		const plans = operationPlans(domain.domain);
+		expect(plans.length).toBeGreaterThan(0);
+		for (const plan of plans) {
+			expect(plan.steps).toHaveLength(1);
+			expect(plan.steps[0].port).not.toBe('navigate');
+			expect(plan.steps[0].apiRequest).not.toBe('local only');
+			expect(plan.factory).not.toMatch(/^Present|^Filter|^Select/);
+			expect(plan.summary).toContain('data module');
+		}
+	}
+});
+
+import { buildPlanSheetHtml } from '../src/commands/development-tooling/factory-command/factoryPlanSheet';
+it('shows the proposed shared data module, HTTP path and bindings on operation sheets', () => {
+	const html = buildPlanSheetHtml('ReadTasks', [
+		{
+			stepId: 'read-tasks',
+			dependsOn: [],
+			judgeRows: [],
+			name: 'ReadTasks',
+			contract: { responsibility: 'Read' }
+		} as never
+	]);
+	for (const label of ['TasksData', 'GET /api/hub-home', 'snapshot', 'HubTasksPage.svelte'])
+		expect(html).toContain(label);
 });
