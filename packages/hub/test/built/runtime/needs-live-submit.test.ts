@@ -11,9 +11,7 @@ import type {
 	NeedsLiveSubmitDeps
 } from '../../../src/built/runtime/needsLiveRuntime.types';
 import type { HubStepExecute } from '../../../src/built/runtime/hubAssemblyRuntime.types';
-
 // Boundary doubles implement the agreed v2 descriptor contract and only record; no live answer is sent. Real built steps: needs-live-realstep.test.ts.
-
 const ask: HomeOpenAsk = {
 	itemId: 'item-1',
 	agentId: 'agent-1',
@@ -36,9 +34,7 @@ type StepAsk = {
 	confirm?: string;
 };
 function codedError(code: string): Error {
-	const error = new Error(code) as Error & { code: string };
-	error.code = code;
-	return error;
+	return Object.assign(new Error(code), { code });
 }
 function bodyFor(
 	input: Record<string, unknown>,
@@ -143,13 +139,14 @@ describe('needs live submission via factory step', () => {
 		expect(seen).toEqual([]);
 		expect(calls).toEqual([]);
 	});
+});
+describe('needs live submission refusals', () => {
 	test('plain ask sends no confirmed key; out-of-range option never reaches the step', async () => {
 		const seen: Record<string, unknown>[] = [];
 		const { deps, calls } = depsWith({
 			'NeedsYouAnswerFactory::submit-answer': optionStepDouble(seen)
 		});
-		const plain: HomeOpenAsk = { ...ask, confirm: undefined };
-		await needsOptionAction(deps, plain, 1)();
+		await needsOptionAction(deps, { ...ask, confirm: undefined }, 1)();
 		const body = calls[0]?.body as Record<string, unknown>;
 		expect(body?.text).toBe('Hold');
 		expect('confirmed' in body).toBe(false);
@@ -174,6 +171,8 @@ describe('needs live submission via factory step', () => {
 		expect((error as Error).message).toContain('CONFIRM_REQUIRED');
 		expect(failing.calls).toEqual([]);
 	});
+});
+describe('needs live other submission', () => {
 	test('non-canonical step descriptors are refused and never sent', async () => {
 		const badSteps: HubStepExecute[] = [
 			async () => ({

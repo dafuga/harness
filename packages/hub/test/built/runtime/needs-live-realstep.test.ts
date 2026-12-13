@@ -62,7 +62,7 @@ test('real built factory steps can never make the runtime send a non-canonical r
 		'executeSubmitOtherAnswer'
 	);
 	if (!optionStep && !otherStep) return;
-	const steps: NeedsLiveSubmitDeps['steps'] = {};
+	const steps: Record<string, HubStepExecute> = {};
 	if (optionStep) {
 		steps['NeedsYouAnswerFactory::submit-answer'] = optionStep;
 		steps['NeedsYouAnswerFactory::submit-option-answer'] = optionStep;

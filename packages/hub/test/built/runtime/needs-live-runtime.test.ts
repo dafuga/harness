@@ -108,7 +108,8 @@ describe('needs live runtime derivation', () => {
 		for (const bad of [one, five, twoRec, blank, badConfirm, noQuestion])
 			expect(codeOf(() => needsAnswerProps(bad))).toBe('INVALID_ASK');
 	});
-
+});
+describe('needs live runtime payloads', () => {
 	test('derived submission ask matches the needsapi NeedsAsk shape', () => {
 		const derived: NeedsAsk = needsAskFromOpenAsk(ask);
 		expect(derived).toEqual({
@@ -132,7 +133,8 @@ describe('needs live runtime derivation', () => {
 		expect(needsListPropsFromPayload({ openAsks: [] })).toEqual({ asks: [] });
 		expect(codeOf(() => needsAnswerPropsFromPayload({ openAsks: [] }))).toBe('ASK_NOT_FOUND');
 	});
-
+});
+describe('needs live runtime loading', () => {
 	test('older snapshots without openAsks derive only structured agent asks', () => {
 		const snapshot = {
 			agents: [
