@@ -3,7 +3,7 @@ import { NativeAuthService } from '../src/lib/development-tooling/desktop-initia
 import { LocalOperationsService } from '../src/lib/development-tooling/desktop-initialization/LocalOperationsService';
 import { HostedHttpAdapter } from '../src/adapters/networking-security/hosted-http-adapter/HostedHttpAdapter';
 import type { NativeSessionAdapter } from '../src/adapters/networking-security/NativeSessionAdapter';
-import type { WireRequest } from '../../../remote/src/index';
+import type { WireRequest } from '../../remote/src/index';
 
 const origin = 'https://harness.example.invalid';
 const credential = {
