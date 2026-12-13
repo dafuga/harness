@@ -56,6 +56,7 @@ function modeInputs(
 			'target name': name,
 			'budget USD': budget,
 			'--mock': mock,
+			'no-publish': options.publish === false || supplied['no-publish'] === true,
 			...(options.manifest ? { manifestPath: options.manifest } : {}),
 			...(options.sharedOnly ? { '--shared-only': true } : {})
 		};

@@ -7,6 +7,7 @@ import { executeSaveRunJson } from '../output/built-factories/UIDesignFactory/st
 import { executeFindRework } from '../output/built-factories/UIPlanFactory/steps/find-rework/find-rework';
 import { executePlanSections } from '../output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections';
 import { executeSavePlan } from '../output/built-factories/UIPlanFactory/steps/save-plan/save-plan';
+import { executePublishAndPostReview } from '../output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review';
 import planSectionsSamples from '../output/built-factories/UIPlanFactory/steps/plan-sections/samples.json';
 import freshEmberReply from './support/fixtures/ui-plan-ember-rejected-sections.json';
 
@@ -226,3 +227,70 @@ test.each([
 		}
 	}
 );
+
+test('UIPlanFactory publish-and-post-review honors no-publish without marks or git/tracker calls', async () => {
+	const mustNotCall = async () => {
+		throw new Error('must not be called when no-publish');
+	};
+	const deps = {
+		'git.commit': mustNotCall,
+		'git.push-build-plans': mustNotCall,
+		'git.push-registry': mustNotCall,
+		'tracker.flag-review': mustNotCall
+	};
+	for (const flag of ['no-publish', '--no-publish']) {
+		const res = await executePublishAndPostReview(
+			{ [flag]: true, 'plan.txt': 'Tasks plan', 'plan.md': '# Tasks' },
+			deps
+		);
+		expect(res['local commit']).toBe('no-publish');
+		const published = res['publish result with non-fatal mark/post warnings'] as Record<
+			string,
+			unknown
+		>;
+		expect(published).toMatchObject({ ok: true, status: 'no-publish', published: false });
+	}
+});
+
+test('UIPlanFactory publish-and-post-review derives marks from plan-shared output', async () => {
+	const res = await executePublishAndPostReview(
+		{
+			'plan.txt': 'Tasks plan',
+			'plan.md': '# Tasks',
+			'check.json': { status: 'passed' },
+			'run.json': { name: 'Tasks', trackerItem: 'fmpprv', status: 'completed' },
+			'plan-shared output: shared components': [{ name: 'Card' }, { name: 'Pill' }]
+		},
+		{
+			'git.commit': async () => ({ commit: 'abc123' }),
+			'git.push-build-plans': async () => ({ ok: true, ref: 'refs/harness/build-plans/abc123' }),
+			'git.push-registry': async () => ({ ok: true, ref: 'refs/heads/harness/registry' }),
+			'tracker.flag-review': async () => ({ ok: true, item: 'fmpprv' })
+		}
+	);
+	expect(res['local commit']).toBe('abc123');
+	const published = res['publish result with non-fatal mark/post warnings'] as Record<
+		string,
+		unknown
+	>;
+	expect(published).toMatchObject({ ok: true, status: 'published', commit: 'abc123' });
+});
+
+test('UIPlanFactory publish-and-post-review still refuses when no marks exist anywhere', async () => {
+	await expect(
+		executePublishAndPostReview(
+			{
+				'plan.txt': 'Tasks plan',
+				'plan.md': '# Tasks',
+				'check.json': { status: 'passed' },
+				'run.json': { name: 'Tasks' }
+			},
+			{
+				'git.commit': async () => ({ commit: 'abc123' }),
+				'git.push-build-plans': async () => ({ ok: true }),
+				'git.push-registry': async () => ({ ok: true }),
+				'tracker.flag-review': async () => ({ ok: true })
+			}
+		)
+	).rejects.toThrow('missing shared component marks');
+});
