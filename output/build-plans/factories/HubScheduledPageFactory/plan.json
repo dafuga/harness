@@ -19,68 +19,59 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the all port.",
+				"responsibility": "Handle the all port locally by deriving values from caller data.",
 				"inputs": [
-					"all"
+					"allRequest"
 				],
 				"outputs": [
-					"all"
+					"allResult"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-all",
-				"flow:handle-all"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-all:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-all; verifies tools, inputs, and output shape.",
+					"id": "handle-all:call",
+					"lane": "call",
+					"description": "Verify handle-all returns declared outputs [allResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"all"
+						"allRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"all"
+						"allResult"
 					]
 				},
 				{
-					"id": "handle-all:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-all; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-all:failure-malformed-request",
+					"lane": "failure",
+					"description": "Verify handle-all honors failurePolicy (stop) and reports MALFORMED_REQUEST for a malformed allRequest.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"all"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"all"
+						"allRequest"
 					]
 				},
 				{
-					"id": "handle-all:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-all; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-all:failure-unauthorized-response-data",
+					"lane": "failure",
+					"description": "Verify handle-all honors failurePolicy (stop) and reports UNAUTHORIZED_RESPONSE_DATA for unauthorized response data in allRequest.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"all"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+						"allRequest"
+					]
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleClaude",
@@ -89,68 +80,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the claude port.",
+				"responsibility": "Handle the claude port locally by deriving values from caller data.",
 				"inputs": [
-					"claude"
+					"claudeRequest"
 				],
 				"outputs": [
-					"claude"
+					"claudeResult"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-claude",
-				"flow:handle-claude"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-claude:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-claude; verifies tools, inputs, and output shape.",
+					"id": "handle-claude:call",
+					"lane": "call",
+					"description": "Verify handle-claude returns declared outputs [claudeResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"claude"
+						"claudeRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"claude"
+						"claudeResult"
 					]
 				},
 				{
-					"id": "handle-claude:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-claude; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-claude:failure",
+					"lane": "failure",
+					"description": "Verify handle-claude honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"claude"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"claude"
+						"claudeRequest"
 					]
-				},
-				{
-					"id": "handle-claude:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-claude; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"claude"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleOpenChat",
@@ -159,72 +131,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat port.",
+				"responsibility": "Produce a typed POST /api/hub-home/chat request for openChat from supplied authorized data.",
 				"inputs": [
-					"openChat",
-					"HomeChatInput"
+					"openChatRequest"
 				],
 				"outputs": [
-					"HomeChatReceipt"
+					"openChatApiRequest"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-open-chat",
-				"flow:handle-open-chat"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-open-chat:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-open-chat; verifies tools, inputs, and output shape.",
+					"id": "handle-open-chat:call",
+					"lane": "call",
+					"description": "Verify handle-open-chat returns declared outputs [openChatApiRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat",
-						"HomeChatInput"
+						"openChatRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChatApiRequest"
 					]
 				},
 				{
-					"id": "handle-open-chat:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-open-chat; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-open-chat:failure",
+					"lane": "failure",
+					"description": "Verify handle-open-chat honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChatRequest"
 					]
-				},
-				{
-					"id": "handle-open-chat:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-open-chat; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"openChat",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleOpenChat2",
@@ -233,72 +182,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat2 port.",
+				"responsibility": "Produce a typed POST /api/hub-home/chat request for openChat2 from supplied authorized data.",
 				"inputs": [
-					"openChat2",
-					"HomeChatInput"
+					"openChat2Request"
 				],
 				"outputs": [
-					"HomeChatReceipt"
+					"openChat2ApiRequest"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-open-chat2",
-				"flow:handle-open-chat2"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-open-chat2:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-open-chat2; verifies tools, inputs, and output shape.",
+					"id": "handle-open-chat2:call",
+					"lane": "call",
+					"description": "Verify handle-open-chat2 returns declared outputs [openChat2ApiRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat2",
-						"HomeChatInput"
+						"openChat2Request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChat2ApiRequest"
 					]
 				},
 				{
-					"id": "handle-open-chat2:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-open-chat2; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-open-chat2:failure",
+					"lane": "failure",
+					"description": "Verify handle-open-chat2 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat2",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChat2Request"
 					]
-				},
-				{
-					"id": "handle-open-chat2:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-open-chat2; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"openChat2",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleOpenChat3",
@@ -307,72 +233,59 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat3 port.",
+				"responsibility": "Produce a typed POST /api/hub-home/chat request for openChat3 from supplied authorized data.",
 				"inputs": [
-					"openChat3",
-					"HomeChatInput"
+					"openChat3Request"
 				],
 				"outputs": [
-					"HomeChatReceipt"
+					"openChat3ApiRequest"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-open-chat3",
-				"flow:handle-open-chat3"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-open-chat3:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-open-chat3; verifies tools, inputs, and output shape.",
+					"id": "handle-open-chat3:call",
+					"lane": "call",
+					"description": "Verify handle-open-chat3 returns declared output openChat3ApiRequest for valid openChat3Request.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat3",
-						"HomeChatInput"
+						"openChat3Request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChat3ApiRequest"
 					]
 				},
 				{
-					"id": "handle-open-chat3:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-open-chat3; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-open-chat3:failure",
+					"lane": "failure",
+					"description": "Verify handle-open-chat3 honors failurePolicy stop on MALFORMED_REQUEST for malformed openChat3Request.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat3",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChat3Request"
 					]
 				},
 				{
-					"id": "handle-open-chat3:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-open-chat3; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-open-chat3:failure-unauthorized-response-data",
+					"lane": "failure",
+					"description": "Verify handle-open-chat3 honors failurePolicy stop on UNAUTHORIZED_RESPONSE_DATA for openChat3Request containing unauthorized response data.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat3",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+						"openChat3Request"
+					]
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleOpenChat4",
@@ -381,72 +294,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat4 port.",
+				"responsibility": "Produce a typed POST /api/hub-home/chat request for openChat4 from supplied authorized data.",
 				"inputs": [
-					"openChat4",
-					"HomeChatInput"
+					"openChat4Request"
 				],
 				"outputs": [
-					"HomeChatReceipt"
+					"openChat4ApiRequest"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-open-chat4",
-				"flow:handle-open-chat4"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-open-chat4:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-open-chat4; verifies tools, inputs, and output shape.",
+					"id": "handle-open-chat4:call",
+					"lane": "call",
+					"description": "Verify handle-open-chat4 returns declared outputs [openChat4ApiRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat4",
-						"HomeChatInput"
+						"openChat4Request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChat4ApiRequest"
 					]
 				},
 				{
-					"id": "handle-open-chat4:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-open-chat4; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-open-chat4:failure",
+					"lane": "failure",
+					"description": "Verify handle-open-chat4 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"openChat4",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"HomeChatReceipt"
+						"openChat4Request"
 					]
-				},
-				{
-					"id": "handle-open-chat4:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-open-chat4; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"openChat4",
-						"HomeChatInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleTracker",
@@ -455,68 +345,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the tracker port.",
+				"responsibility": "Handle the tracker port locally by deriving values from caller data.",
 				"inputs": [
-					"tracker"
+					"trackerRequest"
 				],
 				"outputs": [
-					"tracker"
+					"trackerResult"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-tracker",
-				"flow:handle-tracker"
+				"flow:handle"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-tracker:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-tracker; verifies tools, inputs, and output shape.",
+					"id": "handle-tracker:call",
+					"lane": "call",
+					"description": "Verify handle-tracker returns declared outputs [trackerResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"tracker"
+						"trackerRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"tracker"
+						"trackerResult"
 					]
 				},
 				{
-					"id": "handle-tracker:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-tracker; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-tracker:failure",
+					"lane": "failure",
+					"description": "Verify handle-tracker honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"tracker"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"tracker"
+						"trackerRequest"
 					]
-				},
-				{
-					"id": "handle-tracker:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-tracker; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"tracker"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadAfternoonCheck",
@@ -525,68 +396,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the afternoonCheck port.",
+				"responsibility": "Load the afternoon check locally by deriving values from caller data.",
 				"inputs": [
-					"afternoonCheck"
+					"afternoonCheckRequest"
 				],
 				"outputs": [
-					"afternoonCheck"
+					"afternoonCheckResult"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-afternoon-check",
-				"flow:load-afternoon-check"
+				"flow:load"
 			],
 			"judgeRows": [
 				{
-					"id": "load-afternoon-check:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-afternoon-check; verifies tools, inputs, and output shape.",
+					"id": "load-afternoon-check:call",
+					"lane": "call",
+					"description": "Verify load-afternoon-check returns declared outputs [afternoonCheckResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"afternoonCheck"
+						"afternoonCheckRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"afternoonCheck"
+						"afternoonCheckResult"
 					]
 				},
 				{
-					"id": "load-afternoon-check:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-afternoon-check; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-afternoon-check:failure",
+					"lane": "failure",
+					"description": "Verify load-afternoon-check honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"afternoonCheck"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"afternoonCheck"
+						"afternoonCheckRequest"
 					]
-				},
-				{
-					"id": "load-afternoon-check:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-afternoon-check; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"afternoonCheck"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadCount4",
@@ -595,82 +447,50 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the count4 port.",
+				"responsibility": "Load count 4 locally by deriving values from caller data.",
 				"inputs": [
-					"count4"
+					"count4Request"
 				],
 				"outputs": [
-					"count4"
+					"count4Result"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-count4",
-				"flow:load-count4",
-				"transition:waiting->handling",
-				"transition:handling->done",
-				"transition:handling->failed",
-				"failure:handle-open-chat",
-				"failure:handle-open-chat2",
-				"failure:handle-open-chat3",
-				"failure:handle-open-chat4",
-				"failure:load-review-work",
-				"failure:handle-all",
-				"failure:handle-tracker",
-				"failure:handle-claude",
-				"failure:load-afternoon-check",
-				"failure:load-weekly-notes",
-				"failure:load-count4",
-				"permission:api:post:/api/hub-home/chat",
-				"permission:api:get:/api/hub-home",
-				"permission:local:transform"
+				"flow:load",
+				"transition:waiting->done",
+				"transition:waiting->failed",
+				"failure:handle-request",
+				"failure:produce-api-request"
 			],
 			"judgeRows": [
 				{
-					"id": "load-count4:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-count4; verifies tools, inputs, and output shape.",
+					"id": "load-count4:call",
+					"lane": "call",
+					"description": "Verify load-count4 returns declared outputs [count4Result] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"count4"
+						"count4Request"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"count4"
+						"count4Result"
 					]
 				},
 				{
-					"id": "load-count4:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-count4; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-count4:failure",
+					"lane": "failure",
+					"description": "Verify load-count4 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"count4"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"count4"
+						"count4Request"
 					]
-				},
-				{
-					"id": "load-count4:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-count4; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"count4"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-count4:transition",
@@ -679,7 +499,7 @@
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"count4"
+						"count4Request"
 					]
 				},
 				{
@@ -689,11 +509,11 @@
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"count4"
+						"count4Request"
 					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		},
 		{
 			"name": "LoadReviewWork",
@@ -702,68 +522,59 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "GET /api/hub-home returning OwnerHomeSnapshot; select the reviewWork scheduled field from the real snapshot, with no invented rows.",
+				"responsibility": "Produce a typed GET /api/hub-home request for reviewWork from supplied authorized data.",
 				"inputs": [
-					"OwnerHomeSnapshot"
+					"reviewWorkRequest"
 				],
 				"outputs": [
-					"reviewWork"
+					"reviewWorkApiRequest"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-review-work",
-				"flow:load-review-work"
+				"flow:load"
 			],
 			"judgeRows": [
 				{
-					"id": "load-review-work:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-review-work; verifies tools, inputs, and output shape.",
+					"id": "load-review-work:call",
+					"lane": "call",
+					"description": "Verify load-review-work returns declared outputs [reviewWorkApiRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"OwnerHomeSnapshot"
+						"reviewWorkRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"reviewWork"
+						"reviewWorkApiRequest"
 					]
 				},
 				{
-					"id": "load-review-work:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-review-work; verifies guard refusal and output shape.",
+					"id": "load-review-work:failure",
+					"lane": "failure",
+					"description": "Verify load-review-work honors failurePolicy (stop) on MALFORMED_REQUEST error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"reviewWorkRequest"
+					]
+				},
+				{
+					"id": "load-review-work:failure-unauthorized-response-data",
+					"lane": "failure",
+					"description": "Verify load-review-work honors failurePolicy (stop) on UNAUTHORIZED_RESPONSE_DATA error.",
 					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"OwnerHomeSnapshot"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"reviewWork"
+						"reviewWorkRequest"
 					]
-				},
-				{
-					"id": "load-review-work:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-review-work; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"OwnerHomeSnapshot"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadWeeklyNotes",
@@ -772,68 +583,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Local only, no network call and no fake data; transform caller-supplied snapshot/input for the weeklyNotes port.",
+				"responsibility": "Load weekly notes locally by deriving values from caller data.",
 				"inputs": [
-					"weeklyNotes"
+					"weeklyNotesRequest"
 				],
 				"outputs": [
-					"weeklyNotes"
+					"weeklyNotesResult"
 				],
 				"errors": [
-					"CHAT_REQUEST_FAILED",
-					"SNAPSHOT_UNAVAILABLE",
-					"MISSING_FIELD",
-					"INVALID_INPUT"
+					"MALFORMED_REQUEST",
+					"UNAUTHORIZED_RESPONSE_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-weekly-notes",
-				"flow:load-weekly-notes"
+				"flow:load"
 			],
 			"judgeRows": [
 				{
-					"id": "load-weekly-notes:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-weekly-notes; verifies tools, inputs, and output shape.",
+					"id": "load-weekly-notes:call",
+					"lane": "call",
+					"description": "Verify load-weekly-notes returns declared outputs [weeklyNotesResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"weeklyNotes"
+						"weeklyNotesRequest"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"weeklyNotes"
+						"weeklyNotesResult"
 					]
 				},
 				{
-					"id": "load-weekly-notes:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-weekly-notes; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-weekly-notes:failure",
+					"lane": "failure",
+					"description": "Verify load-weekly-notes honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"weeklyNotes"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"weeklyNotes"
+						"weeklyNotesRequest"
 					]
-				},
-				{
-					"id": "load-weekly-notes:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-weekly-notes; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"weeklyNotes"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		}
 	],
 	"sharedModules": [
@@ -845,48 +637,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-all",
-				"handle-tracker",
-				"handle-claude",
-				"handle-open-chat",
-				"handle-open-chat2",
-				"handle-open-chat3",
-				"handle-open-chat4",
-				"load-review-work",
-				"load-afternoon-check",
-				"load-weekly-notes",
-				"load-count4"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-all",
-				"handle-tracker",
-				"handle-claude",
-				"handle-open-chat",
-				"handle-open-chat2",
-				"handle-open-chat3",
-				"handle-open-chat4",
-				"load-review-work",
-				"load-afternoon-check",
-				"load-weekly-notes",
-				"load-count4"
-			]
 		},
 		{
 			"id": "run-log",
@@ -912,34 +662,12 @@
 			"step:load-afternoon-check",
 			"step:load-weekly-notes",
 			"step:load-count4",
-			"transition:waiting->handling",
-			"transition:handling->done",
-			"transition:handling->failed",
-			"flow:handle-all",
-			"flow:handle-tracker",
-			"flow:handle-claude",
-			"flow:handle-open-chat",
-			"flow:handle-open-chat2",
-			"flow:handle-open-chat3",
-			"flow:handle-open-chat4",
-			"flow:load-review-work",
-			"flow:load-afternoon-check",
-			"flow:load-weekly-notes",
-			"flow:load-count4",
-			"failure:handle-open-chat",
-			"failure:handle-open-chat2",
-			"failure:handle-open-chat3",
-			"failure:handle-open-chat4",
-			"failure:load-review-work",
-			"failure:handle-all",
-			"failure:handle-tracker",
-			"failure:handle-claude",
-			"failure:load-afternoon-check",
-			"failure:load-weekly-notes",
-			"failure:load-count4",
-			"permission:api:post:/api/hub-home/chat",
-			"permission:api:get:/api/hub-home",
-			"permission:local:transform"
+			"transition:waiting->done",
+			"transition:waiting->failed",
+			"flow:handle",
+			"flow:load",
+			"failure:handle-request",
+			"failure:produce-api-request"
 		],
 		"coveredRows": [
 			"step:handle-all",
@@ -953,48 +681,26 @@
 			"step:load-afternoon-check",
 			"step:load-weekly-notes",
 			"step:load-count4",
-			"transition:waiting->handling",
-			"transition:handling->done",
-			"transition:handling->failed",
-			"flow:handle-all",
-			"flow:handle-tracker",
-			"flow:handle-claude",
-			"flow:handle-open-chat",
-			"flow:handle-open-chat2",
-			"flow:handle-open-chat3",
-			"flow:handle-open-chat4",
-			"flow:load-review-work",
-			"flow:load-afternoon-check",
-			"flow:load-weekly-notes",
-			"flow:load-count4",
-			"failure:handle-open-chat",
-			"failure:handle-open-chat2",
-			"failure:handle-open-chat3",
-			"failure:handle-open-chat4",
-			"failure:load-review-work",
-			"failure:handle-all",
-			"failure:handle-tracker",
-			"failure:handle-claude",
-			"failure:load-afternoon-check",
-			"failure:load-weekly-notes",
-			"failure:load-count4",
-			"permission:api:post:/api/hub-home/chat",
-			"permission:api:get:/api/hub-home",
-			"permission:local:transform"
+			"transition:waiting->done",
+			"transition:waiting->failed",
+			"flow:handle",
+			"flow:load",
+			"failure:handle-request",
+			"failure:produce-api-request"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "b752c88c0fa57574c64f0e8bed6ca9cc560b33cfca412aae3462cfee930e85b4",
-	"judgeContentHash": "16042065b47ca391fbec2cf319f735f311eb0bece77529bc8fff853da41ccb93",
+	"approvalHash": "82c096d3878ba2944d3c3fb960146b9e88ec63393541a9e1adc1077a4f964afb",
+	"judgeContentHash": "7425c55275b85e415cdc555d1b5aa031677cf727c081c498afea7caf94f940de",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleAll | service | factory-specific | Local only, no network call and no fake data; transform caller-supplied snapshot/input for the all port. | — | step:handle-all, flow:handle-all | ai-replay |\n| HandleClaude | service | factory-specific | Local only, no network call and no fake data; transform caller-supplied snapshot/input for the claude port. | — | step:handle-claude, flow:handle-claude | ai-replay |\n| HandleOpenChat | service | factory-specific | POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat port. | — | step:handle-open-chat, flow:handle-open-chat | ai-replay |\n| HandleOpenChat2 | service | factory-specific | POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat2 port. | — | step:handle-open-chat2, flow:handle-open-chat2 | ai-replay |\n| HandleOpenChat3 | service | factory-specific | POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat3 port. | — | step:handle-open-chat3, flow:handle-open-chat3 | ai-replay |\n| HandleOpenChat4 | service | factory-specific | POST /api/hub-home/chat with HomeChatInput and return HomeChatReceipt for the openChat4 port. | — | step:handle-open-chat4, flow:handle-open-chat4 | ai-replay |\n| HandleTracker | service | factory-specific | Local only, no network call and no fake data; transform caller-supplied snapshot/input for the tracker port. | — | step:handle-tracker, flow:handle-tracker | ai-replay |\n| LoadAfternoonCheck | service | factory-specific | Local only, no network call and no fake data; transform caller-supplied snapshot/input for the afternoonCheck port. | — | step:load-afternoon-check, flow:load-afternoon-check | ai-replay |\n| LoadCount4 | service | factory-specific | Local only, no network call and no fake data; transform caller-supplied snapshot/input for the count4 port. | — | step:load-count4, flow:load-count4, transition:waiting->handling, transition:handling->done, transition:handling->failed, failure:handle-open-chat, failure:handle-open-chat2, failure:handle-open-chat3, failure:handle-open-chat4, failure:load-review-work, failure:handle-all, failure:handle-tracker, failure:handle-claude, failure:load-afternoon-check, failure:load-weekly-notes, failure:load-count4, permission:api:post:/api/hub-home/chat, permission:api:get:/api/hub-home, permission:local:transform | ai-replay, transition, flow-replay |\n| LoadReviewWork | service | factory-specific | GET /api/hub-home returning OwnerHomeSnapshot; select the reviewWork scheduled field from the real snapshot, with no invented rows. | — | step:load-review-work, flow:load-review-work | ai-replay |\n| LoadWeeklyNotes | service | factory-specific | Local only, no network call and no fake data; transform caller-supplied snapshot/input for the weeklyNotes port. | — | step:load-weekly-notes, flow:load-weekly-notes | ai-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleAll | service | factory-specific | Handle the all port locally by deriving values from caller data. | — | step:handle-all, flow:handle | call, failure |\n| HandleClaude | service | factory-specific | Handle the claude port locally by deriving values from caller data. | — | step:handle-claude, flow:handle | call, failure |\n| HandleOpenChat | service | factory-specific | Produce a typed POST /api/hub-home/chat request for openChat from supplied authorized data. | — | step:handle-open-chat, flow:handle | call, failure |\n| HandleOpenChat2 | service | factory-specific | Produce a typed POST /api/hub-home/chat request for openChat2 from supplied authorized data. | — | step:handle-open-chat2, flow:handle | call, failure |\n| HandleOpenChat3 | service | factory-specific | Produce a typed POST /api/hub-home/chat request for openChat3 from supplied authorized data. | — | step:handle-open-chat3, flow:handle | call, failure |\n| HandleOpenChat4 | service | factory-specific | Produce a typed POST /api/hub-home/chat request for openChat4 from supplied authorized data. | — | step:handle-open-chat4, flow:handle | call, failure |\n| HandleTracker | service | factory-specific | Handle the tracker port locally by deriving values from caller data. | — | step:handle-tracker, flow:handle | call, failure |\n| LoadAfternoonCheck | service | factory-specific | Load the afternoon check locally by deriving values from caller data. | — | step:load-afternoon-check, flow:load | call, failure |\n| LoadCount4 | service | factory-specific | Load count 4 locally by deriving values from caller data. | — | step:load-count4, flow:load, transition:waiting->done, transition:waiting->failed, failure:handle-request, failure:produce-api-request | call, failure, transition, flow-replay |\n| LoadReviewWork | service | factory-specific | Produce a typed GET /api/hub-home request for reviewWork from supplied authorized data. | — | step:load-review-work, flow:load | call, failure |\n| LoadWeeklyNotes | service | factory-specific | Load weekly notes locally by deriving values from caller data. | — | step:load-weekly-notes, flow:load | call, failure |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubScheduledPageFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubScheduledPageFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubScheduledPageFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubScheduledPageFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (b752c88c0fa5)?",
-		"approvalHash": "b752c88c0fa57574c64f0e8bed6ca9cc560b33cfca412aae3462cfee930e85b4",
+		"question": "Review the plan (82c096d3878b)?",
+		"approvalHash": "82c096d3878ba2944d3c3fb960146b9e88ec63393541a9e1adc1077a4f964afb",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
