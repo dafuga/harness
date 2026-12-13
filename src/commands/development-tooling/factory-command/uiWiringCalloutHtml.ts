@@ -1,8 +1,8 @@
 // @harness-uid u_kw7hf3onif
+import { placeBadge } from './uiWiringPlacement';
 import type {
 	AnnotatedCallout,
 	AnnotatedView,
-	CalloutBox,
 	PlanState,
 	StateThumbnail
 } from './uiWiringViews.types';
@@ -34,10 +34,12 @@ export const CALLOUT_CSS = `
 .callout-legend td{padding:.5rem .55rem;border-bottom:1px solid #eef2f6;vertical-align:top;overflow-wrap:anywhere}
 .callout-legend tr.is-missing{background:#fffbeb}
 .num-pill{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 .35rem;border-radius:999px;background:#00746f;color:#fff;font-weight:700;font-size:.76rem}
+.num-pill.data{background:#1d4ed8;color:#fff}
 .num-pill.route{background:#334155;color:#fff}
 .num-pill.amber{background:#d97706;color:#fff}
 .num-pill.muted{background:#94a3b8;color:#fff}
 .step-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;color:#0f4c5c}
+.step-code.data{color:#1e40af;font-weight:600}
 .step-code.route{color:#334155;font-weight:600}
 .step-code.amber{color:#92400e;font-weight:700}
 .amber-tag{display:inline-block;margin-left:.4rem;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:.3rem;padding:.05rem .35rem;font-size:.72rem;font-weight:700}
@@ -49,58 +51,8 @@ function clamp(val: number, min: number, max: number): number {
 	return Math.min(Math.max(val, min), max);
 }
 
-function hitsBox(cx: number, cy: number, r: number, b: CalloutBox): boolean {
-	const nx = clamp(cx, b.x, b.x + b.width);
-	const ny = clamp(cy, b.y, b.y + b.height);
-	const dx = cx - nx;
-	const dy = cy - ny;
-	return dx * dx + dy * dy < (r + 1) * (r + 1);
-}
-
-function candidatePositions(b: CalloutBox, r: number): Array<[number, number]> {
-	const d1 = r + 7;
-	const d2 = r * 2.8 + 10;
-	const midX = b.x + b.width / 2;
-	const midY = b.y + b.height / 2;
-	return [
-		[b.x + r, b.y - d1],
-		[b.x + b.width - r, b.y - d1],
-		[b.x - d1, midY],
-		[b.x + b.width + d1, midY],
-		[b.x + r, b.y + b.height + d1],
-		[b.x + b.width - r, b.y + b.height + d1],
-		[midX, b.y - d1],
-		[midX, b.y + b.height + d1],
-		[b.x + r, b.y - d2],
-		[b.x + b.width + d2, midY],
-		[b.x - d2, midY],
-		[b.x + r, b.y + b.height + d2]
-	];
-}
-
-function placeBadge(
-	box: CalloutBox,
-	allBoxes: CalloutBox[],
-	placed: Array<{ cx: number; cy: number; r: number }>,
-	bounds: { width: number; height: number }
-): { cx: number; cy: number; r: number } {
-	const r = Math.max(11, Math.min(15, Math.round(bounds.width / 92)));
-	const inBounds = (cx: number, cy: number) =>
-		cx - r >= 2 && cx + r <= bounds.width - 2 && cy - r >= 2 && cy + r <= bounds.height - 2;
-	const hitsPlaced = (cx: number, cy: number) =>
-		placed.some((p) => Math.hypot(cx - p.cx, cy - p.cy) < r + p.r + 3);
-	const cands = candidatePositions(box, r).filter(([cx, cy]) => inBounds(cx, cy));
-	const clean = cands.find(
-		([cx, cy]) => !hitsPlaced(cx, cy) && !allBoxes.some((b) => hitsBox(cx, cy, r, b))
-	);
-	if (clean) return { cx: Math.round(clean[0]), cy: Math.round(clean[1]), r };
-	const noOwn = cands.find(([cx, cy]) => !hitsPlaced(cx, cy) && !hitsBox(cx, cy, r, box));
-	if (noOwn) return { cx: Math.round(noOwn[0]), cy: Math.round(noOwn[1]), r };
-	const fallback = cands[0] ?? [
-		clamp(box.x - r - 6, r + 2, Math.max(r + 2, bounds.width - r - 2)),
-		clamp(box.y - r - 6, r + 2, Math.max(r + 2, bounds.height - r - 2))
-	];
-	return { cx: Math.round(fallback[0]), cy: Math.round(fallback[1]), r };
+function displayKind(kind: AnnotatedCallout['kind']): string {
+	return kind === 'field' ? 'data' : kind;
 }
 
 function calloutColors(c: Pick<AnnotatedCallout, 'kind' | 'missing'>) {
@@ -119,6 +71,14 @@ function calloutColors(c: Pick<AnnotatedCallout, 'kind' | 'missing'>) {
 			dash: ' stroke-dasharray="6 3"',
 			pill: 'num-pill amber',
 			code: 'step-code amber'
+		};
+	if (c.kind === 'field')
+		return {
+			stroke: '#1d4ed8',
+			fill: 'rgba(29,78,216,0.08)',
+			dash: '',
+			pill: 'num-pill data',
+			code: 'step-code data'
 		};
 	return {
 		stroke: '#00746f',
@@ -153,12 +113,12 @@ function legendTable(view: AnnotatedView): string {
 	const matchedRows = view.callouts.map((c) => {
 		const { pill, code } = calloutColors(c);
 		const badge = c.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pill}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${code}">${esc(targetLabel(c))}</span>${badge}</td><td>${esc(c.kind)}</td></tr>`;
+		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pill}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${code}">${esc(targetLabel(c))}</span>${badge}</td><td>${esc(displayKind(c.kind))}</td></tr>`;
 	});
 	const unmatchedRows = (view.unmatched ?? []).map((u) => {
 		const { code } = calloutColors(u);
 		const badge = u.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${code}">${esc(targetLabel(u))}</span>${badge}</td><td>${esc(u.kind)}</td></tr>`;
+		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${code}">${esc(targetLabel(u))}</span>${badge}</td><td>${esc(displayKind(u.kind))}</td></tr>`;
 	});
 	const body = [...matchedRows, ...unmatchedRows].join('');
 	if (!body) return '<p>No callouts mapped for this view.</p>';
@@ -170,11 +130,11 @@ function renderViewCard(view: AnnotatedView): string {
 	const missingBadge = missingCount
 		? `<span class="view-badge amber">${missingCount} missing</span>`
 		: '';
-	const allBoxes = view.callouts.map((c) => c.box);
+	const obstacles = [...view.callouts.map((c) => c.box), ...(view.obstacles ?? [])];
 	const placed: Array<{ cx: number; cy: number; r: number }> = [];
 	const overlays = view.callouts
 		.map((c) => {
-			const badge = placeBadge(c.box, allBoxes, placed, { width: view.width, height: view.height });
+			const badge = placeBadge(c.box, obstacles, placed, { width: view.width, height: view.height });
 			placed.push(badge);
 			return svgCallout(c, badge);
 		})

@@ -110,7 +110,13 @@ export function planningInventory(input: Record<string, unknown>) {
 			const entry = record.safeParse(item).data ?? {};
 			return { ...entry, [key]: first(entry[key], entry.name, entry.label, entry.selector, key) };
 		});
-	const combined = [input['DOM element inventory'], input.domElements, input.elements, input.manifest]
+	const combined = [
+		input['DOM element inventory'],
+		input.domElements,
+		input.elements,
+		input.artboardDataFields,
+		input.manifest
+	]
 		.flatMap(rows)
 		.concat(named(scope.actions, 'action'), named(scope.dataFields, 'field'));
 	return isFramedPage(input) ? combined.filter((row) => !isFrameChromeRow(row)) : combined;

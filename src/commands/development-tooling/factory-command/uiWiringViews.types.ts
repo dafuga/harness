@@ -48,6 +48,7 @@ export interface AnnotatedView {
 	imageDataUri: string;
 	callouts: AnnotatedCallout[];
 	unmatched?: UnmatchedCallout[];
+	obstacles?: CalloutBox[];
 }
 
 export interface StateThumbnail {
@@ -88,4 +89,5 @@ export interface CropContext {
 	dims: { width: number; height: number };
 	viewport: ViewViewport;
 	compBoards: DesignArtboardSource[];
+	obstacles: CalloutBox[];
 }
