@@ -229,7 +229,8 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		bindings: bindings.map((b) => ({ ...b, moduleSha256: null, definitionSha256: null })),
 		states,
 		reusedPaths: reused,
-		pageComponent: kind === 'page' ? defaultComp : undefined
+		pageComponent: kind === 'page' ? defaultComp : undefined,
+		discoveredFactories: new Set(discovered.factories.map((f) => f.name))
 	});
 	return { bindings, states, responsibilities };
 }

@@ -42,17 +42,26 @@ function buildApprovals(
 	return out;
 }
 
-function capabilityGroup(b: BindingLike, kind: 'page' | 'component'): { name: string; purpose: string } {
-	if (kind === 'component' || isVerified(b)) return { name: b.factory, purpose: `${b.factory} (${b.step})` };
+function capabilityGroup(
+	b: BindingLike,
+	kind: 'page' | 'component',
+	discoveredFactories?: Set<string>
+): { name: string; purpose: string } {
+	if (kind === 'component' || isVerified(b) || discoveredFactories?.has(b.factory))
+		return { name: b.factory, purpose: `${b.factory} (${b.step})` };
 	const base = compName(b.component).replace(/(?:Page|Component|Card|Status|Panel)$/, '') || b.factory;
 	if (b.kind === 'field') return { name: `${toPascalCase(base)}ReadFactory`, purpose: `Read ${base} data fields` };
 	return { name: `${toPascalCase(b.prop)}ActionFactory`, purpose: `Handle ${b.label}` };
 }
 
-function deriveFactories(bindings: BindingLike[], kind: 'page' | 'component'): Responsibilities['factories'] {
+function deriveFactories(
+	bindings: BindingLike[],
+	kind: 'page' | 'component',
+	discoveredFactories?: Set<string>
+): Responsibilities['factories'] {
 	const byGroup = new Map<string, { purpose: string; list: BindingLike[] }>();
 	for (const b of bindings) {
-		const grp = capabilityGroup(b, kind);
+		const grp = capabilityGroup(b, kind, discoveredFactories);
 		const prev = byGroup.get(grp.name) ?? { purpose: grp.purpose, list: [] };
 		prev.list.push(b);
 		byGroup.set(grp.name, prev);
@@ -100,6 +109,7 @@ export function deriveResponsibilities(params: {
 	states: StateLike[];
 	reusedPaths?: Set<string>;
 	pageComponent?: string;
+	discoveredFactories?: Set<string>;
 }): Responsibilities {
 	const { target, kind, items, bindings, states, reusedPaths = new Set() } = params;
 	const fallbackPage = params.pageComponent ?? bindings.find((b) => /Page\.svelte$/.test(b.component))?.component ?? bindings[0]?.component ?? `src/${kind === 'page' ? 'pages' : 'components'}/${target.replace(/[^A-Za-z0-9]/g, '') || 'Target'}.svelte`;
@@ -112,7 +122,7 @@ export function deriveResponsibilities(params: {
 		approvalRequired: kind === 'page'
 	};
 	const components = deriveComponents({ bindings, states, reusedPaths, pageComponent: fallbackPage, kind });
-	const factories = deriveFactories(bindings, kind);
+	const factories = deriveFactories(bindings, kind, params.discoveredFactories);
 	return responsibilitiesSchema.parse({ page, components, factories, ownership: deriveOwnership(items, bindings, fallbackPage), approvals: buildApprovals(page, components, factories, kind) });
 }
 

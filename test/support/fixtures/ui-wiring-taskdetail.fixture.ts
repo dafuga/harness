@@ -69,8 +69,8 @@ export const taskResponsibilities = {
 			status: 'proposed-split' as const,
 			multipleUses: true,
 			uses: ['HubTaskDetailPage', 'TaskDetailStatus'],
-			steps: [{ id: 'read-task', role: 'Read task snapshot', inputs: ['selectedItemId'], outputs: ['project', 'title', 'id', 'agent', 'currentWork', 'latestNote'] }],
-			bindingRefs: [`${taskPage}.project`, `${taskPage}.title`, `${statusCard}.id`, `${statusCard}.agent`, `${statusCard}.currentWork`, `${statusCard}.latestNote`],
+			steps: [{ id: 'read-task', role: 'Read task snapshot', inputs: ['selectedItemId'], outputs: ['project', 'title', 'id', 'agent', 'startedAt', 'currentWork', 'latestNote'] }],
+			bindingRefs: [`${taskPage}.project`, `${taskPage}.title`, `${statusCard}.id`, `${statusCard}.agent`, `${statusCard}.started`, `${statusCard}.currentWork`, `${statusCard}.latestNote`],
 			approvalRequired: true
 		},
 		{

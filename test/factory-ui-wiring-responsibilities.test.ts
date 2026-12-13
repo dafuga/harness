@@ -104,9 +104,11 @@ test('public CLI plan ui generates TaskDetail page (10 markers) + TaskDetailStat
 		}
 		const html = readFileSync(join(outDir, 'ui-wiring.html'), 'utf8');
 		expect(html).toContain('Pending approvals');
-		expect(html).toContain('Current binding (legacy)');
-		expect(html).toContain('Proposed owner');
+		expect(html).toContain('Factories used');
 		expect(html).toContain('TaskReadFactory');
+		expect(html).toContain('AgentChatFactory');
+		expect(html).not.toContain('data-callout-selector=".ny-back"');
+		expect(html).not.toContain('data-legend-unmatched');
 		for (const attr of ['data-page-composition', 'data-component-breakdown', 'data-factory-boundaries', 'data-ownership-classification', 'data-approval-requirements']) {
 			expect(html).toContain(attr);
 		}
