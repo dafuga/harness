@@ -108,7 +108,10 @@ function transportInput(request: Record<string, unknown>): UiPartTransportInput 
 		'ui-part-code': request['ui-part-code'] as string,
 		'module-test-result': request[
 			'module-test-result'
-		] as UiPartTransportInput['module-test-result']
+		] as UiPartTransportInput['module-test-result'],
+		...(request['visualFixture'] !== undefined ? { visualFixture: request['visualFixture'] } : {}),
+		...(request['state'] !== undefined ? { state: request['state'] as string } : {}),
+		...(request['projectId'] !== undefined ? { projectId: request['projectId'] as string } : {})
 	};
 }
 

@@ -19,6 +19,9 @@ export type UiPartTransportInput = {
 	'judge-rows': Record<string, unknown>[];
 	'ui-part-code': string;
 	'module-test-result': Record<string, unknown>;
+	visualFixture?: unknown;
+	state?: string;
+	projectId?: string;
 };
 
 export type UiPartTransportFile = {
@@ -38,6 +41,9 @@ export type UiPartTransportManifest = {
 	planSha256: string;
 	codeSha256: string;
 	rowSha256: string;
+	visualFixtureSha256?: string;
+	stateSha256?: string;
+	projectIdSha256?: string;
 	files: UiPartTransportFile[];
 };
 

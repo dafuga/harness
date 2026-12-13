@@ -22,7 +22,11 @@ import {
 	UI_PART_TRANSPORT_HOST
 } from './factoryRunUiPartTransport';
 import { disposeUiPartStage, stageUiPartBundle } from './factoryRunUiPartTransportPlan';
-import { executeUiPartTransport } from './factoryRunUiPartTransportExecute';
+import {
+	executeUiPartTransport,
+	checkShotBoundMeta,
+	verifyUiPartReturnedProof
+} from './factoryRunUiPartTransportExecute';
 import type {
 	UiPartTransportInput,
 	UiPartTransportPlan,
@@ -105,6 +109,10 @@ export function uiPartTransportInputFromBag(
 ): UiPartTransportInput {
 	for (const key of ['host', 'runner', 'remoteRepoDir', 'transportRunner'])
 		requireTransport(!(key in inputs), 'Host bypass refused');
+	const pick = (key: string) => (request[key] !== undefined ? request[key] : inputs[key]);
+	const visualFixture = pick('visualFixture');
+	const state = pick('state');
+	const projectId = pick('projectId');
 	return {
 		part: request.part as string,
 		target: request.target as string,
@@ -113,7 +121,12 @@ export function uiPartTransportInputFromBag(
 		'prepared-targets': inputs['prepared-targets'] as UiPartTransportInput['prepared-targets'],
 		'judge-rows': inputs['judge-rows'] as UiPartTransportInput['judge-rows'],
 		'ui-part-code': inputs['ui-part-code'] as string,
-		'module-test-result': inputs['module-test-result'] as UiPartTransportInput['module-test-result']
+		'module-test-result': inputs[
+			'module-test-result'
+		] as UiPartTransportInput['module-test-result'],
+		...(visualFixture !== undefined ? { visualFixture } : {}),
+		...(state !== undefined ? { state: state as string } : {}),
+		...(projectId !== undefined ? { projectId: projectId as string } : {})
 	};
 }
 
@@ -150,6 +163,7 @@ function returnedShotMeta(shot: Record<string, unknown>) {
 }
 
 function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>, outDir: string) {
+	verifyUiPartReturnedProof(plan.manifest, proof);
 	const returned = join(plan.stageDir, 'returned');
 	mkdirSync(outDir, { recursive: true });
 	requireTransport(lstatSync(outDir).isDirectory(), 'Run directory is unsafe');
@@ -158,6 +172,7 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 	requireTransport(Array.isArray(raw) && raw.length > 0, 'Returned proof lacks screenshots');
 	const screenshots: ReturnedShot[] = raw.map((shot) => {
 		requireTransport(isUiPartTransportRecord(shot), 'Returned screenshot is malformed');
+		checkShotBoundMeta(shot, plan.manifest);
 		const { path, width, height, sha256: shotHash } = shot;
 		requireTransport(
 			typeof path === 'string' &&
@@ -184,7 +199,12 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 		target: proof['target'],
 		planSha256: proof['planSha256'],
 		codeSha256: proof['codeSha256'],
-		rowSha256: proof['rowSha256']
+		rowSha256: proof['rowSha256'],
+		...(plan.manifest.visualFixtureSha256
+			? { visualFixtureSha256: plan.manifest.visualFixtureSha256 }
+			: {}),
+		...(plan.manifest.stateSha256 ? { stateSha256: plan.manifest.stateSha256 } : {}),
+		...(plan.manifest.projectIdSha256 ? { projectIdSha256: plan.manifest.projectIdSha256 } : {})
 	};
 	writeFileSync(
 		join(dir, basename(String(base.target), '.svelte') + '.json'),

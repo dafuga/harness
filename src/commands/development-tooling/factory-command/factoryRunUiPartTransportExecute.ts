@@ -3,8 +3,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import {
-	checkUiPartTransportRepoDir,
-	checkUiPartTransportStageDir,
 	isUiPartTransportRecord,
 	requireUiPartTransport,
 	uiPartTransportDigest,
@@ -13,6 +11,7 @@ import {
 	UI_PART_TRANSPORT_HOST
 } from './factoryRunUiPartTransport';
 import type {
+	UiPartTransportManifest,
 	UiPartTransportOutcome,
 	UiPartTransportPlan,
 	UiPartTransportRunner,
@@ -106,4 +105,40 @@ export async function executeUiPartTransport(
 	}
 	const proof = verifyReturned(plan);
 	return { manifest: plan.manifest, steps, proof };
+}
+
+import {
+	checkUiPartTransportRepoDir,
+	checkUiPartTransportStageDir
+} from './factoryRunUiPartTransportPlan';
+const RETURNED_BOUND_DIGESTS = ['visualFixtureSha256', 'stateSha256', 'projectIdSha256'] as const;
+
+/** Verify returned proof digests match the staged manifest. */
+export function verifyUiPartReturnedProof(
+	manifest: UiPartTransportManifest,
+	proof: Record<string, unknown>
+): void {
+	requireTransport(isRecord(proof), 'Returned result is not an object');
+	requireTransport(proof['ok'] === true && proof['passed'] === true, 'Returned proof did not pass');
+	for (const key of ['part', 'target', 'planSha256', 'codeSha256', 'rowSha256'] as const)
+		requireTransport(proof[key] === manifest[key], 'Returned proof mismatch: ' + key);
+	for (const key of RETURNED_BOUND_DIGESTS)
+		requireTransport(proof[key] === manifest[key], 'Returned proof mismatch: ' + key);
+}
+
+export function checkShotBoundMeta(
+	shot: Record<string, unknown>,
+	manifest: UiPartTransportPlan['manifest']
+) {
+	if (manifest.stateSha256 && 'state' in shot)
+		requireTransport(
+			typeof shot['state'] === 'string' && sha256(shot['state']) === manifest.stateSha256,
+			'Returned screenshot state mismatch'
+		);
+	if (manifest.projectIdSha256 && 'projectId' in shot)
+		requireTransport(
+			typeof shot['projectId'] === 'string' &&
+				sha256(shot['projectId']) === manifest.projectIdSha256,
+			'Returned screenshot projectId mismatch'
+		);
 }

@@ -5,7 +5,7 @@
 // path owned by the livepart wiring. Dry-run = build a plan and inspect it;
 // nothing here spawns a process unless a caller injects a runner.
 import { createHash } from 'node:crypto';
-import { basename, resolve, sep } from 'node:path';
+import { basename } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type {
 	UiPartTransportFile,
@@ -164,6 +164,41 @@ function checkBundle(
 	});
 }
 
+function boundTextDigest(value: unknown, label: string): string | undefined {
+	if (value === undefined) return undefined;
+	requireTransport(nonempty(value), `Invalid ${label}`);
+	requireTransport(
+		secretPatterns.every((p) => !p.test(value)),
+		`Credential-shaped ${label} refused`
+	);
+	return sha256(value);
+}
+
+function checkBoundContext(input: UiPartTransportInput) {
+	let visualFixtureSha256: string | undefined;
+	if (input.visualFixture !== undefined) {
+		requireTransport(isRecord(input.visualFixture), 'Invalid visualFixture');
+		let serialized = '';
+		try {
+			serialized = JSON.stringify(input.visualFixture);
+		} catch {
+			fail('Invalid visualFixture');
+		}
+		requireTransport(
+			nonempty(serialized) && secretPatterns.every((p) => !p.test(serialized)),
+			'Credential-shaped visualFixture refused'
+		);
+		visualFixtureSha256 = sha256(serialized);
+	}
+	const stateSha256 = boundTextDigest(input.state, 'state');
+	const projectIdSha256 = boundTextDigest(input.projectId, 'projectId');
+	return {
+		...(visualFixtureSha256 ? { visualFixtureSha256 } : {}),
+		...(stateSha256 ? { stateSha256 } : {}),
+		...(projectIdSha256 ? { projectIdSha256 } : {})
+	};
+}
+
 /** Recompute every proof hash the tester binds, without launching anything. */
 export function verifyUiPartProof(input: UiPartTransportInput): UiPartTransportManifest {
 	requireTransport(isRecord(input), 'Transport input is not an object');
@@ -196,34 +231,7 @@ export function verifyUiPartProof(input: UiPartTransportInput): UiPartTransportM
 		planSha256,
 		codeSha256,
 		rowSha256: sha256(JSON.stringify(judgeRows[index])),
+		...checkBoundContext(input),
 		files: checkBundle(codeText, prepared)
 	};
-}
-
-export function checkUiPartTransportStageDir(stageDir: string): string {
-	requireTransport(
-		typeof stageDir === 'string' && stageDir.startsWith(sep),
-		'Stage dir must be absolute'
-	);
-	const controls = [...stageDir].some((ch) => {
-		const n = ch.charCodeAt(0);
-		return n < 32 || n === 127;
-	});
-	requireTransport(!controls, 'Stage dir has control characters');
-	const resolved = resolve(stageDir);
-	requireTransport(resolved.split(sep).length >= 3, 'Stage dir too shallow');
-	requireTransport(
-		basename(resolved).startsWith('harness-ui-part-transport-'),
-		'Stage dir name refused'
-	);
-	return resolved;
-}
-
-export function checkUiPartTransportRepoDir(value: string): string {
-	const valid = /^[A-Za-z0-9][\w.-]*(?:\/[A-Za-z0-9][\w.-]*)*$/;
-	requireTransport(
-		valid.test(value) && !value.split('/').includes('..'),
-		'Remote repo dir refused'
-	);
-	return value;
 }

@@ -10,11 +10,9 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, sep } from 'node:path';
+import { basename, resolve, join, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
-	checkUiPartTransportRepoDir,
-	checkUiPartTransportStageDir,
 	requireUiPartTransport,
 	uiPartTransportQuoted,
 	uiPartTransportSha256,
@@ -81,7 +79,10 @@ export function buildUiPartTransportPlan(
 		{
 			id: 'fetch-result',
 			argv: hostWork([
-				'rsync', '-rt', '-e', 'ssh -o BatchMode=yes -o ConnectTimeout=5',
+				'rsync',
+				'-rt',
+				'-e',
+				'ssh -o BatchMode=yes -o ConnectTimeout=5',
 				`${UI_PART_TRANSPORT_HOST}:${stage}/out/`,
 				join(stageDir, 'returned') + sep
 			])
@@ -116,7 +117,7 @@ export function stageUiPartBundle(
 	requireTransport(stats.isDirectory() && !stats.isSymbolicLink(), 'Stage dir is unsafe');
 	writeStaged(stageDir, 'bundle.json', input['ui-part-code']);
 	writeStaged(stageDir, 'manifest.json', JSON.stringify(manifest, null, 2) + '\n');
-	const request = {
+	const request: Record<string, unknown> = {
 		part: input.part,
 		target: input.target,
 		planCommit: input.planCommit,
@@ -124,7 +125,10 @@ export function stageUiPartBundle(
 		'prepared-targets': input['prepared-targets'],
 		'judge-rows': input['judge-rows'],
 		'ui-part-code': input['ui-part-code'],
-		'module-test-result': input['module-test-result']
+		'module-test-result': input['module-test-result'],
+		...(input.visualFixture !== undefined ? { visualFixture: input.visualFixture } : {}),
+		...(input.state !== undefined ? { state: input.state } : {}),
+		...(input.projectId !== undefined ? { projectId: input.projectId } : {})
 	};
 	writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');
 	mkdirSync(join(stageDir, 'returned'));
@@ -142,4 +146,32 @@ export function disposeUiPartStage(stageDir: string): void {
 		'Stage dir unsafe'
 	);
 	rmSync(resolved, { recursive: true, force: false });
+}
+
+export function checkUiPartTransportStageDir(stageDir: string): string {
+	requireTransport(
+		typeof stageDir === 'string' && stageDir.startsWith(sep),
+		'Stage dir must be absolute'
+	);
+	const controls = [...stageDir].some((ch) => {
+		const n = ch.charCodeAt(0);
+		return n < 32 || n === 127;
+	});
+	requireTransport(!controls, 'Stage dir has control characters');
+	const resolved = resolve(stageDir);
+	requireTransport(resolved.split(sep).length >= 3, 'Stage dir too shallow');
+	requireTransport(
+		basename(resolved).startsWith('harness-ui-part-transport-'),
+		'Stage dir name refused'
+	);
+	return resolved;
+}
+
+export function checkUiPartTransportRepoDir(value: string): string {
+	const valid = /^[A-Za-z0-9][\w.-]*(?:\/[A-Za-z0-9][\w.-]*)*$/;
+	requireTransport(
+		valid.test(value) && !value.split('/').includes('..'),
+		'Remote repo dir refused'
+	);
+	return value;
 }
