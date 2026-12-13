@@ -4,10 +4,14 @@
 // 2-4 options {label, effect, recommended?} plus optional confirm
 // (deploy|money|secret). Submission is the tracker answer API
 // POST /api/hub-home/chat (HomeChatInput kind "answer") through ONE factory
-// submit action. Per-sample handlers baked from artboard labels are refused.
+// submit action (submit-answer); the runtime Other modal submits trimmed
+// free text through submit-other-answer. Per-sample handlers baked from
+// artboard labels are refused. Step names mirror the adopted
+// NeedsYouAnswerFactory design (load-open-ask/load-open-asks/submit-*).
 
 export const NEEDS_FACTORY = 'NeedsYouAnswerFactory';
 export const NEEDS_SUBMIT_STEP = 'submit-answer';
+export const NEEDS_OTHER_STEP = 'submit-other-answer';
 export const NEEDS_SUBMIT_PORT = 'option';
 export const NEEDS_SUBMIT_PROP = 'submitAnswer';
 export const NEEDS_LOAD_ASK_STEP = 'load-open-ask';
@@ -42,14 +46,9 @@ export function isNeedsListTarget(target: string): boolean {
 	return /(NeedsYouList|HubNeedsYouListPage)/.test(target);
 }
 
-function field(
-	component: string,
-	selector: string,
-	label: string,
-	prop: string,
-	step: string,
-	port: string = prop
-): NeedsBindingRow {
+// Answer fields all load through load-open-ask with port named by the prop
+// (the adopted design outputs title/question/options/confirm).
+function field(component: string, selector: string, label: string, prop: string): NeedsBindingRow {
 	return {
 		kind: 'field',
 		selector,
@@ -57,8 +56,22 @@ function field(
 		component,
 		prop,
 		factory: NEEDS_FACTORY,
-		step,
-		port,
+		step: NEEDS_LOAD_ASK_STEP,
+		port: prop,
+		apiRequest: homeGet
+	};
+}
+
+function listField(component: string): NeedsBindingRow {
+	return {
+		kind: 'field',
+		selector: 'section#ny-list',
+		label: 'Open asks',
+		component,
+		prop: 'asks',
+		factory: NEEDS_FACTORY,
+		step: NEEDS_LOAD_ASKS_STEP,
+		port: 'openAsks',
 		apiRequest: homeGet
 	};
 }
@@ -78,10 +91,10 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 			route: NEEDS_ROUTE,
 			apiRequest: 'local only'
 		},
-		field(component, 'h1#ny-title', 'Question title', 'title', NEEDS_LOAD_ASK_STEP),
-		field(component, 'p.ny-summary', 'Question', 'question', NEEDS_LOAD_ASK_STEP),
-		field(component, 'ul.ny-answer-grid', 'Answer options', 'options', NEEDS_LOAD_ASK_STEP),
-		field(component, 'div#ny-confirm', 'Confirm warning', 'confirm', NEEDS_LOAD_ASK_STEP),
+		field(component, 'h1#ny-title', 'Question title', 'title'),
+		field(component, 'p.ny-summary', 'Question', 'question'),
+		field(component, 'ul.ny-answer-grid', 'Answer options', 'options'),
+		field(component, 'div#ny-confirm', 'Confirm warning', 'confirm'),
 		{
 			kind: 'action',
 			selector: 'button.ny-choice',
@@ -98,9 +111,7 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 
 /** List page: tiles show the recommended choice only; no picks, no forms. */
 export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
-	return [
-		field(component, 'section#ny-list', 'Open asks', 'asks', NEEDS_LOAD_ASKS_STEP, 'openAsks')
-	];
+	return [listField(component)];
 }
 
 const kindOrder = { route: 0, field: 1, action: 2 } as const;
@@ -141,130 +152,81 @@ export function needsInventory(
 	return rows.map(({ kind, selector, label }) => ({ kind, selector, label }));
 }
 
-/** Fail-closed contract check for Needs-you bindings (empty = compliant). */
-export function needsCommandIssues(target: string, rows: readonly NeedsBindingRow[]): string[] {
+function answerActionIssues(action: NeedsBindingRow): string[] {
 	const issues: string[] = [];
-	if (isNeedsAnswerTarget(target)) {
-		const actions = rows.filter((r) => r.kind === 'action');
-		if (actions.length !== 1)
-			issues.push(
-				`Needs-you answer must bind exactly one submit action (${NEEDS_SUBMIT_PROP}); found ${actions.length}`
-			);
-		for (const action of actions) {
-			if (action.prop !== NEEDS_SUBMIT_PROP)
-				issues.push(
-					`Needs-you answer action ${action.prop} is a per-sample handler; every option comes from the released flag collection field options`
-				);
-			if (action.apiRequest !== answerPost)
-				issues.push(
-					`Needs-you submit apiRequest must be ${answerPost} (tracker answer API); found ${action.apiRequest ?? '(none)'}`
-				);
-		}
-		for (const name of answerFields) {
-			const found = rows.find((r) => r.kind === 'field' && r.prop === name);
-			if (!found)
-				issues.push(
-					`Needs-you answer is missing collection field ${name} derived from released Tracker flag data`
-				);
-			else if (found.apiRequest !== homeGet)
-				issues.push(
-					`Needs-you field ${name} apiRequest must be ${homeGet}; found ${found.apiRequest ?? '(none)'}`
-				);
-		}
-		if (!rows.some((r) => r.kind === 'route' && (r.route ?? r.step) === NEEDS_ROUTE))
-			issues.push(`Needs-you answer must keep the plain route back to ${NEEDS_ROUTE}`);
-	}
-	if (isNeedsListTarget(target)) {
-		for (const action of rows.filter((r) => r.kind === 'action'))
-			issues.push(
-				`Needs-you list tiles show the recommended choice only and must not bind actions; found action ${action.prop}`
-			);
-		const asks = rows.find((r) => r.kind === 'field' && r.port === 'openAsks');
-		if (!asks)
-			issues.push('Needs-you list must bind the openAsks collection field from released flag data');
-		else if (asks.apiRequest !== homeGet)
-			issues.push(
-				`Needs-you list field apiRequest must be ${homeGet}; found ${asks.apiRequest ?? '(none)'}`
-			);
-	}
+	if (action.prop !== NEEDS_SUBMIT_PROP)
+		issues.push(
+			`Needs-you answer action ${action.prop} is a per-sample handler; every option comes from the released flag collection field options`
+		);
+	if (action.step !== NEEDS_SUBMIT_STEP || action.port !== NEEDS_SUBMIT_PORT)
+		issues.push(
+			`Needs-you submit must bind ${NEEDS_FACTORY}.${NEEDS_SUBMIT_STEP} port ${NEEDS_SUBMIT_PORT}; found ${action.factory}.${action.step} port ${action.port}`
+		);
+	if (action.apiRequest !== answerPost)
+		issues.push(
+			`Needs-you submit apiRequest must be ${answerPost} (tracker answer API); found ${action.apiRequest ?? '(none)'}`
+		);
 	return issues;
 }
 
-export function needsAnswerStates(): { name: string; when: string; shows: string }[] {
-	return [
-		{
-			name: 'populated',
-			when: 'Open ask loaded with title, question and 2 to 4 options',
-			shows:
-				'Title, question and options grid; Recommended badge on the recommended tile; confirm warning when confirm is present'
-		},
-		{
-			name: 'loading',
-			when: 'Open ask is being fetched',
-			shows: 'Loading placeholder with choices disabled'
-		},
-		{
-			name: 'empty',
-			when: 'Loaded with no open ask',
-			shows: 'Empty message and the back link to /needs-you only'
-		},
-		{
-			name: 'error',
-			when: 'Load or submission fails',
-			shows: 'Error message with retry; entered Other text retained'
-		},
-		{
-			name: 'disabled',
-			when: 'Submission pending',
-			shows: 'Choice tiles disabled while the answer sends'
-		},
-		{
-			name: 'offline',
-			when: 'Network unavailable at submit time',
-			shows: 'Offline error; selection and Other text retained for retry'
-		},
-		{
-			name: 'pending approval',
-			when: 'Answer tapped but not yet recorded',
-			shows: 'Sending announcement; tiles disabled until the receipt settles'
-		},
-		{
-			name: 'other-selected',
-			when: 'Other tile tapped',
-			shows: 'Free-text modal asks for a different answer before submission'
-		}
-	];
+function answerFieldIssue(found: NeedsBindingRow | undefined, name: string): string | null {
+	if (!found)
+		return `Needs-you answer is missing collection field ${name} derived from released Tracker flag data`;
+	if (found.step !== NEEDS_LOAD_ASK_STEP || found.port !== name)
+		return `Needs-you field ${name} must bind ${NEEDS_FACTORY}.${NEEDS_LOAD_ASK_STEP} port ${name}; found ${found.factory}.${found.step} port ${found.port}`;
+	return found.apiRequest === homeGet
+		? null
+		: `Needs-you field ${name} apiRequest must be ${homeGet}; found ${found.apiRequest ?? '(none)'}`;
 }
 
-export function needsListStates(): (
-	| { name: string; when: string; shows: string }
-	| { name: string; notApplicable: string }
-)[] {
-	return [
-		{
-			name: 'populated',
-			when: 'Open asks loaded',
-			shows: 'Compact tiles with title, question and the recommended choice only; no picks or forms'
-		},
-		{ name: 'loading', when: 'Open asks are being fetched', shows: 'Loading placeholder tiles' },
-		{
-			name: 'empty',
-			when: 'Loaded with no open asks',
-			shows: 'Empty message; nothing needs Daniel'
-		},
-		{ name: 'error', when: 'Load fails', shows: 'Error message with retry' },
-		{
-			name: 'disabled',
-			when: 'Refresh pending',
-			shows: 'Tiles shown quiet while the list refreshes'
-		},
-		{ name: 'offline', when: 'Network unavailable', shows: 'Offline error with retry' },
-		{
-			name: 'pending approval',
-			notApplicable: 'List tiles never submit; answers are sent from the detail view'
-		}
-	];
+function answerIssues(rows: readonly NeedsBindingRow[]): string[] {
+	const issues: string[] = [];
+	const actions = rows.filter((r) => r.kind === 'action');
+	if (actions.length !== 1)
+		issues.push(
+			`Needs-you answer must bind exactly one submit action (${NEEDS_SUBMIT_PROP}); found ${actions.length}`
+		);
+	for (const action of actions) issues.push(...answerActionIssues(action));
+	for (const name of answerFields) {
+		const issue = answerFieldIssue(
+			rows.find((r) => r.kind === 'field' && r.prop === name),
+			name
+		);
+		if (issue) issues.push(issue);
+	}
+	if (!rows.some((r) => r.kind === 'route' && (r.route ?? r.step) === NEEDS_ROUTE))
+		issues.push(`Needs-you answer must keep the plain route back to ${NEEDS_ROUTE}`);
+	return issues;
 }
+
+function listIssues(rows: readonly NeedsBindingRow[]): string[] {
+	const issues: string[] = [];
+	for (const action of rows.filter((r) => r.kind === 'action'))
+		issues.push(
+			`Needs-you list tiles show the recommended choice only and must not bind actions; found action ${action.prop}`
+		);
+	const asks = rows.find((r) => r.kind === 'field' && r.port === 'openAsks');
+	if (!asks)
+		issues.push('Needs-you list must bind the openAsks collection field from released flag data');
+	else if (asks.step !== NEEDS_LOAD_ASKS_STEP || asks.prop !== 'asks')
+		issues.push(
+			`Needs-you list field must bind ${NEEDS_FACTORY}.${NEEDS_LOAD_ASKS_STEP} prop asks; found ${asks.factory}.${asks.step} prop ${asks.prop}`
+		);
+	else if (asks.apiRequest !== homeGet)
+		issues.push(
+			`Needs-you list field apiRequest must be ${homeGet}; found ${asks.apiRequest ?? '(none)'}`
+		);
+	return issues;
+}
+
+/** Fail-closed contract check for Needs-you bindings (empty = compliant). */
+export function needsCommandIssues(target: string, rows: readonly NeedsBindingRow[]): string[] {
+	if (isNeedsAnswerTarget(target)) return answerIssues(rows);
+	if (isNeedsListTarget(target)) return listIssues(rows);
+	return [];
+}
+
+export { needsAnswerStates, needsListStates } from './uiWiringNeedsStates';
 
 /** Build prompt hook for the shellcommand Run owner (append in buildInstructions). */
 export function needsCommandPromptText(): string {
@@ -273,7 +235,12 @@ export function needsCommandPromptText(): string {
 		`- Fields come from GET ${NEEDS_HOME_PATH} open asks (HomeOpenAsk): title, question, options (2-4 entries of {label, effect, recommended?}) and confirm (deploy, money or secret when present).`,
 		'- Answer page: render {#each options as option} tiles in a compact grid (equal columns on desktop and tablet, one per row on phone). Show option.label and option.effect on each tile and a small Recommended badge when option.recommended is true. Stamp the single submitAnswer action once inside the each block (data-action="submitAnswer" onclick={submitAnswer}); the runtime appends the trailing Other tile (write a different answer) to options and opens the free-text modal for it, so do not add a second action or per-option handler.',
 		'- When confirm is present show its warning before submitting ({#if confirm} with the confirm value shown); the runtime sends confirmed only after Daniel confirms a deploy, money or secret decision.',
-		`- Submit through the single factory step to ${answerPost} (HomeChatInput kind "answer": text carries the chosen label or the Other text, option carries the 1-based number). Never bind GET /api/tracker-overview or per-sample steps for answers.`,
+		`- Submit through the single factory step ${NEEDS_SUBMIT_STEP} (NeedsYouAnswerFactory, port ${NEEDS_SUBMIT_PORT}) to ${answerPost} (HomeChatInput kind "answer": text carries the chosen label, option carries the 1-based number). Fields load through ${NEEDS_LOAD_ASK_STEP} from the released ask. The runtime Other modal sends trimmed free text through factory step ${NEEDS_OTHER_STEP} with no option or confirmed fields. Never bind GET /api/tracker-overview or per-sample steps for answers.`,
 		'- List tiles (HubNeedsYouListPage) are compact summaries only: ask title and question plus the recommended option label and effect. No buttons, picks, inputs or forms inside list tiles; answering happens in the detail view.'
 	].join('\n');
+}
+
+/** Prompt text for Needs-you targets only; empty for every other target. */
+export function needsPromptForTarget(target: string): string {
+	return isNeedsAnswerTarget(target) || isNeedsListTarget(target) ? needsCommandPromptText() : '';
 }
