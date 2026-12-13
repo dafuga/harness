@@ -169,10 +169,18 @@ async function observe(
 			formatRenderFailure(part, state, width, height, matches, expected, errors)
 		);
 		if (mount) await verifyPageContent(page, part, width, mount);
-		const isPage = part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target));
-		if (isPage || part.endsWith('Shell')) {
+		const isHeading = part.endsWith('Heading');
+		const isPage = !isHeading && (part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target)));
+		if (isHeading || isPage || part.endsWith('Shell')) {
 			const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
-			const eyeIssues = auditRenderedDomIssues(snap);
+			const expectedTitle =
+				isHeading && typeof mount?.props?.title === 'string' && mount.props.title.trim()
+					? mount.props.title.trim()
+					: undefined;
+			const eyeIssues = auditRenderedDomIssues(
+				snap,
+				isHeading ? { expectedSections: [], componentKind: 'heading', expectedTitle } : undefined
+			);
 			requireProof(
 				!eyeIssues.length,
 				`Eye review hard check failed (state="${state}", part="${part}", viewport=${width}x${height}): ${eyeIssues.slice(0, 4).join(' / ')}`

@@ -1,8 +1,10 @@
 // @harness-uid u_mxkjzo6o2w
 import { appendChildUsage } from './factoryRunUsage';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
 import type {
 	FactoryCallFactoryCaller,
 	FactoryCallFactoryRequest,
@@ -26,6 +28,39 @@ import {
 	hasLocalBranchRef,
 	localBranchHash
 } from './factoryRunUiWaveCommit';
+/** Build a signed populated visualFixture from approvedPlan.uiWiring.states so part-tester never mounts empty. */
+export function populatedPartFixture(
+	approvedPlan: unknown,
+	part: unknown,
+	target: unknown,
+	planSha256: unknown
+): { state: string; visualFixture: Record<string, unknown> } | undefined {
+	if (typeof part !== 'string' || typeof target !== 'string' || typeof planSha256 !== 'string') return undefined;
+	if (!approvedPlan || typeof approvedPlan !== 'object' || Array.isArray(approvedPlan)) return undefined;
+	const planObj = approvedPlan as Record<string, unknown>;
+	const wiring =
+		planObj.uiWiring && typeof planObj.uiWiring === 'object' && !Array.isArray(planObj.uiWiring)
+			? (planObj.uiWiring as Record<string, unknown>)
+			: planObj;
+	const states = Array.isArray(wiring.states) ? wiring.states : [];
+	const entry = states.find(
+		(s) => s && typeof s === 'object' && !Array.isArray(s) && (s as Record<string, unknown>).name === 'populated'
+	) as Record<string, unknown> | undefined;
+	const fixtureProps =
+		entry?.fixtureProps && typeof entry.fixtureProps === 'object' && !Array.isArray(entry.fixtureProps)
+			? (entry.fixtureProps as Record<string, unknown>)
+			: undefined;
+	const props =
+		fixtureProps?.[target] && typeof fixtureProps[target] === 'object' && !Array.isArray(fixtureProps[target])
+			? (fixtureProps[target] as Record<string, unknown>)
+			: undefined;
+	if (!entry || !props) return undefined;
+	const state = 'populated';
+	const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+	const bound = { part, target, state, planSha256, props, designBindingSha256 };
+	return { state, visualFixture: { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) } };
+}
+
 import type { runFactory } from './factoryRunRunner';
 import type { runFactoryRunStep } from './factoryRunStep';
 
@@ -261,11 +296,18 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 			declared?.factory === 'ModuleUnitTestFactory' && declared.modes?.length
 				? declared.modes
 				: (['mock'] as Array<'mock' | 'live'>);
+		const populated = populatedPartFixture(
+			ctx.bag.approvedPlan,
+			request.part,
+			request.target,
+			ctx.bag.planSha256
+		);
 		const inputs = {
 			planCommit: ctx.bag.planCommit,
 			planSha256: ctx.bag.planSha256,
 			...(ctx.bag.planPath !== undefined ? { planPath: ctx.bag.planPath } : {}),
 			...(ctx.bag.uiTheme !== undefined ? { uiTheme: ctx.bag.uiTheme } : {}),
+			...(populated ? { state: populated.state, visualFixture: populated.visualFixture } : {}),
 			'prepared-targets': ctx.bag['prepared-targets'],
 			'judge-rows': ctx.bag['judge-rows'],
 			'ui-part-code': ctx.bag['ui-part-code'],

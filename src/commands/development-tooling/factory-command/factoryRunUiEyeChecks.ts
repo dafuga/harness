@@ -22,6 +22,8 @@ export type RenderedDomSnapshot = {
 export type EyeReviewExpectation = {
 	expectedSections: string[];
 	omitted?: readonly string[];
+	componentKind?: 'page' | 'heading' | 'card' | 'shell';
+	expectedTitle?: string;
 };
 
 const ISO_DATE_RE = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\b/;
@@ -43,8 +45,8 @@ export function extractDesignSections(
 	return { expectedSections: [...sections], omitted };
 }
 
-function headingIssues(snap: RenderedDomSnapshot): string[] {
-	if (snap.isShell) return [];
+function headingIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
+	if (snap.isShell || spec?.componentKind === 'shell') return [];
 	const issues: string[] = [];
 	const visibleH1s = snap.h1s.filter((h) => h.visible && norm(h.text).length > 0);
 	if (!visibleH1s.length) {
@@ -52,6 +54,9 @@ function headingIssues(snap: RenderedDomSnapshot): string[] {
 		return issues;
 	}
 	const title = normLow(visibleH1s[0].text);
+	if (spec?.expectedTitle && !title.includes(normLow(spec.expectedTitle))) {
+		issues.push(`Visible <h1> ("${norm(visibleH1s[0].text)}") does not match expected title "${spec.expectedTitle}"`);
+	}
 	if (visibleH1s.length > 1 && visibleH1s.some((h, i) => i > 0 && normLow(h.text) === title)) {
 		issues.push(`Duplicate page title "${norm(visibleH1s[0].text)}" shown twice`);
 		return issues;
@@ -83,9 +88,17 @@ function cardAndControlIssues(snap: RenderedDomSnapshot): string[] {
 	return issues;
 }
 
-function countAndGapIssues(snap: RenderedDomSnapshot): string[] {
-	if (snap.isShell) return [];
+function countAndGapIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
+	if (snap.isShell || spec?.componentKind === 'shell') return [];
 	const issues: string[] = [];
+	if (spec?.componentKind === 'heading') {
+		if (snap.viewport.height > 0 && snap.rootRect.height > snap.viewport.height * 0.6) {
+			issues.push(
+				`Heading component stretched to viewport height (${Math.round(snap.rootRect.height)}px in ${snap.viewport.height}px viewport); size to content only`
+			);
+		}
+		return issues;
+	}
 	for (const entry of snap.countLabels) {
 		if (entry.count > 0 && snap.visibleItemCount !== entry.count) {
 			issues.push(
@@ -124,7 +137,7 @@ export function auditRenderedDomIssues(
 	if (!snap.isShell && norm(snap.rootText).length < 2) {
 		issues.push('Empty page or content area (no visible text rendered)');
 	}
-	issues.push(...headingIssues(snap));
+	issues.push(...headingIssues(snap, spec));
 	issues.push(...cardAndControlIssues(snap));
 	const isoMatch = ISO_DATE_RE.exec(snap.rootText);
 	if (isoMatch) issues.push(`Raw ISO date rendered in visible text (${isoMatch[0]})`);
@@ -132,7 +145,7 @@ export function auditRenderedDomIssues(
 		const sample = snap.clippedTexts[0];
 		issues.push(`Cut-off text clipped horizontally ("${sample.text.slice(0, 40)}", ${sample.scrollW}px > ${sample.clientW}px)`);
 	}
-	issues.push(...countAndGapIssues(snap));
+	issues.push(...countAndGapIssues(snap, spec));
 	issues.push(...sectionIssues(snap, spec));
 	return issues;
 }

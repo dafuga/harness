@@ -147,7 +147,7 @@ export function buildInstructions(
 	const catalog = approvedCatalogComponents(plan.target);
 	const composed = catalog.length > 0;
 	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
-	const designSection = designPromptSection(plan.design);
+	const designSection = designPromptSection(plan.design, plan.target);
 	const shapesSection = propShapesPromptSection(plan, root);
 	const tail = [
 		needsPromptForTarget(plan.target),

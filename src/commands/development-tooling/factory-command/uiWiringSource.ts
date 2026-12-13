@@ -465,6 +465,14 @@ function checkDesignStyling(
 	if (!isPrimary) return;
 	if (!doc.css || !doc.css.content.styles.trim()) {
 		issues.push('Unstyled component: missing <style> block from approved design; copy the approved design CSS into <style> with responsive @media queries');
+	} else if (
+		context.plan.kind === 'component' &&
+		!isShellPath(context.path) &&
+		/(?:min-)?height\s*:\s*100(?:vh|dvh)\b/i.test(doc.css.content.styles)
+	) {
+		issues.push(
+			'Component sets 100vh/100dvh viewport height on a non-shell component; size the component to its own content height instead'
+		);
 	}
 	const classes = designClasses(context.plan);
 	if (classes.length && !classes.some((cls) => new RegExp(`\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source))) {

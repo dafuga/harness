@@ -626,6 +626,22 @@ test('PageHeading single ui-local component is not treated as draft and always p
 	expect(isDraftPlan({ planPath: 'plan.json', approvedPlan: { name: 'PageHeading' } }, plan)).toBe(false);
 	expect(buildInstructions(plan, false)).toContain('Return ui-part-code as JSON text {files:[{path,content}]}.');
 	expect(buildInstructions(plan, true)).toContain('Return ui-part-code as JSON text {files:[{path,content}]}.');
+
+	const { designPromptSection } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringDesign'
+	);
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const design = [{ viewport: 'desktop' as const, html: '<header class="ny-head"><h1>Title</h1></header>', css: '.ny-head{display:flex}' }];
+	expect(designPromptSection(design, 'PageHeading')).not.toContain('keep artboard html/body background, font and full-viewport height');
+	expect(designPromptSection(design, 'HubPagesShell')).toContain('min-height:100vh;height:100dvh');
+	const tallHeading = `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types'; let { title = '' }: PageHeadingProps = $props();</script><header class="ny-head" data-part="PageHeading"><h1 id="ny-title" data-field="title">{title}</h1></header><style>.ny-head{min-height:100vh;height:100dvh}</style>`;
+	const tallIssues = verifyUi(
+		{ ...plan, design },
+		JSON.stringify({ files: [{ path, content: tallHeading }] })
+	);
+	expect(tallIssues.some((m) => /100vh|100dvh|viewport height/i.test(m))).toBe(true);
 });
 
 test('NeedsYouAnswer: allows forwarding reused catalog props (agent, onpick, onother) and rewrites $reports aliases in reused modules', async () => {

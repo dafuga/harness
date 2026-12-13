@@ -232,3 +232,75 @@ test('executeTestPartAndEyeReview forwards approved design sections, omitted ele
 	expect(capturedFacts['omitted-elements']).toEqual(['Archived']);
 	expect(capturedFacts['last-accepted-screenshot']).toBe('output/accepted/Agents/desktop.png');
 });
+
+test('PageHeading standalone component passes with populated title/countLabel at content height, fails if title missing or 900px tall', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		// Good: content-sized PageHeading with visible h1 title and countLabel="4"
+		await page.setContent(
+			`<style>.ny-head{padding:16px 0;display:flex;align-items:flex-end;justify-content:space-between}.ny-title{margin:0;font-size:36px}</style>
+			<header class="ny-head" data-part="PageHeading"><h1 class="ny-title">Scheduled</h1><span class="hx-pill">4</span><p>Upcoming runs</p></header>`,
+			{ waitUntil: 'load' }
+		);
+		const goodSnap = await collectRenderedDomSnapshot(page, 'PageHeading', false);
+		expect(
+			auditRenderedDomIssues(goodSnap, { expectedSections: [], componentKind: 'heading', expectedTitle: 'Scheduled' })
+		).toEqual([]);
+
+		// Bad 1: missing visible title
+		await page.setContent(
+			`<style>.ny-head{padding:16px 0}</style>
+			<header class="ny-head" data-part="PageHeading"><h1 class="ny-title"></h1><span class="hx-pill">4</span></header>`,
+			{ waitUntil: 'load' }
+		);
+		const emptyTitleSnap = await collectRenderedDomSnapshot(page, 'PageHeading', false);
+		expect(
+			auditRenderedDomIssues(emptyTitleSnap, { expectedSections: [], componentKind: 'heading', expectedTitle: 'Scheduled' })
+				.some((i) => /h1|title/i.test(i))
+		).toBe(true);
+
+		// Bad 2: stretched to 900px viewport height
+		await page.setContent(
+			`<style>.ny-head{min-height:100vh;height:100dvh}</style>
+			<header class="ny-head" data-part="PageHeading"><h1>Scheduled</h1></header>`,
+			{ waitUntil: 'load' }
+		);
+		const tallSnap = await collectRenderedDomSnapshot(page, 'PageHeading', false);
+		expect(
+			auditRenderedDomIssues(tallSnap, { expectedSections: [], componentKind: 'heading', expectedTitle: 'Scheduled' })
+				.some((i) => /height|viewport/i.test(i))
+		).toBe(true);
+	} finally {
+		await page.close();
+	}
+});
+
+test('populatedPartFixture signs the populated state fixtureProps from approvedPlan for part-tester:run', async () => {
+	const { populatedPartFixture } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunCallFactory'
+	);
+	const target = 'packages/reports/src/built/components/PageHeading.svelte';
+	const sha = 'a'.repeat(64);
+	const approvedPlan = {
+		uiWiring: {
+			states: [
+				{
+					name: 'populated',
+					when: 'loaded',
+					shows: 'heading',
+					fixtureProps: { [target]: { title: 'Scheduled', countLabel: '4', subtitle: 'Upcoming' } }
+				}
+			]
+		}
+	};
+	const res = populatedPartFixture(approvedPlan, 'PageHeading', target, sha);
+	expect(res?.state).toBe('populated');
+	expect(res?.visualFixture).toMatchObject({
+		part: 'PageHeading',
+		target,
+		state: 'populated',
+		planSha256: sha,
+		props: { title: 'Scheduled', countLabel: '4', subtitle: 'Upcoming' }
+	});
+});
