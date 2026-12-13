@@ -131,6 +131,23 @@ function candidateManifests(root: string, target: string): string[] {
 	];
 }
 
+function loadV2ReviewArtboards(root: string, target: string): DesignArtboardSource[] {
+	const clean = target.replace(/[^A-Za-z0-9_-]/g, '');
+	if (!clean) return [];
+	const dir = join(root, 'designs', 'hub-inbox-layout-review');
+	const out: DesignArtboardSource[] = [];
+	const specs: Array<[ViewViewport, number, number]> = [
+		['desktop', 1440, 900],
+		['tablet', 768, 1024],
+		['phone', 390, 844]
+	];
+	for (const [vp, width, height] of specs) {
+		const html = safeRead(join(dir, `${clean}-${vp}.html`));
+		if (html) out.push({ name: `${clean}: ${vp}`, html, viewport: vp, width, height });
+	}
+	return out;
+}
+
 export function resolveDesignArtboards(
 	root: string,
 	input: Record<string, unknown>,
@@ -149,6 +166,7 @@ export function resolveDesignArtboards(
 	}
 	const manifestPath = text(input.manifestPath);
 	if (manifestPath) found.push(...loadManifestFile(root, manifestPath));
+	if (!found.length) found.push(...loadV2ReviewArtboards(root, target));
 	if (!found.length) {
 		for (const file of candidateManifests(root, target)) {
 			const loaded = loadManifestFile(root, file);

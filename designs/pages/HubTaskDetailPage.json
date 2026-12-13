@@ -1,19 +1,38 @@
 {
-  "version": 1,
+  "version": 2,
   "page": "HubTaskDetailPage",
   "decision": "approved",
-  "approvalItem": "ex5yh1g1nn",
-  "revision": "a24558144ced33ecf69feeb7d387a1e35fa164f7",
+  "approvalItem": "a732d4",
   "artboards": [
     {
       "name": "Task detail: desktop",
-      "path": "designs/hub-drawn-pages/TaskDetailDesktop.html",
-      "blob": "5f1057a81f3279674327e11ddad3c3c9adb5a012"
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "path": "designs/hub-inbox-layout-review/TaskDetail-desktop.html",
+      "blob": "31b637ab5ebd1917739ee5455b671d995360d2f0"
+    },
+    {
+      "name": "Task detail: tablet",
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1024,
+      "path": "designs/hub-inbox-layout-review/TaskDetail-tablet.html",
+      "blob": "ad2eed647358b1668c51ecb3a3b60bf6dd8098d7"
     },
     {
       "name": "Task detail: phone",
-      "path": "designs/hub-drawn-pages/TaskDetailPhone.html",
-      "blob": "379e1bd150c9e2bacff053c909836857acd13fe5"
+      "viewport": "phone",
+      "width": 390,
+      "height": 844,
+      "path": "designs/hub-inbox-layout-review/TaskDetail-phone.html",
+      "blob": "3f2b2db4c70bd9afdb26b8b6f5ba1c167b4c064c"
+    }
+  ],
+  "sharedLibrary": [
+    {
+      "name": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte"
     }
   ],
   "library": []
