@@ -148,6 +148,33 @@ function unique(keys: string[], issues: string[]) {
 		seen.add(key);
 	}
 }
+const FILTER_OR_TAB_SELECTOR_RE =
+	/\b(?:filter|tab)\b|data-filter|role=["']tab["']|#pg-(?:all|reads|writes|pending|history|tracker|claude|change-history|apps)/i;
+const FILTER_OR_TAB_LABEL_RE =
+	/^(?:all(?:\s+\w+)?|reads|writes|pending|history|tracker|claude|change history)$/i;
+const ROW_PARAM_ROUTE_RE = /:(?:partid|itemid|taskid)\b/i;
+const ROW_CONTROL_SELECTOR_RE = /\b(?:li|tr|article|tile|card|row|grid)\b|open-?task/i;
+
+/** Reject parameterized row routes bound to non-row controls such as filters or tabs. */
+export function rowRouteIssues(
+	bindings: readonly Pick<PlanRow, 'kind' | 'selector' | 'label' | 'step' | 'route'>[]
+): string[] {
+	const issues: string[] = [];
+	for (const b of bindings) {
+		if (b.kind !== 'route') continue;
+		const route = b.route ?? b.step;
+		if (!/:[A-Za-z]\w*/.test(route)) continue;
+		const isFilterOrTab = FILTER_OR_TAB_SELECTOR_RE.test(b.selector) || FILTER_OR_TAB_LABEL_RE.test(b.label.trim());
+		const isRowControl = !isFilterOrTab && ROW_CONTROL_SELECTOR_RE.test(b.selector);
+		if ((ROW_PARAM_ROUTE_RE.test(route) && !isRowControl) || isFilterOrTab) {
+			issues.push(
+				`Route ${route} has a row parameter and cannot bind to non-row control ${b.selector} (${b.label}); use ui-local for filters and tabs`
+			);
+		}
+	}
+	return issues;
+}
+
 export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer<typeof proposal>, issues: string[]) {
 	unique(data.bindings.map((b) => b.component + ' ' + b.prop), issues);
 	unique(data.bindings.map((b) => b.kind + ' ' + b.selector), issues);
@@ -198,6 +225,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	issues.push(...collectionsCommandIssues(target, needsRows), ...compositionIssues(target, effective));
 	const inv = adjustment ? needsInventory(effective) : homeInventory(target,correctCollectionInventory(target, needsRows, items),needsRows);
 	coverage(inv, { ...data, bindings: effective }, issues);
+	issues.push(...rowRouteIssues(effective));
 	const resolved = resolveTypedCatalogue(root, issues);
 	const catalogue = verifyHubComponentApi(root, target, resolved.catalogue, issues);
 	const fallbackKeys = new Set<string>();

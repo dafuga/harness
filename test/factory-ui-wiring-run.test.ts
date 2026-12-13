@@ -788,3 +788,43 @@ test('fixtureRowShapeIssues rejects unknown row fields against typed operation r
 	expect(prompt).toContain('currentTask');
 	expect(prompt).toContain('AgentSummary');
 });
+
+test('row-parameterized routes are rejected on filter/tab controls and allowed on row tiles', async () => {
+	const { rowRouteIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPlan'
+	);
+	const comp = 'packages/reports/src/built/pages/ProjectFactoriesPage.svelte';
+	const issues = rowRouteIssues([
+		{ kind: 'route', selector: 'button#pg-all-factories', label: 'All factories', component: comp, prop: 'allFactories', factory: 'route', step: '/projects/:id/parts/factories/:partid', port: 'navigate', route: '/projects/:id/parts/factories/:partid' },
+		{ kind: 'route', selector: 'button.filter-btn', label: 'Reads', component: comp, prop: 'reads', factory: 'route', step: '/projects/:id/parts/factories/:partid', port: 'navigate', route: '/projects/:id/parts/factories/:partid' },
+		{ kind: 'route', selector: 'a.tile', label: 'Open factory', component: comp, prop: 'openFactory', factory: 'route', step: '/projects/:id/parts/factories/:partid', port: 'navigate', route: '/projects/:id/parts/factories/:partid' }
+	]);
+	expect(issues.some((i) => i.includes('All factories'))).toBe(true);
+	expect(issues.some((i) => i.includes('Reads'))).toBe(true);
+	expect(issues.some((i) => i.includes('a.tile'))).toBe(false);
+});
+
+test('designFramingIssues flags internal wording and operation names in prose but allows factory names in row tiles', async () => {
+	const { designFramingIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringDesign'
+	);
+	const leaky = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main><p class="lede">Loaded from ReadRegistry without page-shaped factories or screenshot wells.</p></main>',
+			css: 'main{background:#f2efe3}'
+		}
+	];
+	const bad = designFramingIssues('ProjectFactories', 'page', leaky);
+	expect(bad.some((i) => i.includes('ReadRegistry'))).toBe(true);
+	expect(bad.some((i) => i.includes('page-shaped'))).toBe(true);
+	expect(bad.some((i) => i.includes('screenshot wells'))).toBe(true);
+	const cleanTiles = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main><h1>Factories</h1><p class="ny-summary">Operations for this project</p><ul class="ny-grid"><li><a class="tile"><h2>ReadAgents</h2><p>Reads live agents</p></a></li><li><a class="tile"><h2>ControlTask</h2><p>Controls a task</p></a></li></ul></main>',
+			css: 'main{background:#f2efe3}'
+		}
+	];
+	expect(designFramingIssues('ProjectFactories', 'page', cleanTiles)).toEqual([]);
+});

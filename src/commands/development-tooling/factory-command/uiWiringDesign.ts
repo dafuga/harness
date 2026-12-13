@@ -219,7 +219,32 @@ function hasDarkThemeCss(html: string, css: string): boolean {
 	return lastScheme === 'dark';
 }
 
-/** Reject Hub/Explorer page designs that bring their own sidebar/topbar or dark theme outside HubPagesShell. */
+const INTERNAL_JARGON_RE =
+	/\b(?:page-shaped|screenshot wells?|ui-local|fixtureProps|uiWiring|plan\.json|TestFactory|UIPlanFactory|UIBuildFactory|hubExplorerLoad|factoryHubRealTypes|appStyleTokens|HubPagesShell)\b/gi;
+const OPERATION_PROSE_RE =
+	/\b(?:Read(?:Agents|Tasks|TaskDetail|Plans|Project|Projects|Reminders|Requests|Scheduled|Session|Devices|Computers|Quota|OverviewStatus|OpenAsks|PartsOverview|PartsList|PartDetail|Registry)|ListProjects|OpenAgentChat|OpenTaskChat|ControlTask|SubmitAnswer|SubmitFeedback|SendChiefMessage|SetScope|SignInGoogle|SignOut)\b/g;
+
+function visibleText(html: string): string {
+	return html
+		.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, ' ')
+		.replace(/<[^>]+>/g, ' ');
+}
+
+function internalLeakIssues(target: string, vp: UiWiringDesignViewport): string[] {
+	const found = new Set<string>();
+	const allText = visibleText(vp.html);
+	for (const m of allText.matchAll(INTERNAL_JARGON_RE)) found.add(m[0]);
+	const proseHtml = vp.html
+		.replace(/<li\b[^>]*>[\s\S]*?<\/li>/gi, ' ')
+		.replace(/<article\b[^>]*>[\s\S]*?<\/article>/gi, ' ')
+		.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, ' ');
+	for (const m of visibleText(proseHtml).matchAll(OPERATION_PROSE_RE)) found.add(m[0]);
+	return [...found].map(
+		(word) => `Page design for ${target} (${vp.viewport}) leaks internal wording "${word}" in visible page text`
+	);
+}
+
+/** Reject Hub/Explorer page designs that bring their own sidebar/topbar, dark theme, or internal prose leaks outside HubPagesShell. */
 export function designFramingIssues(
 	target: string,
 	kind: 'page' | 'component',
@@ -232,6 +257,7 @@ export function designFramingIssues(
 			issues.push(`Page design for ${target} (${vp.viewport}) includes its own sidebar or top bar outside HubPagesShell`);
 		if (hasDarkThemeCss(vp.html, vp.css))
 			issues.push(`Page design for ${target} (${vp.viewport}) uses a dark theme instead of the HubPagesShell light palette`);
+		issues.push(...internalLeakIssues(target, vp));
 	}
 	return issues;
 }
