@@ -19,74 +19,61 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Derive activeScopeWorkPersonal from caller data for GET /api/hub-personal without I/O.",
+				"responsibility": "Port the active scope (Work / Personal) from supplied authorized response data for GET /api/hub-personal and produce a typed request, without network calls inside the step.",
 				"inputs": [
-					"caller"
-				],
-				"outputs": [
 					"activeScopeWorkPersonal"
 				],
+				"outputs": [
+					"hubPersonalRequest",
+					"activeScope"
+				],
 				"errors": [
-					"MALFORMED_REQUEST"
+					"MALFORMED_REQUEST",
+					"MISSING_ACTIVE_SCOPE",
+					"UNAUTHORIZED_RESPONSE"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-hub-personal",
 				"flow:load-hub-personal",
-				"transition:ready->completed",
-				"transition:ready->rejected",
+				"transition:waiting->loaded",
+				"transition:waiting->rejected",
 				"failure:load-hub-personal"
 			],
 			"judgeRows": [
 				{
-					"id": "load-hub-personal:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-hub-personal; verifies tools, inputs, and output shape.",
+					"id": "load-hub-personal:call",
+					"lane": "call",
+					"description": "Verify load-hub-personal returns declared outputs [hubPersonalRequest, activeScope] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"caller"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"activeScopeWorkPersonal"
+					],
+					"expectedOutputFields": [
+						"hubPersonalRequest",
+						"activeScope"
 					]
 				},
 				{
-					"id": "load-hub-personal:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-hub-personal; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-hub-personal:failure",
+					"lane": "failure",
+					"description": "Verify load-hub-personal honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"caller"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"activeScopeWorkPersonal"
 					]
-				},
-				{
-					"id": "load-hub-personal:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-hub-personal; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"caller"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-hub-personal:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [completed, rejected].",
+					"description": "Verify state machine transitions reach terminal states [loaded, rejected].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"caller"
+						"activeScopeWorkPersonal"
 					]
 				},
 				{
@@ -96,11 +83,11 @@
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"caller"
+						"activeScopeWorkPersonal"
 					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -112,28 +99,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"load-hub-personal"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"load-hub-personal"
-			]
 		},
 		{
 			"id": "run-log",
@@ -149,31 +114,31 @@
 		"complete": true,
 		"requiredRows": [
 			"step:load-hub-personal",
-			"transition:ready->completed",
-			"transition:ready->rejected",
+			"transition:waiting->loaded",
+			"transition:waiting->rejected",
 			"flow:load-hub-personal",
 			"failure:load-hub-personal"
 		],
 		"coveredRows": [
 			"step:load-hub-personal",
-			"transition:ready->completed",
-			"transition:ready->rejected",
+			"transition:waiting->loaded",
+			"transition:waiting->rejected",
 			"flow:load-hub-personal",
 			"failure:load-hub-personal"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "16c0aaa93fb224554d6fc37b511aa515ddf79da7fc2414172fd68705c8957612",
-	"judgeContentHash": "d941f32ac6f24f8f444582f73f9daac8646188e3e59e405b98ae424ddc948412",
+	"approvalHash": "014bf08ee18805d5b78e3851fae949b6681126b6210837efbff5a0287089eb76",
+	"judgeContentHash": "a9c33b2cbfea8559247254cac2965c241c1dd511dc9b00b54e650d90c83b773d",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadHubPersonal | service | factory-specific | Derive activeScopeWorkPersonal from caller data for GET /api/hub-personal without I/O. | — | step:load-hub-personal, flow:load-hub-personal, transition:ready->completed, transition:ready->rejected, failure:load-hub-personal | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadHubPersonal | service | factory-specific | Port the active scope (Work / Personal) from supplied authorized response data for GET /api/hub-personal and produce a typed request, without network calls inside the step. | — | step:load-hub-personal, flow:load-hub-personal, transition:waiting->loaded, transition:waiting->rejected, failure:load-hub-personal | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubpersonalFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubpersonalFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubpersonalFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubpersonalFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (16c0aaa93fb2)?",
-		"approvalHash": "16c0aaa93fb224554d6fc37b511aa515ddf79da7fc2414172fd68705c8957612",
+		"question": "Review the plan (014bf08ee188)?",
+		"approvalHash": "014bf08ee18805d5b78e3851fae949b6681126b6210837efbff5a0287089eb76",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
