@@ -1,58 +1,49 @@
-<!-- @harness-uid u_nlafdqo36k -->
-<script module lang="ts">
-	export const example = {
-		title: 'Reminders',
-		groups: ['Work', 'Personal']
-	};
-</script>
-
 <script lang="ts">
-	let {
-		title,
-		groups
-	}: {
-		title: string;
-		groups: string[];
-	} = $props();
+let { title = "", groups = [] }: { title: string; groups: string[] } = $props();
 </script>
 
-<header class="section-heading">
+<header class="section-heading" data-part="SectionHeading">
 	<h2 class="section-heading__title">{title}</h2>
-	<div class="section-heading__groups">
-		{#each groups as group (group)}
-			<h3 class="section-heading__group">{group}</h3>
-		{/each}
-	</div>
+	{#if groups.length > 0}
+		<ul class="section-heading__groups">
+			{#each groups as group}
+				<li class="section-heading__group">{group}</li>
+			{/each}
+		</ul>
+	{/if}
 </header>
 
 <style>
 	.section-heading {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--hx-space-12);
-		color: var(--hx-color-text);
+		flex-direction: column;
+		gap: 8px;
+		font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		color: #141923;
 	}
 
 	.section-heading__title {
 		margin: 0;
-		font-size: var(--hx-type-size-3xl);
-		font-weight: var(--hx-style-weight-semibold);
-		line-height: var(--hx-style-leading-tight);
-		letter-spacing: var(--hx-style-tracking-tight);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		color: #141923;
 	}
 
 	.section-heading__groups {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--hx-space-24);
+		gap: 6px 16px;
 	}
 
 	.section-heading__group {
-		margin: 0;
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		color: var(--hx-color-text);
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: #4b5563;
 	}
 </style>

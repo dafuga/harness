@@ -1,0 +1,30 @@
+{
+  "components": {
+    "agents-heading-and-scope": {
+      "part": "agents-heading-and-scope",
+      "path": "packages/hub/src/built/pages/HubAgentsPage.svelte",
+      "planSha256": "db71689a1abc983e53ae5f047a5d6b70830bec6923bb8eb03d85349ad4b34188",
+      "codeSha256": "c0bc5a25805417bf80c7f3d6eb0fba9cc2ef610ac47f4c71b8736ff27b06457c",
+      "item": "dg19eh"
+    },
+    "agent-status-tiles": {
+      "part": "agent-status-tiles",
+      "path": "packages/hub/src/components/projects-sessions/AgentStatusTile.svelte",
+      "planSha256": "db71689a1abc983e53ae5f047a5d6b70830bec6923bb8eb03d85349ad4b34188",
+      "codeSha256": "c0bc5a25805417bf80c7f3d6eb0fba9cc2ef610ac47f4c71b8736ff27b06457c",
+      "item": "dg19eh"
+    },
+    "SectionHeading": {
+      "part": "SectionHeading",
+      "path": "packages/hub/src/built/components/shared-primitives/SectionHeading.svelte",
+      "planSha256": "db71689a1abc983e53ae5f047a5d6b70830bec6923bb8eb03d85349ad4b34188",
+      "codeSha256": "c0bc5a25805417bf80c7f3d6eb0fba9cc2ef610ac47f4c71b8736ff27b06457c",
+      "item": "dg19eh"
+    }
+  },
+  "landed-parts": [
+    "agents-heading-and-scope",
+    "agent-status-tiles",
+    "SectionHeading"
+  ]
+}
