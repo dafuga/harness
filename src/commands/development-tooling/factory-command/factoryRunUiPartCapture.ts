@@ -208,8 +208,23 @@ export async function captureUiPart(
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	const shots = [];
-	for (const size of sizes)
-		shots.push(await observe(page, part, size, { fixture, mount, state, onViewport }));
+	const failures: Array<{ error: unknown; message: string }> = [];
+	for (const size of sizes) {
+		try {
+			shots.push(await observe(page, part, size, { fixture, mount, state, onViewport }));
+		} catch (error) {
+			failures.push({
+				error,
+				message: error instanceof Error ? error.message : String(error)
+			});
+		}
+	}
+	if (failures.length === 1) throw failures[0].error;
+	if (failures.length > 1) {
+		throw Object.assign(new Error(failures.map((f) => f.message).join(' ; ')), {
+			code: 'PART_REVIEW_FAILED'
+		});
+	}
 	return shots;
 }
 

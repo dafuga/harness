@@ -203,7 +203,10 @@ export async function collectRenderedDomSnapshot(
 			for (const el of Array.from(root.querySelectorAll('span,p,h1,h2,h3,h4,a,button,div,li')).filter(vis)) {
 				const cs = getComputedStyle(el);
 				const t = txt(el);
-				if (t && (cs.overflowX === 'hidden' || cs.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 2) {
+				const clipped = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+				const isSrOnly =
+					cs.position === 'absolute' && el.clientWidth <= 1 && el.clientHeight <= 1 && clipped;
+				if (!isSrOnly && t && clipped && el.scrollWidth > el.clientWidth + 2) {
 					clippedTexts.push({ text: t, scrollW: Math.round(el.scrollWidth), clientW: Math.round(el.clientWidth) });
 				}
 			}

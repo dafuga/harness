@@ -173,25 +173,39 @@ export async function captureAndVerifyUiPlanStates(
 	const entries = planStateEntries(input.plan);
 	const seenPaths = new Set<string>();
 	const ctx: VerifyCtx = { outDir, codeSha256, planSha256, buildId, projectId, now, notBefore };
+	const failures: Array<{ error: unknown; message: string }> = [];
 	for (const target of input.targets) {
 		for (const state of states) {
 			const visualFixture = buildStateFixture(input, target, state, entries);
-			await deps.renderState({
-				root,
-				outDir,
-				target,
-				state,
-				visualFixture,
-				codeSha256,
-				planSha256,
-				planCommit,
-				projectId,
-				buildId,
-				viewports: UI_SCREENSHOT_VIEWPORTS,
-				inputs: input.testerInputs
-			});
-			verifyStateCapture(ctx, target, state, seenPaths);
+			try {
+				await deps.renderState({
+					root,
+					outDir,
+					target,
+					state,
+					visualFixture,
+					codeSha256,
+					planSha256,
+					planCommit,
+					projectId,
+					buildId,
+					viewports: UI_SCREENSHOT_VIEWPORTS,
+					inputs: input.testerInputs
+				});
+				verifyStateCapture(ctx, target, state, seenPaths);
+			} catch (error) {
+				const msg = error instanceof Error ? error.message : String(error);
+				failures.push({ error, message: `[${target.part} state=${state}] ${msg}` });
+			}
 		}
+	}
+	if (failures.length === 1) throw failures[0].error;
+	if (failures.length > 1) {
+		const firstCode =
+			failures[0].error instanceof Error && typeof (failures[0].error as { code?: unknown }).code === 'string'
+				? (failures[0].error as { code: string }).code
+				: 'TEST_FACTORY_FAILED';
+		throw Object.assign(new Error(failures.map((f) => f.message).join(' ; ')), { code: firstCode });
 	}
 	return gateUiScreenshotProofs({
 		root,

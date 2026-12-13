@@ -304,3 +304,77 @@ test('populatedPartFixture signs the populated state fixtureProps from approvedP
 		props: { title: 'Scheduled', countLabel: '4', subtitle: 'Upcoming' }
 	});
 });
+
+test('exempts exact 1px absolute sr-only screen-reader text while still failing genuinely cut-off labels', async () => {
+	// Screen-reader-only 1px absolute clipped span passes
+	const srOnlyOk = await auditHtml(
+		`<style>.shell{min-height:100vh}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+		<div class="shell" data-part="HubPagesShell">
+			<span class="sr-only">personal</span>
+			<button>Work</button><button>Personal</button>
+		</div>`,
+		'HubPagesShell',
+		{ isShell: true }
+	);
+	expect(srOnlyOk).toEqual([]);
+
+	// Genuinely cut-off label (59px text inside a 40px box) MUST still fail
+	const clippedFail = await auditHtml(
+		`<style>.shell{min-height:100vh}.lbl{display:inline-block;width:40px;overflow:hidden;white-space:nowrap}</style>
+		<div class="shell" data-part="HubPagesShell">
+			<span class="lbl">personal</span>
+		</div>`,
+		'HubPagesShell',
+		{ isShell: true }
+	);
+	expect(clippedFail.some((i) => /cut-off/i.test(i))).toBe(true);
+});
+
+test('captureUiPart and captureAndVerifyUiPlanStates collect all viewport and state failures together', async () => {
+	const { captureUiPart } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiPartCapture'
+	);
+	const { captureAndVerifyUiPlanStates } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiStateCapture'
+	);
+	const page = await browser.newPage();
+	try {
+		await page.route('**/*', (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<div data-part="Other">Hi</div>' })
+		);
+		let errMsg = '';
+		try {
+			await captureUiPart(page, 'HubPagesShell', false, undefined, 'disabled');
+		} catch (err) {
+			errMsg = (err as Error).message;
+		}
+		expect(errMsg).toContain('1440x900');
+		expect(errMsg).toContain('768x1024');
+		expect(errMsg).toContain('390x844');
+	} finally {
+		await page.close();
+	}
+
+	let stateErr = '';
+	try {
+		await captureAndVerifyUiPlanStates(
+			{
+				root: process.cwd(),
+				outDir: '/tmp/unused-state-capture',
+				targets: [{ part: 'HubPagesShell', path: 'packages/reports/src/built/components/HubPagesShell.svelte' }],
+				codeSha256: 'a'.repeat(64),
+				planSha256: 'b'.repeat(64),
+				planStates: ['disabled', 'empty']
+			},
+			{
+				renderState: async (req) => {
+					throw Object.assign(new Error(`boom-${req.state}`), { code: 'PART_REVIEW_FAILED' });
+				}
+			}
+		);
+	} catch (err) {
+		stateErr = (err as Error).message;
+	}
+	expect(stateErr).toContain('boom-disabled');
+	expect(stateErr).toContain('boom-empty');
+});
