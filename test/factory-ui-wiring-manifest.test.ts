@@ -153,3 +153,47 @@ test('UIPlanFactory save-plan recovers when infer-data returns unresolved bindin
 		expect(saved.bindings).toHaveLength(2);
 		expect(saved.model).toBe('gemini-4-hydrogen:medium');
 	}));
+
+test('mergeInferredProposal strips extra state keys so strictObject never wipes bindings, and preserves route bindings', () =>
+	withTempRepo(({ root }) => {
+		const domElements = [
+			{ tag: 'button', selector: 'button#nav-tasks.nav-item', label: 'Tasks' },
+			{ tag: 'button', selector: 'button#account-btn.acct-btn', label: 'Account' }
+		];
+		const noisyLlm = {
+			bindings: [
+				{
+					kind: 'action',
+					selector: 'button#nav-tasks.nav-item',
+					label: 'Tasks',
+					component: 'src/components/HubPagesShell.svelte',
+					prop: 'onTasks',
+					factory: 'TasksFactory',
+					step: 'open-tasks',
+					port: 'open'
+				}
+			],
+			states: [
+				{
+					name: 'populated',
+					when: 'Shell rendered',
+					shows: 'Nav and topbar visible',
+					notApplicable: '',
+					notes: 'extra key that strictObject would reject'
+				}
+			]
+		};
+		const merged = mergeInferredProposal(
+			root,
+			{ kind: 'component', 'target name': 'HubPagesShell', domElements },
+			noisyLlm
+		);
+		const plan = planUi(root, 'HubPagesShell', domElements, merged);
+		expect(plan.issues).toEqual([]);
+		expect(plan.bindings).toHaveLength(2);
+		expect(plan.bindings.find((b) => b.selector.includes('#nav-tasks'))).toMatchObject({
+			kind: 'route',
+			factory: 'route',
+			step: '/tasks'
+		});
+	}));

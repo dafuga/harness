@@ -2,9 +2,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { z } from 'zod';
-import { isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
+import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { proposeUiWiring } from './uiWiringPropose';
-import { uiStates } from './uiWiringPlan';
+import { proposal, uiStates } from './uiWiringPlan';
 import { VIEWPORT_SIZES } from './uiWiringViews';
 
 const record = z.record(z.string(), z.unknown());
@@ -96,48 +96,57 @@ export function wrapManifestDeps(root: string, deps: unknown): unknown {
 	return { ...host, [readerKey]: Object.assign(wrapped, orig) };
 }
 
+function clip(v: unknown, max = 240): string {
+	return str(v).slice(0, max).trim();
+}
+
 function isAllowedKind(kind: unknown): kind is 'action' | 'field' | 'route' {
 	return kind === 'action' || kind === 'field' || kind === 'route';
 }
 
-function isUsableBinding(
-	raw: unknown,
+function isSafeBindingTarget(
+	kind: 'action' | 'field' | 'route',
+	parts: { selector: string; label: string; prop: string; factory: string; step: string; port: string },
 	target: string
-): raw is {
-	kind: 'action' | 'field' | 'route';
-	selector: string;
-	label: string;
-	component: string;
-	prop: string;
-	factory: string;
-	step: string;
-	port: string;
-} {
-	const b = record.safeParse(raw).data;
-	if (!b || !isAllowedKind(b.kind)) return false;
-	const required = ['selector', 'label', 'factory', 'step', 'port'].map((k) => str(b[k]));
-	if (required.some((v) => !v || v.toLowerCase() === 'unresolved')) return false;
-	const [selector, label, factory, step, port] = required;
-	if (b.kind !== 'route' && isMetaFactory(factory, target)) return false;
+): boolean {
+	if (kind !== 'route' && isMetaFactory(parts.factory, target)) return false;
 	if (
-		b.kind === 'action' &&
-		isDestructiveStepMatch(`${label} ${selector} ${str(b.prop)}`, `${step} ${port}`)
+		kind === 'action' &&
+		isDestructiveStepMatch(`${parts.label} ${parts.selector} ${parts.prop}`, `${parts.step} ${parts.port}`)
 	)
 		return false;
-	const prop = str(b.prop);
-	return svelteRe.test(str(b.component)) && identRe.test(prop) && !forbidden.has(prop);
+	return true;
 }
 
-function isUsableState(
+function normalizeBinding(raw: unknown, target: string) {
+	const b = record.safeParse(raw).data;
+	if (!b || !isAllowedKind(b.kind)) return undefined;
+	const vals = ['selector', 'label', 'factory', 'step', 'port'].map((k) => clip(b[k]));
+	if (vals.some((v) => !v || v.toLowerCase() === 'unresolved')) return undefined;
+	const [selector, label, factory, step, port] = vals;
+	const component = str(b.component);
+	const prop = str(b.prop);
+	if (!svelteRe.test(component) || !identRe.test(prop) || forbidden.has(prop)) return undefined;
+	if (!isSafeBindingTarget(b.kind, { selector, label, prop, factory, step, port }, target))
+		return undefined;
+	return { kind: b.kind, selector, label, component, prop, factory, step, port };
+}
+
+function normalizeState(
 	raw: unknown
-): raw is { name: string; when: string; shows: string } | { name: string; notApplicable: string } {
+): { name: string; when: string; shows: string } | { name: string; notApplicable: string } | undefined {
 	const s = record.safeParse(raw).data;
-	if (!s || !str(s.name)) return false;
-	return Boolean((str(s.when) && str(s.shows)) || str(s.notApplicable));
+	const name = s ? clip(s.name) : '';
+	if (!s || !name) return undefined;
+	const when = clip(s.when);
+	const shows = clip(s.shows);
+	if (when && shows) return { name, when, shows };
+	const notApplicable = clip(s.notApplicable);
+	return notApplicable ? { name, notApplicable } : undefined;
 }
 
 function mergeStates(raw: unknown, fallback: ReturnType<typeof proposeUiWiring>['states']) {
-	const rawStates = Array.isArray(raw) ? raw.filter(isUsableState) : [];
+	const rawStates = Array.isArray(raw) ? raw.map(normalizeState).filter((s) => s !== undefined) : [];
 	const seen = new Set<string>();
 	const states = [];
 	for (const s of [...rawStates, ...fallback]) {
@@ -152,25 +161,34 @@ function mergeStates(raw: unknown, fallback: ReturnType<typeof proposeUiWiring>[
 	return states;
 }
 
+function elementKey(b: { kind: string; selector: string }): string {
+	const id = canonicalSelectorId(b.selector);
+	const group = b.kind === 'field' ? 'field' : 'interactive';
+	return id ? `${group} ${id}` : `${b.kind} ${b.selector}`;
+}
+
 export function mergeInferredProposal(root: string, input: Record<string, unknown>, raw: unknown) {
 	const fallback = proposeUiWiring(root, input);
 	const rec = record.safeParse(raw).data;
 	if (!rec) return fallback;
 	const target =
 		str(input['validated target name']) || str(input['target name']) || str(input.name);
+	const fallbackRoutes = fallback.bindings.filter((b) => b.kind === 'route');
+	const fallbackOther = fallback.bindings.filter((b) => b.kind !== 'route');
 	const rawBindings = Array.isArray(rec.bindings)
-		? rec.bindings.filter((b) => isUsableBinding(b, target))
+		? rec.bindings.map((b) => normalizeBinding(b, target)).filter((b) => b !== undefined)
 		: [];
-	const usedSelectors = new Set<string>();
+	const usedKeys = new Set<string>();
 	const usedProps = new Set<string>();
 	const bindings = [];
-	for (const b of [...rawBindings, ...fallback.bindings]) {
-		const selKey = `${b.kind} ${b.selector}`;
+	for (const b of [...fallbackRoutes, ...rawBindings, ...fallbackOther]) {
+		const elKey = elementKey(b);
 		const propKey = `${b.component} ${b.prop}`;
-		if (usedSelectors.has(selKey) || usedProps.has(propKey)) continue;
-		usedSelectors.add(selKey);
+		if (usedKeys.has(elKey) || usedProps.has(propKey)) continue;
+		usedKeys.add(elKey);
 		usedProps.add(propKey);
 		bindings.push(b);
 	}
-	return { bindings, states: mergeStates(rec.states, fallback.states) };
+	const candidate = { bindings, states: mergeStates(rec.states, fallback.states) };
+	return proposal.safeParse(candidate).success ? candidate : fallback;
 }

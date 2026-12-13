@@ -116,7 +116,7 @@ async function runAgy(cwd: string, agyModel: string, prompt: string) {
 	if (!result) return fail('E_MODEL_EXEC', 'Antigravity CLI (agy) unavailable.');
 	const output = result.stdout.toString('utf8');
 	if (result.code !== 0) {
-		const combined = output + ' ' + result.stderr.toString('utf8');
+		const combined = output + ' ' + String(result.stderr ?? '');
 		if (/quota|rate|credit|limit/i.test(combined))
 			return fail('E_MODEL_LIMIT', 'Gemini subscription usage limit reached.');
 		return fail('E_MODEL_EXEC', 'Gemini subscription request failed.');
