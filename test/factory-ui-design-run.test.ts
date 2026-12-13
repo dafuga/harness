@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { wireStep } from '../src/commands/development-tooling/factory-command/uiWiringRun';
@@ -181,14 +181,48 @@ test('design request inputs carry --goal as user-brief and honor --no-publish fo
 	expect(publishing.goal).toBeUndefined();
 });
 
-import { loadSharedShell } from '../src/commands/development-tooling/build-command/designSharedShell';
-test('signed-out sign-in and shell controls never get authenticated navigation in their own boards', () => {
-	for (const name of ['HubSignIn', 'HubFeedback', 'HubChiefOfStaff']) {
+import {
+	frameDesign,
+	loadSharedShell
+} from '../src/commands/development-tooling/build-command/designSharedShell';
+test('Hub pages are framed content-only without hh-topbar, hs-sidebar, or hs-brand; shell and non-Hub projects stay intact', () => {
+	const samplePage =
+		'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reminders</title></head><body><main><h1>Reminders</h1></main></body></html>';
+	for (const name of [
+		'HubSignIn',
+		'HubFeedback',
+		'HubChiefOfStaff',
+		'HubTasksPage',
+		'HubRemindersPage',
+		'HubSettingsPage',
+		'Reminders',
+		'Settings'
+	]) {
 		const skin = loadSharedShell(process.cwd(), { 'page-name': name, 'canvas-name': name });
 		expect(skin?.tokens).toBeTruthy();
 		expect(skin?.layout).toBeUndefined();
+		const framed = frameDesign(skin!, samplePage);
+		expect(framed).not.toContain('hh-topbar');
+		expect(framed).not.toContain('hs-sidebar');
+		expect(framed).not.toContain('hs-brand');
+		expect(framed).toContain('<h1>Reminders</h1>');
 	}
-	expect(loadSharedShell(process.cwd(), { 'page-name': 'HubTasksPage' })?.layout).toBeDefined();
+	const shellSkin = loadSharedShell(process.cwd(), {
+		'page-name': 'HubPagesShell',
+		'canvas-name': 'HubPagesShell'
+	});
+	expect(shellSkin?.tokens).toBeTruthy();
+	expect(shellSkin?.layout).toBeUndefined();
+	const shellBoard =
+		'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Shell</title></head><body><div class="shell-root"><nav>Nav</nav><main></main></div></body></html>';
+	expect(frameDesign(shellSkin!, shellBoard)).toContain('<div class="shell-root">');
+
+	const outsideHub = mkdtempSync(join(tmpdir(), 'harness-design-outside-'));
+	try {
+		expect(loadSharedShell(outsideHub, { 'page-name': 'HomePage' })).toBeUndefined();
+	} finally {
+		rmSync(outsideHub, { recursive: true, force: true });
+	}
 });
 
 import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
