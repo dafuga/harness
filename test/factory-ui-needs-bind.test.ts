@@ -78,7 +78,7 @@ function write(root: string, file: string, text: string) {
 // entries, so resolveOwner retention is proved against the adopted design.
 function seedFactory(root: string) {
 	const design = join(repoRoot, 'designs/factories/NeedsYouAnswerFactory/factory.json');
-	write(root, 'designs/factories/NeedsYouAnswerFactory/factory.json', readFileSync(design));
+	write(root, 'designs/factories/NeedsYouAnswerFactory/factory.json', readFileSync(design, 'utf8'));
 	for (const id of ['load-open-ask', 'load-open-asks', 'submit-answer', 'submit-other-answer']) {
 		const fn =
 			'execute' +

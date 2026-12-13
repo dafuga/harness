@@ -2,8 +2,10 @@
 import { z } from 'zod';
 import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
+import { needsInventory } from './uiWiringNeedsCommand';
+import { needsPlanAdjustment, wiringTypedIssue } from './uiWiringNeedsTyped';
 import { resolveOwner } from './uiWiringRegistry';
-import { typedBindingIssue, typedCatalogue, typedPropIssue } from './uiWiringTypedBind';
+import { typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
 export const uiStates = [
@@ -113,10 +115,17 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		? []
 		: ['Missing or malformed ownership and state declarations'];
 	const data = parsed.data ?? { bindings: [], states: [] };
-	coverage(items, data, issues);
+	const adjustment = needsPlanAdjustment(target, data.bindings);
+	const effective = adjustment?.rows ?? data.bindings;
+	if (adjustment) issues.push(...adjustment.issues);
+	coverage(
+		adjustment ? needsInventory(effective) : items,
+		{ ...data, bindings: effective },
+		issues
+	);
 	const typed = typedCatalogue(root);
 	if (typed && 'error' in typed) issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
-	const bindings = data.bindings.flatMap((row) => {
+	const bindings = effective.flatMap((row) => {
 		if (
 			row.kind !== 'field' &&
 			row.factory !== 'route' &&
@@ -136,8 +145,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		try {
 			const resolved = [{ ...row, ...resolveOwner(root, row) }];
 			if (!typed || 'error' in typed) return resolved;
-			const issue =
-				typedBindingIssue(typed.catalogue, row) ?? typedPropIssue(root, typed.catalogue, row);
+			const issue = wiringTypedIssue(root, typed.catalogue, row, adjustment !== null);
 			if (issue) {
 				issues.push(issue);
 				return [];
