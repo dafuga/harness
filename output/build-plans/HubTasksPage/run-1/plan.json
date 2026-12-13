@@ -5,8 +5,8 @@
   "model": "muse-ember-1.1:medium",
   "parts": [
     "HubTasksPage",
-    "HubHomeBoardCards",
-    "SectionHeading"
+    "TaskCard",
+    "PageHeading"
   ],
   "sections": [
     {
@@ -15,23 +15,23 @@
       "content": "HubTasksPage\ntasks -> ReadTasks.read-tasks\nopenTask -> route /tasks/:id\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "HubTasksPage",
       "sharedDependencies": [
-        "HubHomeBoardCards",
-        "SectionHeading"
+        "TaskCard",
+        "PageHeading"
       ]
     }
   ],
   "shared": [
     {
-      "path": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-      "componentName": "HubHomeBoardCards",
-      "content": "HubHomeBoardCards\ncards -> ui-local.cards\nStates: loading, empty, error, populated, disabled, offline, pending approval",
-      "name": "HubHomeBoardCards"
+      "path": "packages/reports/src/built/components/TaskCard.svelte",
+      "componentName": "TaskCard",
+      "content": "TaskCard\ntask -> ReadTasks.read-tasks\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "name": "TaskCard"
     },
     {
-      "path": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
-      "componentName": "SectionHeading",
-      "content": "SectionHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
-      "name": "SectionHeading"
+      "path": "packages/reports/src/built/components/PageHeading.svelte",
+      "componentName": "PageHeading",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "name": "PageHeading"
     }
   ],
   "uiWiring": {
@@ -70,16 +70,16 @@
       {
         "kind": "field",
         "selector": "main .ny-grid",
-        "label": "HubHomeBoardCards",
-        "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-        "prop": "cards",
-        "factory": "ui-local",
-        "step": "cards",
-        "port": "cards",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/cards/cards.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "label": "TaskCard",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "prop": "task",
+        "factory": "ReadTasks",
+        "step": "read-tasks",
+        "port": "tasks",
+        "apiRequest": "GET /api/tasks",
+        "module": "output/built-factories/ReadTasks/steps/read-tasks/read-tasks.ts",
+        "moduleSha256": "51d44b2db45e7aa4d6641753ee06797da724d7e50f329557dcd88735a4c90eae",
+        "definitionSha256": "9cd8e1902cda879bfbdfe134e816d4afe10ccab45980867517af79a68dcc3ad0"
       },
       {
         "kind": "field",
@@ -98,8 +98,8 @@
       {
         "kind": "field",
         "selector": "h1#ny-title",
-        "label": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "label": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
         "factory": "ui-local",
         "step": "title",
@@ -122,15 +122,15 @@
         "missingFactories": []
       },
       {
-        "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
         "actions": [],
         "fields": [
-          "cards -> ui-local.cards"
+          "task -> ReadTasks.read-tasks"
         ],
         "missingFactories": []
       },
       {
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
           "title -> ui-local.title"
@@ -171,14 +171,14 @@
           {
             "index": 2,
             "kind": "field",
-            "label": "HubHomeBoardCards",
+            "label": "TaskCard",
             "selector": "main .ny-grid",
-            "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-            "prop": "cards",
-            "factory": "ui-local",
-            "step": "cards",
-            "port": "cards",
-            "apiRequest": "local only",
+            "component": "packages/reports/src/built/components/TaskCard.svelte",
+            "prop": "task",
+            "factory": "ReadTasks",
+            "step": "read-tasks",
+            "port": "tasks",
+            "apiRequest": "GET /api/tasks",
             "missing": false,
             "box": {
               "x": 260,
@@ -209,9 +209,9 @@
           {
             "index": 4,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -571,10 +571,10 @@
         ]
       },
       {
-        "id": "component-hubhomeboardcards-desktop",
+        "id": "component-taskcard-desktop",
         "scope": "component",
-        "title": "HubHomeBoardCards",
-        "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
+        "title": "TaskCard",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
         "viewport": "desktop",
         "width": 1184,
         "height": 317,
@@ -583,14 +583,14 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "HubHomeBoardCards",
+            "label": "TaskCard",
             "selector": "main .ny-grid",
-            "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-            "prop": "cards",
-            "factory": "ui-local",
-            "step": "cards",
-            "port": "cards",
-            "apiRequest": "local only",
+            "component": "packages/reports/src/built/components/TaskCard.svelte",
+            "prop": "task",
+            "factory": "ReadTasks",
+            "step": "read-tasks",
+            "port": "tasks",
+            "apiRequest": "GET /api/tasks",
             "missing": false,
             "box": {
               "x": 24,
@@ -700,10 +700,10 @@
         ]
       },
       {
-        "id": "component-sectionheading-desktop",
+        "id": "component-pageheading-desktop",
         "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "desktop",
         "width": 1184,
         "height": 101,
@@ -712,9 +712,9 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -776,14 +776,14 @@
           {
             "index": 2,
             "kind": "field",
-            "label": "HubHomeBoardCards",
+            "label": "TaskCard",
             "selector": "main .ny-grid",
-            "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-            "prop": "cards",
-            "factory": "ui-local",
-            "step": "cards",
-            "port": "cards",
-            "apiRequest": "local only",
+            "component": "packages/reports/src/built/components/TaskCard.svelte",
+            "prop": "task",
+            "factory": "ReadTasks",
+            "step": "read-tasks",
+            "port": "tasks",
+            "apiRequest": "GET /api/tasks",
             "missing": false,
             "box": {
               "x": 246,
@@ -814,9 +814,9 @@
           {
             "index": 4,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1176,10 +1176,10 @@
         ]
       },
       {
-        "id": "component-hubhomeboardcards-tablet",
+        "id": "component-taskcard-tablet",
         "scope": "component",
-        "title": "HubHomeBoardCards",
-        "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
+        "title": "TaskCard",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
         "viewport": "tablet",
         "width": 510,
         "height": 510,
@@ -1188,14 +1188,14 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "HubHomeBoardCards",
+            "label": "TaskCard",
             "selector": "main .ny-grid",
-            "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-            "prop": "cards",
-            "factory": "ui-local",
-            "step": "cards",
-            "port": "cards",
-            "apiRequest": "local only",
+            "component": "packages/reports/src/built/components/TaskCard.svelte",
+            "prop": "task",
+            "factory": "ReadTasks",
+            "step": "read-tasks",
+            "port": "tasks",
+            "apiRequest": "GET /api/tasks",
             "missing": false,
             "box": {
               "x": 24,
@@ -1305,10 +1305,10 @@
         ]
       },
       {
-        "id": "component-sectionheading-tablet",
+        "id": "component-pageheading-tablet",
         "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "tablet",
         "width": 510,
         "height": 90,
@@ -1317,9 +1317,9 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1381,14 +1381,14 @@
           {
             "index": 2,
             "kind": "field",
-            "label": "HubHomeBoardCards",
+            "label": "TaskCard",
             "selector": "main .ny-grid",
-            "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-            "prop": "cards",
-            "factory": "ui-local",
-            "step": "cards",
-            "port": "cards",
-            "apiRequest": "local only",
+            "component": "packages/reports/src/built/components/TaskCard.svelte",
+            "prop": "task",
+            "factory": "ReadTasks",
+            "step": "read-tasks",
+            "port": "tasks",
+            "apiRequest": "GET /api/tasks",
             "missing": false,
             "box": {
               "x": 32,
@@ -1419,9 +1419,9 @@
           {
             "index": 4,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1781,10 +1781,10 @@
         ]
       },
       {
-        "id": "component-hubhomeboardcards-phone",
+        "id": "component-taskcard-phone",
         "scope": "component",
-        "title": "HubHomeBoardCards",
-        "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
+        "title": "TaskCard",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
         "viewport": "phone",
         "width": 374,
         "height": 374,
@@ -1793,14 +1793,14 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "HubHomeBoardCards",
+            "label": "TaskCard",
             "selector": "main .ny-grid",
-            "component": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte",
-            "prop": "cards",
-            "factory": "ui-local",
-            "step": "cards",
-            "port": "cards",
-            "apiRequest": "local only",
+            "component": "packages/reports/src/built/components/TaskCard.svelte",
+            "prop": "task",
+            "factory": "ReadTasks",
+            "step": "read-tasks",
+            "port": "tasks",
+            "apiRequest": "GET /api/tasks",
             "missing": false,
             "box": {
               "x": 24,
@@ -1928,10 +1928,10 @@
         ]
       },
       {
-        "id": "component-sectionheading-phone",
+        "id": "component-pageheading-phone",
         "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "phone",
         "width": 374,
         "height": 83,
@@ -1940,9 +1940,9 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1993,243 +1993,219 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadTasks.read-tasks request is pending",
-        "shows": "Quiet placeholder rows in the task list with title announcing loading",
+        "when": "ReadTasks.read-tasks GET /api/tasks is pending",
+        "shows": "Page heading and quiet placeholder rows in the task list",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
             "tasks": []
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": []
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "loading-1",
+              "title": "Loading task",
+              "status": "loading",
+              "project": "Loading project",
+              "assignedAgent": "S",
+              "assignedAt": "Today 09:00",
+              "updatedAt": "Today 09:05",
+              "syncedAt": "Today 09:05"
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Loading tasks"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
           }
         }
       },
       {
         "name": "empty",
-        "when": "GET /api/tasks returns an empty tasks array",
-        "shows": "Empty-state line in the list and no cards",
+        "when": "ReadTasks.read-tasks succeeds with zero tasks",
+        "shows": "Page heading and the empty-state line with no cards",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
             "tasks": []
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": []
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "",
+              "title": "No task",
+              "status": "",
+              "project": "",
+              "assignedAgent": "S",
+              "assignedAt": "",
+              "updatedAt": "",
+              "syncedAt": ""
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "No tasks yet"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
           }
         }
       },
       {
         "name": "error",
-        "when": "GET /api/tasks fails",
-        "shows": "Error message with retry control and no populated cards",
+        "when": "ReadTasks.read-tasks GET /api/tasks fails",
+        "shows": "Page heading, an error message and a retry action",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": [
-              {
-                "id": "error-stale-1",
-                "title": "Previous task unavailable",
-                "status": "error",
-                "project": "Hub",
-                "assignedAgent": null,
-                "assignedAt": null,
-                "updatedAt": "2026-12-13T09:00:00.000Z",
-                "syncedAt": null
-              }
-            ]
+            "tasks": []
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": [
-              {
-                "id": "error-stale-1",
-                "title": "Previous task unavailable",
-                "status": "error",
-                "project": "Hub",
-                "assignedAgent": null,
-                "assignedAt": null,
-                "updatedAt": "2026-12-13T09:00:00.000Z",
-                "syncedAt": null
-              }
-            ]
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "error-1",
+              "title": "Task unavailable",
+              "status": "error",
+              "project": "Unavailable",
+              "assignedAgent": "S",
+              "assignedAt": "Today 10:00",
+              "updatedAt": "Today 10:00",
+              "syncedAt": "Today 10:00"
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Tasks could not be loaded"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
           }
         }
       },
       {
         "name": "populated",
-        "when": "GET /api/tasks returns one or more tasks",
-        "shows": "One card per task row, each with Open task route to /tasks/:id for that row id",
+        "when": "ReadTasks.read-tasks succeeds with one or more tasks",
+        "shows": "Page heading and one TaskCard per task row, each with its Open task action inside the card",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
             "tasks": [
               {
-                "id": "task-101",
-                "title": "Review launch plan",
+                "id": "task-1",
+                "title": "Review launch checklist",
                 "status": "open",
-                "project": "Hub",
-                "assignedAgent": "Agent A",
-                "assignedAt": "2026-12-13T08:00:00.000Z",
-                "updatedAt": "2026-12-13T09:30:00.000Z",
-                "syncedAt": "2026-12-13T09:31:00.000Z"
+                "project": "Example project",
+                "assignedAgent": "Sam Example",
+                "assignedAt": "Today 09:00",
+                "updatedAt": "Today 11:30",
+                "syncedAt": "Today 11:35"
               },
               {
-                "id": "task-102",
-                "title": "Fix header layout",
-                "status": "in-progress",
-                "project": "Hub",
-                "assignedAgent": "Agent B",
-                "assignedAt": "2026-12-13T08:15:00.000Z",
-                "updatedAt": "2026-12-13T09:45:00.000Z",
-                "syncedAt": "2026-12-13T09:46:00.000Z"
+                "id": "task-2",
+                "title": "Prepare weekly summary",
+                "status": "in progress",
+                "project": "Example project",
+                "assignedAgent": "S",
+                "assignedAt": "Apr 12 14:30",
+                "updatedAt": "Apr 12 16:00",
+                "syncedAt": "Apr 12 16:05"
               }
             ]
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": [
-              {
-                "id": "task-101",
-                "title": "Review launch plan",
-                "status": "open",
-                "project": "Hub",
-                "assignedAgent": "Agent A",
-                "assignedAt": "2026-12-13T08:00:00.000Z",
-                "updatedAt": "2026-12-13T09:30:00.000Z",
-                "syncedAt": "2026-12-13T09:31:00.000Z"
-              },
-              {
-                "id": "task-102",
-                "title": "Fix header layout",
-                "status": "in-progress",
-                "project": "Hub",
-                "assignedAgent": "Agent B",
-                "assignedAt": "2026-12-13T08:15:00.000Z",
-                "updatedAt": "2026-12-13T09:45:00.000Z",
-                "syncedAt": "2026-12-13T09:46:00.000Z"
-              }
-            ]
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "task-1",
+              "title": "Review launch checklist",
+              "status": "open",
+              "project": "Example project",
+              "assignedAgent": "Sam Example",
+              "assignedAt": "Today 09:00",
+              "updatedAt": "Today 11:30",
+              "syncedAt": "Today 11:35"
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Tasks"
           }
         }
       },
       {
         "name": "disabled",
-        "when": "Task action is disabled for the displayed row",
-        "shows": "Quiet row action with Open task disabled or muted",
+        "when": "A task row is disabled by its status from ReadTasks",
+        "shows": "Page heading and task cards with the Open task action quieted and disabled",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
             "tasks": [
               {
-                "id": "task-201",
-                "title": "Archived task",
+                "id": "task-disabled-1",
+                "title": "Archived planning task",
                 "status": "disabled",
-                "project": "Hub",
-                "assignedAgent": null,
-                "assignedAt": null,
-                "updatedAt": "2026-12-12T10:00:00.000Z",
-                "syncedAt": "2026-12-12T10:05:00.000Z"
+                "project": "Example project",
+                "assignedAgent": "Sam Example",
+                "assignedAt": "Apr 10 09:00",
+                "updatedAt": "Apr 11 09:00",
+                "syncedAt": "Apr 11 09:05"
               }
             ]
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": [
-              {
-                "id": "task-201",
-                "title": "Archived task",
-                "status": "disabled",
-                "project": "Hub",
-                "assignedAgent": null,
-                "assignedAt": null,
-                "updatedAt": "2026-12-12T10:00:00.000Z",
-                "syncedAt": "2026-12-12T10:05:00.000Z"
-              }
-            ]
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "task-disabled-1",
+              "title": "Archived planning task",
+              "status": "disabled",
+              "project": "Example project",
+              "assignedAgent": "Sam Example",
+              "assignedAt": "Apr 10 09:00",
+              "updatedAt": "Apr 11 09:00",
+              "syncedAt": "Apr 11 09:05"
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Tasks with disabled actions"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
           }
         }
       },
       {
         "name": "offline",
-        "when": "Network is unavailable during GET /api/tasks",
-        "shows": "Offline message with retry control",
+        "when": "The client is offline and ReadTasks.read-tasks cannot complete",
+        "shows": "Page heading, an offline message and a retry action",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": [
-              {
-                "id": "offline-stale-1",
-                "title": "Cached task unavailable offline",
-                "status": "offline",
-                "project": "Hub",
-                "assignedAgent": null,
-                "assignedAt": null,
-                "updatedAt": "2026-12-13T07:00:00.000Z",
-                "syncedAt": "2026-12-13T07:01:00.000Z"
-              }
-            ]
+            "tasks": []
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": [
-              {
-                "id": "offline-stale-1",
-                "title": "Cached task unavailable offline",
-                "status": "offline",
-                "project": "Hub",
-                "assignedAgent": null,
-                "assignedAt": null,
-                "updatedAt": "2026-12-13T07:00:00.000Z",
-                "syncedAt": "2026-12-13T07:01:00.000Z"
-              }
-            ]
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "offline-1",
+              "title": "Offline task",
+              "status": "offline",
+              "project": "Example project",
+              "assignedAgent": "S",
+              "assignedAt": "Today 08:00",
+              "updatedAt": "Today 08:00",
+              "syncedAt": "Today 08:00"
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Tasks offline"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
           }
         }
       },
       {
         "name": "pending approval",
-        "when": "Task status indicates the row is awaiting approval",
-        "shows": "Quiet row with pending approval indication and muted Open task action",
+        "when": "A task row status from ReadTasks is pending approval",
+        "shows": "Page heading and task cards with the Open task action quieted while approval is pending",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
             "tasks": [
               {
-                "id": "task-301",
-                "title": "Plan awaiting approval",
-                "status": "pending-approval",
-                "project": "Hub",
-                "assignedAgent": "Agent C",
-                "assignedAt": "2026-12-13T06:00:00.000Z",
-                "updatedAt": "2026-12-13T06:30:00.000Z",
-                "syncedAt": "2026-12-13T06:31:00.000Z"
+                "id": "task-approval-1",
+                "title": "Approve launch plan",
+                "status": "pending approval",
+                "project": "Example project",
+                "assignedAgent": "Sam Example",
+                "assignedAt": "Today 13:00",
+                "updatedAt": "Today 13:15",
+                "syncedAt": "Today 13:20"
               }
             ]
           },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte": {
-            "cards": [
-              {
-                "id": "task-301",
-                "title": "Plan awaiting approval",
-                "status": "pending-approval",
-                "project": "Hub",
-                "assignedAgent": "Agent C",
-                "assignedAt": "2026-12-13T06:00:00.000Z",
-                "updatedAt": "2026-12-13T06:30:00.000Z",
-                "syncedAt": "2026-12-13T06:31:00.000Z"
-              }
-            ]
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "task-approval-1",
+              "title": "Approve launch plan",
+              "status": "pending approval",
+              "project": "Example project",
+              "assignedAgent": "Sam Example",
+              "assignedAt": "Today 13:00",
+              "updatedAt": "Today 13:15",
+              "syncedAt": "Today 13:20"
+            }
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Tasks pending approval"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
           }
         }
       }
