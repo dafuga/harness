@@ -923,3 +923,96 @@ test('fixtureRowShapeIssues rejects unknown fields on single records and empty c
 	expect(issues.some((i) => i.includes('"offline"'))).toBe(true);
 	expect(issues.some((i) => i.includes('populated') && i.includes('items') && i.includes('non-empty'))).toBe(true);
 });
+
+test('fixtureRowShapeIssues fails on unresolved operation types, wrong overview fields, mismatched list kinds, and placeholder screenshots', async () => {
+	const { fixtureRowShapeIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPropShapes'
+	);
+	const partsPage = 'packages/reports/src/built/pages/ProjectPartsPage.svelte';
+	const compsPage = 'packages/reports/src/built/pages/ProjectComponentsPage.svelte';
+	const gallery = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
+	const issues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'ProjectComponents',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'main .registry',
+				label: 'Registry',
+				component: partsPage,
+				prop: 'registry',
+				factory: 'ReadRegistry',
+				step: 'read-registry',
+				port: 'registry',
+				apiRequest: 'GET /api/projects/:projectId/registry',
+				module: 'designs/factories/ReadRegistry/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			},
+			{
+				kind: 'field',
+				selector: 'main .overview',
+				label: 'Overview',
+				component: partsPage,
+				prop: 'overview',
+				factory: 'ReadPartsOverview',
+				step: 'read-parts-overview',
+				port: 'overview',
+				apiRequest: 'GET /api/projects/:id/parts/overview',
+				module: 'designs/factories/ReadPartsOverview/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			},
+			{
+				kind: 'field',
+				selector: 'ul.tiles',
+				label: 'Components',
+				component: compsPage,
+				prop: 'components',
+				factory: 'ReadPartsList',
+				step: 'read-parts-list',
+				port: 'components',
+				apiRequest: 'GET /api/projects/:projectId/parts/components',
+				module: 'designs/factories/ReadPartsList/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			},
+			{
+				kind: 'field',
+				selector: 'section.capture-gallery',
+				label: 'Gallery',
+				component: gallery,
+				prop: 'items',
+				factory: 'ReadPartDetail',
+				step: 'read-part-detail',
+				port: 'screenshots',
+				apiRequest: 'GET /api/projects/:projectId/parts/components/:partId',
+				module: 'designs/factories/ReadPartDetail/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Loaded parts',
+				fixtureProps: {
+					[partsPage]: {
+						registry: { parts: 2 },
+						overview: { granted: true, actorId: 'u1', outgoingDrafts: [], controlled: true }
+					},
+					[compsPage]: {
+						components: [{ id: 'p1', title: 'Home', kind: 'page' }]
+					},
+					[gallery]: {
+						items: [{ hasCapture: true, status: 'available' }]
+					}
+				}
+			}
+		]
+	});
+	expect(issues.some((i) => i.includes('ReadRegistry') && i.includes('no resolved typed result'))).toBe(true);
+	expect(issues.some((i) => i.includes('"granted"'))).toBe(true);
+	expect(issues.some((i) => i.includes('kind') && i.includes('component'))).toBe(true);
+	expect(issues.some((i) => i.includes('image source'))).toBe(true);
+});
