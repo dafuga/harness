@@ -155,6 +155,7 @@ export interface FactoryBuildOptions {
 	outDir?: string;
 	/** Build only the first n parts in wave order (a small live run); opens no PR. */
 	parts?: number;
+	publish?: boolean;
 	mock?: boolean;
 	/** Reuse already-built steps in outDir that still pass every judge row right now. */
 	resume?: boolean;
@@ -172,6 +173,7 @@ export interface FactoryBuildOptions {
 export interface FactoryBuildCliOptions {
 	budgetUsd?: string;
 	parts?: string;
+	publish?: boolean;
 	out?: string;
 	model?: string;
 	maxModel?: string;

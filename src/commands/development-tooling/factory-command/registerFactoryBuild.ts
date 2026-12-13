@@ -13,6 +13,7 @@ export function registerFactoryBuild(build: Command): void {
 		)
 		.option('--budget-usd <amount>', 'Maximum spend in USD for the coding calls.')
 		.option('--out <dir>', 'Output folder for built steps, judge rows and receipt.')
+		.option('--no-publish', 'Complete and count the build locally without opening a PR.')
 		.option('--parts <n>', 'Build only the first n parts in wave order; opens no PR.')
 		.option('--model <model>', 'Use gpt-6-luna, gpt-6.1-terra:low or claude-haiku-5-5.')
 		.option(
@@ -32,6 +33,7 @@ export function registerFactoryBuild(build: Command): void {
 				maxModel: options.maxModel,
 				mock: options.mock,
 				resume: options.resume,
+				publish: options.publish,
 				sheetPng: true
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;
@@ -49,7 +51,7 @@ export function registerFactoryBuild(build: Command): void {
 						.map((s) => `Tracker item for ${s.stepId}: ${s.issue?.id}`),
 					receipt.pr
 						? `PR ${receipt.pr.opened ? `opened: ${receipt.pr.url}` : `(not opened): ${receipt.pr.branch} — ${receipt.pr.title} — ${receipt.pr.files.length} files`}`
-						: `PR: none (${receipt.status === 'partial' ? 'partial run' : 'build failed'})`,
+						: `PR: none (${receipt.status === 'complete' ? 'local build' : receipt.status === 'partial' ? 'partial run' : 'build failed'})`,
 					`Build sheet: ${receipt.sheet.desktopPng ?? receipt.sheet.htmlPath}`,
 					`Receipt: ${receipt.receiptPath}`
 				].join('\n')

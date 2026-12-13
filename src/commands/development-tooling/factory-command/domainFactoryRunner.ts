@@ -88,8 +88,7 @@ export function domainFactoryStages(
 			'build',
 			'factory',
 			name,
-			'--parts',
-			String(input.steps.length),
+			'--no-publish',
 			...pinned,
 			'--json'
 		])

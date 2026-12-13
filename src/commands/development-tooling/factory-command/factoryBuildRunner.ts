@@ -191,7 +191,7 @@ function reviewStep(
 		const status = buildStatus(steps, plan.parts.length, parts);
 		const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
 		const pr =
-			status === 'complete'
+			status === 'complete' && options.publish !== false
 				? await openBuildPr(name, root, steps, { ...options, mock })
 				: undefined;
 		const sheetRun = summarizeBuildRun(mock, status, steps, modelCalls);
