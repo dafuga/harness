@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { z } from 'zod';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -164,11 +165,58 @@ export const mockHostGuard: FactoryOutsideAdapter = async (family: string, actio
 	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
 };
 
+const token = z.string().trim().min(1).max(256);
+const taskKey = { taskId: token };
+const writeKey = { ...taskKey, requestId: token };
+const taskCalls = {
+	read: z.discriminatedUnion('operation', [
+		z.strictObject({
+			operation: z.literal('ReadTasks'),
+			cursor: token.optional(),
+			limit: z.number().int().min(1).max(100).optional(),
+			status: token.optional()
+		}),
+		z.strictObject({ operation: z.literal('ReadTaskDetail'), ...taskKey })
+	]),
+	write: z.discriminatedUnion('operation', [
+		z.strictObject({ operation: z.literal('ControlTask'), ...writeKey, action: token }),
+		z.strictObject({
+			operation: z.literal('OpenTaskChat'),
+			...writeKey,
+			message: z.string().trim().min(1).max(8000)
+		})
+	])
+};
+type TasksDataPort = (
+	operation: 'ReadTasks' | 'ReadTaskDetail' | 'ControlTask' | 'OpenTaskChat',
+	args: Record<string, unknown>
+) => Promise<Record<string, unknown>>;
+
+/** The Hub supplies an authenticated, owner-bound port. CLI inputs never supply a DB or principal. */
+function callTaskData(action: string, request: unknown, port?: TasksDataPort) {
+	if (action !== 'read' && action !== 'write')
+		throw coded('E_ACTION_NOT_WIRED', 'Unknown data action');
+	if (!port) throw coded('E_ACTION_NOT_WIRED', 'Authenticated TasksData binding required');
+	const result = taskCalls[action].safeParse(request);
+	if (!result.success) throw coded('E_BAD_ACTION_REQUEST', 'Invalid TasksData request');
+	const { operation, ...args } = result.data;
+	return port(operation, args);
+}
+
 /**
  * Host adapters for a live run: fs reads from the project and writes under `<out>/files`, git
  * reads the index and commits those files, tracker reads and notes the item, render shoots HTML.
  */
-export function hostOutsideAdapter(root: string, outDir: string): FactoryOutsideAdapter {
+export function hostOutsideAdapter(
+	root: string,
+	outDir: string,
+	tasksData?: TasksDataPort
+): FactoryOutsideAdapter {
+	const outside = projectHostAdapter(root, outDir);
+	return async (family, action, request) =>
+		family === 'd1' ? callTaskData(action, request, tasksData) : outside(family, action, request);
+}
+function projectHostAdapter(root: string, outDir: string): FactoryOutsideAdapter {
 	const filesDir = resolve(outDir, 'files');
 	const artifacts = runArtifacts(root, filesDir);
 	return async (family, action, request) => {

@@ -85,6 +85,11 @@ function outsideLines(part: FactoryPlannedPart, declaredOutsideActions?: string[
 					.filter((row) => row.startsWith('permission:') && !/^permission:model(-call)?:/.test(row))
 					.map((row) => row.slice('permission:'.length));
 	return [
+		...(families.includes('d1')
+			? [
+					'Use the owner-bound TasksData adapter only. Never send SQL, table names, actor or owner. ReadTasks: deps.d1("read",{operation:"ReadTasks",cursor,limit,status}) returns {tasks,nextCursor}, optional cursor/status/limit (integer 1-100). ReadTaskDetail: deps.d1("read",{operation:"ReadTaskDetail",taskId}) returns {task,latestNote}. ControlTask: deps.d1("write",{operation:"ControlTask",taskId,action,requestId}) returns {receipt}. OpenTaskChat: deps.d1("write",{operation:"OpenTaskChat",taskId,message,requestId}) returns {receipt}. Call only the operation for this step. Do not fabricate outputs or implement navigation.'
+				]
+			: []),
 		`Outside actions (${actions.join(', ')}) go only through deps: deps[<family>](action, request) — ALWAYS pass TWO arguments (first a string action name, second the request object), e.g. deps.git('commit', { paths, message }) or deps['git.commit']('commit', { paths, message }). Never pass the request object as the first argument. Families: ${families.join(', ')}. Each returns a result object or throws an Error with a code.`,
 		'For a failure row about an outside action, add sample key $actions: { "<family>:<action>": { reply: <result> } or { error: "<ERROR_CODE>" } }. $actions never reaches input.',
 		'Every success row whose code calls an outside action must script its realistic reply in $actions, shaped as your code reads it, e.g. { "git:commit": { reply: { commit: "3f2a9c1e7b" } } }. An unscripted call fails the row.',

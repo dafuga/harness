@@ -137,7 +137,7 @@ export const EXTENDED_HANDLERS: Record<
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'target:prepare': (root, req) =>
-		prepareUiTargets(root, req) as unknown as Record<string, unknown>,
+		prepareUiTargets(root, req),
 	'module-tests:invoke': async (_root, req) => {
 		const { runBoundUiModuleTests } = await import('./factoryRunUiModuleTests');
 		return runBoundUiModuleTests(req);
@@ -175,6 +175,7 @@ const CORE_GIT_ACTIONS = new Set(['read', 'commit', 'push']);
 const CORE_TRACKER_ACTIONS = new Set(['read-item', 'read', 'comment', 'write', 'note']);
 
 function isCoreFamilyWired(family: string, act: string): boolean {
+	if (family === 'd1') return act === 'read' || act === 'write';
 	if (family === 'fs' || family === 'render') return true;
 	if (family === 'git') return !act || CORE_GIT_ACTIONS.has(act);
 	if (family === 'tracker') return !act || CORE_TRACKER_ACTIONS.has(act);
