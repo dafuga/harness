@@ -107,7 +107,11 @@ export function factoryCommandModel(options: { model?: string; mock?: boolean })
 	if (Object.hasOwn(SUBSCRIPTION_MODELS, model)) return SUBSCRIPTION_MODELS[model];
 	const gemini = /^(gemini-4-(?:hydrogen|neon))(?::(low|medium|high|xhigh))?$/.exec(model);
 	if (gemini) return `${gemini[1]}:${gemini[2] ?? 'medium'}`;
+	const muse = /^(muse-ember-[\w.-]+)(?::(none|minimal|low|medium|high|xhigh|max|ultra))?$/i.exec(
+		model
+	);
+	if (muse) return `${muse[1]}:${muse[2] ?? 'medium'}`;
 	throw new ExpectedCliError(
-		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 through Claude Code, or gemini-4-hydrogen / gemini-4-neon through Antigravity.'
+		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 through Claude Code, gemini-4-hydrogen / gemini-4-neon through Antigravity, or muse-ember-1.1 through Muse Code.'
 	);
 }
