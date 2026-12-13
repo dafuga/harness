@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "name": "SignOut",
+  "summary": "Nonvisual runtime SignOut for the signed-in Harness Hub returning the POST /api/auth/logout request descriptor.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": []
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "sign-out",
+      "summary": "Return exactly {request:{method:\"POST\",path:\"/api/auth/logout\",body:null}} using the input values unchanged, rejecting missing required keys, invalid types and unexpected keys as MALFORMED_REQUEST.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Request descriptor with method POST, path /api/auth/logout and body null for the Hub adapter to execute later."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "Required keys are missing, types are invalid, or unexpected keys are present."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for sign-out input."
+      },
+      {
+        "id": "completed",
+        "description": "Request descriptor returned."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "sign-out"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed-request"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "sign-out",
+      "steps": [
+        "sign-out"
+      ],
+      "description": "Derive the POST /api/auth/logout request descriptor locally with no I/O."
+    }
+  ],
+  "failures": [
+    {
+      "action": "sign-out",
+      "failure": "MALFORMED_REQUEST",
+      "handling": "Reject without side effects; never manufacture a response or session."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "hub",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

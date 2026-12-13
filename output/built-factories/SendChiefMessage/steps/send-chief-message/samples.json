@@ -1,0 +1,18 @@
+{
+	"send-chief-message:call": {
+		"id": "harness-1234",
+		"text": "Please review the pending items and advise on the next steps."
+	},
+	"send-chief-message:failure": {
+		"id": "harness-1234",
+		"text": "   "
+	},
+	"send-chief-message:transition": {
+		"id": "harness-1234",
+		"text": "Please review the pending items and advise on the next steps."
+	},
+	"send-chief-message:flow-replay": {
+		"id": "harness-1234",
+		"text": "Please review the pending items and advise on the next steps."
+	}
+}

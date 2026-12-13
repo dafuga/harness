@@ -7,7 +7,7 @@ import { plansDomainFactoryInput } from './domainPlansFactoryInputs';
 import { projectsDomainFactoryInput } from './domainProjectsFactoryInputs';
 import { remindersDomainFactoryInput } from './domainRemindersFactoryInputs';
 import { scheduledDomainFactoryInput } from './domainScheduledFactoryInputs';
-import { settingsDomainFactoryInput } from './domainSettingsFactoryInputs';
+import { authBrief, settingsDomainFactoryInput } from './domainSettingsFactoryInputs';
 import { statusDomainFactoryInput } from './domainStatusFactoryInputs';
 import { tasksDomainFactoryInput } from './domainTasksFactoryInputs';
 import { vaultDomainFactoryInput } from './domainVaultFactoryInputs';
@@ -72,6 +72,8 @@ function dedicatedRead(
 	name: string,
 	module: string
 ): DomainFactoryStepInput {
+	const auth = authBrief(name);
+	if (auth) return { ...step, port: 'request', outputs: ['request'], label: auth };
 	const path = readPaths[name];
 	if (!path) return step;
 	const single = ['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(name);
@@ -88,6 +90,7 @@ function dedicatedRead(
 		.replace(' carried by the home snapshot', '');
 	return {
 		...step,
+		port: outputs[0],
 		label,
 		apiRequest: 'GET /api/' + path,
 		inputs,
@@ -166,6 +169,7 @@ export function answerLines(part: { name: string; stepId: string }) {
 }
 
 export function readLines(part: { name: string; contract: { outputs: string[] } }) {
+	if (authBrief(part.name)) return [authBrief(part.name)];
 	if (domainReadNames.includes(part.name))
 		return [
 			`Call deps.d1("read",{operation:"${part.name}",...validatedInputs}) exactly once. No SQL, identity, request descriptor or HTTP calls. Return exactly its reply with ${part.contract.outputs.join(', ')}. Omit absent optional keys. Valid cursor is a nonempty string, NEVER null, including samples. Limit must be an integer 1 to 100. Use {cursor:"page-two",limit:20} for list success inputs. Script $actions: {"d1:read":{reply:{...}}} for successful samples.`

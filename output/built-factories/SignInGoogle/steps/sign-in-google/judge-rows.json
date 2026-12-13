@@ -1,0 +1,49 @@
+[
+	{
+		"id": "sign-in-google:call",
+		"lane": "call",
+		"description": "Verify sign-in-google returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"credential",
+			"csrf"
+		],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "sign-in-google:failure",
+		"lane": "failure",
+		"description": "Verify sign-in-google honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"credential",
+			"csrf"
+		]
+	},
+	{
+		"id": "sign-in-google:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"credential",
+			"csrf"
+		]
+	},
+	{
+		"id": "sign-in-google:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SignInGoogle.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"credential",
+			"csrf"
+		]
+	}
+]

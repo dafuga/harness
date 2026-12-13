@@ -131,3 +131,64 @@ export const settingsDomainFactoryInput: DomainFactoryInput = {
 		}
 	]
 };
+
+import { isDeepStrictEqual } from 'node:util';
+const authRequests = new Map([
+	['SubmitFeedback', 'POST /api/feedback'],
+	['SendChiefMessage', 'POST /api/hub-home/chat'],
+	['ReadSession', 'GET /api/auth/status'],
+	['SignInGoogle', 'POST /api/auth/google'],
+	['SignOut', 'POST /api/auth/logout'],
+	['ReadDevices', 'GET /api/account/devices']
+]);
+export function authBrief(name: string) {
+	const endpoint = authRequests.get(name);
+	if (!endpoint) return '';
+	const [method, path] = endpoint.split(' ');
+	const body =
+		(
+			{
+				SignInGoogle: '{credential,csrf}',
+				SubmitFeedback: '{screenshot,note,path}',
+				SendChiefMessage: '{id,agentId:"cos",itemId:"cos",kind:"message",question:null,text}'
+			} as Record<string, string>
+		)[name] ?? 'null';
+	return (
+		'Return exactly {request:{method:"' +
+		method +
+		'",path:"' +
+		path +
+		'",body:' +
+		body +
+		'}} using the input values unchanged. Reject missing required keys, invalid types and unexpected keys as MALFORMED_REQUEST. The signed-in client executes the request. Only the real server may authenticate. Never manufacture a response or session.'
+	);
+}
+export async function authOperationIssue(
+	name: string,
+	fn: (input: Record<string, unknown>) => Promise<unknown>
+) {
+	const endpoint = authRequests.get(name);
+	if (!endpoint) return undefined;
+	const [method, path] = endpoint.split(' ');
+	const samples: Record<string, Record<string, unknown>> = {
+		SignInGoogle: { credential: 'test-provider-assertion', csrf: 'test-form-nonce' },
+		SubmitFeedback: {
+			screenshot: 'data:image/png;base64,iVBORw0KGgo=',
+			note: 'Layout issue',
+			path: '/preview/tasks'
+		},
+		SendChiefMessage: { id: '3c2b495a-63bb-4d47-8977-716753fa71d4', text: 'What changed?' }
+	};
+	const input = samples[name] ?? null;
+	const body =
+		name === 'SendChiefMessage'
+			? { ...input, agentId: 'cos', itemId: 'cos', kind: 'message', question: null }
+			: input;
+	const issue = authBrief(name);
+	try {
+		const actual = await fn({ ...input });
+		return isDeepStrictEqual(actual, { request: { method, path, body } }) ? undefined : issue;
+	} catch {
+		return issue;
+	}
+}

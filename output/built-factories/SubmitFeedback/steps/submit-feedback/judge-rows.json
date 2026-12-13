@@ -1,0 +1,53 @@
+[
+	{
+		"id": "submit-feedback:call",
+		"lane": "call",
+		"description": "Verify submit-feedback returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"screenshot",
+			"note",
+			"path"
+		],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "submit-feedback:failure",
+		"lane": "failure",
+		"description": "Verify submit-feedback honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"screenshot",
+			"note",
+			"path"
+		]
+	},
+	{
+		"id": "submit-feedback:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [rejected, request-ready].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"screenshot",
+			"note",
+			"path"
+		]
+	},
+	{
+		"id": "submit-feedback:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SubmitFeedback.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"screenshot",
+			"note",
+			"path"
+		]
+	}
+]

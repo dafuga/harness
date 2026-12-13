@@ -1,0 +1,37 @@
+[
+	{
+		"id": "sign-out:call",
+		"lane": "call",
+		"description": "Verify sign-out returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "sign-out:failure",
+		"lane": "failure",
+		"description": "Verify sign-out honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "sign-out:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "sign-out:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SignOut.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

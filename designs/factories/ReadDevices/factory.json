@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadDevices",
+  "summary": "Returns a GET /api/account/devices request descriptor for BrowserAuth to execute.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": []
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "read-devices",
+      "summary": "Return exactly request GET /api/account/devices with null body, rejecting malformed input.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Request descriptor {method, path, body} equal to GET /api/account/devices with null body."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "Missing required keys, invalid types, or unexpected keys are present."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for caller input."
+      },
+      {
+        "id": "ready",
+        "description": "Request descriptor returned for the Hub adapter to execute."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "valid-request"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "MALFORMED_REQUEST"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-devices",
+      "steps": [
+        "read-devices"
+      ],
+      "description": "Derive the devices request descriptor from caller data with no I/O."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-devices",
+      "failure": "MALFORMED_REQUEST due to missing required keys, invalid types, or unexpected keys.",
+      "handling": "Reject without side effects; never manufacture a response or session."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "ReadDevices",
+      "fields": [
+        "method",
+        "path",
+        "body"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

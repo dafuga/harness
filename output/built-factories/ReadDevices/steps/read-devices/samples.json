@@ -1,0 +1,8 @@
+{
+	"read-devices:call": {},
+	"read-devices:failure": {
+		"unexpected": "invalid"
+	},
+	"read-devices:transition": {},
+	"read-devices:flow-replay": {}
+}

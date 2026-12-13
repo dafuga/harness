@@ -1,0 +1,8 @@
+{
+	"sign-out:call": {},
+	"sign-out:failure": {
+		"unexpected": true
+	},
+	"sign-out:transition": {},
+	"sign-out:flow-replay": {}
+}

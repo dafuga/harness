@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "name": "SendChiefMessage",
+  "summary": "Builds a POST request for HubChiefOfStaff to send a message to Chief of Staff via the signed-in Hub client, rejecting blank or malformed inputs.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": []
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "send-chief-message",
+      "summary": "Validate id and text and return exactly the POST request for the authenticated Hub client to execute; never simulate sending or a reply.",
+      "kind": "code",
+      "inputs": [
+        "id",
+        "text"
+      ],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Message identifier passed through as body id."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Non-blank message text passed through as body text."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Exactly {request:{method:\"POST\",path:\"/api/hub-home/chat\",body:{id,agentId:\"cos\",itemId:\"cos\",kind:\"message\",question:null,text}}} for the authenticated Hub client to execute."
+      }
+    ],
+    "errors": [
+      {
+        "code": "BLANK_TEXT",
+        "when": "Text is blank or whitespace only."
+      },
+      {
+        "code": "MALFORMED_INPUT",
+        "when": "Inputs are missing or malformed, including a missing or blank id."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for id and text inputs."
+      },
+      {
+        "id": "ready",
+        "description": "Valid inputs accepted and the request is built for the Hub client; sending is not simulated."
+      },
+      {
+        "id": "rejected",
+        "description": "Blank text or malformed inputs rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "Valid non-blank text and well-formed id produce the request output."
+      },
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "Blank text or malformed inputs are rejected without side effects."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "send-chief-message",
+      "steps": [
+        "send-chief-message"
+      ],
+      "description": "The single code step validates inputs and returns only the request for the authenticated Hub client to execute."
+    }
+  ],
+  "failures": [
+    {
+      "action": "send-chief-message",
+      "failure": "Blank text or malformed inputs.",
+      "handling": "Reject without side effects, produce no request, and never simulate sending or a reply."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "SendChiefMessage",
+      "fields": [
+        "request.method",
+        "request.path",
+        "request.body.id",
+        "request.body.agentId",
+        "request.body.itemId",
+        "request.body.kind",
+        "request.body.question",
+        "request.body.text"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

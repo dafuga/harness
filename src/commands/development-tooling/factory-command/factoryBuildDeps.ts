@@ -1,5 +1,9 @@
 // @harness-uid u_kw7hf3onif
-import type { FactoryModelScript, FactoryScriptedDeps } from './factoryBuild.types';
+import type {
+	FactoryStepFn as StepFn,
+	FactoryModelScript,
+	FactoryScriptedDeps
+} from './factoryBuild.types';
 import type { FactoryReplayInput, FactoryScriptedDepsOptions } from './factoryBuildDeps.types';
 import { domainReadNames } from './domainFactoryInputs';
 import { isDeepStrictEqual } from 'node:util';
@@ -178,51 +182,11 @@ export function prepareCodeJudge(
 	};
 }
 
-export async function answerContractIssue(
-	fn: (input: Record<string, unknown>) => Promise<unknown>
-) {
-	const options = ['First', 'Second', 'Last'].map((label, i) => ({
-		label,
-		effect: 'Effect ' + i,
-		recommended: i === 1
-	}));
-	const data = { itemId: 'item123', agentId: 'agent1', question: 'Which layout?' };
-	const ask = { ...data, options };
-	const answerId = '3c2b495a-63bb-4d47-8977-716753fa71d4';
-	const body = { kind: 'answer', id: answerId, ...data };
-	const invoke = (choice: Record<string, unknown>, confirm?: string) =>
-		fn(globalThis.structuredClone({ ask: confirm ? { ...ask, confirm } : ask, answerId, choice }));
-	const mismatch =
-		'Expected exact signed-in tracker answerRequest with id, itemId, agentId, question and selected text.';
-	const matches = (value: unknown, pick: Record<string, unknown>) =>
-		isDeepStrictEqual(value, {
-			answerRequest: { method: 'POST', path: '/api/hub-home/chat', body: { ...body, ...pick } }
-		});
-	try {
-		for (const [index, row] of options.entries()) {
-			const option = index + 1;
-			if (!matches(await invoke({ option }), { option, text: row.label })) return mismatch;
-		}
-		if (!matches(await invoke({ text: '  custom  ' }), { text: 'custom' })) return mismatch;
-		for (const confirm of ['deploy', 'money', 'secret']) {
-			const choice = { option: 3, confirmed: true };
-			if (!matches(await invoke(choice, confirm), { ...choice, text: options[2].label }))
-				return mismatch;
-			const accepted = await invoke({ option: 1 }, confirm).then(
-				() => true,
-				() => false
-			);
-			if (accepted) return 'Reject unconfirmed answers for ' + confirm;
-		}
-		if (
-			await invoke({ option: 4 }).then(
-				() => true,
-				() => false
-			)
-		)
-			return 'Reject out-of-range answer options.';
-	} catch {
-		return mismatch;
-	}
-	return undefined;
+import { answerContractIssue } from './domainNeedsYouFactoryInputs';
+export { answerContractIssue };
+import { authOperationIssue } from './domainSettingsFactoryInputs';
+
+export function contractIssue(part: FactoryPlannedPart, fn: StepFn) {
+	if (part.stepId === 'submit-answer') return answerContractIssue(fn);
+	return authOperationIssue(part.name, fn);
 }

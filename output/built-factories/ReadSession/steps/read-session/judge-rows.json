@@ -2,12 +2,12 @@
 	{
 		"id": "read-session:call",
 		"lane": "call",
-		"description": "Verify read-session returns declared outputs [session] for valid inputs.",
+		"description": "Verify read-session returns declared outputs [request] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [],
 		"expectedOutputFields": [
-			"session"
+			"request"
 		]
 	},
 	{
@@ -21,7 +21,7 @@
 	{
 		"id": "read-session:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [returned].",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": []

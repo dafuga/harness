@@ -1,0 +1,37 @@
+[
+	{
+		"id": "read-devices:call",
+		"lane": "call",
+		"description": "Verify read-devices returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "read-devices:failure",
+		"lane": "failure",
+		"description": "Verify read-devices honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-devices:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-devices:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadDevices.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

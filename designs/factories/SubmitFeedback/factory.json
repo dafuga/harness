@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "name": "SubmitFeedback",
+  "summary": "Validates Hub feedback inputs and returns a POST /api/feedback request for the authenticated Hub client to execute without faking delivery.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "screenshot",
+      "note",
+      "path"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "submit-feedback",
+      "summary": "Validate screenshot, note and path and return exactly the POST /api/feedback request object.",
+      "kind": "code",
+      "inputs": [
+        "screenshot",
+        "note",
+        "path"
+      ],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "screenshot",
+        "type": "string",
+        "description": "PNG data URL captured by HubFeedback."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "description": "Optional string up to 2000 chars; use a short Feedback note when blank."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "description": "Pathname only, max 512 chars."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Exactly {request:{method:\"POST\",path:\"/api/feedback\",body:{screenshot,note,path}}} for the authenticated Hub client to execute."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_SCREENSHOT",
+        "when": "Screenshot is missing or is not a PNG data URL."
+      },
+      {
+        "code": "INVALID_NOTE",
+        "when": "Note is not a string or exceeds 2000 chars."
+      },
+      {
+        "code": "INVALID_PATH",
+        "when": "Path is missing, is not pathname only, or exceeds 512 chars."
+      },
+      {
+        "code": "MALFORMED_INPUT",
+        "when": "Inputs are malformed; reject without side effects."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "rejected",
+      "request-ready"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for HubFeedback inputs."
+      },
+      {
+        "id": "rejected",
+        "description": "Malformed inputs rejected without side effects."
+      },
+      {
+        "id": "request-ready",
+        "description": "Valid request returned for the authenticated Hub client to execute; delivery is not faked by this step."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "rejected",
+        "on": "malformed-input"
+      },
+      {
+        "from": "waiting",
+        "to": "request-ready",
+        "on": "valid-input"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "submit-feedback",
+      "steps": [
+        "submit-feedback"
+      ],
+      "description": "Validate inputs and return the feedback POST request; the server creates the tracker item, attaches the screenshot and routes it to Chief of Staff when the Hub client executes the request."
+    }
+  ],
+  "failures": [
+    {
+      "action": "submit-feedback",
+      "failure": "Malformed screenshot, note or path.",
+      "handling": "Reject without side effects and never fake delivery."
+    },
+    {
+      "action": "submit-feedback",
+      "failure": "Blank note.",
+      "handling": "Use a short Feedback note."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "SubmitFeedback",
+      "fields": [
+        "method",
+        "path",
+        "body.screenshot",
+        "body.note",
+        "body.path"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

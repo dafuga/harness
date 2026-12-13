@@ -11,7 +11,7 @@ import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
 import {
-	answerContractIssue,
+	contractIssue,
 	prepareCodeJudge,
 	replayDeps,
 	unscriptedActionReason
@@ -69,9 +69,7 @@ async function judgeCodeRow(
 	const outcome = await settle(() => fn(input, judge?.deps));
 	const missing =
 		judge?.reason(outcome.value) ??
-		(part.stepId === 'submit-answer' && row.lane === 'call'
-			? await answerContractIssue(fn)
-			: undefined);
+		(row.lane === 'call' ? await contractIssue(part, fn) : undefined);
 	const judged = {
 		...codeRowVerdict(part, row, outcome, { failure, missing }),
 		sample: keptSample(input, script, actions)

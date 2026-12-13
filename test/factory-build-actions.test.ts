@@ -171,3 +171,41 @@ it('refuses outside-action requests and scripted replies the live adapters would
 	);
 	expect(prompt).toContain('git:commit takes { paths, message? } and returns { commit }');
 });
+
+import { authOperationIssue } from '../src/commands/development-tooling/factory-command/domainSettingsFactoryInputs';
+it('rejects manufactured auth success and only accepts the exact server request', async () => {
+	const fake = async () => ({ session: { authenticated: true, user: 'google-user' } });
+	expect(await authOperationIssue('SignInGoogle', fake)).toContain('/api/auth/google');
+	expect(await authOperationIssue('ReadSession', fake)).toContain('/api/auth/status');
+	expect(
+		await authOperationIssue('SignInGoogle', async (input) => ({
+			request: { method: 'POST', path: '/api/auth/google', body: input }
+		}))
+	).toBeUndefined();
+	expect(
+		await authOperationIssue('SignOut', async () => ({
+			request: { method: 'POST', path: '/api/auth/logout', body: null }
+		}))
+	).toBeUndefined();
+});
+it('rejects invented message URLs and feedback URL aliases', async () => {
+	const fake = async (body: Record<string, unknown>) => ({
+		request: { method: 'POST', url: '/hub/chief-messages', body }
+	});
+	expect(await authOperationIssue('SendChiefMessage', fake)).toContain('/api/hub-home/chat');
+	expect(await authOperationIssue('SubmitFeedback', fake)).toContain('/api/feedback');
+	expect(
+		await authOperationIssue('SendChiefMessage', async (input) => ({
+			request: {
+				method: 'POST',
+				path: '/api/hub-home/chat',
+				body: { ...input, agentId: 'cos', itemId: 'cos', kind: 'message', question: null }
+			}
+		}))
+	).toBeUndefined();
+	expect(
+		await authOperationIssue('SubmitFeedback', async (body) => ({
+			request: { method: 'POST', path: '/api/feedback', body }
+		}))
+	).toBeUndefined();
+});

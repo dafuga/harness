@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "name": "SignInGoogle",
+  "summary": "Returns exactly the typed POST /api/auth/google request descriptor from unchanged credential and csrf inputs, rejecting malformed requests without side effects.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": []
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "sign-in-google",
+      "summary": "Build exactly {request:{method:\"POST\",path:\"/api/auth/google\",body:{credential,csrf}}} from unchanged inputs, rejecting missing required keys, invalid types, and unexpected keys as MALFORMED_REQUEST.",
+      "kind": "code",
+      "inputs": [
+        "credential",
+        "csrf"
+      ],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "credential",
+        "type": "string",
+        "description": "Google credential value passed through unchanged."
+      },
+      {
+        "name": "csrf",
+        "type": "string",
+        "description": "CSRF token value passed through unchanged."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Exactly {request:{method:\"POST\",path:\"/api/auth/google\",body:{credential,csrf}}} using the input values unchanged."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "A required key is missing, a value has an invalid type, or an unexpected key is present."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for credential and csrf inputs."
+      },
+      {
+        "id": "ready",
+        "description": "Valid request descriptor built for BrowserAuth to execute."
+      },
+      {
+        "id": "failed",
+        "description": "Malformed request rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "Valid credential and csrf inputs build the request descriptor."
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "Missing required keys, invalid types, or unexpected keys reject as MALFORMED_REQUEST."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "sign-in-google",
+      "steps": [
+        "sign-in-google"
+      ],
+      "description": "Derive the POST /api/auth/google request descriptor locally from caller data with no I/O, outside actions, or manufactured response or session."
+    }
+  ],
+  "failures": [
+    {
+      "action": "sign-in-google",
+      "failure": "MALFORMED_REQUEST from missing required keys, invalid types, or unexpected keys.",
+      "handling": "Reject without side effects, never fabricate a response or session, and never expose secrets; only the real server may authenticate."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "SignInGoogle",
+      "fields": [
+        "method",
+        "path",
+        "body",
+        "credential",
+        "csrf"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

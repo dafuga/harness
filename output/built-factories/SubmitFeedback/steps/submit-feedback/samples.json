@@ -1,0 +1,22 @@
+{
+	"submit-feedback:call": {
+		"screenshot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+		"note": "Button is misaligned on mobile",
+		"path": "/settings/feedback"
+	},
+	"submit-feedback:failure": {
+		"screenshot": "",
+		"note": "Button is misaligned on mobile",
+		"path": "/settings/feedback"
+	},
+	"submit-feedback:transition": {
+		"screenshot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+		"note": "Panel overlaps the footer",
+		"path": "/dashboard"
+	},
+	"submit-feedback:flow-replay": {
+		"screenshot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+		"note": "Chart labels are cut off",
+		"path": "/reports/monthly"
+	}
+}

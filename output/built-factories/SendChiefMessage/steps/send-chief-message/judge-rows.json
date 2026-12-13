@@ -1,0 +1,49 @@
+[
+	{
+		"id": "send-chief-message:call",
+		"lane": "call",
+		"description": "Verify send-chief-message returns declared outputs [request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"id",
+			"text"
+		],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "send-chief-message:failure",
+		"lane": "failure",
+		"description": "Verify send-chief-message honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"id",
+			"text"
+		]
+	},
+	{
+		"id": "send-chief-message:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [ready, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"id",
+			"text"
+		]
+	},
+	{
+		"id": "send-chief-message:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SendChiefMessage.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"id",
+			"text"
+		]
+	}
+]

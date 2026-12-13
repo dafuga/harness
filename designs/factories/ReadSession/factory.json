@@ -1,14 +1,12 @@
 {
   "schemaVersion": 1,
   "name": "ReadSession",
-  "summary": "Reads the signed-in auth status for the account header via GET /api/auth/status and returns the typed request descriptor for the Hub adapter.",
+  "summary": "Returns exactly the GET /api/auth/status request descriptor for BrowserAuth to execute, without manufacturing a response or session.",
   "context": {
     "app": "hub",
     "environment": "live",
-    "actsFor": "signed-in user",
-    "readableData": [
-      "session"
-    ]
+    "actsFor": "owner",
+    "readableData": []
   },
   "budget": {
     "maxRunUsd": 2,
@@ -18,15 +16,15 @@
   "steps": [
     {
       "id": "read-session",
-      "summary": "Read the signed-in auth status for the account header.",
+      "summary": "Return exactly {request:{method:\"GET\",path:\"/api/auth/status\",body:null}} using the input values unchanged, rejecting malformed requests.",
       "kind": "code",
       "inputs": [],
       "outputs": [
-        "session"
+        "request"
       ],
       "placement": "client",
       "mock": {
-        "mode": "noop"
+        "mode": "local-fake"
       }
     }
   ],
@@ -34,38 +32,48 @@
     "inputs": [],
     "outputs": [
       {
-        "name": "session",
+        "name": "request",
         "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/auth/status, to be executed later by the Hub adapter."
+        "description": "Request descriptor {method:\"GET\",path:\"/api/auth/status\",body:null} for BrowserAuth to execute; only the real server may authenticate."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request is malformed; reject it without side effects, fabricate no response, and expose no secrets."
+        "when": "Missing required keys, invalid types, or unexpected keys are present."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "returned"
+      "completed",
+      "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting to read the signed-in auth status."
+        "description": "Waiting to produce the auth status request descriptor."
       },
       {
-        "id": "returned",
-        "description": "The typed session request descriptor has been returned."
+        "id": "completed",
+        "description": "The exact request descriptor has been returned."
+      },
+      {
+        "id": "failed",
+        "description": "The request was rejected as malformed without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "returned",
+        "to": "completed",
         "on": "read-session"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -75,20 +83,20 @@
       "steps": [
         "read-session"
       ],
-      "description": "Read the signed-in auth status for the account header."
+      "description": "Produce the GET /api/auth/status request descriptor for BrowserAuth execution."
     }
   ],
   "failures": [
     {
       "action": "read-session",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "failure": "MALFORMED_REQUEST due to missing required keys, invalid types, or unexpected keys",
+      "handling": "Reject without side effects and without fabricating a response or session."
     }
   ],
   "data": [
     {
-      "name": "session",
-      "owner": "ReadSession",
+      "name": "request",
+      "owner": "hub",
       "fields": [
         "method",
         "path",
