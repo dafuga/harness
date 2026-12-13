@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadOverviewStatus",
+  "summary": "Serves owner-scoped overview status counts from D1 for the authenticated session, with no writes or side effects.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "owner",
+    "readableData": [
+      "hub_status_overview"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_status_overview",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-overview-status",
+      "summary": "Read the authenticated owner's overview status counts from hub_status_overview via OverviewStatusData.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "overview"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "overview",
+        "type": "object",
+        "description": "{ overview: { activeTasksCount: number; needsYouCount: number; activeAgentsCount: number; upcomingRemindersCount: number; syncedAt: string } } for the authenticated owner."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No authenticated session (401)."
+      },
+      {
+        "code": "D1_READ_FAILED",
+        "when": "The database read fails (500); return failed state with no fabricated counts."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "succeeded",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an authenticated request to GET /api/status/overview."
+      },
+      {
+        "id": "reading",
+        "description": "Reading hub_status_overview for the authenticated session owner."
+      },
+      {
+        "id": "succeeded",
+        "description": "Overview counts returned for the authenticated owner."
+      },
+      {
+        "id": "failed",
+        "description": "Unauthenticated or database read failed; no counts fabricated."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "authenticated-request"
+      },
+      {
+        "from": "reading",
+        "to": "succeeded",
+        "on": "overview-read"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "unauthenticated"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "d1-read-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "get-overview-status",
+      "steps": [
+        "read-overview-status"
+      ],
+      "description": "GET /api/status/overview returns the authenticated owner's counts from hub_status_overview; owner identity comes strictly from the authenticated session, never caller-supplied."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-overview-status",
+      "failure": "UNAUTHENTICATED: no authenticated session",
+      "handling": "Return 401 UNAUTHENTICATED and return no counts."
+    },
+    {
+      "action": "read-overview-status",
+      "failure": "D1_READ_FAILED: database read fails",
+      "handling": "Return 500 D1_READ_FAILED in failed state with no fabricated counts."
+    },
+    {
+      "action": "read-overview-status",
+      "failure": "Another user's counts would be returned",
+      "handling": "Scope strictly by authenticated session actor id; never return another user's counts."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1_READ_FAILED: database read fails",
+      "handling": "Return 500 D1_READ_FAILED in failed state with no fabricated counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_status_overview",
+      "owner": "owner",
+      "fields": [
+        "ownerActorId",
+        "activeTasksCount",
+        "needsYouCount",
+        "activeAgentsCount",
+        "upcomingRemindersCount",
+        "syncedAt"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
