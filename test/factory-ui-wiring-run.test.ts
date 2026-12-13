@@ -1279,4 +1279,36 @@ test('single-row cards reject array fixtures, self-links are rejected, PersonalA
 		]
 	});
 	expect(nullPreviewIssues.some((i) => i.includes('ExplorerRecordedPreview'))).toBe(true);
+	// ProjectPages (ExplorerPageSummary has no preview field) must NOT require preview
+	const pagesPage = 'packages/reports/src/built/pages/ProjectPagesPage.svelte';
+	const pagesClean = fixtureRowShapeIssues(process.cwd(), {
+		target: 'ProjectPages',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'ul.tiles',
+				label: 'Pages',
+				component: pagesPage,
+				prop: 'parts',
+				factory: 'ReadPartsList',
+				step: 'read-parts-list',
+				port: 'pages',
+				apiRequest: 'GET /api/projects/:projectId/parts/pages',
+				module: 'designs/factories/ReadPartsList/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Pages',
+				fixtureProps: {
+					[pagesPage]: { parts: [{ id: 'p1', route: '/tasks', title: 'Tasks', summary: 'Task list' }] }
+				}
+			}
+		]
+	});
+	expect(pagesClean).toEqual([]);
 });

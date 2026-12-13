@@ -268,7 +268,7 @@ export function fixtureRowShapeIssues(
 					if (expectedKind && itemKind && ['page', 'component', 'factory'].includes(itemKind) && itemKind !== expectedKind)
 						issues.push(`State "${state.name}" fixtureProps "${target}" contains ${itemKind} item on ${plan.target} (expected only ${expectedKind} items)`);
 				}
-				if (isPopulated && (expectedKind === 'page' || expectedKind === 'component') && !val.some(hasRecordedPreview)) {
+				if (isPopulated && expectedKind === 'component' && allowed.has('preview') && !val.some(hasRecordedPreview)) {
 					issues.push(
 						`State "populated" fixtureProps "${target}" must include at least one ${expectedKind} with a real ExplorerRecordedPreview ({ scenario, state, viewport }), not all preview: null`
 					);
