@@ -60,7 +60,7 @@ export async function renderWorker(
 		root,
 		modules: [...modules],
 		part,
-		mounted: { fixture: mounted.fixture, mount: mounted.mount },
+		mounted: { fixture: mounted.fixture, mount: mounted.mount, allowEmpty: mounted.allowEmpty },
 		state
 	});
 	let result = await attempt(input);

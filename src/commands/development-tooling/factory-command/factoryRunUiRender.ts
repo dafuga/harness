@@ -12,7 +12,7 @@ export async function renderPart(
 	root: string,
 	modules: Map<string, string>,
 	part: string,
-	{ fixture, mount }: Awaited<ReturnType<typeof uiPartMount>>,
+	{ fixture, mount, allowEmpty }: Awaited<ReturnType<typeof uiPartMount>>,
 	state = 'default'
 ) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
@@ -58,9 +58,17 @@ export async function renderPart(
 						if (message.type() === 'error') record('console', message.text());
 					});
 					try {
-						const shots = await captureUiPart(page, part, fixture, mount, state, (vp) => {
-							currentViewport = vp;
-						});
+						const shots = await captureUiPart(
+							page,
+							part,
+							fixture,
+							mount,
+							state,
+							(vp) => {
+								currentViewport = vp;
+							},
+							Boolean(allowEmpty)
+						);
 						if (errors.size) {
 							const summary = details.join('; ');
 							throw Object.assign(

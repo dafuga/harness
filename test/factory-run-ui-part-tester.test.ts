@@ -600,4 +600,24 @@ test('mounts visualFixture props for components using imported prop type files',
 	);
 	expect(mounted.fixture).toBe(true);
 	expect(mounted.entry).toContain('Pending');
+
+	// Brand-new component (no resolvedFields from planCommit yet) using ./Foo.types
+	const newMounted = await uiPartMount(
+		{ part: 'Shell', target: bound.target, state: 'empty', planSha256, visualFixture: { ...bound, state: 'empty', props: { label: '' }, visualFixtureSha256: computeVisualFixtureSha256({ ...bound, state: 'empty', props: { label: '' } }) } },
+		bound.target,
+		source,
+		false
+	);
+	expect(newMounted.fixture).toBe(true);
+	expect(newMounted.allowEmpty).toBe(true);
+
+	const badBound = { ...bound, props: { undeclared: 'x' } };
+	await expect(
+		uiPartMount(
+			{ part: 'Shell', target: bound.target, state: 'populated', planSha256, visualFixture: { ...badBound, visualFixtureSha256: computeVisualFixtureSha256(badBound) } },
+			bound.target,
+			source,
+			false
+		)
+	).rejects.toMatchObject({ code: 'PART_REVIEW_FAILED' });
 });

@@ -1,7 +1,12 @@
+import ts from 'typescript';
 import { z } from 'zod';
 import { uiVisualFixtureProps } from './factoryRunUiVisualFixture';
 import { frame, reviewedProps } from './factoryUiReviewedProps';
-import { uiProps } from './factoryUiProps';
+import { uiInstance, uiProps } from './factoryUiProps';
+import {
+	propsDeclaration,
+	propsType
+} from '../../../services/development-tooling/source-index-service/componentSyntax';
 
 const snippet = z.strictObject({ snippetText: z.string().regex(/\S/) });
 const forbiddenKeys = new Set(['__proto__', 'prototype', 'constructor']);
@@ -82,6 +87,55 @@ function matchesFieldType(type: string, value: unknown): boolean {
 	if (type.startsWith('{') && type.endsWith('}')) return isPlainObject(value);
 	return value !== null && value !== undefined;
 }
+function isEmptyFixtureValue(value: unknown): boolean {
+	return value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
+}
+
+function importedTypePropNames(source: string): ReturnType<typeof uiProps> | undefined {
+	const file = uiInstance(source);
+	if (!file) return undefined;
+	const node = propsDeclaration(file);
+	if (!node || !ts.isObjectBindingPattern(node.name)) return undefined;
+	const typeNode = propsType(node);
+	if (!typeNode || !ts.isTypeReferenceNode(typeNode) || !ts.isIdentifier(typeNode.typeName))
+		return undefined;
+	const typeName = typeNode.typeName.text;
+	const imported = file.statements.some((stmt) => {
+		if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) return false;
+		const spec = stmt.moduleSpecifier.text;
+		if (!/^\.\/[\w.-]+\.types(?:\.ts)?$/.test(spec)) return false;
+		const named = stmt.importClause?.namedBindings;
+		if (!named || !ts.isNamedImports(named)) return false;
+		return named.elements.some((el) => el.name.text === typeName);
+	});
+	if (!imported) return undefined;
+	const result: ReturnType<typeof uiProps> = [];
+	for (const entry of node.name.elements) {
+		if (entry.dotDotDotToken) return undefined;
+		const keyNode = entry.propertyName ?? entry.name;
+		if (!ts.isIdentifier(keyNode)) return undefined;
+		result.push({ name: keyNode.text, type: 'unknown', optional: true });
+	}
+	return result.length ? result : undefined;
+}
+
+function resolveMountFields(
+	target: string,
+	source: string,
+	resolvedFields?: ReturnType<typeof uiProps>
+): ReturnType<typeof uiProps> {
+	const reviewed = reviewedProps(target, source);
+	if (reviewed) return reviewed;
+	if (resolvedFields) return resolvedFields;
+	try {
+		return uiProps(source);
+	} catch (error) {
+		const fallback = importedTypePropNames(source);
+		if (fallback) return fallback;
+		throw error;
+	}
+}
+
 function mountData(
 	target: string,
 	source: string,
@@ -92,7 +146,7 @@ function mountData(
 	const parsed = z.record(z.string(), z.json()).safeParse(selected);
 	if (!parsed.success) failMount('Invalid visual fixture props');
 	const props = parsed.data;
-	const fields = reviewedProps(target, source) ?? resolvedFields ?? uiProps(source);
+	const fields = resolveMountFields(target, source, resolvedFields);
 	const snippets: string[] = [];
 	for (const [name, value] of Object.entries(props)) {
 		const field = fields.find((f) => f.name === name);
@@ -147,8 +201,13 @@ export async function uiPartMount(
  props[name]=createRawSnippet(()=>({render:()=>"<span>"+text+"</span>"}));
  }
  mount(App,{target:${mountTarget},props});`;
+	const state = typeof request.state === 'string' ? request.state.trim() : '';
+	const propValues = Object.values(props);
+	const allowEmpty =
+		!pageSlot && state === 'empty' && propValues.length > 0 && propValues.every(isEmptyFixtureValue);
 	return {
 		fixture: true,
+		allowEmpty,
 		entry,
 		mount:
 			pageSlot ||

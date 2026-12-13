@@ -131,11 +131,13 @@ async function observe(
 		fixture,
 		mount,
 		state,
+		allowEmpty,
 		onViewport
 	}: {
 		fixture: boolean;
 		mount?: Parameters<typeof verifyPageContent>[3];
 		state: string;
+		allowEmpty?: boolean;
 		onViewport?: (vp: string) => void;
 	}
 ) {
@@ -157,6 +159,8 @@ async function observe(
 		if (fixture && mount && isVaultClearance(part, mount.target)) {
 			await verifyClearance(page, mount.props);
 			expected.meaningful = false;
+		} else if (fixture && allowEmpty && state === 'empty' && matches.length === 1 && !matches[0].meaningful) {
+			expected.meaningful = false;
 		}
 		const core = matches.map(({ part: p, visible, meaningful, fits }) => ({
 			part: p,
@@ -171,7 +175,7 @@ async function observe(
 		if (mount) await verifyPageContent(page, part, width, mount);
 		const isHeading = part.endsWith('Heading');
 		const isPage = !isHeading && (part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target)));
-		if (isHeading || isPage || part.endsWith('Shell')) {
+		if ((isHeading || isPage || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {
 			const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
 			const expectedTitle =
 				isHeading && typeof mount?.props?.title === 'string' && mount.props.title.trim()
@@ -204,14 +208,15 @@ export async function captureUiPart(
 	fixture: boolean,
 	mount?: Parameters<typeof verifyPageContent>[3],
 	state = 'default',
-	onViewport?: (vp: string) => void
+	onViewport?: (vp: string) => void,
+	allowEmpty = false
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	const shots = [];
 	const failures: Array<{ error: unknown; message: string }> = [];
 	for (const size of sizes) {
 		try {
-			shots.push(await observe(page, part, size, { fixture, mount, state, onViewport }));
+			shots.push(await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport }));
 		} catch (error) {
 			failures.push({
 				error,
