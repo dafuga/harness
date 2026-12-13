@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "workflow.agents-providers-run-xfeed",
+	"uid": "u_wqj4w5kpog",
+	"kind": "workflow",
+	"title": "runXFeed",
+	"responsibility": "Executes `harness x feed` via createXFeedProvider and XFeedService and writes JSON or text output.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/workflows/agents-providers/runXFeed.ts",
+			"src/workflows/agents-providers/runXFeed.types.ts"
+		],
+		"symbols": ["runXFeed", "RunXFeedOptions"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "runXFeed.options",
+				"type": "RunXFeedOptions",
+				"required": true,
+				"description": "Feed source, window, limit, JSON flag, and optional environment/clock/stream overrides."
+			}
+		],
+		"outputs": [
+			{
+				"name": "runXFeed",
+				"type": "Promise<number>",
+				"description": "Process exit code (0 on success, 1 on structured JSON failure)."
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "Propagated when a failure occurs without `--json`; `--json` emits structured error JSON and returns 1."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "runXFeed",
+				"inputs": [
+					{
+						"name": "runXFeed.options",
+						"type": "RunXFeedOptions",
+						"required": true,
+						"description": "Feed source, window, limit, JSON flag, and optional environment/clock/stream overrides."
+					}
+				],
+				"outputs": [
+					{
+						"name": "runXFeed",
+						"type": "Promise<number>",
+						"description": "Process exit code (0 on success, 1 on structured JSON failure)."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Propagated when `--json` is false."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-x-feed-adapter-create-xfeed-provider",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-xfeed",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/workflows/agents-providers/runXFeed.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/workflows/agents-providers/runXFeed.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

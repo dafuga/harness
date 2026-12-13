@@ -4,8 +4,8 @@
 	"uid": "u_yjorl3yung",
 	"kind": "service",
 	"title": "XFeedService",
-	"responsibility": "Owns the XFeedService service workflow.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Provides read-only X feed reads and the read_my_x_feed broker tool over an XFeedProvider adapter.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["src/services/agents-providers/XFeedService.ts"],
@@ -16,7 +16,8 @@
 			"XFeedService.constructor",
 			"XFeedService.read",
 			"XFeedService.agentTool",
-			"xFeedSource"
+			"xFeedSource",
+			"xFeedRequest"
 		]
 	},
 	"contract": {
@@ -24,18 +25,22 @@
 		"inputs": [
 			{
 				"name": "XFeedService.constructor.options",
-				"type": "{ development: boolean; mock: boolean; mockCase?: XFeedMockCase }",
-				"required": true
+				"type": "XFeedServiceOptions",
+				"required": true,
+				"description": "Provider or development mock configuration, clock override, and log sink."
 			},
 			{
-				"name": "XFeedService.read.source",
-				"type": "XFeedSource",
-				"required": true
+				"name": "XFeedService.read.target",
+				"type": "XFeedSource | XFeedRequest",
+				"required": true,
+				"description": "Feed source name or request object specifying source, optional since window, and optional limit."
 			},
 			{
 				"name": "XFeedService.read.assertCurrent",
 				"type": "() => void",
-				"required": false
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional grant recheck callback invoked at the read boundary."
 			},
 			{
 				"name": "xFeedSource.input",
@@ -43,60 +48,80 @@
 				"required": true,
 				"description": "Model-supplied tool input is checked at runtime and must name exactly one known source.",
 				"unknownReason": "Model-supplied tool input is checked at runtime and must name exactly one known source."
+			},
+			{
+				"name": "xFeedRequest.input",
+				"type": "unknown",
+				"required": true,
+				"description": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields.",
+				"unknownReason": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields."
 			}
 		],
 		"outputs": [
 			{
 				"name": "xFeedToolName",
-				"type": "unknown"
+				"type": "string",
+				"description": "Registered agent broker tool name (read_my_x_feed)."
 			},
 			{
 				"name": "XFeedService.read",
-				"type": "Promise<XFeedSnapshot>"
+				"type": "Promise<XFeedSnapshot>",
+				"description": "Normalized snapshot of parsed posts with source, mock flag, and optional window/limit metadata."
 			},
 			{
 				"name": "XFeedService.agentTool",
-				"type": "AgentToolDefinition"
+				"type": "AgentToolDefinition",
+				"description": "Read-only network-read agent broker tool definition."
 			},
 			{
 				"name": "xFeedSource",
-				"type": "XFeedSource | undefined"
+				"type": "XFeedSource | undefined",
+				"description": "Validated single-key feed source or undefined."
+			},
+			{
+				"name": "xFeedRequest",
+				"type": "XFeedRequest | undefined",
+				"description": "Validated feed request or undefined when input is invalid."
 			}
 		],
 		"errors": [
 			{
-				"name": "XFeedReadError",
+				"name": "XFeedError",
 				"type": "thrown",
-				"description": "Mock mode is off outside development, or the reply is unavailable or unreadable."
+				"description": "Mock mode is off outside development, arguments are invalid, or the provider returned an unavailable/blocked/unreadable feed."
 			}
 		],
-		"errorStatus": "unknown",
+		"errorStatus": "declared",
 		"operations": [
 			{
 				"name": "XFeedService.read",
 				"inputs": [
 					{
-						"name": "XFeedService.read.source",
-						"type": "XFeedSource",
-						"required": true
+						"name": "XFeedService.read.target",
+						"type": "XFeedSource | XFeedRequest",
+						"required": true,
+						"description": "Feed source name or request object specifying source, optional since window, and optional limit."
 					},
 					{
 						"name": "XFeedService.read.assertCurrent",
 						"type": "() => void",
-						"required": false
+						"required": false,
+						"default": "undefined (omitted)",
+						"description": "Optional grant recheck callback invoked at the read boundary."
 					}
 				],
 				"outputs": [
 					{
 						"name": "XFeedService.read",
-						"type": "Promise<XFeedSnapshot>"
+						"type": "Promise<XFeedSnapshot>",
+						"description": "Normalized snapshot of parsed posts with source, mock flag, and optional window/limit metadata."
 					}
 				],
 				"errors": [
 					{
-						"name": "XFeedReadError",
+						"name": "XFeedError",
 						"type": "thrown",
-						"description": "Mock mode is off outside development, or the reply is unavailable or unreadable."
+						"description": "Invalid arguments or unavailable, blocked, or unreadable feed."
 					}
 				],
 				"errorStatus": "declared"
@@ -107,11 +132,12 @@
 				"outputs": [
 					{
 						"name": "XFeedService.agentTool",
-						"type": "AgentToolDefinition"
+						"type": "AgentToolDefinition",
+						"description": "Read-only network-read agent broker tool definition."
 					}
 				],
 				"errors": [],
-				"errorStatus": "none-found"
+				"errorStatus": "declared"
 			},
 			{
 				"name": "xFeedSource",
@@ -127,11 +153,33 @@
 				"outputs": [
 					{
 						"name": "xFeedSource",
-						"type": "XFeedSource | undefined"
+						"type": "XFeedSource | undefined",
+						"description": "Validated single-key feed source or undefined."
 					}
 				],
 				"errors": [],
-				"errorStatus": "unknown"
+				"errorStatus": "declared"
+			},
+			{
+				"name": "xFeedRequest",
+				"inputs": [
+					{
+						"name": "xFeedRequest.input",
+						"type": "unknown",
+						"required": true,
+						"description": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields.",
+						"unknownReason": "Model-supplied tool input is checked at runtime against allowed source, since, and limit fields."
+					}
+				],
+				"outputs": [
+					{
+						"name": "xFeedRequest",
+						"type": "XFeedRequest | undefined",
+						"description": "Validated feed request or undefined when input is invalid."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -140,8 +188,9 @@
 				"inputs": [
 					{
 						"name": "XFeedService.constructor.options",
-						"type": "{ development: boolean; mock: boolean; mockCase?: XFeedMockCase }",
-						"required": true
+						"type": "XFeedServiceOptions",
+						"required": true,
+						"description": "Provider or development mock configuration, clock override, and log sink."
 					}
 				],
 				"outputs": [
@@ -152,9 +201,9 @@
 				],
 				"errors": [
 					{
-						"name": "XFeedReadError",
+						"name": "XFeedError",
 						"type": "thrown",
-						"description": "Mock mode is off outside development, or the reply is unavailable or unreadable."
+						"description": "Mock mode is off outside development without an injected provider."
 					}
 				],
 				"errorStatus": "declared"
@@ -162,6 +211,21 @@
 		]
 	},
 	"dependencies": [
+		{
+			"unit": "adapter.agents-providers-mock-xfeed",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-project-assistant-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-x-digest-types",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "service.agents-providers-agent-tool-safety",
 			"via": "import",
@@ -173,12 +237,17 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "service.agents-providers-x-feed-service-mock-xfeed",
+			"unit": "service.agents-providers-x-feed-service-parse-xfeed-since",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-xfeed-error",
 			"via": "import",
 			"origin": "derived"
 		}

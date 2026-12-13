@@ -59,6 +59,11 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "command.agents-providers-x",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
 			"unit": "command.agents-providers-xdigest",
 			"via": "dynamic-import",
 			"origin": "derived"

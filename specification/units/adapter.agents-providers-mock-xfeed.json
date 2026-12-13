@@ -1,0 +1,145 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.agents-providers-mock-xfeed",
+	"uid": "u_zikyju3vra",
+	"kind": "adapter",
+	"title": "MockXFeedAdapter",
+	"responsibility": "Adapts static mockXFeed fixtures behind the XFeedProvider interface.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/agents-providers/MockXFeedAdapter.ts",
+			"src/adapters/agents-providers/MockXFeedAdapter.types.ts"
+		],
+		"symbols": [
+			"MockXFeedAdapter",
+			"MockXFeedAdapter.constructor",
+			"MockXFeedAdapter.readFeed",
+			"MockXFeedAdapterOptions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "MockXFeedAdapter.constructor.options",
+				"type": "MockXFeedAdapterOptions",
+				"required": false,
+				"default": {},
+				"description": "Optional fixture case selector."
+			},
+			{
+				"name": "MockXFeedAdapter.readFeed.source",
+				"type": "XFeedReadableSource",
+				"required": true,
+				"description": "Target readable feed source."
+			},
+			{
+				"name": "MockXFeedAdapter.readFeed.now",
+				"type": "Date",
+				"required": true,
+				"description": "Clock timestamp used to anchor fixture post times."
+			}
+		],
+		"outputs": [
+			{
+				"name": "MockXFeedAdapter.readFeed",
+				"type": "Promise<unknown>",
+				"description": "Raw untrusted fixture rows or malformed payload."
+			}
+		],
+		"errors": [
+			{
+				"name": "XFeedError",
+				"type": "thrown",
+				"description": "Thrown when the configured mockCase models unavailable, rate-limited, signed-out, or site-check."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "MockXFeedAdapter.readFeed",
+				"inputs": [
+					{
+						"name": "MockXFeedAdapter.readFeed.source",
+						"type": "XFeedReadableSource",
+						"required": true,
+						"description": "Target readable feed source."
+					},
+					{
+						"name": "MockXFeedAdapter.readFeed.now",
+						"type": "Date",
+						"required": true,
+						"description": "Clock timestamp used to anchor fixture post times."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MockXFeedAdapter.readFeed",
+						"type": "Promise<unknown>",
+						"description": "Raw untrusted fixture rows or malformed payload."
+					}
+				],
+				"errors": [
+					{
+						"name": "XFeedError",
+						"type": "thrown",
+						"description": "Thrown when the configured mockCase models unavailable, rate-limited, signed-out, or site-check."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "MockXFeedAdapter.constructor",
+				"inputs": [
+					{
+						"name": "MockXFeedAdapter.constructor.options",
+						"type": "MockXFeedAdapterOptions",
+						"required": false,
+						"default": {},
+						"description": "Optional fixture case selector."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MockXFeedAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "service.agents-providers-x-feed-service-mock-xfeed",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-x-feed-service-x-feed-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/agents-providers/MockXFeedAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/agents-providers/MockXFeedAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -19,10 +19,10 @@ const post = (id: string, likes = 0, text = `post ${id}`): XPost => ({
 	id,
 	author: `user${id}`,
 	name: `User ${id}`,
+	time: 'not recorded',
 	text,
-	likes,
-	reposts: 0,
-	replies: 0
+	link: `https://x.com/user${id}/status/${id}`,
+	counts: { likes, reposts: 0, replies: 0 }
 });
 const read: XReadResult = {
 	status: 'ok',
