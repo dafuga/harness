@@ -89,3 +89,33 @@ echo "$@" >> "$HOME/calls"
 	};
 	return { ...mock, status, request };
 }
+
+export function hydrogenFixture() {
+	const fixture = subscription();
+	const model = 'gemini-4-hydrogen';
+	const request = {
+		model,
+		stepId: 'infer-data',
+		effort: 'medium',
+		maxBudgetUsd: 1,
+		prompt: 'Private plan',
+		schema: z.object({ draft: z.string() }),
+		onUsage: vi.fn()
+	};
+	vi.stubEnv('GEMINI_API_KEY', 'synthetic').stubEnv('GOOGLE_API_KEY', 'synthetic');
+	writeFileSync(
+		join(fixture.root, 'agy'),
+		`#!/bin/sh
+[ -z "$GOOGLE_API_KEY$GEMINI_API_KEY$OPENAI_API_KEY" ] || exit 1
+echo "$@" >> "$HOME/agy-calls"
+/bin/cat > "$HOME/input"
+if [ -f artboard.png ]; then
+ echo "$PWD/artboard.png" > "$HOME/image-path"
+ /usr/bin/base64 -i artboard.png | /usr/bin/tr -d '\\n' > "$HOME/pixels"
+fi
+/bin/cat "$HOME/reply"
+`,
+		{ mode: 0o700 }
+	);
+	return { ...fixture, model, request };
+}

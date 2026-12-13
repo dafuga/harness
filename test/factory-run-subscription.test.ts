@@ -1,7 +1,7 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
 import {
 	repos,
+	hydrogenFixture,
 	haiku,
 	subscription,
 	claudeSubscription
@@ -167,28 +167,7 @@ it('stops on Claude usage limits without retry or private output', async () => {
 });
 
 it('pins Hydrogen medium with credits disabled and refuses substitution or fallback', async () => {
-	const { caller, root, read, set } = subscription();
-	const model = 'gemini-4-hydrogen';
-	const request = {
-		model,
-		stepId: 'infer-data',
-		effort: 'medium',
-		maxBudgetUsd: 1,
-		prompt: 'Private plan',
-		schema: z.object({ draft: z.string() }),
-		onUsage: vi.fn()
-	};
-	vi.stubEnv('GEMINI_API_KEY', 'synthetic').stubEnv('GOOGLE_API_KEY', 'synthetic');
-	writeFileSync(
-		join(root, 'agy'),
-		`#!/bin/sh
-[ -z "$GOOGLE_API_KEY$GEMINI_API_KEY$OPENAI_API_KEY" ] || exit 1
-echo "$@" >> "$HOME/agy-calls"
-/bin/cat > "$HOME/input"
-/bin/cat "$HOME/reply"
-`,
-		{ mode: 0o700 }
-	);
+	const { caller, read, set, request, model } = hydrogenFixture();
 	const init = JSON.stringify({ event: 'init', init: { model: model + '-medium' } });
 	const result = JSON.stringify({
 		event: 'result',
@@ -205,6 +184,36 @@ echo "$@" >> "$HOME/agy-calls"
 	expect(read('agy-calls')).not.toContain(request.prompt);
 	expect(read('input')).toContain(request.prompt);
 	expect(request.onUsage).toHaveBeenCalledWith(model, expect.any(Object));
+	const spec = { name: 'UIPlanFactory', steps: [] };
+	const tally = { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] };
+	const step = { id: 'review-crops', outputs: ['draft'] };
+	const review = paidStepModel(
+		{ spec, caller, tally, ledger: runLedger(spec) },
+		step,
+		{ model, effort: 'medium' },
+		{ draft: 'ok' }
+	);
+	const png =
+		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+	const input = { prompt: 'Review', facts: { 'rendered artboard': { png } } };
+	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	const tool = (Path: string) =>
+		JSON.stringify({
+			event: 'step_update',
+			step_update: {
+				step_type: 'tool',
+				state: 'DONE',
+				tool_name: 'read_file',
+				tool_info: { parameters: { Path } }
+			}
+		});
+	set('reply', [init, tool('other.png'), result].join('\n'));
+	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	set('reply', [init, tool('artboard.png'), result].join('\n'));
+	await expect(review(input)).resolves.toEqual({ draft: 'ready' });
+	expect(read('pixels')).toBe(png);
+	expect(read('input')).not.toContain(png);
+	expect(existsSync(read('image-path').trim())).toBe(false);
 	for (const bad of [
 		init.replace('medium', 'high') + '\n' + result,
 		result,
