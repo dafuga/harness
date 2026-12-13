@@ -131,8 +131,14 @@ export function scalarProp(binding: HubAssemblyBinding, value: unknown): string 
 	return value;
 }
 
-/** Request descriptor a step may return: an /api/ method+path, executed via the adapter. */
-function requestDescriptor(value: unknown): { method: string; path: string } | null {
+/**
+ * Request descriptor a step may return: an /api/ method+path, executed via the
+ * adapter. A record `body` rides along unchanged for writes such as the
+ * tracker answer; the adapter validates it before anything is sent.
+ */
+function requestDescriptor(
+	value: unknown
+): { method: string; path: string; body?: unknown } | null {
 	if (!isRecord(value)) return null;
 	const method = value.method;
 	const path = value.path ?? value.url ?? value.endpoint;
@@ -140,7 +146,8 @@ function requestDescriptor(value: unknown): { method: string; path: string } | n
 	const upper = method.toUpperCase();
 	if (!/^(GET|POST|PUT|PATCH|DELETE)$/.test(upper)) return null;
 	const clean = path.split(/[?#]/)[0] ?? '';
-	return clean.startsWith('/api/') ? { method: upper, path } : null;
+	if (!clean.startsWith('/api/')) return null;
+	return isRecord(value.body) ? { method: upper, path, body: value.body } : { method: upper, path };
 }
 
 /**

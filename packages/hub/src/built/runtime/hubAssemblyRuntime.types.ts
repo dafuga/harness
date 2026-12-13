@@ -60,7 +60,7 @@ export type HubStepRegistry = Readonly<Record<string, HubStepExecute>>;
  * `localInput` supplies the step-input bag for local-only bindings.
  */
 export interface HubAdapter {
-	request(request: { method: string; path: string }): Promise<unknown>;
+	request(request: { method: string; path: string; body?: unknown }): Promise<unknown>;
 	localInput?(binding: HubAssemblyBinding): Record<string, unknown> | undefined;
 	navigate?(route: string): void;
 }
