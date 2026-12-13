@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "name": "HubhomeFactory",
-  "summary": "Nonvisual runtime HubhomeFactory for the signed-in Harness Hub that loads Agents 4 locally from caller data without I/O.",
+  "summary": "Nonvisual runtime that loads Agents 4 locally for the signed-in Harness Hub from caller-supplied authorized data.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
     "actsFor": "signed-in-user",
     "readableData": [
-      "callerData"
+      "agents4"
     ]
   },
   "budget": {
@@ -18,78 +18,56 @@
   "steps": [
     {
       "id": "load-agents",
-      "summary": "Derive Agents 4 port data locally from caller data with no I/O.",
-      "kind": "ai",
-      "ai": {
-        "model": "none",
-        "effort": "low",
-        "fallbackOrder": [
-          "none"
-        ],
-        "promptFile": "prompts/load-agents.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.01,
-          "perMinuteUsd": 0.01
-        },
-        "timeoutMs": 1000,
-        "validationCheck": {
-          "name": "agents4-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Load Agents 4 from port agents4 locally using only caller-supplied authorized data.",
+      "kind": "code",
       "inputs": [
-        "callerData"
-      ],
-      "outputs": [
         "agents4"
       ],
-      "placement": "client",
+      "outputs": [
+        "loaded-agents"
+      ],
+      "placement": "host:local",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       }
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "callerData",
-        "type": "object",
-        "description": "Typed caller request data for the signed-in Harness Hub."
+        "name": "agents4",
+        "type": "string",
+        "description": "Supplied authorized Agents 4 response data for port agents4."
       }
     ],
     "outputs": [
       {
-        "name": "agents4",
-        "type": "object",
-        "description": "Agents 4 port payload derived locally from caller data."
+        "name": "loaded-agents",
+        "type": "string",
+        "description": "Typed local result derived from supplied Agents 4 data, without simulated success."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The caller request is malformed; rejected without side effects or secret exposure."
+        "when": "The supplied Agents 4 request data is missing or malformed."
       }
     ]
   },
   "states": {
-    "initial": "idle",
+    "initial": "waiting",
     "terminal": [
-      "completed",
+      "loaded",
       "rejected"
     ],
     "nodes": [
       {
-        "id": "idle",
-        "description": "Waiting for a caller request."
+        "id": "waiting",
+        "description": "Waiting for supplied Agents 4 data."
       },
       {
-        "id": "loading",
-        "description": "Deriving Agents 4 data locally from caller data."
-      },
-      {
-        "id": "completed",
-        "description": "Agents 4 data returned to caller."
+        "id": "loaded",
+        "description": "Agents 4 data loaded locally from caller-supplied data."
       },
       {
         "id": "rejected",
@@ -98,17 +76,12 @@
     ],
     "transitions": [
       {
-        "from": "idle",
-        "to": "loading",
-        "on": "load-agents"
+        "from": "waiting",
+        "to": "loaded",
+        "on": "valid-agents4-supplied"
       },
       {
-        "from": "loading",
-        "to": "completed",
-        "on": "success"
-      },
-      {
-        "from": "loading",
+        "from": "waiting",
         "to": "rejected",
         "on": "malformed-request"
       }
@@ -116,26 +89,26 @@
   },
   "flows": [
     {
-      "name": "load-agents-flow",
+      "name": "load-agents",
       "steps": [
         "load-agents"
       ],
-      "description": "Single-step local flow deriving Agents 4 data from caller data."
+      "description": "Load Agents 4 locally from caller-supplied authorized data via port agents4."
     }
   ],
   "failures": [
     {
       "action": "load-agents",
-      "failure": "Malformed caller request",
-      "handling": "Reject without side effects and without exposing secrets or fabricating a response."
+      "failure": "Malformed or missing Agents 4 request data.",
+      "handling": "Reject without side effects and never fabricate a response or expose secrets."
     }
   ],
   "data": [
     {
-      "name": "agents4",
-      "owner": "HubhomeFactory",
+      "name": "loaded-agents",
+      "owner": "signed-in-user",
       "fields": [
-        "agents"
+        "agents4"
       ],
       "persistence": "memory"
     }
