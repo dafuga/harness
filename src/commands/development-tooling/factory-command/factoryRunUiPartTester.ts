@@ -180,6 +180,7 @@ export async function runBoundUiPartTesterWithDeps(
 			localRepoRoot: root,
 			runner: deps.runner,
 			remoteRepoDir: deps.remoteRepoDir ?? process.env.HARNESS_UI_TEST_REPO,
+			commandCommit: deps.commandCommit ?? (deps.env ?? process.env).HARNESS_UI_COMMAND_COMMIT,
 			env: deps.env
 		});
 	} catch (error) {

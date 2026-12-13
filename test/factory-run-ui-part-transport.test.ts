@@ -178,6 +178,26 @@ test('push-plan-commit ships exact commit to bare repo with hooks off and cleanu
 	expect(runGit(bare, ['for-each-ref', '--format=%(refname)', 'refs/harness/ui-plans'])).toBe('');
 });
 
+test('commandCommit pin embeds an immediate remote HEAD parity check in mkdir-remote', () => {
+	const commandCommit = 'f'.repeat(40);
+	const plan = buildUiPartTransportPlan(transportFixture(), {
+		stageDir: stageOf(),
+		localRepoRoot: join(home, 'build-repo'),
+		commandCommit
+	});
+	const mkdirCmd = plan.steps[0].argv.at(-1)!;
+	expect(mkdirCmd).toContain(`git -C "$HOME/projects/harness" rev-parse HEAD`);
+	expect(mkdirCmd).toContain(`'${commandCommit}'`);
+	expect(mkdirCmd).toContain('Command commit mismatch:');
+	expect(mkdirCmd).toContain('mkdir -p');
+	expect(() =>
+		buildUiPartTransportPlan(transportFixture(), {
+			stageDir: stageOf(),
+			commandCommit: 'not-a-sha'
+		})
+	).toThrowError(expect.objectContaining(failed));
+});
+
 function plantSiblings() {
 	const entries = [
 		[join(home, 'keep.txt'), 'home sibling'],

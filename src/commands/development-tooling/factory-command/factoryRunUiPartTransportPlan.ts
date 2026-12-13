@@ -50,7 +50,12 @@ const scp = ['scp', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
 /** Build the fixed argv sequence. Pure: validates tokens, spawns nothing. */
 export function buildUiPartTransportPlan(
 	input: UiPartTransportInput,
-	options: { stageDir: string; localRepoRoot?: string; remoteRepoDir?: string }
+	options: {
+		stageDir: string;
+		localRepoRoot?: string;
+		remoteRepoDir?: string;
+		commandCommit?: string;
+	}
 ): UiPartTransportPlan {
 	const manifest = verifyUiPartProof(input);
 	const stageDir = checkUiPartTransportStageDir(options.stageDir);
@@ -58,9 +63,16 @@ export function buildUiPartTransportPlan(
 	const remoteRepoDir = checkUiPartTransportRepoDir(
 		options.remoteRepoDir ?? UI_PART_DEFAULT_REMOTE_REPO_DIR
 	);
+	const commandCommit =
+		options.commandCommit !== undefined
+			? checkUiPartCommandCommit(options.commandCommit)
+			: undefined;
 	const stage = remoteStage(manifest);
 	const homeStage = `"$HOME/${stage}"`;
 	const planRef = `refs/harness/ui-plans/${manifest.runId}`;
+	const mkdirCmd = commandCommit
+		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage}`
+		: `mkdir -p ${homeStage}`;
 	const pushPlan = [
 		'git',
 		'-C',
@@ -82,7 +94,7 @@ export function buildUiPartTransportPlan(
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}`;
 	const cleanup = `git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} && rm -rf -- ${homeStage}`;
 	const steps: UiPartTransportStep[] = [
-		{ id: 'mkdir-remote', argv: hostWork([...ssh, `mkdir -p ${homeStage}`]) },
+		{ id: 'mkdir-remote', argv: hostWork([...ssh, mkdirCmd]) },
 		{ id: 'push-plan-commit', argv: hostWork(pushPlan) },
 		{
 			id: 'push-bundle',
@@ -122,7 +134,12 @@ function writeStaged(stageDir: string, name: string, text: string) {
 /** Stage bundle+manifest+request under an isolated local temp root. */
 export function stageUiPartBundle(
 	input: UiPartTransportInput,
-	options: { stageDir?: string; localRepoRoot?: string; remoteRepoDir?: string } = {}
+	options: {
+		stageDir?: string;
+		localRepoRoot?: string;
+		remoteRepoDir?: string;
+		commandCommit?: string;
+	} = {}
 ): { stageDir: string; manifest: UiPartTransportManifest; plan: UiPartTransportPlan } {
 	const manifest = verifyUiPartProof(input);
 	const stageDir = options.stageDir
@@ -156,7 +173,8 @@ export function stageUiPartBundle(
 	const plan = buildUiPartTransportPlan(input, {
 		stageDir,
 		localRepoRoot: options.localRepoRoot,
-		remoteRepoDir: options.remoteRepoDir
+		remoteRepoDir: options.remoteRepoDir,
+		commandCommit: options.commandCommit
 	});
 	requireTransport(isDeepStrictEqual(plan.manifest, manifest), 'Plan manifest drift');
 	return { stageDir, manifest, plan };
@@ -202,6 +220,14 @@ export function checkUiPartTransportLocalRepoRoot(repoRoot: string): string {
 	const resolved = resolve(repoRoot);
 	requireTransport(resolved !== sep, 'Local repo root too shallow');
 	return resolved;
+}
+
+export function checkUiPartCommandCommit(value: string): string {
+	requireTransport(
+		typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value),
+		'Invalid command commit'
+	);
+	return value;
 }
 
 export function checkUiPartTransportRepoDir(value: string): string {

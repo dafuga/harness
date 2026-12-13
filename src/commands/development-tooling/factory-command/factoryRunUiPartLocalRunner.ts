@@ -116,6 +116,7 @@ export type BoundUiPartTesterDeps = {
 	isTesterHost?: () => boolean;
 	runner?: UiPartTransportRunner;
 	remoteRepoDir?: string;
+	commandCommit?: string;
 	env?: Record<string, string | undefined>;
 };
 
@@ -243,12 +244,14 @@ export async function runUiPartOverTransport(
 		localRepoRoot?: string;
 		runner?: UiPartTransportRunner;
 		remoteRepoDir?: string;
+		commandCommit?: string;
 		env?: Record<string, string | undefined>;
 	}
 ): Promise<Record<string, unknown>> {
 	const staged = stageUiPartBundle(input, {
 		localRepoRoot: options.localRepoRoot,
-		remoteRepoDir: options.remoteRepoDir
+		remoteRepoDir: options.remoteRepoDir,
+		commandCommit: options.commandCommit
 	});
 	try {
 		const outcome = await executeUiPartTransport(
