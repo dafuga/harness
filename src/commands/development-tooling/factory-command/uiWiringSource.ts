@@ -2,7 +2,7 @@
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 import { z } from 'zod';
-import { draftBindings } from './uiWiringDraft';
+import { draftBindings, isSafePlainRoute } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
 
@@ -114,12 +114,23 @@ function mark(seen: Set<string>, key: string, issues: string[]) {
 	if (seen.has(key)) issues.push('Duplicate binding ' + key);
 	seen.add(key);
 }
-function controls(node: AST.RegularElement, seen: Set<string>, issues: string[]) {
+function controls(
+	node: AST.RegularElement,
+	seen: Set<string>,
+	issues: string[],
+	routes: Map<string, string[]>
+) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
 	const attr = (key: string) => attrs.find((a) => a.name === key);
 	const events = attrs.filter((a) => a.name.toLowerCase().startsWith('on'));
 	const action = literal(attr('data-action'));
-	if (
+	const hrefAttr = attr('href');
+	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
+		const href = literal(hrefAttr);
+		if (!isSafePlainRoute(href)) issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
+		else if (routes.get(href)?.length) mark(seen, routes.get(href)!.shift()!, issues);
+		else issues.push('Unplanned plain route on a: ' + href);
+	} else if (
 		[action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)
 	) {
 		if (!wiredEvent(action, events, attrs))
@@ -141,14 +152,15 @@ function controls(node: AST.RegularElement, seen: Set<string>, issues: string[])
 		else issues.push('Unwired field ' + field);
 	}
 }
-function sourceBindings(source: string, expected: Set<string>) {
+function sourceBindings(source: string, expected: Set<string>, routes: Map<string, string[]>) {
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
 	const props = declared(source);
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	walk(doc.fragment, (n) => {
-		if (n.type === 'RegularElement') controls(n as unknown as AST.RegularElement, seen, issues);
+		if (n.type === 'RegularElement')
+			controls(n as unknown as AST.RegularElement, seen, issues, routes);
 		if (
 			[
 				'OnDirective',
@@ -176,8 +188,11 @@ function sourceBindings(source: string, expected: Set<string>) {
 			issues.push('Hand-written glue: ' + n.type);
 	});
 	for (const key of seen) if (!expected.has(key)) issues.push('Undeclared ' + key);
-	for (const key of expected)
-		if (!seen.has(key) || !props.delete(key.split(' ')[1])) issues.push('Missing ' + key);
+	for (const key of expected) {
+		if (!seen.has(key)) issues.push('Missing ' + key);
+		else if (key.startsWith('route ')) props.delete(key.split(' ')[1]);
+		else if (!props.delete(key.split(' ')[1])) issues.push('Missing ' + key);
+	}
 	for (const prop of props) issues.push('Unmapped prop ' + prop);
 	return issues;
 }
@@ -197,10 +212,16 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 		paths.delete(path);
 		const bindings = plan.bindings.filter((b) => b.component === path);
 		const expected = new Set(bindings.map((b) => b.kind + ' ' + b.prop));
+		const routes = new Map<string, string[]>();
+		for (const b of bindings) {
+			if (b.kind !== 'route') continue;
+			const href = b.route ?? b.step;
+			routes.set(href, [...(routes.get(href) ?? []), 'route ' + b.prop]);
+		}
 		try {
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
-				: sourceBindings(content, expected);
+				: sourceBindings(content, expected, routes);
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
 			issues.push(

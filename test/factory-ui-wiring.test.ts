@@ -246,9 +246,9 @@ test('plain anchors satisfy only exact safe planned routes without callbacks', (
 		expect(verifyUi(plan, wave(source + '<a href="/other">Other</a>')).join()).toContain(
 			'Unplanned plain route on a: /other'
 		);
-		expect(
-			verifyUi(plan, wave(source + '<a href="javascript:alert(1)">X</a>')).join()
-		).toContain('Unsafe plain route on a');
+		expect(verifyUi(plan, wave(source + '<a href="javascript:alert(1)">X</a>')).join()).toContain(
+			'Unsafe plain route on a'
+		);
 		const unsafe = planUi(repo.root, 'Cart', routeInventory, {
 			bindings: [...bindings, { ...route, step: '//evil.example/tasks' }],
 			states

@@ -90,9 +90,17 @@ async function resolvePlan(
 	const kind: 'page' | 'component' = input.kind === 'component' ? 'component' : 'page';
 	const proposal =
 		input.uiWiring ?? mergeInferredProposal(ctx.root, input, inferredWiring(input[infer]));
-	const base = wiring.parse({ ...planUi(ctx.root, target, planningInventory(input), proposal), kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
+	const base = wiring.parse({
+		...planUi(ctx.root, target, planningInventory(input), proposal),
+		kind,
+		model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model)
+	});
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
-	return wiring.parse({ ...base, ...(captured.views.length ? { views: captured.views } : {}), ...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {}) });
+	return wiring.parse({
+		...base,
+		...(captured.views.length ? { views: captured.views } : {}),
+		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
+	});
 }
 async function save(
 	ctx: { root: string; cfg: FactoryRunConfig; run: FactoryRunContext; model?: string },
@@ -126,21 +134,37 @@ function reminderExamples(plan: z.infer<typeof wiring>) {
 		'HubRemindersPage.svelte repeats the row markup. Always show <button type="button" data-action="onOpen" onclick={row.onOpen} disabled={!row.onOpen}>Open</button> in each article. Keep New reminder visible with data-action="onNewReminder". Never gate these controls on optional callback presence.'
 	].join('\n');
 }
+function plainRouteInstruction(plan: z.infer<typeof wiring>) {
+	const routes = plan.bindings.filter((b) => b.kind === 'route');
+	if (!routes.length) return '';
+	return (
+		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use exactly these hrefs and no other href; unplanned, dynamic, script (for example javascript:) and external hrefs are rejected: ' +
+		routes.map((b) => `<a href="${b.route ?? b.step}">${b.label}</a>`).join(' ')
+	);
+}
 export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
 	if (draft)
 		return [
-			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
+			plainRouteInstruction(plan),
 			'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed. Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.',
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
 			'The component path identifies the owner. Every button including disabled and standalone controls needs a literal data-action matching an action prop exactly. A data-field or onclick alone does not declare an action.',
 			JSON.stringify(
-				plan.bindings.map(({ component, kind, label, prop }) => ({ component, kind, label, prop }))
+				plan.bindings.map(({ component, kind, label, prop, route, step }) => ({
+					component,
+					kind,
+					label,
+					prop,
+					...(kind === 'route' ? { href: route ?? step } : {})
+				}))
 			),
 			reminderExamples(plan)
 		].join('\n');
 
 	return [
 		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
+		plainRouteInstruction(plan),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states)
 	].join('\n');

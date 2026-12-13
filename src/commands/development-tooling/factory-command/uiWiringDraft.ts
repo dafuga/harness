@@ -29,6 +29,13 @@ function fields(source: string) {
 	if (!ts.isObjectBindingPattern(d.name)) throw Error();
 	return d.name.elements.map((e) => (e.propertyName ?? e.name).getText());
 }
+export function isSafePlainRoute(value: string) {
+	if (!/^\/[A-Za-z0-9\-._~:\/]*$/.test(value) || value.includes('//')) return false;
+	const parts = value.split('/').slice(1);
+	return parts.every((seg, i) =>
+		seg === '.' || seg === '..' ? false : seg === '' ? i === parts.length - 1 : true
+	);
+}
 const shared = z.object({ shared: z.array(z.object({ path: z.string().optional() })) });
 const tags = ['a', 'button', 'input', 'textarea', 'select', 'form', 'summary'];
 const roles = [
@@ -73,6 +80,11 @@ export function draftBindings(
 	const known = new Set(plan.bindings.map((b) => b.prop));
 	const issues = props.filter((key) => !known.has(key)).map((key) => 'Unmapped prop ' + key);
 	const declared = new Set(plan.bindings.map((b) => b.kind + ' ' + b.prop));
+	const plannedRoutes = new Set(
+		plan.bindings
+			.filter((b) => b.component === path && b.kind === 'route')
+			.map((b) => b.route ?? b.step)
+	);
 	walk(doc.fragment, (n) => {
 		if (
 			['SpreadAttribute', 'OnDirective', 'HtmlTag', 'UseDirective', 'SvelteElement'].includes(
@@ -91,7 +103,15 @@ export function draftBindings(
 			roles.includes(get('role')),
 			attrs.some((a) => a.name.startsWith('on'))
 		].some(Boolean);
-		if ((control || action) && !declared.has('action ' + action))
+		const href = get('href');
+		const plainRoute =
+			el.name === 'a' &&
+			!action &&
+			!attrs.some((a) => a.name.toLowerCase().startsWith('on')) &&
+			attrs.some((a) => a.name === 'href') &&
+			isSafePlainRoute(href) &&
+			plannedRoutes.has(href);
+		if (!plainRoute && (control || action) && !declared.has('action ' + action))
 			issues.push('Undeclared action on ' + el.name);
 		if (
 			(field || ['input', 'select', 'textarea', 'output'].includes(el.name)) &&
