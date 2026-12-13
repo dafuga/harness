@@ -191,3 +191,26 @@ test('fails closed on conflicting duplicate endpoints', () => {
 		"interface A { a: string } interface B { b: string }\napi.get<A>('/api/x');\napi.get<B>('/api/x');\n";
 	expect(() => tempClient(body)).toThrowError(CODE);
 });
+
+test('projects task endpoint paths and data types from typed client calls', () => {
+	const body =
+		api +
+		'interface Task { id: string; title: string; latestNote: string | null } interface Receipt { id: string; status: "queued" }\n' +
+		'async function list(api: BrowserApi) { return api.get<Task[]>("/api/tasks"); }\n' +
+		'async function detail(api: BrowserApi, id: string) { return api.get<Task>(`/api/tasks/${encodeURIComponent(id)}`); }\n' +
+		'async function control(api: BrowserApi, id: string, requestId: string) { return api.send<Receipt>("POST", `/api/tasks/${encodeURIComponent(id)}/control`, { action: "pause", requestId }); }\n' +
+		'async function chat(api: BrowserApi, id: string, requestId: string) { return api.send<Receipt>("POST", `/api/tasks/${encodeURIComponent(id)}/chat`, { message: "hello", requestId }); }';
+	const projection = tempClient(body);
+	expect(projection.endpoints.map((endpoint) => `${endpoint.method} ${endpoint.path}`)).toEqual([
+		'GET /api/tasks',
+		'GET /api/tasks/:id',
+		'POST /api/tasks/:id/chat',
+		'POST /api/tasks/:id/control'
+	]);
+	expect(
+		projection.endpoints.find((endpoint) => endpoint.path === '/api/tasks')?.response
+	).toMatchObject({
+		kind: 'array',
+		variants: [expect.objectContaining({ name: 'Task' })]
+	});
+});

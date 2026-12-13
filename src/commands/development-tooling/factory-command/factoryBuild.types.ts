@@ -180,6 +180,7 @@ export interface FactoryBuildCliOptions {
 	mock?: boolean;
 	resume?: boolean;
 	json?: boolean;
+	assembleTasksApi?: boolean;
 }
 
 export interface FactoryBuildReceipt {

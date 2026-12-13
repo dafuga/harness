@@ -9,6 +9,7 @@ import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
+import { assembleTasksApi, isTasksApiFactory } from './tasksApiAssembly';
 
 async function renderExistingBuild(name: string, out?: string) {
 	if (!out) throw new Error('Use --out with a directory containing the plan and build receipts.');
@@ -32,8 +33,11 @@ async function renderExistingBuild(name: string, out?: string) {
 
 /** Registers `harness build factory <name>`. */
 export function registerFactoryBuild(build: Command): void {
-	build
-		.command('factory <name>')
+	configureFactoryBuild(build.command('factory <name>'));
+}
+
+function configureFactoryBuild(command: Command): void {
+	command
 		.description(
 			'Build the approved factory plan in dependency waves, run each part on its test rows, then open a PR.'
 		)
@@ -51,32 +55,55 @@ export function registerFactoryBuild(build: Command): void {
 			'--render',
 			'Render an existing build receipt and plan from --out without executing steps.'
 		)
+		.option(
+			'--assemble-tasks-api',
+			'Generate typed Tasks API routes and client after a Tasks operation build.'
+		)
 		.option('--resume', 'Reuse already-built steps in --out that pass every judge row right now.')
 		.option('--json', 'Print the complete build receipt as JSON.')
-		.action(async (name: string, options: FactoryBuildCliOptions & { render?: boolean }) => {
-			if (options.render) {
-				await renderExistingBuild(name, options.out);
-				return;
-			}
-			const receipt = await runFactoryBuild(name, {
-				root: process.cwd(),
-				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
-				outDir: options.out,
-				parts: options.parts ? Number(options.parts) : undefined,
-				model: factoryCommandModel(options),
-				maxModel: options.maxModel,
-				mock: options.mock,
-				resume: options.resume,
-				publish: options.publish,
-				sheetPng: true
-			});
-			if (receipt.status === 'failed') process.exitCode = 1;
-			if (options.json) {
-				console.log(JSON.stringify(receipt, null, 2));
-				return;
-			}
-			printBuild(receipt);
-		});
+		.action(async (name: string, options: FactoryBuildCliOptions & { render?: boolean }) =>
+			runBuildCommand(name, options)
+		);
+}
+
+async function runBuildCommand(
+	name: string,
+	options: FactoryBuildCliOptions & { render?: boolean }
+) {
+	if (options.render) {
+		await renderExistingBuild(name, options.out);
+		return;
+	}
+	const receipt = await runFactoryBuild(name, {
+		root: process.cwd(),
+		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+		outDir: options.out,
+		parts: options.parts ? Number(options.parts) : undefined,
+		model: factoryCommandModel(options),
+		maxModel: options.maxModel,
+		mock: options.mock,
+		resume: options.resume,
+		publish: options.publish,
+		sheetPng: true
+	});
+	const tasksApi = await tasksApiResult(name, options.assembleTasksApi);
+	if (tasksApi?.status === 'blocked' || receipt.status === 'failed') process.exitCode = 1;
+	if (options.json)
+		console.log(JSON.stringify({ ...receipt, ...(tasksApi ? { tasksApi } : {}) }, null, 2));
+	else {
+		printBuild(receipt);
+		if (tasksApi) console.log(JSON.stringify({ tasksApi }, null, 2));
+	}
+}
+
+async function tasksApiResult(name: string, requested?: boolean) {
+	if (!requested) return undefined;
+	if (isTasksApiFactory(name)) return assembleTasksApi(process.cwd());
+	return {
+		status: 'blocked' as const,
+		files: [],
+		reason: '--assemble-tasks-api requires a Tasks operation factory.'
+	};
 }
 
 function printBuild(receipt: FactoryBuildReceipt) {

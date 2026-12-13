@@ -17,6 +17,7 @@ const ENTRY_FILES = [
 	'packages/hub/src/components/projects-sessions/hubProjectPartsClient.ts',
 	'packages/hub/src/routes/tracker-overview/overviewClient.ts'
 ];
+const OPTIONAL_ENTRY_FILES = ['packages/hub/src/components/projects-sessions/tasksClient.ts'];
 
 function fail(reason: string): never {
 	return hubRealTypesFail(reason);
@@ -108,7 +109,10 @@ export function projectHubRealTypes(
 	opts: HubRealTypesOptions = {}
 ): HubRealTypesProjection {
 	const abs = resolve(root);
-	const entries = opts.entryFiles ?? ENTRY_FILES;
+	const entries = opts.entryFiles ?? [
+		...ENTRY_FILES,
+		...OPTIONAL_ENTRY_FILES.filter((file) => existsSync(join(abs, file)))
+	];
 	for (const entry of entries) {
 		if (entry.startsWith('/') || entry.split('/').includes('..')) fail(`unsafe Hub entry ${entry}`);
 		if (!existsSync(join(abs, entry))) fail(`missing Hub entry ${entry}`);
