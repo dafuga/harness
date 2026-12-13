@@ -1,23 +1,12 @@
 // @harness-uid u_kw7hf3onif
-import { toCamelCase, toKebabCase, toPascalCase } from '../../../core/case';
+import { toCamelCase, toKebabCase } from '../../../core/case';
 import { resolveStepApiRequest } from './uiWiringApi';
-import {
-	discoverCatalog,
-	endpointToFactoryStep,
-	type DiscoveredEndpoint,
-	type DiscoveredFactory
-} from './uiWiringDiscovery';
-import {
-	collectComponents,
-	isDestructiveStepMatch,
-	isEligibleFactoryPort,
-	isMetaFactory,
-	STATE_TEMPLATES,
-	SVELTE_PATH_RE,
-	toSveltePath
-} from './uiWiringGuard';
+import { discoverCatalog } from './uiWiringDiscovery';
+import { collectComponents, STATE_TEMPLATES, SVELTE_PATH_RE, toSveltePath } from './uiWiringGuard';
 import { inventoryItems, planningInventory } from './uiWiringInventory';
 import { uiStates } from './uiWiringPlan';
+import { matchFactory, selectOwner, tokens } from './uiWiringProposeMatch';
+import { matchTypedEndpoint, typedCatalogue } from './uiWiringTypedBind';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
 const maxPropLength = 72;
@@ -26,14 +15,6 @@ const PROP_FALLBACK: Record<'action' | 'field' | 'route', string> = {
 	field: 'value',
 	route: 'goRoute'
 };
-
-function tokens(text: string): string[] {
-	return text
-		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-		.toLowerCase()
-		.split(/[^a-z0-9]+/)
-		.filter((t) => t.length > 1);
-}
 
 function uniqueProp(
 	used: Set<string>,
@@ -83,103 +64,6 @@ function assignComponent(
 	return best;
 }
 
-const overlap = (list: string[], set: Set<string>) => list.filter((t) => set.has(t)).length;
-
-function scoreCandidate(
-	ownTokens: Set<string>,
-	contextTokens: Set<string>,
-	fac: DiscoveredFactory,
-	step: { id: string; port: string; built?: boolean }
-): number {
-	const portNorm = tokens(step.port);
-	const portHits = overlap(portNorm, ownTokens);
-	const stepHits = overlap(tokens(step.id), ownTokens);
-	if (!portHits && !stepHits) return 0;
-	let score =
-		portHits * 4 +
-		stepHits * 2 +
-		overlap(tokens(fac.name.replace(/Factory$/, '')), contextTokens) * 2;
-	if (portNorm.length && portHits === portNorm.length) score += 10;
-	return score + (step.built || fac.source === 'design' ? 1 : 0);
-}
-
-function bestStepMatch(
-	fac: DiscoveredFactory,
-	own: Set<string>,
-	ctx: Set<string>,
-	meta: { kind: 'action' | 'field'; elementText: string; domainHits: number }
-) {
-	let best: { factory: string; step: string; port: string; score: number } | undefined;
-	for (const step of fac.steps) {
-		for (const portName of meta.kind === 'action' ? step.inputs : step.outputs) {
-			const blocked =
-				meta.kind === 'action' &&
-				isDestructiveStepMatch(meta.elementText, `${step.id} ${portName}`);
-			if (!isEligibleFactoryPort(tokens(portName), own, meta.domainHits, blocked)) continue;
-			const score = scoreCandidate(own, ctx, fac, {
-				id: step.id,
-				port: portName,
-				built: step.built
-			});
-			if (score >= 4 && (!best || score > best.score))
-				best = { factory: fac.name, step: step.id, port: portName, score };
-		}
-	}
-	return best;
-}
-
-function matchFactory(
-	factories: DiscoveredFactory[],
-	own: Set<string>,
-	ctx: Set<string>,
-	meta: { kind: 'action' | 'field'; elementText: string; target: string }
-) {
-	let best: { factory: string; step: string; port: string; score: number } | undefined;
-	for (const fac of factories) {
-		if (isMetaFactory(fac.name, meta.target)) continue;
-		const domainHits = overlap(tokens(fac.name.replace(/Factory$/, '')), ctx);
-		const hit = bestStepMatch(fac, own, ctx, { ...meta, domainHits });
-		if (hit && (!best || hit.score > best.score)) best = hit;
-	}
-	return best ? { factory: best.factory, step: best.step, port: best.port } : undefined;
-}
-
-function matchEndpoint(
-	endpoints: DiscoveredEndpoint[],
-	ownTokens: Set<string>,
-	meta: { kind: 'action' | 'field'; prop: string; elementText: string; target: string }
-) {
-	const { kind, prop, elementText, target } = meta;
-	let best: { endpoint: DiscoveredEndpoint; score: number } | undefined;
-	for (const ep of endpoints) {
-		if (/^\/api\/report/i.test(ep.path) && !/report/i.test(target)) continue;
-		const epTokens = tokens(ep.path);
-		const singular = epTokens.filter(
-			(t) => t.endsWith('s') && ownTokens.has(t.slice(0, -1))
-		).length;
-		const score = overlap(epTokens, ownTokens) + singular;
-		if (score > 0 && (!best || score > best.score)) best = { endpoint: ep, score };
-	}
-	if (!best) return undefined;
-	const candidate = endpointToFactoryStep(best.endpoint, kind, prop);
-	if (
-		kind === 'action' &&
-		isDestructiveStepMatch(elementText, `${candidate.step} ${candidate.port}`)
-	)
-		return undefined;
-	return candidate;
-}
-
-function fallbackOwner(target: string, kind: 'action' | 'field', prop: string) {
-	const domain = toPascalCase(target.replace(/[^A-Za-z0-9]+/g, ' ').trim()) || 'App';
-	const factory = domain.endsWith('Factory') ? domain : domain + 'Factory';
-	return {
-		factory,
-		step: `${kind === 'action' ? 'handle' : 'load'}-${toKebabCase(prop) || 'state'}`,
-		port: prop
-	};
-}
-
 function proposeStates(target: string, kind: 'page' | 'component') {
 	const subject = `${target || 'UI'} ${kind}`;
 	return uiStates.map((name) => {
@@ -188,6 +72,94 @@ function proposeStates(target: string, kind: 'page' | 'component') {
 	});
 }
 
+function componentName(component: string): string {
+	return (
+		component
+			.split('/')
+			.at(-1)
+			?.replace(/\.svelte$/, '') ?? ''
+	);
+}
+function routeBinding(
+	item: ReturnType<typeof inventoryItems>[number],
+	component: string,
+	prop: string
+) {
+	const route = item.route ?? '/' + toKebabCase(item.label || prop);
+	return {
+		...item,
+		component,
+		prop,
+		factory: 'route',
+		step: route,
+		port: 'navigate',
+		apiRequest: 'local only'
+	};
+}
+function applyTypedCatalogue(context: {
+	typed: ReturnType<typeof typedCatalogue>;
+	kind: 'action' | 'field';
+	owner: { factory: string; step: string; port: string };
+	prop: string;
+}) {
+	const { typed, kind, owner, prop } = context;
+	if (!typed) return null;
+	if ('error' in typed)
+		return {
+			owner: { factory: 'unresolved', step: 'unresolved', port: 'unresolved' },
+			apiRequest: 'unresolved'
+		};
+	const hit = matchTypedEndpoint(typed.catalogue, kind, [owner.port, prop]);
+	if (hit === 'ambiguous')
+		return {
+			owner: { factory: 'unresolved', step: 'unresolved', port: 'unresolved' },
+			apiRequest: 'unresolved'
+		};
+	return { owner, apiRequest: hit ? `${hit.method} ${hit.path}` : 'local only' };
+}
+function proposeBinding(
+	item: ReturnType<typeof inventoryItems>[number],
+	context: {
+		kind: 'page' | 'component';
+		target: string;
+		defaultComponent: string;
+		candidates: string[];
+		discovered: ReturnType<typeof discoverCatalog>;
+		typed: ReturnType<typeof typedCatalogue>;
+		usedProps: Set<string>;
+	}
+) {
+	const { kind, target, defaultComponent, candidates, discovered, typed, usedProps } = context;
+	const component = assignComponent(item, defaultComponent, candidates, kind);
+	const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
+	if (item.kind === 'route') return routeBinding(item, component, prop);
+	const elementText = `${item.label} ${item.selector} ${prop}`;
+	const own = new Set(tokens(elementText));
+	const ctx = new Set([...own, ...tokens(`${componentName(component)} ${target}`)]);
+	const factoryOwner = matchFactory(discovered.factories, own, ctx, {
+		kind: item.kind,
+		elementText,
+		target
+	});
+	const owner = selectOwner({
+		factoryOwner,
+		typed,
+		endpoints: discovered.endpoints,
+		own,
+		kind: item.kind,
+		prop,
+		elementText,
+		target
+	});
+	const typedResult = applyTypedCatalogue({ typed, kind: item.kind, owner, prop });
+	if (typedResult)
+		return { ...item, component, prop, ...typedResult.owner, apiRequest: typedResult.apiRequest };
+	const apiRequest = resolveStepApiRequest(
+		{ kind: item.kind, label: item.label, factory: owner.factory, step: owner.step },
+		discovered
+	);
+	return { ...item, component, prop, ...owner, apiRequest };
+}
 export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const target = String(
 		input['validated target name'] ?? input['target name'] ?? input.name ?? 'UI'
@@ -197,31 +169,19 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 	const defaultComp = toSveltePath(explicit || target, kind);
 	const candidates = kind === 'page' ? collectComponents(input) : [];
 	const discovered = discoverCatalog(root, input);
+	const typed = typedCatalogue(root);
 	const usedProps = new Set<string>();
-	const bindings = inventoryItems(planningInventory(input)).map((item) => {
-		const component = assignComponent(item, defaultComp, candidates, kind);
-		const prop = uniqueProp(usedProps, component, item.label || item.selector, item.kind);
-		const compName =
-			component
-				.split('/')
-				.at(-1)
-				?.replace(/\.svelte$/, '') ?? '';
-		if (item.kind === 'route') {
-			const route = item.route ?? '/' + toKebabCase(item.label || prop);
-			return { ...item, component, prop, factory: 'route', step: route, port: 'navigate', apiRequest: 'local only' };
-		}
-		const elementText = `${item.label} ${item.selector} ${prop}`;
-		const own = new Set(tokens(elementText));
-		const ctx = new Set([...own, ...tokens(`${compName} ${target}`)]);
-		const owner =
-			matchFactory(discovered.factories, own, ctx, { kind: item.kind, elementText, target }) ??
-			matchEndpoint(discovered.endpoints, own, { kind: item.kind, prop, elementText, target }) ??
-			fallbackOwner(target, item.kind, prop);
-		const apiRequest = resolveStepApiRequest(
-			{ kind: item.kind, label: item.label, factory: owner.factory, step: owner.step },
-			discovered
-		);
-		return { ...item, component, prop, ...owner, apiRequest };
-	});
+	const context = {
+		kind,
+		target,
+		defaultComponent: defaultComp,
+		candidates,
+		discovered,
+		typed,
+		usedProps
+	};
+	const bindings = inventoryItems(planningInventory(input)).map((item) =>
+		proposeBinding(item, context)
+	);
 	return { bindings, states: proposeStates(target, kind) };
 }

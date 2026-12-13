@@ -1,8 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
-import { resolveOwner } from './uiWiringRegistry';
+import { planBindingRow } from './uiWiringPlanBinding';
+import { typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
 export const uiStates = [
@@ -113,35 +113,9 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		: ['Missing or malformed ownership and state declarations'];
 	const data = parsed.data ?? { bindings: [], states: [] };
 	coverage(items, data, issues);
-	const bindings = data.bindings.flatMap((row) => {
-		if (
-			row.kind !== 'field' &&
-			row.factory !== 'route' &&
-			isDestructiveStepMatch(`${row.label} ${row.selector} ${row.prop}`, `${row.step} ${row.port}`)
-		) {
-			issues.push(
-				`Destructive step ${row.factory}.${row.step} cannot bind to non-destructive element ${row.label}`
-			);
-			return [];
-		}
-		try {
-			return [{ ...row, ...resolveOwner(root, row) }];
-		} catch {
-			issues.push(
-				'Unverified ' +
-					row.kind +
-					' ' +
-					row.label +
-					' → ' +
-					row.factory +
-					' / ' +
-					row.step +
-					' / ' +
-					row.port
-			);
-			return [];
-		}
-	});
+	const typed = typedCatalogue(root);
+	if (typed && 'error' in typed) issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
+	const bindings = data.bindings.flatMap((row) => planBindingRow(root, typed, row, issues));
 	return wiring.parse({
 		version: 1,
 		target,
