@@ -19,6 +19,7 @@ import {
 	uiTestChild
 } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
+import { bindUiRegistryChild, uiRegistryEvidence } from './factoryRunUiRegistryUpdate';
 import type { runFactory } from './factoryRunRunner';
 import type { runFactoryRunStep } from './factoryRunStep';
 
@@ -180,6 +181,7 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 	let moduleChild: Record<string, unknown> | undefined;
 	let moduleInputs: Record<string, unknown> | undefined;
 	let moduleVerified: Record<string, unknown> | undefined;
+	let registryLand: Record<string, unknown> | undefined;
 	const callFactory: FactoryCallFactoryCaller = async (request) => {
 		called = true;
 		const result = await caller(request);
@@ -266,11 +268,35 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 			throw coded('PART_REVIEW_FAILED', 'UI part tester returned no pass result');
 		return result;
 	};
+	const runRegistryUpdate: FactoryOutsideAdapter = async (_family, _action, request) => {
+		// Mock replay answers from scripts or the test adapter; only live landing needs bound proof.
+		if (cfg.mock) return ctx.outsideAdapter('registry', 'update', request);
+		const evidence = uiRegistryEvidence(ctx.bag);
+		if (!isDeepStrictEqual(request.parts, evidence.parts))
+			throw coded('E_BAD_ACTION_REQUEST', 'registry:update parts do not match the tested parts');
+		const verified = await ctx.outsideAdapter(
+			'registry',
+			'update',
+			bindUiRegistryChild(request, evidence, ctx.bag)
+		);
+		if (
+			verified.ok !== true ||
+			verified.codeSha256 !== evidence.codeSha256 ||
+			verified.planSha256 !== evidence.planSha256 ||
+			!isDeepStrictEqual(verified.paths, evidence.paths) ||
+			!isDeepStrictEqual(verified.parts, evidence.parts)
+		)
+			throw coded('E_BAD_ACTION_REQUEST', 'registry:update returned unverified evidence');
+		registryLand = verified;
+		return verified;
+	};
 	const outsideAdapter: FactoryOutsideAdapter = async (family, action, request) => {
 		if (ui && family + ':' + action === 'module-tests:invoke')
 			return runModuleTests(family, action, request);
 		if (ui && family + ':' + action === 'part-tester:run')
 			return runPartTester(family, action, request);
+		if (ui && family + ':' + action === 'registry:update')
+			return runRegistryUpdate(family, action, request);
 		if (ui && family + ':' + action === 'target:prepare')
 			return ctx.outsideAdapter(family, action, {
 				item: ctx.bag.item,
@@ -292,7 +318,36 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 		verified = await ctx.outsideAdapter(family, action, bindUiTestChild(request, child, ctx.bag));
 		return verified;
 	};
-	return { callFactory, outsideAdapter, called: () => called, verified: () => verified };
+	return {
+		callFactory,
+		outsideAdapter,
+		called: () => called,
+		verified: () => verified,
+		registryLand: () => registryLand
+	};
+}
+
+function completeLandedParts(
+	result: Awaited<ReturnType<typeof runFactoryRunStep>>,
+	stepId: string,
+	land: Record<string, unknown> | undefined
+) {
+	if (stepId !== 'land-wave' || result.receipt.status !== 'passed') return;
+	const landed = result.outputs['landed-parts'] as Record<string, unknown> | undefined;
+	if (
+		land &&
+		landed &&
+		isDeepStrictEqual(landed.parts, land.parts) &&
+		(landed.target === undefined || landed.target === land.target)
+	) {
+		result.outputs['landed-parts'] = {
+			...landed,
+			target: land.target,
+			paths: land.paths,
+			codeSha256: land.codeSha256,
+			planSha256: land.planSha256
+		};
+	}
 }
 
 export async function finishFactoryCalls(
@@ -301,6 +356,9 @@ export async function finishFactoryCalls(
 	inputs: Record<string, unknown>,
 	result: Awaited<ReturnType<typeof runFactoryRunStep>>
 ) {
+	// Fill only missing verified fields on landed-parts; a contradictory step
+	// output is left untouched so the TestFactory bind still fails closed.
+	completeLandedParts(result, step.id, calls.registryLand());
 	if (result.receipt.status !== 'passed' || step.kind !== 'call-factory' || !step.callFactory)
 		return;
 	try {

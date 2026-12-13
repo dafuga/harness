@@ -21,6 +21,7 @@ import type { TemporaryRepo } from './support/temporary.types';
 
 const item = 'UI-1042';
 const branch = 'build/' + item;
+const pin = 'b'.repeat(40);
 const header = 'packages/reports/src/Panel.svelte';
 const footer = 'src/Footer.svelte';
 const planSha256 = 'a'.repeat(64);
@@ -56,43 +57,60 @@ const moduleResult = {
 	paths: [header, footer],
 	parts
 };
+const receipt = {
+	item,
+	branch,
+	from: pin,
+	file: 'build.json',
+	status: 'initial',
+	mock: false,
+	parts
+};
 
-function seedReceipt(repo: TemporaryRepo, from: string) {
+function seedReceipt(repo: TemporaryRepo) {
+	writeFileSync(join(repo.root, 'seed.txt'), 'fixture');
+	repo.git('add', '--', 'seed.txt');
+	repo.git('commit', '-qm', 'seed');
 	repo.git('switch', '-qc', branch);
-	writeFileSync(
-		join(repo.root, 'build.json'),
-		JSON.stringify({
-			item,
-			branch,
-			from,
-			file: 'build.json',
-			status: 'initial',
-			mock: false,
-			parts
-		})
-	);
+	writeFileSync(join(repo.root, 'build.json'), JSON.stringify(receipt));
 	repo.git('add', '--', 'build.json');
 	repo.git('commit', '-qm', 'receipt');
 	repo.git('switch', '-q', 'main');
 }
 
-async function workspace(repo: TemporaryRepo, from: string) {
+function evidenceBag(extra: Record<string, unknown> = {}) {
+	return {
+		item,
+		planCommit: pin,
+		'ui-part-code': code,
+		'prepared-targets': prepared,
+		'module-test-result': moduleResult,
+		...extra
+	};
+}
+
+function bound(root: string, bag: ReturnType<typeof evidenceBag>, wanted: string[]) {
+	const evidence = uiRegistryEvidence(bag);
+	return runBoundUiRegistryUpdate(
+		root,
+		bindUiRegistryChild({ parts: wanted }, evidence, bag),
+		join(root, 'out')
+	);
+}
+
+async function workspace(repo: TemporaryRepo) {
 	const out = join(repo.root, 'out');
-	for (const layer of ['designs/factories', 'output/built-factories']) {
+	for (const layer of ['designs/factories', 'output/built-factories'])
 		cpSync(join(layer, 'UIBuildFactory'), join(repo.root, layer, 'UIBuildFactory'), {
 			recursive: true
 		});
-	}
 	const specPath = join(repo.root, 'designs/factories/UIBuildFactory/factory.json');
 	const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 	spec.flows = [{ name: 'registry', steps: ['run-module-unit-tests', 'land-wave'] }];
 	writeFileSync(specPath, JSON.stringify(spec));
-	seedReceipt(repo, from);
+	seedReceipt(repo);
 	const inputs = {
-		item,
-		planCommit: from,
-		'ui-part-code': code,
-		'prepared-targets': prepared,
+		...evidenceBag(),
 		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
 		'part-review-result': {
 			ok: true,
@@ -104,25 +122,17 @@ async function workspace(repo: TemporaryRepo, from: string) {
 				eyeReviewPassed: true
 			}))
 		},
-		'initial-receipt': {
-			item,
-			branch,
-			from,
-			file: 'build.json',
-			status: 'initial',
-			mock: false,
-			parts
-		}
+		'initial-receipt': receipt
 	};
 	return { out, inputs };
 }
 
 test('live land-wave persists verified hashes and completes landed-parts for TestFactory', async () => {
 	await withTempRepo(async (repo) => {
-		const { out, inputs } = await workspace(repo, 'b'.repeat(40));
+		const { out, inputs } = await workspace(repo);
 		const host = hostOutsideAdapter(repo.root, out);
 		const outputs: Record<string, unknown> = {};
-		const receipt = await runFactory('UIBuildFactory', {
+		const receiptRun = await runFactory('UIBuildFactory', {
 			root: repo.root,
 			outDir: out,
 			inputs,
@@ -133,7 +143,7 @@ test('live land-wave persists verified hashes and completes landed-parts for Tes
 					? { ok: true, branch: request.branch }
 					: host(family, action, request)
 		});
-		expect(receipt.status, 'land-wave must pass').toBe('passed');
+		expect(receiptRun.status, 'land-wave must pass').toBe('passed');
 		expect(outputs['landed-parts']).toMatchObject({
 			parts,
 			target: header,
@@ -166,7 +176,7 @@ test('live land-wave persists verified hashes and completes landed-parts for Tes
 
 test('direct host registry:update refuses without runner proof and writes nothing', async () => {
 	await withTempRepo(async (repo) => {
-		seedReceipt(repo, 'b'.repeat(40));
+		seedReceipt(repo);
 		const host = hostOutsideAdapter(repo.root, join(repo.root, 'out'));
 		for (const request of [{}, { parts }, { parts, item }]) {
 			await expect(host('registry', 'update', request)).rejects.toMatchObject({
@@ -181,23 +191,11 @@ test('direct host registry:update refuses without runner proof and writes nothin
 
 test('bound handler refuses tampered parts, wrong code hash, and a mismatched receipt', async () => {
 	await withTempRepo(async (repo) => {
-		const out = join(repo.root, 'out');
-		seedReceipt(repo, 'b'.repeat(40));
-		const bag = {
-			item,
-			planCommit: 'b'.repeat(40),
-			'ui-part-code': code,
-			'prepared-targets': prepared,
-			'module-test-result': moduleResult
-		};
-		const evidence = uiRegistryEvidence(bag);
-		await expect(
-			runBoundUiRegistryUpdate(
-				repo.root,
-				bindUiRegistryChild({ parts: ['Header'] }, evidence, bag),
-				out
-			)
-		).rejects.toMatchObject({ code: 'E_BAD_ACTION_REQUEST' });
+		seedReceipt(repo);
+		const bag = evidenceBag();
+		await expect(bound(repo.root, bag, ['Header'])).rejects.toMatchObject({
+			code: 'E_BAD_ACTION_REQUEST'
+		});
 		let evidenceError: { code?: string } | undefined;
 		try {
 			uiRegistryEvidence({ ...bag, 'ui-part-code': 'tampered' });
@@ -205,30 +203,17 @@ test('bound handler refuses tampered parts, wrong code hash, and a mismatched re
 			evidenceError = error as { code?: string };
 		}
 		expect(evidenceError?.code).toBe('MODULE_UNIT_TESTS_FAILED');
-		const wrongReceipt = uiRegistryEvidence({ ...bag, planCommit: 'c'.repeat(40) });
 		await expect(
-			runBoundUiRegistryUpdate(repo.root, bindUiRegistryChild({ parts }, wrongReceipt, bag), out)
+			bound(repo.root, evidenceBag({ planCommit: 'c'.repeat(40) }), parts)
 		).rejects.toMatchObject({ code: 'INVALID_BUILD_REQUEST' });
-		expect(existsSync(join(out, 'component-registry.json'))).toBe(false);
+		expect(existsSync(join(repo.root, 'out/component-registry.json'))).toBe(false);
 	});
 });
 
 test('bound handler refuses a missing build receipt', async () => {
 	await withTempRepo(async (repo) => {
-		const bag = {
-			item,
-			planCommit: 'b'.repeat(40),
-			'ui-part-code': code,
-			'prepared-targets': prepared,
-			'module-test-result': moduleResult
-		};
-		const evidence = uiRegistryEvidence(bag);
-		await expect(
-			runBoundUiRegistryUpdate(
-				repo.root,
-				bindUiRegistryChild({ parts }, evidence, bag),
-				join(repo.root, 'out')
-			)
-		).rejects.toMatchObject({ code: 'RECEIPT_NOT_FOUND' });
+		await expect(bound(repo.root, evidenceBag(), parts)).rejects.toMatchObject({
+			code: 'RECEIPT_NOT_FOUND'
+		});
 	});
 });

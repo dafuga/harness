@@ -120,7 +120,6 @@ test('refuses invalid item references before looking up a branch', async () => {
 
 test.each([
 	'receipt:write',
-	'registry:update',
 	'registry:settle-parts',
 	'registry:settle',
 	'test:run-part-tester',
@@ -163,6 +162,19 @@ test('module-tests:invoke is wired but refuses direct calls without runner proof
 			});
 		}
 		expect(unwiredOutsideActions(['module-tests:invoke'])).toEqual([]);
+		expect(git('status', '--porcelain')).toBe('');
+	});
+});
+
+test('registry:update is wired but refuses direct calls without runner proof', async () => {
+	await withTempRepo(async ({ root, git }) => {
+		const host = outside(root);
+		for (const request of [{}, { parts: ['card'] }, { item, parts: ['card'] }]) {
+			await expect(host('registry', 'update', request)).rejects.toMatchObject({
+				code: 'E_ACTION_NOT_WIRED'
+			});
+		}
+		expect(unwiredOutsideActions(['registry:update'])).toEqual([]);
 		expect(git('status', '--porcelain')).toBe('');
 	});
 });

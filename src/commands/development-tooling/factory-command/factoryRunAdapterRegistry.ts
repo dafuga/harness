@@ -5,6 +5,7 @@ import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 import { prepareUiTargets } from './factoryRunUiTargets';
+import { runBoundUiRegistryUpdate } from './factoryRunUiRegistryUpdate';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -145,6 +146,7 @@ export const EXTENDED_HANDLERS: Record<
 		const { runBoundUiPartTester } = await import('./factoryRunUiPartTester');
 		return runBoundUiPartTester(root, req, outDir ?? root);
 	},
+	'registry:update': (root, req, outDir) => runBoundUiRegistryUpdate(root, req, outDir),
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.
