@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { withTempRepo } from './support/temporary';
 import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { mergeInferredProposal } from '../src/commands/development-tooling/factory-command/uiWiringManifest';
-import { wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
+import { wiringScreenshotSheet, wiringSheet } from '../src/commands/development-tooling/factory-command/uiWiringSheet';
+import { mediaFacts } from '../src/utils/verification-evidence/mediaFacts';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { measureBindings } from '../src/commands/development-tooling/factory-command/uiWiringMeasure';
 import inputs from '../output/built-factories/UIPlanFactory/plan-ui-mock.inputs.json';
@@ -113,6 +114,14 @@ test('public CLI plan ui generates TaskDetail page (10 markers) + TaskDetailStat
 			expect(html).toContain(attr);
 		}
 		expect(html).toContain('(mock)');
+		const compact = wiringScreenshotSheet(planJson.uiWiring);
+		expect(compact).toContain('Factories used');
+		expect(compact).not.toContain('data-page-composition');
+		expect(compact).not.toContain('data-wiring-panel');
+		expect(compact).not.toContain('TaskDetailFactory');
+		expect(compact).not.toContain('.svelte');
+		const pngInfo = mediaFacts(readFileSync(join(outDir, 'ui-wiring.png')), 'image/png');
+		expect(pngInfo).toMatchObject({ kind: 'image', width: 1440 });
 	}), 15000);
 
 test('flags omitted components, factories, and ownership, requires approval, and labels component scope', () =>

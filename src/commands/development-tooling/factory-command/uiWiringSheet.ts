@@ -130,13 +130,24 @@ export function wiringSheet(plan: z.infer<typeof wiring>) {
  <h2>UI states</h2><section data-ui-states>${statesHtml}</section></main></html>`;
 }
 
+export function wiringScreenshotSheet(plan: z.infer<typeof wiring>) {
+	const e = escape;
+	const summary = reviewSummary(plan);
+	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}${plan.mock ? ' (mock)' : ''}</span></div>`;
+	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>${e(plan.target)} • UI plan</title>
+ <style>body{font:16px/1.45 system-ui;margin:24px auto;padding:0 28px;max-width:1440px;color:#182c3a;background:#f0f4f8}h1{font-size:2.1rem;margin:0 0 .25em}h2{margin:1.25em 0 .6em}small{color:#00746f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}.review-row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;background:#e4eef4;padding:.65rem 1rem;border-radius:.6rem;margin:.75rem 0;font-size:.9rem}${CALLOUT_CSS}</style>
+ <main><small>UI plan · Factories used</small><h1>${e(plan.target)}</h1>
+ ${reviewRow}
+ ${annotatedViewsHtml(plan.views, plan.responsibilities)}</main></html>`;
+}
+
 export async function renderWiringSheetPng(
 	root: string,
 	plan: z.infer<typeof wiring>,
 	outPath: string,
 	width = 1440
 ): Promise<void> {
-	await shootSheetPng(root, wiringSheet(plan), width, outPath);
+	await shootSheetPng(root, wiringScreenshotSheet(plan), width, outPath);
 }
 
 async function writePlanFiles(

@@ -25,7 +25,7 @@ export const CALLOUT_CSS = `
 .view-badge{background:#e4eef4;color:#182c3a;padding:.15rem .55rem;border-radius:999px;font-weight:600;font-size:.76rem}
 .view-badge.amber{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
 .callout-stack{display:grid;grid-template-columns:1fr;gap:1rem;align-items:start}
-@media(min-width:1024px){.callout-stack{grid-template-columns:minmax(0,1fr) 260px}}
+@media(min-width:1024px){.callout-stack{grid-template-columns:minmax(0,1fr) 360px}}
 .callout-canvas{position:relative;width:100%;border:1px solid #cbd5e1;border-radius:.5rem;overflow:hidden;background:#f8fafc;line-height:0}
 .callout-canvas.is-phone{max-width:440px}
 .callout-canvas.is-tablet{max-width:860px}
@@ -33,9 +33,10 @@ export const CALLOUT_CSS = `
 .callout-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .factories-used{border:1px solid #d4dfe6;border-radius:.5rem;padding:.75rem;background:#f8fafc}
 .factories-used h4{margin:0 0 .5rem;font-size:.86rem;text-transform:uppercase;letter-spacing:.05em;color:#182c3a}
-.callout-legend{width:100%;border-collapse:collapse;font-size:.84rem;table-layout:fixed}
-.callout-legend th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#526675;border-bottom:1px solid #d4dfe6;padding:.4rem .35rem;overflow-wrap:anywhere}
-.callout-legend td{padding:.45rem .35rem;border-bottom:1px solid #eef2f6;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.callout-legend{width:100%;border-collapse:collapse;font-size:.84rem}
+.callout-legend th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#526675;border-bottom:1px solid #d4dfe6;padding:.4rem .45rem}
+.callout-legend td{padding:.45rem .45rem;border-bottom:1px solid #eef2f6;vertical-align:middle;overflow-wrap:anywhere}
+@media(min-width:640px){.callout-legend td:nth-child(2){white-space:nowrap}}
 .num-pill{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 .35rem;border-radius:999px;background:#00746f;color:#fff;font-weight:700;font-size:.76rem}
 .num-pill.amber{background:#d97706;color:#fff}
 .status-chip{display:inline-block;padding:.1rem .45rem;border-radius:999px;font-size:.72rem;font-weight:700;background:#e4eef4;color:#182c3a}
@@ -63,8 +64,8 @@ function candidatePositions(b: CalloutBox, r: number): Array<[number, number]> {
 	const midX = b.x + b.width / 2;
 	const midY = b.y + b.height / 2;
 	return [
-		[b.x + r, b.y - d1], [b.x + b.width - r, b.y - d1], [b.x - d1, midY], [b.x + b.width + d1, midY],
-		[b.x + r, b.y + b.height + d1], [b.x + b.width - r, b.y + b.height + d1], [midX, b.y - d1],
+		[b.x - d1, midY], [b.x + b.width + d1, midY], [b.x + b.width - r, b.y - d1], [b.x + r, b.y + b.height + d1],
+		[b.x + b.width - r, b.y + b.height + d1], [b.x + r, b.y - d1], [midX, b.y - d1],
 		[midX, b.y + b.height + d1], [b.x + r, b.y - d2], [b.x + b.width + d2, midY],
 		[b.x - d2, midY], [b.x + r, b.y + b.height + d2]
 	];
@@ -98,13 +99,20 @@ function statusFromFactory(fac: Responsibilities['factories'][number], missing: 
 	return { factoryName: fac.name, status: fac.multipleUses ? 'Shared' : 'Only here', isNew: false };
 }
 
-function resolveFactoryMarker(c: AnnotatedCallout, resp?: Responsibilities): { factoryName: string; status: FactoryStatusLabel; isNew: boolean } | null {
+function resolveFactoryMarker(
+	c: AnnotatedCallout,
+	resp: Responsibilities | undefined,
+	uniqueProps: Set<string>
+): { factoryName: string; status: FactoryStatusLabel; isNew: boolean } | null {
 	if (resp) {
 		const ref = `${c.component}.${c.prop}`;
-		const fac = resp.factories.find((f) => f.bindingRefs.includes(ref) || f.bindingRefs.includes(c.selector));
-		if (fac) return statusFromFactory(fac, c.missing);
-		const own = resp.ownership.find((o) => o.selector === c.selector);
-		if (own?.category === 'ui-only-local-control' || own?.category === 'ui-only-formatting') return null;
+		const fac = resp.factories.find(
+			(f) =>
+				f.bindingRefs.includes(ref) ||
+				f.bindingRefs.includes(c.selector) ||
+				(uniqueProps.has(c.prop) && f.bindingRefs.includes(c.prop))
+		);
+		return fac ? statusFromFactory(fac, c.missing) : null;
 	}
 	return c.missing
 		? { factoryName: c.factory, status: 'New', isNew: true }
@@ -112,10 +120,13 @@ function resolveFactoryMarker(c: AnnotatedCallout, resp?: Responsibilities): { f
 }
 
 function buildViewMarkers(view: AnnotatedView, resp?: Responsibilities) {
+	const propCounts = new Map<string, number>();
+	for (const c of view.callouts) propCounts.set(c.prop, (propCounts.get(c.prop) ?? 0) + 1);
+	const uniqueProps = new Set([...propCounts.entries()].filter(([, n]) => n === 1).map(([p]) => p));
 	const numByFactory = new Map<string, { num: number; status: FactoryStatusLabel; isNew: boolean }>();
 	const markers: FactoryMarker[] = [];
 	for (const c of view.callouts) {
-		const resolved = resolveFactoryMarker(c, resp);
+		const resolved = resolveFactoryMarker(c, resp, uniqueProps);
 		if (!resolved) continue;
 		let entry = numByFactory.get(resolved.factoryName);
 		if (!entry) {
@@ -175,9 +186,8 @@ function renderViewCard(view: AnnotatedView, resp?: Responsibilities): string {
 			return svgCallout(m, badge);
 		})
 		.join('');
-	const sub = view.component ? ` · <code>${esc(view.component)}</code>` : '';
 	return `<div class="view-card" data-annotated-view data-view-id="${esc(view.id)}" data-view-scope="${esc(view.scope)}" data-view-viewport="${esc(view.viewport)}" data-view-target="${esc(view.title)}">
-<div class="view-head"><div><strong>${esc(view.viewport)}</strong> · ${view.width}×${view.height}${sub}</div><div><span class="view-badge">${factories.length} factories</span> ${newBadge}</div></div>
+<div class="view-head"><div><strong>${esc(view.viewport)}</strong> · ${view.width}×${view.height}</div><div><span class="view-badge">${factories.length} factories</span> ${newBadge}</div></div>
 <div class="callout-stack">
 <div class="callout-canvas is-${view.viewport}" data-callout-canvas><img src="${esc(view.imageDataUri)}" alt="${esc(view.title)} (${esc(view.viewport)})" width="${view.width}" height="${view.height}"><svg class="callout-svg" viewBox="0 0 ${view.width} ${view.height}" preserveAspectRatio="xMidYMid meet">${overlays}</svg></div>
 ${factoriesUsedTable(factories)}

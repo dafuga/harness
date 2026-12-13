@@ -110,7 +110,7 @@ async function assertSheetCallouts(browser: Browser, sheetPath: string) {
 			const legend = viewEl.querySelector('[data-callout-legend]')!.getBoundingClientRect();
 			return { canvasW: canvas.width, canvasRight: canvas.right, legendLeft: legend.left };
 		});
-		expect(layout.canvasW).toBeGreaterThanOrEqual(950);
+		expect(layout.canvasW).toBeGreaterThanOrEqual(900);
 		expect(layout.legendLeft).toBeGreaterThanOrEqual(layout.canvasRight - 2);
 		const legendText = await desktopView.locator('[data-callout-legend]').innerText();
 		expect(legendText).toContain('FluoraPlantFactory');
