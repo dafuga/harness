@@ -3,7 +3,7 @@ import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 import { compositionSpecFor } from './uiWiringComposition';
 import { gallerySpecFor } from './uiWiringGallery';
-import { correctCollectionBindings } from './uiWiringCollections';
+import { collectionSpecFor, correctCollectionBindings } from './uiWiringCollections';
 import { correctNeedsBindings } from './uiWiringNeedsCommand';
 import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
@@ -133,8 +133,11 @@ function mergeStates(root: string, target: string, raw: unknown, fallback: Retur
 	}
 	return rebindHubComponentStates(root, target, states);
 }
-function elementKey(b: { kind: string; selector: string }): string {
-	const normalized = normalizeRepeatedSelector(b.selector);
+function elementKey(b: { kind: string; selector: string }, preserveIndexedFields = false): string {
+	const normalized =
+		preserveIndexedFields && b.kind === 'field' && /:nth-(?:of-type|child)\(\d+\)/.test(b.selector)
+			? b.selector.trim()
+			: normalizeRepeatedSelector(b.selector);
 	const id = canonicalSelectorId(normalized);
 	const group = b.kind === 'field' ? 'field' : 'interactive';
 	return id ? `${group} ${id}` : `${b.kind} ${normalized}`;
@@ -187,8 +190,9 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	const usedKeys = new Set<string>(),
 		usedProps = new Set<string>(),
 		bindings = [];
+	const preserveIndexedFields = !collectionSpecFor(target);
 	for (const b of [...fallbackRoutes, ...rawBindings, ...fallbackOther]) {
-		const elKey = elementKey(b),
+		const elKey = elementKey(b, preserveIndexedFields),
 			propKey = `${b.component} ${b.prop}`;
 		if (usedKeys.has(elKey) || usedProps.has(propKey)) continue;
 		usedKeys.add(elKey);

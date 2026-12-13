@@ -942,3 +942,31 @@ test('PageHeading standalone component binds all fields as ui-local without Page
 	);
 	expect(partial.bindings.some((b) => b.selector === 'h1#ny-title' && b.prop === 'title')).toBe(true);
 });
+
+test('Settings preserves distinct nth-of-type field rows and zero-input action SignOut verifies via outputs', async () => {
+	const { resolveOwner } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRegistry'
+	);
+	expect(
+		resolveOwner(process.cwd(), {
+			kind: 'action',
+			factory: 'SignOut',
+			step: 'sign-out',
+			port: 'request'
+		}).module
+	).toContain('SignOut');
+	const page = 'packages/reports/src/built/pages/HubSettingsPage.svelte';
+	const merged = mergeInferredProposal(
+		process.cwd(),
+		{ kind: 'page', 'target name': 'HubSettingsPage', domElements: [] },
+		{
+			bindings: [
+				{ kind: 'field', selector: 'main .settings-row:nth-of-type(1)', label: 'Session', component: page, prop: 'session', factory: 'ReadSession', step: 'read-session', port: 'request', apiRequest: 'local only' },
+				{ kind: 'field', selector: 'main .settings-row:nth-of-type(2)', label: 'Devices', component: page, prop: 'devices', factory: 'ReadDevices', step: 'read-devices', port: 'request', apiRequest: 'local only' },
+				{ kind: 'field', selector: 'main .settings-row:nth-of-type(3)', label: 'Projects', component: page, prop: 'projects', factory: 'ListProjects', step: 'list-projects', port: 'request', apiRequest: 'local only' }
+			],
+			states: []
+		}
+	);
+	expect(merged.bindings.filter((b) => b.selector.startsWith('main .settings-row:nth-of-type('))).toHaveLength(3);
+});

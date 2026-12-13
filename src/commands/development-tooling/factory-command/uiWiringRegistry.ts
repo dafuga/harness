@@ -72,7 +72,7 @@ function hasEntry(source: string, step: string) {
 	);
 }
 function stepPorts(kind: string, found: { inputs: string[]; outputs: string[] }): string[] {
-	if (kind === 'action') return found.inputs;
+	if (kind === 'action') return found.inputs.length ? found.inputs : found.outputs;
 	if (kind === 'route') return [...found.outputs, ...found.inputs];
 	return found.outputs;
 }
