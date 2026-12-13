@@ -217,3 +217,16 @@ test('fixture props use field names, never the display text for a factory bindin
 		}).join(' ')
 	).toContain('handler');
 });
+
+import { withStaticRouteFixtures } from '../src/commands/development-tooling/factory-command/uiWiringStateFixturesValue';
+test('route-only links use an empty prop bag without inventing state for data components', () => {
+	const state = { name: 'loaded', fixtureProps: { [PAGE_COMP]: { title: 'Detail' } } };
+	const routes = [{ kind: 'route', component: CARD_COMP }];
+	expect(withStaticRouteFixtures([state], routes)[0].fixtureProps).toEqual({
+		...state.fixtureProps,
+		[CARD_COMP]: {}
+	});
+	expect(
+		withStaticRouteFixtures([state], [...routes, { kind: 'field', component: CARD_COMP }])
+	).toEqual([state]);
+});

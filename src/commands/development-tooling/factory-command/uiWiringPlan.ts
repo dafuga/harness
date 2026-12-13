@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { withStaticRouteFixtures } from './uiWiringStateFixturesValue';
 import { z } from 'zod';
 import { inventoryItems } from './uiWiringInventory';
 import {
@@ -167,7 +168,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		inventory: items,
 		bindings,
 		components: componentMappings({ bindings }),
-		states: data.states,
+		states: withStaticRouteFixtures(data.states, bindings),
 		issues
 	});
 }

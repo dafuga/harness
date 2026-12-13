@@ -73,3 +73,18 @@ export function canonicalJson(value: unknown): string {
 	}
 	return JSON.stringify(value);
 }
+
+/** A static route takes no data props. Never supply fields for dynamic components. */
+export function withStaticRouteFixtures<T extends { name: string }>(
+	states: T[],
+	bindings: { component: string; kind: string }[]
+): T[] {
+	const routes = new Set(bindings.filter((b) => b.kind === 'route').map((b) => b.component));
+	for (const row of bindings) if (row.kind !== 'route') routes.delete(row.component);
+	if (!routes.size) return states;
+	const empty = Object.fromEntries([...routes].map((path) => [path, {}]));
+	return states.map((state) => {
+		if (!('fixtureProps' in state) || !isPlainObject(state.fixtureProps)) return state;
+		return { ...state, fixtureProps: { ...empty, ...state.fixtureProps } };
+	});
+}
