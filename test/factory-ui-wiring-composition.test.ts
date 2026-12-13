@@ -146,3 +146,137 @@ test('verifyUi rejects a monolith bundle for a Hub page', () => {
 	expect(verifyUi(plan as never, code).join('\n')).toMatch(/monolith/);
 	expect(repoRoot).toContain('');
 });
+
+function composedPlan() {
+	return {
+		version: 1 as const,
+		target: 'HubAgentsPage',
+		inventory: [],
+		bindings: composedRows.map((r) => ({
+			...r,
+			module: 'm',
+			moduleSha256: null,
+			definitionSha256: null
+		})),
+		states: [],
+		issues: []
+	};
+}
+
+function composedBundle(pageSource: string) {
+	return JSON.stringify({
+		files: [
+			{ path: page, content: pageSource },
+			{
+				path: heading,
+				content: `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`
+			},
+			{
+				path: agentCard,
+				content: `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><div data-field="agent">{agent}</div>`
+			}
+		]
+	});
+}
+
+test('typed and draft composition allow exact approved catalog default imports with actual use', () => {
+	const plan = composedPlan();
+	const typedPage = [
+		`<script lang="ts">`,
+		`import type { HubAgentsPageProps } from './HubAgentsPage.types';`,
+		`import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';`,
+		`import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';`,
+		`let {summary, title, agent}: HubAgentsPageProps = $props();`,
+		`</script>`,
+		`<SectionHeading {title} />`,
+		`<HubAgentCard {agent} />`,
+		`<p data-field="summary">{summary}</p>`
+	].join('');
+	expect(verifyUi(plan as never, composedBundle(typedPage))).toEqual([]);
+
+	const draftPage = typedPage.replace(
+		'let {summary, title, agent}: HubAgentsPageProps = $props();',
+		'let {summary = "", title = "", agent = ""}: HubAgentsPageProps = $props();'
+	);
+	expect(verifyUi(plan as never, composedBundle(draftPage), { shared: [] })).toEqual([]);
+});
+
+test('composition rejects unrelated, mismatched, non-default, unused, self and standalone imports in both modes', () => {
+	const plan = composedPlan();
+	const baseHeader = `import type { HubAgentsPageProps } from './HubAgentsPage.types';`;
+	const validHeading = `import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';`;
+	const validCard = `import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';`;
+	const props = `let {summary, title, agent}: HubAgentsPageProps = $props();`;
+	const body = `<SectionHeading {title} /><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`;
+
+	const badPages = [
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}import helper from './helper';${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}import CardFrame from '../components/shared-primitives/CardFrame.svelte';${props}</script>${body}<CardFrame />`,
+		`<script lang="ts">${baseHeader}import SectionHeading from '../wrong/SectionHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}import Heading from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script><Heading {title} /><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`,
+		`<script lang="ts">${baseHeader}import { SectionHeading } from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}import SectionHeading, { extra } from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}import * as SectionHeading from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}${props}</script><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`,
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}${props}</script>${body}<CardFrame />`,
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}let {summary, bogus, title, agent}: HubAgentsPageProps = $props();</script><SectionHeading title={bogus} /><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`
+	];
+
+	for (const bad of badPages) {
+		expect(verifyUi(plan as never, composedBundle(bad)), bad).not.toEqual([]);
+		expect(verifyUi(plan as never, composedBundle(bad), { shared: [] }), bad).not.toEqual([]);
+	}
+
+	const selfImportBundle = JSON.stringify({
+		files: [
+			{
+				path: page,
+				content: `<script lang="ts">${baseHeader}${validHeading}${validCard}${props}</script>${body}`
+			},
+			{
+				path: heading,
+				content: `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';import SectionHeading from './SectionHeading.svelte';let {title}: SectionHeadingProps = $props();</script><SectionHeading {title} /><h1 data-field="title">{title}</h1>`
+			},
+			{
+				path: agentCard,
+				content: `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><div data-field="agent">{agent}</div>`
+			}
+		]
+	});
+	expect(verifyUi(plan as never, selfImportBundle)).not.toEqual([]);
+	expect(verifyUi(plan as never, selfImportBundle, { shared: [] })).not.toEqual([]);
+
+	const cartPlan = { ...plan, target: 'Cart', bindings: [{ ...plan.bindings[2], component: 'src/Cart.svelte' }] };
+	const cartBundle = JSON.stringify({
+		files: [
+			{
+				path: 'src/Cart.svelte',
+				content: `<script lang="ts">import type { CartProps } from './Cart.types';import SectionHeading from '../packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';let {summary}: CartProps = $props();</script><SectionHeading /><p data-field="summary">{summary}</p>`
+			}
+		]
+	});
+	expect(verifyUi(cartPlan as never, cartBundle)).not.toEqual([]);
+	expect(verifyUi(cartPlan as never, cartBundle, { shared: [] })).not.toEqual([]);
+});
+
+test('buildInstructions resolve standalone vs catalog import conflict and preserve navigationEvidencePrompt', async () => {
+	await withTempRepo(async (repo) => {
+		const states = uiStates.map((name) => ({ name, when: 'x ' + name, shows: 'Show x' }));
+		const composed = planUi(repo.root, 'HubAgentsPage', [], { bindings: composedRows, states });
+		for (const draft of [true, false]) {
+			const prompt = buildInstructions(composed, draft);
+			expect(prompt).toContain('SectionHeading');
+			expect(prompt).toContain('HubAgentCard');
+			expect(prompt).not.toContain('Never import another component');
+			expect(prompt).not.toContain('Repeat its markup inside the page');
+			expect(prompt).not.toContain('No runtime imports and no other runtime logic');
+		}
+		const detail = planUi(repo.root, 'HubProjectDetailPage', [], { bindings: [], states });
+		expect(buildInstructions(detail, true)).toContain('Mac window');
+		expect(buildInstructions(detail, false)).toContain('Mac window');
+
+		const standalone = planUi(repo.root, 'Cart', [], { bindings: [], states });
+		expect(buildInstructions(standalone, true)).toContain('Never import another component');
+		expect(buildInstructions(standalone, false)).toContain('No runtime imports and no other runtime logic');
+	});
+});

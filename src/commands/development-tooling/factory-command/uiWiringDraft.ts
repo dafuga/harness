@@ -4,30 +4,42 @@ import ts from 'typescript';
 import { z } from 'zod';
 import { uiInstance } from './factoryUiProps';
 import { propsDeclaration } from '../../../services/development-tooling/source-index-service/componentSyntax';
+import {
+	approvedCatalogComponents,
+	matchCatalogImport,
+	usedCatalogComponents
+} from './uiWiringComposition';
 import type { wiring } from './uiWiringPlan';
 
 // Visual page contracts precede runtime callbacks. Shared primitives have their own
 // pinned API. Page and tile prop names may repeat across the composed page.
-function runtimeImport(s: ts.Statement) {
-	if (!ts.isImportDeclaration(s)) return false;
+function typeOnlyImport(s: ts.ImportDeclaration) {
 	const clause = s.importClause;
-	if (!clause || clause.name) return true;
-	if (clause.isTypeOnly) return false;
+	if (!clause || clause.name) return false;
+	if (clause.isTypeOnly) return true;
 	const list = clause.namedBindings;
 	return (
-		!list ||
-		!ts.isNamedImports(list) ||
-		!list.elements.length ||
-		list.elements.some((e) => !e.isTypeOnly)
+		!!list &&
+		ts.isNamedImports(list) &&
+		list.elements.length > 0 &&
+		list.elements.every((e) => e.isTypeOnly)
 	);
 }
-function fields(source: string) {
+function scriptDetails(source: string, path: string, target: string) {
 	const file = uiInstance(source);
-	const d = file && propsDeclaration(file);
-	if (file?.statements.some(runtimeImport)) return undefined;
-	if (!d) return [];
+	const imported = new Set<string>();
+	if (!file) return { props: [] as string[], imported };
+	const allowed = approvedCatalogComponents(target);
+	for (const s of file.statements) {
+		if (!ts.isImportDeclaration(s) || typeOnlyImport(s)) continue;
+		const match = matchCatalogImport(s, path, allowed);
+		if (!match || imported.has(match.name)) return undefined;
+		imported.add(match.name);
+	}
+	const d = propsDeclaration(file);
+	if (!d) return { props: [] as string[], imported };
 	if (!ts.isObjectBindingPattern(d.name)) throw Error();
-	return d.name.elements.map((e) => (e.propertyName ?? e.name).getText());
+	return { props: d.name.elements.map((e) => (e.propertyName ?? e.name).getText()), imported };
 }
 export function isSafePlainRoute(value: string) {
 	if (!/^\/[A-Za-z0-9\-._~:\/]*$/.test(value) || value.includes('//')) return false;
@@ -73,12 +85,15 @@ export function draftBindings(
 	if (doc.module) return ['Unexpected module script. Use only an instance script.'];
 	if (/\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|import)\s*\(/.test(source))
 		return ['Hand-written network call or dynamic import. Use pinned props only.'];
-	const props = fields(source);
-	if (!props)
+	const details = scriptDetails(source, path, plan.target);
+	if (!details)
 		return ['Unexpected runtime import. Inline the visual markup and use import type only.'];
 	if (isShared(approved, plan, path)) return [];
 	const known = new Set(plan.bindings.map((b) => b.prop));
-	const issues = props.filter((key) => !known.has(key)).map((key) => 'Unmapped prop ' + key);
+	const issues = details.props.filter((key) => !known.has(key)).map((key) => 'Unmapped prop ' + key);
+	const used = usedCatalogComponents(doc.fragment, walk);
+	for (const name of details.imported)
+		if (!used.has(name)) issues.push('Unused catalog component import ' + name);
 	const declared = new Set(plan.bindings.map((b) => b.kind + ' ' + b.prop));
 	const plannedRoutes = new Set(
 		plan.bindings
@@ -86,6 +101,8 @@ export function draftBindings(
 			.map((b) => b.route ?? b.step)
 	);
 	walk(doc.fragment, (n) => {
+		if (n.type === 'Component' && !details.imported.has(String(n.name ?? '')))
+			issues.push('Undeclared component ' + String(n.name ?? ''));
 		if (
 			['SpreadAttribute', 'OnDirective', 'HtmlTag', 'UseDirective', 'SvelteElement'].includes(
 				String(n.type)

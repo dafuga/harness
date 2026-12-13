@@ -8,12 +8,14 @@
 // monolith and is rejected. Shared primitives live in the portable built
 // tree; both the packages/hub and packages/reports built prefixes are
 // accepted while the move completes.
+import { posix } from 'node:path';
+import ts from 'typescript';
 import type {
 	CompositionBindingRow,
 	CompositionRequirement,
 	CompositionSpec
 } from './uiWiringComposition.types';
-import { galleryIssues } from './uiWiringGallery';
+import { galleryIssues, gallerySpecFor } from './uiWiringGallery';
 
 export type { CompositionBindingRow, CompositionRequirement, CompositionSpec };
 
@@ -163,4 +165,57 @@ export function compositionPromptText(target: string): string {
 		),
 		'- The page file renders its heading and cards through those catalog components instead of repeating their markup. Reuse the catalog component; do not re-declare its region on the page component.'
 	].join('\n');
+}
+
+/** Exact approved catalog components for a target across Hub and gallery specs. */
+export function approvedCatalogComponents(target: string): CompositionRequirement[] {
+	const items = [
+		...(compositionSpecFor(target)?.required ?? []),
+		...(gallerySpecFor(target)?.required ?? [])
+	];
+	const seen = new Set<string>();
+	return items.filter((item) => {
+		const key = canonicalComponentPath(item.component);
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+}
+function resolveImportPath(fromPath: string, specifier: string): string | undefined {
+	if (specifier.startsWith('./') || specifier.startsWith('../')) {
+		const resolved = posix.normalize(posix.join(posix.dirname(fromPath), specifier));
+		if (resolved.startsWith('../') || resolved.startsWith('/')) return undefined;
+		return canonicalComponentPath(resolved);
+	}
+	if (specifier.startsWith('$reports/'))
+		return canonicalComponentPath('packages/reports/src/' + specifier.slice('$reports/'.length));
+	if (specifier.startsWith('packages/')) return canonicalComponentPath(specifier);
+	return undefined;
+}
+/** Match a default runtime import against the target's exact approved catalog components. */
+export function matchCatalogImport(
+	statement: ts.ImportDeclaration,
+	fromPath: string,
+	approved: readonly CompositionRequirement[]
+): CompositionRequirement | undefined {
+	const clause = statement.importClause;
+	if (!clause || clause.isTypeOnly || !clause.name || clause.namedBindings) return undefined;
+	if (!ts.isStringLiteral(statement.moduleSpecifier)) return undefined;
+	const resolved = resolveImportPath(fromPath, statement.moduleSpecifier.text);
+	if (!resolved || resolved === canonicalComponentPath(fromPath)) return undefined;
+	const localName = clause.name.text;
+	return approved.find(
+		(req) => canonicalComponentPath(req.component) === resolved && req.name === localName
+	);
+}
+/** Collect Svelte component tag names actually rendered in a parsed fragment. */
+export function usedCatalogComponents(
+	fragment: unknown,
+	walk: (value: unknown, visit: (node: Record<string, unknown>) => void) => void
+): Set<string> {
+	const used = new Set<string>();
+	walk(fragment, (n) => {
+		if (n.type === 'Component' && typeof n.name === 'string') used.add(n.name);
+	});
+	return used;
 }

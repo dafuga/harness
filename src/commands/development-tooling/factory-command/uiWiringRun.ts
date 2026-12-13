@@ -17,7 +17,7 @@ import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
 import { collectionsPromptText } from './uiWiringCollections';
 import { needsPromptForTarget } from './uiWiringNeedsCommand';
-import { compositionPromptText } from './uiWiringComposition';
+import { approvedCatalogComponents, compositionPromptText } from './uiWiringComposition';
 import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
 import { repairUiCode } from './factoryRunUiPrompt';
 import { wireDesignStep } from './uiDesignRun';
@@ -210,11 +210,17 @@ function sourceExample(plan: z.infer<typeof wiring>) {
 		.join('\n');
 }
 export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
-	if (draft)
+	const catalog = approvedCatalogComponents(plan.target);
+	const composed = catalog.length > 0;
+	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
+	if (draft) {
+		const importRule = composed
+			? `Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports are prohibited; only import type and those exact approved catalog component default imports are allowed.`
+			: 'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed.';
 		return [
 			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
 			plainRouteInstruction(plan),
-			'Each file is standalone. Never import another component, even a sibling status card or tile. Repeat its markup inside the page. Only import type is allowed. Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.',
+			`${importRule} Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.`,
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
 			'The component path identifies the owner. Every button including disabled and standalone controls needs a literal data-action matching an action prop exactly. A data-field or onclick alone does not declare an action.',
 			JSON.stringify(
@@ -233,9 +239,13 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 			galleryPromptText(plan.target),
 			collectionsPromptText(plan.target)
 		].join('\n');
+	}
 
+	const runtimeRule = composed
+		? `Return ui-part-code as JSON text {files:[{path,content}]}. Each file has one $props() statement in this exact form with all of that file’s nonroute prop names (plus any planned props forwarded to composed catalog components) and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by its sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports and all other runtime logic are prohibited: no other imports, functions, $state, $derived, $effect or module script.`
+		: "Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script.";
 	return [
-		'Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from \'./<ComponentName>.types\';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script. Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / and /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.',
+		`${runtimeRule} Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / and /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
 		plainRouteInstruction(plan),
 		sourceExample(plan),
 		JSON.stringify(plan.bindings),

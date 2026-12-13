@@ -2,7 +2,13 @@
 import { parse, type AST } from 'svelte/compiler';
 import ts from 'typescript';
 import { z } from 'zod';
-import { compositionSourceIssues } from './uiWiringComposition';
+import {
+	approvedCatalogComponents,
+	canonicalComponentPath,
+	compositionSourceIssues,
+	matchCatalogImport,
+	usedCatalogComponents
+} from './uiWiringComposition';
 import { gallerySourceIssues } from './uiWiringGallery';
 import { draftBindings, isSafePlainRoute } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
@@ -74,17 +80,25 @@ function safeChildrenCall(render: Record<string, unknown>) {
 		? call
 		: undefined;
 }
-function declared(source: string) {
+function declared(source: string, path: string, target: string) {
 	const file = uiInstance(source);
+	const allowed = approvedCatalogComponents(target);
+	const imported = new Map<string, string>();
 	const props = new Set<string>();
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s)) continue;
+		if (ts.isImportDeclaration(s)) {
+			const match = matchCatalogImport(s, path, allowed);
+			if (!match || imported.has(match.name)) throw Error();
+			imported.set(match.name, canonicalComponentPath(match.component));
+			continue;
+		}
 		for (const key of propNames(s)) {
 			if (props.has(key)) throw Error();
 			props.add(key);
 		}
 	}
-	return props;
+	return { props, imported };
 }
 function literal(attr: AST.Attribute | undefined) {
 	const val = attr?.value;
@@ -180,21 +194,52 @@ function controls(
 		else issues.push('Unwired field ' + field);
 	}
 }
+function forwardedProps(node: Record<string, unknown>, out: Set<string>) {
+	const attrs = (node.attributes as AST.Attribute[] | undefined) ?? [];
+	for (const attr of attrs) {
+		if (attr.type !== 'Attribute') continue;
+		const ref = reference(attr);
+		if (ref) out.add(ref);
+	}
+}
+function isForwardedCatalogProp(
+	prop: string,
+	forwarded: Set<string>,
+	importedPaths: Set<string>,
+	bindings: z.infer<typeof wiring>['bindings']
+) {
+	return (
+		forwarded.has(prop) &&
+		bindings.some(
+			(b) =>
+				b.kind !== 'route' &&
+				b.prop === prop &&
+				importedPaths.has(canonicalComponentPath(b.component))
+		)
+	);
+}
 function sourceBindings(
 	source: string,
 	expected: Set<string>,
 	routes: Map<string, string[]>,
-	shell: boolean
+	context: { path: string; plan: z.infer<typeof wiring> }
 ) {
+	const shell = isShellPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const props = declared(source);
+	const { props, imported } = declared(source, context.path, context.plan.target);
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	const safeCalls = new Set<object>();
+	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let pathnameUsed = false;
 	walk(doc.fragment, (n) => {
+		if (n.type === 'Component') {
+			const name = String(n.name ?? '');
+			if (!imported.has(name)) issues.push('Undeclared component ' + name);
+			else forwardedProps(n, forwarded);
+		}
 		if (n.type === 'RenderTag') {
 			const call = shell ? safeChildrenCall(n) : undefined;
 			if (call) {
@@ -232,6 +277,9 @@ function sourceBindings(
 		)
 			issues.push('Hand-written glue: ' + n.type);
 	});
+	const used = usedCatalogComponents(doc.fragment, walk);
+	for (const name of imported.keys())
+		if (!used.has(name)) issues.push('Unused catalog component import ' + name);
 	for (const key of seen) if (!expected.has(key)) issues.push('Undeclared ' + key);
 	for (const key of expected) {
 		if (!seen.has(key)) issues.push('Missing ' + key);
@@ -244,7 +292,10 @@ function sourceBindings(
 		else if (!pathnameUsed) issues.push('Unwired pathname');
 		if (slotRenders !== 1) issues.push('Slot render children?.() must appear exactly once');
 	}
-	for (const prop of props) issues.push('Unmapped prop ' + prop);
+	const importedPaths = new Set(imported.values());
+	for (const prop of props)
+		if (!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings))
+			issues.push('Unmapped prop ' + prop);
 	return issues;
 }
 export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?: unknown) {
@@ -274,7 +325,7 @@ export function verifyUi(plan: z.infer<typeof wiring>, code: unknown, approved?:
 		try {
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
-				: sourceBindings(content, expected, routes, isShellPath(path));
+				: sourceBindings(content, expected, routes, { path, plan });
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
 			issues.push(

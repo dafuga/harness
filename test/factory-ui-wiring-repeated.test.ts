@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
 	inventoryItems,
+	normalizePlainRoute,
 	planningInventory
 } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
@@ -195,4 +196,22 @@ test('Home stat tiles are not a collection: distinct actions keep per-tile rows'
 			.map((i) => i.label)
 			.sort()
 	).toEqual(['Agents 4', 'Blocked 1', 'In progress 2', 'Needs you 4'].sort());
+});
+
+test('normalizePlainRoute and inventoryItems keep internal planned links on plain preview mount routes', () => {
+	expect(normalizePlainRoute('/harness/tasks?tab=all')).toBe('/tasks');
+	expect(normalizePlainRoute('#/projects/42')).toBe('/projects/:id');
+	expect(normalizePlainRoute('/plans/:id')).toBe('/plans');
+	expect(normalizePlainRoute('/')).toBe('/home');
+	expect(normalizePlainRoute('javascript:alert(1)')).toBeUndefined();
+	expect(normalizePlainRoute('//evil.example/tasks')).toBeUndefined();
+
+	const items = inventoryItems([
+		{ tag: 'a', selector: 'a#go-steps', label: 'Open steps' },
+		{ tag: 'a', selector: 'a#go-tasks', href: '/harness/tasks?filter=open', label: 'Tasks' },
+		{ tag: 'a', selector: 'a#go-home', href: '/', label: 'Home' }
+	]);
+	expect(items.find((i) => i.selector === 'a#go-steps')?.route).toBe('/plans');
+	expect(items.find((i) => i.selector === 'a#go-tasks')?.route).toBe('/tasks');
+	expect(items.find((i) => i.selector === 'a#go-home')?.route).toBe('/home');
 });
