@@ -17,6 +17,18 @@ const lists = {
 	HubHomeDashboard: ['', 'tiles', 'label', '']
 } as const;
 
+const OBJECT_TEXT_RE = /\[object\s+[A-Z]\w*\]/;
+const FUNCTION_TEXT_RE = /\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/;
+
+export function renderedTextIssues(value: string): string[] {
+	const issues: string[] = [];
+	if (OBJECT_TEXT_RE.test(value))
+		issues.push('Rendered text contains [object Object]; loop arrays with {#each} and render scalar fields');
+	if (FUNCTION_TEXT_RE.test(value))
+		issues.push('Rendered text prints function source (e.g. () => {}); bind callbacks only to event handlers');
+	return issues;
+}
+
 function text(value: unknown) {
 	return typeof value === 'string' ? value.trim() : '';
 }
@@ -97,6 +109,13 @@ function checkContent(
 		node.getBoundingClientRect().width > 0 &&
 		node.getBoundingClientRect().height > 0;
 	const content = (node: Element) => (node as HTMLElement).innerText.replace(/\s+/g, ' ').trim();
+	const bodyText = content(root);
+	if (/\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/.test(bodyText))
+		return false;
+	const hasStyle =
+		(root.classList.length > 0 || Boolean(root.querySelector('[class]'))) &&
+		root.ownerDocument.querySelectorAll('style,link[rel="stylesheet"]').length > 0;
+	if (!hasStyle) return false;
 	const controls = 'button,a[href],[role="button"]';
 	const all = (selector: string) => Array.from(root.querySelectorAll(selector)).filter(visible);
 	const { heading, summary, action, cards } = data.expected;

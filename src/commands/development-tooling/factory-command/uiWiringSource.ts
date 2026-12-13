@@ -336,6 +336,35 @@ function isForwardedCatalogProp(
 		)
 	);
 }
+const BROKEN_TEXT_RE = /\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/;
+function designClasses(plan: z.infer<typeof wiring>): string[] {
+	const html = plan.design?.[0]?.html ?? '';
+	if (!html) return [];
+	const out = new Set<string>();
+	const re = /\bclass="([^"]+)"/g;
+	for (let m = re.exec(html); m; m = re.exec(html)) {
+		for (const cls of m[1].split(/\s+/)) if (cls && !/^(?:content|design-page)$/.test(cls)) out.add(cls);
+	}
+	return [...out];
+}
+function checkDesignStyling(
+	source: string,
+	doc: ReturnType<typeof parse>,
+	context: { path: string; plan: z.infer<typeof wiring> },
+	issues: string[]
+) {
+	if (!context.plan.design?.length) return;
+	const base = (context.path.split('/').pop() ?? context.path).replace(/\.svelte$/, '');
+	const isPrimary = base === context.plan.target || context.path.includes('/pages/') || isShellPath(context.path);
+	if (!isPrimary) return;
+	if (!doc.css || !doc.css.content.styles.trim()) {
+		issues.push('Unstyled component: missing <style> block from approved design; copy the approved design CSS into <style> with responsive @media queries');
+	}
+	const classes = designClasses(context.plan);
+	if (classes.length && !classes.some((cls) => new RegExp(`\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source))) {
+		issues.push(`Unstyled component: template uses none of the approved design classes (${classes.slice(0, 6).join(', ')}); reproduce the approved design HTML structure and classes`);
+	}
+}
 function sourceBindings(
 	source: string,
 	expected: Set<string>,
@@ -352,6 +381,10 @@ function sourceBindings(
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();
 	const nonScalar = nonScalarFieldKinds(context.plan, context.path);
+	const actionProps = new Set(
+		context.plan.bindings.filter((b) => b.component === context.path && b.kind === 'action').map((b) => b.prop)
+	);
+	checkDesignStyling(source, doc, context, issues);
 	collectSafeRowActions(doc.fragment, expected, { calls: safeCalls, arrows: safeArrows, events: safeEvents });
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
@@ -361,9 +394,19 @@ function sourceBindings(
 	walk(doc.fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) {
 			for (const child of n.nodes as Array<Record<string, unknown>>) {
+				if (child?.type === 'Text' && typeof child.data === 'string' && BROKEN_TEXT_RE.test(child.data)) {
+					issues.push('Broken rendered text in template (contains [object Object] or function source); render real scalar fields instead');
+				}
 				const expr = child?.type === 'ExpressionTag' ? (child.expression as Record<string, unknown>) : undefined;
-				if (expr?.type === 'Identifier' && nonScalar.has(String(expr.name ?? '')))
-					issues.push('Direct text rendering of non-scalar field ' + String(expr.name));
+				if (expr?.type === 'Literal' && typeof expr.value === 'string' && BROKEN_TEXT_RE.test(expr.value)) {
+					issues.push('Broken rendered text in template (contains [object Object] or function source); render real scalar fields instead');
+				}
+				if (expr?.type === 'Identifier') {
+					const name = String(expr.name ?? '');
+					if (nonScalar.has(name)) issues.push('Direct text rendering of non-scalar field ' + name);
+					if (actionProps.has(name))
+						issues.push(`Action prop rendered as text (${name} prints function source like "() => {}"); bind actions only to onclick, never inside {${name}} text`);
+				}
 			}
 		}
 		if (n.type === 'Component') {

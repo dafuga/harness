@@ -602,3 +602,50 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 		expect(prompt).toContain(`${cardPath}: fields=[agent], actions=[openChat], routes=[]`);
 		expect(prompt).not.toContain('<span data-field="agents">{agents}</span>');
 	}));
+
+test('source check and part-tester rendered-text check reject unstyled pages, action-as-text, function source, and [object Object]', async () => {
+	const { renderedTextIssues } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiPageProof'
+	);
+	expect(renderedTextIssues('() => {} 0').length).toBeGreaterThan(0);
+	expect(renderedTextIssues('Agents [object Object]').length).toBeGreaterThan(0);
+	expect(renderedTextIssues('function openChat() {}').length).toBeGreaterThan(0);
+	expect(renderedTextIssues('Agents 4 Open chat')).toEqual([]);
+
+	await withTempRepo((repo) => {
+		const plan = ready(repo.root);
+		const withDesign = {
+			...plan,
+			design: [
+				{
+					viewport: 'desktop' as const,
+					html: '<main class="ny"><div class="ny-wrap"><button class="ny-review">Open</button></div></main>',
+					css: 'main .ny-wrap{max-width:1208px}main .ny-review{border-radius:999px}'
+				}
+			]
+		};
+		const styledGood =
+			`<script lang="ts">import type { CartProps } from './Cart.types';let {openCart,total}: CartProps = $props();</script>` +
+			`<main class="ny"><div class="ny-wrap"><button type="button" class="ny-review" data-action="openCart" onclick={openCart}>Open</button><span data-field="total">{total}</span></div></main>` +
+			`<style>main .ny-wrap{max-width:1208px}main .ny-review{border-radius:999px}</style>`;
+		expect(verifyUi(withDesign, wave(styledGood))).toEqual([]);
+
+		// Unstyled: no <style> and no design classes
+		const unstyled =
+			`<script lang="ts">import type { CartProps } from './Cart.types';let {openCart,total}: CartProps = $props();</script>` +
+			`<div><button type="button" data-action="openCart" onclick={openCart}>Open</button><span data-field="total">{total}</span></div>`;
+		const unstyledIssues = verifyUi(withDesign, wave(unstyled));
+		expect(unstyledIssues.some((i) => /unstyled|<style>/i.test(i))).toBe(true);
+		expect(unstyledIssues.some((i) => /design classes/i.test(i))).toBe(true);
+
+		// Action prop printed as text (renders () => {} at runtime)
+		const actionAsText = styledGood.replace('>{total}</span>', '>{total} {openCart}</span>');
+		expect(verifyUi(withDesign, wave(actionAsText)).some((i) => /function source|action prop/i.test(i))).toBe(true);
+
+		// Literal () => {} or [object Object] in template text
+		const literalFn = styledGood.replace('Open</button>', "{'() => {} 0'}</button>");
+		expect(verifyUi(withDesign, wave(literalFn)).some((i) => /function source|\[object Object\]/i.test(i))).toBe(true);
+		const literalObj = styledGood.replace('Open</button>', '[object Object]</button>');
+		expect(verifyUi(withDesign, wave(literalObj)).some((i) => /function source|\[object Object\]/i.test(i))).toBe(true);
+	});
+});

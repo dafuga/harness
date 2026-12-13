@@ -152,7 +152,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 			async (prompt) => {
 				const output = record.parse(await fn(input, promptModel(deps, prompt)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
-				const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
+				const issues = verifyUi(promptPlan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
 				return { output, issues };
 			},
 			repairBudget(cfg)
