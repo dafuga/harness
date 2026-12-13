@@ -1,0 +1,22 @@
+{
+	"load-value:ai-success": {
+		"$model": {
+			"reply": {
+				"value": "loaded-main-value"
+			}
+		}
+	},
+	"load-value:ai-refused": {
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Action refused by guard"
+			}
+		}
+	},
+	"load-value:ai-failure": {
+		"$model": {
+			"error": "API_FAILURE"
+		}
+	}
+}

@@ -1,0 +1,36 @@
+[
+	{
+		"id": "load-light-mode:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for load-light-mode; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"lightMode"
+		]
+	},
+	{
+		"id": "load-light-mode:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for load-light-mode; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"lightMode"
+		]
+	},
+	{
+		"id": "load-light-mode:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for load-light-mode; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

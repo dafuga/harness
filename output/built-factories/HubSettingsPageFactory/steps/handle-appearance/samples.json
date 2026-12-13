@@ -1,0 +1,23 @@
+{
+	"handle-appearance:ai-success": {
+		"$model": {
+			"reply": {
+				"appearance": "light"
+			}
+		}
+	},
+	"handle-appearance:ai-refused": {
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Appearance change refused by guard",
+				"appearance": "light"
+			}
+		}
+	},
+	"handle-appearance:ai-failure": {
+		"$model": {
+			"error": "API_FAILURE"
+		}
+	}
+}

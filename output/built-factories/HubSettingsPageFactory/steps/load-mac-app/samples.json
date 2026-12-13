@@ -1,0 +1,60 @@
+{
+	"load-mac-app:ai-success": {
+		"$model": {
+			"reply": {
+				"macApp": {
+					"port": 5173,
+					"origin": "http://127.0.0.1:5173",
+					"projectOverview": {
+						"id": "hub-settings",
+						"name": "HubSettingsPageFactory",
+						"status": "ok"
+					}
+				}
+			}
+		}
+	},
+	"load-mac-app:ai-refused": {
+		"$model": {
+			"reply": {
+				"refused": true,
+				"error": "guard refused the load-mac-app action"
+			}
+		}
+	},
+	"load-mac-app:ai-failure": {
+		"$model": {
+			"error": "STEP_FAILURE"
+		}
+	},
+	"load-mac-app:transition": {
+		"$model": {
+			"reply": {
+				"macApp": {
+					"port": 5173,
+					"origin": "http://127.0.0.1:5173",
+					"projectOverview": {
+						"id": "hub-settings",
+						"name": "HubSettingsPageFactory",
+						"status": "ok"
+					}
+				}
+			}
+		}
+	},
+	"load-mac-app:flow-replay": {
+		"$model": {
+			"reply": {
+				"macApp": {
+					"port": 5173,
+					"origin": "http://127.0.0.1:5173",
+					"projectOverview": {
+						"id": "hub-settings",
+						"name": "HubSettingsPageFactory",
+						"status": "ok"
+					}
+				}
+			}
+		}
+	}
+}

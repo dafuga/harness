@@ -1,0 +1,762 @@
+{
+	"mode": "LIVE",
+	"status": "partial",
+	"costUsd": 0,
+	"paidCalls": 8,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "HandleAppearance",
+			"stepId": "handle-appearance",
+			"unitId": "service.hubsettingspagefactory-handle-appearance",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174145590,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-appearance:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"appearance": "light"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-appearance:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Appearance change refused by guard",
+								"appearance": "light"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-appearance:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "API_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.544,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-appearance/handle-appearance.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-appearance/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-appearance/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleDownload",
+			"stepId": "handle-download",
+			"unitId": "service.hubsettingspagefactory-handle-download",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174145288,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-download:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"download": "hub-home.json"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-download:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Download refused by policy"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-download:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "MODEL_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 8.156,
+				"memoryBytes": 582010,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-download/handle-download.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-download/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-download/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleManage",
+			"stepId": "handle-manage",
+			"unitId": "service.hubsettingspagefactory-handle-manage",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174145998,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-manage:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"manage": {
+									"endpoint": "GET /api/hub-home",
+									"status": "ok",
+									"settings": {}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-manage:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Manage action is not available for this request."
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-manage:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "STEP_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 9.999,
+				"memoryBytes": 287783,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-manage/handle-manage.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-manage/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-manage/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "HandleOpen",
+			"stepId": "handle-open",
+			"unitId": "service.hubsettingspagefactory-handle-open",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174148496,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "handle-open:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"open": true
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Guard refused the open action.",
+								"open": false
+							}
+						}
+					}
+				},
+				{
+					"rowId": "handle-open:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "API_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.673,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-open/handle-open.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-open/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/handle-open/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadLightMode",
+			"stepId": "load-light-mode",
+			"unitId": "service.hubsettingspagefactory-load-light-mode",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174143194,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-light-mode:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"lightMode": "light"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-light-mode:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"error": "STEP_FAILURE",
+								"message": "Refused",
+								"lightMode": "light"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-light-mode:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "API_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 18.401,
+				"memoryBytes": 6393584,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-light-mode/load-light-mode.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-light-mode/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-light-mode/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadMacApp",
+			"stepId": "load-mac-app",
+			"unitId": "service.hubsettingspagefactory-load-mac-app",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174153730,
+			"lanes": [
+				"ai-replay",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-mac-app:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"macApp": {
+									"port": 5173,
+									"origin": "http://127.0.0.1:5173",
+									"projectOverview": {
+										"id": "hub-settings",
+										"name": "HubSettingsPageFactory",
+										"status": "ok"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-mac-app:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"error": "guard refused the load-mac-app action"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-mac-app:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "STEP_FAILURE"
+						}
+					}
+				},
+				{
+					"rowId": "load-mac-app:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [macApp] for transition.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"macApp": {
+									"port": 5173,
+									"origin": "http://127.0.0.1:5173",
+									"projectOverview": {
+										"id": "hub-settings",
+										"name": "HubSettingsPageFactory",
+										"status": "ok"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-mac-app:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [macApp] for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"macApp": {
+									"port": 5173,
+									"origin": "http://127.0.0.1:5173",
+									"projectOverview": {
+										"id": "hub-settings",
+										"name": "HubSettingsPageFactory",
+										"status": "ok"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 117.734,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-mac-app/load-mac-app.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-mac-app/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-mac-app/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadValue",
+			"stepId": "load-value",
+			"unitId": "service.hubsettingspagefactory-load-value",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174149774,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-value:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"value": "loaded-main-value"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-value:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with API_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"reason": "Action refused by guard"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-value:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "API_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.738,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-value/load-value.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-value/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-value/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadValue2",
+			"stepId": "load-value2",
+			"unitId": "service.hubsettingspagefactory-load-value2",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797174124117,
+			"finishedAt": 1797174147764,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "load-value2:ai-success",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Verified tools [] and output shape for success.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"value2": "loaded-value-2"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-value2:ai-refused",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Refused the row inputs with STEP_FAILURE.",
+					"sample": {
+						"$model": {
+							"reply": {
+								"refused": true,
+								"error": "ACTION_REFUSED",
+								"reason": "Action refused for load-value2"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "load-value2:ai-failure",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Model failure stopped the step.",
+					"sample": {
+						"$model": {
+							"error": "API_FAILURE"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.224,
+				"memoryBytes": 648159,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-value2/load-value2.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-value2/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/steps/load-value2/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "HubSettingsPageFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-handle-appearance",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-handle-download",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-handle-manage",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-handle-open",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-load-light-mode",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-load-mac-app",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-load-value",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.hubsettingspagefactory-load-value2",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "5b239780ffec315bf943c3fcf2444e703f7cc55c56f8ea9c3749d19adb586a4d",
+	"waves": [
+		[
+			"handle-appearance",
+			"handle-download",
+			"handle-manage",
+			"handle-open",
+			"load-light-mode",
+			"load-mac-app",
+			"load-value",
+			"load-value2"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 2,
+	"run": {
+		"factory": "HubSettingsPageFactory",
+		"runId": "build-mxlz37yf",
+		"mode": "live",
+		"commit": "9643cc482d83bab4f99ae07144bd2e364199e2f6",
+		"recordedAt": "2026-12-13T15:02:33.744Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "handle-appearance",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 21473
+			},
+			{
+				"stepId": "handle-manage",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 21881
+			},
+			{
+				"stepId": "handle-open",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 24379
+			},
+			{
+				"stepId": "handle-download",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 21171
+			},
+			{
+				"stepId": "load-light-mode",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 19077
+			},
+			{
+				"stepId": "load-value",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 25657
+			},
+			{
+				"stepId": "load-value2",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 23647
+			},
+			{
+				"stepId": "load-mac-app",
+				"kind": "ai",
+				"model": "claude-sonnet-5-5",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 29613
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/HubSettingsPageFactory/receipt.json"
+}

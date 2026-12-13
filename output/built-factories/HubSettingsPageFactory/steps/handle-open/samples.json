@@ -1,0 +1,23 @@
+{
+	"handle-open:ai-success": {
+		"$model": {
+			"reply": {
+				"open": true
+			}
+		}
+	},
+	"handle-open:ai-refused": {
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Guard refused the open action.",
+				"open": false
+			}
+		}
+	},
+	"handle-open:ai-failure": {
+		"$model": {
+			"error": "API_FAILURE"
+		}
+	}
+}
