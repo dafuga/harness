@@ -1,0 +1,73 @@
+{
+	"load-review-release-notes:ai-success": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-review-release-notes-1",
+					"kind": "release-notes",
+					"channel": "Review",
+					"title": "Review release notes",
+					"body": "Review the draft release notes before publishing.",
+					"state": "pending"
+				},
+				{
+					"id": "rem-review-standup-1",
+					"kind": "reminder",
+					"channel": "Review",
+					"title": "Review standup",
+					"body": "Join the standup.",
+					"state": "pending"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"reviewReleaseNotes": {
+					"id": "rem-review-release-notes-1",
+					"kind": "release-notes",
+					"channel": "Review",
+					"title": "Review release notes",
+					"body": "Review the draft release notes before publishing.",
+					"state": "pending"
+				}
+			}
+		}
+	},
+	"load-review-release-notes:ai-refused": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-review-release-notes-1",
+					"kind": "release-notes",
+					"channel": "Review",
+					"title": "Review release notes",
+					"body": "Review the draft release notes before publishing.",
+					"state": "pending"
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"error": "forbidden",
+				"reviewReleaseNotes": null
+			}
+		}
+	},
+	"load-review-release-notes:ai-failure": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-review-release-notes-1",
+					"kind": "release-notes",
+					"channel": "Review",
+					"title": "Review release notes",
+					"body": "Review the draft release notes before publishing.",
+					"state": "pending"
+				}
+			]
+		},
+		"$model": {
+			"error": "MODEL_BUDGET_EXCEEDED"
+		}
+	}
+}

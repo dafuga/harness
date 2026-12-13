@@ -1,0 +1,117 @@
+{
+	"load-share-palette-draft:ai-success": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-share-palette-1",
+					"kind": "share",
+					"palette": "share",
+					"title": "Share palette draft",
+					"status": "draft",
+					"body": "Share this plan with the team."
+				},
+				{
+					"id": "rem-other-1",
+					"kind": "email",
+					"palette": "email",
+					"title": "Email reminder",
+					"status": "draft",
+					"body": "Send the update."
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"sharePaletteDraft": {
+					"id": "rem-share-palette-1",
+					"kind": "share",
+					"palette": "share",
+					"title": "Share palette draft",
+					"status": "draft",
+					"body": "Share this plan with the team."
+				}
+			}
+		}
+	},
+	"load-share-palette-draft:ai-refused": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-share-palette-1",
+					"kind": "share",
+					"palette": "share",
+					"title": "Share palette draft",
+					"status": "draft",
+					"body": "Share this plan with the team."
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"error": "forbidden",
+				"message": "The supplied snapshot is not authorized for this selection."
+			}
+		}
+	},
+	"load-share-palette-draft:ai-failure": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-share-palette-1",
+					"kind": "share",
+					"palette": "share",
+					"title": "Share palette draft",
+					"status": "draft",
+					"body": "Share this plan with the team."
+				}
+			]
+		},
+		"$model": {
+			"error": "personal-unavailable"
+		}
+	},
+	"load-share-palette-draft:transition": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-share-palette-1",
+					"kind": "share",
+					"palette": "share",
+					"title": "Share palette draft",
+					"status": "draft",
+					"body": "Share this plan with the team."
+				},
+				{
+					"id": "rem-other-1",
+					"kind": "email",
+					"palette": "email",
+					"title": "Email reminder",
+					"status": "draft",
+					"body": "Send the update."
+				}
+			]
+		}
+	},
+	"load-share-palette-draft:flow-replay": {
+		"snapshot": {
+			"reminders": [
+				{
+					"id": "rem-share-palette-1",
+					"kind": "share",
+					"palette": "share",
+					"title": "Share palette draft",
+					"status": "draft",
+					"body": "Share this plan with the team."
+				},
+				{
+					"id": "rem-other-1",
+					"kind": "email",
+					"palette": "email",
+					"title": "Email reminder",
+					"status": "draft",
+					"body": "Send the update."
+				}
+			]
+		}
+	}
+}
