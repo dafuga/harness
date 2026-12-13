@@ -649,3 +649,105 @@ test('source check and part-tester rendered-text check reject unstyled pages, ac
 		expect(verifyUi(withDesign, wave(literalObj)).some((i) => /function source|\[object Object\]/i.test(i))).toBe(true);
 	});
 });
+
+test('forwarding a planned field to a catalog component satisfies field usage, CardFrame accepts children slot, and undeclared identifiers are rejected', async () => {
+	const { renderedCardIssues } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiPageProof'
+	);
+	expect(renderedCardIssues([{ text: 'Astra' }, { text: '' }]).some((i) => /empty card/i.test(i))).toBe(true);
+	expect(
+		renderedCardIssues([{ text: 'Task A' }, { text: 'Task B' }, { text: 'Task A' }, { text: 'Task B' }], 2).some((i) =>
+			/duplicate|twice/i.test(i)
+		)
+	).toBe(true);
+	expect(renderedCardIssues([{ text: 'Task A' }, { text: 'Task B' }], 2)).toEqual([]);
+
+	await withTempRepo((repo) => {
+		const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const framePath = 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+		write(
+			repo.root,
+			'designs/factories/ReadScheduled/factory.json',
+			JSON.stringify({ name: 'ReadScheduled', steps: [{ id: 'read-scheduled', inputs: ['source'], outputs: ['runs'] }] })
+		);
+		write(
+			repo.root,
+			'output/built-factories/ReadScheduled/steps/read-scheduled/read-scheduled.ts',
+			'export async function executeReadScheduled(){return {runs:[]}}\n'
+		);
+		write(
+			repo.root,
+			'designs/factories/OpenAgentChat/factory.json',
+			JSON.stringify({ name: 'OpenAgentChat', steps: [{ id: 'open-agent-chat', inputs: ['agentId'], outputs: [] }] })
+		);
+		write(
+			repo.root,
+			'output/built-factories/OpenAgentChat/steps/open-agent-chat/open-agent-chat.ts',
+			'export async function executeOpenAgentChat(){return {}}\n'
+		);
+		const plan = planUi(
+			repo.root,
+			'HubScheduledPage',
+			[
+				{ tag: 'ul', selector: 'ul.ny-grid', field: 'Scheduled' },
+				{ tag: 'h1', selector: 'h1#ny-title', field: 'SectionHeading' },
+				{ tag: 'div', selector: 'main .ny-grid', field: 'CardFrame' }
+			],
+			{
+				bindings: [
+					{ kind: 'field', selector: 'ul.ny-grid', label: 'Scheduled', component: pagePath, prop: 'scheduled', factory: 'ReadScheduled', step: 'read-scheduled', port: 'scheduled', apiRequest: 'GET /api/scheduled' },
+					{ kind: 'field', selector: 'h1#ny-title', label: 'SectionHeading', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
+					{ kind: 'field', selector: 'main .ny-grid', label: 'CardFrame', component: framePath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' }
+				],
+				states: uiStates.map((name) => ({
+					name,
+					when: name,
+					shows: name,
+					fixtureProps: {
+						[pagePath]: { scheduled: name === 'empty' ? [] : [{ id: 's1', title: 'Morning sync' }] },
+						[headingPath]: { title: 'Scheduled' },
+						[framePath]: { title: 'Upcoming' }
+					}
+				}))
+			}
+		);
+		const headingSrc = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
+		// CardFrame renders {@render children?.()} to wrap content
+		const frameSrc = `<script lang="ts">import type { CardFrameProps } from './CardFrame.types';let {title,children}: CardFrameProps = $props();</script><section data-field="title"><h2>{title}</h2>{@render children?.()}</section>`;
+		// Page forwards `scheduled` to CardFrame (no duplicate list) AND passes title
+		const goodPageSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import CardFrame from '../components/shared-primitives/CardFrame.svelte';let {scheduled,all,tracker,claude,openChat}: HubScheduledPageProps = $props();</script><SectionHeading title="Scheduled" /><button type="button" data-action="all" onclick={all}>All</button><button type="button" data-action="tracker" onclick={tracker}>Tracker</button><button type="button" data-action="claude" onclick={claude}>Claude</button><button type="button" data-action="openChat" onclick={openChat}>Open chat</button><CardFrame title={scheduled} />`;
+		expect(
+			verifyUi(
+				{ ...plan, issues: [] },
+				JSON.stringify({
+					files: [
+						{ path: pagePath, content: goodPageSrc },
+						{ path: headingPath, content: headingSrc },
+						{ path: framePath, content: frameSrc }
+					]
+				})
+			)
+		).toEqual([]);
+
+		// Undeclared identifier passed to child (e.g., submitAnswer not in $props()) -> ReferenceError caught at code-part
+		const undeclaredChildProp = goodPageSrc.replace('<CardFrame title={scheduled} />', '<CardFrame title={scheduled} extra={submitAnswer} />');
+		expect(
+			verifyUi(
+				{ ...plan, issues: [] },
+				JSON.stringify({
+					files: [
+						{ path: pagePath, content: undeclaredChildProp },
+						{ path: headingPath, content: headingSrc },
+						{ path: framePath, content: frameSrc }
+					]
+				})
+			).some((i) => /undeclared identifier submitAnswer/i.test(i))
+		).toBe(true);
+
+		// Agents prompt must NOT instruct adding a count pill that the design lacks
+		const agentsPrompt = buildInstructions({ ...plan, target: 'HubAgentsPage' }, false);
+		expect(agentsPrompt).not.toContain('Show the count as {agents.length}');
+		expect(agentsPrompt).toContain('Never add elements that the approved design lacks');
+	});
+});

@@ -10,7 +10,7 @@ export function collectionsPromptText(target: string): string {
 		`- Bind the list to the ${spec.prop} collection from ${spec.factory}.${spec.step} (${spec.apiRequest}, port ${spec.port}). Render {#each ${spec.prop} as row (row.${spec.key})} and render EVERY row: never slice, cap or pad to the artboard sample count. 0 rows shows the empty-state line, 1 row shows one card with no placeholder siblings, and 9+ rows scroll inside the list container (overflow-y: auto with a max-height) instead of growing the page.`,
 		spec.count
 			? `- Show the heading count from the bound ${spec.count.prop} field (from ${spec.count.factory}.${spec.count.step}).`
-			: `- Show the count as {${spec.prop}.length} beside the heading or the filter chips.`
+			: '- Only show a count badge if the approved design includes one; never add a count pill or extra element that the design lacks.'
 	];
 	if (spec.factory === 'ReadProject')
 		lines.push(

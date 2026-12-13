@@ -29,6 +29,29 @@ export function renderedTextIssues(value: string): string[] {
 	return issues;
 }
 
+export function renderedCardIssues(
+	cards: ReadonlyArray<{ text: string }>,
+	expectedCount?: number
+): string[] {
+	const issues: string[] = [];
+	if (cards.some((c) => !c.text.trim())) {
+		issues.push('Rendered page contains an empty card (no text content); pass row fields into each card and remove empty wrapper cards');
+	}
+	if (cards.length >= 2) {
+		const counts = new Map<string, number>();
+		for (const c of cards) {
+			const norm = c.text.replace(/\s+/g, ' ').trim();
+			if (norm) counts.set(norm, (counts.get(norm) ?? 0) + 1);
+		}
+		const allRepeated = counts.size > 0 && [...counts.values()].every((n) => n >= 2);
+		const doubledExpected = expectedCount !== undefined && expectedCount > 0 && cards.length >= expectedCount * 2;
+		if (allRepeated || doubledExpected) {
+			issues.push('Rendered page duplicates its list rows (rendered twice); pass rows to the composed catalog component instead of rendering them twice');
+		}
+	}
+	return issues;
+}
+
 function text(value: unknown) {
 	return typeof value === 'string' ? value.trim() : '';
 }
@@ -126,6 +149,17 @@ function checkContent(
 		return false;
 	if (summary && !content(root).includes(summary)) return false;
 	if (action && !all(controls).some((button) => content(button).includes(action))) return false;
+	const cardEls = all('article, .hx-card, .ny-tile, [data-card]');
+	if (cardEls.some((el) => !content(el))) return false;
+	if (cardEls.length >= 2) {
+		const seenText = new Map<string, number>();
+		for (const el of cardEls) {
+			const t = content(el);
+			if (t) seenText.set(t, (seenText.get(t) ?? 0) + 1);
+		}
+		if (seenText.size > 0 && [...seenText.values()].every((n) => n >= 2)) return false;
+		if (cards.length > 0 && cardEls.length >= cards.length * 2) return false;
+	}
 	const items = all('article,li,[role="listitem"],[data-card],.card,.tile,' + controls);
 	const used = new Set<Element>();
 	return cards.every((card) => {

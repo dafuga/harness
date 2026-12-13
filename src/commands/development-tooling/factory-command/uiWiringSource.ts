@@ -68,6 +68,81 @@ function typeOnly(s: ts.Statement) {
 function isShellPath(path: string) {
 	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '').endsWith('Shell');
 }
+function isWrapperPath(path: string) {
+	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '').endsWith('Frame');
+}
+const ALLOWED_GLOBALS = new Set([
+	'undefined', 'NaN', 'Infinity', 'encodeURIComponent', 'decodeURIComponent',
+	'Math', 'Number', 'String', 'Boolean', 'Array', 'Object', 'JSON', 'Date', 'Intl'
+]);
+function checkExprIdentifiers(
+	expr: unknown,
+	props: ReadonlySet<string>,
+	eachVars: ReadonlySet<string>,
+	issues: string[]
+) {
+	if (!expr || typeof expr !== 'object') return;
+	if (Array.isArray(expr)) {
+		for (const item of expr) checkExprIdentifiers(item, props, eachVars, issues);
+		return;
+	}
+	const node = expr as Record<string, unknown>;
+	if (node.type === 'Identifier' && typeof node.name === 'string') {
+		if (!props.has(node.name) && !eachVars.has(node.name) && !ALLOWED_GLOBALS.has(node.name))
+			issues.push(`Undeclared identifier ${node.name} (not in $props() or enclosing #each; would throw ReferenceError at mount)`);
+		return;
+	}
+	if (node.type === 'MemberExpression') {
+		checkExprIdentifiers(node.object, props, eachVars, issues);
+		if (node.computed === true) checkExprIdentifiers(node.property, props, eachVars, issues);
+		return;
+	}
+	if (node.type === 'Property') {
+		if (node.computed === true) checkExprIdentifiers(node.key, props, eachVars, issues);
+		checkExprIdentifiers(node.value, props, eachVars, issues);
+		return;
+	}
+	for (const [k, item] of Object.entries(node))
+		if (!['loc', 'metadata', 'parent'].includes(k)) checkExprIdentifiers(item, props, eachVars, issues);
+}
+function checkTemplateScope(
+	fragment: AST.Fragment,
+	props: ReadonlySet<string>,
+	issues: string[]
+) {
+	const visit = (value: unknown, eachVars: Set<string>) => {
+		if (!value || typeof value !== 'object') return;
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, eachVars);
+			return;
+		}
+		const node = value as Record<string, unknown>;
+		if (node.type === 'EachBlock') {
+			checkExprIdentifiers(node.expression, props, eachVars, issues);
+			const next = new Set(eachVars);
+			const ctx = node.context as Record<string, unknown> | undefined;
+			if (ctx?.type === 'Identifier' && typeof ctx.name === 'string') next.add(ctx.name);
+			if (typeof node.index === 'string' && node.index) next.add(node.index);
+			checkExprIdentifiers(node.key, props, next, issues);
+			visit(node.body, next);
+			visit(node.fallback, eachVars);
+			return;
+		}
+		if (node.type === 'IfBlock') {
+			checkExprIdentifiers(node.test, props, eachVars, issues);
+			visit(node.consequent, eachVars);
+			visit(node.alternate, eachVars);
+			return;
+		}
+		if (node.type === 'ExpressionTag' || node.type === 'RenderTag') {
+			checkExprIdentifiers(node.expression, props, eachVars, issues);
+			return;
+		}
+		for (const [k, item] of Object.entries(node))
+			if (!['loc', 'metadata', 'parent'].includes(k)) visit(item, eachVars);
+	};
+	visit(fragment, new Set());
+}
 function safeChildrenCall(render: Record<string, unknown>) {
 	const inner = render.expression as Record<string, unknown> | undefined;
 	const call =
@@ -372,11 +447,13 @@ function sourceBindings(
 	context: { path: string; plan: z.infer<typeof wiring> }
 ) {
 	const shell = isShellPath(context.path);
+	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
 	const { props, imported } = declared(source, context.path, context.plan.target);
 	const seen = new Set<string>();
 	const issues: string[] = [];
+	checkTemplateScope(doc.fragment, props, issues);
 	const safeCalls = new Set<object>();
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();
@@ -415,7 +492,7 @@ function sourceBindings(
 			else forwardedProps(n, forwarded);
 		}
 		if (n.type === 'RenderTag') {
-			const call = shell ? safeChildrenCall(n) : undefined;
+			const call = shell || wrapper ? safeChildrenCall(n) : undefined;
 			if (call) {
 				safeCalls.add(call);
 				slotRenders++;
@@ -457,15 +534,22 @@ function sourceBindings(
 		if (!used.has(name)) issues.push('Unused catalog component import ' + name);
 	for (const key of seen) if (!expected.has(key)) issues.push('Undeclared ' + key);
 	for (const key of expected) {
+		const [kind, prop] = key.split(' ');
+		if (!seen.has(key) && kind === 'field' && imported.size > 0 && forwarded.has(prop)) {
+			seen.add(key);
+		}
 		if (!seen.has(key)) issues.push('Missing ' + key);
-		else if (key.startsWith('route ')) props.delete(key.split(' ')[1]);
-		else if (!props.delete(key.split(' ')[1])) issues.push('Missing ' + key);
+		else if (key.startsWith('route ')) props.delete(prop);
+		else if (!props.delete(prop)) issues.push('Missing ' + key);
 	}
 	if (shell) {
 		if (!props.delete('children')) issues.push('Missing slot children');
 		if (!props.delete('pathname')) issues.push('Missing pathname');
 		else if (!pathnameUsed) issues.push('Unwired pathname');
 		if (slotRenders !== 1) issues.push('Slot render children?.() must appear exactly once');
+	} else if (wrapper) {
+		props.delete('children');
+		if (slotRenders > 1) issues.push('Slot render children?.() must appear at most once');
 	}
 	const importedPaths = new Set(imported.values());
 	for (const prop of props)
