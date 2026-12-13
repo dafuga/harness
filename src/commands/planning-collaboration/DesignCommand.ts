@@ -1,6 +1,7 @@
 // @harness-uid u_mivrfzcqpq
 import { BuildCommand } from '../development-tooling/BuildCommand';
 import type { Command } from 'commander';
+import { registerComponentSheet } from './design-command/registerComponentSheet';
 import { registerDesignEdits } from './design-command/registerDesignEdits';
 import { registerDesignOutput } from './design-command/registerDesignOutput';
 import { registerFactoryDesign } from './design-command/registerFactoryDesign';
@@ -16,5 +17,6 @@ export class DesignCommand {
 		registerFactoryDesign(design);
 		registerDesignEdits(design);
 		registerDesignOutput(design);
+		registerComponentSheet(design);
 	}
 }
