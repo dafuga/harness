@@ -839,4 +839,20 @@ test('designFramingIssues flags internal wording and operation names in prose bu
 		}
 	];
 	expect(designFramingIssues('ProjectFactories', 'page', cleanTiles)).toEqual([]);
+	const factoryDetailClean = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main><nav class="crumbs"><a>Factories</a> / ReadTasks</nav><h1>ReadTasks</h1><p class="ny-summary">Reads tasks for the signed-in owner.</p></main>',
+			css: 'main{background:#f2efe3}'
+		}
+	];
+	expect(designFramingIssues('ProjectFactoryDetail', 'page', factoryDetailClean)).toEqual([]);
+	const factoryDetailLeaky = [
+		{
+			viewport: 'desktop' as const,
+			html: '<main><h1>ReadTasks</h1><p class="ny-summary">Loaded via ReadPartDetail and ReadRegistry.</p></main>',
+			css: 'main{background:#f2efe3}'
+		}
+	];
+	expect(designFramingIssues('ProjectFactoryDetail', 'page', factoryDetailLeaky).some((i) => i.includes('ReadPartDetail'))).toBe(true);
 });

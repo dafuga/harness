@@ -232,14 +232,23 @@ function visibleText(html: string): string {
 		.replace(/<[^>]+>/g, ' ');
 }
 
+const EXPLORER_SOURCE_PROSE_RE =
+	/\b(?:Read(?:PartsOverview|PartsList|PartDetail|Registry))\b/g;
+
 function internalLeakIssues(target: string, vp: UiWiringDesignViewport): string[] {
 	const found = new Set<string>();
 	const allText = visibleText(vp.html);
 	for (const m of allText.matchAll(INTERNAL_JARGON_RE)) found.add(m[0]);
-	const proseHtml = vp.html
+	let proseHtml = vp.html
 		.replace(/<li\b[^>]*>[\s\S]*?<\/li>/gi, ' ')
 		.replace(/<article\b[^>]*>[\s\S]*?<\/article>/gi, ' ')
 		.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, ' ');
+	for (const m of visibleText(proseHtml).matchAll(EXPLORER_SOURCE_PROSE_RE)) found.add(m[0]);
+	if (/FactoryDetail$/i.test(target.trim())) {
+		proseHtml = proseHtml
+			.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi, ' ')
+			.replace(/<(?:nav|div|p)\b[^>]*class=["'][^"']*\b(?:crumbs?|breadcrumbs?)\b[^"']*["'][^>]*>[\s\S]*?<\/(?:nav|div|p)>/gi, ' ');
+	}
 	for (const m of visibleText(proseHtml).matchAll(OPERATION_PROSE_RE)) found.add(m[0]);
 	return [...found].map(
 		(word) => `Page design for ${target} (${vp.viewport}) leaks internal wording "${word}" in visible page text`
