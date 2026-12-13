@@ -15,11 +15,11 @@
 		{
 			"name": "LoadCount4",
 			"stepId": "load-count4",
-			"unitId": "service.plansfactory-load-count4",
-			"unitKind": "service",
+			"unitId": "adapter.plansfactory-load-count4",
+			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Bindings factory HubPlansPageFactory: apiRequest local only; derive count4 locally as the validated length of the already-loaded plans array from GET /api/hub-home, never hardcoding 4 and never inventing fake data; empty plans yields 0.",
+				"responsibility": "Derive count4 locally from the already-loaded validated plans array from GET /api/hub-home via module output/built-factories/HubPlansPageFactory/steps/load-count4/load-count4.ts; apiRequest local only, no network writes.",
 				"inputs": [
 					"plans"
 				],
@@ -27,163 +27,69 @@
 					"count4"
 				],
 				"errors": [
-					"PLANS_UNAVAILABLE"
+					"PLANS_UNAVAILABLE",
+					"PLANS_INVALID"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-count4",
-				"flow:load-count-and-navigate"
-			],
-			"judgeRows": [
-				{
-					"id": "load-count4:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-count4; verifies tools, inputs, and output shape.",
-					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"plans"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"count4"
-					]
-				},
-				{
-					"id": "load-count4:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-count4; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"plans"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"count4"
-					]
-				},
-				{
-					"id": "load-count4:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-count4; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"plans"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
-				}
-			],
-			"proof": "ai-replay"
-		},
-		{
-			"name": "PlansId",
-			"stepId": "/plans/:id",
-			"unitId": "service.plansfactory-/plans/:id",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Route step: apiRequest local only, props openSteps openSteps2 openSteps3 openSteps4; local router hops only to /plans/:id issuing the navigate port, with no network call and no invented endpoint.",
-				"inputs": [
-					"count4",
-					"id",
-					"openSteps",
-					"openSteps2",
-					"openSteps3",
-					"openSteps4"
-				],
-				"outputs": [
-					"navigate"
-				],
-				"errors": [
-					"PLANS_UNAVAILABLE",
-					"NAVIGATION_FAILED"
-				]
-			},
-			"dependsOn": [
-				"load-count4"
-			],
-			"designRowsCovered": [
-				"step:/plans/:id",
-				"flow:load-count-and-navigate",
+				"flow:load-count4-for-plans-page",
 				"transition:loading->populated",
 				"transition:loading->empty",
 				"transition:loading->error",
-				"transition:populated->error",
 				"failure:load-count4",
-				"failure:/plans/:id",
-				"permission:apiRequest"
+				"permission:apiRequest:local"
 			],
 			"judgeRows": [
 				{
-					"id": "/plans/:id:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for /plans/:id; verifies tools, inputs, and output shape.",
+					"id": "load-count4:call",
+					"lane": "call",
+					"description": "Verify load-count4 returns declared outputs [count4] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"count4",
-						"id",
-						"openSteps",
-						"openSteps2",
-						"openSteps3",
-						"openSteps4"
+						"plans"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"navigate"
+						"count4"
 					]
 				},
 				{
-					"id": "/plans/:id:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for /plans/:id; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-count4:failure",
+					"lane": "failure",
+					"description": "Verify load-count4 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"count4",
-						"id",
-						"openSteps",
-						"openSteps2",
-						"openSteps3",
-						"openSteps4"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"navigate"
+						"plans"
 					]
 				},
 				{
-					"id": "/plans/:id:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for /plans/:id; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
-				},
-				{
-					"id": "/plans/:id:transition",
+					"id": "load-count4:transition",
 					"lane": "transition",
 					"description": "Verify state machine transitions reach terminal states [populated, empty, error].",
 					"scenario": "transition",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"plans"
+					]
 				},
 				{
-					"id": "/plans/:id:flow-replay",
+					"id": "load-count4:flow-replay",
 					"lane": "flow-replay",
 					"description": "Replay declared factory flows end-to-end against PlansFactory.",
 					"scenario": "success",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"plans"
+					],
+					"expectedOutputFields": [
+						"count4"
+					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -195,30 +101,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"load-count4",
-				"/plans/:id"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"load-count4",
-				"/plans/:id"
-			]
 		},
 		{
 			"id": "run-log",
@@ -234,60 +116,46 @@
 		"complete": true,
 		"requiredRows": [
 			"step:load-count4",
-			"step:/plans/:id",
 			"transition:loading->populated",
 			"transition:loading->empty",
 			"transition:loading->error",
-			"transition:populated->error",
-			"flow:load-count-and-navigate",
+			"flow:load-count4-for-plans-page",
 			"failure:load-count4",
-			"failure:/plans/:id",
-			"permission:apiRequest"
+			"permission:apiRequest:local"
 		],
 		"coveredRows": [
 			"step:load-count4",
-			"step:/plans/:id",
 			"transition:loading->populated",
 			"transition:loading->empty",
 			"transition:loading->error",
-			"transition:populated->error",
-			"flow:load-count-and-navigate",
+			"flow:load-count4-for-plans-page",
 			"failure:load-count4",
-			"failure:/plans/:id",
-			"permission:apiRequest"
+			"permission:apiRequest:local"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "7ae6d21e7b9f23c37b8005403c35c42930315684786415a5b30d0c327388efd8",
-	"judgeContentHash": "87cdee29715a6487989ca7e4e202dd39b6f397007db8511d7ae94fdd64cef468",
+	"approvalHash": "eee0e1ef3cca4ad7fce6eeb3ad846fcb97df3fad773fed48ae364eccbeb2bc0b",
+	"judgeContentHash": "c804549fa00ff2c24c1ce3a52ec94b4b559a1053b2181b73ff2cb0877a5836fa",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadCount4 | service | factory-specific | Bindings factory HubPlansPageFactory: apiRequest local only; derive count4 locally as the validated length of the already-loaded plans array from GET /api/hub-home, never hardcoding 4 and never inventing fake data; empty plans yields 0. | — | step:load-count4, flow:load-count-and-navigate | ai-replay |\n| PlansId | service | factory-specific | Route step: apiRequest local only, props openSteps openSteps2 openSteps3 openSteps4; local router hops only to /plans/:id issuing the navigate port, with no network call and no invented endpoint. | load-count4 | step:/plans/:id, flow:load-count-and-navigate, transition:loading->populated, transition:loading->empty, transition:loading->error, transition:populated->error, failure:load-count4, failure:/plans/:id, permission:apiRequest | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadCount4 | adapter | factory-specific | Derive count4 locally from the already-loaded validated plans array from GET /api/hub-home via module output/built-factories/HubPlansPageFactory/steps/load-count4/load-count4.ts; apiRequest local only, no network writes. | — | step:load-count4, flow:load-count4-for-plans-page, transition:loading->populated, transition:loading->empty, transition:loading->error, failure:load-count4, permission:apiRequest:local | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/PlansFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/PlansFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/PlansFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/PlansFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (7ae6d21e7b9f)?",
-		"approvalHash": "7ae6d21e7b9f23c37b8005403c35c42930315684786415a5b30d0c327388efd8",
+		"question": "Review the plan (eee0e1ef3cca)?",
+		"approvalHash": "eee0e1ef3cca4ad7fce6eeb3ad846fcb97df3fad773fed48ae364eccbeb2bc0b",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "service.plansfactory-load-count4",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "part-contract",
-			"unitId": "service.plansfactory-/plans/:id",
+			"unitId": "adapter.plansfactory-load-count4",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
 			"paid": true
 		}
 	],
-	"paidCalls": 2
+	"paidCalls": 1
 }
