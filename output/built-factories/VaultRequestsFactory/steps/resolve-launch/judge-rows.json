@@ -1,0 +1,26 @@
+[
+	{
+		"id": "resolve-launch:call",
+		"lane": "call",
+		"description": "Verify resolve-launch returns declared outputs [vaultAvailable] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"nativeHandlerAvailable",
+			"authorized"
+		],
+		"expectedOutputFields": [
+			"vaultAvailable"
+		],
+		"fixture": "mock-resolve-launch"
+	},
+	{
+		"id": "resolve-launch:failure",
+		"lane": "failure",
+		"description": "Verify resolve-launch honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-resolve-launch"
+	}
+]

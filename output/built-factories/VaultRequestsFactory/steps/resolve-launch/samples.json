@@ -1,0 +1,7 @@
+{
+	"resolve-launch:call": {
+		"nativeHandlerAvailable": true,
+		"authorized": true
+	},
+	"resolve-launch:failure": {}
+}
