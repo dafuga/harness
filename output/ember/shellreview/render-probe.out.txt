@@ -1,0 +1,23 @@
+PASS rendered href=/home
+PASS rendered href=/tasks
+PASS rendered href=/reminders
+PASS rendered href=/agents
+PASS rendered href=/projects
+PASS rendered href=/scheduled
+PASS rendered href=/plans
+PASS rendered href=/settings
+PASS rendered href=/vault
+PASS rendered: no hash href
+PASS rendered data-action=workScope
+PASS rendered data-action=personalScope
+PASS rendered data-action=account
+PASS rendered data-action=chiefOfStaff
+PASS rendered data-action=morePhone
+PASS rendered data-field avatar
+PASS rendered data-field scope
+PASS rendered avatar value DF from prop
+PASS rendered Personal aria-pressed=true
+PASS rendered Work aria-pressed=false
+PASS rendered chief full label
+PASS rendered chief short label (phone CSS shows it)
+RESULT PASS rendered bindings

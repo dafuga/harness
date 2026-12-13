@@ -1,0 +1,77 @@
+target=HubPagesShell bindings=17
+route  prop=harnessLogoHome selector=a#brand-logo.brand route=/home port=navigate
+route  prop=home selector=button#nav-home.nav-item.is-active route=/home port=navigate
+route  prop=tasks selector=button#nav-tasks.nav-item route=/tasks port=navigate
+route  prop=reminders selector=button#nav-reminders.nav-item route=/reminders port=navigate
+route  prop=agents selector=button#nav-agents.nav-item route=/agents port=navigate
+route  prop=projects selector=button#nav-projects.nav-item route=/projects port=navigate
+route  prop=scheduled selector=button#nav-scheduled.nav-item route=/scheduled port=navigate
+route  prop=plans selector=button#nav-plans.nav-item route=/plans port=navigate
+route  prop=settings selector=button#nav-settings.nav-item route=/settings port=navigate
+route  prop=vault selector=button#nav-vault.nav-item route=/vault port=navigate
+action prop=workScope selector=button#scope-work.scope-btn route= port=workScope
+action prop=personalScope selector=button#scope-personal.scope-btn route= port=personalScope
+action prop=account selector=button#account-btn.acct-btn route= port=account
+action prop=chiefOfStaff selector=button#chief-btn.chief-btn route= port=chiefOfStaff
+action prop=morePhone selector=button#nav-more.nav-item route= port=morePhone
+field  prop=accountIdentityNameAvatar selector=#account-btn .avatar route= port=accountIdentityNameAvatar
+field  prop=activeScopeWorkPersonal selector=div.scope route= port=activeScopeWorkPersonal
+routes=10 actions=5 fields=2
+--- candidate audit ---
+hrefs: [ 'href="#home"' ]
+data-action values: [
+  'data-action="onGoHome"',
+  'data-action="onSelectWork"',
+  'data-action="onSelectPersonal"',
+  'data-action="onOpenAccount"',
+  'data-action="onNavigateHome"',
+  'data-action="onNavigateTasks"',
+  'data-action="onNavigateReminders"',
+  'data-action="onNavigateAgents"',
+  'data-action="onNavigateProjects"',
+  'data-action="onNavigateScheduled"',
+  'data-action="onNavigatePlans"',
+  'data-action="onNavigateSettings"',
+  'data-action="onNavigateVault"',
+  'data-action="onOpenChief"'
+]
+data-field values: []
+onclick props: [
+  'onclick={harnessLogoHome}',
+  'onclick={workScope}',
+  'onclick={personalScope}',
+  'onclick={account}',
+  'onclick={home}',
+  'onclick={tasks}',
+  'onclick={reminders}',
+  'onclick={agents}',
+  'onclick={projects}',
+  'onclick={scheduled}',
+  'onclick={plans}',
+  'onclick={settings}',
+  'onclick={vault}',
+  'onclick={chiefOfStaff}',
+  'onclick={morePhone}'
+]
+field defaults: [
+  "accountIdentityNameAvatar = 'A'",
+  "activeScopeWorkPersonal = 'Work'"
+]
+children render: [ '{@render children?.()}' ]
+ids: [
+  'id="brand-logo"',
+  'id="scope-work"',
+  'id="scope-personal"',
+  'id="account-btn"',
+  'id="nav-home"',
+  'id="nav-tasks"',
+  'id="nav-reminders"',
+  'id="nav-agents"',
+  'id="nav-projects"',
+  'id="nav-scheduled"',
+  'id="nav-plans"',
+  'id="nav-settings"',
+  'id="nav-vault"',
+  'id="chief-btn"',
+  'id="nav-more"'
+]
