@@ -1,10 +1,22 @@
-import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
+import {
+	digest,
+	failure,
+	files,
+	footer,
+	header,
+	markup,
+	path,
+	planSha256,
+	request,
+	seen,
+	target
+} from './support/uiPartTesterFixture';
 
 async function invoke(request: Record<string, unknown>) {
 	const sibling = '../src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts';
@@ -21,34 +33,7 @@ vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromi
 	loadChromium: async () => ({ launch })
 }));
 
-const target = 'packages/reports/src/Header.svelte';
-const planSha256 = 'a'.repeat(64);
-const section = { part: 'Header', componentName: 'Header', content: 'Show account actions' };
-const header = { ...section, target, path: target, sharedDependencies: [], planSha256 };
-const path = 'src/Footer.svelte';
-const footer = { ...header, part: 'Footer', componentName: 'Footer', target: path, path };
-const markup = '<footer data-part="Footer">Help</footer>';
-const footerMarkup =
-	`<script lang="ts">let {label='Help'}:{label:string}=$props();</script>` + markup;
-const files = [
-	{ path, content: footerMarkup },
-	{ path: target, content: '<header data-part="Header">My account</header>' }
-];
-const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
-function request(code = JSON.stringify({ files }, null, 2), prepared = [header, footer]) {
-	return {
-		part: header.part,
-		target,
-		planSha256,
-		'prepared-targets': prepared,
-		'judge-rows': prepared.map((row) => ({ ...row, status: 'pending-review' })),
-		'ui-part-code': code,
-		'module-test-result': { ok: true, passed: true, codeSha256: digest(code) }
-	};
-}
-
 let root: string, out: string, planCommit: string;
-const seen = { part: 'Header', visible: true, meaningful: true, fits: true };
 const [close, inspect, screenshot, navigate] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
 const modules = new Map<string, string>();
 const build = vi.fn();
@@ -94,8 +79,6 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	rmSync(root, { recursive: true, force: true });
 });
-
-const failure = { code: 'PART_REVIEW_FAILED' };
 
 test('refuses the old unconditional pass without generated code', async () => {
 	await expect(invoke({ part: 'Header', target })).rejects.toMatchObject(failure);
