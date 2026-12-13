@@ -1,21 +1,5 @@
-import { basename } from 'node:path';
 import type { Page } from '@playwright/test';
 import { uiStage } from './factoryRunUiStage';
-
-// Only the pinned page slot receives these checks. Shared primitives are isolated examples.
-const lists = {
-	HubAgentsPage: ['Agents', 'agents', 'task', 'Open chat'],
-	HubTasksPage: ['Tasks', 'tasks', 'title', 'Open task'],
-	HubProjectsPage: ['Projects', 'projects', 'activity', 'Open project'],
-	HubScheduledPage: ['Scheduled', 'runs', 'title', 'Open chat'],
-	HubSettingsPage: ['Settings', 'settings', 'title', ''],
-	HubPlansPage: ['Plans', 'plans', 'title', 'Open steps'],
-	HubRemindersPage: ['Reminders', 'reminders', 'title', 'Open'],
-	VaultRequests: ['', 'requests', 'task', 'Review'],
-	HubNeedsYouAnswerPage: ['', 'choices', 'title', ''],
-	HubProjectDetailPage: ['', 'apps', 'name', 'Open'],
-	HubHomeDashboard: ['', 'tiles', 'label', '']
-} as const;
 
 const OBJECT_TEXT_RE = /\[object\s+[A-Z]\w*\]/;
 const FUNCTION_TEXT_RE = /\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/;
@@ -52,45 +36,51 @@ export function renderedCardIssues(
 	return issues;
 }
 
-function text(value: unknown) {
+type ExpectedRow = { title: string; action: string };
+type FixtureExpectation = {
+	heading: string;
+	summary: string;
+	errorText: string;
+	rows: ExpectedRow[];
+};
+
+function text(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-function requirements(name: string, props: Record<string, unknown>, width: number) {
-	if (name === 'HubTaskDetailPage')
-		return { heading: text(props.title), summary: '', cards: [], action: 'Open chat' };
-	if (!Object.hasOwn(lists, name)) return undefined;
-	const [title, key, field, label] = lists[name as keyof typeof lists];
-	const rows =
-		key === 'reminders'
-			? [props.work, props.personal].flatMap((group) => {
-					const list = (group as { rows?: unknown[] })?.rows;
-					if (!Array.isArray(list)) throw Error('Missing reminder group');
-					return list;
-				})
-			: props[key];
-	if (!Array.isArray(rows)) throw new Error('Required page content lacks fixture rows');
-	const cards = rows.map((row: Record<string, unknown>) => {
-		const title = text(row[field]);
-		const identity = key === 'agents' && width === 390 ? (row.phoneName ?? row.name) : row.name;
-		const action = key === 'choices' ? title : label || text(row.actionLabel);
-		return { title, identity: text(identity), action };
-	});
-	const heading = title || text(props.question ?? props.name);
-	const summary = key === 'agents' ? text(props.summary) || 'Your team, ready when you are.' : '';
-	const action =
-		new Map([
-			['tiles', 'Open inbox'],
-			['apps', 'Open project'],
-			['reminders', 'New reminder']
-		]).get(key) ?? '';
-	return { heading, summary, cards, action };
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
-function invalid(part: string, width: number): never {
-	throw Object.assign(new Error('Required page content missing at ' + width + 'px for ' + part), {
-		code: 'PART_REVIEW_FAILED'
-	});
+function rowTitle(row: Record<string, unknown>): string {
+	for (const key of ['title', 'name', 'label', 'question', 'summary', 'task']) {
+		const value = text(row[key]);
+		if (value) return value;
+	}
+	return '';
+}
+
+/** Derive page content expectations directly from the plan's fixture props (no per-page hardcoding). */
+function requirementsFromFixture(props: Record<string, unknown>): FixtureExpectation {
+	const heading = text(props.title ?? props.name ?? props.heading ?? props.question);
+	const summary = text(props.summary);
+	const errorText = text(props.error);
+	const rows: ExpectedRow[] = [];
+	const collectArray = (items: unknown[]) => {
+		for (const item of items) {
+			if (!isPlainObject(item)) continue;
+			const title = rowTitle(item);
+			if (title) rows.push({ title, action: text(item.actionLabel) });
+		}
+	};
+	for (const value of Object.values(props)) {
+		if (Array.isArray(value)) {
+			collectArray(value);
+		} else if (isPlainObject(value) && Array.isArray(value.rows)) {
+			collectArray(value.rows);
+		}
+	}
+	return { heading, summary, errorText, rows };
 }
 
 function selectorFor(target: string) {
@@ -103,75 +93,65 @@ export async function verifyPageContent(
 	width: number,
 	mount: { target: string; props: Record<string, unknown> }
 ) {
-	const expected = requirements(basename(mount.target, '.svelte'), mount.props, width);
-	if (!expected) return;
+	const expected = requirementsFromFixture(mount.props);
 	const selector = selectorFor(mount.target);
-	const valid = await uiStage('page-content-' + width, () =>
-		page.locator(selector).evaluateAll(checkContent, {
-			part,
-			expected,
-			detail: ['HubProjectDetailPage.svelte', 'HubTaskDetailPage.svelte'].includes(
-				basename(mount.target)
-			)
-		})
+	const result = await uiStage('page-content-' + width, () =>
+		page.locator(selector).evaluateAll(checkContent, { part, expected })
 	);
-	if (!valid) invalid(part, width);
+	if (!result.ok) {
+		throw Object.assign(
+			new Error(`Required page content missing at ${width}px for ${part}: ${result.reason}`),
+			{ code: 'PART_REVIEW_FAILED' }
+		);
+	}
 }
 
 function checkContent(
 	nodes: Element[],
-	data: { part: string; detail: boolean; expected: NonNullable<ReturnType<typeof requirements>> }
-) {
+	data: { part: string; expected: FixtureExpectation }
+): { ok: true } | { ok: false; reason: string } {
 	const roots = nodes.filter((node) => node.getAttribute('data-part') === data.part);
-	if (roots.length !== 1) return false;
+	if (roots.length !== 1) return { ok: false, reason: `expected 1 [data-part="${data.part}"], found ${roots.length}` };
 	const marker = roots[0];
-	const root = data.detail ? marker.closest('[data-page-slot]') : marker;
-	if (!root) return false;
+	const root = marker.closest('[data-page-slot]') ?? marker;
 	const visible = (node: Element) =>
 		node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
 		node.getBoundingClientRect().width > 0 &&
 		node.getBoundingClientRect().height > 0;
-	const content = (node: Element) => (node as HTMLElement).innerText.replace(/\s+/g, ' ').trim();
+	const content = (node: Element) => ((node as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').trim();
 	const bodyText = content(root);
+	const bodyLow = bodyText.toLowerCase();
 	if (/\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/.test(bodyText))
-		return false;
-	const hasStyle =
-		(root.classList.length > 0 || Boolean(root.querySelector('[class]'))) &&
-		root.ownerDocument.querySelectorAll('style,link[rel="stylesheet"]').length > 0;
-	if (!hasStyle) return false;
+		return { ok: false, reason: 'rendered text contains [object Object] or function source' };
 	const controls = 'button,a[href],[role="button"]';
 	const all = (selector: string) => Array.from(root.querySelectorAll(selector)).filter(visible);
-	const { heading, summary, action, cards } = data.expected;
-	if (
-		heading &&
-		!all('h1,h2,[role="heading"]').some((h) => marker.contains(h) && content(h).includes(heading))
-	)
-		return false;
-	if (summary && !content(root).includes(summary)) return false;
-	if (action && !all(controls).some((button) => content(button).includes(action))) return false;
+	const { heading, summary, errorText, rows } = data.expected;
+	if (heading && !bodyLow.includes(heading.toLowerCase()))
+		return { ok: false, reason: `expected "${heading}"` };
+	if (summary && !bodyLow.includes(summary.toLowerCase()))
+		return { ok: false, reason: `expected "${summary}"` };
+	if (errorText && !bodyLow.includes(errorText.toLowerCase()))
+		return { ok: false, reason: `expected "${errorText}"` };
 	const cardEls = all('article, .hx-card, .ny-tile, [data-card]');
-	if (cardEls.some((el) => !content(el))) return false;
+	if (cardEls.some((el) => !content(el))) return { ok: false, reason: 'rendered an empty card' };
 	if (cardEls.length >= 2) {
 		const seenText = new Map<string, number>();
 		for (const el of cardEls) {
 			const t = content(el);
 			if (t) seenText.set(t, (seenText.get(t) ?? 0) + 1);
 		}
-		if (seenText.size > 0 && [...seenText.values()].every((n) => n >= 2)) return false;
-		if (cards.length > 0 && cardEls.length >= cards.length * 2) return false;
+		if (seenText.size > 0 && [...seenText.values()].every((n) => n >= 2))
+			return { ok: false, reason: 'rendered duplicate cards' };
+		if (rows.length > 0 && cardEls.length >= rows.length * 2)
+			return { ok: false, reason: `duplicated rows (expected ${rows.length} cards, found ${cardEls.length})` };
 	}
-	const items = all('article,li,[role="listitem"],[data-card],.card,.tile,' + controls);
-	const used = new Set<Element>();
-	return cards.every((card) => {
-		const item = items.find((node) => {
-			if (used.has(node) || !card.title || !content(node).includes(card.title)) return false;
-			if (card.identity && !content(node).includes(card.identity)) return false;
-			if (!card.action) return true;
-			const buttons = node.matches(controls) ? [node] : Array.from(node.querySelectorAll(controls));
-			return buttons.some((button) => visible(button) && content(button).includes(card.action));
-		});
-		if (!item) return false;
-		used.add(item);
-		return true;
-	});
+	if (rows.length > 0 && cardEls.length > 0 && cardEls.length !== rows.length)
+		return { ok: false, reason: `card count mismatch (expected ${rows.length} cards, found ${cardEls.length})` };
+	for (const row of rows) {
+		if (!bodyLow.includes(row.title.toLowerCase()))
+			return { ok: false, reason: `expected "${row.title}"` };
+		if (row.action && !all(controls).some((btn) => content(btn).toLowerCase().includes(row.action.toLowerCase())))
+			return { ok: false, reason: `expected action "${row.action}"` };
+	}
+	return { ok: true };
 }

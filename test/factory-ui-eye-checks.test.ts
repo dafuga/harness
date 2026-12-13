@@ -408,3 +408,98 @@ test('fails when an optional pill/badge/field element is drawn visibly with empt
 		await page.close();
 	}
 });
+
+test('plan-driven verifyPageContent replaces old per-page hardcodes, names missing row text, allows omitted apps on ProjectDetail, and accepts PlanCard .ny-q title', async () => {
+	const { verifyPageContent } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiPageProof'
+	);
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+
+		// 1. Reminders with flat reminders[] (no old work/personal groups) PASSES
+		await page.setContent(
+			`<style>.ny{padding:16px}.ny-tile{padding:12px}</style>
+			<main data-page-slot><section class="ny" data-part="HubRemindersPage"><h1>Reminders</h1><article class="ny-tile"><h2>Review weekly notes</h2><button>Open</button></article></section></main>`,
+			{ waitUntil: 'load' }
+		);
+		await expect(
+			verifyPageContent(page, 'HubRemindersPage', 1440, {
+				target: 'packages/reports/src/built/pages/HubRemindersPage.svelte',
+				props: { reminders: [{ id: '1', title: 'Review weekly notes' }] }
+			})
+		).resolves.toBeUndefined();
+
+		// 2. ProjectDetail without apps[] (omitted by plan on purpose) PASSES
+		await page.setContent(
+			`<style>.ny{padding:16px}</style>
+			<main data-page-slot><section class="ny" data-part="HubProjectDetailPage"><h1>Harness</h1><p>Apps and tools</p></section></main>`,
+			{ waitUntil: 'load' }
+		);
+		await expect(
+			verifyPageContent(page, 'HubProjectDetailPage', 1440, {
+				target: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte',
+				props: { name: 'Harness', summary: 'Apps and tools' }
+			})
+		).resolves.toBeUndefined();
+
+		// 3. Plans missing a fixture row title FAILS and names the exact missing text ('expected "Alpha plan"')
+		await page.setContent(
+			`<style>.ny{padding:16px}.ny-tile{padding:12px}</style>
+			<main data-page-slot><section class="ny" data-part="HubPlansPage"><h1>Plans</h1><article class="ny-tile"><p class="ny-q">Other plan</p><button>Open steps</button></article></section></main>`,
+			{ waitUntil: 'load' }
+		);
+		await expect(
+			verifyPageContent(page, 'HubPlansPage', 1440, {
+				target: 'packages/reports/src/built/pages/HubPlansPage.svelte',
+				props: { plans: [{ id: '1', title: 'Alpha plan' }] }
+			})
+		).rejects.toThrow(/expected "Alpha plan"/);
+
+		// 4. PlanCard with <p class="ny-q">Alpha plan</p> PASSES both verifyPageContent and eye checks
+		await page.setContent(
+			`<style>.ny{padding:16px}.ny-tile{width:240px;padding:12px;border:1px solid #ccc}</style>
+			<main data-page-slot><section class="ny" data-part="HubPlansPage"><h1>Plans</h1><article class="hx-card ny-tile"><p class="ny-q">Alpha plan</p><button>Open steps</button></article></section></main>`,
+			{ waitUntil: 'load' }
+		);
+		await expect(
+			verifyPageContent(page, 'HubPlansPage', 1440, {
+				target: 'packages/reports/src/built/pages/HubPlansPage.svelte',
+				props: { plans: [{ id: '1', title: 'Alpha plan' }] }
+			})
+		).resolves.toBeUndefined();
+		const plansSnap = await collectRenderedDomSnapshot(page, 'HubPlansPage', false);
+		expect(auditRenderedDomIssues(plansSnap)).toEqual([]);
+	} finally {
+		await page.close();
+	}
+});
+
+test('captureUiPart attaches captured screenshots on failure and saveFailedUiPartShots persists them', async () => {
+	const { existsSync, mkdtempSync, rmSync } = await import('node:fs');
+	const { tmpdir } = await import('node:os');
+	const { join } = await import('node:path');
+	const { captureUiPart, saveFailedUiPartShots } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiPartCapture'
+	);
+	const page = await browser.newPage();
+	const dir = mkdtempSync(join(tmpdir(), 'failed-shots-'));
+	try {
+		await page.route('**/*', (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<div data-part="Other">Rendered failure</div>' })
+		);
+		let caught: (Error & { failedShots?: Array<{ width: number; height: number; bytes: Buffer; sha256: string }> }) | undefined;
+		try {
+			await captureUiPart(page, 'HubPlansPage', false, undefined, 'populated');
+		} catch (err) {
+			caught = err as typeof caught;
+		}
+		expect(caught?.failedShots?.length).toBe(3);
+		const saved = saveFailedUiPartShots(dir, caught!.failedShots!, 'HubPlansPage', 'populated');
+		expect(saved.length).toBe(3);
+		for (const file of saved) expect(existsSync(file)).toBe(true);
+	} finally {
+		await page.close();
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

@@ -5,10 +5,12 @@
 // Dry-run: stage a bundle and inspect plan argv; without a runner the
 // transport executor refuses instead of going live.
 import {
+	cpSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	writeFileSync
 } from 'node:fs';
@@ -236,6 +238,16 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 	return { ok: true as const, passed: true as const, ...base, screenshots };
 }
 
+function copyFailedShots(stageDir: string, outDir: string) {
+	const returned = join(stageDir, 'returned');
+	if (!existsSync(returned)) return;
+	for (const name of readdirSync(returned)) {
+		if (!name.startsWith('failed-')) continue;
+		mkdirSync(outDir, { recursive: true });
+		cpSync(join(returned, name), join(outDir, name), { recursive: true, force: true });
+	}
+}
+
 /** Stage, execute over MB2 and copy verified screenshots home. Stage always disposed. */
 export async function runUiPartOverTransport(
 	input: UiPartTransportInput,
@@ -253,13 +265,29 @@ export async function runUiPartOverTransport(
 		remoteRepoDir: options.remoteRepoDir,
 		commandCommit: options.commandCommit
 	});
+	const runner = options.runner ?? createTrackerUiPartRunner({ env: options.env });
 	try {
 		const outcome = await executeUiPartTransport(
 			staged.plan,
-			options.runner ?? createTrackerUiPartRunner({ env: options.env }),
+			runner,
 			{ env: options.env ?? process.env }
 		);
 		return copyReturned(staged.plan, outcome.proof, options.outDir);
+	} catch (error) {
+		const pullOut = staged.plan.steps.find((s) => s.id === 'pull-out');
+		if (
+			pullOut &&
+			error instanceof Error &&
+			(error as { transportStep?: string }).transportStep === 'run-remote'
+		) {
+			try {
+				await runner([...pullOut.argv]);
+				copyFailedShots(staged.stageDir, options.outDir);
+			} catch {
+				/* best-effort failed screenshot retrieval */
+			}
+		}
+		throw error;
 	} finally {
 		if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
 	}
