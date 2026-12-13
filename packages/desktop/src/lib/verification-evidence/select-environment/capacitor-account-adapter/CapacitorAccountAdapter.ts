@@ -2,7 +2,10 @@
 import type { CapacitorAccountAdapterConfig } from './CapacitorAccountAdapter.types';
 import { browserBridge } from '../../../../adapters/explorer-ui/browser-project-adapter/browserBridge';
 import type { BrowserApi, Query } from '../../../../models/development-tooling/BrowserApi.types';
-import type { DesktopBridge } from '../../../../models/development-tooling/DesktopBridge.types';
+import type {
+	DesktopBridge,
+	HubRequestInput
+} from '../../../../models/development-tooling/DesktopBridge.types';
 import type {
 	AccountNativeCall,
 	AccountNativeReply,
@@ -34,6 +37,10 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 const changed = 'The account on this phone changed. Reload and try again.';
 const notMade = 'This request is not made from this phone.';
 const overviewPath = '/api/tracker-overview';
+/** The assembly verbs this phone's signed channel may carry; other verbs are refused before any call. */
+const hubMethods = new Set(['GET', 'POST']);
+/** One plain /api path: no query, fragment, traversal or absolute URL, as in the Mac main process. */
+const hubPathPattern = /^\/api(?:\/[a-z0-9][a-z0-9_-]*)+$/;
 const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
 /** The Hub's answers that deny this account the overview: not signed in, not the owner, or not found. */
 const denying = [401, 403, 404];
@@ -119,6 +126,7 @@ export class CapacitorAccountAdapter {
 				return () => this.listeners.delete(listener);
 			},
 			listProjects: () => this.listProjects(shared),
+			hubRequest: (input) => this.hubRequest(input),
 			hostedStatus: () => this.account(() => this.config.plugin.status()),
 			connectHosted: (input) => this.account(() => this.config.plugin.connect(input)),
 			disconnectHosted: () => this.disconnect()
@@ -147,6 +155,19 @@ export class CapacitorAccountAdapter {
 			if (asked === this.generation && deniedBy(cause)) this.refusedAt = asked;
 			return unavailableOverview;
 		}
+	}
+
+	/**
+	 * One assembly request through this phone's signed Hub channel: a GET or POST to one plain
+	 * /api path, no query or body invented here. The plugin signs it; an answer asked for before
+	 * an account change is discarded by the channel itself, and a refusal keeps its Hub status.
+	 */
+	private async hubRequest(input: HubRequestInput): Promise<unknown> {
+		const method = typeof input?.method === 'string' ? input.method.toUpperCase() : '';
+		const path = typeof input?.path === 'string' ? input.path : '';
+		if (!hubMethods.has(method) || path.length > 200 || !hubPathPattern.test(path))
+			throw failure(400, 'request-refused', 'Invalid Hub request.');
+		return json<unknown>(await this.send({ method: method as 'GET' | 'POST', path }));
 	}
 
 	/** Current shared projects for this account when the Hub offers collaboration. */
