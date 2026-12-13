@@ -142,6 +142,38 @@ function plainRouteInstruction(plan: z.infer<typeof wiring>) {
 		routes.map((b) => `<a href="${b.route ?? b.step}">${b.label}</a>`).join(' ')
 	);
 }
+function escapeText(value: string) {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/\{/g, '&#123;')
+		.replace(/\}/g, '&#125;');
+}
+function escapeAttribute(value: string) {
+	return escapeText(value).replace(/"/g, '&quot;');
+}
+function sourceExample(plan: z.infer<typeof wiring>) {
+	const paths = [...new Set(plan.bindings.map((b) => b.component))];
+	return paths
+		.map((path) => {
+			const rows = plan.bindings.filter((b) => b.component === path);
+			const names = [...new Set(rows.filter((b) => b.kind !== 'route').map((b) => b.prop))];
+			const elements = rows.map((b) => {
+				if (b.kind === 'route')
+					return `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`;
+				if (b.kind === 'action')
+					return `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`;
+				return `<span data-field="${escapeAttribute(b.prop)}">{${b.prop}}</span>`;
+			});
+			return [
+				`Example for ${path}:`,
+				`<script lang="ts">let {${names.join(',')}}: Props = $props();</script>`,
+				...elements
+			].join('\n');
+		})
+		.join('\n');
+}
 export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
 	if (draft)
 		return [
@@ -163,8 +195,9 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		].join('\n');
 
 	return [
-		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
+		'Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: Props = $props();. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script. Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape.',
 		plainRouteInstruction(plan),
+		sourceExample(plan),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states)
 	].join('\n');

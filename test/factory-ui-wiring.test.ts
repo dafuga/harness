@@ -269,3 +269,44 @@ test('allows inline type specifiers but reports a runtime component import in a 
 			verifyUi(plan, wave(withImport('import Tile from "./Tile.svelte"')), { shared: [] }).join()
 		).toMatch(/runtime import/i);
 	}));
+test('non-draft prompt pins the exact $props shape with a per-path example the parser accepts', () =>
+	withTempRepo((repo) => {
+		ready(repo.root);
+		const routeInventory = [...inventory, { tag: 'a', selector: '#tasks', href: '/tasks' }];
+		const route = {
+			kind: 'route',
+			label: 'Tasks & <Projects> {now}',
+			selector: '#tasks',
+			prop: 'goTasks',
+			component: path,
+			factory: 'route',
+			step: '/tasks',
+			port: 'navigate'
+		};
+		const plan = planUi(repo.root, 'Cart', routeInventory, {
+			bindings: [...bindings, route],
+			states
+		});
+		expect(plan.issues).toEqual([]);
+		const prompt = buildInstructions(plan, false);
+		const example = [
+			'<script lang="ts">let {openCart,total}: Props = $props();</script>',
+			'<button type="button" data-action="openCart" onclick={openCart}>Open cart</button>',
+			'<span data-field="total">{total}</span>',
+			'<a href="/tasks">Tasks &amp; &lt;Projects&gt; &#123;now&#125;</a>'
+		].join('\n');
+		expect(prompt).toContain('Example for ' + path + ':\n' + example);
+		expect(verifyUi(plan, wave(example))).toEqual([]);
+		for (const phrase of [
+			'let { ... }: Props = $props();',
+			'No defaults',
+			'no alias',
+			'no rest',
+			'No imports and no other runtime logic',
+			'exactly one direct event',
+			'Display each field directly'
+		])
+			expect(prompt, phrase).toContain(phrase);
+		expect(prompt).not.toContain('or the appropriate event');
+		expect(buildInstructions(plan, true)).not.toContain('Props = $props()');
+	}));
