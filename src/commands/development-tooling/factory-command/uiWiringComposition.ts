@@ -109,7 +109,14 @@ const specs: CompositionSpec[] = [
 			req('HubHomeChoices', hubHome + 'HubHomeChoices.svelte', 'the answer options (OptionChoice)')
 		]
 	},
-	{ page: 'HubNeedsYouListPage', required: [pageHeading] }
+	{ page: 'HubNeedsYouListPage', required: [pageHeading] },
+	{ page: 'ProjectParts', required: [pageHeading] },
+	{ page: 'ProjectPages', required: [pageHeading] },
+	{ page: 'ProjectPageDetail', required: [pageHeading] },
+	{ page: 'ProjectComponents', required: [pageHeading] },
+	{ page: 'ProjectComponentDetail', required: [pageHeading] },
+	{ page: 'ProjectFactories', required: [pageHeading] },
+	{ page: 'ProjectFactoryDetail', required: [pageHeading] }
 ];
 
 export function canonicalComponentPath(path: string): string {
@@ -120,10 +127,10 @@ function pageKey(target: string): string {
 }
 export function compositionSpecFor(target: string): CompositionSpec | undefined {
 	const name = target.trim();
-	// Only explicit Hub page names compose; bare sample names (TaskDetail,
-	// Cart) used by generic wiring fixtures pass through unchanged.
-	if (!/^Hub/.test(name) && !/Page$/.test(name)) return undefined;
 	const key = pageKey(name);
+	// Hub pages, *Page targets, and the 7 Project* Explorer pages compose; bare sample names (TaskDetail, Cart) pass through.
+	if (!/^Hub/.test(name) && !/Page$/.test(name) && !/^project(?:parts|pages|pagedetail|components|componentdetail|factories|factorydetail)$/.test(key))
+		return undefined;
 	return specs.find((s) => pageKey(s.page) === key);
 }
 export function isCompositionTarget(target: string): boolean {

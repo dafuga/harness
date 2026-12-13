@@ -871,7 +871,13 @@ test('all Hub composition pages pin PageHeading and typed cards instead of Secti
 		['HubSettingsPage', ['PageHeading.svelte']],
 		['HubTaskDetailPage', ['PageHeading.svelte']],
 		['HubProjectDetailPage', ['PageHeading.svelte']],
-		['ProjectPageDetail', ['ExplorerCaptureGallery.svelte']]
+		['ProjectParts', ['PageHeading.svelte']],
+		['ProjectPages', ['PageHeading.svelte']],
+		['ProjectPageDetail', ['PageHeading.svelte', 'ExplorerCaptureGallery.svelte']],
+		['ProjectComponents', ['PageHeading.svelte']],
+		['ProjectComponentDetail', ['PageHeading.svelte', 'ExplorerCaptureGallery.svelte']],
+		['ProjectFactories', ['PageHeading.svelte']],
+		['ProjectFactoryDetail', ['PageHeading.svelte']]
 	] as const) {
 		const inferred = mergeInferredProposal(process.cwd(), { kind: 'page', 'target name': target, domElements: [] }, {});
 		const paths = inferred.bindings.map((b) => b.component);

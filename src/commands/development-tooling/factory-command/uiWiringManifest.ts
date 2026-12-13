@@ -223,7 +223,10 @@ function catalogPinFor(name: string, target: string): CatalogPin {
 	return { prop: 'title', selector: 'main .ny-grid', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
 }
 function pinCatalog(root:string,target:string,corrected: ReturnType<typeof correctNeedsBindings>, {states,emptyProposal}:{states:ReturnType<typeof mergeStates>;emptyProposal:boolean}){
-	const catalogSpec = compositionSpecFor(target) ?? gallerySpecFor(target);
+	const compSpec = compositionSpecFor(target);
+	const galSpec = gallerySpecFor(target);
+	const combinedRequired = [...(compSpec?.required ?? []), ...(galSpec?.required ?? [])];
+	const catalogSpec = combinedRequired.length ? { page: compSpec?.page ?? galSpec!.page, required: combinedRequired } : undefined;
 	const hasBuiltTree = existsSync(join(root, 'packages/reports/src/built'));
 	const spec = catalogSpec?.required.every(p => p.component.startsWith('packages/reports/src/built/components/') ? hasBuiltTree : existsSync(join(root,p.component))) ? catalogSpec : undefined;
 	const active = spec && !spec.page.startsWith('HubNeedsYou');
