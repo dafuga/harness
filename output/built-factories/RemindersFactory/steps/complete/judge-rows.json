@@ -1,0 +1,29 @@
+[
+	{
+		"id": "complete:call",
+		"lane": "call",
+		"description": "Verify complete returns declared outputs [completed, occurrence] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onDone",
+			"rowKey",
+			"armedAt",
+			"showActions"
+		],
+		"expectedOutputFields": [
+			"completed",
+			"occurrence"
+		],
+		"fixture": "mock-complete"
+	},
+	{
+		"id": "complete:failure",
+		"lane": "failure",
+		"description": "Verify complete honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-complete"
+	}
+]

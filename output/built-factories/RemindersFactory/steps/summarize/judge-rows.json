@@ -1,0 +1,29 @@
+[
+	{
+		"id": "summarize:call",
+		"lane": "call",
+		"description": "Verify summarize returns declared outputs [desktopChips, phoneChips, summary] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"work",
+			"personal",
+			"now"
+		],
+		"expectedOutputFields": [
+			"desktopChips",
+			"phoneChips",
+			"summary"
+		],
+		"fixture": "mock-summarize"
+	},
+	{
+		"id": "summarize:failure",
+		"lane": "failure",
+		"description": "Verify summarize honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-summarize"
+	}
+]

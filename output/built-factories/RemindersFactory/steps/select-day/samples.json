@@ -1,0 +1,8 @@
+{
+	"select-day:call": {
+		"onToday": false,
+		"selectedDay": "2026-12-13",
+		"now": 1797163200000
+	},
+	"select-day:failure": {}
+}

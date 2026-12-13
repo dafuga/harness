@@ -1,0 +1,830 @@
+{
+	"mode": "MOCK",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ReadReminders",
+			"stepId": "read-reminders",
+			"unitId": "adapter.remindersfactory-read-reminders",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121103933,
+			"finishedAt": 1797121104009,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-reminders:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [rows, rowKey] for success.",
+					"sample": {
+						"liveReminders": [
+							{
+								"itemId": "rem-1",
+								"title": "Submit Q3 budget review",
+								"group": "work",
+								"at": "2026-12-13T09:00:00.000Z",
+								"project": "Finance",
+								"armedAt": "2026-12-13T09:00:00.000Z",
+								"highlighted": true
+							}
+						],
+						"storedReminders": [
+							{
+								"id": "rem-1",
+								"title": "Pick up groceries",
+								"group": "personal",
+								"dueAt": "2026-12-14T18:00:00.000Z",
+								"highlighted": false
+							}
+						],
+						"authorized": true
+					}
+				},
+				{
+					"rowId": "read-reminders:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 25.556,
+				"memoryBytes": 11674865,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/read-reminders/read-reminders.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/read-reminders/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/read-reminders/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "AuthorizeRow",
+			"stepId": "authorize-row",
+			"unitId": "adapter.remindersfactory-authorize-row",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104009,
+			"finishedAt": 1797121104030,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "authorize-row:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [showActions] for success.",
+					"sample": {
+						"source": "live",
+						"armedAt": "2026-12-13T09:00:00.000Z",
+						"currentArmedAt": "2026-12-13T09:00:00.000Z",
+						"acceptedAction": false
+					}
+				},
+				{
+					"rowId": "authorize-row:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 18.364,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/authorize-row/authorize-row.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/authorize-row/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/authorize-row/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "OpenDetail",
+			"stepId": "open-detail",
+			"unitId": "adapter.remindersfactory-open-detail",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104014,
+			"finishedAt": 1797121104032,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "open-detail:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selectedRowKey, focusRetained] for success.",
+					"sample": {
+						"onOpen": null,
+						"rowKey": "live:rem-1"
+					}
+				},
+				{
+					"rowId": "open-detail:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 14.75,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/open-detail/open-detail.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/open-detail/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/open-detail/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "SelectDay",
+			"stepId": "select-day",
+			"unitId": "adapter.remindersfactory-select-day",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104019,
+			"finishedAt": 1797121104033,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "select-day:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [day] for success.",
+					"sample": {
+						"onToday": false,
+						"selectedDay": "2026-12-13",
+						"now": 1797163200000
+					}
+				},
+				{
+					"rowId": "select-day:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 11.076,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/select-day/select-day.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/select-day/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/select-day/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "SelectScope",
+			"stepId": "select-scope",
+			"unitId": "adapter.remindersfactory-select-scope",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104024,
+			"finishedAt": 1797121104034,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "select-scope:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selectedScope] for success.",
+					"sample": {
+						"onScope": null,
+						"scope": "all"
+					}
+				},
+				{
+					"rowId": "select-scope:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 7.507,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/select-scope/select-scope.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/select-scope/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/select-scope/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "Complete",
+			"stepId": "complete",
+			"unitId": "adapter.remindersfactory-complete",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104034,
+			"finishedAt": 1797121104048,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "complete:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [completed, occurrence] for success.",
+					"sample": {
+						"onDone": null,
+						"rowKey": "live:rem-1",
+						"armedAt": "2026-12-13T09:00:00.000Z",
+						"showActions": true
+					}
+				},
+				{
+					"rowId": "complete:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 11.718,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/complete/complete.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/complete/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/complete/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "PresentRow",
+			"stepId": "present-row",
+			"unitId": "adapter.remindersfactory-present-row",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104038,
+			"finishedAt": 1797121104050,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "present-row:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [title, dueLabel, sourceLabel, openLabel, highlighted] for success.",
+					"sample": {
+						"title": "Submit Q3 budget review",
+						"at": "2026-12-13T09:00:00.000Z",
+						"dueAt": "2026-12-13T09:00:00.000Z",
+						"project": "Finance",
+						"repeat": "Monthly",
+						"deadline": "EOD",
+						"now": 1797163200000
+					}
+				},
+				{
+					"rowId": "present-row:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 8.606,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/present-row/present-row.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/present-row/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/present-row/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "Snooze",
+			"stepId": "snooze",
+			"unitId": "adapter.remindersfactory-snooze",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104044,
+			"finishedAt": 1797121104052,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "snooze:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [snoozed, at] for success.",
+					"sample": {
+						"onSnooze": null,
+						"rowKey": "live:rem-1",
+						"at": "2026-12-13T10:00:00.000Z",
+						"showActions": true
+					}
+				},
+				{
+					"rowId": "snooze:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				},
+				{
+					"rowId": "snooze:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Refused the row inputs with ACTION_NOT_ALLOWED.",
+					"sample": {
+						"onSnooze": null,
+						"rowKey": "stored:rem-1",
+						"at": "2026-12-13T10:00:00.000Z",
+						"showActions": false
+					}
+				},
+				{
+					"rowId": "snooze:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [snoozed, at] for success.",
+					"sample": {
+						"onSnooze": null,
+						"rowKey": "live:rem-1",
+						"at": "2026-12-13T10:00:00.000Z",
+						"showActions": true
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 6.376,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/snooze/snooze.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/snooze/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/snooze/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "GroupRows",
+			"stepId": "group-rows",
+			"unitId": "adapter.remindersfactory-group-rows",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104052,
+			"finishedAt": 1797121104061,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "group-rows:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [work, personal] for success.",
+					"sample": {
+						"rows": [
+							{
+								"rowKey": "live:rem-1",
+								"source": "live",
+								"title": "Submit Q3 budget review",
+								"group": "work",
+								"at": "2026-12-13T09:00:00.000Z",
+								"highlighted": true
+							},
+							{
+								"rowKey": "stored:rem-1",
+								"source": "stored",
+								"title": "Pick up groceries",
+								"group": "personal",
+								"dueAt": "2026-12-14T18:00:00.000Z",
+								"highlighted": false
+							}
+						],
+						"selectedScope": "all",
+						"day": "2026-12-13"
+					}
+				},
+				{
+					"rowId": "group-rows:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 5.965,
+				"memoryBytes": 2070699,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/group-rows/group-rows.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/group-rows/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/group-rows/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "Summarize",
+			"stepId": "summarize",
+			"unitId": "adapter.remindersfactory-summarize",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104061,
+			"finishedAt": 1797121104067,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "summarize:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [desktopChips, phoneChips, summary] for success.",
+					"sample": {
+						"work": {
+							"heading": "Work",
+							"count": 1,
+							"rows": [
+								{
+									"rowKey": "live:rem-1",
+									"source": "live",
+									"title": "Submit Q3 budget review",
+									"group": "work",
+									"at": "2026-12-13T09:00:00.000Z",
+									"highlighted": true
+								}
+							],
+							"emptyText": "No work reminders"
+						},
+						"personal": {
+							"heading": "Personal",
+							"count": 1,
+							"rows": [
+								{
+									"rowKey": "stored:rem-1",
+									"source": "stored",
+									"title": "Pick up groceries",
+									"group": "personal",
+									"dueAt": "2026-12-14T18:00:00.000Z",
+									"highlighted": false
+								}
+							],
+							"emptyText": "No personal reminders"
+						},
+						"now": 1797163200000
+					}
+				},
+				{
+					"rowId": "summarize:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 3.576,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/summarize/summarize.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/summarize/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/summarize/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 5,
+			"name": "PresentAgenda",
+			"stepId": "present-agenda",
+			"unitId": "adapter.remindersfactory-present-agenda",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104067,
+			"finishedAt": 1797121104071,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "present-agenda:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [pageTitle, helperText, newReminderLabel, doneLabel, snoozeLabel] for success.",
+					"sample": {
+						"summary": "2 upcoming over 14 days · 1 due now"
+					}
+				},
+				{
+					"rowId": "present-agenda:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 2.37,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/present-agenda/present-agenda.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/present-agenda/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/present-agenda/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 6,
+			"name": "OpenCreate",
+			"stepId": "open-create",
+			"unitId": "adapter.remindersfactory-open-create",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797121104071,
+			"finishedAt": 1797121104075,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "open-create:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [opened] for success.",
+					"sample": {
+						"onNewReminder": null
+					}
+				},
+				{
+					"rowId": "open-create:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 2.323,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/open-create/open-create.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/open-create/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/steps/open-create/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "RemindersFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [],
+	"judgeHash": "6f4be5f95c1b852f2171b65dd9697e92eee55ebd7dd4c82b0a34e4b58376e3e7",
+	"waves": [
+		[
+			"read-reminders"
+		],
+		[
+			"authorize-row",
+			"open-detail",
+			"select-day",
+			"select-scope"
+		],
+		[
+			"complete",
+			"present-row",
+			"snooze"
+		],
+		[
+			"group-rows"
+		],
+		[
+			"summarize"
+		],
+		[
+			"present-agenda"
+		],
+		[
+			"open-create"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "RemindersFactory",
+		"runId": "build-mxl3i6ks",
+		"mode": "mock",
+		"commit": "d2107f885e4f09ee1243c85811c8194145680743",
+		"recordedAt": "2026-12-13T00:18:24.088Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "read-reminders",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 76
+			},
+			{
+				"stepId": "select-day",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 14
+			},
+			{
+				"stepId": "select-scope",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 10
+			},
+			{
+				"stepId": "authorize-row",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 21
+			},
+			{
+				"stepId": "present-row",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 12
+			},
+			{
+				"stepId": "group-rows",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 9
+			},
+			{
+				"stepId": "summarize",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 6
+			},
+			{
+				"stepId": "present-agenda",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 4
+			},
+			{
+				"stepId": "open-create",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 4
+			},
+			{
+				"stepId": "open-detail",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 18
+			},
+			{
+				"stepId": "complete",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 14
+			},
+			{
+				"stepId": "snooze",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 8
+			}
+		]
+	},
+	"pr": {
+		"opened": false,
+		"branch": "factory/RemindersFactory",
+		"title": "feat: build factory RemindersFactory",
+		"body": "Factory RemindersFactory built from its approved plan.\n- read-reminders: 2 rows passed, 0 attempt(s)\n- authorize-row: 2 rows passed, 0 attempt(s)\n- open-detail: 2 rows passed, 0 attempt(s)\n- select-day: 2 rows passed, 0 attempt(s)\n- select-scope: 2 rows passed, 0 attempt(s)\n- complete: 2 rows passed, 0 attempt(s)\n- present-row: 2 rows passed, 0 attempt(s)\n- snooze: 4 rows passed, 0 attempt(s)\n- group-rows: 2 rows passed, 0 attempt(s)\n- summarize: 2 rows passed, 0 attempt(s)\n- present-agenda: 2 rows passed, 0 attempt(s)\n- open-create: 2 rows passed, 0 attempt(s)",
+		"files": [
+			"output/built-factories/RemindersFactory/steps/read-reminders/read-reminders.ts",
+			"output/built-factories/RemindersFactory/steps/read-reminders/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/read-reminders/samples.json",
+			"output/built-factories/RemindersFactory/steps/authorize-row/authorize-row.ts",
+			"output/built-factories/RemindersFactory/steps/authorize-row/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/authorize-row/samples.json",
+			"output/built-factories/RemindersFactory/steps/open-detail/open-detail.ts",
+			"output/built-factories/RemindersFactory/steps/open-detail/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/open-detail/samples.json",
+			"output/built-factories/RemindersFactory/steps/select-day/select-day.ts",
+			"output/built-factories/RemindersFactory/steps/select-day/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/select-day/samples.json",
+			"output/built-factories/RemindersFactory/steps/select-scope/select-scope.ts",
+			"output/built-factories/RemindersFactory/steps/select-scope/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/select-scope/samples.json",
+			"output/built-factories/RemindersFactory/steps/complete/complete.ts",
+			"output/built-factories/RemindersFactory/steps/complete/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/complete/samples.json",
+			"output/built-factories/RemindersFactory/steps/present-row/present-row.ts",
+			"output/built-factories/RemindersFactory/steps/present-row/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/present-row/samples.json",
+			"output/built-factories/RemindersFactory/steps/snooze/snooze.ts",
+			"output/built-factories/RemindersFactory/steps/snooze/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/snooze/samples.json",
+			"output/built-factories/RemindersFactory/steps/group-rows/group-rows.ts",
+			"output/built-factories/RemindersFactory/steps/group-rows/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/group-rows/samples.json",
+			"output/built-factories/RemindersFactory/steps/summarize/summarize.ts",
+			"output/built-factories/RemindersFactory/steps/summarize/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/summarize/samples.json",
+			"output/built-factories/RemindersFactory/steps/present-agenda/present-agenda.ts",
+			"output/built-factories/RemindersFactory/steps/present-agenda/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/present-agenda/samples.json",
+			"output/built-factories/RemindersFactory/steps/open-create/open-create.ts",
+			"output/built-factories/RemindersFactory/steps/open-create/judge-rows.json",
+			"output/built-factories/RemindersFactory/steps/open-create/samples.json"
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/RemindersFactory/receipt.json"
+}

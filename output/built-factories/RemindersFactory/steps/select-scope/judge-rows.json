@@ -1,0 +1,26 @@
+[
+	{
+		"id": "select-scope:call",
+		"lane": "call",
+		"description": "Verify select-scope returns declared outputs [selectedScope] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onScope",
+			"scope"
+		],
+		"expectedOutputFields": [
+			"selectedScope"
+		],
+		"fixture": "mock-select-scope"
+	},
+	{
+		"id": "select-scope:failure",
+		"lane": "failure",
+		"description": "Verify select-scope honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-select-scope"
+	}
+]

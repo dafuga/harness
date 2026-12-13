@@ -1,0 +1,28 @@
+[
+	{
+		"id": "group-rows:call",
+		"lane": "call",
+		"description": "Verify group-rows returns declared outputs [work, personal] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"rows",
+			"selectedScope",
+			"day"
+		],
+		"expectedOutputFields": [
+			"work",
+			"personal"
+		],
+		"fixture": "mock-group-rows"
+	},
+	{
+		"id": "group-rows:failure",
+		"lane": "failure",
+		"description": "Verify group-rows honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-group-rows"
+	}
+]
