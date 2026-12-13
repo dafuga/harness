@@ -14,6 +14,7 @@ import { needsPlanAdjustment } from './uiWiringNeedsTyped';
 import { type PlanCatalogue, type PlanRow, type PlanRowContext, resolvePlannedRow } from './uiWiringPlanPorts';
 import { hubCataloguePresent, typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
+import { designViewportSchema } from './uiWiringDesign';
 
 export const uiStates = ['loading', 'empty', 'error', 'populated', 'disabled', 'offline', 'pending approval'];
 export const HUB_FEEDBACK_DEFAULT_NOTE = 'Screenshot feedback';
@@ -44,7 +45,7 @@ export const wiring = z.strictObject({
 	inventory: z.array(z.object({ kind: z.enum(['action', 'field', 'route']), selector: label, label })).max(1000),
 	bindings: z.array(binding.extend({ module: z.string().min(1).max(512), moduleSha256: sha.nullable(), definitionSha256: sha.nullable() })).max(500),
 	components: z.array(componentSummary).max(200).optional(), views: z.array(annotatedViewSchema).max(60).optional(),
-	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(), states: z.array(state).max(80), issues: z.array(z.string()).max(2000)
+	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(), design: z.array(designViewportSchema).max(6).optional(), states: z.array(state).max(80), issues: z.array(z.string()).max(2000)
 });
 
 const hubSpecFor = (target: string) => HUB_SPECS.find((s) => s.re.test(target.trim()));
@@ -178,9 +179,14 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const needsRows = adjustment?.rows ?? data.bindings;
 	const effective = correctHubComponentBindings(root, target, homeBindings(target,correctCollectionBindings(target, needsRows)));
 	const heading = compositionSpecFor(target)?.required.find(r => r.name === 'SectionHeading')?.component;
+	for (let i = 0; heading && i < effective.length; i++) {
+		const row = effective[i];
+		if (row.component === heading && row.prop === 'title' && /#account-btn|\.avatar|header\.topbar|\.sidebar|\.tabbar/i.test(row.selector))
+			effective[i] = { ...row, selector: 'h1#ny-title' };
+	}
 	if (heading && data.states.some(s => 'fixtureProps' in s && s.fixtureProps?.[heading]?.title !== undefined)
 		&& !effective.some(row => row.component === heading && row.prop === 'title')) {
-		effective.push({ kind: 'field', component: heading, selector: 'h2.section-heading__title', label: 'Title',
+		effective.push({ kind: 'field', component: heading, selector: 'h1#ny-title', label: 'Title',
 			prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' });
 	}
 	if (adjustment) issues.push(...adjustment.issues);

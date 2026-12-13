@@ -835,4 +835,33 @@ test('Agents inference pins both catalog components before fixture planning', ()
 	const paths = inferred.bindings.map(b=>b.component);
 	expect(paths.some(p=>p.endsWith('/HubAgentCard.svelte'))).toBe(true);
 	expect(paths.some(p=>p.endsWith('/SectionHeading.svelte'))).toBe(true);
+	const headingBinding = inferred.bindings.find((b) => b.component.endsWith('/SectionHeading.svelte'));
+	expect(headingBinding?.selector).toBe('h1#ny-title');
+});
+
+test('SectionHeading title never binds to the account avatar selector on HubAgentsPage', () => {
+	const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+	const inferred = mergeInferredProposal(
+		process.cwd(),
+		{ kind: 'page', 'target name': 'HubAgentsPage', domElements: [] },
+		{
+			bindings: [
+				{
+					kind: 'field',
+					selector: '#account-btn .avatar',
+					label: 'Agents',
+					component: headingPath,
+					prop: 'title',
+					factory: 'ui-local',
+					step: 'title',
+					port: 'title',
+					apiRequest: 'local only'
+				}
+			],
+			states: []
+		}
+	);
+	const headingBinding = inferred.bindings.find((b) => b.component.endsWith('/SectionHeading.svelte'));
+	expect(headingBinding?.selector).toBe('h1#ny-title');
+	expect(headingBinding?.selector).not.toContain('avatar');
 });

@@ -20,6 +20,7 @@ import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { wireDesignStep } from './uiDesignRun';
+import { resolveUiWiringDesign } from './uiWiringDesign';
 import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
 
@@ -108,8 +109,10 @@ async function resolvePlan(
 	const base = wiring.parse({ ...plan, kind, model: resolvePlanModel(ctx.cfg, ctx.run, input, ctx.model) });
 	assertStateFixtures(ctx.cfg, target, base);
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
+	const design = resolveUiWiringDesign(ctx.root, input, target);
 	return wiring.parse({
 		...base,
+		...(design.length ? { design } : {}),
 		...(captured.views.length ? { views: captured.views } : {}),
 		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
 	});
@@ -139,9 +142,11 @@ function repairBudget(cfg: FactoryRunConfig): number {
 function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, fn: FactoryStepFn): FactoryStepFn {
 	return async (input, deps) => {
 		const plan = readWiring(root, input);
+		const design = plan.design?.length ? plan.design : resolveUiWiringDesign(root, { ...ctx.bag, ...input }, plan.target);
+		const promptPlan = design.length && !plan.design?.length ? { ...plan, design } : plan;
 		const draft = isDraftPlan(input, plan);
 		const { output, issues } = await repairUiCode(
-			[buildInstructions(plan, draft), cfg.mock ? '' : pinnedApiPrompt(root, input)].join('\n'),
+			[buildInstructions(promptPlan, draft, root), cfg.mock ? '' : pinnedApiPrompt(root, input)].join('\n'),
 			async (prompt) => {
 				const output = record.parse(await fn(input, promptModel(deps, prompt)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);

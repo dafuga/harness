@@ -470,3 +470,108 @@ test('Scheduled dispatches fresh source input from each filter in both binding a
 		}
 	}
 });
+
+test('verifier rejects direct array/object text rendering and allows only safe row actions inside #each', () =>
+	withTempRepo((repo) => {
+		const pagePath = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
+		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const cardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+		write(repo.root, 'designs/factories/ReadAgents/factory.json', JSON.stringify({ name: 'ReadAgents', steps: [{ id: 'read-agents', inputs: [], outputs: ['agents'] }] }));
+		write(repo.root, 'output/built-factories/ReadAgents/steps/read-agents/read-agents.ts', 'export async function executeReadAgents(){return {agents:[]}}\n');
+		write(repo.root, 'designs/factories/OpenAgentChat/factory.json', JSON.stringify({ name: 'OpenAgentChat', steps: [{ id: 'open-agent-chat', inputs: ['agentId'], outputs: [] }] }));
+		write(repo.root, 'output/built-factories/OpenAgentChat/steps/open-agent-chat/open-agent-chat.ts', 'export async function executeOpenAgentChat(input){return {ok:Boolean(input.agentId)}}\n');
+		const agentRow = { id: 'a1', name: 'Astra', state: 'Running', currentTask: 'Check layout' };
+		const plan = planUi(
+			repo.root,
+			'HubAgentsPage',
+			[
+				{ tag: 'ul', selector: 'ul.ny-grid', field: 'Agents' },
+				{ tag: 'button', selector: 'button#pg-open-chat', label: 'Open chat' },
+				{ tag: 'h1', selector: 'h1#ny-title', field: 'SectionHeading' },
+				{ tag: 'div', selector: 'main .ny-grid', field: 'HubAgentCard' }
+			],
+			{
+				bindings: [
+					{ kind: 'field', selector: 'ul.ny-grid', label: 'Agents', component: pagePath, prop: 'agents', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' },
+					{ kind: 'action', selector: 'button#pg-open-chat', label: 'Open chat', component: pagePath, prop: 'openChat', factory: 'OpenAgentChat', step: 'open-agent-chat', port: 'agentId', apiRequest: 'POST /api/hub-home/chat' },
+					{ kind: 'field', selector: 'h1#ny-title', label: 'SectionHeading', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
+					{ kind: 'field', selector: 'main .ny-grid', label: 'HubAgentCard', component: cardPath, prop: 'agent', factory: 'ui-local', step: 'agent', port: 'agent', apiRequest: 'local only' }
+				],
+				states: uiStates.map((name) => ({
+					name,
+					when: name,
+					shows: name,
+					fixtureProps: {
+						[pagePath]: { agents: name === 'empty' ? [] : [agentRow] },
+						[headingPath]: { title: 'Agents' },
+						[cardPath]: { agent: agentRow }
+					}
+				}))
+			}
+		);
+		expect(plan.issues).toEqual([]);
+		const headingSrc = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
+		const goodCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2></article>`;
+		const badCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><span data-field="agent">{agent}</span>`;
+		const bundle = (pageSrc: string, cardSrc = goodCardSrc) =>
+			JSON.stringify({
+				files: [
+					{ path: pagePath, content: pageSrc },
+					{ path: headingPath, content: headingSrc },
+					{ path: cardPath, content: cardSrc }
+				]
+			});
+		const pageShell = (body: string) =>
+			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';let {agents,openChat}: HubAgentsPageProps = $props();</script><SectionHeading title="Agents" />${body}`;
+		// Good: #each + safe row action (row) and (row.id)
+		expect(
+			verifyUi(
+				plan,
+				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button></li>{/each}</ul>'))
+			)
+		).toEqual([]);
+		expect(
+			verifyUi(
+				plan,
+				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'))
+			)
+		).toEqual([]);
+		// Bad: direct text rendering of array prop or object prop
+		expect(
+			verifyUi(
+				plan,
+				bundle(pageShell('<span data-field="agents">{agents}</span><HubAgentCard agent={null} /><button type="button" data-action="openChat" onclick={openChat}>Open chat</button>'))
+			)
+		).not.toEqual([]);
+		expect(
+			verifyUi(
+				plan,
+				bundle(
+					pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'),
+					badCardSrc
+				)
+			)
+		).not.toEqual([]);
+		// Bad: unsafe arrows / calls
+		for (const badBody of [
+			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.name)}>Open chat</button></li>{/each}</ul>',
+			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(other)}>Open chat</button></li>{/each}</ul>',
+			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat()}>Open chat</button></li>{/each}</ul>',
+			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button>'
+		]) {
+			expect(verifyUi(plan, bundle(pageShell(badBody))), badBody).not.toEqual([]);
+		}
+		// Prompt checks: design HTML+CSS, scalar-only rule, array/object shapes from AgentsData + fixtures
+		const withDesign = {
+			...plan,
+			design: [{ viewport: 'desktop' as const, html: '<main class="ny"><ul class="ny-grid"></ul></main>', css: 'main .ny-grid{display:grid}' }]
+		};
+		const prompt = buildInstructions(withDesign, false, process.cwd());
+		expect(prompt).toContain('reproduce this design exactly');
+		expect(prompt).toContain('<main class="ny"><ul class="ny-grid"></ul></main>');
+		expect(prompt).toContain('main .ny-grid{display:grid}');
+		expect(prompt).toContain('scalar');
+		expect(prompt).toContain('AgentSummary');
+		expect(prompt).toContain('currentTask');
+		expect(prompt).not.toContain('<span data-field="agents">{agents}</span>');
+	}));

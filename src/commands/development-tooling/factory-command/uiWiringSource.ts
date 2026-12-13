@@ -14,6 +14,7 @@ import { gallerySourceIssues } from './uiWiringGallery';
 import { draftBindings, isSafePlainRoute } from './uiWiringDraft';
 import { uiInstance } from './factoryUiProps';
 import type { wiring } from './uiWiringPlan';
+import { nonScalarFieldKinds } from './uiWiringPropShapes';
 
 const wave = z.strictObject({
 	files: z
@@ -124,11 +125,23 @@ export function walk(value: unknown, visit: (node: Record<string, unknown>) => v
 	for (const [key, item] of Object.entries(node))
 		if (!['loc', 'metadata', 'parent'].includes(key)) walk(item, visit);
 }
+function readsMember(value: unknown, key: string): boolean {
+	let found = false;
+	walk(value, (n) => {
+		if (n.type !== 'MemberExpression') return;
+		let obj = n.object as Record<string, unknown> | undefined;
+		while (obj?.type === 'MemberExpression') obj = obj.object as Record<string, unknown> | undefined;
+		if (obj?.type === 'Identifier' && obj.name === key) found = true;
+	});
+	return found;
+}
 function reads(node: AST.RegularElement, key: string) {
 	let found = false;
 	walk(node.fragment, (n) => {
-		if (n.type === 'ExpressionTag' && (n.expression as { name?: string })?.name === key)
-			found = true;
+		if (n.type === 'ExpressionTag') {
+			if ((n.expression as { name?: string })?.name === key || readsMember(n.expression, key))
+				found = true;
+		}
 		if (n.type === 'EachBlock' && (n.expression as { name?: string })?.name === key) found = true;
 	});
 	return found;
@@ -144,12 +157,89 @@ const eventNames = new Set([
 	'onpointerup',
 	'ontoggle'
 ]);
-function wiredEvent(action: string, events: AST.Attribute[], attrs: AST.Attribute[]) {
+function safeRowActionCall(
+	attr: AST.Attribute,
+	action: string,
+	eachVars: ReadonlySet<string>
+): { arrow: object; call: object } | undefined {
+	if (attr.name !== 'onclick' || Array.isArray(attr.value) || attr.value === true) return undefined;
+	const arrow = attr.value.expression as unknown as Record<string, unknown>;
+	if (arrow?.type !== 'ArrowFunctionExpression' || arrow.async === true) return undefined;
+	if (!Array.isArray(arrow.params) || arrow.params.length !== 0) return undefined;
+	const call = arrow.body as Record<string, unknown> | undefined;
+	if (call?.type !== 'CallExpression' || call.optional === true) return undefined;
+	const callee = call.callee as Record<string, unknown> | undefined;
+	if (callee?.type !== 'Identifier' || callee.name !== action) return undefined;
+	const args = call.arguments as Array<Record<string, unknown>> | undefined;
+	if (!Array.isArray(args) || args.length !== 1) return undefined;
+	const arg = args[0];
+	const isRow = arg?.type === 'Identifier' && eachVars.has(String(arg.name ?? ''));
+	const isRowId =
+		arg?.type === 'MemberExpression' &&
+		arg.computed === false &&
+		arg.optional !== true &&
+		(arg.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		eachVars.has(String((arg.object as Record<string, unknown>).name ?? '')) &&
+		(arg.property as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		(arg.property as Record<string, unknown>).name === 'id';
+	return isRow || isRowId ? { arrow, call } : undefined;
+}
+function collectSafeRowActions(
+	fragment: AST.Fragment,
+	expected: Set<string>,
+	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object> }
+) {
+	const visit = (value: unknown, eachVars: Set<string>) => {
+		if (!value || typeof value !== 'object') return;
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, eachVars);
+			return;
+		}
+		const node = value as Record<string, unknown>;
+		if (node.type === 'EachBlock') {
+			const ctx = node.context as Record<string, unknown> | undefined;
+			const next = ctx?.type === 'Identifier' && typeof ctx.name === 'string'
+				? new Set([...eachVars, ctx.name]) : eachVars;
+			visit(node.expression, eachVars);
+			visit(node.body, next);
+			visit(node.fallback, eachVars);
+			return;
+		}
+		if (node.type === 'RegularElement' && eachVars.size > 0) {
+			const el = node as unknown as AST.RegularElement;
+			const attrs = el.attributes.filter((a) => a.type === 'Attribute');
+			const action = literal(attrs.find((a) => a.name === 'data-action'));
+			const events = attrs.filter((a) => a.name.toLowerCase().startsWith('on'));
+			if (
+				action &&
+				expected.has('action ' + action) &&
+				events.length === 1 &&
+				!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name))
+			) {
+				const match = safeRowActionCall(events[0], action, eachVars);
+				if (match) {
+					safe.arrows.add(match.arrow);
+					safe.calls.add(match.call);
+					safe.events.add(events[0]);
+				}
+			}
+		}
+		for (const [k, item] of Object.entries(node))
+			if (!['loc', 'metadata', 'parent'].includes(k)) visit(item, eachVars);
+	};
+	visit(fragment, new Set());
+}
+function wiredEvent(
+	action: string,
+	events: AST.Attribute[],
+	attrs: AST.Attribute[],
+	safeEvents: Set<object>
+) {
 	return (
 		action &&
 		events.length === 1 &&
 		eventNames.has(events[0].name) &&
-		reference(events[0]) === action &&
+		(reference(events[0]) === action || safeEvents.has(events[0])) &&
 		!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name))
 	);
 }
@@ -186,7 +276,7 @@ function controls(
 	node: AST.RegularElement,
 	seen: Set<string>,
 	issues: string[],
-	{ routes, taskLink }: {routes: Map<string, string[]>; taskLink: boolean}
+	{ routes, taskLink, safeEvents }: {routes: Map<string, string[]>; taskLink: boolean; safeEvents: Set<object>}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
 	const attr = (key: string) => attrs.find((a) => a.name === key);
@@ -202,7 +292,7 @@ function controls(
 	} else if (
 		[action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)
 	) {
-		if (!wiredEvent(action, events, attrs))
+		if (!wiredEvent(action, events, attrs, safeEvents))
 			issues.push('Unwired action or hand-written handler on ' + node.name);
 		else mark(seen, 'action ' + action, issues);
 	}
@@ -258,12 +348,23 @@ function sourceBindings(
 	const seen = new Set<string>();
 	const issues: string[] = [];
 	const safeCalls = new Set<object>();
+	const safeArrows = new Set<object>();
+	const safeEvents = new Set<object>();
+	const nonScalar = nonScalarFieldKinds(context.plan, context.path);
+	collectSafeRowActions(doc.fragment, expected, { calls: safeCalls, arrows: safeArrows, events: safeEvents });
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let pathnameUsed = false;
 	walk(doc.fragment, (n) => {
+		if (n.type === 'Fragment' && Array.isArray(n.nodes)) {
+			for (const child of n.nodes as Array<Record<string, unknown>>) {
+				const expr = child?.type === 'ExpressionTag' ? (child.expression as Record<string, unknown>) : undefined;
+				if (expr?.type === 'Identifier' && nonScalar.has(String(expr.name ?? '')))
+					issues.push('Direct text rendering of non-scalar field ' + String(expr.name));
+			}
+		}
 		if (n.type === 'Component') {
 			const name = String(n.name ?? '');
 			if (!imported.has(name)) issues.push('Undeclared component ' + name);
@@ -278,9 +379,10 @@ function sourceBindings(
 		}
 		if (n.type === 'Identifier' && n.name === 'pathname') pathnameUsed = true;
 		if (n.type === 'RegularElement')
-			controls(n as unknown as AST.RegularElement, seen, issues, { routes, taskLink: taskLinks.has(n) });
+			controls(n as unknown as AST.RegularElement, seen, issues, { routes, taskLink: taskLinks.has(n), safeEvents });
 		if (
 			!(n.type === 'CallExpression' && safeCalls.has(n)) &&
+			!(n.type === 'ArrowFunctionExpression' && safeArrows.has(n)) &&
 			[
 				'OnDirective',
 				'SpreadAttribute',

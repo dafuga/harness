@@ -88,7 +88,8 @@ function buildInputs(
 		parts: firstDefined(options.parts, supplied.parts, planParts(supplied), [name]),
 		mode: firstDefined(options.mode, supplied.mode, 'create'),
 		target: firstDefined(options.target, supplied.target, kind),
-		concurrency: supplied.concurrency ?? 1
+		concurrency: supplied.concurrency ?? 1,
+		...(options.manifest ? { manifestPath: options.manifest } : {})
 	};
 }
 

@@ -481,3 +481,143 @@ test('Hub infer-data pins real final component paths and repairs composition and
 			true
 		);
 	}));
+
+test('save-plan embeds scoped page design without shell chrome, shell design without page content, and buildStep falls back to manifest for older plans', () =>
+	withTempRepo(async (repo) => {
+		const { root } = repo;
+		const { createHash } = await import('node:crypto');
+		const { wireStep } = await import('../src/commands/development-tooling/factory-command/uiWiringRun');
+		const { uiStates } = await import('../src/commands/development-tooling/factory-command/uiWiringPlan');
+		const framedHtml = [
+			'<!doctype html><html><head><style>',
+			'.topbar{background:#f2efe3}.sidebar{width:216px}.preview-head h1{font-size:30px}',
+			'@scope (.design-page){main .ny-grid{display:grid;gap:20px}@media (max-width:560px){main .ny-grid{gap:12px}}}',
+			'</style></head><body><div class="shell">',
+			'<header class="topbar"><button id="account-btn"><span class="avatar">A</span></button></header>',
+			'<div class="body-row"><nav class="sidebar"></nav>',
+			'<div class="content design-page" data-page-content="Agents"><main class="ny"><h1 class="ny-title" id="ny-title">Agents</h1><ul class="ny-grid"><li>Sample</li></ul></main></div>',
+			'<button id="chief-btn" class="chief-btn">Chief</button></div></div></body></html>'
+		].join('\n');
+		const shellHtml = [
+			'<!doctype html><html><head><style>',
+			'.shell{display:flex}.topbar{height:60px}.preview-head h1{font-size:30px}.pcard{padding:18px}',
+			'</style></head><body><div class="shell">',
+			'<header class="topbar">Top</header><div class="body-row"><nav class="sidebar">Nav</nav>',
+			'<main class="content"><div class="preview-head"><h1>Home</h1></div><div class="preview-grid"><div class="pcard">Sample</div></div></main>',
+			'<button id="chief-btn">Chief</button></div></div></body></html>'
+		].join('\n');
+		for (const vp of ['desktop', 'tablet', 'phone']) {
+			write(root, `artboards/Agents-${vp}.html`, framedHtml);
+			write(root, `artboards/HubPagesShell-${vp}.html`, shellHtml);
+		}
+		write(
+			root,
+			'manifests/Agents.json',
+			JSON.stringify({
+				version: 2,
+				page: 'Agents',
+				artboards: ['desktop', 'tablet', 'phone'].map((viewport) => ({
+					name: `Agents: ${viewport}`,
+					viewport,
+					path: `artboards/Agents-${viewport}.html`
+				}))
+			})
+		);
+		write(
+			root,
+			'manifests/HubPagesShell.json',
+			JSON.stringify({
+				version: 2,
+				page: 'HubPagesShell',
+				artboards: ['desktop', 'tablet', 'phone'].map((viewport) => ({
+					name: `HubPagesShell: ${viewport}`,
+					viewport,
+					path: `artboards/HubPagesShell-${viewport}.html`
+				}))
+			})
+		);
+		write(root, 'designs/factories/CartFactory/factory.json', JSON.stringify({ name: 'CartFactory', steps: [{ id: 'open-cart', inputs: ['go'], outputs: [] }] }));
+		write(root, 'output/built-factories/CartFactory/steps/open-cart/open-cart.ts', 'export async function executeOpenCart(input){return {ok:Boolean(input.go)}}\n');
+		const cfg = { root, outDir: join(root, 'artifacts'), mock: true, spec: { name: 'UIPlanFactory', steps: [] } } as never;
+		const ctx = { bag: {}, tally: { tokenCalls: [] }, receipts: [] } as never;
+		const saveLoaded = wireStep(cfg, ctx, { uiProjectRoot: root } as never, 'save-plan')({
+			fn: async () => ({ 'plan.json': JSON.stringify({ name: 'SamplePage' }) })
+		} as never);
+		const pageOut = (await saveLoaded.fn(
+			{
+				'validated target name': 'SamplePage',
+				kind: 'page',
+				manifestPath: 'manifests/Agents.json',
+				domElements: [{ tag: 'button', selector: '#go', label: 'Go' }],
+				uiWiring: {
+					bindings: [{ kind: 'action', selector: '#go', label: 'Go', component: 'src/pages/SamplePage.svelte', prop: 'go', factory: 'CartFactory', step: 'open-cart', port: 'go' }],
+					states: uiStates.map((name) => ({ name, when: name, shows: name }))
+				}
+			},
+			{ 'filesystem.write-plan': async () => ({ ok: true }) }
+		)) as { uiWiring: { design?: Array<{ viewport: string; html: string; css: string }>; issues: string[] } };
+		expect(pageOut.uiWiring.issues).toEqual([]);
+		expect(pageOut.uiWiring.design?.map((d) => d.viewport)).toEqual(['desktop', 'tablet', 'phone']);
+		expect(pageOut.uiWiring.design?.[0].html).toContain('class="ny-grid"');
+		expect(pageOut.uiWiring.design?.[0].html).not.toContain('topbar');
+		expect(pageOut.uiWiring.design?.[0].html).not.toContain('chief-btn');
+		expect(pageOut.uiWiring.design?.[0].css).toContain('main .ny-grid');
+		expect(pageOut.uiWiring.design?.[0].css).not.toContain('.topbar');
+
+		const shellOut = (await saveLoaded.fn(
+			{
+				'validated target name': 'HubPagesShell',
+				kind: 'component',
+				manifestPath: 'manifests/HubPagesShell.json',
+				domElements: [{ tag: 'button', selector: '#chief-btn', label: 'Chief' }],
+				uiWiring: {
+					bindings: [{ kind: 'action', selector: '#chief-btn', label: 'Chief', component: 'src/components/HubPagesShell.svelte', prop: 'chief', factory: 'ui-local', step: 'chief', port: 'chief', apiRequest: 'local only' }],
+					states: uiStates.map((name) => ({ name, when: name, shows: name }))
+				}
+			},
+			{ 'filesystem.write-plan': async () => ({ ok: true }) }
+		)) as { uiWiring: { design?: Array<{ viewport: string; html: string; css: string }> } };
+		expect(shellOut.uiWiring.design?.map((d) => d.viewport)).toEqual(['desktop', 'tablet', 'phone']);
+		expect(shellOut.uiWiring.design?.[0].html).toContain('class="topbar"');
+		expect(shellOut.uiWiring.design?.[0].html).not.toContain('preview-grid');
+		expect(shellOut.uiWiring.design?.[0].css).toContain('.topbar');
+		expect(shellOut.uiWiring.design?.[0].css).not.toContain('.pcard');
+
+		// Old plan without uiWiring.design still parses and receives design at build time via manifestPath
+		const { design: _omitted, ...legacyWiring } = pageOut.uiWiring;
+		const legacyPlanJson = JSON.stringify({ name: 'SamplePage', uiWiring: legacyWiring });
+		write(root, 'plans/plan.json', legacyPlanJson);
+		repo.git('add', '-f', '.');
+		repo.git('commit', '-qm', 'legacy plan');
+		const commit = repo.git('rev-parse', 'HEAD');
+		const planSha256 = createHash('sha256').update(legacyPlanJson).digest('hex');
+		const buildCfg = { root, outDir: join(root, 'build-artifacts'), mock: true, spec: { name: 'UIBuildFactory', steps: [] } } as never;
+		const buildCtx = { bag: { planCommit: commit, manifestPath: 'manifests/Agents.json' }, tally: { tokenCalls: [] }, receipts: [] } as never;
+		let buildPrompt = '';
+		const buildLoaded = wireStep(buildCfg, buildCtx, { uiProjectRoot: root } as never, 'code-part')({
+			fn: async (_input: Record<string, unknown>, deps: Record<string, unknown>) => {
+				const model = deps.model as (req: Record<string, unknown>) => Promise<Record<string, unknown>>;
+				return model({ systemPrompt: 'BUILD' });
+			}
+		} as never);
+		await buildLoaded.fn(
+			{ name: 'SamplePage', planCommit: commit, planPath: 'plans/plan.json', planSha256 },
+			{
+				model: async (req: Record<string, unknown>) => {
+					buildPrompt = String(req.systemPrompt ?? '');
+					return {
+						'ui-part-code': JSON.stringify({
+							files: [
+								{
+									path: 'src/pages/SamplePage.svelte',
+									content: `<script lang="ts">import type { SamplePageProps } from './SamplePage.types';let {go}: SamplePageProps = $props();</script><button type="button" data-action="go" onclick={go}>Go</button>`
+								}
+							]
+						})
+					};
+				}
+			}
+		);
+		expect(buildPrompt).toContain('class="ny-grid"');
+		expect(buildPrompt).toContain('main .ny-grid');
+	}));

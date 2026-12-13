@@ -1,0 +1,168 @@
+// @harness-uid u_kw7hf3onif
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { resolveDesignArtboards } from './uiWiringArtboards';
+import type { ViewViewport } from './uiWiringViews.types';
+
+export const designViewportSchema = z.strictObject({
+	viewport: z.enum(['desktop', 'tablet', 'phone']),
+	html: z.string().min(1).max(200_000),
+	css: z.string().max(200_000)
+});
+
+export type UiWiringDesignViewport = z.infer<typeof designViewportSchema>;
+
+const VIEWPORTS: readonly ViewViewport[] = ['desktop', 'tablet', 'phone'];
+const isShellTarget = (target: string) => target.trim().endsWith('Shell');
+
+function extractBalancedBlock(source: string, openBrace: number): { inner: string; end: number } | undefined {
+	let depth = 0;
+	for (let i = openBrace; i < source.length; i++) {
+		const ch = source[i];
+		if (ch === '{') depth++;
+		else if (ch === '}') {
+			depth--;
+			if (depth === 0) return { inner: source.slice(openBrace + 1, i).trim(), end: i + 1 };
+		}
+	}
+	return undefined;
+}
+
+function extractStyleText(html: string): string {
+	const styles: string[] = [];
+	const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+	let match: RegExpExecArray | null;
+	while ((match = re.exec(html)) !== null) styles.push(match[1]);
+	return styles.join('\n').trim();
+}
+
+function extractScopedPageCss(style: string): string {
+	const blocks: string[] = [];
+	const re = /@scope\s*\(\s*\.design-page\s*\)\s*\{/gi;
+	let match: RegExpExecArray | null;
+	while ((match = re.exec(style)) !== null) {
+		const block = extractBalancedBlock(style, match.index + match[0].length - 1);
+		if (block) {
+			blocks.push(block.inner);
+			re.lastIndex = block.end;
+		}
+	}
+	return blocks.length ? blocks.join('\n').trim() : style.trim();
+}
+
+function stripScopedPageCss(style: string): string {
+	let out = '';
+	let cursor = 0;
+	const re = /@scope\s*\(\s*\.design-page\s*\)\s*\{/gi;
+	let match: RegExpExecArray | null;
+	while ((match = re.exec(style)) !== null) {
+		out += style.slice(cursor, match.index);
+		const block = extractBalancedBlock(style, match.index + match[0].length - 1);
+		cursor = block ? block.end : style.length;
+		re.lastIndex = cursor;
+	}
+	out += style.slice(cursor);
+	return out
+		.replace(/\.content\.design-page[^{]*\{[^}]*\}/g, '')
+		.replace(/\.(?:preview-head|preview-grid|pcard(?:-hi)?|plbl|pbtn(?:-gold)?)[^{]*\{[^}]*\}/g, '')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim();
+}
+
+function extractTagSubtree(html: string, start: number, tag: string): string | undefined {
+	const tagRe = new RegExp(`<(\\/)?${tag}\\b[^>]*>`, 'gi');
+	tagRe.lastIndex = start;
+	let depth = 0;
+	let match: RegExpExecArray | null;
+	while ((match = tagRe.exec(html)) !== null) {
+		const closing = Boolean(match[1]);
+		if (!closing) depth++;
+		else depth--;
+		if (depth === 0) return html.slice(start, match.index + match[0].length).trim();
+	}
+	return undefined;
+}
+
+function extractPageHtml(html: string): string {
+	const container = /<div\b[^>]*(?:class="[^"]*\bdesign-page\b[^"]*"|data-page-content=)[^>]*>/i.exec(html);
+	if (container) {
+		const subtree = extractTagSubtree(html, container.index, 'div');
+		if (subtree) {
+			const inner = subtree.slice(container[0].length, subtree.length - '</div>'.length).trim();
+			return inner || subtree;
+		}
+	}
+	const main = /<main\b[^>]*>[\s\S]*?<\/main>/i.exec(html);
+	if (main) return main[0].trim();
+	const body = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html);
+	return (body ? body[1] : html).trim();
+}
+
+function extractShellHtml(html: string): string {
+	const body = /<body\b[^>]*>([\s\S]*?)<\/body>/i.exec(html);
+	const raw = (body ? body[1] : html).trim();
+	return raw
+		.replace(/<div\b[^>]*(?:class="[^"]*\bdesign-page\b[^"]*"|data-page-content=)[^>]*>[\s\S]*?<\/main>\s*<\/div>/i, '<main class="content"></main>')
+		.replace(/<main\b[^>]*class="[^"]*\bcontent\b[^"]*"[^>]*>[\s\S]*?<\/main>/i, '<main class="content"></main>')
+		.trim();
+}
+
+function toDesignViewport(viewport: ViewViewport, html: string, shell: boolean): UiWiringDesignViewport | undefined {
+	const style = extractStyleText(html);
+	const extractedHtml = shell ? extractShellHtml(html) : extractPageHtml(html);
+	if (!extractedHtml) return undefined;
+	const css = shell ? stripScopedPageCss(style) : extractScopedPageCss(style);
+	return { viewport, html: extractedHtml, css };
+}
+
+function fallbackAlignmentManifest(root: string, target: string): string | undefined {
+	const clean = target.replace(/[^A-Za-z0-9_-]/g, '');
+	if (!clean) return undefined;
+	const stem = clean.replace(/^Hub/, '').replace(/Page$/, '');
+	for (const name of [...new Set([clean, stem])]) {
+		const rel = join('output', 'alignment', 'manifests', `${name}.json`);
+		if (existsSync(join(root, rel))) return rel;
+	}
+	return undefined;
+}
+
+export function resolveUiWiringDesign(
+	root: string,
+	input: Record<string, unknown>,
+	target: string
+): UiWiringDesignViewport[] {
+	const direct = z.array(designViewportSchema).safeParse(input.design);
+	if (direct.success && direct.data.length) return direct.data;
+	let boards = resolveDesignArtboards(root, input, target).filter((b) => !b.state && !b.component);
+	if (!boards.length) {
+		const fallback = fallbackAlignmentManifest(root, target);
+		if (fallback) {
+			boards = resolveDesignArtboards(root, { manifestPath: fallback }, target).filter(
+				(b) => !b.state && !b.component
+			);
+		}
+	}
+	if (!boards.length) return [];
+	const shell = isShellTarget(target);
+	const out: UiWiringDesignViewport[] = [];
+	for (const viewport of VIEWPORTS) {
+		const board = boards.find((b) => b.viewport === viewport);
+		if (!board) continue;
+		const entry = toDesignViewport(viewport, board.html, shell);
+		if (entry) out.push(entry);
+	}
+	return out;
+}
+
+export function designPromptSection(design?: readonly UiWiringDesignViewport[]): string {
+	if (!design?.length) return '';
+	const parts = [
+		'Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, and keep no sample data in the source):'
+	];
+	for (const vp of design) {
+		parts.push(`--- ${vp.viewport} HTML ---\n${vp.html}`);
+		if (vp.css) parts.push(`--- ${vp.viewport} CSS ---\n${vp.css}`);
+	}
+	return parts.join('\n');
+}

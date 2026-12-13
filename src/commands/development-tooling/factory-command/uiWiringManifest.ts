@@ -205,13 +205,16 @@ function pinCatalog(root:string,target:string,corrected: ReturnType<typeof corre
 	const normalized = list ? correctCollectionBindings(target,corrected) : corrected;
 
 	if (spec && list) {
+		for (let i = 0; i < normalized.length; i++) {
+			const r = normalized[i];
+			if (r.component.endsWith('/SectionHeading.svelte') && r.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(r.selector))
+				normalized[i] = { ...r, selector: 'h1#ny-title' };
+		}
 		for (const part of spec.required) {
 			if (normalized.some(row => row.component === part.component)) continue;
-			const fixture = states.some(state => 'fixtureProps' in state && state.fixtureProps?.[part.component]);
-			if (emptyProposal && !fixture) continue;
+			if (emptyProposal && !states.some(s => 'fixtureProps' in s && s.fixtureProps?.[part.component])) continue;
 			const prop = part.name === 'SectionHeading' ? 'title' : ({HubAgentCard:'agent',HubHomeBoardCards:'cards'} as Record<string,string>)[part.name] ?? 'title';
-			normalized.push({kind:'field',component:part.component,prop,selector:prop === 'title' && part.name === 'SectionHeading' ? 'h2.section-heading__title' : 'main .ny-grid', label:part.name,
-				factory:'ui-local',port:prop,step:prop,apiRequest:'local only'});
+			normalized.push({kind:'field',component:part.component,prop,selector:prop === 'title' && part.name === 'SectionHeading' ? 'h1#ny-title' : 'main .ny-grid', label:part.name, factory:'ui-local',port:prop,step:prop,apiRequest:'local only'});
 		}
 	}
 	return normalized;

@@ -11,6 +11,8 @@ import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
 import {layoutInstructions} from './uiLayoutBoundary';
 import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
 import { pinnedBindingRows, plannedFixtureTargets, rawFixtureDiagnostics, type FixtureTargetSummary } from './uiWiringStateFixturesValue';
+import { designPromptSection } from './uiWiringDesign';
+import { exampleFieldMarkup, fieldPropShape, propShapesPromptSection } from './uiWiringPropShapes';
 
 type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
 export type InferPlanSnapshot = Pick<z.infer<typeof wiring>, 'states' | 'bindings' | 'components'> & {
@@ -103,7 +105,7 @@ function shellRouteAnchor(binding: PinnedBinding) {
 	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
 }
 
-function sourceExample(plan: z.infer<typeof wiring>) {
+function sourceExample(plan: z.infer<typeof wiring>, root?: string) {
 	return [...new Set(plan.bindings.map((b) => b.component))]
 		.map((path) => {
 			const base = componentBase(path);
@@ -116,7 +118,7 @@ function sourceExample(plan: z.infer<typeof wiring>) {
 					? shell ? shellRouteAnchor(b) : taskLink(b) || `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`
 					: b.kind === 'action'
 						? `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`
-						: `<span data-field="${escapeAttribute(b.prop)}">{${b.prop}}</span>`
+						: exampleFieldMarkup(fieldPropShape(plan, b, root), escapeAttribute(b.prop))
 			);
 			if (shell) elements.push('<main class="content">{@render children?.()}</main>');
 			return [
@@ -128,10 +130,12 @@ function sourceExample(plan: z.infer<typeof wiring>) {
 		.join('\n');
 }
 
-export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
+export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean, root?: string) {
 	const catalog = approvedCatalogComponents(plan.target);
 	const composed = catalog.length > 0;
 	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
+	const designSection = designPromptSection(plan.design);
+	const shapesSection = propShapesPromptSection(plan, root);
 	const tail = [
 		needsPromptForTarget(plan.target),
 		compositionPromptText(plan.target),
@@ -147,25 +151,29 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		return [
 			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button or interactive element using the matching action prop below. Route links are plain anchors, never data-action. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
 			plainRouteInstruction(plan),
-			`${importRule} Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared field title: <h1 data-field="title">{title}</h1>. Substitute this page’s exact keys.`,
+			`${importRule} Use exactly the pinned prop names, including defaults. Use data-action for delegation without inventing new handlers. Example for an onBack declaration: <button type="button" data-back data-action="onBack">Back</button>. For declared scalar field title: <h1 data-field="title">{title}</h1>. For array fields put data-field on the list element and loop with {#each}. For object fields put data-field on the container and render its fields. Substitute this page’s exact keys.`,
 			'On HubProjectDetailPage and HubTaskDetailPage render the project mark as <span data-project-mark aria-hidden="true">{mark}</span>. The factory resolves that slot to the Projects icon. Do not derive or print icon names elsewhere.',
 			'The component path identifies the owner. Every button including disabled and standalone controls needs a literal data-action matching an action prop exactly. A data-field or onclick alone does not declare an action.',
+			designSection,
+			shapesSection,
 			JSON.stringify(plan.bindings.map(({ component, kind, label, prop, route, step }) => ({ component, kind, label, prop, ...(kind === 'route' ? { href: route ?? step } : {}) }))),
 			reminderExamples(plan),
 			...tail
-		].join('\n');
+		].filter(Boolean).join('\n');
 	}
 	const runtimeRule = composed
 		? `Return ui-part-code as JSON text {files:[{path,content}]}. Each file has one $props() statement in this exact form with all of that file’s nonroute prop names (plus any planned props forwarded to composed catalog components) and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by its sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports and all other runtime logic are prohibited: no other imports, functions, $state, $derived, $effect or module script.`
 		: "Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script.";
 	return [
-		`${runtimeRule} Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and exactly one direct event such as onclick={propName}; no inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. Display each field directly as {propName} on an element with a literal data-field="propName". Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / only. Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
+		`${runtimeRule} Route props are not listed in the destructuring. Wire each action with a literal data-action="propName" and either exactly one direct event such as onclick={propName} or, inside an {#each ... as row} loop, the safe row action form onclick={() => propName(row)} or onclick={() => propName(row.id)}; no other inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. For scalar props only: Display each field directly as {propName} on an element with a literal data-field="propName". For array props put data-field="propName" on the list element and loop with {#each propName as row}; for object props put data-field="propName" on the container and display its fields (never render an array or object prop directly as {propName}). Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, and set aria-current on each planned route anchor from pathname, with the /home anchor also current for / only. Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
+		designSection,
+		shapesSection,
 		plainRouteInstruction(plan),
-		sourceExample(plan),
+		sourceExample(plan, root),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states),
 		...tail
-	].join('\n');
+	].filter(Boolean).join('\n');
 }
 
 function repairBindings(plan: InferPlanSnapshot) {
