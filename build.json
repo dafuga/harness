@@ -1,10 +1,10 @@
 {
   "item": "4xvec2",
-  "mock": false,
+  "trackerItem": "4xvec2",
   "branch": "build/4xvec2",
   "requestedBranch": "build/4xvec2",
-  "file": "build.json",
   "name": "Reminders",
+  "file": "build.json",
   "from": "beee60feae8208b949bf6a29d5b71633a271bad4",
   "target": "page",
   "parts": [
@@ -13,11 +13,21 @@
     "NewReminderButton"
   ],
   "mode": "create",
+  "mock": false,
+  "updated": 3,
   "concurrency": 1,
-  "status": "initial",
-  "receiptStatus": "initial",
-  "resumable": true,
-  "trackerItem": "4xvec2",
+  "status": "completed",
+  "state": "completed",
+  "outcome": "completed",
+  "testFactoryPassed": true,
+  "receiptStatus": "completed",
+  "resumable": false,
+  "waveCommit": "fef389efebb041139cc8de5f7ecd508dd72f9730",
+  "paths": [
+    "packages/hub/src/components/projects-sessions/ReminderAgendaTile.svelte",
+    "packages/hub/src/built/pages/HubRemindersPage.svelte",
+    "packages/hub/src/built/components/shared-primitives/NewReminderButton.svelte"
+  ],
   "planPath": "output/factory-runs/4xvec2-approved-7481546738ed/01A4E9C4-12C9-4EFD-B127-17281B5A1469/files/output/build-plans/Reminders/run-1/plan.json",
   "planCommit": "beee60feae8208b949bf6a29d5b71633a271bad4",
   "planSha256": "7ec38c714e3c06815f5de0aed5bbc18367f15c1f3c45722c75483c91d2ea0cb2"
