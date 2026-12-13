@@ -81,8 +81,9 @@ test('mergeInferredProposal preserves valid bindings and falls back to proposeUi
 		expect(plan.issues).toEqual([]);
 		expect(plan.bindings).toHaveLength(2);
 		expect(plan.bindings.find((b) => b.selector === '.ny-open-chat')).toMatchObject({
-			factory: 'TaskDetailFactory',
-			step: 'open-chat'
+			factory: 'TasksFactory',
+			step: 'open-task-chat',
+			apiRequest: 'POST /api/hub-home/chat'
 		});
 		expect(plan.states.map((s) => s.name)).toEqual(expect.arrayContaining(uiStates));
 	}));

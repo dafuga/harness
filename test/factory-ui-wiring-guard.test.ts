@@ -332,8 +332,10 @@ test('exact open-chat port on an unrelated factory cannot steal the TaskDetail b
 		const plan = planUi(root, 'TaskDetail', planningInventory(input), proposeUiWiring(root, input));
 		expect(plan.issues).toEqual([]);
 		expect(plan.bindings[0]).toMatchObject({
-			factory: 'TaskDetailFactory',
-			step: 'open-chat',
-			port: 'onOpenChat'
+			factory: 'TasksFactory',
+			step: 'open-task-chat',
+			apiRequest: 'POST /api/hub-home/chat',
+			port: 'chat',
+			prop: 'openChat'
 		});
 	}));

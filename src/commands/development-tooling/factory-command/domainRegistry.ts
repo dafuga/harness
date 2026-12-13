@@ -67,14 +67,14 @@ export function domainForTarget(target: string): string | undefined {
 
 function isPassthroughTarget(target: string): boolean {
 	const stem = (target.split('/').pop() ?? target).replace(/\.svelte$/, '').toLowerCase();
-	return stem.includes('needsyou') || stem.includes('hubhome') || stem.includes('shell');
+	return stem.includes('needsyou') || /^(hub)?home(page)?$/.test(stem) || stem.includes('shell');
 }
 
 /** Legacy factory/step -> canonical step, from the inventoried factory.json steps. */
 const legacyStepMap: Record<string, CanonicalStepRef> = {
 	'HubTasksPageFactory/load-tasks': { factory: 'TasksFactory', step: 'read-tasks', apiRequest: 'GET /api/hub-home' },
 	'TaskDetailFactory/read-card': { factory: 'TasksFactory', step: 'read-task-detail', apiRequest: 'local only' },
-	'TaskDetailFactory/open-chat': { factory: 'TasksFactory', step: 'open-task-chat', apiRequest: 'POST /api/hub-home/chat' },
+	'TaskDetailFactory/open-chat': { factory: 'TasksFactory', step: 'open-task-chat', port: 'chat', apiRequest: 'POST /api/hub-home/chat' },
 	'HubProjectsPageFactory/load-projects': { factory: 'ProjectsFactory', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' },
 	'ProjectDetailFactory/select-project': { factory: 'ProjectsFactory', step: 'read-project', apiRequest: 'GET /api/projects/:projectId' },
 	'ProjectDetailFactory/read-apps': { factory: 'ExplorerFactory', step: 'read-parts-list', apiRequest: 'GET /api/projects/:projectId/parts/:kind' },
