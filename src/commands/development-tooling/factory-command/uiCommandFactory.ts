@@ -10,6 +10,7 @@ import { runFactory } from './factoryRunRunner';
 import { runInputs, readJsonFile } from './registerFactoryRun';
 import type { FactoryRunOptions } from './factoryRun.types';
 import { hostOutsideAdapter } from './factoryRunAdapters';
+import { designInputs } from './uiDesignRun';
 
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
 const root = builtinFactoryRoot();
@@ -43,14 +44,7 @@ function modeInputs(
 	supplied: Record<string, unknown>
 ) {
 	const { name, kind, budget, item, mock } = info;
-	if (options.design)
-		return {
-			'page-name': name,
-			'canvas-name': options.canvas ?? supplied['canvas-name'] ?? name,
-			'budget-usd': budget,
-			'tracker-item': item,
-			'no-publish': options.publish === false || supplied['no-publish'] === true
-		};
+	if (options.design) return designInputs(options, supplied, { name, budget, item });
 	if (options.plan)
 		return {
 			'target name': name,
