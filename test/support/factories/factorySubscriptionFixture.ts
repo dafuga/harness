@@ -117,5 +117,15 @@ fi
 `,
 		{ mode: 0o700 }
 	);
-	return { ...fixture, model, request };
+	const tool = (Path: string) =>
+		JSON.stringify({
+			event: 'step_update',
+			step_update: {
+				step_type: 'tool',
+				state: 'DONE',
+				tool_name: 'read_file',
+				tool_info: { parameters: { Path } }
+			}
+		});
+	return { ...fixture, model, request, tool };
 }

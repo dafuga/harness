@@ -167,7 +167,7 @@ it('stops on Claude usage limits without retry or private output', async () => {
 });
 
 it('pins Hydrogen medium with credits disabled and refuses substitution or fallback', async () => {
-	const { caller, read, set, request, model } = hydrogenFixture();
+	const { caller, read, set, request, model, tool } = hydrogenFixture();
 	const init = JSON.stringify({ event: 'init', init: { model: model + '-medium' } });
 	const result = JSON.stringify({
 		event: 'result',
@@ -197,16 +197,6 @@ it('pins Hydrogen medium with credits disabled and refuses substitution or fallb
 		'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 	const input = { prompt: 'Review', facts: { 'rendered artboard': { png } } };
 	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
-	const tool = (Path: string) =>
-		JSON.stringify({
-			event: 'step_update',
-			step_update: {
-				step_type: 'tool',
-				state: 'DONE',
-				tool_name: 'read_file',
-				tool_info: { parameters: { Path } }
-			}
-		});
 	set('reply', [init, tool('other.png'), result].join('\n'));
 	await expect(review(input)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 	set('reply', [init, tool('artboard.png'), result].join('\n'));
