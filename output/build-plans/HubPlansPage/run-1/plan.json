@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubPlansPage.svelte",
       "componentName": "HubPlansPage",
-      "content": "HubPlansPage\nplans -> ReadPlans.read-plans\nopenSteps -> route /plans\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubPlansPage\nplans -> ReadPlans.read-plans\nopenSteps -> route /plans\nStates: loading, empty, populated, error, offline, disabled, pending approval",
       "id": "HubPlansPage",
       "sharedDependencies": [
         "HubHomePlans",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte",
       "componentName": "HubHomePlans",
-      "content": "HubHomePlans\nplans -> ui-local.plans\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubHomePlans\nplans -> ui-local.plans\nStates: loading, empty, populated, error, offline, disabled, pending approval",
       "name": "HubHomePlans"
     },
     {
       "path": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
       "componentName": "SectionHeading",
-      "content": "SectionHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "SectionHeading\ntitle -> ui-local.title\nStates: loading, empty, populated, error, offline, disabled, pending approval",
       "name": "SectionHeading"
     }
   ],
@@ -2185,18 +2185,34 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadPlans read-plans request is pending",
-        "shows": "Quiet placeholder rows in the plans list and heading, no count of loaded plans",
+        "when": "ReadPlans.read-plans request is in flight on page entry",
+        "shows": "Quiet placeholder rows in the plans list container, heading and count area without final card data",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubPlansPage.svelte": {
             "plans": [
               {
                 "id": "loading-1",
-                "name": "Loading plan",
+                "title": "Loading plan",
                 "project": "",
-                "kind": "",
                 "state": "loading",
-                "progress": 0
+                "stage": "loading",
+                "stepsDone": 0,
+                "stepsTotal": 0,
+                "steps": [],
+                "updatedAt": "2026-12-13T09:00:00.000Z",
+                "syncedAt": "2026-12-13T09:00:00.000Z"
+              },
+              {
+                "id": "loading-2",
+                "title": "Loading plan",
+                "project": "",
+                "state": "loading",
+                "stage": "loading",
+                "stepsDone": 0,
+                "stepsTotal": 0,
+                "steps": [],
+                "updatedAt": "2026-12-13T09:00:01.000Z",
+                "syncedAt": "2026-12-13T09:00:01.000Z"
               }
             ]
           },
@@ -2204,29 +2220,185 @@
             "plans": [
               {
                 "id": "loading-1",
-                "name": "Loading plan",
+                "title": "Loading plan",
                 "project": "",
-                "kind": "",
                 "state": "loading",
-                "progress": 0
+                "stage": "loading",
+                "stepsDone": 0,
+                "stepsTotal": 0,
+                "steps": [],
+                "updatedAt": "2026-12-13T09:00:00.000Z",
+                "syncedAt": "2026-12-13T09:00:00.000Z"
               }
             ]
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Loading plans"
+            "title": "Plans"
           }
         }
       },
       {
         "name": "empty",
-        "when": "ReadPlans returns an empty plans array",
-        "shows": "Empty-state line, derived count 0, and no placeholder cards",
+        "when": "ReadPlans.read-plans returns zero plans",
+        "shows": "Empty-state line in the list container and no placeholder card siblings",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubPlansPage.svelte": {
             "plans": []
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
             "plans": []
+          },
+          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+            "title": "Plans"
+          }
+        }
+      },
+      {
+        "name": "populated",
+        "when": "ReadPlans.read-plans returns one or more valid PlanSummary rows",
+        "shows": "Every plan card with heading, quiet project and kind metadata, state, progress and Open steps action; count reflects row total",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubPlansPage.svelte": {
+            "plans": [
+              {
+                "id": "plan-1",
+                "title": "Hub plans page",
+                "project": "Harness",
+                "state": "ready",
+                "stage": "review",
+                "stepsDone": 3,
+                "stepsTotal": 4,
+                "steps": [
+                  "Design",
+                  "Plan",
+                  "Build",
+                  "Review"
+                ],
+                "updatedAt": "2026-12-13T08:30:00.000Z",
+                "syncedAt": "2026-12-13T08:31:00.000Z"
+              },
+              {
+                "id": "plan-2",
+                "title": "Tracker overview",
+                "project": "Harness",
+                "state": "ready",
+                "stage": "build",
+                "stepsDone": 1,
+                "stepsTotal": 3,
+                "steps": [
+                  "Design",
+                  "Build",
+                  "Review"
+                ],
+                "updatedAt": "2026-12-12T14:00:00.000Z",
+                "syncedAt": "2026-12-12T14:05:00.000Z"
+              },
+              {
+                "id": "plan-3",
+                "title": "Reports redesign",
+                "project": "Reports",
+                "state": "active",
+                "stage": "design",
+                "stepsDone": 0,
+                "stepsTotal": 2,
+                "steps": [
+                  "Design",
+                  "Plan"
+                ],
+                "updatedAt": "2026-12-11T10:00:00.000Z",
+                "syncedAt": "2026-12-11T10:02:00.000Z"
+              },
+              {
+                "id": "plan-4",
+                "title": "Mobile hub",
+                "project": "Hub",
+                "state": "active",
+                "stage": "build",
+                "stepsDone": 5,
+                "stepsTotal": 6,
+                "steps": [
+                  "Design",
+                  "Plan",
+                  "Build",
+                  "Test",
+                  "Review",
+                  "Land"
+                ],
+                "updatedAt": "2026-12-10T09:00:00.000Z",
+                "syncedAt": "2026-12-10T09:03:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
+            "plans": [
+              {
+                "id": "plan-1",
+                "title": "Hub plans page",
+                "project": "Harness",
+                "state": "ready",
+                "stage": "review",
+                "stepsDone": 3,
+                "stepsTotal": 4,
+                "steps": [
+                  "Design",
+                  "Plan",
+                  "Build",
+                  "Review"
+                ],
+                "updatedAt": "2026-12-13T08:30:00.000Z",
+                "syncedAt": "2026-12-13T08:31:00.000Z"
+              },
+              {
+                "id": "plan-2",
+                "title": "Tracker overview",
+                "project": "Harness",
+                "state": "ready",
+                "stage": "build",
+                "stepsDone": 1,
+                "stepsTotal": 3,
+                "steps": [
+                  "Design",
+                  "Build",
+                  "Review"
+                ],
+                "updatedAt": "2026-12-12T14:00:00.000Z",
+                "syncedAt": "2026-12-12T14:05:00.000Z"
+              },
+              {
+                "id": "plan-3",
+                "title": "Reports redesign",
+                "project": "Reports",
+                "state": "active",
+                "stage": "design",
+                "stepsDone": 0,
+                "stepsTotal": 2,
+                "steps": [
+                  "Design",
+                  "Plan"
+                ],
+                "updatedAt": "2026-12-11T10:00:00.000Z",
+                "syncedAt": "2026-12-11T10:02:00.000Z"
+              },
+              {
+                "id": "plan-4",
+                "title": "Mobile hub",
+                "project": "Hub",
+                "state": "active",
+                "stage": "build",
+                "stepsDone": 5,
+                "stepsTotal": 6,
+                "steps": [
+                  "Design",
+                  "Plan",
+                  "Build",
+                  "Test",
+                  "Review",
+                  "Land"
+                ],
+                "updatedAt": "2026-12-10T09:00:00.000Z",
+                "syncedAt": "2026-12-10T09:03:00.000Z"
+              }
+            ]
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
             "title": "Plans"
@@ -2235,128 +2407,44 @@
       },
       {
         "name": "error",
-        "when": "ReadPlans read-plans request fails",
-        "shows": "Error message with retry, no fabricated plan rows",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubPlansPage.svelte": {
-            "plans": []
-          },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
-            "plans": []
-          },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Plans unavailable"
-          }
-        }
-      },
-      {
-        "name": "populated",
-        "when": "ReadPlans returns one or more plans",
-        "shows": "Heading, derived count, and one card per plan row with Open steps route action; 9 or more rows scroll inside the list container",
+        "when": "ReadPlans.read-plans fails or returns malformed data",
+        "shows": "Error message with retry in the list container and no Open steps navigation from invalid data",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubPlansPage.svelte": {
             "plans": [
               {
-                "id": "plan-1",
-                "name": "Hub plans page",
-                "project": "Reports",
-                "kind": "page",
-                "state": "ready",
-                "progress": 100
-              },
-              {
-                "id": "plan-2",
-                "name": "Tasks inbox",
-                "project": "Reports",
-                "kind": "page",
-                "state": "in progress",
-                "progress": 40
-              },
-              {
-                "id": "plan-3",
-                "name": "Agents list",
-                "project": "Reports",
-                "kind": "page",
-                "state": "queued",
-                "progress": 0
-              },
-              {
-                "id": "plan-4",
-                "name": "Projects list",
-                "project": "Reports",
-                "kind": "page",
-                "state": "ready",
-                "progress": 100
+                "id": "stale-error-1",
+                "title": "Hub plans page",
+                "project": "Harness",
+                "state": "error",
+                "stage": "review",
+                "stepsDone": 2,
+                "stepsTotal": 4,
+                "steps": [
+                  "Design",
+                  "Plan"
+                ],
+                "updatedAt": "2026-12-09T08:00:00.000Z",
+                "syncedAt": "2026-12-09T08:01:00.000Z"
               }
             ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
             "plans": [
               {
-                "id": "plan-1",
-                "name": "Hub plans page",
-                "project": "Reports",
-                "kind": "page",
-                "state": "ready",
-                "progress": 100
-              },
-              {
-                "id": "plan-2",
-                "name": "Tasks inbox",
-                "project": "Reports",
-                "kind": "page",
-                "state": "in progress",
-                "progress": 40
-              },
-              {
-                "id": "plan-3",
-                "name": "Agents list",
-                "project": "Reports",
-                "kind": "page",
-                "state": "queued",
-                "progress": 0
-              },
-              {
-                "id": "plan-4",
-                "name": "Projects list",
-                "project": "Reports",
-                "kind": "page",
-                "state": "ready",
-                "progress": 100
-              }
-            ]
-          },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Plans"
-          }
-        }
-      },
-      {
-        "name": "disabled",
-        "when": "A populated plan row action is disabled by its host state",
-        "shows": "Plan cards with quieted row actions and no navigation from disabled actions",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubPlansPage.svelte": {
-            "plans": [
-              {
-                "id": "plan-1",
-                "name": "Hub plans page",
-                "project": "Reports",
-                "kind": "page",
-                "state": "disabled",
-                "progress": 100
-              }
-            ]
-          },
-          "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
-            "plans": [
-              {
-                "id": "plan-1",
-                "name": "Hub plans page",
-                "project": "Reports",
-                "kind": "page",
-                "state": "disabled",
-                "progress": 100
+                "id": "stale-error-1",
+                "title": "Hub plans page",
+                "project": "Harness",
+                "state": "error",
+                "stage": "review",
+                "stepsDone": 2,
+                "stepsTotal": 4,
+                "steps": [
+                  "Design",
+                  "Plan"
+                ],
+                "updatedAt": "2026-12-09T08:00:00.000Z",
+                "syncedAt": "2026-12-09T08:01:00.000Z"
               }
             ]
           },
@@ -2367,23 +2455,175 @@
       },
       {
         "name": "offline",
-        "when": "The plans request cannot reach the server because the client is offline",
-        "shows": "Offline message with retry and no fabricated plan rows",
+        "when": "The client is offline and ReadPlans.read-plans cannot complete",
+        "shows": "Offline message with retry in the list container and quiet row actions",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubPlansPage.svelte": {
-            "plans": []
+            "plans": [
+              {
+                "id": "stale-offline-1",
+                "title": "Tracker overview",
+                "project": "Harness",
+                "state": "offline",
+                "stage": "build",
+                "stepsDone": 1,
+                "stepsTotal": 3,
+                "steps": [
+                  "Design"
+                ],
+                "updatedAt": "2026-12-08T11:00:00.000Z",
+                "syncedAt": "2026-12-08T11:01:00.000Z"
+              },
+              {
+                "id": "stale-offline-2",
+                "title": "Reports redesign",
+                "project": "Reports",
+                "state": "offline",
+                "stage": "design",
+                "stepsDone": 0,
+                "stepsTotal": 2,
+                "steps": [],
+                "updatedAt": "2026-12-08T11:02:00.000Z",
+                "syncedAt": "2026-12-08T11:03:00.000Z"
+              }
+            ]
           },
           "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
-            "plans": []
+            "plans": [
+              {
+                "id": "stale-offline-1",
+                "title": "Tracker overview",
+                "project": "Harness",
+                "state": "offline",
+                "stage": "build",
+                "stepsDone": 1,
+                "stepsTotal": 3,
+                "steps": [
+                  "Design"
+                ],
+                "updatedAt": "2026-12-08T11:00:00.000Z",
+                "syncedAt": "2026-12-08T11:01:00.000Z"
+              }
+            ]
           },
           "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Plans offline"
+            "title": "Plans"
+          }
+        }
+      },
+      {
+        "name": "disabled",
+        "when": "A plan row is disabled by its state or stage",
+        "shows": "Plan cards with quieted Open steps actions that cannot navigate",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubPlansPage.svelte": {
+            "plans": [
+              {
+                "id": "plan-disabled-1",
+                "title": "Archived hub plan",
+                "project": "Hub",
+                "state": "disabled",
+                "stage": "archived",
+                "stepsDone": 4,
+                "stepsTotal": 4,
+                "steps": [
+                  "Design",
+                  "Plan",
+                  "Build",
+                  "Review"
+                ],
+                "updatedAt": "2026-12-01T09:00:00.000Z",
+                "syncedAt": "2026-12-01T09:01:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
+            "plans": [
+              {
+                "id": "plan-disabled-1",
+                "title": "Archived hub plan",
+                "project": "Hub",
+                "state": "disabled",
+                "stage": "archived",
+                "stepsDone": 4,
+                "stepsTotal": 4,
+                "steps": [
+                  "Design",
+                  "Plan",
+                  "Build",
+                  "Review"
+                ],
+                "updatedAt": "2026-12-01T09:00:00.000Z",
+                "syncedAt": "2026-12-01T09:01:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+            "title": "Plans"
           }
         }
       },
       {
         "name": "pending approval",
-        "notApplicable": "No approval action or approval state is evidenced for this page inventory; approval remains in the separate review flow and is never bypassed here"
+        "when": "A plan row state or stage indicates approval is still pending",
+        "shows": "Plan cards labelled pending approval with quieted Open steps actions until approval is recorded",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubPlansPage.svelte": {
+            "plans": [
+              {
+                "id": "plan-pending-1",
+                "title": "Mobile hub",
+                "project": "Hub",
+                "state": "pending-approval",
+                "stage": "approval",
+                "stepsDone": 2,
+                "stepsTotal": 6,
+                "steps": [
+                  "Design",
+                  "Plan"
+                ],
+                "updatedAt": "2026-12-13T07:00:00.000Z",
+                "syncedAt": "2026-12-13T07:01:00.000Z"
+              },
+              {
+                "id": "plan-pending-2",
+                "title": "Reports redesign",
+                "project": "Reports",
+                "state": "pending-approval",
+                "stage": "approval",
+                "stepsDone": 1,
+                "stepsTotal": 2,
+                "steps": [
+                  "Design"
+                ],
+                "updatedAt": "2026-12-13T07:05:00.000Z",
+                "syncedAt": "2026-12-13T07:06:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte": {
+            "plans": [
+              {
+                "id": "plan-pending-1",
+                "title": "Mobile hub",
+                "project": "Hub",
+                "state": "pending-approval",
+                "stage": "approval",
+                "stepsDone": 2,
+                "stepsTotal": 6,
+                "steps": [
+                  "Design",
+                  "Plan"
+                ],
+                "updatedAt": "2026-12-13T07:00:00.000Z",
+                "syncedAt": "2026-12-13T07:01:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+            "title": "Plans"
+          }
+        }
       }
     ],
     "issues": []
