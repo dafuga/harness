@@ -171,3 +171,47 @@ test('a later Reports target in the same run inherits neither Hub theme nor shel
 		expect(html[2]).not.toMatch(/data-theme|data-hub-theme|\.from-hub|\.hs-test|hx-font-family/);
 		expect(html[2]).toContain('src="/mount.js"');
 	}));
+
+test('built Hub components and shared Hub parts in a built plan get the pinned light Hub theme', () =>
+	withTempRepo(async (repo) => {
+		const builtPage = 'packages/reports/src/built/pages/HubHomePage.svelte';
+		const sectionHeading = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const agentCard = shared + 'HubAgentCard.svelte';
+		const choices = shared + 'HubHomeChoices.svelte';
+		const boardCards = shared + 'HubHomeBoardCards.svelte';
+		const req = setup(repo, [sectionHeading, agentCard, choices, boardCards, builtPage]);
+		for (const row of req['prepared-targets'].slice(0, 4)) {
+			const style = hubStyles(
+				repo.root,
+				{ ...req, ...row, uiTheme: undefined, theme: 'dark' },
+				row
+			);
+			expect(style?.theme).toBe('light');
+			expect(style?.css).toContain('--hx-color-background:#f2efe3');
+			expect(style?.css).toContain('.from-hub');
+			expect(style?.slot).toBeUndefined();
+		}
+		const explicitDark = hubStyles(
+			repo.root,
+			{ ...req, ...req['prepared-targets'][0], uiTheme: 'dark' },
+			req['prepared-targets'][0]
+		);
+		expect(explicitDark?.theme).toBe('dark');
+		expect(() =>
+			hubStyles(
+				repo.root,
+				{ ...req, ...req['prepared-targets'][0], planSha256: '0'.repeat(64) },
+				req['prepared-targets'][0]
+			)
+		).toThrow();
+	}));
+
+test.each([
+	'packages/reports/src/built/pages/OtherPage.svelte',
+	'packages/reports/src/built/components/../Panel.svelte'
+])('ignores non-Hub built path %s', (path) =>
+	withTempRepo(async (repo) => {
+		const req = setup(repo, [path]);
+		expect(hubStyles(repo.root, req, req)).toBeUndefined();
+	})
+);

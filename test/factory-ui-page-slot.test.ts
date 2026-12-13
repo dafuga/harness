@@ -89,7 +89,7 @@ function prepare(repo: TemporaryRepo, name: string, path: string, asShared = fal
 	for (const row of [...targets, ...req['judge-rows']]) row.planSha256 = planSha256;
 	return { ...req, planSha256, planCommit: pin(repo) };
 }
-async function documentFor(repo: TemporaryRepo, req: ReturnType<typeof setup>) {
+async function documentFor(repo: TemporaryRepo, req: Record<string, unknown>) {
 	const html: string[] = [];
 	load.mockResolvedValue(browser(html));
 	vi.stubGlobal('Bun', {
@@ -111,17 +111,22 @@ async function documentFor(repo: TemporaryRepo, req: ReturnType<typeof setup>) {
 test.each([
 	['Home', dashboard],
 	['Tasks', page],
-	['Vault', vault]
+	['Vault', vault],
+	['HubTasksPage', 'packages/reports/src/built/pages/HubTasksPage.svelte'],
+	['HubVaultPage', 'packages/reports/src/built/pages/HubVaultPage.svelte']
 ])('mounts the verified %s slot without relying on section order', (name, path) =>
 	withTempRepo(async (repo) => {
 		const req = prepare(repo, name, path);
 		put(repo.root, workspace, 'body{color:untrusted}');
-		const html = await documentFor(repo, req);
+		const html = await documentFor(repo, { ...req, uiTheme: undefined });
 		expect(html).toContain('class="hs-content"');
 		expect(html).toContain('class="po-page hh-page"');
 		expect(html).toContain('class="hs-sidebar"');
 		expect(html).toContain('class="hs-page-head"');
-		expect(html.includes('class="hs-scope"')).toBe(name !== 'Vault');
+		expect(html.includes('class="hs-scope"')).toBe(!name.includes('Vault'));
+		if (path.startsWith('packages/reports/src/built/')) {
+			expect(html).toContain('data-theme="light"');
+		}
 		expect(html).toContain('padding:var(--narrow)');
 		expect(html).toContain('padding-bottom:var(--clearance)');
 		expect(html).toContain("default-src 'none'");
@@ -133,6 +138,7 @@ test.each([
 	hub + 'components/projects-sessions/VaultChief.svelte',
 	hub + 'components/projects-sessions/VaultRequests.svelte',
 	hub + 'components/projects-sessions/ReminderAgendaTile.svelte',
+	'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte',
 	'src/HubTasksPage.svelte'
 ])('keeps standalone %s unwrapped', (path) =>
 	withTempRepo(async (repo) => {
@@ -140,6 +146,11 @@ test.each([
 		expect(await documentFor(repo, req)).not.toContain('class="hs-content"');
 	})
 );
+test('rejects mismatched plan name for a built reports Hub page', () =>
+	withTempRepo((repo) => {
+		const req = prepare(repo, 'HubVaultPage', 'packages/reports/src/built/pages/HubTasksPage.svelte');
+		expect(() => hubStyles(repo.root, req, req)).toThrow('Cannot verify');
+	}));
 test('a shared plan row cannot opt into the page wrapper', () =>
 	withTempRepo(async (repo) => {
 		const req = prepare(repo, 'Tasks', page, true);
