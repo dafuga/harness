@@ -52,7 +52,13 @@ test('primary bound tester routes over MB2 transport and copies verified proof b
 	const tester = fakeWireTesterSpy();
 	const calls: string[][] = [];
 	const bag = transportFixture();
-	const withPlanPath = { ...bag, planPath: 'output/build-plans/pages/HubTasksPage/plan.json' };
+	const withPlanPath = {
+		...bag,
+		planPath: 'output/build-plans/pages/HubTasksPage/plan.json',
+		visualFixture: { part: 'Header', state: 'populated', props: { title: 'Hi' } },
+		state: 'populated',
+		projectId: 'test-hub'
+	};
 	const result = await runBoundUiPartTesterWithDeps(
 		root,
 		bindUiPartTester({ part: 'Header', target: transportTarget }, withPlanPath),

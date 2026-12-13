@@ -32,6 +32,9 @@ export type UiPartRemoteOutcome = {
 	planSha256: string;
 	codeSha256: string;
 	rowSha256: string;
+	visualFixtureSha256?: string;
+	stateSha256?: string;
+	projectIdSha256?: string;
 	screenshots: UiPartRemoteShot[];
 };
 export type UiPartRemoteArgs = {
@@ -106,6 +109,9 @@ export async function runUiPartRemoteStage(options: {
 		planSha256: manifest.planSha256,
 		codeSha256: manifest.codeSha256,
 		rowSha256: manifest.rowSha256,
+		...(manifest.visualFixtureSha256 ? { visualFixtureSha256: manifest.visualFixtureSha256 } : {}),
+		...(manifest.stateSha256 ? { stateSha256: manifest.stateSha256 } : {}),
+		...(manifest.projectIdSha256 ? { projectIdSha256: manifest.projectIdSha256 } : {}),
 		screenshots: relativizeUiPartRemoteShots(outDir, result['screenshots'])
 	};
 	writeFileSync(join(outDir, 'result.json'), JSON.stringify(written, null, 2) + '\n', {
