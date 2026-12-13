@@ -256,6 +256,39 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 		prepared.push({ ...row, planSha256: request.planSha256 });
 	}
 	if (!prepared.length) invalid('No remaining targets to build');
+	if (target === 'page') {
+		const preparedParts = new Set(prepared.map((r) => r.part));
+		const reusedParts = new Set(reused.map((r) => r.part));
+		const existsInCatalog = (name: string) => {
+			if (reusedParts.has(name)) return true;
+			const entry = entries.get(name);
+			const compName = entry?.componentName ?? (entry?.path ? basename(entry.path, '.svelte') : name);
+			const matches = entry?.path
+				? [entry.path]
+				: [...files.keys()].filter((p) => scope.test(p) && basename(p) === compName + '.svelte');
+			return matches.some((p) => /^100(?:644|755) blob [a-f0-9]+$/.test(files.get(p) ?? ''));
+		};
+		for (const row of prepared) {
+			for (const dep of row.sharedDependencies) {
+				if (
+					!preparedParts.has(dep) &&
+					!existsInCatalog(dep) &&
+					!verifiedPageDependency(files, request.planSha256, row.part, dep)
+				) {
+					invalid(
+						`Missing shared component "${dep}": neither committed in the catalog at plan commit ${request.planCommit.slice(0, 12)} nor included in this page build's targets`
+					);
+				}
+			}
+		}
+		for (const entry of approved.shared) {
+			if (!preparedParts.has(entry.name) && !existsInCatalog(entry.name)) {
+				invalid(
+					`Missing shared component "${entry.name}": neither committed in the catalog at plan commit ${request.planCommit.slice(0, 12)} nor included in this page build's targets`
+				);
+			}
+		}
+	}
 	if (
 		!['page', 'component', 'feature'].includes(target) &&
 		prepared.some((row) => row.path !== target)

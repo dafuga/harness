@@ -36,6 +36,7 @@ function readGitBlob(root: string, commit: string, path: string): string | undef
 }
 
 function resolveImportPath(fromPath: string, spec: string): string | undefined {
+	if (spec.startsWith('/packages/') || spec.startsWith('/src/')) return spec.slice(1);
 	if (spec.startsWith('$reports/')) return 'packages/reports/src/' + spec.slice('$reports/'.length);
 	if (spec.startsWith('$desktop/')) return 'packages/desktop/src/' + spec.slice('$desktop/'.length);
 	if (spec.startsWith('$hub/')) return 'packages/hub/src/' + spec.slice('$hub/'.length);
@@ -53,17 +54,36 @@ function extractImports(code: string): string[] {
 	return found;
 }
 
+function rewriteAliasImports(code: string): string {
+	return code.replace(
+		/(\b(?:import|export)\b[^'"]*?\bfrom\s*|\bimport\s*)(['"])(\$(?:reports|desktop|hub)\/)([^'"]+)\2/g,
+		(_m, prefix: string, quote: string, alias: string, rest: string) => {
+			const base =
+				alias === '$reports/'
+					? '/packages/reports/src/'
+					: alias === '$desktop/'
+						? '/packages/desktop/src/'
+						: '/packages/hub/src/';
+			return `${prefix}${quote}${base}${rest}${quote}`;
+		}
+	);
+}
+
 function compileReusedBlob(path: string, source: string): string | undefined {
 	if (path.endsWith('.svelte')) {
-		return compile(source, { filename: path, modernAst: true, css: 'injected' }).js.code;
+		return rewriteAliasImports(
+			compile(source, { filename: path, modernAst: true, css: 'injected' }).js.code
+		);
 	}
 	if (path.endsWith('.css')) {
 		return `const s = document.createElement('style'); s.textContent = ${JSON.stringify(source)}; document.head.append(s); export {};`;
 	}
 	if (path.endsWith('.ts') || path.endsWith('.js') || path.endsWith('.mjs')) {
-		return ts.transpileModule(source, {
-			compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext }
-		}).outputText;
+		return rewriteAliasImports(
+			ts.transpileModule(source, {
+				compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext }
+			}).outputText
+		);
 	}
 	return undefined;
 }
@@ -89,6 +109,10 @@ export function addReusedPlanModules(
 	modules: Map<string, string>
 ): void {
 	if (typeof planCommit !== 'string' || !COMMIT_RE.test(planCommit)) return;
+	for (const [k, code] of [...modules.entries()]) {
+		const rewritten = rewriteAliasImports(code);
+		if (rewritten !== code) modules.set(k, rewritten);
+	}
 	const queue: Array<{ path: string; code: string }> = [...modules.entries()].map(([k, code]) => ({
 		path: k.replace(/^\/+/, ''),
 		code

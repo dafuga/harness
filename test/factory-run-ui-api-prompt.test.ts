@@ -627,3 +627,76 @@ test('PageHeading single ui-local component is not treated as draft and always p
 	expect(buildInstructions(plan, false)).toContain('Return ui-part-code as JSON text {files:[{path,content}]}.');
 	expect(buildInstructions(plan, true)).toContain('Return ui-part-code as JSON text {files:[{path,content}]}.');
 });
+
+test('NeedsYouAnswer: allows forwarding reused catalog props (agent, onpick, onother) and rewrites $reports aliases in reused modules', async () => {
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const { addReusedPlanModules } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiReusedModules'
+	);
+	const pagePath = 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
+	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+	const choicesPath = 'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'HubNeedsYouAnswerPage',
+		kind: 'page' as const,
+		needs: 'NeedsYouAnswer',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				label: 'Question',
+				selector: '.ny-summary',
+				component: pagePath,
+				prop: 'question',
+				factory: 'ReadOpenAsks',
+				step: 'read-open-asks',
+				port: 'question',
+				module: 'ReadOpenAsks',
+				moduleSha256: null,
+				definitionSha256: null,
+				apiRequest: 'GET /api/open-asks'
+			}
+		],
+		states: [{ name: 'populated', when: 'loaded', shows: 'question' }],
+		components: [],
+		issues: []
+	};
+	const reusedSet = new Set([headingPath, choicesPath]);
+	const pinnedMap = new Map([[choicesPath, new Set(['agent', 'onpick', 'onother'])]]);
+	const goodPage = `<script lang="ts">import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types'; import PageHeading from '../components/PageHeading.svelte'; import HubHomeChoices from '../../components/projects-sessions/hub-home/HubHomeChoices.svelte'; let { question = '', agent, onpick = () => {}, onother = () => {} }: HubNeedsYouAnswerPageProps = $props();</script><PageHeading title="Needs you" /><p class="ny-summary" data-field="question">{question}</p><HubHomeChoices {agent} {onpick} {onother} />`;
+	expect(
+		verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: goodPage }] }), undefined, pinnedMap, reusedSet)
+	).toEqual([]);
+
+	const badPage = goodPage.replace('onother = () => {}', 'onother = () => {}, bogus = ""');
+	expect(
+		verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: badPage }] }), undefined, pinnedMap, reusedSet)
+	).toContain(`${pagePath} — Unmapped prop bogus`);
+
+	await withTempRepo((repo) => {
+		write(
+			repo.root,
+			'packages/reports/src/components/shared-primitives/LinkifiedText.svelte',
+			'<script lang="ts">let { text = "" } = $props();</script><span>{text}</span>'
+		);
+		write(
+			repo.root,
+			choicesPath,
+			`<script lang="ts">import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte'; let { agent } = $props();</script><LinkifiedText text="ok" />`
+		);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'choices with $reports import');
+		const commit = repo.git('rev-parse', 'HEAD');
+		const modules = new Map<string, string>([
+			['/' + pagePath, `import HubHomeChoices from '../../components/projects-sessions/hub-home/HubHomeChoices.svelte'; export default {};`]
+		]);
+		addReusedPlanModules(repo.root, commit, modules);
+		const choicesCompiled = modules.get('/' + choicesPath) ?? '';
+		expect(choicesCompiled).not.toContain('$reports/');
+		expect(choicesCompiled).toContain('/packages/reports/src/components/shared-primitives/LinkifiedText.svelte');
+		expect(modules.has('/packages/reports/src/components/shared-primitives/LinkifiedText.svelte')).toBe(true);
+	});
+});

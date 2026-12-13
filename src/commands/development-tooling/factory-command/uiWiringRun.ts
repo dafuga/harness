@@ -168,12 +168,28 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 		const reusedPaths = reusedList.length ? new Set(reusedList.map((r) => r.path)) : undefined;
 		const pinnedCatalogProps =
 			!cfg.mock && typeof input.planCommit === 'string' && Array.isArray(input['prepared-targets'])
-				? new Map(
-						readUiTargetApis(root, input.planCommit, input['prepared-targets']).map((api) => [
-							api.path,
-							new Set(api.props.map((p) => p.name))
-						])
-					)
+				? new Map([
+						...readUiTargetApis(root, input.planCommit, input['prepared-targets']).map(
+							(api) => [api.path, new Set(api.props.map((p) => p.name))] as const
+						),
+						...(reusedList.length
+							? readUiTargetApis(
+									root,
+									input.planCommit,
+									reusedList.map((r) => ({
+										part: r.part,
+										path: r.path,
+										target: r.path,
+										componentName: r.componentName,
+										content: r.part,
+										sharedDependencies: [] as string[],
+										planSha256:
+											(input['prepared-targets'] as Array<{ planSha256?: string }>)[0]?.planSha256 ??
+											'0'.repeat(64)
+									}))
+								).map((api) => [api.path, new Set(api.props.map((p) => p.name))] as const)
+							: [])
+					])
 				: undefined;
 		const { output, issues } = await repairUiCode(
 			[

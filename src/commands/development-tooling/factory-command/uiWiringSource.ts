@@ -423,17 +423,24 @@ function isForwardedCatalogProp(
 	prop: string,
 	forwarded: Set<string>,
 	importedPaths: Set<string>,
-	bindings: z.infer<typeof wiring>['bindings']
+	bindings: z.infer<typeof wiring>['bindings'],
+	catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>
 ) {
-	return (
-		forwarded.has(prop) &&
+	if (!forwarded.has(prop)) return false;
+	if (
 		bindings.some(
 			(b) =>
 				b.kind !== 'route' &&
 				b.prop === prop &&
 				importedPaths.has(canonicalComponentPath(b.component))
 		)
-	);
+	)
+		return true;
+	if (!catalogPinnedProps) return false;
+	for (const imported of importedPaths) {
+		if (catalogPinnedProps.get(imported)?.has(prop)) return true;
+	}
+	return false;
 }
 const BROKEN_TEXT_RE = /\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/;
 function designClasses(plan: z.infer<typeof wiring>): string[] {
@@ -468,7 +475,12 @@ function sourceBindings(
 	source: string,
 	expected: Set<string>,
 	routes: Map<string, string[]>,
-	context: { path: string; plan: z.infer<typeof wiring>; pinnedProps?: ReadonlySet<string> }
+	context: {
+		path: string;
+		plan: z.infer<typeof wiring>;
+		pinnedProps?: ReadonlySet<string>;
+		catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>;
+	}
 ) {
 	const shell = isShellPath(context.path);
 	const wrapper = isWrapperPath(context.path);
@@ -599,7 +611,7 @@ function sourceBindings(
 	for (const prop of props)
 		if (
 			!context.pinnedProps?.has(prop) &&
-			!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings)
+			!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps)
 		)
 			issues.push('Unmapped prop ' + prop);
 	return issues;
@@ -645,7 +657,12 @@ export function verifyUi(
 				issues.push(...checkPageBoundary(content, walk));
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
-				: sourceBindings(content, expected, routes, { path, plan, pinnedProps: pinnedCatalogProps?.get(path) });
+				: sourceBindings(content, expected, routes, {
+						path,
+						plan,
+						pinnedProps: pinnedCatalogProps?.get(path),
+						catalogPinnedProps: pinnedCatalogProps
+					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 		} catch {
 			issues.push(

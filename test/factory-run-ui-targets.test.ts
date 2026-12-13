@@ -283,3 +283,30 @@ test('prepare-targets-and-judge step accepts reused catalog components covering 
 		)
 	).rejects.toThrow(/Incomplete target evidence.*missing=CardFrame/);
 });
+
+test('page build refuses to start when a planned shared component is neither in the catalog nor in its targets', async () => {
+	await withTempRepo((repo) => {
+		const missingShared = {
+			name: 'PageHeading',
+			kind: 'component',
+			path: 'packages/reports/src/built/components/PageHeading.svelte',
+			content: 'Page heading'
+		};
+		const req = fixture(repo, {
+			parts: ['heading', 'PageHeading'],
+			sections: [{ ...section, sharedDependencies: ['PageHeading'] }],
+			shared: [missingShared]
+		});
+		// Settled plan asks to build only 'heading' while PageHeading is NOT committed in planCommit
+		const pageOnlyPlan = {
+			...req.plan,
+			parts: ['heading'],
+			remainingParts: ['heading'],
+			plannedParts: ['heading', { name: 'PageHeading' }],
+			plannedPartNames: ['heading', 'PageHeading']
+		};
+		expect(() => prepare(repo.root, { ...req, plan: pageOnlyPlan })).toThrow(
+			/Missing shared component "PageHeading"/
+		);
+	});
+});
