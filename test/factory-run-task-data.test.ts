@@ -151,3 +151,46 @@ it('plans read-only note text and never takes the next paragraph for current wor
 		});
 	}
 });
+
+import { answerContractIssue } from '../src/commands/development-tooling/factory-command/factoryBuildDeps';
+it('checks every offered answer, Other and confirm against the signed-in wire contract', async () => {
+	const valid = async ({ ask, choice, answerId }: Record<string, unknown>) => {
+		const { agentId, itemId, question, options, confirm } = ask as {
+			agentId: string;
+			itemId: string;
+			question: string;
+			options: { label: string }[];
+			confirm?: string;
+		};
+		const { option, confirmed, text } = choice as {
+			option: number;
+			confirmed?: boolean;
+			text?: string;
+		};
+		if (confirm && !confirmed) throw Error('confirmation');
+		if (option && !options[option - 1]) throw Error('range');
+		return {
+			answerRequest: {
+				method: 'POST',
+				path: '/api/hub-home/chat',
+				body: {
+					kind: 'answer',
+					id: answerId,
+					agentId,
+					itemId,
+					question,
+					...(option
+						? { option, text: options[option - 1].label, ...(confirmed ? { confirmed: true } : {}) }
+						: { text: text?.trim() })
+				}
+			}
+		};
+	};
+	expect(await answerContractIssue(valid)).toBeUndefined();
+	expect(
+		await answerContractIssue(async () => ({ answerRequest: { body: { kind: 'answer' } } }))
+	).toMatch(/answer/);
+	expect(
+		await answerContractIssue(async (input) => valid({ ...input, choice: { option: 2 } }))
+	).toMatch(/answer/);
+});

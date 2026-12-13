@@ -10,7 +10,12 @@ import type {
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
-import { prepareCodeJudge, replayDeps, unscriptedActionReason } from './factoryBuildDeps';
+import {
+	answerContractIssue,
+	prepareCodeJudge,
+	replayDeps,
+	unscriptedActionReason
+} from './factoryBuildDeps';
 import { isRecord, keptSample, rowInput, splitScripts } from './factoryBuildRowSamples';
 import { factoryStepExportName, judgeAiStepReplay } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
@@ -62,7 +67,11 @@ async function judgeCodeRow(
 	const { input, script, actions } = splitScripts(rowInput(row, names, options.samples));
 	const judge = prepareCodeJudge(part, options.outsideActions, { input, script, actions });
 	const outcome = await settle(() => fn(input, judge?.deps));
-	const missing = judge?.reason(outcome.value);
+	const missing =
+		judge?.reason(outcome.value) ??
+		(part.stepId === 'submit-answer' && row.lane === 'call'
+			? await answerContractIssue(fn)
+			: undefined);
 	const judged = {
 		...codeRowVerdict(part, row, outcome, { failure, missing }),
 		sample: keptSample(input, script, actions)
