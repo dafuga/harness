@@ -14,7 +14,7 @@
       "width": 1440,
       "height": 900,
       "path": "designs/hub-pages-shell/HubPagesShell-desktop.html",
-      "blob": "eebb0237af3500d53cb787df6f82e82a48fa269f"
+      "blob": "ee6553c180895d089fcfc4e972999326e9218bf1"
     },
     {
       "name": "HubPagesShell: tablet",
@@ -22,7 +22,7 @@
       "width": 768,
       "height": 1024,
       "path": "designs/hub-pages-shell/HubPagesShell-tablet.html",
-      "blob": "b213d8a0fc93e55101248fda97115de2c07a475b"
+      "blob": "3f4a6ec7b0ba9b3ffe7f30b292091e5fa8d85e6d"
     },
     {
       "name": "HubPagesShell: phone",
@@ -30,7 +30,7 @@
       "width": 390,
       "height": 844,
       "path": "designs/hub-pages-shell/HubPagesShell-phone.html",
-      "blob": "bc27f34e47fb9dad7f008e161ddaa94766d22db6"
+      "blob": "dcd80d25e84666e22d25e763c76189438dbf8254"
     }
   ],
   "sharedLibrary": [
