@@ -204,6 +204,16 @@ it('pins Hydrogen medium with credits disabled and refuses substitution or fallb
 	expect(read('pixels')).toBe(png);
 	expect(read('input')).not.toContain(png);
 	expect(existsSync(read('image-path').trim())).toBe(false);
+	const boards = ['desktop', 'tablet', 'mobile'].map((id) => ({ id, png }));
+	const multi = { prompt: 'Review', facts: { 'artboard captures': boards, 'rendered artboard': boards[0] } };
+	await expect(review(multi)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	const reads = [init, tool('artboard.png'), tool('artboard-2.png')];
+	set('reply', [...reads, tool('artboard-2.png'), result].join('\n'));
+	await expect(review(multi)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
+	set('reply', [...reads, tool('artboard-3.png'), result].join('\n'));
+	await expect(review(multi)).resolves.toEqual({ draft: 'ready' });
+	expect(read('input')).not.toContain(png);
+	expect(read('input')).toContain('mobile');
 	for (const bad of [
 		init.replace('medium', 'high') + '\n' + result,
 		result,
