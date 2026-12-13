@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "name": "ReadScheduled",
-  "summary": "Reads scheduled runs plus overdue runs with when-due state for the signed-in Harness Hub owner from D1 hub_scheduled.",
+  "summary": "Read scheduled runs plus overdue runs with when-due state for the signed-in Harness Hub owner, filtered by optional source and paginated by cursor.",
   "context": {
-    "app": "harness-hub",
+    "app": "Harness Hub",
     "environment": "mock",
     "actsFor": "owner",
     "readableData": [
@@ -26,11 +26,12 @@
   "steps": [
     {
       "id": "read-scheduled",
-      "summary": "Read scheduled runs plus overdue runs with when-due state via ScheduledData.ReadScheduled using bound parameters and the authenticated-session owner.",
+      "summary": "Read scheduled runs plus overdue runs with when-due state via GET /api/scheduled, passing optional source all, tracker or claude to D1 before pagination.",
       "kind": "code",
       "inputs": [
         "cursor",
-        "limit"
+        "limit",
+        "source"
       ],
       "outputs": [
         "runs",
@@ -55,25 +56,34 @@
       {
         "name": "limit",
         "type": "number",
-        "description": "Optional maximum number of scheduled runs to return."
+        "description": "Optional maximum number of runs to return."
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "description": "Optional source all, tracker or claude; other values are rejected."
       }
     ],
     "outputs": [
       {
         "name": "runs",
         "type": "array",
-        "description": "Scheduled runs plus overdue runs with when-due state, owner-scoped with only allowed fields and redacted Vault summaries."
+        "description": "Scheduled runs plus overdue runs with when-due state, owner-scoped to the authenticated session."
       },
       {
         "name": "nextCursor",
         "type": "string",
-        "description": "Cursor for the next page of scheduled runs, if any."
+        "description": "Cursor for the next page, or empty when there is no next page."
       }
     ],
     "errors": [
       {
-        "code": "MALFORMED_REQUEST",
-        "when": "The request has malformed cursor or limit values, or supplies caller identity or SQL."
+        "code": "INVALID_SOURCE",
+        "when": "Source is present and is not all, tracker or claude."
+      },
+      {
+        "code": "INVALID_REQUEST",
+        "when": "The request is malformed, including an invalid cursor or limit."
       },
       {
         "code": "UNAUTHENTICATED",
@@ -90,36 +100,41 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a validated signed-in ReadScheduled request."
+        "description": "Waiting for a ReadScheduled request."
       },
       {
         "id": "reading",
-        "description": "Reading owner-scoped scheduled and overdue runs from D1 hub_scheduled."
+        "description": "Reading owner-scoped scheduled and overdue runs from D1 hub_scheduled with bound parameters, applying source before pagination."
       },
       {
         "id": "completed",
-        "description": "Typed scheduled runs and nextCursor returned."
+        "description": "Typed result with runs and nextCursor returned."
       },
       {
         "id": "failed",
-        "description": "Request rejected or read failed without side effects or a fabricated response."
+        "description": "Request rejected without side effects or response fabrication."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
         "to": "reading",
-        "on": "read-scheduled"
+        "on": "read-scheduled invoked with validated cursor, limit and source"
       },
       {
         "from": "reading",
         "to": "completed",
-        "on": "runs returned"
+        "on": "runs and nextCursor returned"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "malformed request or invalid source rejected"
       },
       {
         "from": "reading",
         "to": "failed",
-        "on": "malformed request, unauthenticated request, or read failure"
+        "on": "read fails or session owner cannot be derived"
       }
     ]
   },
@@ -129,30 +144,30 @@
       "steps": [
         "read-scheduled"
       ],
-      "description": "The signed-in client calls GET /api/scheduled and the server invokes ScheduledData.ReadScheduled to return the exact typed runs and nextCursor result."
+      "description": "Client calls GET /api/scheduled and the server invokes the shared ScheduledData data module, which queries D1 hub_scheduled directly with bound parameters and returns scheduled plus overdue runs with when-due state."
     }
   ],
   "failures": [
     {
       "action": "read-scheduled",
-      "failure": "Malformed request, caller-supplied identity or SQL, or missing authenticated session.",
-      "handling": "Reject without side effects, never accept caller identity or SQL, and do not fabricate a response."
+      "failure": "Source is not all, tracker or claude, or the request is otherwise malformed.",
+      "handling": "Reject the request without side effects, fabricating no response and exposing no secrets."
     },
     {
       "action": "read-scheduled",
-      "failure": "D1 hub_scheduled read fails.",
-      "handling": "Return failure without exposing secrets or unrelated data; only redacted Vault summaries are exposed."
+      "failure": "Caller supplies identity or SQL, or no authenticated session exists.",
+      "handling": "Ignore caller identity and SQL, derive owner from the authenticated session only, and fail without exposing data."
     },
     {
       "action": "d1:read",
-      "failure": "D1 hub_scheduled read fails.",
-      "handling": "Return failure without exposing secrets or unrelated data; only redacted Vault summaries are exposed."
+      "failure": "D1 read fails.",
+      "handling": "Stop in failed state and return an error without fabricating runs."
     }
   ],
   "data": [
     {
       "name": "hub_scheduled",
-      "owner": "owner",
+      "owner": "ScheduledData",
       "fields": [
         "runs",
         "nextCursor"
