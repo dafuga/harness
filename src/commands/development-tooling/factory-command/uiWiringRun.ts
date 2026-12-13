@@ -15,6 +15,7 @@ import { resolveProjectMarks } from './uiProjectMark';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
+import { wireDesignStep } from './uiDesignRun';
 
 const infer = 'infer-data output: non-visual data and behaviour needs';
 const write = 'filesystem.write-plan';
@@ -210,6 +211,7 @@ export function wireStep(
 			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit)
 		)
 			loaded.fn = buildStep(root, cfg, ctx, fn);
+		wireDesignStep(cfg, ctx, options, step)(loaded);
 		return loaded;
 	};
 }
