@@ -16,6 +16,9 @@ export interface FactoryRunConfig {
 	outDir: string;
 	modelLadder?: FactoryAiLadderRung[];
 	pinnedModel?: boolean;
+	maxModel?: string;
+	disabledProviders?: ReadonlySet<string>;
+	env?: Record<string, string | undefined>;
 }
 
 /** The run's shared state: the data bag every step reads, receipts so far and the paid/host paths. */

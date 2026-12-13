@@ -1,39 +1,18 @@
 // @harness-uid u_kw7hf3onif
-import {
-	resolveAiModelLadder,
-	type FactoryAiLadderRung,
-	type FactoryStep
-} from '../../../../packages/factory-runtime/src';
+import type { FactoryAiLadderRung, FactoryStep } from '../../../../packages/factory-runtime/src';
 import { attemptLimit } from '../../../../packages/factory-runtime/src/workflows/factory-line/factoryLinePlan';
-import type { FactoryRunRungRecord, FactoryRunStepReceipt } from './factoryRun.types';
+import type {
+	FactoryRunFallbackRecord,
+	FactoryRunRungRecord,
+	FactoryRunStepReceipt
+} from './factoryRun.types';
 import { factoryRunDeps } from './factoryRunDeps';
+import { isRateLimitError, runGeminiFallbackStep } from './factoryRunFallback';
 import type { FactoryStepRun } from './factoryRunStep.types';
-
-const CLIMBABLE_CODES = new Set([
-	'E_CHECK_FAILED',
-	'E_MOCK_RUNG_FAILED',
-	'E_MUSE_CAP_REACHED',
-	'E_MUSE_KEY_MISSING',
-	'E_MUSE_RATE_LIMIT',
-	'E_MUSE_BAD_OUTPUT'
-]);
-
-function errorCode(error: unknown): string | undefined {
-	const code = (error as { code?: unknown } | null)?.code;
-	return typeof code === 'string' ? code : undefined;
-}
-
-function errorText(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
-}
+import { errorCode, errorText, runAiStepLadder } from './factoryRunStepLadder';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function canClimbOn(error: unknown): boolean {
-	const code = errorCode(error);
-	return !code || CLIMBABLE_CODES.has(code);
 }
 
 // The generated UI loader treats an alias containing “approved” as approval evidence.
@@ -80,76 +59,13 @@ async function attemptStep(
 	return result;
 }
 
-function effectiveStepLadder(run: FactoryStepRun): FactoryAiLadderRung[] {
-	const { step, modelLadder, pinnedModel } = run.deps;
-	if (pinnedModel && modelLadder?.length) return modelLadder;
-	const stepRungs = resolveAiModelLadder(step.ai);
-	if (!modelLadder?.length) return stepRungs;
-	const allowed = new Set(modelLadder.map((r) => r.model));
-	const filtered = stepRungs.filter((r) => allowed.has(r.model));
-	return filtered.length > 0 ? filtered : modelLadder;
-}
-
-async function runAiStepLadder(
-	run: FactoryStepRun,
-	attempt: number,
-	beforeRun: number
-): Promise<
-	| { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }
-	| { error: unknown; rungHistory: FactoryRunRungRecord[] }
-> {
-	const { step, tally } = run.deps;
-	const rungs = effectiveStepLadder(run);
-	const rungHistory: FactoryRunRungRecord[] = [];
-	let lastError: unknown;
-	for (let i = 0; i < rungs.length; i += 1) {
-		const rung = rungs[i];
-		const beforeRung = tally.costUsd;
-		try {
-			const outputs = await attemptStep(run, rung, i);
-			const rungCost = tally.costUsd - beforeRung;
-			rungHistory.push({
-				rungIndex: i,
-				model: rung.model,
-				effort: rung.effort,
-				status: 'passed',
-				costUsd: rungCost
-			});
-			return {
-				receipt: {
-					stepId: step.id,
-					status: 'passed',
-					attempts: attempt,
-					costUsd: tally.costUsd - beforeRun,
-					outputs: Object.keys(outputs),
-					passedRung: { model: rung.model, effort: rung.effort },
-					passedRungIndex: i,
-					rungHistory
-				},
-				outputs
-			};
-		} catch (error) {
-			lastError = error;
-			rungHistory.push({
-				rungIndex: i,
-				model: rung.model,
-				effort: rung.effort,
-				status: 'failed',
-				costUsd: tally.costUsd - beforeRung,
-				error: errorText(error)
-			});
-			if (!canClimbOn(error)) return { error, rungHistory };
-		}
-	}
-	return { error: lastError, rungHistory };
-}
-
 function failedReceipt(info: {
 	stepId: string;
 	attempt: number;
 	costUsd: number;
 	error: unknown;
 	rungHistory?: FactoryRunRungRecord[];
+	fallback?: FactoryRunFallbackRecord;
 }): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
 	return {
 		receipt: {
@@ -159,11 +75,45 @@ function failedReceipt(info: {
 			costUsd: info.costUsd,
 			outputs: [],
 			...(info.rungHistory ? { rungHistory: info.rungHistory } : {}),
+			...(info.fallback ? { fallback: info.fallback } : {}),
 			error: errorText(info.error),
 			errorCode: errorCode(info.error)
 		},
 		outputs: {}
 	};
+}
+
+function shouldStopRetrying(error: unknown, attempt: number, limit: number): boolean {
+	return isRateLimitError(error) || Boolean(errorCode(error)) || attempt === limit;
+}
+
+async function handleStepFailure(params: {
+	run: FactoryStepRun;
+	attempt: number;
+	before: number;
+	error: unknown;
+	rungHistory: FactoryRunRungRecord[];
+}) {
+	const { step, tally } = params.run.deps;
+	if (step.kind === 'ai') {
+		return runGeminiFallbackStep({
+			run: params.run,
+			attempt: params.attempt,
+			before: params.before,
+			error: params.error,
+			rungHistory: params.rungHistory,
+			attemptStep,
+			errorText,
+			failedReceipt
+		});
+	}
+	return failedReceipt({
+		stepId: step.id,
+		attempt: params.attempt,
+		costUsd: tally.costUsd - params.before,
+		error: params.error,
+		rungHistory: params.rungHistory.length > 0 ? params.rungHistory : undefined
+	});
 }
 
 /**
@@ -174,23 +124,35 @@ export async function runFactoryRunStep(
 	run: FactoryStepRun
 ): Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }> {
 	const { step, tally } = run.deps;
+	const scopedRun: FactoryStepRun = {
+		...run,
+		deps: { ...run.deps, stepActionCache: step.kind === 'ai' ? new Map() : undefined }
+	};
 	const limit = attemptLimit(step as unknown as FactoryStep);
 	const before = tally.costUsd;
+	let rungHistory: FactoryRunRungRecord[] = [];
 	let last: unknown;
 	for (let attempt = 1; attempt <= limit; attempt += 1) {
 		const res =
 			step.kind === 'ai'
-				? await runAiStepLadder(run, attempt, before)
-				: await runCodeStepAttempt(run, attempt, before);
+				? await runAiStepLadder({
+						run: scopedRun,
+						attempt,
+						beforeRun: before,
+						priorHistory: rungHistory,
+						attemptStep
+					})
+				: await runCodeStepAttempt(scopedRun, attempt, before);
 		if ('receipt' in res) return res;
 		last = res.error;
-		if (errorCode(res.error) || attempt === limit) {
-			return failedReceipt({
-				stepId: step.id,
+		if (res.rungHistory) rungHistory = res.rungHistory;
+		if (shouldStopRetrying(res.error, attempt, limit)) {
+			return handleStepFailure({
+				run: scopedRun,
 				attempt,
-				costUsd: tally.costUsd - before,
+				before,
 				error: res.error,
-				rungHistory: res.rungHistory
+				rungHistory
 			});
 		}
 		await run.sleep(step.retries?.backoffMs ?? 0);

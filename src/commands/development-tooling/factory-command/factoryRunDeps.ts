@@ -3,7 +3,7 @@ import { factoryPlanPartsSheet } from './factoryPlanPartsSheet';
 import { createMockLadderCaller } from '../../../../packages/factory-runtime/src';
 import { actionReplyReason, actionRequestReason } from './factoryActionShapes';
 import type { FactoryModelScript } from './factoryBuild.types';
-import type { FactoryStepDepsContext } from './factoryRun.types';
+import type { FactoryCallFactoryRequest, FactoryStepDepsContext } from './factoryRun.types';
 
 /** Every outside-action family a built step may name; only the step's declared `family:action` pairs answer. */
 export const FACTORY_OUTSIDE_FAMILIES = ['fs', 'git', 'tracker', 'render'];
@@ -27,28 +27,71 @@ function planWrite(step: string, request: Record<string, unknown>) {
 	return { ...request, encoding: 'base64', content: factoryPlanPartsSheet(request.content) };
 }
 
-function outsideCall(ctx: FactoryStepDepsContext, family: string) {
+const READ_ONLY_ACTION_RE = /^(?:read|get|list|status|diff|log|check|inspect|show)(?:-|$)/i;
+
+function cloneRecord(value: Record<string, unknown>): Record<string, unknown> {
+	return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
+}
+
+function assertDeclared(stepId: string, declared: Set<string>, family: string, name: string) {
+	if (declared.has(name) || declared.has(family)) return;
+	const list = [...declared].join(', ') || 'none';
+	throw coded(
+		'E_UNDECLARED_ACTION',
+		`step ${stepId} did not declare outside action ${name} (declared: ${list})`
+	);
+}
+
+function prepareWriteCache(
+	ctx: FactoryStepDepsContext,
+	action: string,
+	signature: string,
+	nextWrite: () => number
+) {
+	if (!ctx.stepActionCache || READ_ONLY_ACTION_RE.test(action)) return undefined;
+	const index = nextWrite();
+	const previous = ctx.stepActionCache.get(index);
+	if (previous) {
+		if (previous.signature !== signature || !previous.result) {
+			throw coded('E_UNSAFE_REPLAY', 'A previous write changed or has an unknown outcome.');
+		}
+		return { cache: ctx.stepActionCache, index, replayed: cloneRecord(previous.result) };
+	}
+	ctx.stepActionCache.set(index, { signature });
+	return { cache: ctx.stepActionCache, index, replayed: undefined };
+}
+
+function runOutsideAction(
+	ctx: FactoryStepDepsContext,
+	family: string,
+	action: string,
+	request: Record<string, unknown>
+) {
+	const name = `${family}:${action}`;
+	if (ctx.testActions?.has(name) || (!ctx.mock && !ctx.testActions)) {
+		return ctx.outsideAdapter(family, action, request);
+	}
+	return Promise.resolve(scriptedAction(ctx, name, request));
+}
+
+function outsideCall(ctx: FactoryStepDepsContext, family: string, nextWrite: () => number) {
 	const declared = new Set(ctx.step.outsideActions ?? []);
 	const call = async (action: string, request: Record<string, unknown> = {}) => {
 		const name = `${family}:${action}`;
-		if (!declared.has(name) && !declared.has(family)) {
-			throw coded(
-				'E_UNDECLARED_ACTION',
-				`step ${ctx.step.id} did not declare outside action ${name} (declared: ${[...declared].join(', ') || 'none'})`
-			);
-		}
-		if (name === 'filesystem.write-plan:write-plan') request = planWrite(ctx.step.id, request);
-		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request, mock: ctx.mock });
-		if (ctx.testActions?.has(name) || (!ctx.mock && !ctx.testActions))
-			return ctx.outsideAdapter(family, action, request);
-		return scriptedAction(ctx, name, request);
+		assertDeclared(ctx.step.id, declared, family, name);
+		const req =
+			name === 'filesystem.write-plan:write-plan' ? planWrite(ctx.step.id, request) : request;
+		const signature = `${name}:${JSON.stringify(req)}`;
+		const write = prepareWriteCache(ctx, action, signature, nextWrite);
+		if (write?.replayed) return write.replayed;
+		ctx.tally.actions.push({ stepId: ctx.step.id, action: name, request: req, mock: ctx.mock });
+		const result = await runOutsideAction(ctx, family, action, req);
+		write?.cache.set(write.index, { signature, result: cloneRecord(result) });
+		return result;
 	};
 	// A legacy writer would silently serialize the crop request as JSON under a PNG name.
-	if (
-		ctx.step.id === 'save-plan' &&
-		family === 'filesystem.write-plan' &&
-		(declared.has(family) || declared.has(family + ':write-plan'))
-	) {
+	const isSavePlan = ctx.step.id === 'save-plan' && family === 'filesystem.write-plan';
+	if (isSavePlan && (declared.has(family) || declared.has(`${family}:write-plan`))) {
 		return Object.assign(call, { supportsPartsSheet: true });
 	}
 	return call;
@@ -79,13 +122,10 @@ function scriptedAction(
 function captureReply(script: FactoryModelScript, width: unknown) {
 	if (!('pngByWidth' in script) || script.error) return script;
 	const images = script.pngByWidth;
-	if (
-		!images ||
-		typeof images !== 'object' ||
-		typeof width !== 'number' ||
-		!Object.hasOwn(images, width)
-	)
+	const valid = images && typeof images === 'object' && typeof width === 'number';
+	if (!valid || !Object.hasOwn(images, width)) {
 		throw coded('E_UNSCRIPTED_ACTION', 'No scripted PNG for this capture width');
+	}
 	const png = (images as Record<number, unknown>)[width];
 	if (typeof png !== 'string' || !png)
 		throw coded('E_BAD_ACTION_REPLY', 'Invalid scripted capture');
@@ -169,27 +209,18 @@ function declaredTools(ctx: FactoryStepDepsContext) {
 
 function subFactoryCall(ctx: FactoryStepDepsContext) {
 	const spec = ctx.step.callFactory;
-	return async (request: {
-		factory?: string;
-		flow?: string;
-		modes?: Array<'mock' | 'live'>;
-		budgetUsd?: number;
-		inputs?: Record<string, unknown>;
-	}) => {
+	return async (request: Partial<FactoryCallFactoryRequest>) => {
 		const factory = request.factory ?? spec?.factory;
-		if (!factory)
+		if (!factory) {
 			throw coded(
 				'E_UNDECLARED_ACTION',
 				`step ${ctx.step.id} did not declare a call-factory target`
 			);
-		if (!ctx.callFactory)
+		}
+		if (!ctx.callFactory) {
 			throw coded('E_NO_SUB_FACTORY_CALLER', `step ${ctx.step.id} has no callFactory handler`);
-		return ctx.callFactory({
-			...spec,
-			...request,
-			factory,
-			inputs: request.inputs ?? {}
-		});
+		}
+		return ctx.callFactory({ ...spec, ...request, factory, inputs: request.inputs ?? {} });
 	};
 }
 
@@ -205,7 +236,10 @@ export function factoryRunDeps(ctx: FactoryStepDepsContext): Record<string, unkn
 		...(ctx.step.outsideActions ?? []).map((a) => a.split(':')[0])
 	]);
 	families.delete('model-call');
-	const actions = Object.fromEntries([...families].map((f) => [f, outsideCall(ctx, f)]));
+	let ordinal = 0;
+	const actions = Object.fromEntries(
+		[...families].map((f) => [f, outsideCall(ctx, f, () => ordinal++)])
+	);
 	return {
 		...actions,
 		tools: declaredTools(ctx),

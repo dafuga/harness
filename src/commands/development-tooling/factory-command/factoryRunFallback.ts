@@ -1,0 +1,233 @@
+// @harness-uid u_kw7hf3onif
+import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
+import type {
+	FactoryRunFallbackRecord,
+	FactoryRunFallbackSummary,
+	FactoryRunRungRecord,
+	FactoryRunStepReceipt,
+	FactoryRunTargetCounts
+} from './factoryRun.types';
+import { isGeminiModel } from './factoryRunGemini';
+import { isMuseModel } from './factoryRunMuse';
+import { checkGeminiQuota } from './factoryRunQuota';
+import type { FactoryStepRun } from './factoryRunStep.types';
+
+export const GEMINI_FALLBACK_MODEL = 'gemini-4-hydrogen';
+export const GEMINI_FALLBACK_RUNG: FactoryAiLadderRung = {
+	model: GEMINI_FALLBACK_MODEL,
+	effort: 'medium'
+};
+
+const RATE_LIMIT_CODES = new Set(['E_MUSE_RATE_LIMIT', 'E_MODEL_LIMIT', 'E_RATE_LIMIT']);
+const NON_FALLBACK_CODES = new Set([
+	'E_PAID_CALL_IN_MOCK',
+	'E_UNSAFE_REPLAY',
+	'E_UNDECLARED_ACTION',
+	'E_NO_SUB_FACTORY_CALLER',
+	'E_SUB_FACTORY_FAILED',
+	'E_BUDGET_CAP',
+	'E_MODEL_AUTH'
+]);
+
+const DISABLED_FLAG_VALUES = new Set(['1', 'true']);
+const PROVIDER_ALIASES: ReadonlyArray<
+	readonly [matches: (lower: string) => boolean, aliases: readonly string[]]
+> = [
+	[isGeminiModel, ['gemini', 'antigravity']],
+	[isMuseModel, ['muse', 'ember']],
+	[(lower) => lower.startsWith('claude-'), ['claude']],
+	[(lower) => lower.startsWith('gpt-'), ['codex', 'openai']]
+];
+
+export function parseDisabledProviders(
+	disabled?: ReadonlySet<string> | readonly string[],
+	env?: Record<string, string | undefined>
+): Set<string> {
+	const raw = [
+		...(disabled ?? []),
+		...(env?.HARNESS_FACTORY_DISABLED_PROVIDERS ?? '').split(','),
+		...(DISABLED_FLAG_VALUES.has(env?.HARNESS_DISABLE_GEMINI ?? '') ? ['gemini'] : [])
+	];
+	return new Set(raw.map((item) => item.trim().toLowerCase()).filter(Boolean));
+}
+
+export function isProviderDisabled(model: string, disabled: ReadonlySet<string>): boolean {
+	if (disabled.size === 0) return false;
+	const lower = model.toLowerCase();
+	if (disabled.has(lower)) return true;
+	return PROVIDER_ALIASES.some(
+		([matches, aliases]) => matches(lower) && aliases.some((alias) => disabled.has(alias))
+	);
+}
+
+export function isRateLimitError(error: unknown): boolean {
+	const err = error as { code?: unknown; status?: unknown; statusCode?: unknown } | null;
+	const code = typeof err?.code === 'string' ? err.code : '';
+	if (RATE_LIMIT_CODES.has(code)) return true;
+	if (err?.status === 429 || err?.statusCode === 429) return true;
+	const msg = error instanceof Error ? error.message : String(error ?? '');
+	return /\b429\b|rate[-_ ]limit|too many requests/i.test(msg);
+}
+
+export function emberFallbackReason(
+	rungHistory: FactoryRunRungRecord[],
+	error: unknown
+): { fromModel: string; reason: string } | undefined {
+	const code = (error as { code?: unknown } | null)?.code;
+	if (typeof code === 'string' && NON_FALLBACK_CODES.has(code)) return undefined;
+	const emberRung = [...rungHistory]
+		.reverse()
+		.find((r) => isMuseModel(r.model) && r.status === 'failed');
+	if (!emberRung || rungHistory.some((r) => isGeminiModel(r.model))) return undefined;
+	return {
+		fromModel: emberRung.model,
+		reason: isRateLimitError(error) ? 'ember-rate-limited' : 'ember-repairs-exhausted'
+	};
+}
+
+export function actualStepModel(run: FactoryStepRun, beforeTokens: number, fallbackModel: string) {
+	const calls = (run.deps.tally.tokenCalls ?? []).slice(beforeTokens);
+	return [...calls].reverse().find((c) => c.stepId === run.deps.step.id)?.model ?? fallbackModel;
+}
+
+export async function geminiFallbackGate(
+	run: FactoryStepRun,
+	info: { fromModel: string; reason: string },
+	priorAttempts: number
+): Promise<FactoryRunFallbackRecord | undefined> {
+	const { pinnedModel, maxModel, disabledProviders, env, geminiQuotaCheck } = run.deps;
+	const block = (blockedReason: string): FactoryRunFallbackRecord => ({
+		triggered: false,
+		...info,
+		toModel: GEMINI_FALLBACK_MODEL,
+		priorAttempts,
+		status: 'blocked',
+		blockedReason
+	});
+	if (pinnedModel || (maxModel && !maxModel.startsWith(GEMINI_FALLBACK_MODEL))) {
+		return block('explicit-model-cap');
+	}
+	if (isProviderDisabled(GEMINI_FALLBACK_MODEL, parseDisabledProviders(disabledProviders, env))) {
+		return block('provider-disabled: gemini');
+	}
+	const quota = geminiQuotaCheck ? await geminiQuotaCheck() : checkGeminiQuota({ env });
+	return quota.allowed ? undefined : block(quota.reason);
+}
+
+export type RunGeminiFallbackStepOpts = {
+	run: FactoryStepRun;
+	attempt: number;
+	before: number;
+	error: unknown;
+	rungHistory: FactoryRunRungRecord[];
+	attemptStep: (
+		run: FactoryStepRun,
+		rung: FactoryAiLadderRung,
+		rungIndex: number
+	) => Promise<Record<string, unknown>>;
+	errorText: (error: unknown) => string;
+	failedReceipt: (info: {
+		stepId: string;
+		attempt: number;
+		costUsd: number;
+		error: unknown;
+		rungHistory?: FactoryRunRungRecord[];
+		fallback?: FactoryRunFallbackRecord;
+	}) => { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> };
+};
+
+async function executeGeminiFallbackAttempt(
+	opts: RunGeminiFallbackStepOpts,
+	info: { fromModel: string; reason: string }
+): Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }> {
+	const { run, attempt, before, rungHistory } = opts;
+	const { step, tally } = run.deps;
+	const rungIndex = rungHistory.length;
+	const beforeRung = tally.costUsd;
+	const beforeTokens = tally.tokenCalls?.length ?? 0;
+	const base = { ...info, toModel: GEMINI_FALLBACK_MODEL, priorAttempts: rungIndex };
+	const makeRung = (status: 'passed' | 'failed', err?: unknown): FactoryRunRungRecord => ({
+		...GEMINI_FALLBACK_RUNG,
+		rungIndex,
+		status,
+		costUsd: tally.costUsd - beforeRung,
+		...(err === undefined ? {} : { error: opts.errorText(err) })
+	});
+	try {
+		const outputs = await opts.attemptStep(run, GEMINI_FALLBACK_RUNG, rungIndex);
+		return {
+			receipt: {
+				stepId: step.id,
+				status: 'passed',
+				attempts: attempt + 1,
+				costUsd: tally.costUsd - before,
+				outputs: Object.keys(outputs),
+				passedRung: GEMINI_FALLBACK_RUNG,
+				passedRungIndex: rungIndex,
+				winningModel: actualStepModel(run, beforeTokens, GEMINI_FALLBACK_MODEL),
+				rungHistory: [...rungHistory, makeRung('passed')],
+				fallback: { ...base, triggered: true, status: 'passed' }
+			},
+			outputs
+		};
+	} catch (fallbackError) {
+		return opts.failedReceipt({
+			stepId: step.id,
+			attempt: attempt + 1,
+			costUsd: tally.costUsd - before,
+			error: fallbackError,
+			rungHistory: [...rungHistory, makeRung('failed', fallbackError)],
+			fallback: { ...base, triggered: true, status: 'failed' }
+		});
+	}
+}
+
+export async function runGeminiFallbackStep(
+	opts: RunGeminiFallbackStepOpts
+): Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }> {
+	const { run, attempt, before, error, rungHistory } = opts;
+	const { step, tally } = run.deps;
+	const info = emberFallbackReason(rungHistory, error);
+	const blocked = info ? await geminiFallbackGate(run, info, rungHistory.length) : undefined;
+	if (!info || blocked) {
+		return opts.failedReceipt({
+			stepId: step.id,
+			attempt,
+			costUsd: tally.costUsd - before,
+			error,
+			rungHistory,
+			...(blocked ? { fallback: blocked } : {})
+		});
+	}
+	return executeGeminiFallbackAttempt(opts, info);
+}
+
+export function summarizeTargetCounts(steps: FactoryRunStepReceipt[]): {
+	targetCounts: Record<string, FactoryRunTargetCounts>;
+	fallbackSummary: FactoryRunFallbackSummary;
+} {
+	const targetCounts: Record<string, FactoryRunTargetCounts> = {};
+	const bump = (target: string, field: keyof FactoryRunTargetCounts) => {
+		(targetCounts[target] ??= { attempts: 0, passed: 0, failed: 0, fallbacks: 0 })[field] += 1;
+	};
+	const fallbackSummary: FactoryRunFallbackSummary = {
+		triggered: 0,
+		passed: 0,
+		failed: 0,
+		blocked: 0,
+		byTarget: targetCounts
+	};
+	for (const step of steps) {
+		for (const rung of step.rungHistory ?? []) {
+			bump(rung.model, 'attempts');
+			bump(rung.model, rung.status === 'passed' ? 'passed' : 'failed');
+		}
+		if (!step.fallback) continue;
+		if (step.fallback.triggered) {
+			fallbackSummary.triggered += 1;
+			bump(step.fallback.toModel, 'fallbacks');
+		}
+		fallbackSummary[step.fallback.status] += 1;
+	}
+	return { targetCounts, fallbackSummary };
+}

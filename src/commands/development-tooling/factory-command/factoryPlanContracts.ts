@@ -7,6 +7,11 @@ import {
 } from '../../../../packages/factory-runtime/src';
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { ExpectedCliError } from '../../../core/errors';
+import {
+	GEMINI_FALLBACK_MODEL,
+	isProviderDisabled,
+	parseDisabledProviders
+} from './factoryRunFallback';
 import type {
 	FactoryJudgeRow,
 	FactoryPartContractReply as PartContractReply,
@@ -92,13 +97,30 @@ export function resolvePlanModelLadder(options: {
 	model?: string;
 	maxModel?: string;
 	env?: Record<string, string | undefined>;
+	disabledProviders?: ReadonlySet<string> | readonly string[];
 }): FactoryAiLadderRung[] {
-	const base = basePlanModelLadder(options);
+	const disabled = parseDisabledProviders(options.disabledProviders, options.env);
+	const base = basePlanModelLadder(options).filter(
+		(rung) => !isProviderDisabled(rung.model, disabled)
+	);
+	if (base.length === 0) {
+		throw new ExpectedCliError(
+			'disabled-provider: all configured model ladder providers are disabled.'
+		);
+	}
 	const cap = (options.maxModel ?? options.env?.HARNESS_FACTORY_MAX_MODEL)?.trim();
 	if (!cap) return base;
 	const capModel = parseLadderRungString(cap).model;
 	const capIndex = base.findIndex((rung) => rung.model === capModel);
 	if (capIndex < 0) {
+		if (
+			capModel === GEMINI_FALLBACK_MODEL &&
+			!isProviderDisabled(GEMINI_FALLBACK_MODEL, disabled)
+		) {
+			const ember = base.find((rung) => isMuseModel(rung.model));
+			// Hydrogen is dispatched only by the quota-checked fallback path.
+			if (ember) return [ember];
+		}
 		const valid = base.map((rung) => rung.model).join(' -> ');
 		throw new ExpectedCliError(
 			`invalid-max-model: "${cap}" is not in the plan model ladder (${valid}).`
@@ -116,13 +138,9 @@ function nextRetryPrompt(
 	error: unknown,
 	canRetry: boolean
 ): string | undefined {
-	const candidate = error as
-		| Error
-		| { code?: string; message?: string }
-		| string
-		| null
-		| undefined;
-	if (!canRetry || !isRetryableSchemaError(candidate)) return undefined;
+	if (!canRetry || !isRetryableSchemaError(error as Parameters<typeof isRetryableSchemaError>[0])) {
+		return undefined;
+	}
 	const detail = error instanceof Error ? error.message : String(error);
 	return buildSchemaRetryPrompt(basePrompt, detail);
 }
@@ -161,15 +179,17 @@ async function callRungWithRetries(
 	throw lastError;
 }
 
+interface SinglePartContractOpts {
+	ladder: FactoryAiLadderRung[];
+	maxBudgetUsd: number;
+	caller: FactoryPlanModelCaller;
+	paid: boolean;
+}
+
 async function writeSinglePartContract(
 	spec: FactorySpec,
 	part: FactoryPlannedPart,
-	opts: {
-		ladder: FactoryAiLadderRung[];
-		maxBudgetUsd: number;
-		caller: FactoryPlanModelCaller;
-		paid: boolean;
-	}
+	opts: SinglePartContractOpts
 ): Promise<{ part: FactoryPlannedPart; calls: FactoryPlanModelCall[] }> {
 	const basePrompt = contractPrompt(spec, part);
 	const calls: FactoryPlanModelCall[] = [];
@@ -201,15 +221,9 @@ export async function writePartContracts(
 	const ladder =
 		options.ladder && options.ladder.length > 0 ? options.ladder : [...factoryAiModelLadder];
 	const maxBudgetUsd = Math.max(0.01, options.budgetUsd / Math.max(1, parts.length));
+	const callOpts = { ladder, maxBudgetUsd, caller: options.caller, paid: options.paid };
 	const replies = await Promise.all(
-		parts.map((part) =>
-			writeSinglePartContract(spec, part, {
-				ladder,
-				maxBudgetUsd,
-				caller: options.caller,
-				paid: options.paid
-			})
-		)
+		parts.map((part) => writeSinglePartContract(spec, part, callOpts))
 	);
 	const modelCalls = replies.flatMap((reply) => reply.calls);
 	const costUsd = modelCalls.reduce((sum, call) => sum + call.costUsd, 0);

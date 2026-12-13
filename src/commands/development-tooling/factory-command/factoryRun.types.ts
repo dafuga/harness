@@ -10,7 +10,19 @@ import type {
 	MuseMetaAdapter,
 	MuseOutputMode
 } from '../../../../packages/factory-runtime/src';
-import type { FactoryModelScript } from './factoryBuild.types';
+import type {
+	FactoryRunFallbackRecord,
+	FactoryRunFallbackSummary,
+	FactoryRunTargetCounts,
+	GeminiQuotaCheckResult
+} from './factoryRunFallback.types';
+
+export type {
+	FactoryRunFallbackRecord,
+	FactoryRunFallbackSummary,
+	FactoryRunTargetCounts,
+	GeminiQuotaCheckResult
+} from './factoryRunFallback.types';
 
 /** One paid structured model call for an AI step (structuredDesignCall by default). */
 export interface FactoryRunModelRequest {
@@ -109,6 +121,10 @@ export interface FactoryRunOptions {
 	model?: string;
 	/** Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL). */
 	maxModel?: string;
+	/** Providers disabled for this run (e.g. 'gemini', 'claude', 'muse'). */
+	disabledProviders?: ReadonlySet<string> | readonly string[];
+	/** Optional Gemini quota check override for deterministic testing. */
+	geminiQuotaCheck?: () => GeminiQuotaCheckResult | Promise<GeminiQuotaCheckResult>;
 	/** Live outside actions; default the host adapters. Never called in mock. */
 	outsideAdapter?: FactoryOutsideAdapter;
 	/** Replay host actions from samples while allowing explicitly bound local test actions. */
@@ -125,6 +141,8 @@ export interface FactoryRecordedAction {
 	request: Record<string, unknown>;
 	mock: boolean;
 }
+
+import type { FactoryModelScript } from './factoryBuild.types';
 
 export type FactoryRunStepStatus = 'passed' | 'failed' | 'skipped';
 
@@ -145,6 +163,8 @@ export interface FactoryRunStepReceipt {
 	outputs: string[];
 	passedRung?: { model: string; effort: string };
 	passedRungIndex?: number;
+	winningModel?: string;
+	fallback?: FactoryRunFallbackRecord;
 	rungHistory?: FactoryRunRungRecord[];
 	error?: string;
 	errorCode?: string;
@@ -172,21 +192,24 @@ export interface FactoryRunReceipt {
 		adapter?: string;
 	};
 	actions: FactoryRecordedAction[];
+	targetCounts?: Record<string, FactoryRunTargetCounts>;
+	fallbackSummary?: FactoryRunFallbackSummary;
 	receiptPath: string;
 }
 
 /** Per-run counters the deps write to. */
-export interface FactoryRunTally {
+export interface FactoryRunTally extends Pick<
+	FactoryRunReceipt,
+	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions'
+> {
 	tokenCalls?: FactoryTokenCall[];
-	uiWiring?: FactoryRunReceipt['uiWiring'];
-	costUsd: number;
-	paidCalls: number;
-	modelCalls: number;
-	actions: FactoryRecordedAction[];
 }
 
 /** What a step's deps need from the run. */
-export interface FactoryStepDepsContext {
+export interface FactoryStepDepsContext extends Pick<
+	FactoryRunOptions,
+	'maxModel' | 'env' | 'geminiQuotaCheck' | 'testActions' | 'callFactory'
+> {
 	step: FactoryRunStepSpec;
 	mock: boolean;
 	tally: FactoryRunTally;
@@ -201,21 +224,24 @@ export interface FactoryStepDepsContext {
 	modelLadder?: FactoryAiLadderRung[];
 	/** True when --model pinned a single rung explicitly. */
 	pinnedModel?: boolean;
+	/** Providers disabled for this run. */
+	disabledProviders?: ReadonlySet<string>;
+	/** Per-step cache of completed write actions to prevent duplicate external writes on fallback. */
+	stepActionCache?: Map<number, { signature: string; result?: Record<string, unknown> }>;
 	actions: Record<string, FactoryModelScript>;
 	paidModel: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
 	paidModelForRung?: (
 		rung?: FactoryAiLadderRung
 	) => (request: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown>;
 	outsideAdapter: FactoryOutsideAdapter;
-	testActions?: ReadonlySet<string>;
-	callFactory?: FactoryCallFactoryCaller;
 }
 
-export interface FactoryRunCliOptions {
-	flow?: string;
+export interface FactoryRunCliOptions extends Pick<
+	FactoryRunOptions,
+	'flow' | 'mock' | 'model' | 'maxModel'
+> {
 	steps?: string;
 	plan?: string;
-	mock?: boolean;
 	budgetUsd?: string;
 	goal?: string;
 	spec?: string;
@@ -224,8 +250,6 @@ export interface FactoryRunCliOptions {
 	input?: string[];
 	inputs?: string;
 	fixture?: string;
-	model?: string;
-	maxModel?: string;
 	out: string;
 	json?: boolean;
 }

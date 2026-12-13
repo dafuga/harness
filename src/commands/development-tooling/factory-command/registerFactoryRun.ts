@@ -35,14 +35,24 @@ export function runInputs(
 
 function summary(receipt: FactoryRunReceipt): string {
 	const mode = receipt.mode === 'mock' ? 'MOCK' : 'live';
-	const steps = receipt.steps.map(
-		(s) =>
-			`  ${s.stepId}: ${s.status}${s.attempts > 1 ? ` (${s.attempts} attempts)` : ''}` +
+	const steps = receipt.steps.map((s) => {
+		const model = s.winningModel ? ` [${s.winningModel}]` : '';
+		const fb = s.fallback
+			? ` (fallback ${s.fallback.status}: ${s.fallback.reason}${s.fallback.blockedReason ? ` — ${s.fallback.blockedReason}` : ''})`
+			: '';
+		return (
+			`  ${s.stepId}: ${s.status}${s.attempts > 1 ? ` (${s.attempts} attempts)` : ''}${model}${fb}` +
 			(s.error ? ` — ${s.error}` : '')
+		);
+	});
+	const targets = Object.entries(receipt.targetCounts ?? {}).map(
+		([name, c]) =>
+			`${name}: ${c.passed}/${c.attempts}${c.fallbacks ? ` (${c.fallbacks} fallback)` : ''}`
 	);
 	return [
 		`${receipt.name} flow ${receipt.flow} (${mode}) — ${receipt.status}`,
 		...steps,
+		...(targets.length ? [`Targets: ${targets.join(', ')}`] : []),
 		`Cost: $${receipt.costUsd.toFixed(4)} · Paid calls: ${receipt.paidCalls} · Outside actions: ${receipt.actions.length}${receipt.mode === 'mock' ? ' (recorded fakes)' : ''}`,
 		`Receipt: ${receipt.receiptPath}`
 	].join('\n');

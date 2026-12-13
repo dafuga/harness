@@ -24,6 +24,7 @@ import type {
 } from './factoryRunRunner.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
+import { parseDisabledProviders, summarizeTargetCounts } from './factoryRunFallback';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
@@ -50,6 +51,23 @@ export function factoryStepInput(
 	return input;
 }
 
+const nonEmpty = (value?: string) => (value && value.length > 0 ? value : undefined);
+
+function resolveRunModelLadder(
+	options: FactoryRunOptions,
+	maxModel: string | undefined,
+	env: Record<string, string | undefined>,
+	disabledProviders: ReadonlySet<string>
+) {
+	if (!options.model && !maxModel) return undefined;
+	return resolvePlanModelLadder({
+		model: options.model,
+		maxModel: options.maxModel,
+		env,
+		disabledProviders
+	});
+}
+
 function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {
 	const root = resolve(options.root ?? process.cwd());
 	const mock = options.mock === true;
@@ -58,10 +76,9 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 	}
 	const env = options.env ?? process.env;
 	if (mock) assertOfflineEnvironment(env);
-	const hasLadderCap = Boolean(options.model ?? options.maxModel ?? env.HARNESS_FACTORY_MAX_MODEL);
-	const modelLadder = hasLadderCap
-		? resolvePlanModelLadder({ model: options.model, maxModel: options.maxModel, env })
-		: undefined;
+	const maxModel = nonEmpty((options.maxModel ?? env.HARNESS_FACTORY_MAX_MODEL)?.trim());
+	const disabledProviders = parseDisabledProviders(options.disabledProviders, env);
+	const modelLadder = resolveRunModelLadder(options, maxModel, env, disabledProviders);
 	const spec = readRunSpec(root, name, options.planPath);
 	const stepsDir = resolve(
 		root,
@@ -74,7 +91,10 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 		stepsDir,
 		outDir: resolve(root, options.outDir),
 		modelLadder,
-		pinnedModel: Boolean(options.model)
+		pinnedModel: Boolean(options.model),
+		maxModel,
+		disabledProviders,
+		env
 	};
 }
 
@@ -130,15 +150,12 @@ function checkGateExit(
 	step: FactoryRunStepSpec,
 	result: Awaited<ReturnType<typeof runFactoryRunStep>>
 ) {
-	if (
-		factory === 'TestFactory' &&
-		step.id === 'gate-exit' &&
-		step.outputs?.includes('exitCode') &&
-		result.receipt.status === 'passed' &&
-		(result.outputs.exitCode !== 0 || result.outputs.gateResult !== 'passed')
-	) {
-		result.receipt = { ...result.receipt, status: 'failed', error: 'E_TEST_FACTORY_GATE_FAILED' };
+	if (factory !== 'TestFactory' || step.id !== 'gate-exit' || !step.outputs?.includes('exitCode')) {
+		return;
 	}
+	if (result.receipt.status !== 'passed') return;
+	if (result.outputs.exitCode === 0 && result.outputs.gateResult === 'passed') return;
+	result.receipt = { ...result.receipt, status: 'failed', error: 'E_TEST_FACTORY_GATE_FAILED' };
 }
 
 async function runFlowStep(
@@ -161,6 +178,10 @@ async function runFlowStep(
 			ladder: options.ladderFixture?.[step.id],
 			modelLadder: cfg.modelLadder,
 			pinnedModel: cfg.pinnedModel,
+			maxModel: cfg.maxModel,
+			disabledProviders: cfg.disabledProviders,
+			env: cfg.env,
+			geminiQuotaCheck: options.geminiQuotaCheck,
 			outsideAdapter: calls.outsideAdapter,
 			testActions: options.testActions,
 			callFactory: calls.callFactory,
@@ -214,6 +235,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		tokenUsage: tokenReport(parts.tally.tokenCalls),
 		...(parts.tally.uiWiring ? { uiWiring: parts.tally.uiWiring } : {}),
 		actions: parts.tally.actions,
+		...summarizeTargetCounts(parts.receipts),
 		receiptPath
 	};
 	writeFileSync(receiptPath, `${JSON.stringify(receipt, null, '\t')}\n`);
