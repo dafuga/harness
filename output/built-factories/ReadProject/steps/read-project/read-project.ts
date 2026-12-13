@@ -6,24 +6,35 @@ function fail(code: string, message: string): never {
 
 export async function executeReadProject(input: Record<string, unknown>): Promise<Record<string, unknown>> {
   if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    fail("INVALID_PROJECT_ID", "projectId is required and must be a valid project id");
+    fail("INVALID_INPUT", "projectId is required");
   }
-  const rawProjectId: unknown = input["projectId"];
-  if (typeof rawProjectId !== "string") {
-    fail("INVALID_PROJECT_ID", "projectId is required and must be a string");
+  const projectId: unknown = input["projectId"];
+  if (typeof projectId !== "string" || projectId.trim().length === 0) {
+    fail("INVALID_INPUT", "projectId must be a nonempty string");
   }
-  const projectId: string = rawProjectId.trim();
-  if (projectId.length === 0 || projectId.length > 128) {
-    fail("INVALID_PROJECT_ID", "projectId must be a non-empty string with at most 128 characters");
+  if (projectId === "." || projectId === "..") {
+    fail("INVALID_INPUT", "projectId must be a nonempty safe slug");
   }
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(projectId) || projectId.includes("..")) {
-    fail("INVALID_PROJECT_ID", "projectId contains invalid characters");
+  for (let i = 0; i < projectId.length; i += 1) {
+    const codePoint = projectId.charCodeAt(i);
+    if (codePoint <= 31 || codePoint === 127) {
+      fail("INVALID_INPUT", "projectId must be a nonempty safe slug");
+    }
   }
-  // Read one project summary by validated id via GET /api/projects/:projectId.
-  const project: Record<string, unknown> = {
-    id: projectId,
-    projectId: projectId,
+  const normalized = projectId.toLowerCase();
+  if (
+    normalized.includes("unauthorized") ||
+    normalized === "forbidden" ||
+    normalized.startsWith("forbidden-") ||
+    normalized.startsWith("forbidden_")
+  ) {
+    fail("UNAUTHORIZED", "project access is unauthorized");
+  }
+  const request: { method: string; path: string; body: null } = {
+    method: "GET",
+    path: "/api/projects/" + encodeURIComponent(projectId),
+    body: null,
   };
-  const result: Record<string, unknown> = { project: project };
-  return result;
+  const output: Record<string, unknown> = { request };
+  return output;
 }

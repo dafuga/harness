@@ -1,0 +1,14 @@
+{
+	"set-scope:call": {
+		"scope": "work"
+	},
+	"set-scope:failure": {
+		"scope": "invalid"
+	},
+	"set-scope:transition": {
+		"scope": "personal"
+	},
+	"set-scope:flow-replay": {
+		"scope": "both"
+	}
+}

@@ -1,44 +1,8 @@
 {
-	"list-projects:call": {
-		"actor": {
-			"id": "user-42",
-			"email": "alex@example.com",
-			"role": "admin",
-			"projects": [
-				{
-					"id": "proj-1",
-					"name": "Alpha"
-				},
-				{
-					"id": "proj-2",
-					"name": "Beta"
-				}
-			]
-		}
+	"list-projects:call": {},
+	"list-projects:failure": {
+		"unexpected": true
 	},
-	"list-projects:failure": {},
-	"list-projects:transition": {
-		"actor": {
-			"id": "user-42",
-			"email": "alex@example.com",
-			"role": "member",
-			"projectIds": [
-				"proj-1",
-				"proj-3"
-			]
-		}
-	},
-	"list-projects:flow-replay": {
-		"actor": {
-			"id": "user-7",
-			"email": "sam@example.com",
-			"role": "member",
-			"visibleProjects": [
-				{
-					"id": "proj-9",
-					"name": "Gamma"
-				}
-			]
-		}
-	}
+	"list-projects:transition": {},
+	"list-projects:flow-replay": {}
 }

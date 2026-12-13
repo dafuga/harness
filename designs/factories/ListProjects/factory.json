@@ -1,30 +1,26 @@
 {
   "schemaVersion": 1,
   "name": "ListProjects",
-  "summary": "List projects visible to the signed-in actor.",
+  "summary": "Nonvisual runtime ListProjects for the signed-in Harness Hub. Returns exactly {request:{method:\"GET\",path:\"/api/projects\",body:null}} from caller data with no I/O, response manufacture, or session creation.",
   "context": {
-    "app": "hub",
+    "app": "harness-hub",
     "environment": "live",
-    "actsFor": "signed-in actor",
-    "readableData": [
-      "projects"
-    ]
+    "actsFor": "signed-in user",
+    "readableData": []
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
   "permissions": [],
   "steps": [
     {
       "id": "list-projects",
-      "summary": "List projects visible to the signed-in actor.",
+      "summary": "Validate the input and return exactly {request:{method:\"GET\",path:\"/api/projects\",body:null}} using input values unchanged; reject missing required keys, invalid types, and unexpected keys as MALFORMED_REQUEST without side effects.",
       "kind": "code",
-      "inputs": [
-        "actor"
-      ],
+      "inputs": [],
       "outputs": [
-        "projects"
+        "request"
       ],
       "placement": "client",
       "mock": {
@@ -33,24 +29,18 @@
     }
   ],
   "interface": {
-    "inputs": [
-      {
-        "name": "actor",
-        "type": "string",
-        "description": "The signed-in actor."
-      }
-    ],
+    "inputs": [],
     "outputs": [
       {
-        "name": "projects",
+        "name": "request",
         "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/projects listing projects visible to the signed-in actor."
+        "description": "Exactly {method:\"GET\",path:\"/api/projects\",body:null} as the typed request descriptor for the Hub adapter to execute later."
       }
     ],
     "errors": [
       {
-        "code": "INVALID_REQUEST",
-        "when": "The request is malformed."
+        "code": "MALFORMED_REQUEST",
+        "when": "A required key is missing, a value has an invalid type, or an unexpected key is present."
       }
     ]
   },
@@ -63,27 +53,27 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for the signed-in actor."
+        "description": "Waiting to validate the caller input and derive the request descriptor."
       },
       {
         "id": "completed",
-        "description": "Projects listed."
+        "description": "The exact request descriptor has been returned."
       },
       {
         "id": "failed",
-        "description": "Listing failed."
+        "description": "The request was rejected as MALFORMED_REQUEST without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
         "to": "completed",
-        "on": "list-projects"
+        "on": "list-projects succeeds and returns the request descriptor"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "malformed-request"
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -93,26 +83,26 @@
       "steps": [
         "list-projects"
       ],
-      "description": "List projects visible to the signed-in actor."
+      "description": "List projects through the signed-in client by returning the GET /api/projects request descriptor for the Hub adapter; the real server alone authenticates."
     }
   ],
   "failures": [
     {
       "action": "list-projects",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "failure": "MALFORMED_REQUEST due to a missing required key, invalid type, or unexpected key",
+      "handling": "Reject without side effects; never manufacture a response or session and never expose secrets."
     }
   ],
   "data": [
     {
-      "name": "projects",
-      "owner": "ProjectsData",
+      "name": "request",
+      "owner": "client",
       "fields": [
         "method",
         "path",
         "body"
       ],
-      "persistence": "external"
+      "persistence": "memory"
     }
   ]
 }

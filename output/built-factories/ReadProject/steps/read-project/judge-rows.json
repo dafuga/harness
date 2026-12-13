@@ -2,20 +2,43 @@
 	{
 		"id": "read-project:call",
 		"lane": "call",
-		"description": "Verify read-project returns declared outputs [project] for valid inputs.",
+		"description": "Verify read-project returns exactly {request:{method:\"GET\",path:\"/api/projects/\"+encodeURIComponent(projectId),body:null}} for a valid projectId.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"projectId"
 		],
 		"expectedOutputFields": [
-			"project"
+			"request"
 		]
 	},
 	{
-		"id": "read-project:failure",
+		"id": "read-project:call-encoding",
+		"lane": "call",
+		"description": "Verify projectId with special characters is encodeURIComponent-encoded in the request path and body is null.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"projectId"
+		],
+		"expectedOutputFields": [
+			"request"
+		]
+	},
+	{
+		"id": "read-project:failure-invalid",
 		"lane": "failure",
-		"description": "Verify read-project honors failurePolicy (stop) on error.",
+		"description": "Verify missing, empty, or non-string projectId fails with INVALID_INPUT and returns no request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"projectId"
+		]
+	},
+	{
+		"id": "read-project:failure-unauthorized",
+		"lane": "failure",
+		"description": "Verify unauthorized projectId access fails with UNAUTHORIZED and returns no request.",
 		"scenario": "failure",
 		"checkMode": "contract",
 		"inputs": [
@@ -25,7 +48,7 @@
 	{
 		"id": "read-project:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [completed].",
+		"description": "Verify state machine transitions reach terminal states [ready, failed] for valid and invalid projectId.",
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
@@ -35,11 +58,14 @@
 	{
 		"id": "read-project:flow-replay",
 		"lane": "flow-replay",
-		"description": "Replay declared factory flows end-to-end against ReadProject.",
+		"description": "Replay declared factory flows end-to-end against ReadProject with projectId and verify request output.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"projectId"
+		],
+		"expectedOutputFields": [
+			"request"
 		]
 	}
 ]

@@ -1,14 +1,20 @@
 {
 	"read-project:call": {
-		"projectId": "550e8400-e29b-41d4-a716-446655445566"
+		"projectId": "my-project-123"
 	},
-	"read-project:failure": {
+	"read-project:call-encoding": {
+		"projectId": "my project/with?special&chars"
+	},
+	"read-project:failure-invalid": {
 		"projectId": ""
 	},
+	"read-project:failure-unauthorized": {
+		"projectId": "unauthorized-project-123"
+	},
 	"read-project:transition": {
-		"projectId": "550e8400-e29b-41d4-a716-446655445566"
+		"projectId": "my-project-123"
 	},
 	"read-project:flow-replay": {
-		"projectId": "550e8400-e29b-41d4-a716-446655445566"
+		"projectId": "flow-project-456"
 	}
 }

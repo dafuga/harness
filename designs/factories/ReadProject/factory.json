@@ -1,30 +1,28 @@
 {
   "schemaVersion": 1,
   "name": "ReadProject",
-  "summary": "Reads one project summary by validated id via GET /api/projects/:projectId, returning the typed request descriptor for the Hub adapter to execute.",
+  "summary": "Builds a GET /api/projects/:projectId request descriptor from a validated nonempty safe projectId for the authenticated browserProjects client, rejecting invalid input.",
   "context": {
     "app": "hub",
     "environment": "live",
-    "actsFor": "signed-in user",
-    "readableData": [
-      "project"
-    ]
+    "actsFor": "signed-in-user",
+    "readableData": []
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0
+    "reserveBeforeCallUsd": 0.1
   },
   "permissions": [],
   "steps": [
     {
       "id": "read-project",
-      "summary": "Read one project summary by validated id via GET /api/projects/:projectId.",
+      "summary": "Validate projectId and return exactly {request:{method:\"GET\",path:\"/api/projects/\"+encodeURIComponent(projectId),body:null}}.",
       "kind": "code",
       "inputs": [
         "projectId"
       ],
       "outputs": [
-        "project"
+        "request"
       ],
       "placement": "client",
       "mock": {
@@ -37,27 +35,32 @@
       {
         "name": "projectId",
         "type": "string",
-        "description": "Validated identifier of the project to read."
+        "description": "Validated nonempty safe project slug, used with encodeURIComponent and no supplied identity."
       }
     ],
     "outputs": [
       {
-        "name": "project",
+        "name": "request",
         "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/projects/:projectId, or the project summary returned by the Hub adapter."
+        "description": "Exactly {request:{method:\"GET\",path:\"/api/projects/\"+encodeURIComponent(projectId),body:null}} with body null."
       }
     ],
     "errors": [
       {
-        "code": "INVALID_PROJECT_ID",
-        "when": "The projectId is missing or malformed."
+        "code": "INVALID_INPUT",
+        "when": "projectId is missing, empty, or not a valid safe slug."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The caller is not the authenticated browserProjects client."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "completed"
+      "ready",
+      "failed"
     ],
     "nodes": [
       {
@@ -65,15 +68,24 @@
         "description": "Waiting for a validated projectId."
       },
       {
-        "id": "completed",
-        "description": "The read-project request descriptor has been produced."
+        "id": "ready",
+        "description": "Request descriptor built exactly and returned for later execution by the Hub adapter."
+      },
+      {
+        "id": "failed",
+        "description": "Invalid input rejected without side effects."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "completed",
-        "on": "read-project"
+        "to": "ready",
+        "on": "projectId-valid"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "invalid-input"
       }
     ]
   },
@@ -83,25 +95,31 @@
       "steps": [
         "read-project"
       ],
-      "description": "Validate projectId and produce the GET /api/projects/:projectId request descriptor with no outside actions."
+      "description": "Validate projectId and derive the GET request descriptor locally with no I/O, outside actions, or permissions."
     }
   ],
   "failures": [
     {
       "action": "read-project",
-      "failure": "The projectId is missing or malformed.",
-      "handling": "Reject the malformed request without side effects, without fabricating a response and without exposing secrets."
+      "failure": "projectId is missing, empty, or not a valid safe slug.",
+      "handling": "Reject malformed input without side effects and transition to failed; never fabricate a response."
+    },
+    {
+      "action": "read-project",
+      "failure": "Caller is not the authenticated browserProjects client.",
+      "handling": "Reject without side effects and transition to failed; never expose secrets."
     }
   ],
   "data": [
     {
-      "name": "project",
-      "owner": "Hub",
+      "name": "request",
+      "owner": "client",
       "fields": [
-        "projectId",
-        "project"
+        "method",
+        "path",
+        "body"
       ],
-      "persistence": "external"
+      "persistence": "memory"
     }
   ]
 }

@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { assembleProjectClient, isProjectClientFactory } from './projectClientAssembly';
+import { assembleFeedbackApi } from './feedbackApiAssembly';
 import { readFileSync, realpathSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { computeJudgeHash } from './factoryBuildJudge';
@@ -10,6 +12,7 @@ import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
 import { assembleTasksApi, isTasksApiFactory } from './tasksApiAssembly';
+import { assembleOperationApi, isOperationApiFactory } from './operationApiAssembly';
 
 async function renderExistingBuild(name: string, out?: string) {
 	if (!out) throw new Error('Use --out with a directory containing the plan and build receipts.');
@@ -59,17 +62,26 @@ function configureFactoryBuild(command: Command): void {
 			'--assemble-tasks-api',
 			'Generate typed Tasks API routes and client after a Tasks operation build.'
 		)
+		.option(
+			'--assemble-operation-api',
+			'Generate typed owner-scoped GET route, D1 module, migration and client after a read operation build.'
+		)
 		.option('--resume', 'Reuse already-built steps in --out that pass every judge row right now.')
 		.option('--json', 'Print the complete build receipt as JSON.')
-		.action(async (name: string, options: FactoryBuildCliOptions & { render?: boolean }) =>
-			runBuildCommand(name, options)
+		.action(
+			async (
+				name: string,
+				options: FactoryBuildCliOptions & { render?: boolean; assembleOperationApi?: boolean }
+			) => runBuildCommand(name, options)
 		);
 }
 
-async function runBuildCommand(
-	name: string,
-	options: FactoryBuildCliOptions & { render?: boolean }
-) {
+type BuildCommandOptions = FactoryBuildCliOptions & {
+	render?: boolean;
+	assembleOperationApi?: boolean;
+};
+
+async function runBuildCommand(name: string, options: BuildCommandOptions) {
 	if (options.render) {
 		await renderExistingBuild(name, options.out);
 		return;
@@ -86,32 +98,84 @@ async function runBuildCommand(
 		publish: options.publish,
 		sheetPng: true
 	});
-	const tasksApi =
-		options.assembleTasksApi &&
-		(receipt.status !== 'complete' || receipt.mode !== 'LIVE' || options.out)
-			? {
-					status: 'blocked',
-					files: [],
-					reason: 'Tasks assembly requires a complete live build at the registered output path.'
-				}
-			: await tasksApiResult(name, options.assembleTasksApi);
-	if (tasksApi?.status === 'blocked' || receipt.status === 'failed') process.exitCode = 1;
-	if (options.json)
-		console.log(JSON.stringify({ ...receipt, ...(tasksApi ? { tasksApi } : {}) }, null, 2));
-	else {
-		printBuild(receipt);
-		if (tasksApi) console.log(JSON.stringify({ tasksApi }, null, 2));
-	}
+	const tasksApi = await tasksApiResult(name, options, receipt);
+	const operationApi = await operationApiResult(name, options, receipt);
+	if (
+		tasksApi?.status === 'blocked' ||
+		operationApi?.status === 'blocked' ||
+		receipt.status === 'failed'
+	)
+		process.exitCode = 1;
+	printBuildOutput(receipt, tasksApi, operationApi, options.json);
 }
 
-async function tasksApiResult(name: string, requested?: boolean) {
-	if (!requested) return undefined;
+async function tasksApiResult(
+	name: string,
+	options: FactoryBuildCliOptions,
+	receipt: FactoryBuildReceipt
+) {
+	if (!options.assembleTasksApi) return undefined;
+	if (receipt.status !== 'complete' || receipt.mode !== 'LIVE' || options.out) {
+		return {
+			status: 'blocked' as const,
+			files: [],
+			reason: 'Tasks assembly requires a complete live build at the registered output path.'
+		};
+	}
 	if (isTasksApiFactory(name)) return assembleTasksApi(process.cwd());
 	return {
 		status: 'blocked' as const,
 		files: [],
 		reason: '--assemble-tasks-api requires a Tasks operation factory.'
 	};
+}
+
+async function operationApiResult(
+	name: string,
+	options: BuildCommandOptions,
+	receipt: FactoryBuildReceipt
+) {
+	if (!options.assembleOperationApi) return undefined;
+	if (receipt.status !== 'complete' || receipt.mode !== 'LIVE' || options.out) {
+		return {
+			status: 'blocked' as const,
+			files: [],
+			reason: 'Operation API assembly requires a complete live build at the registered output path.'
+		};
+	}
+	if (isProjectClientFactory(name)) return assembleProjectClient(process.cwd());
+	if (name === 'SubmitFeedback') return assembleFeedbackApi(process.cwd());
+	if (isOperationApiFactory(name)) return assembleOperationApi(process.cwd(), name);
+	return {
+		status: 'blocked' as const,
+		files: [],
+		reason: '--assemble-operation-api requires a supported dedicated read operation factory.'
+	};
+}
+
+function printBuildOutput(
+	receipt: FactoryBuildReceipt,
+	tasksApi: Awaited<ReturnType<typeof tasksApiResult>>,
+	operationApi: Awaited<ReturnType<typeof operationApiResult>>,
+	asJson?: boolean
+) {
+	if (asJson) {
+		console.log(
+			JSON.stringify(
+				{
+					...receipt,
+					...(tasksApi ? { tasksApi } : {}),
+					...(operationApi ? { operationApi } : {})
+				},
+				null,
+				2
+			)
+		);
+		return;
+	}
+	printBuild(receipt);
+	if (tasksApi) console.log(JSON.stringify({ tasksApi }, null, 2));
+	if (operationApi) console.log(JSON.stringify({ operationApi }, null, 2));
 }
 
 function printBuild(receipt: FactoryBuildReceipt) {

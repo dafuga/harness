@@ -46,7 +46,9 @@ interface TasksDataMod {
 function createSqliteD1() {
 	const sqlite = openSqlite(':memory:');
 	sqlite.exec(tasksMigrationSql());
-	sqlite.exec(hubHomeChatSchema().schemaSource);
+	const schema = hubHomeChatSchema().schemaSource;
+	if (!schema) throw Error('Missing Hub chat schema');
+	sqlite.exec(schema);
 	const db = {
 		prepare(sql: string) {
 			let args: SqliteValue[] = [];

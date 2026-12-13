@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "name": "SetScope",
+  "summary": "Accepts a scope of work, personal, or both and returns a POST request descriptor for /api/hub-personal without performing I/O.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in-user",
+    "readableData": []
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "set-scope",
+      "summary": "Validate scope and return exactly the POST /api/hub-personal request descriptor with action set-scope.",
+      "kind": "code",
+      "inputs": [
+        "scope"
+      ],
+      "outputs": [
+        "request"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "scope",
+        "type": "string",
+        "description": "One of work, personal, both in lowercase."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Exactly {request:{method:\"POST\",path:\"/api/hub-personal\",body:{action:\"set-scope\",scope}}}."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_SCOPE",
+        "when": "Scope is missing or is not one of work, personal, both in lowercase, or unexpected inputs are supplied."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for scope."
+      },
+      {
+        "id": "completed",
+        "description": "Valid request descriptor returned."
+      },
+      {
+        "id": "failed",
+        "description": "Invalid or unexpected input rejected without side effects."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "completed",
+        "on": "set-scope"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "reject-invalid-input"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "set-scope",
+      "steps": [
+        "set-scope"
+      ],
+      "description": "Derive the POST /api/hub-personal request descriptor locally from caller-supplied scope, with no I/O and no simulated saved result."
+    }
+  ],
+  "failures": [
+    {
+      "action": "set-scope",
+      "failure": "Invalid or unexpected input.",
+      "handling": "Reject without side effects, never fabricate a response, and never simulate a saved result."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "SetScope",
+      "fields": [
+        "method",
+        "path",
+        "body.action",
+        "body.scope"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

@@ -25,7 +25,7 @@ export const projectsDomainFactoryInput: DomainFactoryInput = {
 			server:
 				'packages/hub/src/routes/api/[...path]/hub-api-controller/HubApiController.ts:listProjects',
 			client: 'packages/hub/src/routes/browserProjects.ts:list',
-			inputs: ['actor'],
+			inputs: [],
 			outputs: ['projects']
 		},
 		{

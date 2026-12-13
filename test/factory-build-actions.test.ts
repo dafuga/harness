@@ -209,3 +209,28 @@ it('rejects invented message URLs and feedback URL aliases', async () => {
 		}))
 	).toBeUndefined();
 });
+it('rejects invented projects and requires the actual signed-in GET request', async () => {
+	for (const name of ['ReadProject', 'ListProjects']) {
+		const fake = async () => ({ project: { id: 'harness' }, projects: [] });
+		expect(await authOperationIssue(name, fake)).toContain('/api/projects');
+		expect(
+			await authOperationIssue(name, async (input) => ({
+				request: {
+					method: 'GET',
+					path: '/api/projects' + (input.projectId ? '/' + input.projectId : ''),
+					body: null
+				}
+			}))
+		).toBeUndefined();
+	}
+});
+it('SetScope requests a server update instead of merely echoing a local value', async () => {
+	expect(await authOperationIssue('SetScope', async ({ scope }) => ({ scope }))).toContain(
+		'/api/hub-personal'
+	);
+	expect(
+		await authOperationIssue('SetScope', async ({ scope }) => ({
+			request: { method: 'POST', path: '/api/hub-personal', body: { action: 'set-scope', scope } }
+		}))
+	).toBeUndefined();
+});
