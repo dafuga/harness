@@ -389,7 +389,8 @@ describe('hub assembly runtime', () => {
 		) as HubAssemblyManifest;
 		const rows = flattenHubAssemblyManifest(manifest);
 		expect(rows.length).toBe(manifest.bindingCount);
-		expect(manifest.excluded.length).toBeGreaterThan(0);
+		expect(manifest.bindingCount).toBe(109);
+		expect(manifest.excluded).toEqual([]);
 
 		const { adapter } = recordingAdapter({
 			byPath: {

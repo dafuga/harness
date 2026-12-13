@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,14 +53,33 @@ describe('hub command binding manifest', () => {
 		}
 	});
 
-	test('binding count matches the exported rows and the single exclusion', () => {
+	test('binding count matches the exported rows with no exclusions', () => {
 		const exported = manifest.plans.reduce((sum, plan) => sum + plan.bindings.length, 0);
 		expect(manifest.bindingCount).toBe(exported);
-		expect(manifest.bindingCount).toBe(108);
-		expect(manifest.excluded).toHaveLength(1);
-		expect(manifest.excluded[0]?.plan).toBe('Plans');
-		expect(manifest.excluded[0]?.binding.prop).toBe('count4');
-		expect(manifest.excluded[0]?.reason).toContain('HubPlansPageFactory');
+		expect(manifest.bindingCount).toBe(109);
+		expect(manifest.excluded).toEqual([]);
+	});
+
+	test('every nonroute binding hash recomputes from its built module and factory definition', () => {
+		const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
+		for (const plan of manifest.plans) {
+			for (const binding of plan.bindings) {
+				const key = `${plan.plan}:${binding.prop}`;
+				if (binding.kind === 'route') {
+					expect(binding.module, key).toBe(`route ${binding.route ?? binding.step}`);
+					expect(binding.moduleSha256, key).toBeNull();
+					expect(binding.definitionSha256, key).toBeNull();
+					continue;
+				}
+				expect(binding.moduleSha256, key).toMatch(/^[0-9a-f]{64}$/);
+				expect(binding.definitionSha256, key).toMatch(/^[0-9a-f]{64}$/);
+				expect(digest(join(repoRoot, binding.module ?? '')), key).toBe(binding.moduleSha256);
+				expect(
+					digest(join(repoRoot, 'designs/factories', binding.factory ?? '', 'factory.json')),
+					key
+				).toBe(binding.definitionSha256);
+			}
+		}
 	});
 
 	test('every nonroute design step exists in its built factory', () => {

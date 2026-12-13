@@ -1,33 +1,13 @@
 {
 	"version": 1,
-	"bindingCount": 108,
-	"excluded": [
-		{
-			"plan": "Plans",
-			"index": 4,
-			"binding": {
-				"kind": "field",
-				"selector": "main .ny-head .hx-pill",
-				"label": "Count 4",
-				"component": "src/components/Pill.svelte",
-				"prop": "count4",
-				"factory": "HubPlansPageFactory",
-				"step": "load-count4",
-				"port": "count4",
-				"apiRequest": "local only",
-				"module": "output/built-factories/HubPlansPageFactory/steps/load-count4/load-count4.ts",
-				"moduleSha256": null,
-				"definitionSha256": null
-			},
-			"reason": "nonroute step not tracked at output/built-factories/HubPlansPageFactory/steps/load-count4/load-count4.ts"
-		}
-	],
+	"bindingCount": 109,
+	"excluded": [],
 	"plans": [
 		{
 			"plan": "HubPagesShell-2",
 			"target": "HubPagesShell",
-			"sourcePath": "output/ember/HubPagesShell-2/ui-wiring.json",
-			"sha256": "c6a5c50f3ea83dcde52d548255ffb69414601216e9a9257e5d04f18e3f9aee80",
+			"sourcePath": "output/ember/finalpins/HubPagesShell-2/ui-wiring.json",
+			"sha256": "b5e4d33efa19a54869d833330731e997b4b0dd2cb7e3fdf37156db50965f3fc3",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -189,11 +169,11 @@
 					"prop": "workScope",
 					"factory": "HubPagesShellFactory",
 					"step": "handle-work-scope",
-					"port": "workScope",
+					"port": "workScopeRequest",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubPagesShellFactory/steps/handle-work-scope/handle-work-scope.ts",
-					"moduleSha256": null,
-					"definitionSha256": "11d89494a3ebe84b0df4cfd32a3a1da8c2b53e04c4ff4b7d19accb9649909c5d"
+					"moduleSha256": "b234ce72966c17ca85f3319f26c1dad7efc3421b1115492cd816050b7cea7b39",
+					"definitionSha256": "01b91e293b0d984efb8e8546050b36e8e98d2aa7eb69fb157ecf4fc69f4d5d3a"
 				},
 				{
 					"kind": "action",
@@ -203,11 +183,11 @@
 					"prop": "personalScope",
 					"factory": "HubPagesShellFactory",
 					"step": "handle-personal-scope",
-					"port": "personalScope",
+					"port": "personalScopeRequest",
 					"apiRequest": "GET /api/hub-personal",
 					"module": "output/built-factories/HubPagesShellFactory/steps/handle-personal-scope/handle-personal-scope.ts",
-					"moduleSha256": null,
-					"definitionSha256": "11d89494a3ebe84b0df4cfd32a3a1da8c2b53e04c4ff4b7d19accb9649909c5d"
+					"moduleSha256": "f6b09843d572e714dc789fa65edcbbef0b51210434b9ac79a78723228a4776d7",
+					"definitionSha256": "01b91e293b0d984efb8e8546050b36e8e98d2aa7eb69fb157ecf4fc69f4d5d3a"
 				},
 				{
 					"kind": "action",
@@ -217,11 +197,11 @@
 					"prop": "account",
 					"factory": "HubPagesShellFactory",
 					"step": "handle-account",
-					"port": "account",
+					"port": "accountRequest",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubPagesShellFactory/steps/handle-account/handle-account.ts",
-					"moduleSha256": null,
-					"definitionSha256": "11d89494a3ebe84b0df4cfd32a3a1da8c2b53e04c4ff4b7d19accb9649909c5d"
+					"moduleSha256": "14fc4287f9261c4dbbdd978498882053e64b000a2479bce085e421d0ef798fed",
+					"definitionSha256": "01b91e293b0d984efb8e8546050b36e8e98d2aa7eb69fb157ecf4fc69f4d5d3a"
 				},
 				{
 					"kind": "action",
@@ -231,11 +211,11 @@
 					"prop": "chiefOfStaff",
 					"factory": "HubPagesShellFactory",
 					"step": "handle-chief-of-staff",
-					"port": "chiefOfStaff",
+					"port": "chiefOfStaffRequest",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/HubPagesShellFactory/steps/handle-chief-of-staff/handle-chief-of-staff.ts",
-					"moduleSha256": null,
-					"definitionSha256": "11d89494a3ebe84b0df4cfd32a3a1da8c2b53e04c4ff4b7d19accb9649909c5d"
+					"moduleSha256": "50dcf51194d5a123251b72fe138f9221cf17b8c3e1a0df270b95672b442836c3",
+					"definitionSha256": "01b91e293b0d984efb8e8546050b36e8e98d2aa7eb69fb157ecf4fc69f4d5d3a"
 				},
 				{
 					"kind": "action",
@@ -245,11 +225,11 @@
 					"prop": "morePhone",
 					"factory": "HubPagesShellFactory",
 					"step": "handle-more-phone",
-					"port": "morePhone",
+					"port": "morePhoneRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubPagesShellFactory/steps/handle-more-phone/handle-more-phone.ts",
-					"moduleSha256": null,
-					"definitionSha256": "11d89494a3ebe84b0df4cfd32a3a1da8c2b53e04c4ff4b7d19accb9649909c5d"
+					"moduleSha256": "8d01d458389e855adc4a5f9f698a4b2d6cb6a2eba9cf916cbb84a711b2cd9169",
+					"definitionSha256": "01b91e293b0d984efb8e8546050b36e8e98d2aa7eb69fb157ecf4fc69f4d5d3a"
 				},
 				{
 					"kind": "field",
@@ -259,11 +239,11 @@
 					"prop": "accountIdentityNameAvatar",
 					"factory": "HubPagesShellFactory",
 					"step": "load-account-identity-name-avatar",
-					"port": "accountIdentityNameAvatar",
+					"port": "accountIdentityResponse",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubPagesShellFactory/steps/load-account-identity-name-avatar/load-account-identity-name-avatar.ts",
-					"moduleSha256": null,
-					"definitionSha256": "11d89494a3ebe84b0df4cfd32a3a1da8c2b53e04c4ff4b7d19accb9649909c5d"
+					"moduleSha256": "0248dbb3061d85cf392280abfa75661db53d1c20aecf67ddbf687c3567c22f76",
+					"definitionSha256": "01b91e293b0d984efb8e8546050b36e8e98d2aa7eb69fb157ecf4fc69f4d5d3a"
 				},
 				{
 					"kind": "field",
@@ -273,19 +253,19 @@
 					"prop": "activeScopeWorkPersonal",
 					"factory": "HubpersonalFactory",
 					"step": "load-hub-personal",
-					"port": "activeScopeWorkPersonal",
+					"port": "activeScope",
 					"apiRequest": "GET /api/hub-personal",
 					"module": "output/built-factories/HubpersonalFactory/steps/load-hub-personal/load-hub-personal.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "0cbee53020c244b99b62a4d0da6411d91a87b3594f48d1068ca19f0acb06c3e9",
+					"definitionSha256": "61e55c6285f2267d0bcd4c4d7bd9769faa39601c7e1e143fcf50d18eec7d75cc"
 				}
 			]
 		},
 		{
 			"plan": "Vault-2",
 			"target": "Vault",
-			"sourcePath": "output/ember/Vault-2/ui-wiring.json",
-			"sha256": "badb15addc31953f580f2508b28e720cfcff7a7bbd8ddc827b815e64d8fb4cf5",
+			"sourcePath": "output/ember/finalpins/Vault-2/ui-wiring.json",
+			"sha256": "5d6f48b2f066f6918ecf59ba50a68a8f23168b26dec061d9e635678176f4e525",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -396,11 +376,11 @@
 					"prop": "signInToMail",
 					"factory": "VaultFactory",
 					"step": "load-sign-in-to-mail",
-					"port": "signInToMail",
+					"port": "signInToMailRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/VaultFactory/steps/load-sign-in-to-mail/load-sign-in-to-mail.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "976602c3be8f9f41db0c583849ce3399e4acf39e1053154c9a26fe21440d8267",
+					"definitionSha256": "8f6f73e391d79329c0f467b0b7a162bbd1165a6b97372d3c7e69d6d4dd2b558f"
 				},
 				{
 					"kind": "field",
@@ -410,11 +390,11 @@
 					"prop": "linkCalendar",
 					"factory": "VaultFactory",
 					"step": "load-link-calendar",
-					"port": "linkCalendar",
+					"port": "linkCalendarRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/VaultFactory/steps/load-link-calendar/load-link-calendar.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "a6f5fef4fb1c9565c242bbaf4d896dbabbbbb43f98f6e6f21fd994677b8e89fd",
+					"definitionSha256": "8f6f73e391d79329c0f467b0b7a162bbd1165a6b97372d3c7e69d6d4dd2b558f"
 				},
 				{
 					"kind": "field",
@@ -438,19 +418,19 @@
 					"prop": "exportServiceLog",
 					"factory": "VaultFactory",
 					"step": "load-export-service-log",
-					"port": "exportServiceLog",
+					"port": "exportServiceLogRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/VaultFactory/steps/load-export-service-log/load-export-service-log.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "4286911bd43f19b7a9c3aa11efb77649bb6cca63da34b81acd370b4976feeb36",
+					"definitionSha256": "8f6f73e391d79329c0f467b0b7a162bbd1165a6b97372d3c7e69d6d4dd2b558f"
 				}
 			]
 		},
 		{
 			"plan": "Projects",
 			"target": "HubProjectsPage",
-			"sourcePath": "output/ember/Projects/ui-wiring.json",
-			"sha256": "0a208d83ec895193787846cc4b068be6ad8550d31ef007792a5bb4f57bc36543",
+			"sourcePath": "output/ember/finalpins/Projects/ui-wiring.json",
+			"sha256": "9d07897080e5948c7526ac78a2bd609ced994847f3305631e656c993e22f9bf5",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -522,19 +502,19 @@
 					"prop": "count4",
 					"factory": "HubProjectsPageFactory",
 					"step": "load-count4",
-					"port": "count4",
+					"port": "count",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubProjectsPageFactory/steps/load-count4/load-count4.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "bb412e86226b8f9d67b98e2041ccb9b2bb19e9aa90ab724ceff4eb4ca6c0b85c",
+					"definitionSha256": "903dbb6dde597c0d267fc322a5db4a25556882d711d1b449dea77ab3006668bf"
 				}
 			]
 		},
 		{
 			"plan": "ProjectDetail",
 			"target": "HubProjectDetailPage",
-			"sourcePath": "output/ember/ProjectDetail/ui-wiring.json",
-			"sha256": "d2680f5161ed6701264460ac4359c3bc7b3a96599445500746e33f0cbe0ee314",
+			"sourcePath": "output/ember/finalpins/ProjectDetail/ui-wiring.json",
+			"sha256": "ecb9deba2a1407ec054e9b033be8d3a39c1121bcdbb1e1759f531f69d02317e5",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -657,8 +637,8 @@
 		{
 			"plan": "Scheduled",
 			"target": "HubScheduledPage",
-			"sourcePath": "output/ember/Scheduled/ui-wiring.json",
-			"sha256": "4f93ff7dc079d67b9e0356899521f63655bddddeefe349c73a4feed4b8be5fee",
+			"sourcePath": "output/ember/finalpins/Scheduled/ui-wiring.json",
+			"sha256": "b952b6d33fa4ffcdbc54e680abb20c09a3adcfe25ffaca1429deebb591f65cfe",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -670,11 +650,11 @@
 					"prop": "all",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-all",
-					"port": "all",
+					"port": "allRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-all/handle-all.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "a0226bbe7cebda645fb44f1417a2d68133307f8df95a8b8e6c9e898e240bc328",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "action",
@@ -684,11 +664,11 @@
 					"prop": "tracker",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-tracker",
-					"port": "tracker",
+					"port": "trackerRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-tracker/handle-tracker.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "a4bda5ce9b3859d15579615008dd11fdcf0ee51fbfeb72182df46d890b772f1b",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "action",
@@ -698,11 +678,11 @@
 					"prop": "claude",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-claude",
-					"port": "claude",
+					"port": "claudeRequest",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-claude/handle-claude.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "bf2d4ef575abc1ff9ee1c8df6f823934195e9a72b22d0b046e083f9d3606ae8e",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "action",
@@ -712,11 +692,11 @@
 					"prop": "openChat",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-open-chat",
-					"port": "openChat",
+					"port": "openChatRequest",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-open-chat/handle-open-chat.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "b69d2e4c014ee6d0233b4727eccb63c2d522ea463a1c5b4a86c34d929fbcf429",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "action",
@@ -726,11 +706,11 @@
 					"prop": "openChat2",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-open-chat2",
-					"port": "openChat2",
+					"port": "openChat2Request",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-open-chat2/handle-open-chat2.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "cbe14155145fe251dc018ea99f3fd7dd8742e05e931b0394904e76cf60c28bb6",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "action",
@@ -740,11 +720,11 @@
 					"prop": "openChat3",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-open-chat3",
-					"port": "openChat3",
+					"port": "openChat3Request",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-open-chat3/handle-open-chat3.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "4c8ceb7ea2b482521fc1caa44ec712631245707e4a13ef71ebe44d5446286c4b",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "action",
@@ -754,11 +734,11 @@
 					"prop": "openChat4",
 					"factory": "HubScheduledPageFactory",
 					"step": "handle-open-chat4",
-					"port": "openChat4",
+					"port": "openChat4Request",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/handle-open-chat4/handle-open-chat4.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "dc1874f6e0a5a8ff7bf9a86b16cf621667032df31aa48f09af67dc0de8029f82",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "field",
@@ -771,8 +751,8 @@
 					"port": "morningSync",
 					"apiRequest": "local only",
 					"module": "output/built-factories/SyncFactory/steps/load-v1/load-v1.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "5896f7f6b027ec85ddb2a0e9902771305ae1918d8cc49903ae670b45ccaded3b",
+					"definitionSha256": "e19c065ec0adc26198220bb8fd1c4a5ec8d57c6a94bf07df150b3246a79acc23"
 				},
 				{
 					"kind": "field",
@@ -782,11 +762,11 @@
 					"prop": "reviewWork",
 					"factory": "HubScheduledPageFactory",
 					"step": "load-review-work",
-					"port": "reviewWork",
+					"port": "reviewWorkApiRequest",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/load-review-work/load-review-work.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "89c32d6dc9c1a131c4de974297cbb8d7f4e58cd8ac264d0b92b5a76f1b4b314c",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "field",
@@ -796,11 +776,11 @@
 					"prop": "afternoonCheck",
 					"factory": "HubScheduledPageFactory",
 					"step": "load-afternoon-check",
-					"port": "afternoonCheck",
+					"port": "afternoonCheckResult",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/load-afternoon-check/load-afternoon-check.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "54889b20d2dda793a2471468eed6f3a7003c695754d9b3f830f6fa17591ed7f5",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "field",
@@ -810,11 +790,11 @@
 					"prop": "weeklyNotes",
 					"factory": "HubScheduledPageFactory",
 					"step": "load-weekly-notes",
-					"port": "weeklyNotes",
+					"port": "weeklyNotesResult",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/load-weekly-notes/load-weekly-notes.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "5c237eba78176eea527403983249b8730b3d51b575b9f8922d88574071cfc7f5",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				},
 				{
 					"kind": "field",
@@ -824,19 +804,19 @@
 					"prop": "count4",
 					"factory": "HubScheduledPageFactory",
 					"step": "load-count4",
-					"port": "count4",
+					"port": "count4Result",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubScheduledPageFactory/steps/load-count4/load-count4.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "5d76cceda3d36ad47c608217273662de24ce2f159404de7cf2c780fb43df44b7",
+					"definitionSha256": "358ed011a6b8c3c103e1a7ed4e4c8a22725cb347f4e1407887ae532ce1139f98"
 				}
 			]
 		},
 		{
 			"plan": "Settings",
 			"target": "HubSettingsPage",
-			"sourcePath": "output/ember/Settings/ui-wiring.json",
-			"sha256": "13773e784e8914b5b4afaba08b8667e31d6e3c30ac630d3a82bdd7d56455d701",
+			"sourcePath": "output/ember/finalpins/Settings/ui-wiring.json",
+			"sha256": "02192aae5259e426019e0e791ac4a0cc7001b6c525cac7c68cd23991c8bb8eec",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -851,8 +831,8 @@
 					"port": "appearance",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/handle-appearance/handle-appearance.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "7296e0c41a80a44f3af8e85de3265247cb7dec433f7767d0c7ba237504c63b27",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "action",
@@ -865,8 +845,8 @@
 					"port": "manage",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/handle-manage/handle-manage.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "e6ee1c6079d5d627b8cb77000204e73745ae4c48a14f1f72f820dd287454b4df",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "action",
@@ -879,8 +859,8 @@
 					"port": "open",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/handle-open/handle-open.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "2379dd57f0a8025ea087132a4183342011511d6e929fb37184f73d69c2f7039b",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "action",
@@ -893,8 +873,8 @@
 					"port": "download",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/handle-download/handle-download.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "1c8322c888675f08a288f9bf8ba872105fe2979aad64ea7974f09d3d19449600",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "field",
@@ -904,11 +884,11 @@
 					"prop": "lightMode",
 					"factory": "HubSettingsPageFactory",
 					"step": "load-light-mode",
-					"port": "lightMode",
+					"port": "lightModeValue",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/load-light-mode/load-light-mode.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "f005f936cca76079e5a44036d13377acbfb69d8f40b66d3e0b6d0526e770cf63",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "field",
@@ -918,11 +898,11 @@
 					"prop": "value",
 					"factory": "HubSettingsPageFactory",
 					"step": "load-value",
-					"port": "value",
+					"port": "devicesValue",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/load-value/load-value.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "765c118345cf615179f045031f02aa10a9337991a9f209cf2b7d2bea576d2b82",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "field",
@@ -932,11 +912,11 @@
 					"prop": "value2",
 					"factory": "HubSettingsPageFactory",
 					"step": "load-value2",
-					"port": "value2",
+					"port": "projectsValue",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/load-value2/load-value2.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "ade8d810be2ab3890276595a28f4f5f328dcd9bd4186471283b8f745964d5412",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				},
 				{
 					"kind": "field",
@@ -946,19 +926,19 @@
 					"prop": "macApp",
 					"factory": "HubSettingsPageFactory",
 					"step": "load-mac-app",
-					"port": "macApp",
+					"port": "macAppValue",
 					"apiRequest": "GET /api/project-overview",
 					"module": "output/built-factories/HubSettingsPageFactory/steps/load-mac-app/load-mac-app.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "734489764a377d1e30d524f6477984ec767a9862ccb04fbc8d203aad4f0df941",
+					"definitionSha256": "9819e0bc933a36c4041a0ebccc81a4ad23205ed25af792390373b0799d672dcf"
 				}
 			]
 		},
 		{
 			"plan": "Reminders",
 			"target": "HubRemindersPage",
-			"sourcePath": "output/ember/Reminders/ui-wiring.json",
-			"sha256": "fdbc20776599867c7b85b477855f7707aace2d7699360d5a30558da874f8de87",
+			"sourcePath": "output/ember/finalpins/Reminders/ui-wiring.json",
+			"sha256": "289846368382d5ba25d1acd1f683483a1c8460109709749dd750a1b3f20cb999",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -973,8 +953,8 @@
 					"port": "newReminder",
 					"apiRequest": "POST /api/hub-personal",
 					"module": "output/built-factories/HubRemindersPageFactory/steps/handle-new-reminder/handle-new-reminder.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "ce060af7fc1ad540f55169c4d239841a0a942e4e3f54e6997ee7d7126fc19137",
+					"definitionSha256": "7770f1ddb695e472f530b6bdafdc289622e0afd2369a7d8741c50ace96125e79"
 				},
 				{
 					"kind": "action",
@@ -1040,11 +1020,11 @@
 					"prop": "reviewReleaseNotes",
 					"factory": "HubRemindersPageFactory",
 					"step": "load-review-release-notes",
-					"port": "reviewReleaseNotes",
+					"port": "reviewReleaseNotesResult",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubRemindersPageFactory/steps/load-review-release-notes/load-review-release-notes.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "cbe7ebac75effbca8022e59897ae11763065990d0009b3418a19ec6c50b72575",
+					"definitionSha256": "7770f1ddb695e472f530b6bdafdc289622e0afd2369a7d8741c50ace96125e79"
 				},
 				{
 					"kind": "field",
@@ -1068,11 +1048,11 @@
 					"prop": "checkSyncStatus",
 					"factory": "SyncFactory",
 					"step": "load-v1",
-					"port": "checkSyncStatus",
+					"port": "morningSync",
 					"apiRequest": "local only",
 					"module": "output/built-factories/SyncFactory/steps/load-v1/load-v1.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "5896f7f6b027ec85ddb2a0e9902771305ae1918d8cc49903ae670b45ccaded3b",
+					"definitionSha256": "e19c065ec0adc26198220bb8fd1c4a5ec8d57c6a94bf07df150b3246a79acc23"
 				},
 				{
 					"kind": "field",
@@ -1082,19 +1062,19 @@
 					"prop": "sharePaletteDraft",
 					"factory": "HubRemindersPageFactory",
 					"step": "load-share-palette-draft",
-					"port": "sharePaletteDraft",
+					"port": "sharePaletteDraftResult",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubRemindersPageFactory/steps/load-share-palette-draft/load-share-palette-draft.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "6b5aefc4d5c79b8e606062b13ae0c5a25dcaf4e7a9e2da288f3e44ad3c497311",
+					"definitionSha256": "7770f1ddb695e472f530b6bdafdc289622e0afd2369a7d8741c50ace96125e79"
 				}
 			]
 		},
 		{
 			"plan": "Tasks",
 			"target": "HubTasksPage",
-			"sourcePath": "output/ember/Tasks/ui-wiring.json",
-			"sha256": "234c6f469c240bd804bc4374ef76e3440c5901704ae669294e0a32707e0859aa",
+			"sourcePath": "output/ember/finalpins/Tasks/ui-wiring.json",
+			"sha256": "14b41d239619d5ff30d427bc7972991746e2c8b3940186ddcbd2efe05871a3d3",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -1166,11 +1146,11 @@
 					"prop": "checkTabletLayout",
 					"factory": "HubTasksPageFactory",
 					"step": "load-check-tablet-layout",
-					"port": "checkTabletLayout",
+					"port": "tablet-layout-result",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubTasksPageFactory/steps/load-check-tablet-layout/load-check-tablet-layout.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "7e3d289e01887190178c52c8cdac538dfd20eea2414c0fc49e1aae6f20ad4a34",
+					"definitionSha256": "227cd5b0cedb7fe5f378a1f8b49ba24dab06ca7a20e80219d089004a6214f072"
 				},
 				{
 					"kind": "field",
@@ -1180,11 +1160,11 @@
 					"prop": "setReminderTime",
 					"factory": "HubTasksPageFactory",
 					"step": "load-set-reminder-time",
-					"port": "setReminderTime",
+					"port": "reminder-time-api-request",
 					"apiRequest": "GET /api/hub-personal",
 					"module": "output/built-factories/HubTasksPageFactory/steps/load-set-reminder-time/load-set-reminder-time.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "fa55cbe17c7db6f8c4d54a60f21da48c945c6d0e9d5906b6b7d2aa5d4c666c67",
+					"definitionSha256": "227cd5b0cedb7fe5f378a1f8b49ba24dab06ca7a20e80219d089004a6214f072"
 				},
 				{
 					"kind": "field",
@@ -1194,11 +1174,11 @@
 					"prop": "restoreWorkspace",
 					"factory": "HubTasksPageFactory",
 					"step": "load-restore-workspace",
-					"port": "restoreWorkspace",
+					"port": "restored-workspace",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubTasksPageFactory/steps/load-restore-workspace/load-restore-workspace.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "f8ef042c3025bdb8bac26d1cb19614a9c529e2a223f445eb49b301825994fd5e",
+					"definitionSha256": "227cd5b0cedb7fe5f378a1f8b49ba24dab06ca7a20e80219d089004a6214f072"
 				},
 				{
 					"kind": "field",
@@ -1208,19 +1188,19 @@
 					"prop": "testNewPalette",
 					"factory": "HubTasksPageFactory",
 					"step": "load-test-new-palette",
-					"port": "testNewPalette",
+					"port": "palette-test-result",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubTasksPageFactory/steps/load-test-new-palette/load-test-new-palette.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "384dcfd3ccb159dc82840c9b97a13fba883516fc312dd1831b0a56e57e34af0f",
+					"definitionSha256": "227cd5b0cedb7fe5f378a1f8b49ba24dab06ca7a20e80219d089004a6214f072"
 				}
 			]
 		},
 		{
 			"plan": "Plans",
 			"target": "HubPlansPage",
-			"sourcePath": "output/ember/Plans/ui-wiring.json",
-			"sha256": "315b39424275822b95a6206ebcad675193469a18d2f60019e1355feb9deefb01",
+			"sourcePath": "output/ember/finalpins/Plans/ui-wiring.json",
+			"sha256": "8754aeb8b9c71f105a08bb2e86bb3a1154b6b296ada66a13b0b7359e454fe5b7",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -1228,7 +1208,7 @@
 					"kind": "route",
 					"selector": "button#pg-open-steps",
 					"label": "Open steps",
-					"component": "src/pages/HubPlansPage.svelte",
+					"component": "src/pages/Plans.svelte",
 					"prop": "openSteps",
 					"factory": "route",
 					"step": "/plans/:id",
@@ -1243,7 +1223,7 @@
 					"kind": "route",
 					"selector": "button#pg-open-steps-2",
 					"label": "Open steps",
-					"component": "src/pages/HubPlansPage.svelte",
+					"component": "src/pages/Plans.svelte",
 					"prop": "openSteps2",
 					"factory": "route",
 					"step": "/plans/:id",
@@ -1258,7 +1238,7 @@
 					"kind": "route",
 					"selector": "button#pg-open-steps-3",
 					"label": "Open steps",
-					"component": "src/pages/HubPlansPage.svelte",
+					"component": "src/pages/Plans.svelte",
 					"prop": "openSteps3",
 					"factory": "route",
 					"step": "/plans/:id",
@@ -1273,7 +1253,7 @@
 					"kind": "route",
 					"selector": "button#pg-open-steps-4",
 					"label": "Open steps",
-					"component": "src/pages/HubPlansPage.svelte",
+					"component": "src/pages/Plans.svelte",
 					"prop": "openSteps4",
 					"factory": "route",
 					"step": "/plans/:id",
@@ -1283,14 +1263,28 @@
 					"module": "route /plans/:id",
 					"moduleSha256": null,
 					"definitionSha256": null
+				},
+				{
+					"kind": "field",
+					"selector": "main .ny-head .hx-pill",
+					"label": "Count 4",
+					"component": "src/components/Pill.svelte",
+					"prop": "count4",
+					"factory": "PlansFactory",
+					"step": "load-count4",
+					"port": "count4",
+					"apiRequest": "local only",
+					"module": "output/built-factories/PlansFactory/steps/load-count4/load-count4.ts",
+					"moduleSha256": "261f1eef8b0af675cf3f3b4fa2cde640177c1ee45d167bef1a35d3aa07dccc35",
+					"definitionSha256": "8bb1ee8709226bef888dd8cb8aff71a706b9bd0d2c277c13a15ba73d60c73958"
 				}
 			]
 		},
 		{
 			"plan": "Agents",
 			"target": "Agents",
-			"sourcePath": "../harness-hub-ember-plans/output/ember/Agents/ui-wiring.json",
-			"sha256": "1ac9ebd95e0b6d169d6a00b531602f5e5993c94d505d77cd066f159e1a765bff",
+			"sourcePath": "output/ember/finalpins/Agents/ui-wiring.json",
+			"sha256": "ad98290ffff9be1da428de1190820f6691480e1d322c332f2e6003907119755f",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -1305,8 +1299,8 @@
 					"port": "openChat",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/AgentsFactory/steps/handle-open-chat/handle-open-chat.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "967965bb38e3e53d5f4df55ef9af78a0e8c53474a7b4ed74c2c32aead55244fe",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				},
 				{
 					"kind": "action",
@@ -1319,8 +1313,8 @@
 					"port": "openChat2",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/AgentsFactory/steps/handle-open-chat2/handle-open-chat2.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "04306fb6770ecc0467b78d77d529d7a637cd627118ecb7c053d49f5b6f7fe52d",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				},
 				{
 					"kind": "action",
@@ -1333,8 +1327,8 @@
 					"port": "openChat3",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/AgentsFactory/steps/handle-open-chat3/handle-open-chat3.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "52ee3f44b826c25b4ebd85df66d75f5762e54228c97e5c073ca3ab69f48dc43e",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				},
 				{
 					"kind": "action",
@@ -1347,8 +1341,8 @@
 					"port": "openChat4",
 					"apiRequest": "POST /api/hub-home/chat",
 					"module": "output/built-factories/AgentsFactory/steps/handle-open-chat4/handle-open-chat4.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "885188bfee9c76a807e726ac8a14802ac33c2d91ea41a34f170a74f7d2229875",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				},
 				{
 					"kind": "field",
@@ -1372,11 +1366,11 @@
 					"prop": "checkTabletLayout",
 					"factory": "AgentsFactory",
 					"step": "load-check-tablet-layout",
-					"port": "checkTabletLayout",
+					"port": "tabletLayout",
 					"apiRequest": "local only",
 					"module": "output/built-factories/AgentsFactory/steps/load-check-tablet-layout/load-check-tablet-layout.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "4a37ff163390d9797f96225c99180509302e008fa8bec2e51f1be776c4bdbe13",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				},
 				{
 					"kind": "field",
@@ -1386,11 +1380,11 @@
 					"prop": "restoreWorkspace",
 					"factory": "AgentsFactory",
 					"step": "load-restore-workspace",
-					"port": "restoreWorkspace",
+					"port": "restoredWorkspace",
 					"apiRequest": "local only",
 					"module": "output/built-factories/AgentsFactory/steps/load-restore-workspace/load-restore-workspace.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "a82a01893ca3886f8f07d3e643919caa3dae1305da021eae937b862bdc2a7f1f",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				},
 				{
 					"kind": "field",
@@ -1400,19 +1394,19 @@
 					"prop": "testNewPalette",
 					"factory": "AgentsFactory",
 					"step": "load-test-new-palette",
-					"port": "testNewPalette",
+					"port": "paletteTestResult",
 					"apiRequest": "local only",
 					"module": "output/built-factories/AgentsFactory/steps/load-test-new-palette/load-test-new-palette.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "588de15a183a4949456d0187e1369d8ae095d42081b244e7677ca155150d0da2",
+					"definitionSha256": "17f9902cd17346b0cc5fd81911efe9345535fd6c8bb76c45d761a6fdc2fb231f"
 				}
 			]
 		},
 		{
 			"plan": "Home",
 			"target": "Home",
-			"sourcePath": "../harness-hub-ember-plans/output/ember/Home/ui-wiring.json",
-			"sha256": "2cd7dc0ab8b45fc9e1257da7e8845fa20d36849e58eb6d183afa404c3b2b0d21",
+			"sourcePath": "output/ember/finalpins/Home/ui-wiring.json",
+			"sha256": "739ce40f67b91ceffbcd46ce997abc4900fc52f88f8c126312eb077055c8bf0e",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -1487,8 +1481,8 @@
 					"port": "needsYou4",
 					"apiRequest": "GET /api/tracker-overview",
 					"module": "output/built-factories/HomeFactory/steps/load-needs-you4/load-needs-you4.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "81c06532aebf34fc121fa1984dd63b0bdba362fb3de899cc70c1bd8ad0584684",
+					"definitionSha256": "c82384413ccd10157643c7836741b9741d2e625b41f25281a2f7c1d9d79e35af"
 				},
 				{
 					"kind": "field",
@@ -1501,8 +1495,8 @@
 					"port": "blocked1",
 					"apiRequest": "GET /api/tracker-overview",
 					"module": "output/built-factories/HomeFactory/steps/load-blocked1/load-blocked1.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "3635db0f368c61c50371d33fef6627723f29d8239c309afe4a8719c2ddb5ab48",
+					"definitionSha256": "c82384413ccd10157643c7836741b9741d2e625b41f25281a2f7c1d9d79e35af"
 				},
 				{
 					"kind": "field",
@@ -1515,8 +1509,8 @@
 					"port": "inProgress2",
 					"apiRequest": "GET /api/tracker-overview",
 					"module": "output/built-factories/HomeFactory/steps/load-in-progress2/load-in-progress2.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "864e335c46bc0c94355b03c98871eb9f76e68c7ba19c674233ca981e1b8ff900",
+					"definitionSha256": "c82384413ccd10157643c7836741b9741d2e625b41f25281a2f7c1d9d79e35af"
 				},
 				{
 					"kind": "field",
@@ -1526,11 +1520,11 @@
 					"prop": "agents4",
 					"factory": "HubhomeFactory",
 					"step": "load-agents",
-					"port": "agents4",
+					"port": "loaded-agents",
 					"apiRequest": "local only",
 					"module": "output/built-factories/HubhomeFactory/steps/load-agents/load-agents.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "0694b293b1d94197325c601a3ed83f74691e1e13a57c1fd305404c7e870ab0f2",
+					"definitionSha256": "225c152a4025b432b200d1d99d37fe9db584dd7fa9cb4ac61b38ece9f52a30a3"
 				},
 				{
 					"kind": "field",
@@ -1543,16 +1537,16 @@
 					"port": "value",
 					"apiRequest": "GET /api/hub-home",
 					"module": "output/built-factories/HomeFactory/steps/load-value/load-value.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "e745a0d86d3a610959d95aa5f6576c510f2c4b657a437944d4a0edd68e47dfae",
+					"definitionSha256": "c82384413ccd10157643c7836741b9741d2e625b41f25281a2f7c1d9d79e35af"
 				}
 			]
 		},
 		{
 			"plan": "NeedsYouAnswer",
 			"target": "NeedsYouAnswer",
-			"sourcePath": "../harness-hub-ember-plans/output/ember/NeedsYouAnswer/ui-wiring.json",
-			"sha256": "2e39c806a702639c71b30f90cfe7d1877d08160f63a8860f903d4ec2bdcc0dcf",
+			"sourcePath": "output/ember/finalpins/NeedsYouAnswer/ui-wiring.json",
+			"sha256": "2b8e621fb523549f8e651ce145c59df619ed2ee1f2fff11df97b57ccea0d9c30",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
@@ -1579,11 +1573,11 @@
 					"prop": "approveRecommendedUseThisLayoutOnRemainingPages",
 					"factory": "NeedsYouAnswerFactory",
 					"step": "handle-approve-recommended-use-this-layout-on-remaining-pages",
-					"port": "approveRecommendedUseThisLayoutOnRemainingPages",
+					"port": "authorizedResponseData",
 					"apiRequest": "GET /api/tracker-overview",
 					"module": "output/built-factories/NeedsYouAnswerFactory/steps/handle-approve-recommended-use-this-layout-on-remaining-pages/handle-approve-recommended-use-this-layout-on-remaining-pages.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "015d5fb358c3d637aa2f0a081d2c995279590d909492ecfc8ba2d1eb54ee28a6",
+					"definitionSha256": "6d38709630d95c8a810a6ffbe70750ef6266a91a1ffcf25fd9769195dbc3421e"
 				},
 				{
 					"kind": "action",
@@ -1593,11 +1587,11 @@
 					"prop": "reviseRequestChangesBeforeWeContinue",
 					"factory": "NeedsYouAnswerFactory",
 					"step": "handle-revise-request-changes-before-we-continue",
-					"port": "reviseRequestChangesBeforeWeContinue",
+					"port": "authorizedResponseData",
 					"apiRequest": "GET /api/tracker-overview",
 					"module": "output/built-factories/NeedsYouAnswerFactory/steps/handle-revise-request-changes-before-we-continue/handle-revise-request-changes-before-we-continue.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "d367d219412a524ea0258f9671d3008418956393134f29414b472c3ba772949c",
+					"definitionSha256": "6d38709630d95c8a810a6ffbe70750ef6266a91a1ffcf25fd9769195dbc3421e"
 				},
 				{
 					"kind": "action",
@@ -1607,19 +1601,19 @@
 					"prop": "otherGiveADifferentAnswer",
 					"factory": "NeedsYouAnswerFactory",
 					"step": "handle-other-give-adifferent-answer",
-					"port": "otherGiveADifferentAnswer",
+					"port": "differentAnswer",
 					"apiRequest": "GET /api/tracker-overview",
 					"module": "output/built-factories/NeedsYouAnswerFactory/steps/handle-other-give-adifferent-answer/handle-other-give-adifferent-answer.ts",
-					"moduleSha256": null,
-					"definitionSha256": null
+					"moduleSha256": "0e9bdd9ac23cee6b11bf79ccc7c026998ef4bdb778dc130dca70f634851fa1ca",
+					"definitionSha256": "6d38709630d95c8a810a6ffbe70750ef6266a91a1ffcf25fd9769195dbc3421e"
 				}
 			]
 		},
 		{
 			"plan": "TaskDetail",
 			"target": "TaskDetail",
-			"sourcePath": "../harness-hub-ember-plans/output/ember/TaskDetail/ui-wiring.json",
-			"sha256": "a7b9a9787fe9d6dab4c5f86064184389c1a8d362dc9c5ae6874266b94e7fa5bb",
+			"sourcePath": "output/ember/finalpins/TaskDetail/ui-wiring.json",
+			"sha256": "5a212ebc2635689f10e9fd1407776ab21ed9b0e60142e11b45680514284f6521",
 			"version": 1,
 			"model": "muse-ember-1.1:medium",
 			"bindings": [
