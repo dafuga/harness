@@ -1,0 +1,45 @@
+[
+	{
+		"id": "handle-open-chat4:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for handle-open-chat4; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"openChat4",
+			"HomeChatInput"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"HomeChatReceipt"
+		]
+	},
+	{
+		"id": "handle-open-chat4:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for handle-open-chat4; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"openChat4",
+			"HomeChatInput"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"HomeChatReceipt"
+		]
+	},
+	{
+		"id": "handle-open-chat4:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for handle-open-chat4; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"openChat4",
+			"HomeChatInput"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

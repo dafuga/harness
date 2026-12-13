@@ -1,0 +1,42 @@
+[
+	{
+		"id": "handle-claude:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for handle-claude; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"claude"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"claude"
+		]
+	},
+	{
+		"id": "handle-claude:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for handle-claude; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"claude"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"claude"
+		]
+	},
+	{
+		"id": "handle-claude:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for handle-claude; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"claude"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

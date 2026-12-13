@@ -1,0 +1,42 @@
+[
+	{
+		"id": "load-review-work:ai-success",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays success for load-review-work; verifies tools, inputs, and output shape.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"OwnerHomeSnapshot"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"reviewWork"
+		]
+	},
+	{
+		"id": "load-review-work:ai-refused",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays refused action for load-review-work; verifies guard refusal and output shape.",
+		"scenario": "refused-action",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"OwnerHomeSnapshot"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"reviewWork"
+		]
+	},
+	{
+		"id": "load-review-work:ai-failure",
+		"lane": "ai-replay",
+		"description": "Scripted fake model replays model failure for load-review-work; verifies failure policy handling.",
+		"scenario": "model-failure",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"OwnerHomeSnapshot"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": []
+	}
+]

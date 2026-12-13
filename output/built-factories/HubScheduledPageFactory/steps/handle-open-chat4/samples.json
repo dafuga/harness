@@ -1,0 +1,55 @@
+{
+	"handle-open-chat4:ai-success": {
+		"openChat4": {
+			"port": "openChat4",
+			"enabled": true
+		},
+		"HomeChatInput": {
+			"message": "Hello, I need help with my account.",
+			"conversationId": "conv-123",
+			"senderId": "user-123"
+		},
+		"$model": {
+			"reply": {
+				"HomeChatReceipt": {
+					"id": "receipt-123",
+					"status": "sent",
+					"conversationId": "conv-123",
+					"message": "Hello, I need help with my account.",
+					"createdAt": "2026-12-13T00:00:00.000Z"
+				}
+			}
+		}
+	},
+	"handle-open-chat4:ai-refused": {
+		"openChat4": {
+			"port": "openChat4",
+			"enabled": true
+		},
+		"HomeChatInput": {
+			"message": "Please open a support chat.",
+			"conversationId": "conv-456",
+			"senderId": "user-456"
+		},
+		"$model": {
+			"reply": {
+				"refused": true,
+				"reason": "Chat request refused."
+			}
+		}
+	},
+	"handle-open-chat4:ai-failure": {
+		"openChat4": {
+			"port": "openChat4",
+			"enabled": true
+		},
+		"HomeChatInput": {
+			"message": "Hello, I need help with my account.",
+			"conversationId": "conv-789",
+			"senderId": "user-789"
+		},
+		"$model": {
+			"error": "CHAT_REQUEST_FAILED"
+		}
+	}
+}
