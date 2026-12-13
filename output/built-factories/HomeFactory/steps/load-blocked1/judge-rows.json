@@ -1,0 +1,23 @@
+[
+	{
+		"id": "load-blocked1:call",
+		"lane": "call",
+		"description": "Verify load-blocked1 returns declared outputs [blocked1] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"trackerOverview"
+		],
+		"expectedOutputFields": [
+			"blocked1"
+		]
+	},
+	{
+		"id": "load-blocked1:failure",
+		"lane": "failure",
+		"description": "Verify load-blocked1 honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

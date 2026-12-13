@@ -1,0 +1,60 @@
+{
+	"load-needs-you4:call": {
+		"trackerOverview": {
+			"authorized": true,
+			"generatedAt": "2026-12-13T09:00:00.000Z",
+			"counts": {
+				"needsYou": 4,
+				"blocked": 2
+			},
+			"sections": [
+				{
+					"id": "needs-you",
+					"title": "Needs you",
+					"count": 4,
+					"items": [
+						{
+							"id": "t-101",
+							"title": "Approve production deploy",
+							"needsYou": true
+						},
+						{
+							"id": "t-102",
+							"title": "Confirm secret rotation",
+							"needsYou": true
+						},
+						{
+							"id": "t-103",
+							"title": "Choose launch window",
+							"needsYou": true
+						},
+						{
+							"id": "t-104",
+							"title": "Review customer escalation",
+							"needsYou": true
+						}
+					]
+				},
+				{
+					"id": "blocked",
+					"title": "Blocked",
+					"count": 2,
+					"items": [
+						{
+							"id": "t-105",
+							"title": "Waiting on vendor access"
+						},
+						{
+							"id": "t-106",
+							"title": "Waiting on data import"
+						}
+					]
+				}
+			]
+		}
+	},
+	"load-needs-you4:failure-missing-authorized-data": {},
+	"load-needs-you4:failure-malformed-request": {
+		"trackerOverview": "not-a-tracker-overview-object"
+	}
+}

@@ -1,0 +1,25 @@
+[
+	{
+		"id": "load-in-progress2:call",
+		"lane": "call",
+		"description": "Verify load-in-progress2 returns declared outputs [inProgress2] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"trackerOverview"
+		],
+		"expectedOutputFields": [
+			"inProgress2"
+		]
+	},
+	{
+		"id": "load-in-progress2:failure",
+		"lane": "failure",
+		"description": "Verify load-in-progress2 honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"trackerOverview"
+		]
+	}
+]

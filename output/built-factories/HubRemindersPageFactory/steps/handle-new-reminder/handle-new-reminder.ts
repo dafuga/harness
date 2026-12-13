@@ -1,57 +1,58 @@
-export async function executeHandleNewReminder(input: Record<string, unknown>, deps: { api: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const declared: string[] = ["invalid-request", "unauthorized", "forbidden", "personal-unavailable"];
-  const fail = (code: string, message: string): never => {
-    const err = new Error(message) as Error & { code: string };
-    err.code = code;
-    throw err;
-  };
-  const mapCode = (raw: unknown): string => {
-    if (typeof raw !== "string") return "personal-unavailable";
-    const normalized = raw.trim().toLowerCase().replace(/_/g, "-");
-    if (declared.indexOf(normalized) >= 0) return normalized;
-    if (normalized.indexOf("unauthor") >= 0 || normalized.indexOf("unauthenticated") >= 0 || normalized.indexOf("401") >= 0) return "unauthorized";
-    if (normalized.indexOf("forbidden") >= 0 || normalized.indexOf("denied") >= 0 || normalized.indexOf("permission") >= 0 || normalized.indexOf("403") >= 0) return "forbidden";
-    if (normalized.indexOf("invalid") >= 0 || normalized.indexOf("400") >= 0) return "invalid-request";
-    return "personal-unavailable";
-  };
-  if (!input || typeof input !== "object" || Array.isArray(input)) fail("invalid-request", "Input must be an object containing newReminderInput.");
-  const newReminderInput: unknown = (input as Record<string, unknown>).newReminderInput;
-  if (!newReminderInput || typeof newReminderInput !== "object" || Array.isArray(newReminderInput)) fail("invalid-request", "newReminderInput must be a JSON object for the New reminder action.");
-  let boundedInput: string;
-  try {
-    boundedInput = JSON.stringify(newReminderInput);
-  } catch {
-    return fail("invalid-request", "newReminderInput must be bounded JSON.");
+// HandleNewReminder: build the POST /api/hub-personal request for a new reminder.
+function malformed(message: string): Error {
+  const err = new Error(message) as Error & { code: string };
+  err.code = "MALFORMED_REQUEST";
+  return err;
+}
+
+export async function executeHandleNewReminder(
+  input: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    throw malformed("Missing newReminder input");
   }
-  if (typeof boundedInput !== "string" || boundedInput.length === 0 || boundedInput.length > 16384) fail("invalid-request", "newReminderInput must be bounded JSON.");
-  let reply: Record<string, unknown>;
-  try {
-    reply = await deps.model({
-      prompt: "Handle the New reminder action by POSTing NewReminderInput to /api/hub-personal with credentials included and bounded JSON. Return newReminderResult for the created reminder, or refuse with a declared error code.",
-      facts: { newReminderInput }
+
+  const newReminder = (input as Record<string, unknown>).newReminder;
+
+  let body: Record<string, unknown>;
+
+  if (typeof newReminder === "string") {
+    const text = newReminder.trim();
+    if (!text) {
+      throw malformed("newReminder must not be empty");
+    }
+    body = { text };
+  } else if (
+    newReminder !== null &&
+    typeof newReminder === "object" &&
+    !Array.isArray(newReminder)
+  ) {
+    const source = newReminder as Record<string, unknown>;
+    const keys = Object.keys(source);
+    if (keys.length === 0) {
+      throw malformed("newReminder must not be empty");
+    }
+    const hasContent = keys.some((key) => {
+      const value = source[key];
+      if (typeof value === "string") return value.trim().length > 0;
+      return value !== undefined && value !== null && value !== "";
     });
-  } catch (err) {
-    const rawCode: unknown = err && typeof err === "object" ? (err as { code?: unknown }).code : undefined;
-    const message = err instanceof Error && err.message ? err.message : "The model call for HandleNewReminder failed.";
-    return fail(mapCode(rawCode), message);
+    if (!hasContent) {
+      throw malformed("newReminder must contain content");
+    }
+    body = { ...source };
+  } else {
+    throw malformed("newReminder is required and must be a string or an object");
   }
-  if (!reply || typeof reply !== "object" || Array.isArray(reply)) fail("invalid-request", "The model reply for HandleNewReminder must be an object.");
-  if (typeof reply.error === "string" && reply.error.length > 0) fail(mapCode(reply.error), "HandleNewReminder was refused: " + reply.error);
-  if (reply.refused === true) fail("forbidden", "HandleNewReminder was refused.");
-  if (!("newReminderResult" in reply)) fail("invalid-request", "The model reply for HandleNewReminder must contain newReminderResult.");
-  const newReminderResult: unknown = reply.newReminderResult;
-  if (newReminderResult === null || newReminderResult === undefined) fail("invalid-request", "newReminderResult must not be empty.");
-  if (typeof newReminderResult === "object" && !Array.isArray(newReminderResult)) {
-    const resultObject = newReminderResult as Record<string, unknown>;
-    if (typeof resultObject.error === "string" && resultObject.error.length > 0) fail(mapCode(resultObject.error), "HandleNewReminder was refused: " + resultObject.error);
-    if (resultObject.refused === true || resultObject.ok === false) fail("personal-unavailable", "HandleNewReminder did not create a reminder.");
-  }
-  try {
-    const boundedResult = JSON.stringify(newReminderResult);
-    if (typeof boundedResult !== "string" || boundedResult.length > 16384) fail("invalid-request", "newReminderResult must be bounded JSON.");
-  } catch (err) {
-    if (err && typeof err === "object" && typeof (err as { code?: unknown }).code === "string") throw err;
-    return fail("invalid-request", "newReminderResult must be bounded JSON.");
-  }
-  return { newReminderResult };
+
+  const newReminderRequest = {
+    method: "POST",
+    url: "/api/hub-personal",
+    path: "/api/hub-personal",
+    endpoint: "/api/hub-personal",
+    body,
+    reminder: body,
+  };
+
+  return { newReminderRequest };
 }

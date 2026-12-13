@@ -1,0 +1,37 @@
+{
+	"load-in-progress2:call": {
+		"trackerOverview": {
+			"authorized": true,
+			"endpoint": "GET /api/tracker-overview",
+			"generatedAt": "2026-12-13T00:00:00.000Z",
+			"sections": [
+				{
+					"title": "In progress",
+					"items": [
+						{
+							"id": "task-1",
+							"title": "First in-progress task",
+							"status": "in-progress"
+						}
+					]
+				},
+				{
+					"title": "In progress 2",
+					"items": [
+						{
+							"id": "task-2",
+							"title": "Second in-progress task",
+							"status": "in-progress-2"
+						},
+						{
+							"id": "task-3",
+							"title": "Another in-progress task",
+							"status": "in-progress-2"
+						}
+					]
+				}
+			]
+		}
+	},
+	"load-in-progress2:failure": {}
+}

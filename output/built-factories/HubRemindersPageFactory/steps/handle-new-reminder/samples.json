@@ -1,55 +1,11 @@
 {
-	"handle-new-reminder:ai-success": {
-		"newReminderInput": {
-			"title": "Call the dentist",
-			"body": "Book a cleaning appointment",
-			"remindAt": "2026-12-14T09:00:00.000Z",
-			"timezone": "Europe/Lisbon",
-			"channel": "hub"
-		},
-		"$model": {
-			"reply": {
-				"newReminderResult": {
-					"ok": true,
-					"endpoint": "/api/hub-personal",
-					"credentials": "include",
-					"reminder": {
-						"id": "reminder-1",
-						"title": "Call the dentist",
-						"body": "Book a cleaning appointment",
-						"remindAt": "2026-12-14T09:00:00.000Z",
-						"timezone": "Europe/Lisbon",
-						"status": "created"
-					}
-				}
-			}
+	"handle-new-reminder:call": {
+		"newReminder": {
+			"title": "Call sponsor about renewal",
+			"text": "Follow up with the sponsor about the renewal date and confirm next steps.",
+			"dueAt": "2026-12-14T09:00:00.000Z",
+			"type": "personal"
 		}
 	},
-	"handle-new-reminder:ai-refused": {
-		"newReminderInput": {
-			"title": "Call the dentist",
-			"body": "Book a cleaning appointment",
-			"remindAt": "2026-12-14T09:00:00.000Z",
-			"timezone": "Europe/Lisbon",
-			"channel": "hub"
-		},
-		"$model": {
-			"reply": {
-				"error": "forbidden",
-				"newReminderResult": null
-			}
-		}
-	},
-	"handle-new-reminder:ai-failure": {
-		"newReminderInput": {
-			"title": "Call the dentist",
-			"body": "Book a cleaning appointment",
-			"remindAt": "2026-12-14T09:00:00.000Z",
-			"timezone": "Europe/Lisbon",
-			"channel": "hub"
-		},
-		"$model": {
-			"error": "personal-unavailable"
-		}
-	}
+	"handle-new-reminder:failure": {}
 }

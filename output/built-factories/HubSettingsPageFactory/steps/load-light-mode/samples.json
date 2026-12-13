@@ -1,24 +1,6 @@
 {
-	"load-light-mode:ai-success": {
-		"$model": {
-			"reply": {
-				"lightMode": "light"
-			}
-		}
+	"load-light-mode:call": {
+		"lightMode": true
 	},
-	"load-light-mode:ai-refused": {
-		"$model": {
-			"reply": {
-				"refused": true,
-				"error": "STEP_FAILURE",
-				"message": "Refused",
-				"lightMode": "light"
-			}
-		}
-	},
-	"load-light-mode:ai-failure": {
-		"$model": {
-			"error": "API_FAILURE"
-		}
-	}
+	"load-light-mode:failure": {}
 }

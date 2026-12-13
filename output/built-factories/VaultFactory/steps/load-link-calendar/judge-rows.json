@@ -1,0 +1,25 @@
+[
+	{
+		"id": "load-link-calendar:call",
+		"lane": "call",
+		"description": "Verify load-link-calendar returns declared outputs [linkCalendarRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"linkCalendar"
+		],
+		"expectedOutputFields": [
+			"linkCalendarRequest"
+		]
+	},
+	{
+		"id": "load-link-calendar:failure",
+		"lane": "failure",
+		"description": "Verify load-link-calendar honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"linkCalendar"
+		]
+	}
+]

@@ -1,0 +1,22 @@
+{
+	"load-hub-personal:call": {
+		"activeScopeWorkPersonal": "Personal"
+	},
+	"load-hub-personal:failure": {
+		"activeScopeWorkPersonal": {
+			"activeScope": "Personal",
+			"authorized": false,
+			"status": 403
+		}
+	},
+	"load-hub-personal:transition": {
+		"activeScopeWorkPersonal": "Work"
+	},
+	"load-hub-personal:flow-replay": {
+		"activeScopeWorkPersonal": {
+			"activeScope": "Personal",
+			"authorized": true,
+			"status": 200
+		}
+	}
+}

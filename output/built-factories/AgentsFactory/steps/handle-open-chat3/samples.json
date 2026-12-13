@@ -1,0 +1,10 @@
+{
+	"handle-open-chat3:call": {
+		"openChat3": {
+			"sessionId": "session-123",
+			"message": "Hello, open this chat",
+			"source": "hub-home"
+		}
+	},
+	"handle-open-chat3:failure": {}
+}

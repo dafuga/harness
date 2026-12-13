@@ -1,52 +1,82 @@
-const ALLOWED = ["CHAT_REQUEST_FAILED", "SNAPSHOT_UNAVAILABLE", "MISSING_FIELD", "INVALID_INPUT"];
-function fail(code: string, message: string): never {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  throw err;
-}
-function isPlainObject(value: unknown): boolean {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function hasMeaningfulValue(value: unknown): boolean {
-  if (typeof value === "string") return value.trim().length > 0;
-  if (typeof value === "boolean") return value === true;
-  if (Array.isArray(value)) return value.length > 0;
-  if (isPlainObject(value)) return Object.keys(value as Record<string, unknown>).length > 0;
-  return false;
-}
-export async function executeHandleOpenChat4(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isPlainObject(input)) fail("INVALID_INPUT", "Input must be an object.");
-  const facts: Record<string, unknown> = {};
-  for (const key of Object.keys(input)) {
-    if (!key.startsWith("$")) facts[key] = input[key];
+export async function executeHandleOpenChat4(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const fail = (code: string, message: string): never => {
+    const err = new Error(message) as Error & { code: string };
+    err.code = code;
+    throw err;
+  };
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    fail('MALFORMED_REQUEST', 'Input must be an object containing openChat4Request');
   }
-  if (!("openChat4" in facts) || facts["openChat4"] === undefined || facts["openChat4"] === null) fail("MISSING_FIELD", "Missing required field: openChat4.");
-  if (!("HomeChatInput" in facts) || facts["HomeChatInput"] === undefined || facts["HomeChatInput"] === null) fail("MISSING_FIELD", "Missing required field: HomeChatInput.");
-  if (!hasMeaningfulValue(facts["openChat4"])) fail("INVALID_INPUT", "Field openChat4 must be a non-empty value.");
-  if (!hasMeaningfulValue(facts["HomeChatInput"])) fail("INVALID_INPUT", "Field HomeChatInput must be a non-empty value.");
-  let reply: unknown;
-  try {
-    reply = await deps.model({ prompt: "POST /api/hub-home/chat HandleOpenChat4 using openChat4 and HomeChatInput. Return exactly HomeChatReceipt.", facts });
-  } catch (err) {
-    if (err instanceof Error) {
-      const code = (err as Error & { code?: unknown }).code;
-      if (typeof code === "string" && code.length > 0) throw err;
-      fail("CHAT_REQUEST_FAILED", err.message || "Chat request failed.");
+  const request: unknown = (input as Record<string, unknown>).openChat4Request;
+  if (request === undefined || request === null || (typeof request === 'string' && request.trim() === '') || (typeof request === 'object' && !Array.isArray(request) && Object.keys(request as Record<string, unknown>).length === 0)) {
+    fail('MALFORMED_REQUEST', 'openChat4Request is required and must not be empty');
+  }
+  if (Array.isArray(request) || (typeof request !== 'string' && typeof request !== 'object')) {
+    fail('MALFORMED_REQUEST', 'openChat4Request must be a string or an object');
+  }
+  const forbiddenKeys = new Set(['rawResponse', 'providerResponse', 'upstreamResponse', 'responseData', 'completionResponse', 'secret', 'apiKey', 'password', 'privateKey']);
+  const authKeys = new Set(['authorization', 'authToken', 'accessToken', 'token']);
+  let body: Record<string, unknown> = {};
+  let authorization: string | undefined;
+  if (typeof request === 'string') {
+    body = { message: request };
+  } else {
+    const req = request as Record<string, unknown>;
+    if (req.authorized === false || req.isAuthorized === false || req.unauthorized === true) {
+      fail('UNAUTHORIZED_RESPONSE_DATA', 'openChat4Request is not authorized response data');
     }
-    fail("CHAT_REQUEST_FAILED", "Chat request failed.");
+    for (const key of Object.keys(req)) {
+      if (forbiddenKeys.has(key)) {
+        fail('UNAUTHORIZED_RESPONSE_DATA', 'openChat4Request contains unauthorized response data');
+      }
+    }
+    const nestedHeaders = req.headers && typeof req.headers === 'object' && !Array.isArray(req.headers) ? (req.headers as Record<string, unknown>) : undefined;
+    if (nestedHeaders) {
+      for (const key of Object.keys(nestedHeaders)) {
+        if (forbiddenKeys.has(key)) {
+          fail('UNAUTHORIZED_RESPONSE_DATA', 'openChat4Request contains unauthorized response data');
+        }
+      }
+    }
+    for (const [key, value] of Object.entries(req)) {
+      if (key === 'headers') continue;
+      if (authKeys.has(key)) {
+        if (typeof value === 'string' && value.length > 0 && !authorization) {
+          authorization = value.toLowerCase().startsWith('bearer ') ? value : 'Bearer ' + value;
+        }
+        continue;
+      }
+      body[key] = value;
+    }
+    if (nestedHeaders) {
+      const hdrs: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(nestedHeaders)) {
+        const lk = k.toLowerCase();
+        if (lk === 'authorization' && typeof v === 'string' && v.length > 0 && !authorization) {
+          authorization = v;
+        } else if (lk !== 'authorization') {
+          hdrs[k] = v;
+        }
+      }
+      if (Object.keys(hdrs).length > 0) body.headers = hdrs;
+    }
+    const messageCandidate = body.message ?? body.content ?? body.prompt ?? body.text ?? body.query ?? body.input;
+    if (typeof messageCandidate === 'string' && messageCandidate.trim() !== '') {
+      body.message = messageCandidate;
+    }
+    if (body.sessionId === undefined && typeof body.conversationId === 'string') body.sessionId = body.conversationId;
+    if (body.sessionId === undefined && typeof body.chatId === 'string') body.sessionId = body.chatId;
   }
-  if (!isPlainObject(reply)) fail("CHAT_REQUEST_FAILED", "Model reply must be an object.");
-  const modelReply = reply as Record<string, unknown>;
-  if (modelReply["refused"] === true) fail("CHAT_REQUEST_FAILED", typeof modelReply["reason"] === "string" ? modelReply["reason"] : "Chat request refused.");
-  if (typeof modelReply["error"] === "string" && modelReply["error"].length > 0) {
-    const code = modelReply["error"] as string;
-    fail(ALLOWED.includes(code) ? code : "CHAT_REQUEST_FAILED", "Chat request failed.");
-  }
-  if (modelReply["code"] === "REFUSED" || modelReply["code"] === "REFUSED_ACTION") fail("CHAT_REQUEST_FAILED", "Chat request refused.");
-  if (!("HomeChatReceipt" in modelReply) || modelReply["HomeChatReceipt"] === undefined || modelReply["HomeChatReceipt"] === null) fail("CHAT_REQUEST_FAILED", "Model reply is missing HomeChatReceipt.");
-  const receipt = modelReply["HomeChatReceipt"];
-  if (!isPlainObject(receipt)) fail("CHAT_REQUEST_FAILED", "HomeChatReceipt must be an object.");
-  const receiptObj = receipt as Record<string, unknown>;
-  if (receiptObj["status"] === "refused" || receiptObj["refused"] === true) fail("CHAT_REQUEST_FAILED", "Chat request refused.");
-  return { HomeChatReceipt: receipt };
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (authorization) headers.authorization = authorization;
+  body = { action: 'openChat4', chat: 'openChat4', ...body };
+  const openChat4ApiRequest: Record<string, unknown> = {
+    method: 'POST',
+    url: '/api/hub-home/chat',
+    path: '/api/hub-home/chat',
+    endpoint: '/api/hub-home/chat',
+    headers,
+    body,
+  };
+  return { openChat4ApiRequest };
 }

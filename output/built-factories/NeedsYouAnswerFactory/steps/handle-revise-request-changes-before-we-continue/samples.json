@@ -1,0 +1,21 @@
+{
+	"handle-revise-request-changes-before-we-continue:call": {
+		"authorizedResponseData": {
+			"differentAnswer": "Use the revised wording and continue with the updated plan.",
+			"originalAnswer": "Continue with the original plan.",
+			"reason": "Request changes before we continue"
+		}
+	},
+	"handle-revise-request-changes-before-we-continue:failure-missing-authorized-data": {},
+	"handle-revise-request-changes-before-we-continue:failure-missing-different-answer": {
+		"authorizedResponseData": {
+			"originalAnswer": "Continue with the original plan.",
+			"reason": "Request changes before we continue"
+		}
+	},
+	"handle-revise-request-changes-before-we-continue:failure-malformed-request": {
+		"authorizedResponseData": {
+			"differentAnswer": 123
+		}
+	}
+}

@@ -1,0 +1,25 @@
+[
+	{
+		"id": "load-restore-workspace:call",
+		"lane": "call",
+		"description": "Verify load-restore-workspace returns declared outputs [restoredWorkspace] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"restoreWorkspace"
+		],
+		"expectedOutputFields": [
+			"restoredWorkspace"
+		]
+	},
+	{
+		"id": "load-restore-workspace:failure",
+		"lane": "failure",
+		"description": "Verify load-restore-workspace honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"restoreWorkspace"
+		]
+	}
+]

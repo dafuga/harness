@@ -1,23 +1,11 @@
 {
-	"load-value2:ai-success": {
-		"$model": {
-			"reply": {
-				"value2": "loaded-value-2"
-			}
-		}
+	"load-value2:call": {
+		"value2": [
+			"project-1",
+			"project-2",
+			"project-3",
+			"project-4"
+		]
 	},
-	"load-value2:ai-refused": {
-		"$model": {
-			"reply": {
-				"refused": true,
-				"error": "ACTION_REFUSED",
-				"reason": "Action refused for load-value2"
-			}
-		}
-	},
-	"load-value2:ai-failure": {
-		"$model": {
-			"error": "API_FAILURE"
-		}
-	}
+	"load-value2:failure": {}
 }

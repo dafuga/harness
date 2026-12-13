@@ -1,93 +1,21 @@
 {
-	"load-review-work:ai-success": {
-		"OwnerHomeSnapshot": {
-			"generatedAt": "2026-12-13T10:00:00.000Z",
-			"reviewWork": {
-				"scheduled": [
-					{
-						"id": "rw-101",
-						"title": "Review BuildFlexity PR #482",
-						"type": "pull-request",
-						"scheduledFor": "2026-12-13T14:00:00.000Z",
-						"source": "hub-home"
-					},
-					{
-						"id": "rw-102",
-						"title": "Review Harbor release notes",
-						"type": "document",
-						"scheduledFor": "2026-12-14T09:00:00.000Z",
-						"source": "hub-home"
-					}
-				],
-				"pendingCount": 2
-			}
-		},
-		"$model": {
-			"reply": {
-				"reviewWork": {
-					"scheduled": [
-						{
-							"id": "rw-101",
-							"title": "Review BuildFlexity PR #482",
-							"type": "pull-request",
-							"scheduledFor": "2026-12-13T14:00:00.000Z",
-							"source": "hub-home"
-						},
-						{
-							"id": "rw-102",
-							"title": "Review Harbor release notes",
-							"type": "document",
-							"scheduledFor": "2026-12-14T09:00:00.000Z",
-							"source": "hub-home"
-						}
-					],
-					"pendingCount": 2
-				}
-			}
+	"load-review-work:call": {
+		"reviewWorkRequest": {
+			"authorized": true,
+			"section": "reviewWork",
+			"limit": 20,
+			"cursor": "2026-12-01T00:00:00.000Z",
+			"status": "pending"
 		}
 	},
-	"load-review-work:ai-refused": {
-		"OwnerHomeSnapshot": {
-			"generatedAt": "2026-12-13T10:00:00.000Z",
-			"reviewWork": {
-				"scheduled": [
-					{
-						"id": "rw-101",
-						"title": "Review BuildFlexity PR #482",
-						"type": "pull-request",
-						"scheduledFor": "2026-12-13T14:00:00.000Z",
-						"source": "hub-home"
-					}
-				],
-				"pendingCount": 1
+	"load-review-work:failure": {},
+	"load-review-work:failure-unauthorized-response-data": {
+		"reviewWorkRequest": {
+			"authorized": false,
+			"section": "reviewWork",
+			"responseData": {
+				"items": []
 			}
-		},
-		"$model": {
-			"reply": {
-				"refused": true,
-				"code": "CHAT_REQUEST_FAILED",
-				"reason": "Refused to select reviewWork because the snapshot could not be verified as a live hub-home response."
-			}
-		}
-	},
-	"load-review-work:ai-failure": {
-		"OwnerHomeSnapshot": {
-			"generatedAt": "2026-12-13T10:00:00.000Z",
-			"reviewWork": {
-				"scheduled": [
-					{
-						"id": "rw-101",
-						"title": "Review BuildFlexity PR #482",
-						"type": "pull-request",
-						"scheduledFor": "2026-12-13T14:00:00.000Z",
-						"source": "hub-home"
-					}
-				],
-				"pendingCount": 1
-			}
-		},
-		"$model": {
-			"error": "CHAT_REQUEST_FAILED"
 		}
 	}
 }

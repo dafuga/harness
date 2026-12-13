@@ -1,0 +1,45 @@
+[
+	{
+		"id": "load-account-identity-name-avatar:call",
+		"lane": "call",
+		"description": "Verify load-account-identity-name-avatar returns declared outputs [accountIdentityResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"accountIdentityRequest"
+		],
+		"expectedOutputFields": [
+			"accountIdentityResponse"
+		]
+	},
+	{
+		"id": "load-account-identity-name-avatar:failure",
+		"lane": "failure",
+		"description": "Verify load-account-identity-name-avatar honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"accountIdentityRequest"
+		]
+	},
+	{
+		"id": "load-account-identity-name-avatar:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [handled, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"accountIdentityRequest"
+		]
+	},
+	{
+		"id": "load-account-identity-name-avatar:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HubPagesShellFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"accountIdentityRequest"
+		]
+	}
+]

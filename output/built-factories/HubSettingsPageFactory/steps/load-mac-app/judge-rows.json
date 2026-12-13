@@ -1,45 +1,36 @@
 [
 	{
-		"id": "load-mac-app:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for load-mac-app; verifies tools, inputs, and output shape.",
+		"id": "load-mac-app:call",
+		"lane": "call",
+		"description": "Verify load-mac-app returns declared outputs [macAppValue] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"checkMode": "contract",
+		"inputs": [
 			"macApp"
+		],
+		"expectedOutputFields": [
+			"macAppValue"
 		]
 	},
 	{
-		"id": "load-mac-app:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for load-mac-app; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"id": "load-mac-app:failure",
+		"lane": "failure",
+		"description": "Verify load-mac-app honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
 			"macApp"
 		]
-	},
-	{
-		"id": "load-mac-app:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for load-mac-app; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	},
 	{
 		"id": "load-mac-app:transition",
 		"lane": "transition",
-		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"description": "Verify state machine transitions reach terminal states [completed, rejected].",
 		"scenario": "transition",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [
+			"macApp"
+		]
 	},
 	{
 		"id": "load-mac-app:flow-replay",
@@ -47,6 +38,8 @@
 		"description": "Replay declared factory flows end-to-end against HubSettingsPageFactory.",
 		"scenario": "success",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [
+			"macApp"
+		]
 	}
 ]

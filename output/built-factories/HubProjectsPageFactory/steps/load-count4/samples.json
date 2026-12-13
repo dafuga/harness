@@ -1,106 +1,39 @@
 {
-	"load-count4:ai-success": {
+	"load-count4:call": {
 		"projects": [
 			{
 				"id": "project-1",
-				"name": "Alpha"
+				"authorized": true
 			},
 			{
 				"id": "project-2",
-				"name": "Beta"
-			},
-			{
-				"id": "project-3",
-				"name": "Gamma"
+				"authorized": true
 			}
-		],
-		"$model": {
-			"reply": {
-				"count4": 3
-			}
-		}
+		]
 	},
-	"load-count4:ai-refused": {
-		"projects": [
-			{
-				"id": "project-1",
-				"name": "Alpha"
-			},
-			{
-				"id": "project-2",
-				"name": "Beta"
-			},
-			{
-				"id": "project-3",
-				"name": "Gamma"
-			}
-		],
-		"$model": {
-			"reply": {
-				"error": "LOAD_ERROR",
-				"message": "refused to load project count for the active scope"
-			}
-		}
-	},
-	"load-count4:ai-failure": {
-		"projects": [
-			{
-				"id": "project-1",
-				"name": "Alpha"
-			},
-			{
-				"id": "project-2",
-				"name": "Beta"
-			},
-			{
-				"id": "project-3",
-				"name": "Gamma"
-			}
-		],
-		"$model": {
-			"error": "LOAD_ERROR"
-		}
-	},
+	"load-count4:failure": {},
 	"load-count4:transition": {
 		"projects": [
 			{
 				"id": "project-1",
-				"name": "Alpha"
-			},
-			{
-				"id": "project-2",
-				"name": "Beta"
-			},
-			{
-				"id": "project-3",
-				"name": "Gamma"
+				"authorized": true
 			}
-		],
-		"$model": {
-			"reply": {
-				"count4": 3
-			}
-		}
+		]
 	},
 	"load-count4:flow-replay": {
 		"projects": [
 			{
 				"id": "project-1",
-				"name": "Alpha"
+				"authorized": true
 			},
 			{
 				"id": "project-2",
-				"name": "Beta"
+				"authorized": true
 			},
 			{
 				"id": "project-3",
-				"name": "Gamma"
+				"authorized": true
 			}
-		],
-		"$model": {
-			"reply": {
-				"count4": 3
-			}
-		}
+		]
 	}
 }

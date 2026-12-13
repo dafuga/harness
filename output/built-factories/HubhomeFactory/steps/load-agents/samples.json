@@ -1,0 +1,99 @@
+{
+	"load-agents:call": {
+		"agents4": [
+			{
+				"id": "agent-1",
+				"name": "Alpha",
+				"role": "research",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-2",
+				"name": "Beta",
+				"role": "planning",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-3",
+				"name": "Gamma",
+				"role": "execution",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-4",
+				"name": "Delta",
+				"role": "review",
+				"port": "agents4",
+				"status": "authorized"
+			}
+		]
+	},
+	"load-agents:failure": {},
+	"load-agents:transition": {
+		"agents4": [
+			{
+				"id": "agent-1",
+				"name": "Alpha",
+				"role": "research",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-2",
+				"name": "Beta",
+				"role": "planning",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-3",
+				"name": "Gamma",
+				"role": "execution",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-4",
+				"name": "Delta",
+				"role": "review",
+				"port": "agents4",
+				"status": "authorized"
+			}
+		]
+	},
+	"load-agents:flow-replay": {
+		"agents4": [
+			{
+				"id": "agent-1",
+				"name": "Alpha",
+				"role": "research",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-2",
+				"name": "Beta",
+				"role": "planning",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-3",
+				"name": "Gamma",
+				"role": "execution",
+				"port": "agents4",
+				"status": "authorized"
+			},
+			{
+				"id": "agent-4",
+				"name": "Delta",
+				"role": "review",
+				"port": "agents4",
+				"status": "authorized"
+			}
+		]
+	}
+}

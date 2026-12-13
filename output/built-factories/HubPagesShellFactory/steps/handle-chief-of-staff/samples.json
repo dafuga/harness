@@ -1,0 +1,20 @@
+{
+	"handle-chief-of-staff:call": {
+		"chiefOfStaffRequest": {
+			"messages": [
+				{
+					"role": "user",
+					"content": "What needs my attention today?"
+				}
+			],
+			"authorizedResponse": {
+				"role": "assistant",
+				"content": "Your calendar is clear and no urgent items need attention."
+			}
+		},
+		"mock": true
+	},
+	"handle-chief-of-staff:failure": {
+		"chiefOfStaffRequest": null
+	}
+}

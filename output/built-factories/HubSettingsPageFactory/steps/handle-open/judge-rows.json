@@ -1,36 +1,25 @@
 [
 	{
-		"id": "handle-open:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-open; verifies tools, inputs, and output shape.",
+		"id": "handle-open:call",
+		"lane": "call",
+		"description": "Verify handle-open returns declared outputs [openRequest] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"checkMode": "contract",
+		"inputs": [
 			"open"
+		],
+		"expectedOutputFields": [
+			"openRequest"
 		]
 	},
 	{
-		"id": "handle-open:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-open; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"id": "handle-open:failure",
+		"lane": "failure",
+		"description": "Verify handle-open honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
 			"open"
 		]
-	},
-	{
-		"id": "handle-open:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-open; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

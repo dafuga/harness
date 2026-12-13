@@ -1,42 +1,25 @@
 [
 	{
-		"id": "load-afternoon-check:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for load-afternoon-check; verifies tools, inputs, and output shape.",
+		"id": "load-afternoon-check:call",
+		"lane": "call",
+		"description": "Verify load-afternoon-check returns declared outputs [afternoonCheckResult] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"afternoonCheck"
+			"afternoonCheckRequest"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"afternoonCheck"
+			"afternoonCheckResult"
 		]
 	},
 	{
-		"id": "load-afternoon-check:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for load-afternoon-check; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "load-afternoon-check:failure",
+		"lane": "failure",
+		"description": "Verify load-afternoon-check honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"afternoonCheck"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"afternoonCheck"
+			"afternoonCheckRequest"
 		]
-	},
-	{
-		"id": "load-afternoon-check:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for load-afternoon-check; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"afternoonCheck"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

@@ -1,36 +1,25 @@
 [
 	{
-		"id": "handle-download:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-download; verifies tools, inputs, and output shape.",
+		"id": "handle-download:call",
+		"lane": "call",
+		"description": "Verify handle-download returns declared outputs [downloadRequest] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"checkMode": "contract",
+		"inputs": [
 			"download"
+		],
+		"expectedOutputFields": [
+			"downloadRequest"
 		]
 	},
 	{
-		"id": "handle-download:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-download; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"id": "handle-download:failure",
+		"lane": "failure",
+		"description": "Verify handle-download honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
 			"download"
 		]
-	},
-	{
-		"id": "handle-download:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-download; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

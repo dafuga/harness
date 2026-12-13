@@ -1,60 +1,24 @@
 {
-	"handle-open-chat:ai-success": {
-		"openChat": {
-			"endpoint": "/api/hub-home/chat",
-			"method": "POST",
-			"conversationId": "chat-hub-home-001"
-		},
-		"HomeChatInput": {
-			"message": "Hello, open my hub home chat",
-			"conversationId": "chat-hub-home-001",
-			"senderId": "user-001"
-		},
-		"$model": {
-			"reply": {
-				"HomeChatReceipt": {
-					"id": "receipt-hub-home-001",
-					"conversationId": "chat-hub-home-001",
-					"status": "completed",
-					"message": "Chat opened",
-					"response": "Hello, how can I help?",
-					"createdAt": "2026-12-13T10:15:00.000Z"
-				}
-			}
+	"handle-open-chat:call": {
+		"openChatRequest": {
+			"hubId": "hub-123",
+			"chatId": "chat-456",
+			"threadId": "thread-789",
+			"actorId": "user-42",
+			"authorized": true,
+			"title": "Project discussion",
+			"participants": [
+				"user-42",
+				"user-43"
+			]
 		}
 	},
-	"handle-open-chat:ai-refused": {
-		"openChat": {
-			"endpoint": "/api/hub-home/chat",
-			"method": "POST",
-			"conversationId": "chat-hub-home-002"
-		},
-		"HomeChatInput": {
-			"message": "Hello, open my hub home chat",
-			"conversationId": "chat-hub-home-002",
-			"senderId": "user-002"
-		},
-		"$model": {
-			"reply": {
-				"error": "CHAT_REQUEST_FAILED",
-				"message": "Refused to open chat for this request",
-				"HomeChatReceipt": null
-			}
-		}
-	},
-	"handle-open-chat:ai-failure": {
-		"openChat": {
-			"endpoint": "/api/hub-home/chat",
-			"method": "POST",
-			"conversationId": "chat-hub-home-003"
-		},
-		"HomeChatInput": {
-			"message": "Hello, open my hub home chat",
-			"conversationId": "chat-hub-home-003",
-			"senderId": "user-003"
-		},
-		"$model": {
-			"error": "CHAT_REQUEST_FAILED"
+	"handle-open-chat:failure": {
+		"openChatRequest": {
+			"hubId": "hub-123",
+			"chatId": "chat-456",
+			"actorId": "user-42",
+			"authorized": false
 		}
 	}
 }

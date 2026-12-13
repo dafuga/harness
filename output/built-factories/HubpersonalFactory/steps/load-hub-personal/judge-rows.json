@@ -1,0 +1,46 @@
+[
+	{
+		"id": "load-hub-personal:call",
+		"lane": "call",
+		"description": "Verify load-hub-personal returns declared outputs [hubPersonalRequest, activeScope] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"activeScopeWorkPersonal"
+		],
+		"expectedOutputFields": [
+			"hubPersonalRequest",
+			"activeScope"
+		]
+	},
+	{
+		"id": "load-hub-personal:failure",
+		"lane": "failure",
+		"description": "Verify load-hub-personal honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"activeScopeWorkPersonal"
+		]
+	},
+	{
+		"id": "load-hub-personal:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [loaded, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"activeScopeWorkPersonal"
+		]
+	},
+	{
+		"id": "load-hub-personal:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HubpersonalFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"activeScopeWorkPersonal"
+		]
+	}
+]

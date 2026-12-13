@@ -1,36 +1,25 @@
 [
 	{
-		"id": "handle-manage:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-manage; verifies tools, inputs, and output shape.",
+		"id": "handle-manage:call",
+		"lane": "call",
+		"description": "Verify handle-manage returns declared outputs [manageRequest] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"checkMode": "contract",
+		"inputs": [
 			"manage"
+		],
+		"expectedOutputFields": [
+			"manageRequest"
 		]
 	},
 	{
-		"id": "handle-manage:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-manage; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"id": "handle-manage:failure",
+		"lane": "failure",
+		"description": "Verify handle-manage honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
 			"manage"
 		]
-	},
-	{
-		"id": "handle-manage:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-manage; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

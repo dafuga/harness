@@ -1,0 +1,37 @@
+{
+	"handle-other-give-adifferent-answer:call": {
+		"authorizedResponseData": {
+			"id": "response-123",
+			"type": "authorized",
+			"trackerId": "tracker-456",
+			"status": "approved"
+		},
+		"differentAnswer": "Please use the revised delivery estimate of three business days instead."
+	},
+	"handle-other-give-adifferent-answer:failure": {
+		"authorizedResponseData": {
+			"id": "response-123",
+			"type": "authorized",
+			"trackerId": "tracker-456",
+			"status": "approved"
+		}
+	},
+	"handle-other-give-adifferent-answer:transition": {
+		"authorizedResponseData": {
+			"id": "response-789",
+			"type": "authorized",
+			"trackerId": "tracker-101",
+			"status": "approved"
+		},
+		"differentAnswer": "Provide the updated fee breakdown in your answer instead."
+	},
+	"handle-other-give-adifferent-answer:flow-replay": {
+		"authorizedResponseData": {
+			"id": "response-321",
+			"type": "authorized",
+			"trackerId": "tracker-654",
+			"status": "approved"
+		},
+		"differentAnswer": "Give the alternative wording approved for this tracker item."
+	}
+}

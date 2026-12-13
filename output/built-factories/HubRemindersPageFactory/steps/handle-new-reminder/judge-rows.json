@@ -1,42 +1,26 @@
 [
 	{
-		"id": "handle-new-reminder:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-new-reminder; verifies tools, inputs, and output shape.",
+		"id": "handle-new-reminder:call",
+		"lane": "call",
+		"description": "Verify handle-new-reminder returns declared outputs [newReminderRequest] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"newReminderInput"
+			"newReminder"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"newReminderResult"
-		]
+			"newReminderRequest"
+		],
+		"fixture": "fixture"
 	},
 	{
-		"id": "handle-new-reminder:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-new-reminder; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-new-reminder:failure",
+		"lane": "failure",
+		"description": "Verify handle-new-reminder honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"newReminderInput"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"newReminderResult"
+			"newReminder"
 		]
-	},
-	{
-		"id": "handle-new-reminder:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-new-reminder; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"newReminderInput"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

@@ -1,0 +1,54 @@
+{
+	"load-account-identity-name-avatar:call": {
+		"accountIdentityRequest": {
+			"method": "GET",
+			"path": "/api/hub-home",
+			"authorizedResponse": {
+				"status": 200,
+				"data": {
+					"user": {
+						"name": "Ada Lovelace",
+						"displayName": "Ada Lovelace",
+						"email": "ada@example.com",
+						"avatarUrl": "https://example.com/avatars/ada.png"
+					}
+				}
+			}
+		}
+	},
+	"load-account-identity-name-avatar:failure": {},
+	"load-account-identity-name-avatar:transition": {
+		"accountIdentityRequest": {
+			"method": "GET",
+			"path": "/api/hub-home",
+			"authorizedResponse": {
+				"status": 200,
+				"data": {
+					"user": {
+						"name": "Ada Lovelace",
+						"displayName": "Ada Lovelace",
+						"email": "ada@example.com",
+						"avatarUrl": "https://example.com/avatars/ada.png"
+					}
+				}
+			}
+		}
+	},
+	"load-account-identity-name-avatar:flow-replay": {
+		"accountIdentityRequest": {
+			"method": "GET",
+			"path": "/api/hub-home",
+			"authorizedResponse": {
+				"status": 200,
+				"data": {
+					"user": {
+						"name": "Ada Lovelace",
+						"displayName": "Ada Lovelace",
+						"email": "ada@example.com",
+						"avatarUrl": "https://example.com/avatars/ada.png"
+					}
+				}
+			}
+		}
+	}
+}

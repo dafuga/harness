@@ -1,0 +1,23 @@
+[
+	{
+		"id": "load-check-tablet-layout:call",
+		"lane": "call",
+		"description": "Verify load-check-tablet-layout returns declared outputs [tablet-layout-result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"tablet-layout-request"
+		],
+		"expectedOutputFields": [
+			"tablet-layout-result"
+		]
+	},
+	{
+		"id": "load-check-tablet-layout:failure",
+		"lane": "failure",
+		"description": "Verify load-check-tablet-layout honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

@@ -1,0 +1,10 @@
+{
+	"handle-open-chat:call": {
+		"openChat": {
+			"chatId": "chat-123",
+			"target": "agent:factory",
+			"prompt": "Hello, open this chat"
+		}
+	},
+	"handle-open-chat:failure": {}
+}

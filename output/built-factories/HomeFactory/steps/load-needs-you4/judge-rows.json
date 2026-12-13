@@ -1,0 +1,33 @@
+[
+	{
+		"id": "load-needs-you4:call",
+		"lane": "call",
+		"description": "Verify load-needs-you4 returns declared outputs [needsYou4] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"trackerOverview"
+		],
+		"expectedOutputFields": [
+			"needsYou4"
+		]
+	},
+	{
+		"id": "load-needs-you4:failure-missing-authorized-data",
+		"lane": "failure",
+		"description": "Verify load-needs-you4 honors failurePolicy (stop) on error when authorized trackerOverview data is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "load-needs-you4:failure-malformed-request",
+		"lane": "failure",
+		"description": "Verify load-needs-you4 honors failurePolicy (stop) on error when the trackerOverview request is malformed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"trackerOverview"
+		]
+	}
+]

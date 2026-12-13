@@ -1,0 +1,51 @@
+{
+	"handle-more-phone:call": {
+		"morePhoneRequest": {
+			"platform": "phone",
+			"device": "phone",
+			"currentRoute": "/more",
+			"viewportWidth": 390,
+			"maxVisibleItems": 3,
+			"userId": "user-123",
+			"items": [
+				{
+					"id": "home",
+					"label": "Home",
+					"route": "/home",
+					"visible": true
+				},
+				{
+					"id": "search",
+					"label": "Search",
+					"route": "/search",
+					"visible": true
+				},
+				{
+					"id": "library",
+					"label": "Library",
+					"route": "/library",
+					"visible": true
+				},
+				{
+					"id": "profile",
+					"label": "Profile",
+					"route": "/profile",
+					"visible": true
+				},
+				{
+					"id": "settings",
+					"label": "Settings",
+					"route": "/settings",
+					"visible": true
+				},
+				{
+					"id": "help",
+					"label": "Help",
+					"route": "/help",
+					"visible": false
+				}
+			]
+		}
+	},
+	"handle-more-phone:failure": {}
+}

@@ -1,0 +1,25 @@
+[
+	{
+		"id": "handle-account:call",
+		"lane": "call",
+		"description": "Verify handle-account returns declared outputs [accountResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"accountRequest"
+		],
+		"expectedOutputFields": [
+			"accountResponse"
+		]
+	},
+	{
+		"id": "handle-account:failure",
+		"lane": "failure",
+		"description": "Verify handle-account honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"accountRequest"
+		]
+	}
+]

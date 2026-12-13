@@ -1,0 +1,25 @@
+[
+	{
+		"id": "handle-personal-scope:call",
+		"lane": "call",
+		"description": "Verify handle-personal-scope returns declared outputs [personalScopeResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"personalScopeRequest"
+		],
+		"expectedOutputFields": [
+			"personalScopeResponse"
+		]
+	},
+	{
+		"id": "handle-personal-scope:failure",
+		"lane": "failure",
+		"description": "Verify handle-personal-scope honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"personalScopeRequest"
+		]
+	}
+]

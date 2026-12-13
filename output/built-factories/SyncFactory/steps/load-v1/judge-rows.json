@@ -1,0 +1,45 @@
+[
+	{
+		"id": "load-v1:call",
+		"lane": "call",
+		"description": "Verify load-v1 returns declared outputs [morningSync] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		],
+		"expectedOutputFields": [
+			"morningSync"
+		]
+	},
+	{
+		"id": "load-v1:failure",
+		"lane": "failure",
+		"description": "Verify load-v1 honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		]
+	},
+	{
+		"id": "load-v1:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [done, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		]
+	},
+	{
+		"id": "load-v1:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against SyncFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		]
+	}
+]

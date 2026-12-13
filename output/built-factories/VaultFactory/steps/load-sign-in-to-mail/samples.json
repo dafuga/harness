@@ -1,0 +1,10 @@
+{
+	"load-sign-in-to-mail:call": {
+		"signInToMail": {
+			"accountId": "mail-acct-001",
+			"email": "user@example.com",
+			"provider": "mail"
+		}
+	},
+	"load-sign-in-to-mail:failure": {}
+}

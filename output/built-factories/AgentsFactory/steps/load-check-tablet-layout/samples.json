@@ -1,0 +1,37 @@
+{
+	"load-check-tablet-layout:call": {
+		"checkTabletLayout": {
+			"width": 834,
+			"height": 1112,
+			"viewport": {
+				"width": 834,
+				"height": 1112
+			},
+			"orientation": "portrait",
+			"elements": [
+				{
+					"id": "header",
+					"x": 0,
+					"y": 0,
+					"width": 834,
+					"height": 64
+				},
+				{
+					"id": "content",
+					"x": 24,
+					"y": 80,
+					"width": 786,
+					"height": 900
+				},
+				{
+					"id": "footer",
+					"x": 0,
+					"y": 1032,
+					"width": 834,
+					"height": 80
+				}
+			]
+		}
+	},
+	"load-check-tablet-layout:failure": {}
+}

@@ -1,0 +1,9 @@
+{
+	"handle-open-chat2:call": {
+		"openChat2": {
+			"message": "Open chat with the assistant",
+			"title": "New chat"
+		}
+	},
+	"handle-open-chat2:failure": {}
+}

@@ -1,6 +1,6 @@
 {
-	"planHash": "b752c88c0fa57574c64f0e8bed6ca9cc560b33cfca412aae3462cfee930e85b4",
-	"commit": "b399fef64c87fd7f805ebc6ee322e36ea6533005",
+	"planHash": "82c096d3878ba2944d3c3fb960146b9e88ec63393541a9e1adc1077a4f964afb",
+	"commit": "b34a18e9080c3ed246ead56fe7ec557f7027e73e",
 	"path": "output/build-plans/factories/HubScheduledPageFactory/plan.json",
-	"sha256": "5481c229788680ccb6385d673d6e16f73f2cb7c12ce2fcbd668e8c913545213d"
+	"sha256": "d153baa24f93e42a7cdd893a2ed624a18dcdf1424fc2fe3fb127f73861f3b447"
 }

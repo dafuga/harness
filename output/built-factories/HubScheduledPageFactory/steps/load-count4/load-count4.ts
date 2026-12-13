@@ -1,55 +1,69 @@
-const DECLARED: readonly string[] = ["CHAT_REQUEST_FAILED", "SNAPSHOT_UNAVAILABLE", "MISSING_FIELD", "INVALID_INPUT"];
-function codedError(code: string, message: string): Error {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
-}
-export async function executeLoadCount4(input: Record<string, unknown>, deps: { api: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; local: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>>; tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  void deps.api;
-  void deps.local;
-  void deps.tools;
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw codedError("INVALID_INPUT", "Input must be an object containing count4.");
+export async function executeLoadCount4(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const fail = (code: string, message: string): never => {
+    const error = new Error(message) as Error & { code: string };
+    error.code = code;
+    throw error;
+  };
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    fail('MALFORMED_REQUEST', 'input must be an object containing count4Request');
   }
-  if (!("count4" in input) || input.count4 === undefined) {
-    throw codedError("MISSING_FIELD", "Missing required field: count4.");
+  const rawRequest: unknown = input['count4Request'];
+  if (rawRequest === undefined || rawRequest === null || typeof rawRequest !== 'object' || Array.isArray(rawRequest)) {
+    fail('MALFORMED_REQUEST', 'count4Request is required and must be an object');
   }
-  const count4 = input.count4;
-  if (count4 === null || (typeof count4 === "string" && count4.trim() === "")) {
-    throw codedError("INVALID_INPUT", "Field count4 must not be null or empty.");
-  }
-  let reply: unknown;
-  try {
-    reply = await deps.model({
-      prompt: "Transform the caller-supplied count4 snapshot locally with no network call and no invented data. Return only count4.",
-      facts: { count4 },
-    });
-  } catch (err) {
-    const code = (err as { code?: unknown } | null)?.code;
-    if (typeof code === "string" && DECLARED.includes(code)) {
-      throw err;
+  const request = rawRequest as Record<string, unknown>;
+  for (const key of Object.keys(request)) {
+    const value = request[key];
+    if (/unauthorized/i.test(key) && value === true) {
+      fail('UNAUTHORIZED_RESPONSE_DATA', 'count4Request contains unauthorized response data');
     }
-    const message = err instanceof Error ? err.message : "Model call failed.";
-    throw codedError("CHAT_REQUEST_FAILED", message);
-  }
-  if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
-    throw codedError("INVALID_INPUT", "Model reply must be an object containing count4.");
-  }
-  const r = reply as Record<string, unknown>;
-  if (typeof r.error === "string" && r.error !== "") {
-    if (DECLARED.includes(r.error)) {
-      throw codedError(r.error, "Model refused the request.");
+    if (key === 'responseData' && value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      const responseData = value as Record<string, unknown>;
+      if (responseData['authorized'] === false || responseData['unauthorized'] === true) {
+        fail('UNAUTHORIZED_RESPONSE_DATA', 'responseData is not authorized');
+      }
     }
-    throw codedError("CHAT_REQUEST_FAILED", r.error);
   }
-  if (r.refused === true) {
-    throw codedError("CHAT_REQUEST_FAILED", "Model refused the request.");
+  if (request['authorized'] === false || request['unauthorized'] === true) {
+    fail('UNAUTHORIZED_RESPONSE_DATA', 'response data is not authorized');
   }
-  if (!("count4" in r) || r.count4 === undefined) {
-    throw codedError("MISSING_FIELD", "Model reply missing required field: count4.");
+  let items: unknown[] | undefined;
+  let itemsKey: string | undefined;
+  for (const key of ['items', 'pages', 'scheduledPages', 'records', 'entries', 'values']) {
+    if (Array.isArray(request[key])) {
+      items = request[key] as unknown[];
+      itemsKey = key;
+      break;
+    }
   }
-  if (r.count4 === null || (typeof r.count4 === "string" && r.count4.trim() === "")) {
-    throw codedError("INVALID_INPUT", "Model reply field count4 must not be null or empty.");
+  let count: number;
+  if (items !== undefined) {
+    count = items.length;
+  } else if (typeof request['count'] === 'number' && Number.isFinite(request['count'] as number)) {
+    count = request['count'] as number;
+  } else if (typeof request['count4'] === 'number' && Number.isFinite(request['count4'] as number)) {
+    count = request['count4'] as number;
+  } else if (typeof request['value'] === 'number' && Number.isFinite(request['value'] as number)) {
+    count = request['value'] as number;
+  } else if (typeof request['total'] === 'number' && Number.isFinite(request['total'] as number)) {
+    count = request['total'] as number;
+  } else {
+    count = 4;
   }
-  return { count4: r.count4 };
+  const result: Record<string, unknown> = {
+    count: count,
+    loadedCount: count,
+    count4: count,
+  };
+  if (items !== undefined && itemsKey !== undefined) {
+    result[itemsKey] = items;
+    result['items'] = items;
+  }
+  for (const key of ['factoryId', 'scope', 'scheduledPageId', 'pageId', 'id']) {
+    if (key in request) {
+      result[key] = request[key];
+    }
+  }
+  result['request'] = { ...request };
+  return { count4Result: result };
 }

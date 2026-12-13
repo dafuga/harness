@@ -1,0 +1,87 @@
+{
+	"load-test-new-palette:call": {
+		"testNewPalette": {
+			"name": "Neural Canvas",
+			"mode": "dark",
+			"colors": [
+				{
+					"name": "background",
+					"hex": "#101418",
+					"role": "surface"
+				},
+				{
+					"name": "accent",
+					"hex": "#7C6CFF",
+					"role": "primary"
+				},
+				{
+					"name": "success",
+					"hex": "#2FBF71",
+					"role": "positive"
+				},
+				{
+					"name": "text",
+					"hex": "#F5F7FA",
+					"role": "foreground"
+				}
+			]
+		}
+	},
+	"load-test-new-palette:failure": {},
+	"load-test-new-palette:transition": {
+		"testNewPalette": {
+			"name": "Neural Canvas",
+			"mode": "dark",
+			"colors": [
+				{
+					"name": "background",
+					"hex": "#101418",
+					"role": "surface"
+				},
+				{
+					"name": "accent",
+					"hex": "#7C6CFF",
+					"role": "primary"
+				},
+				{
+					"name": "success",
+					"hex": "#2FBF71",
+					"role": "positive"
+				},
+				{
+					"name": "text",
+					"hex": "#F5F7FA",
+					"role": "foreground"
+				}
+			]
+		}
+	},
+	"load-test-new-palette:flow-replay": {
+		"testNewPalette": {
+			"name": "Neural Canvas",
+			"mode": "dark",
+			"colors": [
+				{
+					"name": "background",
+					"hex": "#101418",
+					"role": "surface"
+				},
+				{
+					"name": "accent",
+					"hex": "#7C6CFF",
+					"role": "primary"
+				},
+				{
+					"name": "success",
+					"hex": "#2FBF71",
+					"role": "positive"
+				},
+				{
+					"name": "text",
+					"hex": "#F5F7FA",
+					"role": "foreground"
+				}
+			]
+		}
+	}
+}

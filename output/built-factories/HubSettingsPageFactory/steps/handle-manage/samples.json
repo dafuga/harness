@@ -1,26 +1,13 @@
 {
-	"handle-manage:ai-success": {
-		"$model": {
-			"reply": {
-				"manage": {
-					"endpoint": "GET /api/hub-home",
-					"status": "ok",
-					"settings": {}
-				}
+	"handle-manage:call": {
+		"manage": {
+			"section": "overview",
+			"query": {
+				"locale": "en"
 			}
 		}
 	},
-	"handle-manage:ai-refused": {
-		"$model": {
-			"reply": {
-				"refused": true,
-				"reason": "Manage action is not available for this request."
-			}
-		}
-	},
-	"handle-manage:ai-failure": {
-		"$model": {
-			"error": "STEP_FAILURE"
-		}
+	"handle-manage:failure": {
+		"manage": null
 	}
 }

@@ -1,41 +1,82 @@
 {
-	"load-count4:ai-success": {
-		"count4": 4,
-		"$model": {
-			"reply": {
-				"count4": 4
-			}
+	"load-count4:call": {
+		"count4Request": {
+			"factoryId": "HubScheduledPageFactory",
+			"scope": "scheduledPages",
+			"scheduledPageId": "scheduled-page-1",
+			"items": [
+				{
+					"id": "page-1",
+					"title": "Morning briefing",
+					"status": "scheduled"
+				},
+				{
+					"id": "page-2",
+					"title": "Market update",
+					"status": "scheduled"
+				},
+				{
+					"id": "page-3",
+					"title": "Weather outlook",
+					"status": "scheduled"
+				},
+				{
+					"id": "page-4",
+					"title": "Evening summary",
+					"status": "scheduled"
+				}
+			]
 		}
 	},
-	"load-count4:ai-refused": {
-		"count4": 4,
-		"$model": {
-			"reply": {
-				"refused": true,
-				"error": "CHAT_REQUEST_FAILED"
-			}
-		}
-	},
-	"load-count4:ai-failure": {
-		"count4": 4,
-		"$model": {
-			"error": "CHAT_REQUEST_FAILED"
-		}
-	},
+	"load-count4:failure": {},
 	"load-count4:transition": {
-		"count4": 4,
-		"$model": {
-			"reply": {
-				"count4": 4
-			}
+		"count4Request": {
+			"factoryId": "HubScheduledPageFactory",
+			"scope": "scheduledPages",
+			"scheduledPageId": "scheduled-page-1",
+			"count": 4,
+			"items": [
+				{
+					"id": "page-1",
+					"status": "scheduled"
+				},
+				{
+					"id": "page-2",
+					"status": "scheduled"
+				},
+				{
+					"id": "page-3",
+					"status": "scheduled"
+				},
+				{
+					"id": "page-4",
+					"status": "scheduled"
+				}
+			]
 		}
 	},
 	"load-count4:flow-replay": {
-		"count4": 4,
-		"$model": {
-			"reply": {
-				"count4": 4
-			}
+		"count4Request": {
+			"factoryId": "HubScheduledPageFactory",
+			"scope": "scheduledPages",
+			"pages": [
+				{
+					"id": "page-1",
+					"title": "Morning briefing"
+				},
+				{
+					"id": "page-2",
+					"title": "Market update"
+				},
+				{
+					"id": "page-3",
+					"title": "Weather outlook"
+				},
+				{
+					"id": "page-4",
+					"title": "Evening summary"
+				}
+			]
 		}
 	}
 }

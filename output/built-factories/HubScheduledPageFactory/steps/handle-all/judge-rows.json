@@ -1,42 +1,35 @@
 [
 	{
-		"id": "handle-all:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-all; verifies tools, inputs, and output shape.",
+		"id": "handle-all:call",
+		"lane": "call",
+		"description": "Verify handle-all returns declared outputs [allResult] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"all"
+			"allRequest"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"all"
+			"allResult"
 		]
 	},
 	{
-		"id": "handle-all:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-all; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-all:failure-malformed-request",
+		"lane": "failure",
+		"description": "Verify handle-all honors failurePolicy (stop) and reports MALFORMED_REQUEST for a malformed allRequest.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"all"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"all"
+			"allRequest"
 		]
 	},
 	{
-		"id": "handle-all:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-all; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-all:failure-unauthorized-response-data",
+		"lane": "failure",
+		"description": "Verify handle-all honors failurePolicy (stop) and reports UNAUTHORIZED_RESPONSE_DATA for unauthorized response data in allRequest.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"all"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
+			"allRequest"
+		]
 	}
 ]

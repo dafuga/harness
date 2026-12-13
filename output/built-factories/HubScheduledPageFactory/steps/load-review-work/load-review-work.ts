@@ -1,68 +1,138 @@
-function codedError(code: string, message: string): Error {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
+type CodedError = Error & { code: string };
+
+function fail(code: string, message: string): never {
+  const error = new Error(message) as CodedError;
+  error.code = code;
+  throw error;
 }
 
-const DECLARED = ["CHAT_REQUEST_FAILED", "SNAPSHOT_UNAVAILABLE", "MISSING_FIELD", "INVALID_INPUT"];
-
-function declaredCode(candidate: unknown, fallback: string): string {
-  return typeof candidate === "string" && DECLARED.includes(candidate) ? candidate : fallback;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export async function executeLoadReviewWork(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    throw codedError("INVALID_INPUT", "Input must be an object containing OwnerHomeSnapshot.");
+export async function executeLoadReviewWork(
+  input: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  if (!isRecord(input)) {
+    fail('MALFORMED_REQUEST', 'Input must be an object containing reviewWorkRequest.');
   }
-  if (!Object.prototype.hasOwnProperty.call(input, "OwnerHomeSnapshot") || input.OwnerHomeSnapshot === undefined || input.OwnerHomeSnapshot === null) {
-    throw codedError("MISSING_FIELD", "OwnerHomeSnapshot is required.");
+
+  const request = (input as Record<string, unknown>).reviewWorkRequest;
+  if (!isRecord(request)) {
+    fail(
+      'MALFORMED_REQUEST',
+      'reviewWorkRequest is required and must be an object.',
+    );
   }
-  const snapshot = input.OwnerHomeSnapshot;
-  if (typeof snapshot !== "object" || Array.isArray(snapshot)) {
-    throw codedError("SNAPSHOT_UNAVAILABLE", "OwnerHomeSnapshot must be an object from GET /api/hub-home.");
+
+  const req = request as Record<string, unknown>;
+
+  if (
+    req.authorized !== undefined &&
+    typeof req.authorized !== 'boolean'
+  ) {
+    fail('MALFORMED_REQUEST', 'reviewWorkRequest.authorized must be a boolean when supplied.');
   }
-  const snap = snapshot as Record<string, unknown>;
-  if (!Object.prototype.hasOwnProperty.call(snap, "reviewWork") || snap.reviewWork === undefined || snap.reviewWork === null) {
-    throw codedError("MISSING_FIELD", "OwnerHomeSnapshot.reviewWork is required.");
+
+  const hasResponseData =
+    Object.prototype.hasOwnProperty.call(req, 'responseData') ||
+    Object.prototype.hasOwnProperty.call(req, 'rawResponse') ||
+    Object.prototype.hasOwnProperty.call(req, 'unauthorizedResponseData');
+
+  if (
+    req.authorized === false ||
+    req.isAuthorized === false ||
+    req.authorization === false ||
+    req.authorization === 'denied' ||
+    req.authorization === 'unauthorized' ||
+    (hasResponseData && req.authorized !== true)
+  ) {
+    fail(
+      'UNAUTHORIZED_RESPONSE_DATA',
+      'reviewWorkRequest does not contain authorized data for reviewWork.',
+    );
   }
-  const prompt = [
-    "Load review work for the hub home page.",
-    "Use only the facts provided. The fact OwnerHomeSnapshot is the real snapshot returned by GET /api/hub-home.",
-    "Select the reviewWork scheduled field from that snapshot exactly as it appears there. Do not invent, add, drop, rename, or embellish any rows.",
-    "Return only an object with the single field reviewWork, whose value is the selected reviewWork scheduled data from the snapshot.",
-    "If the snapshot or its reviewWork scheduled field is unavailable, refuse instead of inventing rows.",
-  ].join("\n");
-  let reply: unknown;
-  try {
-    reply = await deps.model({ prompt, facts: { OwnerHomeSnapshot: snapshot } });
-  } catch (e) {
-    const code = declaredCode((e as { code?: unknown } | null)?.code, "CHAT_REQUEST_FAILED");
-    if (code !== "CHAT_REQUEST_FAILED" || (e as { code?: unknown } | null)?.code === "CHAT_REQUEST_FAILED") {
-      throw e;
+
+  if (
+    req.section !== undefined &&
+    req.section !== 'reviewWork'
+  ) {
+    fail('MALFORMED_REQUEST', 'reviewWorkRequest.section must be "reviewWork" when supplied.');
+  }
+
+  const allowedKeys = [
+    'cursor',
+    'filter',
+    'limit',
+    'orgId',
+    'page',
+    'search',
+    'since',
+    'status',
+    'until',
+    'userId',
+  ] as const;
+
+  const query: Record<string, string | number | boolean> = {
+    section: 'reviewWork',
+  };
+
+  for (const key of allowedKeys) {
+    if (!Object.prototype.hasOwnProperty.call(req, key)) continue;
+    const value = req[key];
+    if (value === undefined || value === null) continue;
+    if (
+      typeof value !== 'string' &&
+      typeof value !== 'number' &&
+      typeof value !== 'boolean'
+    ) {
+      fail(
+        'MALFORMED_REQUEST',
+        'reviewWorkRequest.' + key + ' must be a string, number, or boolean.',
+      );
     }
-    const message = e instanceof Error && e.message ? e.message : "Model call failed.";
-    throw codedError("CHAT_REQUEST_FAILED", message);
+    if (typeof value === 'number' && !Number.isFinite(value)) {
+      fail('MALFORMED_REQUEST', 'reviewWorkRequest.' + key + ' must be finite.');
+    }
+    query[key] = value as string | number | boolean;
   }
-  if (reply === null || typeof reply !== "object" || Array.isArray(reply)) {
-    throw codedError("CHAT_REQUEST_FAILED", "Model reply must be an object.");
+
+  if (query.limit !== undefined) {
+    const limit = query.limit;
+    if (
+      typeof limit !== 'number' ||
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      fail('MALFORMED_REQUEST', 'reviewWorkRequest.limit must be an integer from 1 to 100.');
+    }
   }
-  const r = reply as Record<string, unknown>;
-  const refusalCode = declaredCode(typeof r.code === "string" ? r.code : undefined, "CHAT_REQUEST_FAILED");
-  if (r.refused === true || r.refusal === true || (typeof r.refusal === "string" && r.refusal.length > 0) || r.status === "refused" || r.status === "error" || r.ok === false) {
-    throw codedError(refusalCode, typeof r.reason === "string" ? r.reason : typeof r.refusal === "string" ? r.refusal : "Model refused the request.");
+
+  if (query.page !== undefined) {
+    const page = query.page;
+    if (
+      (typeof page === 'number' && (!Number.isInteger(page) || page < 1)) ||
+      (typeof page === 'boolean')
+    ) {
+      fail('MALFORMED_REQUEST', 'reviewWorkRequest.page must be a positive integer or a string.');
+    }
   }
-  if (typeof r.error === "string" && r.error.length > 0) {
-    throw codedError(declaredCode(r.error, "CHAT_REQUEST_FAILED"), r.error);
+
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    params.set(key, String(value));
   }
-  if (r.error !== null && typeof r.error === "object") {
-    const nested = r.error as Record<string, unknown>;
-    throw codedError(declaredCode(nested.code, "CHAT_REQUEST_FAILED"), typeof nested.message === "string" ? nested.message : "Model refused the request.");
-  }
-  if (r.error !== undefined && r.error !== null) {
-    throw codedError("CHAT_REQUEST_FAILED", "Model refused the request.");
-  }
-  if (!Object.prototype.hasOwnProperty.call(r, "reviewWork") || r.reviewWork === undefined) {
-    throw codedError("MISSING_FIELD", "Model reply is missing reviewWork.");
-  }
-  return { reviewWork: r.reviewWork };
+
+  const reviewWorkApiRequest = {
+    method: 'GET',
+    path: '/api/hub-home',
+    url: '/api/hub-home?' + params.toString(),
+    query,
+    headers: {
+      Accept: 'application/json',
+    },
+  };
+
+  return { reviewWorkApiRequest };
 }

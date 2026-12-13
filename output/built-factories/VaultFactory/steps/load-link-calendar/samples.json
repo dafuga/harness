@@ -1,0 +1,16 @@
+{
+	"load-link-calendar:call": {
+		"linkCalendar": {
+			"calendarId": "cal_9f27e1a4",
+			"provider": "google",
+			"accountId": "acct_481516",
+			"userId": "user_2342",
+			"title": "Product launches",
+			"timezone": "Europe/Lisbon",
+			"syncEnabled": true
+		}
+	},
+	"load-link-calendar:failure": {
+		"linkCalendar": ""
+	}
+}

@@ -1,0 +1,48 @@
+[
+	{
+		"id": "load-agents:call",
+		"lane": "call",
+		"description": "Verify load-agents returns declared outputs [loaded-agents] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agents4"
+		],
+		"expectedOutputFields": [
+			"loaded-agents"
+		]
+	},
+	{
+		"id": "load-agents:failure",
+		"lane": "failure",
+		"description": "Verify load-agents honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agents4"
+		]
+	},
+	{
+		"id": "load-agents:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [loaded, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"agents4"
+		]
+	},
+	{
+		"id": "load-agents:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HubhomeFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agents4"
+		],
+		"expectedOutputFields": [
+			"loaded-agents"
+		]
+	}
+]

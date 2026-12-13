@@ -1,22 +1,15 @@
 {
-	"load-value:ai-success": {
-		"$model": {
-			"reply": {
-				"value": "loaded-main-value"
+	"load-value:call": {
+		"value": [
+			{
+				"deviceId": "device-1",
+				"value": "example-value-1"
+			},
+			{
+				"deviceId": "device-2",
+				"value": "example-value-2"
 			}
-		}
+		]
 	},
-	"load-value:ai-refused": {
-		"$model": {
-			"reply": {
-				"refused": true,
-				"reason": "Action refused by guard"
-			}
-		}
-	},
-	"load-value:ai-failure": {
-		"$model": {
-			"error": "API_FAILURE"
-		}
-	}
+	"load-value:failure": {}
 }

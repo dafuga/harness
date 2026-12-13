@@ -1,26 +1,15 @@
 {
-	"load-afternoon-check:ai-success": {
-		"afternoonCheck": "Snapshot 2026-12-13 afternoon: scheduled hub page loaded, checks complete, no delays reported.",
-		"$model": {
-			"reply": {
-				"afternoonCheck": "Afternoon check loaded for 2026-12-13: scheduled hub page loaded successfully, all checks complete, no delays reported."
-			}
+	"load-afternoon-check:call": {
+		"afternoonCheckRequest": {
+			"date": "2026-12-13",
+			"window": "afternoon",
+			"timezone": "Europe/Lisbon",
+			"checks": [
+				"hub-availability",
+				"scheduled-page"
+			],
+			"hub": "primary"
 		}
 	},
-	"load-afternoon-check:ai-refused": {
-		"afternoonCheck": "Snapshot 2026-12-13 afternoon: scheduled hub page loaded, checks complete, no delays reported.",
-		"$model": {
-			"reply": {
-				"refused": true,
-				"error": "INVALID_INPUT",
-				"message": "Refused: afternoonCheck snapshot cannot be loaded for this request."
-			}
-		}
-	},
-	"load-afternoon-check:ai-failure": {
-		"afternoonCheck": "Snapshot 2026-12-13 afternoon: scheduled hub page loaded, checks complete, no delays reported.",
-		"$model": {
-			"error": "CHAT_REQUEST_FAILED"
-		}
-	}
+	"load-afternoon-check:failure": {}
 }

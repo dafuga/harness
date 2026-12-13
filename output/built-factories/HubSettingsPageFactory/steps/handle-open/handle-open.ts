@@ -1,48 +1,32 @@
-export async function executeHandleOpen(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const makeError = (code: string, message: string, reply?: unknown, hasReply?: boolean): Error => {
-    const err = new Error(message) as Error & { code: string; $model?: unknown };
-    err.code = code;
-    if (hasReply) err.$model = { reply };
-    return err;
+export async function executeHandleOpen(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const fail = (message: string): never => {
+    const error = new Error(message) as Error & { code: string };
+    error.code = "MALFORMED_REQUEST";
+    throw error;
   };
-  if (!deps || typeof deps.model !== "function") {
-    throw makeError("STEP_FAILURE", "Model dependency is unavailable.");
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    fail("MALFORMED_REQUEST: input must be an object containing open");
   }
-  const facts: Record<string, unknown> = {};
-  if (input && typeof input === "object" && !Array.isArray(input)) {
-    for (const key of Object.keys(input)) {
-      if (key !== "$model") facts[key] = input[key];
+  if (!("open" in input)) {
+    fail("MALFORMED_REQUEST: missing required input open");
+  }
+  const open = (input as Record<string, unknown>).open;
+  let openRequest: Record<string, unknown>;
+  if (typeof open === "boolean") {
+    openRequest = { open };
+  } else if (typeof open === "string") {
+    if (open.trim().length === 0) {
+      fail("MALFORMED_REQUEST: open must not be an empty string");
     }
+    openRequest = { open };
+  } else if (open !== null && typeof open === "object" && !Array.isArray(open)) {
+    const record = open as Record<string, unknown>;
+    if (Object.keys(record).length === 0) {
+      fail("MALFORMED_REQUEST: open must not be an empty object");
+    }
+    openRequest = { ...record };
+  } else {
+    fail("MALFORMED_REQUEST: open must be a boolean, a non-empty string, or a non-empty object");
   }
-  const reply: Record<string, unknown> = await deps.model({
-    prompt: "Handle open port locally with no network I/O. Return only the output field \"open\".",
-    facts,
-  });
-  if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
-    throw makeError("STEP_FAILURE", "Model reply is not an object.", reply, true);
-  }
-  const deniedValues = ["refused", "refuse", "rejected", "failed", "failure", "error", "denied"];
-  const statusValues = [reply.status, reply.action, reply.decision, reply.outcome]
-    .filter((v): v is string => typeof v === "string")
-    .map((v) => v.toLowerCase());
-  const nested = reply.result && typeof reply.result === "object" && !Array.isArray(reply.result)
-    ? (reply.result as Record<string, unknown>)
-    : null;
-  const refused =
-    reply.refused === true ||
-    reply.refusal === true ||
-    Boolean(reply.refusal_reason) ||
-    Boolean(reply.reason && reply.refused) ||
-    reply.ok === false ||
-    (nested !== null && (nested.refused === true || nested.ok === false)) ||
-    statusValues.some((v) => deniedValues.includes(v)) ||
-    (typeof reply.error === "string" && reply.error.length > 0) ||
-    (reply.error !== null && typeof reply.error === "object");
-  if (refused) {
-    throw makeError("STEP_FAILURE", "Action was refused.", reply, true);
-  }
-  if (!("open" in reply) || reply.open === undefined || reply.open === null) {
-    throw makeError("STEP_FAILURE", "Model reply is missing the required \"open\" output.", reply, true);
-  }
-  return { open: reply.open };
+  return { openRequest };
 }

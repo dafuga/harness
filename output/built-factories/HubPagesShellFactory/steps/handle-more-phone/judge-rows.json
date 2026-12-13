@@ -1,0 +1,25 @@
+[
+	{
+		"id": "handle-more-phone:call",
+		"lane": "call",
+		"description": "Verify handle-more-phone returns declared outputs [morePhoneResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"morePhoneRequest"
+		],
+		"expectedOutputFields": [
+			"morePhoneResponse"
+		]
+	},
+	{
+		"id": "handle-more-phone:failure",
+		"lane": "failure",
+		"description": "Verify handle-more-phone honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"morePhoneRequest"
+		]
+	}
+]

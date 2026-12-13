@@ -1,42 +1,25 @@
 [
 	{
-		"id": "handle-claude:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-claude; verifies tools, inputs, and output shape.",
+		"id": "handle-claude:call",
+		"lane": "call",
+		"description": "Verify handle-claude returns declared outputs [claudeResult] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"claude"
+			"claudeRequest"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"claude"
+			"claudeResult"
 		]
 	},
 	{
-		"id": "handle-claude:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-claude; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-claude:failure",
+		"lane": "failure",
+		"description": "Verify handle-claude honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"claude"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"claude"
+			"claudeRequest"
 		]
-	},
-	{
-		"id": "handle-claude:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-claude; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"claude"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

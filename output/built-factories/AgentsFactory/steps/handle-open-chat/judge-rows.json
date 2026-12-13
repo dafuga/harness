@@ -1,0 +1,25 @@
+[
+	{
+		"id": "handle-open-chat:call",
+		"lane": "call",
+		"description": "Verify handle-open-chat returns declared outputs [openChatRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"openChat"
+		],
+		"expectedOutputFields": [
+			"openChatRequest"
+		]
+	},
+	{
+		"id": "handle-open-chat:failure",
+		"lane": "failure",
+		"description": "Verify handle-open-chat honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"openChat"
+		]
+	}
+]

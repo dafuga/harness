@@ -1,0 +1,24 @@
+{
+	"handle-account:call": {
+		"accountRequest": {
+			"method": "GET",
+			"path": "/api/hub-home",
+			"response": {
+				"account": {
+					"id": "acct_daniel",
+					"name": "Daniel Fugere",
+					"email": "daniel@example.com",
+					"status": "active"
+				},
+				"hub": {
+					"id": "hub_primary",
+					"name": "Primary Hub"
+				},
+				"generatedAt": "2026-12-13T00:00:00.000Z"
+			}
+		}
+	},
+	"handle-account:failure": {
+		"accountRequest": null
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"load-restore-workspace:call": {
+		"restoreWorkspace": {
+			"name": "my-workspace",
+			"files": {
+				"README.md": "# Hello",
+				"src/index.ts": "export const ready = true;"
+			},
+			"settings": {
+				"theme": "dark",
+				"tabSize": 2
+			}
+		}
+	},
+	"load-restore-workspace:failure": {}
+}

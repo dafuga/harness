@@ -1,0 +1,45 @@
+[
+	{
+		"id": "load-export-service-log:call",
+		"lane": "call",
+		"description": "Verify load-export-service-log returns declared outputs [exportServiceLogRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"exportServiceLog"
+		],
+		"expectedOutputFields": [
+			"exportServiceLogRequest"
+		]
+	},
+	{
+		"id": "load-export-service-log:failure",
+		"lane": "failure",
+		"description": "Verify load-export-service-log honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"exportServiceLog"
+		]
+	},
+	{
+		"id": "load-export-service-log:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"exportServiceLog"
+		]
+	},
+	{
+		"id": "load-export-service-log:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against VaultFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"exportServiceLog"
+		]
+	}
+]

@@ -1,0 +1,25 @@
+[
+	{
+		"id": "load-sign-in-to-mail:call",
+		"lane": "call",
+		"description": "Verify load-sign-in-to-mail returns declared outputs [signInToMailRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"signInToMail"
+		],
+		"expectedOutputFields": [
+			"signInToMailRequest"
+		]
+	},
+	{
+		"id": "load-sign-in-to-mail:failure",
+		"lane": "failure",
+		"description": "Verify load-sign-in-to-mail honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"signInToMail"
+		]
+	}
+]

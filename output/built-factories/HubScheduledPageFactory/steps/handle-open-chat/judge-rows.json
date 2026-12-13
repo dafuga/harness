@@ -1,45 +1,25 @@
 [
 	{
-		"id": "handle-open-chat:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-open-chat; verifies tools, inputs, and output shape.",
+		"id": "handle-open-chat:call",
+		"lane": "call",
+		"description": "Verify handle-open-chat returns declared outputs [openChatApiRequest] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"openChat",
-			"HomeChatInput"
+			"openChatRequest"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"HomeChatReceipt"
+			"openChatApiRequest"
 		]
 	},
 	{
-		"id": "handle-open-chat:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-open-chat; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-open-chat:failure",
+		"lane": "failure",
+		"description": "Verify handle-open-chat honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"openChat",
-			"HomeChatInput"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"HomeChatReceipt"
+			"openChatRequest"
 		]
-	},
-	{
-		"id": "handle-open-chat:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-open-chat; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"openChat",
-			"HomeChatInput"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

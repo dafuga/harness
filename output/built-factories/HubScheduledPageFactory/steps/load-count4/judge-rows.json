@@ -1,43 +1,26 @@
 [
 	{
-		"id": "load-count4:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for load-count4; verifies tools, inputs, and output shape.",
+		"id": "load-count4:call",
+		"lane": "call",
+		"description": "Verify load-count4 returns declared outputs [count4Result] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"count4"
+			"count4Request"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"count4"
+			"count4Result"
 		]
 	},
 	{
-		"id": "load-count4:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for load-count4; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "load-count4:failure",
+		"lane": "failure",
+		"description": "Verify load-count4 honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"count4"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"count4"
+			"count4Request"
 		]
-	},
-	{
-		"id": "load-count4:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for load-count4; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"count4"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	},
 	{
 		"id": "load-count4:transition",
@@ -46,7 +29,7 @@
 		"scenario": "transition",
 		"checkMode": "contract",
 		"inputs": [
-			"count4"
+			"count4Request"
 		]
 	},
 	{
@@ -56,7 +39,7 @@
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
-			"count4"
+			"count4Request"
 		]
 	}
 ]

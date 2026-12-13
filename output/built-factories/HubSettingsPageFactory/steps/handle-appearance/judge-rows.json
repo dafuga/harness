@@ -1,36 +1,25 @@
 [
 	{
-		"id": "handle-appearance:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-appearance; verifies tools, inputs, and output shape.",
+		"id": "handle-appearance:call",
+		"lane": "call",
+		"description": "Verify handle-appearance returns declared outputs [appearanceRequest] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"checkMode": "contract",
+		"inputs": [
 			"appearance"
+		],
+		"expectedOutputFields": [
+			"appearanceRequest"
 		]
 	},
 	{
-		"id": "handle-appearance:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-appearance; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"id": "handle-appearance:failure",
+		"lane": "failure",
+		"description": "Verify handle-appearance honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
 			"appearance"
 		]
-	},
-	{
-		"id": "handle-appearance:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-appearance; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

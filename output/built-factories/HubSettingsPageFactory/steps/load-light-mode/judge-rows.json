@@ -1,36 +1,23 @@
 [
 	{
-		"id": "load-light-mode:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for load-light-mode; verifies tools, inputs, and output shape.",
+		"id": "load-light-mode:call",
+		"lane": "call",
+		"description": "Verify load-light-mode returns declared outputs [lightModeValue] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
+		"checkMode": "contract",
+		"inputs": [
 			"lightMode"
+		],
+		"expectedOutputFields": [
+			"lightModeValue"
 		]
 	},
 	{
-		"id": "load-light-mode:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for load-light-mode; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"lightMode"
-		]
-	},
-	{
-		"id": "load-light-mode:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for load-light-mode; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [],
-		"expectedTools": [],
-		"expectedOutputFields": []
+		"id": "load-light-mode:failure",
+		"lane": "failure",
+		"description": "Verify load-light-mode honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
 	}
 ]

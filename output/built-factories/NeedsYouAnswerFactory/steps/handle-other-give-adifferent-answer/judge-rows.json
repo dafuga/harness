@@ -1,0 +1,49 @@
+[
+	{
+		"id": "handle-other-give-adifferent-answer:call",
+		"lane": "call",
+		"description": "Verify handle-other-give-adifferent-answer returns declared outputs [otherDifferentAnswerRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData",
+			"differentAnswer"
+		],
+		"expectedOutputFields": [
+			"otherDifferentAnswerRequest"
+		]
+	},
+	{
+		"id": "handle-other-give-adifferent-answer:failure",
+		"lane": "failure",
+		"description": "Verify handle-other-give-adifferent-answer honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData",
+			"differentAnswer"
+		]
+	},
+	{
+		"id": "handle-other-give-adifferent-answer:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [handled, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData",
+			"differentAnswer"
+		]
+	},
+	{
+		"id": "handle-other-give-adifferent-answer:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against NeedsYouAnswerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData",
+			"differentAnswer"
+		]
+	}
+]

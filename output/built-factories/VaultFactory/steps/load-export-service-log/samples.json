@@ -1,0 +1,27 @@
+{
+	"load-export-service-log:call": {
+		"exportServiceLog": {
+			"serviceId": "vaultfactory-load-export-service-log",
+			"serviceName": "LoadExportServiceLog",
+			"format": "text",
+			"maxLines": 500
+		}
+	},
+	"load-export-service-log:failure": {},
+	"load-export-service-log:transition": {
+		"exportServiceLog": {
+			"serviceId": "vaultfactory-load-export-service-log",
+			"serviceName": "LoadExportServiceLog",
+			"format": "json",
+			"maxLines": 200
+		}
+	},
+	"load-export-service-log:flow-replay": {
+		"exportServiceLog": {
+			"serviceId": "vaultfactory-load-export-service-log",
+			"serviceName": "LoadExportServiceLog",
+			"format": "text",
+			"maxLines": 500
+		}
+	}
+}

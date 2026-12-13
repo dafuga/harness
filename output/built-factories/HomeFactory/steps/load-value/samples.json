@@ -1,0 +1,21 @@
+{
+	"load-value:call": {
+		"hubHome": {
+			"linkedComputers": 3,
+			"quotaRemainingPercent": 72
+		}
+	},
+	"load-value:failure": {},
+	"load-value:transition": {
+		"hubHome": {
+			"linkedComputers": 3,
+			"quotaRemainingPercent": 72
+		}
+	},
+	"load-value:flow-replay": {
+		"hubHome": {
+			"linkedComputers": 3,
+			"quotaRemainingPercent": 72
+		}
+	}
+}

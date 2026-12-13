@@ -1,0 +1,21 @@
+{
+	"load-restore-workspace:call": {
+		"workspace-state": {
+			"version": 1,
+			"activeTaskId": "task-42",
+			"openPanels": [
+				"tasks",
+				"detail"
+			],
+			"filters": {
+				"status": "open",
+				"search": ""
+			},
+			"layout": {
+				"sidebar": "expanded",
+				"selectedView": "list"
+			}
+		}
+	},
+	"load-restore-workspace:failure": {}
+}

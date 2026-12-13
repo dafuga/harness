@@ -1,0 +1,9 @@
+{
+	"load-set-reminder-time:call": {
+		"reminder-time-request": {
+			"reminderTime": "09:00",
+			"timezone": "Europe/Lisbon"
+		}
+	},
+	"load-set-reminder-time:failure": {}
+}

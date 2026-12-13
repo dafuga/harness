@@ -1,0 +1,25 @@
+[
+	{
+		"id": "handle-chief-of-staff:call",
+		"lane": "call",
+		"description": "Verify handle-chief-of-staff returns declared outputs [chiefOfStaffResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"chiefOfStaffRequest"
+		],
+		"expectedOutputFields": [
+			"chiefOfStaffResponse"
+		]
+	},
+	{
+		"id": "handle-chief-of-staff:failure",
+		"lane": "failure",
+		"description": "Verify handle-chief-of-staff honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"chiefOfStaffRequest"
+		]
+	}
+]

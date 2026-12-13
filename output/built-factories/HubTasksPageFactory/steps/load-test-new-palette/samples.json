@@ -1,0 +1,31 @@
+{
+	"load-test-new-palette:call": {
+		"palette-request": {
+			"name": "ocean-test",
+			"baseColor": "#3366ff",
+			"colors": [
+				"#3366ff",
+				"#33cc99"
+			],
+			"count": 5
+		},
+		"mock": true
+	},
+	"load-test-new-palette:failure": {},
+	"load-test-new-palette:transition": {
+		"palette-request": {
+			"name": "forest-transition",
+			"seed": 42,
+			"count": 4
+		},
+		"mock": true
+	},
+	"load-test-new-palette:flow-replay": {
+		"palette-request": [
+			"#ff5733",
+			"#33ff57",
+			"#3357ff"
+		],
+		"mock": true
+	}
+}

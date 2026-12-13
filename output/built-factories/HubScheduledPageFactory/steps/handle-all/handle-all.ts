@@ -1,46 +1,89 @@
-export async function executeHandleAll(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const makeError = (code: string, message: string): Error => {
-    const error = new Error(message) as Error & { code: string };
-    error.code = code;
-    return error;
+export async function executeHandleAll(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const fail = (code: string): never => {
+    const err = new Error(code) as Error & { code: string };
+    err.code = code;
+    throw err;
   };
-  const declared = ["CHAT_REQUEST_FAILED", "SNAPSHOT_UNAVAILABLE", "MISSING_FIELD", "INVALID_INPUT"];
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw makeError("INVALID_INPUT", "Input must be an object");
-  }
-  if (!("all" in input) || input.all === undefined) {
-    throw makeError("MISSING_FIELD", "Missing required field: all");
-  }
-  if (input.all === null) {
-    throw makeError("SNAPSHOT_UNAVAILABLE", "Snapshot is unavailable");
-  }
-  if (!deps || typeof deps.model !== "function") {
-    throw makeError("INVALID_INPUT", "A model dependency is required");
-  }
-  let reply: Record<string, unknown>;
-  try {
-    reply = await deps.model({
-      prompt: "HandleAll: transform the caller-supplied snapshot for the all port and return the all output field.",
-      facts: { ...input },
-    });
-  } catch (caught) {
-    if (caught instanceof Error) {
-      const code = (caught as Error & { code?: unknown }).code;
-      if (typeof code === "string" && declared.includes(code)) {
-        throw caught;
-      }
-      throw makeError("CHAT_REQUEST_FAILED", caught.message || "Model request failed");
+  const hasUnauthorized = (value: unknown, seen: Set<object>): boolean => {
+    if (typeof value === "string") {
+      return value === "UNAUTHORIZED_RESPONSE_DATA";
     }
-    throw makeError("CHAT_REQUEST_FAILED", "Model request failed");
+    if (value === null || typeof value !== "object") {
+      return false;
+    }
+    if (seen.has(value)) {
+      return false;
+    }
+    seen.add(value);
+    if (Array.isArray(value)) {
+      return value.some((entry) => hasUnauthorized(entry, seen));
+    }
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (normalized.includes("unauthorized")) {
+        return true;
+      }
+      if (normalized === "authorized" && entry === false) {
+        return true;
+      }
+      if (normalized === "authorization" && typeof entry === "string" && entry.toLowerCase() === "denied") {
+        return true;
+      }
+      if (hasUnauthorized(entry, seen)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const cloneValid = (value: unknown, active: Set<object>): unknown => {
+    if (value === null || typeof value === "string" || typeof value === "boolean") {
+      return value;
+    }
+    if (typeof value === "number") {
+      if (!Number.isFinite(value)) {
+        return fail("MALFORMED_REQUEST");
+      }
+      return value;
+    }
+    if (typeof value !== "object") {
+      return fail("MALFORMED_REQUEST");
+    }
+    if (active.has(value)) {
+      return fail("MALFORMED_REQUEST");
+    }
+    active.add(value);
+    try {
+      if (Array.isArray(value)) {
+        return value.map((entry) => cloneValid(entry, active));
+      }
+      const out: Record<string, unknown> = {};
+      for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+        if (key.length === 0) {
+          return fail("MALFORMED_REQUEST");
+        }
+        out[key] = cloneValid(entry, active);
+      }
+      return out;
+    } finally {
+      active.delete(value);
+    }
+  };
+  if (input === null || typeof input !== "object" || Array.isArray(input)) {
+    return fail("MALFORMED_REQUEST");
   }
-  if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
-    throw makeError("CHAT_REQUEST_FAILED", "Model reply must be an object");
+  if (!("allRequest" in input)) {
+    return fail("MALFORMED_REQUEST");
   }
-  if (reply.refused === true || reply.refusal === true || reply.refusedAction === true) {
-    throw makeError("INVALID_INPUT", "Action refused");
+  const allRequest: unknown = input.allRequest;
+  if (hasUnauthorized(allRequest, new Set<object>())) {
+    return fail("UNAUTHORIZED_RESPONSE_DATA");
   }
-  if (!("all" in reply) || reply.all === undefined) {
-    throw makeError("CHAT_REQUEST_FAILED", "Model reply is missing required output field: all");
+  if (allRequest === null || typeof allRequest !== "object" || Array.isArray(allRequest)) {
+    return fail("MALFORMED_REQUEST");
   }
-  return { all: reply.all };
+  if (Object.keys(allRequest as Record<string, unknown>).length === 0) {
+    return fail("MALFORMED_REQUEST");
+  }
+  const allResult = cloneValid(allRequest, new Set<object>());
+  return { allResult };
 }

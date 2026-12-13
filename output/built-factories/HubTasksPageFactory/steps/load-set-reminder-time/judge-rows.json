@@ -1,0 +1,25 @@
+[
+	{
+		"id": "load-set-reminder-time:call",
+		"lane": "call",
+		"description": "Verify load-set-reminder-time returns declared outputs [reminder-time-api-request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"reminder-time-request"
+		],
+		"expectedOutputFields": [
+			"reminder-time-api-request"
+		]
+	},
+	{
+		"id": "load-set-reminder-time:failure",
+		"lane": "failure",
+		"description": "Verify load-set-reminder-time honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"reminder-time-request"
+		]
+	}
+]

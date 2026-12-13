@@ -1,0 +1,53 @@
+{
+	"load-v1:call": {
+		"request": {
+			"date": "2026-12-13",
+			"timezone": "Europe/Lisbon",
+			"since": "2026-12-12T22:00:00Z",
+			"entries": [
+				{
+					"source": "calendar",
+					"title": "Morning standup",
+					"startsAt": "2026-12-13T09:00:00Z"
+				},
+				{
+					"source": "tracker",
+					"title": "Overnight updates",
+					"startsAt": "2026-12-13T08:00:00Z"
+				}
+			],
+			"notes": "Local morning sync derived from caller data"
+		}
+	},
+	"load-v1:failure": {},
+	"load-v1:transition": {
+		"request": {
+			"date": "2026-12-13",
+			"timezone": "Europe/Lisbon",
+			"since": "2026-12-12T22:00:00Z",
+			"entries": [
+				{
+					"source": "calendar",
+					"title": "Morning standup",
+					"startsAt": "2026-12-13T09:00:00Z"
+				}
+			],
+			"notes": "Transition replay input"
+		}
+	},
+	"load-v1:flow-replay": {
+		"request": {
+			"date": "2026-12-13",
+			"timezone": "Europe/Lisbon",
+			"since": "2026-12-12T22:00:00Z",
+			"entries": [
+				{
+					"source": "tracker",
+					"title": "Overnight updates",
+					"startsAt": "2026-12-13T08:00:00Z"
+				}
+			],
+			"notes": "Flow replay morning sync input"
+		}
+	}
+}

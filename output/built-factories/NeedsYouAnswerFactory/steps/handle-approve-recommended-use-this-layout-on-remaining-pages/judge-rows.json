@@ -1,0 +1,45 @@
+[
+	{
+		"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:call",
+		"lane": "call",
+		"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages returns declared outputs [approveRecommendedRequest] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData"
+		],
+		"expectedOutputFields": [
+			"approveRecommendedRequest"
+		]
+	},
+	{
+		"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-authorized-data",
+		"lane": "failure",
+		"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MISSING_AUTHORIZED_DATA when authorizedResponseData is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData"
+		]
+	},
+	{
+		"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-malformed-request",
+		"lane": "failure",
+		"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MALFORMED_REQUEST when authorizedResponseData is malformed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData"
+		]
+	},
+	{
+		"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-different-answer",
+		"lane": "failure",
+		"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MISSING_DIFFERENT_ANSWER when authorizedResponseData lacks the different answer.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorizedResponseData"
+		]
+	}
+]

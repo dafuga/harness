@@ -1,45 +1,35 @@
 [
 	{
-		"id": "handle-open-chat3:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for handle-open-chat3; verifies tools, inputs, and output shape.",
+		"id": "handle-open-chat3:call",
+		"lane": "call",
+		"description": "Verify handle-open-chat3 returns declared output openChat3ApiRequest for valid openChat3Request.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"openChat3",
-			"HomeChatInput"
+			"openChat3Request"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"HomeChatReceipt"
+			"openChat3ApiRequest"
 		]
 	},
 	{
-		"id": "handle-open-chat3:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for handle-open-chat3; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-open-chat3:failure",
+		"lane": "failure",
+		"description": "Verify handle-open-chat3 honors failurePolicy stop on MALFORMED_REQUEST for malformed openChat3Request.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"openChat3",
-			"HomeChatInput"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"HomeChatReceipt"
+			"openChat3Request"
 		]
 	},
 	{
-		"id": "handle-open-chat3:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for handle-open-chat3; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
+		"id": "handle-open-chat3:failure-unauthorized-response-data",
+		"lane": "failure",
+		"description": "Verify handle-open-chat3 honors failurePolicy stop on UNAUTHORIZED_RESPONSE_DATA for openChat3Request containing unauthorized response data.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"openChat3",
-			"HomeChatInput"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
+			"openChat3Request"
+		]
 	}
 ]

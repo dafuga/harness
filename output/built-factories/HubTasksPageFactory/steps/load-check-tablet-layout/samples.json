@@ -1,0 +1,42 @@
+{
+	"load-check-tablet-layout:call": {
+		"tablet-layout-request": {
+			"viewport": {
+				"width": 768,
+				"height": 1024
+			},
+			"orientation": "portrait",
+			"device": "tablet",
+			"sections": [
+				{
+					"id": "header",
+					"width": 768,
+					"height": 72
+				},
+				{
+					"id": "hero",
+					"width": 768,
+					"height": 320
+				},
+				{
+					"id": "content",
+					"width": 768,
+					"height": 480
+				},
+				{
+					"id": "footer",
+					"width": 768,
+					"height": 64
+				}
+			],
+			"crops": [
+				{
+					"id": "hero-crop",
+					"width": 768,
+					"height": 320
+				}
+			]
+		}
+	},
+	"load-check-tablet-layout:failure": {}
+}

@@ -1,0 +1,45 @@
+[
+	{
+		"id": "load-test-new-palette:call",
+		"lane": "call",
+		"description": "Verify load-test-new-palette returns declared outputs [paletteTestResult] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"testNewPalette"
+		],
+		"expectedOutputFields": [
+			"paletteTestResult"
+		]
+	},
+	{
+		"id": "load-test-new-palette:failure",
+		"lane": "failure",
+		"description": "Verify load-test-new-palette honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"testNewPalette"
+		]
+	},
+	{
+		"id": "load-test-new-palette:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"testNewPalette"
+		]
+	},
+	{
+		"id": "load-test-new-palette:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against AgentsFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"testNewPalette"
+		]
+	}
+]

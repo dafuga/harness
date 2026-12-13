@@ -1,56 +1,75 @@
-const DECLARED_ERRORS: readonly string[] = ["CHAT_REQUEST_FAILED", "SNAPSHOT_UNAVAILABLE", "MISSING_FIELD", "INVALID_INPUT"];
-function makeError(code: string, message: string): Error {
-  const err = new Error(message);
-  (err as unknown as { code: string }).code = code;
-  return err;
-}
-function isDeclared(code: unknown): code is string {
-  return typeof code === "string" && DECLARED_ERRORS.includes(code);
-}
-export async function executeLoadAfternoonCheck(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw makeError("INVALID_INPUT", "Input must be an object containing afternoonCheck.");
+export async function executeLoadAfternoonCheck(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const makeError = (code: string, message: string): Error & { code: string } => {
+    const err = new Error(message) as Error & { code: string };
+    err.code = code;
+    return err;
+  };
+  const malformed = (): never => {
+    throw makeError('MALFORMED_REQUEST', 'afternoonCheckRequest is required and must be a non-empty string, object, or array');
+  };
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    malformed();
   }
-  if (!("afternoonCheck" in input) || input.afternoonCheck === undefined || input.afternoonCheck === null) {
-    throw makeError("MISSING_FIELD", "Missing required field: afternoonCheck.");
+  if (!Object.prototype.hasOwnProperty.call(input, 'afternoonCheckRequest')) {
+    malformed();
   }
-  const afternoonCheck: unknown = input.afternoonCheck;
-  if (typeof afternoonCheck === "string" && afternoonCheck.trim() === "") {
-    throw makeError("INVALID_INPUT", "afternoonCheck must not be empty.");
+  const request: unknown = input.afternoonCheckRequest;
+  if (request === undefined || request === null) {
+    malformed();
   }
-  if (typeof afternoonCheck !== "string" && typeof afternoonCheck !== "object") {
-    throw makeError("INVALID_INPUT", "afternoonCheck must be a snapshot string or object.");
-  }
-  if (!deps || typeof deps.model !== "function") {
-    throw makeError("CHAT_REQUEST_FAILED", "Model dependency is unavailable.");
-  }
-  let reply: Record<string, unknown>;
-  try {
-    reply = await deps.model({
-      prompt: "Load the afternoon check from the caller-supplied snapshot and return the afternoonCheck output.",
-      facts: { afternoonCheck },
-    });
-  } catch (err) {
-    const code = (err as unknown as { code?: unknown } | null)?.code;
-    if (isDeclared(code)) {
-      throw err;
+  if (typeof request === 'string') {
+    if (request.trim().length === 0) {
+      malformed();
     }
-    const message = err instanceof Error ? err.message : "Model call failed.";
-    throw makeError("CHAT_REQUEST_FAILED", message);
+    return { afternoonCheckResult: { request: request.trim() } };
   }
-  if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
-    throw makeError("INVALID_INPUT", "Model reply must be an object.");
+  if (typeof request !== 'object') {
+    malformed();
   }
-  if (reply.refused === true || (typeof reply.error === "string" && reply.error !== "")) {
-    const code = isDeclared(reply.error) ? (reply.error as string) : "INVALID_INPUT";
-    const message = typeof reply.message === "string" && reply.message !== "" ? reply.message : "Model refused the afternoonCheck request.";
-    throw makeError(code, message);
+  if (Array.isArray(request)) {
+    if (request.length === 0) {
+      malformed();
+    }
+  } else if (Object.keys(request as Record<string, unknown>).length === 0) {
+    malformed();
   }
-  if (!("afternoonCheck" in reply) || reply.afternoonCheck === undefined || reply.afternoonCheck === null) {
-    throw makeError("MISSING_FIELD", "Model reply is missing required field: afternoonCheck.");
-  }
-  if (typeof reply.afternoonCheck === "string" && reply.afternoonCheck.trim() === "") {
-    throw makeError("MISSING_FIELD", "Model reply afternoonCheck must not be empty.");
-  }
-  return { afternoonCheck: reply.afternoonCheck };
+  const unauthorizedKeys = new Set([
+    'unauthorizedResponseData',
+    '__unauthorizedResponseData',
+    'apiKey',
+    'apikey',
+    'secret',
+    'password',
+    'accessToken',
+    'token',
+    'authorization',
+    'credential',
+    'credentials'
+  ]);
+  const seen = new Set<unknown>();
+  const cloneDerived = (value: unknown): unknown => {
+    if (value === null || typeof value !== 'object') {
+      return value;
+    }
+    if (seen.has(value)) {
+      malformed();
+    }
+    seen.add(value);
+    if (Array.isArray(value)) {
+      const arr: unknown[] = value.map((item) => cloneDerived(item));
+      seen.delete(value);
+      return arr;
+    }
+    const out: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+      if (unauthorizedKeys.has(key)) {
+        throw makeError('UNAUTHORIZED_RESPONSE_DATA', 'afternoonCheckRequest contains unauthorized response data');
+      }
+      out[key] = cloneDerived(val);
+    }
+    seen.delete(value);
+    return out;
+  };
+  const derived = cloneDerived(request);
+  return { afternoonCheckResult: derived };
 }

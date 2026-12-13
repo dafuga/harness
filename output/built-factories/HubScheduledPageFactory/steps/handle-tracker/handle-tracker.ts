@@ -1,54 +1,75 @@
-function makeError(code: string, message: string): Error {
+function fail(code: string, message: string): never {
   const err = new Error(message) as Error & { code: string };
   err.code = code;
-  return err;
+  throw err;
 }
-const DECLARED: ReadonlySet<string> = new Set(["CHAT_REQUEST_FAILED", "SNAPSHOT_UNAVAILABLE", "MISSING_FIELD", "INVALID_INPUT"]);
-function declaredCode(value: unknown): string | undefined {
-  return typeof value === "string" && DECLARED.has(value) ? value : undefined;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-export async function executeHandleTracker(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw makeError("INVALID_INPUT", "input must be an object");
+
+function cloneValue(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => cloneValue(item));
   }
-  const tracker: unknown = input["tracker"];
-  if (tracker === undefined || tracker === null || tracker === "") {
-    throw makeError("MISSING_FIELD", "tracker is required");
-  }
-  if (!deps || typeof deps.model !== "function") {
-    throw makeError("CHAT_REQUEST_FAILED", "model is unavailable");
-  }
-  let reply: Record<string, unknown>;
-  try {
-    reply = await deps.model({
-      prompt: "Handle the supplied tracker snapshot. Return an object with exactly the tracker field containing the handled tracker.",
-      facts: { tracker },
-    });
-  } catch (e) {
-    const code = declaredCode((e as { code?: unknown } | null | undefined)?.code);
-    if (code) {
-      throw e;
+  if (isRecord(value)) {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value)) {
+      out[key] = cloneValue(value[key]);
     }
-    const message = e instanceof Error ? e.message : "model call failed";
-    throw makeError("CHAT_REQUEST_FAILED", message);
+    return out;
   }
-  if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
-    throw makeError("CHAT_REQUEST_FAILED", "model reply must be an object");
+  return value;
+}
+
+const UNAUTHORIZED_KEYS = [
+  'unauthorizedResponseData',
+  'rawResponseData',
+  'responseData',
+];
+
+function containsUnauthorizedKey(value: unknown): boolean {
+  if (Array.isArray(value)) {
+    return value.some((item) => containsUnauthorizedKey(item));
   }
-  const errorValue: unknown = reply["error"];
-  if (typeof errorValue === "string" && errorValue !== "") {
-    throw makeError(declaredCode(errorValue) ?? "CHAT_REQUEST_FAILED", errorValue);
+  if (isRecord(value)) {
+    for (const key of Object.keys(value)) {
+      if (UNAUTHORIZED_KEYS.includes(key)) return true;
+      if (containsUnauthorizedKey(value[key])) return true;
+    }
   }
-  if (errorValue && typeof errorValue === "object" && !Array.isArray(errorValue)) {
-    const code = declaredCode((errorValue as Record<string, unknown>)["code"]);
-    throw makeError(code ?? "CHAT_REQUEST_FAILED", code ?? "model refused the request");
+  return false;
+}
+
+export async function executeHandleTracker(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!isRecord(input)) {
+    fail('MALFORMED_REQUEST', 'Input must be an object containing trackerRequest.');
   }
-  if (reply["refused"] === true || reply["status"] === "refused" || reply["action"] === "refuse" || reply["action"] === "refused") {
-    const code = declaredCode(reply["code"]);
-    throw makeError(code ?? "INVALID_INPUT", "request was refused");
+  const trackerRequest = (input as Record<string, unknown>).trackerRequest;
+  if (trackerRequest === undefined || trackerRequest === null) {
+    fail('MALFORMED_REQUEST', 'Missing required input: trackerRequest.');
   }
-  if (!("tracker" in reply) || reply["tracker"] === undefined || reply["tracker"] === null || reply["tracker"] === "") {
-    throw makeError("MISSING_FIELD", "model reply is missing tracker");
+  if (typeof trackerRequest === 'string') {
+    if (trackerRequest.trim().length === 0) {
+      fail('MALFORMED_REQUEST', 'trackerRequest must not be empty.');
+    }
+    const trackerResult = {
+      handled: true,
+      status: 'ok',
+      request: trackerRequest,
+    };
+    return { trackerResult };
   }
-  return { tracker: reply["tracker"] };
+  if (!isRecord(trackerRequest)) {
+    fail('MALFORMED_REQUEST', 'trackerRequest must be an object or a non-empty string.');
+  }
+  if (containsUnauthorizedKey(trackerRequest)) {
+    fail('UNAUTHORIZED_RESPONSE_DATA', 'trackerRequest contains unauthorized response data.');
+  }
+  const trackerResult = {
+    handled: true,
+    status: 'ok',
+    request: cloneValue(trackerRequest),
+  };
+  return { trackerResult };
 }

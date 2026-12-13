@@ -1,0 +1,29 @@
+{
+	"handle-work-scope:call": {
+		"workScopeRequest": {
+			"method": "GET",
+			"path": "/api/hub-home",
+			"authorizedResponse": {
+				"status": 200,
+				"body": {
+					"user": {
+						"id": "user-1",
+						"displayName": "Daniel"
+					},
+					"widgets": [
+						{
+							"type": "tracker",
+							"title": "Tasks"
+						},
+						{
+							"type": "calendar",
+							"title": "Today"
+						}
+					],
+					"updatedAt": "2026-12-13T00:00:00.000Z"
+				}
+			}
+		}
+	},
+	"handle-work-scope:failure": {}
+}

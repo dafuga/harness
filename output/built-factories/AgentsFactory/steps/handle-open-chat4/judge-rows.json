@@ -1,0 +1,26 @@
+[
+	{
+		"id": "handle-open-chat4:call",
+		"lane": "call",
+		"description": "Verify handle-open-chat4 returns declared outputs [openChat4Request] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"openChat4"
+		],
+		"expectedOutputFields": [
+			"openChat4Request"
+		]
+	},
+	{
+		"id": "handle-open-chat4:failure",
+		"lane": "failure",
+		"description": "Verify handle-open-chat4 honors failurePolicy (stop) on MALFORMED_REQUEST error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"openChat4"
+		],
+		"expectedOutputFields": []
+	}
+]

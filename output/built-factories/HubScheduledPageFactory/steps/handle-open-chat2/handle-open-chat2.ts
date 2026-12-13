@@ -1,117 +1,68 @@
-type AnyRecord = Record<string, unknown>;
+type ServiceError = Error & { code: string };
 
-function makeError(code: string, message: string): Error {
-  const err = new Error(message) as Error & { code: string };
-  err.code = code;
-  return err;
+function serviceError(code: string, message: string): ServiceError {
+  const error = new Error(message) as ServiceError;
+  error.code = code;
+  return error;
 }
 
-function isPlainObject(value: unknown): value is AnyRecord {
+function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-const DECLARED_ERRORS: string[] = ['CHAT_REQUEST_FAILED', 'SNAPSHOT_UNAVAILABLE', 'MISSING_FIELD', 'INVALID_INPUT'];
-
-function declaredCode(value: unknown, fallback: string): string {
-  return typeof value === 'string' && DECLARED_ERRORS.includes(value) ? value : fallback;
-}
-
-export async function executeHandleOpenChat2(input: Record<string, unknown>, deps: { tools: Record<string, (input: Record<string, unknown>) => Promise<Record<string, unknown>>>; model: (request: { prompt: string; facts: Record<string, unknown> }) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isPlainObject(input)) {
-    throw makeError('INVALID_INPUT', 'Input must be an object');
+export async function executeHandleOpenChat2(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!isRecord(input)) {
+    throw serviceError('MALFORMED_REQUEST', 'Input must be an object containing openChat2Request.');
   }
-  const facts: AnyRecord = {};
-  for (const key of Object.keys(input)) {
-    if (key !== '$model') {
-      facts[key] = input[key];
+  const request = input.openChat2Request;
+  if (!isRecord(request)) {
+    throw serviceError('MALFORMED_REQUEST', 'openChat2Request is required and must be an object.');
+  }
+  const unauthorizedKeys = ['apiKey', 'apikey', 'secret', 'password', 'accessToken', 'refreshToken', 'authorization', 'cookie', 'privateKey'];
+  for (const key of unauthorizedKeys) {
+    if (key in request) {
+      throw serviceError('UNAUTHORIZED_RESPONSE_DATA', 'openChat2Request contains unauthorized data: ' + key + '.');
     }
   }
-  if (!('openChat2' in facts) || facts['openChat2'] === undefined || facts['openChat2'] === null) {
-    throw makeError('MISSING_FIELD', 'Missing required field: openChat2');
+  const promptRaw = request.prompt ?? request.message ?? request.text;
+  if (typeof promptRaw !== 'string' || promptRaw.trim().length === 0) {
+    throw serviceError('MALFORMED_REQUEST', 'openChat2Request.prompt is required and must be a non-empty string.');
   }
-  if (!('HomeChatInput' in facts) || facts['HomeChatInput'] === undefined || facts['HomeChatInput'] === null) {
-    throw makeError('MISSING_FIELD', 'Missing required field: HomeChatInput');
-  }
-  const openChat2 = facts['openChat2'];
-  if (typeof openChat2 === 'string') {
-    if (openChat2.trim().length === 0) {
-      throw makeError('INVALID_INPUT', 'openChat2 must not be empty');
-    }
-  } else if (!isPlainObject(openChat2)) {
-    throw makeError('INVALID_INPUT', 'openChat2 must be a string or an object');
-  }
-  const homeChatInput = facts['HomeChatInput'];
-  if (!isPlainObject(homeChatInput)) {
-    throw makeError('INVALID_INPUT', 'HomeChatInput must be an object');
-  }
-  if ('message' in homeChatInput && homeChatInput['message'] !== undefined && typeof homeChatInput['message'] !== 'string') {
-    throw makeError('INVALID_INPUT', 'HomeChatInput.message must be a string');
-  }
-  if ('sessionId' in homeChatInput && homeChatInput['sessionId'] !== undefined && typeof homeChatInput['sessionId'] !== 'string') {
-    throw makeError('INVALID_INPUT', 'HomeChatInput.sessionId must be a string');
-  }
-  let reply: unknown;
-  try {
-    reply = await deps.model({
-      prompt: 'HandleOpenChat2: POST /api/hub-home/chat with HomeChatInput for the openChat2 port. Return an object whose only key is HomeChatReceipt containing the chat receipt. If the request is refused or fails, return an error field with a declared error code.',
-      facts,
-    });
-  } catch (err) {
-    if (err instanceof Error) {
-      const code = (err as Error & { code?: unknown }).code;
-      if (typeof code === 'string' && DECLARED_ERRORS.includes(code)) {
-        throw err;
+  const body: Record<string, unknown> = { prompt: promptRaw.trim() };
+  const stringFields = ['sessionId', 'conversationId', 'pageId', 'hubId', 'chatId'];
+  for (const field of stringFields) {
+    const value = request[field];
+    if (value !== undefined) {
+      if (typeof value !== 'string' || value.trim().length === 0) {
+        throw serviceError('MALFORMED_REQUEST', 'openChat2Request.' + field + ' must be a non-empty string when supplied.');
       }
-      if (typeof code === 'string' && code.length > 0) {
-        throw makeError('CHAT_REQUEST_FAILED', err.message || 'Chat request failed');
-      }
-      throw makeError('CHAT_REQUEST_FAILED', err.message || 'Chat request failed');
+      body[field] = value.trim();
     }
-    throw makeError('CHAT_REQUEST_FAILED', 'Chat request failed');
   }
-  if (!isPlainObject(reply)) {
-    throw makeError('INVALID_INPUT', 'Model reply must be an object');
+  if (request.context !== undefined) {
+    if (!isRecord(request.context) && !Array.isArray(request.context)) {
+      throw serviceError('MALFORMED_REQUEST', 'openChat2Request.context must be an object or array when supplied.');
+    }
+    body.context = request.context;
   }
-  const hasReceipt = 'HomeChatReceipt' in reply && reply['HomeChatReceipt'] !== undefined && reply['HomeChatReceipt'] !== null;
-  const status = typeof reply['status'] === 'string' ? reply['status'] : '';
-  const isRefused =
-    reply['refused'] === true ||
-    reply['ok'] === false ||
-    status === 'refused' ||
-    status === 'error' ||
-    status === 'failed' ||
-    ((typeof reply['error'] === 'string' || typeof reply['refusal'] === 'string') && !hasReceipt) ||
-    (typeof reply['code'] === 'string' && !hasReceipt);
-  if (isRefused) {
-    const rawCode =
-      typeof reply['error'] === 'string'
-        ? reply['error']
-        : typeof reply['code'] === 'string'
-          ? reply['code']
-          : typeof reply['errorCode'] === 'string'
-            ? reply['errorCode']
-            : typeof reply['error_code'] === 'string'
-              ? reply['error_code']
-              : 'CHAT_REQUEST_FAILED';
-    const reason =
-      typeof reply['reason'] === 'string'
-        ? reply['reason']
-        : typeof reply['message'] === 'string'
-          ? reply['message']
-          : typeof reply['refusal'] === 'string'
-            ? reply['refusal']
-            : 'Chat request refused';
-    throw makeError(declaredCode(rawCode, 'CHAT_REQUEST_FAILED'), reason);
+  if (request.messages !== undefined) {
+    if (!Array.isArray(request.messages)) {
+      throw serviceError('MALFORMED_REQUEST', 'openChat2Request.messages must be an array when supplied.');
+    }
+    body.messages = request.messages;
   }
-  if (!('HomeChatReceipt' in reply) || reply['HomeChatReceipt'] === undefined) {
-    throw makeError('MISSING_FIELD', 'Model reply is missing required field: HomeChatReceipt');
+  if (request.metadata !== undefined) {
+    if (!isRecord(request.metadata)) {
+      throw serviceError('MALFORMED_REQUEST', 'openChat2Request.metadata must be an object when supplied.');
+    }
+    body.metadata = request.metadata;
   }
-  if (reply['HomeChatReceipt'] === null) {
-    throw makeError('MISSING_FIELD', 'Model reply is missing required field: HomeChatReceipt');
-  }
-  const receipt = reply['HomeChatReceipt'];
-  if (isPlainObject(receipt) && Object.keys(receipt).length === 0) {
-    throw makeError('INVALID_INPUT', 'HomeChatReceipt must not be empty');
-  }
-  return { HomeChatReceipt: receipt };
+  const openChat2ApiRequest = {
+    method: 'POST',
+    url: '/api/hub-home/chat',
+    path: '/api/hub-home/chat',
+    headers: { 'content-type': 'application/json' },
+    body,
+  };
+  return { openChat2ApiRequest };
 }

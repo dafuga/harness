@@ -1,22 +1,9 @@
 {
-	"handle-download:ai-success": {
-		"$model": {
-			"reply": {
-				"download": "hub-home.json"
-			}
+	"handle-download:call": {
+		"download": {
+			"method": "GET",
+			"path": "/api/hub-home"
 		}
 	},
-	"handle-download:ai-refused": {
-		"$model": {
-			"reply": {
-				"refused": true,
-				"reason": "Download refused by policy"
-			}
-		}
-	},
-	"handle-download:ai-failure": {
-		"$model": {
-			"error": "MODEL_FAILURE"
-		}
-	}
+	"handle-download:failure": {}
 }

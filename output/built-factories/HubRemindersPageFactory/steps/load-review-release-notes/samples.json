@@ -1,73 +1,16 @@
 {
-	"load-review-release-notes:ai-success": {
-		"snapshot": {
-			"reminders": [
-				{
-					"id": "rem-review-release-notes-1",
-					"kind": "release-notes",
-					"channel": "Review",
-					"title": "Review release notes",
-					"body": "Review the draft release notes before publishing.",
-					"state": "pending"
-				},
-				{
-					"id": "rem-review-standup-1",
-					"kind": "reminder",
-					"channel": "Review",
-					"title": "Review standup",
-					"body": "Join the standup.",
-					"state": "pending"
-				}
-			]
-		},
-		"$model": {
-			"reply": {
-				"reviewReleaseNotes": {
-					"id": "rem-review-release-notes-1",
-					"kind": "release-notes",
-					"channel": "Review",
-					"title": "Review release notes",
-					"body": "Review the draft release notes before publishing.",
-					"state": "pending"
-				}
+	"load-review-release-notes:call": {
+		"reviewReleaseNotes": [
+			{
+				"version": "1.2.0",
+				"date": "2026-01-15",
+				"title": "Bug fixes and performance improvements",
+				"notes": [
+					"Fixed login timeout on slow connections",
+					"Improved dashboard load time"
+				]
 			}
-		}
+		]
 	},
-	"load-review-release-notes:ai-refused": {
-		"snapshot": {
-			"reminders": [
-				{
-					"id": "rem-review-release-notes-1",
-					"kind": "release-notes",
-					"channel": "Review",
-					"title": "Review release notes",
-					"body": "Review the draft release notes before publishing.",
-					"state": "pending"
-				}
-			]
-		},
-		"$model": {
-			"reply": {
-				"error": "forbidden",
-				"reviewReleaseNotes": null
-			}
-		}
-	},
-	"load-review-release-notes:ai-failure": {
-		"snapshot": {
-			"reminders": [
-				{
-					"id": "rem-review-release-notes-1",
-					"kind": "release-notes",
-					"channel": "Review",
-					"title": "Review release notes",
-					"body": "Review the draft release notes before publishing.",
-					"state": "pending"
-				}
-			]
-		},
-		"$model": {
-			"error": "MODEL_BUDGET_EXCEEDED"
-		}
-	}
+	"load-review-release-notes:failure": {}
 }

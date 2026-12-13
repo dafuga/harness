@@ -1,0 +1,11 @@
+{
+	"handle-open-chat4:call": {
+		"openChat4": {
+			"chatId": "chat-42",
+			"prompt": "Open chat"
+		}
+	},
+	"handle-open-chat4:failure": {
+		"openChat4": null
+	}
+}

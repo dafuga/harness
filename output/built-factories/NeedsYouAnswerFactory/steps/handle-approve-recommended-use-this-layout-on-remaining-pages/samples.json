@@ -1,0 +1,19 @@
+{
+	"handle-approve-recommended-use-this-layout-on-remaining-pages:call": {
+		"authorizedResponseData": {
+			"differentAnswer": "Use this layout on remaining pages",
+			"decisionId": "tracker-decision-123",
+			"itemId": "tracker-item-456"
+		}
+	},
+	"handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-authorized-data": {},
+	"handle-approve-recommended-use-this-layout-on-remaining-pages:failure-malformed-request": {
+		"authorizedResponseData": "not-an-object"
+	},
+	"handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-different-answer": {
+		"authorizedResponseData": {
+			"decisionId": "tracker-decision-123",
+			"itemId": "tracker-item-456"
+		}
+	}
+}

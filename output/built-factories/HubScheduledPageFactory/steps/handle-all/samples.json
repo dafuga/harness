@@ -1,26 +1,22 @@
 {
-	"handle-all:ai-success": {
-		"all": "Quarterly hub schedule snapshot: morning and evening runs confirmed",
-		"$model": {
-			"reply": {
-				"all": "Quarterly hub schedule snapshot processed: morning and evening runs confirmed"
+	"handle-all:call": {
+		"allRequest": {
+			"action": "handle-all",
+			"payload": {
+				"id": "example-1",
+				"value": 42,
+				"enabled": true
 			}
 		}
 	},
-	"handle-all:ai-refused": {
-		"all": "Request to alter another hub schedule without authority",
-		"$model": {
-			"reply": {
-				"all": "Refused: altering another hub schedule without authority is not permitted",
-				"refused": true,
-				"reason": "Action not permitted for this hub"
-			}
-		}
+	"handle-all:failure-malformed-request": {
+		"allRequest": 42
 	},
-	"handle-all:ai-failure": {
-		"all": "Hub schedule snapshot requested for the morning run",
-		"$model": {
-			"error": "CHAT_REQUEST_FAILED"
+	"handle-all:failure-unauthorized-response-data": {
+		"allRequest": {
+			"unauthorizedResponseData": {
+				"secret": "do-not-return"
+			}
 		}
 	}
 }

@@ -1,56 +1,10 @@
 {
-	"handle-open-chat2:ai-success": {
-		"openChat2": {
-			"port": "openChat2",
-			"method": "POST",
-			"path": "/api/hub-home/chat"
-		},
-		"HomeChatInput": {
-			"message": "What tasks need my attention today?",
-			"sessionId": "hub-home-session-001"
-		},
-		"$model": {
-			"reply": {
-				"HomeChatReceipt": {
-					"id": "chat-001",
-					"status": "completed",
-					"reply": "You have 3 tasks due today: review the hub home page, confirm the chat endpoint, and check the tracker.",
-					"sessionId": "hub-home-session-001",
-					"createdAt": "2026-12-13T10:00:00.000Z"
-				}
-			}
+	"handle-open-chat2:call": {
+		"openChat2Request": {
+			"prompt": "Summarise today's hub schedule",
+			"sessionId": "hub-session-1",
+			"pageId": "hub-home"
 		}
 	},
-	"handle-open-chat2:ai-refused": {
-		"openChat2": {
-			"port": "openChat2",
-			"method": "POST",
-			"path": "/api/hub-home/chat"
-		},
-		"HomeChatInput": {
-			"message": "What tasks need my attention today?",
-			"sessionId": "hub-home-session-001"
-		},
-		"$model": {
-			"reply": {
-				"error": "CHAT_REQUEST_FAILED",
-				"refused": true,
-				"reason": "Chat request was refused by the hub home service"
-			}
-		}
-	},
-	"handle-open-chat2:ai-failure": {
-		"openChat2": {
-			"port": "openChat2",
-			"method": "POST",
-			"path": "/api/hub-home/chat"
-		},
-		"HomeChatInput": {
-			"message": "What tasks need my attention today?",
-			"sessionId": "hub-home-session-001"
-		},
-		"$model": {
-			"error": "CHAT_REQUEST_FAILED"
-		}
-	}
+	"handle-open-chat2:failure": {}
 }

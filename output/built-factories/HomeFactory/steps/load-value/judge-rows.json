@@ -1,0 +1,45 @@
+[
+	{
+		"id": "load-value:call",
+		"lane": "call",
+		"description": "Verify load-value returns declared outputs [value] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"hubHome"
+		],
+		"expectedOutputFields": [
+			"value"
+		]
+	},
+	{
+		"id": "load-value:failure",
+		"lane": "failure",
+		"description": "Verify load-value honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"hubHome"
+		]
+	},
+	{
+		"id": "load-value:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [loaded, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"hubHome"
+		]
+	},
+	{
+		"id": "load-value:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against HomeFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"hubHome"
+		]
+	}
+]

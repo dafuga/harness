@@ -1,42 +1,25 @@
 [
 	{
-		"id": "load-weekly-notes:ai-success",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays success for load-weekly-notes; verifies tools, inputs, and output shape.",
+		"id": "load-weekly-notes:call",
+		"lane": "call",
+		"description": "Verify load-weekly-notes returns declared outputs [weeklyNotesResult] for valid inputs.",
 		"scenario": "success",
-		"checkMode": "tools-inputs-shape",
+		"checkMode": "contract",
 		"inputs": [
-			"weeklyNotes"
+			"weeklyNotesRequest"
 		],
-		"expectedTools": [],
 		"expectedOutputFields": [
-			"weeklyNotes"
+			"weeklyNotesResult"
 		]
 	},
 	{
-		"id": "load-weekly-notes:ai-refused",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays refused action for load-weekly-notes; verifies guard refusal and output shape.",
-		"scenario": "refused-action",
-		"checkMode": "tools-inputs-shape",
+		"id": "load-weekly-notes:failure",
+		"lane": "failure",
+		"description": "Verify load-weekly-notes honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
 		"inputs": [
-			"weeklyNotes"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": [
-			"weeklyNotes"
+			"weeklyNotesRequest"
 		]
-	},
-	{
-		"id": "load-weekly-notes:ai-failure",
-		"lane": "ai-replay",
-		"description": "Scripted fake model replays model failure for load-weekly-notes; verifies failure policy handling.",
-		"scenario": "model-failure",
-		"checkMode": "tools-inputs-shape",
-		"inputs": [
-			"weeklyNotes"
-		],
-		"expectedTools": [],
-		"expectedOutputFields": []
 	}
 ]

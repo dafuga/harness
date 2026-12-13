@@ -1,0 +1,25 @@
+[
+	{
+		"id": "handle-work-scope:call",
+		"lane": "call",
+		"description": "Verify handle-work-scope returns declared outputs [workScopeResponse] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"workScopeRequest"
+		],
+		"expectedOutputFields": [
+			"workScopeResponse"
+		]
+	},
+	{
+		"id": "handle-work-scope:failure",
+		"lane": "failure",
+		"description": "Verify handle-work-scope honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"workScopeRequest"
+		]
+	}
+]
