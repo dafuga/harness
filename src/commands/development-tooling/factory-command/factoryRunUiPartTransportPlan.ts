@@ -50,21 +50,40 @@ const scp = ['scp', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
 /** Build the fixed argv sequence. Pure: validates tokens, spawns nothing. */
 export function buildUiPartTransportPlan(
 	input: UiPartTransportInput,
-	options: { stageDir: string; remoteRepoDir?: string }
+	options: { stageDir: string; localRepoRoot?: string; remoteRepoDir?: string }
 ): UiPartTransportPlan {
 	const manifest = verifyUiPartProof(input);
 	const stageDir = checkUiPartTransportStageDir(options.stageDir);
+	const localRepoRoot = checkUiPartTransportLocalRepoRoot(options.localRepoRoot ?? process.cwd());
 	const remoteRepoDir = checkUiPartTransportRepoDir(
 		options.remoteRepoDir ?? UI_PART_DEFAULT_REMOTE_REPO_DIR
 	);
 	const stage = remoteStage(manifest);
 	const homeStage = `"$HOME/${stage}"`;
+	const planRef = `refs/harness/ui-plans/${manifest.runId}`;
+	const pushPlan = [
+		'git',
+		'-C',
+		localRepoRoot,
+		'-c',
+		'core.hooksPath=/dev/null',
+		'-c',
+		'core.sshCommand=ssh -o BatchMode=yes -o ConnectTimeout=5',
+		'push',
+		'--no-verify',
+		'--receive-pack=git -c core.hooksPath=/dev/null receive-pack',
+		'--',
+		`${UI_PART_TRANSPORT_HOST}:${remoteRepoDir}`,
+		`${manifest.planCommit}:${planRef}`
+	];
 	const remoteRun =
 		`cd "$HOME/${remoteRepoDir}" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}`;
+	const cleanup = `git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} && rm -rf -- ${homeStage}`;
 	const steps: UiPartTransportStep[] = [
 		{ id: 'mkdir-remote', argv: hostWork([...ssh, `mkdir -p ${homeStage}`]) },
+		{ id: 'push-plan-commit', argv: hostWork(pushPlan) },
 		{
 			id: 'push-bundle',
 			argv: hostWork([
@@ -87,9 +106,9 @@ export function buildUiPartTransportPlan(
 				join(stageDir, 'returned') + sep
 			])
 		},
-		{ id: 'cleanup-remote', argv: hostWork([...ssh, `rm -rf -- ${homeStage}`]) }
+		{ id: 'cleanup-remote', argv: hostWork([...ssh, cleanup]) }
 	];
-	return { manifest, stageDir, remoteRepoDir, steps };
+	return { manifest, stageDir, localRepoRoot, remoteRepoDir, steps };
 }
 
 function writeStaged(stageDir: string, name: string, text: string) {
@@ -103,7 +122,7 @@ function writeStaged(stageDir: string, name: string, text: string) {
 /** Stage bundle+manifest+request under an isolated local temp root. */
 export function stageUiPartBundle(
 	input: UiPartTransportInput,
-	options: { stageDir?: string; remoteRepoDir?: string } = {}
+	options: { stageDir?: string; localRepoRoot?: string; remoteRepoDir?: string } = {}
 ): { stageDir: string; manifest: UiPartTransportManifest; plan: UiPartTransportPlan } {
 	const manifest = verifyUiPartProof(input);
 	const stageDir = options.stageDir
@@ -132,7 +151,11 @@ export function stageUiPartBundle(
 	};
 	writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');
 	mkdirSync(join(stageDir, 'returned'));
-	const plan = buildUiPartTransportPlan(input, { stageDir, remoteRepoDir: options.remoteRepoDir });
+	const plan = buildUiPartTransportPlan(input, {
+		stageDir,
+		localRepoRoot: options.localRepoRoot,
+		remoteRepoDir: options.remoteRepoDir
+	});
 	requireTransport(isDeepStrictEqual(plan.manifest, manifest), 'Plan manifest drift');
 	return { stageDir, manifest, plan };
 }
@@ -164,6 +187,18 @@ export function checkUiPartTransportStageDir(stageDir: string): string {
 		basename(resolved).startsWith('harness-ui-part-transport-'),
 		'Stage dir name refused'
 	);
+	return resolved;
+}
+
+export function checkUiPartTransportLocalRepoRoot(repoRoot: string): string {
+	requireTransport(
+		typeof repoRoot === 'string' && repoRoot.startsWith(sep),
+		'Local repo root must be absolute'
+	);
+	const controls = [...repoRoot].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
+	requireTransport(!controls, 'Local repo root has control characters');
+	const resolved = resolve(repoRoot);
+	requireTransport(resolved !== sep, 'Local repo root too shallow');
 	return resolved;
 }
 

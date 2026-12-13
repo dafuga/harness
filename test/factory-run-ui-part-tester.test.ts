@@ -411,7 +411,7 @@ test('classifies transport failures into finite secret-safe stages without leaki
 		);
 	const stepRunner = (failOnStep: number) => {
 		let count = 0;
-		return vi.fn(async () => ({
+		return vi.fn(async (_argv: string[]) => ({
 			exitCode: ++count === failOnStep ? 1 : 0,
 			stdout: '',
 			stderr: secret
@@ -426,11 +426,19 @@ test('classifies transport failures into finite secret-safe stages without leaki
 	const mkdirErr = await runTransport(bag, { runner: stepRunner(1), env: {} });
 	expect(mkdirErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
 
-	const pushErr = await runTransport(bag, { runner: stepRunner(2), env: {} });
+	const pushPlanRunner = stepRunner(2);
+	const pushPlanErr = await runTransport(bag, { runner: pushPlanRunner, env: {} });
+	expect(pushPlanErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
+	expect((pushPlanErr as Error).message).toContain('[stage=host]');
+	expect(pushPlanRunner.mock.calls[1]?.[0]).toEqual(
+		expect.arrayContaining(['git', '-C', root, 'push', '--no-verify'])
+	);
+
+	const pushErr = await runTransport(bag, { runner: stepRunner(3), env: {} });
 	expect(pushErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'bundle' });
 	expect((pushErr as Error).message).toContain('[stage=bundle]');
 
-	const remoteErr = await runTransport(bag, { runner: stepRunner(3), env: {} });
+	const remoteErr = await runTransport(bag, { runner: stepRunner(4), env: {} });
 	expect(remoteErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'remote-runner' });
 	expect((remoteErr as Error).message).toContain('[stage=remote-runner]');
 	expect((remoteErr as Error).message).not.toContain(secret);

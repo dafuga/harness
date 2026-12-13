@@ -37,12 +37,13 @@ export type UiPartFailureStage = keyof typeof STAGE_REMEDIATION;
 
 const TRANSPORT_STAGE_RULES: readonly [RegExp, UiPartFailureStage][] = [
 	[/^Transport step failed: run-remote$/, 'remote-runner'],
+	[/^Transport step failed: push-plan-commit$/, 'host'],
 	[/^Transport step failed: push-bundle$/, 'bundle'],
 	[/^(?:Returned |Missing returned |Copied screenshot |Wrong (?:judge rows|code digest|plan digest|module )|Missing module test result|Module tests did not pass)/, 'proof'],
 	[/^(?:Prepared row |Transport input is not an object|UI part code lacks files)/, 'schema'],
 	[/^(?:UI part code |Missing UI part code|Credential-shaped code|Bundle file |Invalid Svelte path|(?:Duplicate|Unexpected|Missing) bundle file|Stage dir|Staged digest|Plan manifest drift)/, 'bundle'],
-	[/^(?:Invalid |Credential-shaped |No prepared targets|Missing or ambiguous part|Wrong (?:prepared path|component)|Run directory is unsafe)/, 'input'],
-	[/^(?:Transport |Host bypass|Delete flag|Live runner|META_API_KEY|Remote repo dir)/, 'host']
+	[/^(?:Invalid |Credential-shaped |No prepared targets|Missing or ambiguous part|Wrong (?:prepared path|component)|Run directory is unsafe|Local repo root)/, 'input'],
+	[/^(?:Transport |Host bypass|Delete flag|Force flag|Live runner|META_API_KEY|Remote repo dir)/, 'host']
 ];
 
 function stageError(stage: UiPartFailureStage, prefixed = false): Error {
@@ -154,6 +155,7 @@ export async function runBoundUiPartTesterWithDeps(
 	try {
 		return await runUiPartOverTransport(uiPartTransportInputFromBag(proof.inputs, request), {
 			outDir: outDir ?? root,
+			localRepoRoot: root,
 			runner: deps.runner,
 			remoteRepoDir: deps.remoteRepoDir ?? process.env.HARNESS_UI_TEST_REPO,
 			env: deps.env

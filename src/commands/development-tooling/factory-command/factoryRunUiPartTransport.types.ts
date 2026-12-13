@@ -48,7 +48,13 @@ export type UiPartTransportManifest = {
 };
 
 export type UiPartTransportStep = {
-	id: 'mkdir-remote' | 'push-bundle' | 'run-remote' | 'fetch-result' | 'cleanup-remote';
+	id:
+		| 'mkdir-remote'
+		| 'push-plan-commit'
+		| 'push-bundle'
+		| 'run-remote'
+		| 'fetch-result'
+		| 'cleanup-remote';
 	argv: string[];
 };
 
@@ -56,6 +62,7 @@ export type UiPartTransportStep = {
 export type UiPartTransportPlan = {
 	manifest: UiPartTransportManifest;
 	stageDir: string;
+	localRepoRoot: string;
 	remoteRepoDir: string;
 	steps: UiPartTransportStep[];
 };

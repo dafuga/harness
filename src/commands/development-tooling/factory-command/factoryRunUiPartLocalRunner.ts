@@ -56,6 +56,7 @@ function checkArgv(argv: string[]) {
 		'Transport argv host refused'
 	);
 	requireTransport(!argv.some((arg) => arg === '--delete'), 'Delete flag refused');
+	requireTransport(!argv.some((arg) => arg === '--force' || arg === '-f'), 'Force flag refused');
 	requireTransport(
 		argv.every(
 			(arg) =>
@@ -107,7 +108,7 @@ export function uiPartTransportInputFromBag(
 	inputs: Record<string, unknown>,
 	request: Record<string, unknown>
 ): UiPartTransportInput {
-	for (const key of ['host', 'runner', 'remoteRepoDir', 'transportRunner'])
+	for (const key of ['host', 'runner', 'localRepoRoot', 'remoteRepoDir', 'transportRunner'])
 		requireTransport(!(key in inputs), 'Host bypass refused');
 	const pick = (key: string) => (request[key] !== undefined ? request[key] : inputs[key]);
 	const visualFixture = pick('visualFixture');
@@ -221,12 +222,16 @@ export async function runUiPartOverTransport(
 	input: UiPartTransportInput,
 	options: {
 		outDir: string;
+		localRepoRoot?: string;
 		runner?: UiPartTransportRunner;
 		remoteRepoDir?: string;
 		env?: Record<string, string | undefined>;
 	}
 ): Promise<Record<string, unknown>> {
-	const staged = stageUiPartBundle(input, { remoteRepoDir: options.remoteRepoDir });
+	const staged = stageUiPartBundle(input, {
+		localRepoRoot: options.localRepoRoot,
+		remoteRepoDir: options.remoteRepoDir
+	});
 	try {
 		const outcome = await executeUiPartTransport(
 			staged.plan,

@@ -29,8 +29,9 @@ function checkPlan(plan: UiPartTransportPlan) {
 	requireTransport(plan.manifest?.host === UI_PART_TRANSPORT_HOST, 'Transport host refused');
 	requireTransport(digest.test(String(plan.manifest?.codeSha256)), 'Transport manifest refused');
 	checkUiPartTransportStageDir(plan.stageDir);
+	checkUiPartTransportLocalRepoRoot(plan.localRepoRoot);
 	checkUiPartTransportRepoDir(plan.remoteRepoDir);
-	requireTransport(Array.isArray(plan.steps) && plan.steps.length === 5, 'Transport steps refused');
+	requireTransport(Array.isArray(plan.steps) && plan.steps.length === 6, 'Transport steps refused');
 	for (const step of plan.steps) {
 		const prefix = ['tracker', 'host-work', 'ssh', UI_PART_TRANSPORT_HOST, '--'];
 		requireTransport(
@@ -38,6 +39,10 @@ function checkPlan(plan: UiPartTransportPlan) {
 			'Transport argv host refused'
 		);
 		requireTransport(!step.argv.some((arg) => arg === '--delete'), 'Delete flag refused');
+		requireTransport(
+			!step.argv.some((arg) => arg === '--force' || arg === '-f'),
+			'Force flag refused'
+		);
 	}
 }
 
@@ -108,6 +113,7 @@ export async function executeUiPartTransport(
 }
 
 import {
+	checkUiPartTransportLocalRepoRoot,
 	checkUiPartTransportRepoDir,
 	checkUiPartTransportStageDir
 } from './factoryRunUiPartTransportPlan';

@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
@@ -72,10 +73,15 @@ test.each(tamperCases)('verifyUiPartProof rejects %s', (_name, mutate) => {
 });
 
 test('buildUiPartTransportPlan pins host and fixed argv templates', () => {
-	const plan = buildUiPartTransportPlan(transportFixture(), { stageDir: stageOf() });
+	const localRepoRoot = join(home, 'build-repo');
+	const plan = buildUiPartTransportPlan(transportFixture(), {
+		stageDir: stageOf(),
+		localRepoRoot
+	});
 	const prefix = ['tracker', 'host-work', 'ssh', UI_PART_TRANSPORT_HOST, '--'];
 	expect(plan.steps.map((s) => s.id)).toEqual([
 		'mkdir-remote',
+		'push-plan-commit',
 		'push-bundle',
 		'run-remote',
 		'fetch-result',
@@ -84,25 +90,92 @@ test('buildUiPartTransportPlan pins host and fixed argv templates', () => {
 	for (const step of plan.steps) {
 		expect(step.argv.slice(0, 5)).toEqual(prefix);
 		expect(step.argv).not.toContain('--delete');
+		expect(step.argv).not.toContain('--force');
+		expect(step.argv).not.toContain('-f');
 	}
 	const stage = `.cache/harness-ui-part-transport/${plan.manifest.runId}`;
+	const planRef = `refs/harness/ui-plans/${plan.manifest.runId}`;
 	const byId = new Map(plan.steps.map((s) => [s.id, s.argv]));
 	expect(byId.get('mkdir-remote')!.at(-1)).toBe(`mkdir -p "$HOME/${stage}"`);
-	expect(byId.get('cleanup-remote')!.at(-1)).toBe(`rm -rf -- "$HOME/${stage}"`);
+	expect(byId.get('push-plan-commit')!.slice(5)).toEqual([
+		'git',
+		'-C',
+		localRepoRoot,
+		'-c',
+		'core.hooksPath=/dev/null',
+		'-c',
+		'core.sshCommand=ssh -o BatchMode=yes -o ConnectTimeout=5',
+		'push',
+		'--no-verify',
+		'--receive-pack=git -c core.hooksPath=/dev/null receive-pack',
+		'--',
+		`${UI_PART_TRANSPORT_HOST}:projects/harness`,
+		`${transportPlanCommit}:${planRef}`
+	]);
+	expect(byId.get('cleanup-remote')!.at(-1)).toBe(
+		`git -C "$HOME/projects/harness" -c core.hooksPath=/dev/null update-ref -d '${planRef}' && rm -rf -- "$HOME/${stage}"`
+	);
 	expect(byId.get('fetch-result')).toContain('rsync');
 	expect(byId.get('fetch-result')).toContain('-rt');
 	expect(byId.get('run-remote')!.at(-1)).toBe(
 		`cd "$HOME/projects/harness" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH" && bun '${UI_PART_REMOTE_RUNNER}'` +
 			` --stage "$HOME/${stage}" --plan-commit '${transportPlanCommit}' --part 'Header' --target '${transportTarget}'`
 	);
-	expect(buildUiPartTransportPlan(transportFixture(), { stageDir: stageOf() })).toEqual(plan);
+	expect(
+		buildUiPartTransportPlan(transportFixture(), { stageDir: stageOf(), localRepoRoot })
+	).toEqual(plan);
 });
 
-test('refuses unsafe remote repo dirs', () => {
+test('refuses unsafe remote repo dirs and local repo roots', () => {
 	for (const remoteRepoDir of ['../etc', '/abs/path', 'a/../b', 'a b', 'a;b', 'a$(x)'])
 		expect(() =>
 			buildUiPartTransportPlan(transportFixture(), { stageDir: stageOf(), remoteRepoDir })
 		).toThrowError(expect.objectContaining(failed));
+	for (const localRepoRoot of ['relative/repo', '/', '/tmp/bad\nrepo'])
+		expect(() =>
+			buildUiPartTransportPlan(transportFixture(), { stageDir: stageOf(), localRepoRoot })
+		).toThrowError(expect.objectContaining(failed));
+});
+
+test('push-plan-commit ships exact commit to bare repo with hooks off and cleanup removes ref', () => {
+	const src = join(home, 'src-repo');
+	const bare = join(home, 'bare-remote.git');
+	mkdirSync(src, { recursive: true });
+	const runGit = (cwd: string, args: string[]) =>
+		execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+	runGit(src, ['init', '-q']);
+	runGit(src, ['config', 'user.email', 'test@example.invalid']);
+	runGit(src, ['config', 'user.name', 'Test']);
+	writeFileSync(join(src, 'plan.txt'), 'pinned\n');
+	runGit(src, ['add', 'plan.txt']);
+	runGit(src, ['commit', '-qm', 'pin']);
+	const planCommit = runGit(src, ['rev-parse', 'HEAD']);
+	const prePush = join(src, '.git', 'hooks', 'pre-push');
+	writeFileSync(prePush, '#!/bin/sh\nexit 1\n');
+	chmodSync(prePush, 0o755);
+
+	execFileSync('git', ['init', '-q', '--bare', bare]);
+	const preReceive = join(bare, 'hooks', 'pre-receive');
+	writeFileSync(preReceive, '#!/bin/sh\nexit 1\n');
+	chmodSync(preReceive, 0o755);
+
+	const plan = buildUiPartTransportPlan(
+		{ ...transportFixture(), planCommit },
+		{ stageDir: stageOf(), localRepoRoot: src }
+	);
+	const pushArgs = plan.steps
+		.find((s) => s.id === 'push-plan-commit')!
+		.argv.slice(6)
+		.map((arg) => (arg === `${UI_PART_TRANSPORT_HOST}:projects/harness` ? bare : arg));
+	execFileSync('git', pushArgs);
+	const planRef = `refs/harness/ui-plans/${plan.manifest.runId}`;
+	expect(runGit(bare, ['rev-parse', '--verify', planRef])).toBe(planCommit);
+	expect(runGit(bare, ['for-each-ref', '--format=%(refname)', 'refs/heads'])).toBe('');
+
+	const cleanupCmd = plan.steps.find((s) => s.id === 'cleanup-remote')!.argv.at(-1)!;
+	expect(cleanupCmd).toContain(`update-ref -d '${planRef}'`);
+	runGit(bare, ['-c', 'core.hooksPath=/dev/null', 'update-ref', '-d', planRef]);
+	expect(runGit(bare, ['for-each-ref', '--format=%(refname)', 'refs/harness/ui-plans'])).toBe('');
 });
 
 function plantSiblings() {

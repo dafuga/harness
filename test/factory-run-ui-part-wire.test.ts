@@ -62,7 +62,7 @@ test('primary bound tester routes over MB2 transport and copies verified proof b
 		codeSha256: digestOf(bag['ui-part-code'])
 	});
 	expect(tester).toHaveBeenCalledOnce();
-	expect(calls.map((argv) => argv[3])).toEqual(Array(5).fill('harbor-mbp-2'));
+	expect(calls.map((argv) => argv[3])).toEqual(Array(6).fill('harbor-mbp-2'));
 	const shots = result.screenshots as { path: string; sha256: string }[];
 	expect(shots).toHaveLength(2);
 	for (const shot of shots) {
