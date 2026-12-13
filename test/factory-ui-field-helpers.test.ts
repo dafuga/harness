@@ -176,3 +176,39 @@ test('checks Boolean coercion inside a pinned Reminders-style filter', () => {
 		check('const visible=$derived(tiles.filter(row=>Boolean(fetch(row.label))))')
 	).toThrow();
 });
+
+test('checks typed snippet bodies and render arguments against pinned fields', () => {
+	const snippet =
+		'{#snippet row(tile: Tile, key: "work"|"personal")}{tile.label}{tile[key]}{/snippet}';
+	const render = '{@render row(tiles[0], "work")}';
+	expect(() => check('', render + snippet)).not.toThrow();
+	expect(failure(() => check('', snippet.replace('tile.label', 'tile.bogus') + render))).toContain(
+		'bogus'
+	);
+	for (const body of [
+		snippet + render.replace('tiles[0]', 'scope'),
+		snippet.replace('Tile', 'any'),
+		snippet.replace('Tile', '{label:string; work:number; personal:number}'),
+		'{__snippet(()=>0)}'
+	])
+		expect(() => check('', body)).toThrow();
+});
+test('supports a local state literal union declared on the variable', () => {
+	const state = 'let selected:"work"|"personal"=$state("work");';
+	const event = '<button onclick={()=>{selected="personal"}}>Select</button>';
+	expect(() => check(state, event)).not.toThrow();
+	expect(() => check(state, event.replace('personal', 'wrong'))).toThrow();
+});
+test('allows only direct literal event calls to a local state setter', () => {
+	const setter =
+		'let selected=$state<"work"|"personal">("work"); function pick(value:"work"|"personal"){selected=value;}';
+	const event = '<button onclick={()=>pick("personal")}>Select</button>';
+	expect(() => check(setter, event)).not.toThrow();
+	for (const script of [
+		setter + 'const x=pick;',
+		setter.replace('selected=value', 'tiles[0].label=value'),
+		setter.replace('selected=value', 'selected=value;selected=value')
+	])
+		expect(() => check(script, event)).toThrow();
+	expect(() => check(setter, event + '{pick("work")}')).toThrow();
+});

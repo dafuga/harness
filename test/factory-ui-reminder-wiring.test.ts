@@ -28,6 +28,7 @@ test('standalone reminder Open delegates by literal action, while the page can b
 		const plan = planUi(root, 'Reminders', [], { bindings, states });
 		expect(plan.issues).toEqual([]);
 		const prompt = buildInstructions(plan, true);
+		expect(prompt).toContain('Render both work and personal groups');
 		expect(prompt).toContain(tile);
 		expect(prompt).toContain(page);
 		const example = prompt.match(

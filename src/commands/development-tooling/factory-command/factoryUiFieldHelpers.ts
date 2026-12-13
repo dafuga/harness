@@ -1,3 +1,4 @@
+import { stateEvent, stateSetter } from './factoryUiFieldState';
 import { UnsupportedFieldUsage } from './uiFieldRefusal';
 import ts from 'typescript';
 
@@ -11,6 +12,7 @@ const scalar = new Set([
 // Type declarations from candidate scripts are absent from this program. Named arguments can
 // resolve only to the pinned aliases, never to a component's own replacement for an imported type.
 function verifiedType(type: ts.TypeNode, checker: ts.TypeChecker): boolean {
+	if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal)) return true;
 	if (scalar.has(type.kind)) return true;
 	if (ts.isArrayTypeNode(type)) return verifiedType(type.elementType, checker);
 	if (ts.isUnionTypeNode(type)) return type.types.every((member) => verifiedType(member, checker));
@@ -120,7 +122,15 @@ class PureHelpers {
 
 // The scope projection synthesizes an __each callback containing template statements.
 // Its children can contain candidate helpers, but the callback itself isn't one.
-function templateScope(node: ts.ArrowFunction) {
+function templateScope(node: ts.ArrowFunction, checker: ts.TypeChecker) {
+	if (
+		ts.isCallExpression(node.parent) &&
+		ts.isIdentifier(node.parent.expression) &&
+		node.parent.expression.text === '__snippet'
+	) {
+		signature(node, checker);
+		return true;
+	}
 	const parent = node.parent;
 	return (
 		ts.isCallExpression(parent) &&
@@ -129,57 +139,23 @@ function templateScope(node: ts.ArrowFunction) {
 	);
 }
 
-// A direct template event may select a literal in a local typed $state union.
-// Never authorize writes to a prop, a member, or inside a helper.
-function stateEvent(fn: ts.ArrowFunction, checker: ts.TypeChecker) {
-	if (
-		fn.parameters.length ||
-		!ts.isParenthesizedExpression(fn.parent) ||
-		!ts.isExpressionStatement(fn.parent.parent)
-	)
-		return false;
-	const expr = assignment(fn.body);
-	if (!expr) return false;
-	const { left, right, operatorToken } = expr;
-	if (
-		!ts.isIdentifier(left) ||
-		operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
-		!ts.isStringLiteral(right)
-	)
-		return false;
-	const decl = checker.getSymbolAtLocation(left)?.valueDeclaration;
-	return isState(decl);
-}
-function assignment(body: ts.ConciseBody) {
-	if (ts.isBlock(body)) {
-		if (body.statements.length !== 1 || !ts.isExpressionStatement(body.statements[0]))
-			return undefined;
-		body = body.statements[0].expression;
-	}
-	if (ts.isParenthesizedExpression(body)) body = body.expression;
-	return ts.isBinaryExpression(body) ? body : undefined;
-}
-function isState(decl: ts.Declaration | undefined) {
-	if (!decl || !ts.isVariableDeclaration(decl)) return false;
-	const init = decl.initializer;
-	if (!init || !ts.isParenthesizedExpression(init)) return false;
-	const call = init.expression;
-	return (
-		ts.isCallExpression(call) &&
-		ts.isIdentifier(call.expression) &&
-		call.expression.text === '$state' &&
-		call.typeArguments?.length === 1
-	);
-}
 export function checkFieldHelpers(file: ts.SourceFile, checker: ts.TypeChecker) {
 	const helpers = new PureHelpers(checker);
+	const setters = new Set<ts.Node>();
+	function callsSetter(body: ts.ConciseBody) {
+		if (!ts.isCallExpression(body) || !ts.isIdentifier(body.expression)) return false;
+		const decl = checker.getSymbolAtLocation(body.expression)?.valueDeclaration;
+		return decl && setters.has(decl);
+	}
 	function visit(node: ts.Node) {
 		if (ts.isFunctionDeclaration(node) && node.body) {
-			helpers.verify(node);
+			if (stateSetter(node, checker)) setters.add(node);
+			else helpers.verify(node);
 			return;
 		}
-		if (ts.isArrowFunction(node) && !templateScope(node)) {
+		if (ts.isArrowFunction(node) && !templateScope(node, checker)) {
 			if (stateEvent(node, checker)) return;
+			if (callsSetter(node.body)) return;
 			helpers.verify(node);
 			return;
 		}
