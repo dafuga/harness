@@ -64,6 +64,7 @@ test('projects actual Hub home and chat signed-in types', () => {
 		'GET /api/projects/:projectId/parts/overview',
 		'GET /api/projects/:projectId/parts/pages',
 		'GET /api/projects/:projectId/parts/pages/:partId',
+		'GET /api/projects/:projectId/proof',
 		'GET /api/tracker-overview'
 	]);
 	const home = endpointAt('GET', '/api/hub-home');

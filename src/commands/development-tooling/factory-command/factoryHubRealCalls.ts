@@ -270,7 +270,7 @@ function expandGenericResponse(
 		const branch = conditionalBranch(decl, literal);
 		if (!branch || !ts.isTypeNode(branch)) return undefined;
 		const concrete = ctx.checker.getTypeFromTypeNode(branch);
-		out.push({ literal, type: isArray ? createArray(concrete) : concrete });
+		out.push({ literal, type: isArray && createArray ? createArray(concrete) : concrete });
 	}
 	return out.length === literals.length ? out : undefined;
 }
@@ -288,7 +288,7 @@ function genericSegmentLiterals(
 	const type = ctx.checker.getTypeAtLocation(param);
 	if (!(type.flags & ts.TypeFlags.TypeParameter)) return undefined;
 	const constraint = ctx.checker.getBaseConstraintOfType(type);
-	const literals = (constraint?.types ?? [])
+	const literals = (constraint?.isUnion() ? constraint.types : [])
 		.map((t) => (t as ts.LiteralType).value as unknown as string)
 		.filter((v): v is string => typeof v === 'string');
 	return literals.length ? literals : undefined;

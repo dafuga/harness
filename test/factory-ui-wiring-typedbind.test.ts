@@ -71,7 +71,7 @@ test('plan keeps only fields/actions bound to real compatible endpoint types', (
 	expect(unknown.bindings).toEqual([]);
 	expect(unknown.issues.join(' ')).toMatch(/not in the Hub API catalogue/);
 
-	const missing = binding({});
+	const missing: Record<string, unknown> = binding({});
 	delete missing.apiRequest;
 	const noApi = planWith([missing]);
 	expect(noApi.bindings).toEqual([]);

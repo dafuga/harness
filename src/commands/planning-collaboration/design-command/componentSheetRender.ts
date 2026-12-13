@@ -85,7 +85,7 @@ export async function renderComponentToHtml(
 	mkdirSync(cacheBase, { recursive: true });
 	const mirror = mkdtempSync(join(cacheBase, 'mirror-'));
 	const outPath = await compileMirror(root, mirror, new Map(), absPath);
-	const loaded = (await import(pathToFileURL(outPath).href)) as { default: never };
+	const loaded = (await import(pathToFileURL(outPath).href)) as { default: import('svelte').Component<Record<string, unknown>> };
 	const rendered = render(loaded.default, { props });
 	return { head: rendered.head, body: rendered.body };
 }

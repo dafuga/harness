@@ -38,7 +38,10 @@ function decodeLiteral(node: ts.Node, path: string): unknown {
 	if (ts.isNumericLiteral(node)) return Number(node.text);
 	if (node.kind in literalTokens) return literalTokens[node.kind];
 	if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken)
-		return -decodeLiteral(node.operand, path);
+		{
+			const number = decodeLiteral(node.operand, path);
+			return typeof number === 'number' ? -number : fail(path, 'Expected a negative number.');
+		}
 	if (ts.isArrayLiteralExpression(node)) return node.elements.map((el) => decodeLiteral(el, path));
 	if (ts.isObjectLiteralExpression(node)) return decodeObjectLiteral(node, path);
 	return fail(path, `module example holds a non-literal (${node.getText().slice(0, 60)}).`);
@@ -123,7 +126,7 @@ function composedNames(source: string): string[] {
 	const parsed = parse(source, { modern: true });
 	for (const tree of [parsed.module, parsed.instance]) {
 		for (const statement of tree?.content.body ?? []) {
-			if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') continue;
+			if (statement.type !== 'ImportDeclaration' || ('importKind' in statement && statement.importKind === 'type')) continue;
 			const specifier = String(statement.source.value);
 			if (!specifier.endsWith('.svelte')) continue;
 			names.add(specifier.split('/').pop()?.slice(0, -'.svelte'.length) ?? specifier);
