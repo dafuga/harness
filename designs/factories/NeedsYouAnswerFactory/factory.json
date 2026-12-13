@@ -1,57 +1,31 @@
 {
   "schemaVersion": 1,
   "name": "NeedsYouAnswerFactory",
-  "summary": "Nonvisual runtime for the signed-in Harness Hub that handles Needs You answer actions.",
+  "summary": "Nonvisual runtime for the signed-in Harness Hub that produces typed GET /api/tracker-overview requests for approve, revise, and other needs-you answers from supplied authorized response data.",
   "context": {
     "app": "harness-hub",
     "environment": "live",
     "actsFor": "signed-in-user",
     "readableData": [
       "tracker-overview",
-      "caller-data"
+      "authorized-response-data"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "tracker-overview:read",
-      "scope": "harness-hub",
-      "limits": {
-        "maxPerRun": 3
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "handle-approve-recommended-use-this-layout-on-remaining-pages",
-      "summary": "Port approveRecommendedUseThisLayoutOnRemainingPages using GET /api/tracker-overview for Approve Recommended Use this layout on remaining pages.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-approve-recommended-use-this-layout-on-remaining-pages.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 30000,
-        "validationCheck": {
-          "name": "response-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Port approveRecommendedUseThisLayoutOnRemainingPages: produce a typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages from caller-supplied authorized response data.",
+      "kind": "code",
       "inputs": [
-        "request"
+        "authorizedResponseData"
       ],
       "outputs": [
-        "approveResult"
+        "approveRecommendedRequest"
       ],
       "placement": "server",
       "mock": {
@@ -60,31 +34,13 @@
     },
     {
       "id": "handle-revise-request-changes-before-we-continue",
-      "summary": "Port reviseRequestChangesBeforeWeContinue using GET /api/tracker-overview for Revise Request changes before we continue.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-revise-request-changes-before-we-continue.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 30000,
-        "validationCheck": {
-          "name": "response-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Port reviseRequestChangesBeforeWeContinue: produce a typed GET /api/tracker-overview request for Revise Request changes before we continue from caller-supplied authorized response data.",
+      "kind": "code",
       "inputs": [
-        "request"
+        "authorizedResponseData"
       ],
       "outputs": [
-        "reviseResult"
+        "reviseRequestChangesRequest"
       ],
       "placement": "server",
       "mock": {
@@ -93,31 +49,14 @@
     },
     {
       "id": "handle-other-give-adifferent-answer",
-      "summary": "Port otherGiveADifferentAnswer using GET /api/tracker-overview for Other Give a different answer.",
-      "kind": "ai",
-      "ai": {
-        "model": "claude-sonnet-5-5",
-        "effort": "low",
-        "fallbackOrder": [
-          "claude-sonnet-5-5"
-        ],
-        "promptFile": "prompts/handle-other-give-adifferent-answer.md",
-        "tools": [],
-        "spendCap": {
-          "perRunUsd": 0.5,
-          "perMinuteUsd": 0.5
-        },
-        "timeoutMs": 30000,
-        "validationCheck": {
-          "name": "response-shape",
-          "mode": "shape"
-        }
-      },
+      "summary": "Port otherGiveADifferentAnswer: produce a typed GET /api/tracker-overview request for Other Give a different answer from caller-supplied authorized response data.",
+      "kind": "code",
       "inputs": [
-        "request"
+        "authorizedResponseData",
+        "differentAnswer"
       ],
       "outputs": [
-        "otherResult"
+        "otherDifferentAnswerRequest"
       ],
       "placement": "server",
       "mock": {
@@ -128,55 +67,88 @@
   "interface": {
     "inputs": [
       {
-        "name": "request",
+        "name": "authorizedResponseData",
         "type": "object",
-        "description": "Typed caller request for the Needs You answer action."
+        "description": "Supplied authorized response data for the tracker overview and needs-you answer, used to derive typed request fields locally."
+      },
+      {
+        "name": "differentAnswer",
+        "type": "string",
+        "description": "Caller-supplied different answer for the Other option; required only for otherGiveADifferentAnswer."
       }
     ],
     "outputs": [
       {
-        "name": "result",
+        "name": "approveRecommendedRequest",
         "type": "object",
-        "description": "Typed runtime result for the handled Needs You answer action."
+        "description": "Typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages."
+      },
+      {
+        "name": "reviseRequestChangesRequest",
+        "type": "object",
+        "description": "Typed GET /api/tracker-overview request for Revise Request changes before we continue."
+      },
+      {
+        "name": "otherDifferentAnswerRequest",
+        "type": "object",
+        "description": "Typed GET /api/tracker-overview request for Other Give a different answer."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The caller request is malformed or fails type validation."
+        "when": "The supplied request or authorized response data is malformed; reject without side effects."
+      },
+      {
+        "code": "MISSING_AUTHORIZED_DATA",
+        "when": "Supplied authorized response data is absent, so no typed request can be derived."
+      },
+      {
+        "code": "MISSING_DIFFERENT_ANSWER",
+        "when": "The Other option is selected without a caller-supplied different answer."
       }
     ]
   },
   "states": {
-    "initial": "ready",
+    "initial": "waiting",
     "terminal": [
-      "completed",
+      "handled",
       "rejected"
     ],
     "nodes": [
       {
-        "id": "ready",
-        "description": "Waiting for a typed Needs You answer request."
+        "id": "waiting",
+        "description": "Waiting for supplied authorized response data and a needs-you answer selection."
       },
       {
-        "id": "completed",
-        "description": "Request handled and typed output returned."
+        "id": "handled",
+        "description": "A typed request for the selected answer has been produced for the existing API."
       },
       {
         "id": "rejected",
-        "description": "Malformed request rejected without side effects."
+        "description": "Malformed or incomplete input rejected without side effects."
       }
     ],
     "transitions": [
       {
-        "from": "ready",
-        "to": "completed",
-        "on": "valid-request"
+        "from": "waiting",
+        "to": "handled",
+        "on": "handle-approve-recommended-use-this-layout-on-remaining-pages"
       },
       {
-        "from": "ready",
+        "from": "waiting",
+        "to": "handled",
+        "on": "handle-revise-request-changes-before-we-continue"
+      },
+      {
+        "from": "waiting",
+        "to": "handled",
+        "on": "handle-other-give-adifferent-answer"
+      },
+      {
+        "from": "waiting",
         "to": "rejected",
-        "on": "malformed-request"
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -186,40 +158,52 @@
       "steps": [
         "handle-approve-recommended-use-this-layout-on-remaining-pages"
       ],
-      "description": "Handle Approve Recommended Use this layout on remaining pages."
+      "description": "Derive the typed approveRecommendedUseThisLayoutOnRemainingPages GET /api/tracker-overview request locally from caller data."
     },
     {
       "name": "revise-request-changes",
       "steps": [
         "handle-revise-request-changes-before-we-continue"
       ],
-      "description": "Handle Revise Request changes before we continue."
+      "description": "Derive the typed reviseRequestChangesBeforeWeContinue GET /api/tracker-overview request locally from caller data."
     },
     {
       "name": "other-different-answer",
       "steps": [
         "handle-other-give-adifferent-answer"
       ],
-      "description": "Handle Other Give a different answer."
+      "description": "Derive the typed otherGiveADifferentAnswer GET /api/tracker-overview request locally from caller data and the supplied different answer."
     }
   ],
   "failures": [
     {
-      "action": "validate-request",
-      "failure": "Malformed caller request",
-      "handling": "Reject without side effects and return MALFORMED_REQUEST without fabricating a response or exposing secrets."
+      "action": "handle-approve-recommended-use-this-layout-on-remaining-pages",
+      "failure": "Malformed or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "handle-revise-request-changes-before-we-continue",
+      "failure": "Malformed or missing authorized response data.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+    },
+    {
+      "action": "handle-other-give-adifferent-answer",
+      "failure": "Malformed input or missing caller-supplied different answer.",
+      "handling": "Reject without side effects; never fabricate a response or expose secrets."
     }
   ],
   "data": [
     {
-      "name": "tracker-overview",
-      "owner": "harness-hub",
+      "name": "tracker-overview-response",
+      "owner": "signed-in-user",
       "fields": [
-        "trackerItem",
-        "status",
-        "answer"
+        "endpoint",
+        "port",
+        "answer",
+        "authorizedResponseData",
+        "typedRequest"
       ],
-      "persistence": "external"
+      "persistence": "memory"
     }
   ]
 }
