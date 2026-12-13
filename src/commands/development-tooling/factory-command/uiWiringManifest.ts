@@ -202,32 +202,41 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 	return proposal.safeParse(candidate).success ? candidate : { ...fallback, bindings: fallbackBindings };
 }
 
-const CATALOG_DEFAULTS: Record<string, [string, string]> = {
-	SectionHeading: ['title', 'h1#ny-title'], CardFrame: ['heading', 'main .ny-card'],
-	HubAgentCard: ['agent', 'main .ny-grid'], HubHomeBoardCards: ['cards', 'main .ny-grid'],
-	HubHomePlans: ['plans', 'main .ny-grid'], HubHomeProjectCard: ['project', 'main .ny-grid'],
-	ReminderGroupCard: ['heading', 'main .ny-grid'],
-	ExplorerCaptureGallery: ['items', 'section.capture-gallery']
-};
+type CatalogPin = { prop: string; selector: string; factory: string; step: string; port: string; apiRequest: string };
+function catalogPinFor(name: string, target: string): CatalogPin {
+	if (name === 'SectionHeading') return { prop: 'title', selector: 'h1#ny-title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
+	if (name === 'CardFrame') return { prop: 'heading', selector: 'main .ny-card', factory: 'ui-local', step: 'heading', port: 'heading', apiRequest: 'local only' };
+	if (name === 'ReminderGroupCard') return { prop: 'heading', selector: 'main .ny-grid', factory: 'ui-local', step: 'heading', port: 'heading', apiRequest: 'local only' };
+	if (name === 'HubAgentCard') return { prop: 'agent', selector: 'main .ny-grid', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' };
+	if (name === 'HubHomeBoardCards') return { prop: 'cards', selector: 'main .ny-grid', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', apiRequest: 'GET /api/tasks' };
+	if (name === 'HubHomePlans') return { prop: 'plans', selector: 'main .ny-grid', factory: 'ReadPlans', step: 'read-plans', port: 'plans', apiRequest: 'GET /api/plans' };
+	if (name === 'HubHomeProjectCard') return { prop: 'project', selector: 'main .ny-grid', factory: 'ListProjects', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' };
+	if (name === 'ExplorerCaptureGallery') {
+		const kind = /ComponentDetail$/i.test(target) ? 'components' : 'pages';
+		return { prop: 'items', selector: 'section.capture-gallery', factory: 'ReadPartDetail', step: 'read-part-detail', port: 'screenshots', apiRequest: `GET /api/projects/:projectId/parts/${kind}/:partId` };
+	}
+	return { prop: 'title', selector: 'main .ny-grid', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
+}
 function pinCatalog(root:string,target:string,corrected: ReturnType<typeof correctNeedsBindings>, {states,emptyProposal}:{states:ReturnType<typeof mergeStates>;emptyProposal:boolean}){
 	const catalogSpec = compositionSpecFor(target) ?? gallerySpecFor(target);
 	const spec = catalogSpec?.required.every(p => existsSync(join(root,p.component))) ? catalogSpec : undefined;
 	const active = spec && !spec.page.startsWith('HubNeedsYou');
 	const normalized = active ? correctCollectionBindings(target,corrected) : corrected;
 	if (!active) return normalized;
-	const requiredSet = new Set(spec.required.map(p => p.component));
+	const byComp = new Map(spec.required.map(p => [p.component, catalogPinFor(p.name, target)]));
 	for (let i = 0; i < normalized.length; i++) {
 		const r = normalized[i];
 		if (r.component.endsWith('/SectionHeading.svelte') && r.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(r.selector))
 			normalized[i] = { ...r, selector: 'h1#ny-title' };
-		if (requiredSet.has(normalized[i].component) && normalized[i].kind === 'field' && normalized[i].factory !== 'ui-local')
-			normalized[i] = { ...normalized[i], factory: 'ui-local', step: normalized[i].prop, port: normalized[i].prop, apiRequest: 'local only' };
+		const pin = byComp.get(normalized[i].component);
+		if (pin && normalized[i].kind === 'field' && (pin.factory === 'ui-local' ? normalized[i].factory !== 'ui-local' : normalized[i].factory === 'ui-local' || normalized[i].port !== pin.port))
+			normalized[i] = { ...normalized[i], factory: pin.factory, step: pin.step, port: pin.port, apiRequest: pin.apiRequest };
 	}
 	for (const part of spec.required) {
 		if (normalized.some(row => row.component === part.component)) continue;
 		if (emptyProposal && !states.some(s => 'fixtureProps' in s && s.fixtureProps?.[part.component])) continue;
-		const [prop, selector] = CATALOG_DEFAULTS[part.name] ?? ['title', 'main .ny-grid'];
-		normalized.push({kind:'field',component:part.component,prop,selector,label:part.name,factory:'ui-local',port:prop,step:prop,apiRequest:'local only'});
+		const pin = catalogPinFor(part.name, target);
+		normalized.push({kind:'field',component:part.component,label:part.name,...pin});
 	}
 	return normalized;
 }

@@ -903,5 +903,26 @@ test('all Hub composition pages pin required catalog components and keep catalog
 		}
 	);
 	const cardBinding = agentsInferred.bindings.find((b) => b.component === cardPath);
-	expect(cardBinding).toMatchObject({ factory: 'ui-local', apiRequest: 'local only', prop: 'agent' });
+	expect(cardBinding).toMatchObject({ factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents', prop: 'agent' });
+	const plansInferred = mergeInferredProposal(process.cwd(), { kind: 'page', 'target name': 'HubPlansPage', domElements: [] }, {});
+	expect(plansInferred.bindings.find((b) => b.component.endsWith('/HubHomePlans.svelte'))).toMatchObject({
+		factory: 'ReadPlans',
+		step: 'read-plans',
+		port: 'plans',
+		apiRequest: 'GET /api/plans'
+	});
+	const tasksInferred = mergeInferredProposal(process.cwd(), { kind: 'page', 'target name': 'HubTasksPage', domElements: [] }, {});
+	expect(tasksInferred.bindings.find((b) => b.component.endsWith('/HubHomeBoardCards.svelte'))).toMatchObject({
+		factory: 'ReadTasks',
+		step: 'read-tasks',
+		port: 'tasks',
+		apiRequest: 'GET /api/tasks'
+	});
+	const galleryInferred = mergeInferredProposal(process.cwd(), { kind: 'page', 'target name': 'ProjectPageDetail', domElements: [] }, {});
+	expect(galleryInferred.bindings.find((b) => b.component.endsWith('/ExplorerCaptureGallery.svelte'))).toMatchObject({
+		factory: 'ReadPartDetail',
+		step: 'read-part-detail',
+		port: 'screenshots',
+		apiRequest: 'GET /api/projects/:projectId/parts/pages/:partId'
+	});
 });

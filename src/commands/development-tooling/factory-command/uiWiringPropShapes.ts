@@ -69,7 +69,11 @@ function catalogueFieldShape(
 	if (!ep) return undefined;
 	const wanted = [binding.port, binding.prop].map(norm);
 	const field = ep.response.fields.find((f) => wanted.includes(norm(f.name)));
-	const target = field?.type ?? ep.response;
+	const rawTarget = field?.type ?? ep.response;
+	const target =
+		rawTarget.kind === 'union'
+			? (rawTarget.variants?.find((v) => v.kind === 'array' || v.kind === 'interface' || v.kind === 'object-literal') ?? rawTarget)
+			: rawTarget;
 	if (target.kind === 'array') {
 		const elem = target.variants?.[0];
 		return { kind: 'array', typeName: elem?.name ?? target.name, fields: fieldsFromType(elem ?? target) };
@@ -113,7 +117,8 @@ function resolvedRowShape(
 	allBindings: readonly Binding[]
 ): { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> } | undefined {
 	const direct = catalogueFieldShape(root, binding);
-	if (direct && direct.kind !== 'scalar' && direct.fields.length) return direct as { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> };
+	if (direct && direct.kind !== 'scalar' && (direct.fields.length > 0 || direct.kind === 'array'))
+		return direct as { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> };
 	if (binding.factory !== 'ui-local') return undefined;
 	const parents = CHILD_ROW_PROP_MATCH[binding.prop];
 	if (!parents) return undefined;
@@ -145,7 +150,7 @@ export function fixtureRowShapeIssues(root: string, plan: Pick<WiringPlan, 'bind
 	for (const binding of plan.bindings) {
 		if (binding.kind !== 'field') continue;
 		const shape = resolvedRowShape(root, binding, plan.bindings);
-		if (!shape || !shape.fields.length) continue;
+		if (!shape) continue;
 		const allowed = new Set(shape.fields.map((f) => f.name));
 		const typeName = shape.typeName ?? 'row';
 		const target = `${binding.component}.${binding.prop}`;
@@ -153,14 +158,19 @@ export function fixtureRowShapeIssues(root: string, plan: Pick<WiringPlan, 'bind
 			if (!('fixtureProps' in state) || !state.fixtureProps) continue;
 			const val = state.fixtureProps[binding.component]?.[binding.prop];
 			if (val === undefined || val === null) continue;
-			if (shape.kind === 'array') {
+			if (shape.kind === 'array' || Array.isArray(val)) {
 				if (!Array.isArray(val)) {
 					issues.push(`State "${state.name}" fixtureProps "${target}" must be an array of ${typeName}`);
 					continue;
 				}
-				for (const item of val)
-					if (isPlainObject(item)) checkRowKeys(item, allowed, { state: state.name, target, typeName }, issues);
-			} else if (isPlainObject(val)) {
+				if (state.name.trim().toLowerCase() === 'populated' && val.length === 0) {
+					issues.push(`State "populated" fixtureProps "${target}" must be a non-empty array of ${typeName}`);
+					continue;
+				}
+				if (allowed.size && shape.kind === 'array')
+					for (const item of val)
+						if (isPlainObject(item)) checkRowKeys(item, allowed, { state: state.name, target, typeName }, issues);
+			} else if (allowed.size && isPlainObject(val)) {
 				checkRowKeys(val, allowed, { state: state.name, target, typeName }, issues);
 			}
 		}
@@ -218,18 +228,25 @@ export function exampleFieldMarkup(shape: FieldPropShape, attrProp: string): str
 	return `<span data-field="${attrProp}">{${shape.prop}}</span>`;
 }
 
-export function perFileOwnershipSection(plan: WiringPlan): string {
-	const paths = [...new Set(plan.bindings.map((b) => b.component))];
-	if (!paths.length) return '';
-	const lines = paths.map((path) => {
+export function perFileOwnershipSection(plan: WiringPlan, reusedPaths?: ReadonlySet<string>): string {
+	const all = [...new Set(plan.bindings.map((b) => b.component))];
+	const writable = all.filter((path) => !reusedPaths?.has(path));
+	const reused = all.filter((path) => reusedPaths?.has(path));
+	if (!writable.length && !reused.length) return '';
+	const lines = writable.map((path) => {
 		const rows = plan.bindings.filter((b) => b.component === path);
 		const fields = [...new Set(rows.filter((b) => b.kind === 'field').map((b) => b.prop))];
 		const actions = [...new Set(rows.filter((b) => b.kind === 'action').map((b) => b.prop))];
 		const routes = [...new Set(rows.filter((b) => b.kind === 'route').map((b) => b.route ?? b.step))];
 		return `- ${path}: fields=[${fields.join(', ')}], actions=[${actions.join(', ')}], routes=[${routes.join(', ')}]`;
 	});
+	if (reused.length) {
+		lines.push(
+			`Reused read-only catalog components (DO NOT include these files in ui-part-code; import and call them with their exact props shown below): ${reused.join(', ')}`
+		);
+	}
 	return [
-		'Per-file prop ownership (EXACT props for each file; destructure and bind ONLY the props listed for that file — never mix props between files or add unplanned props from older versions):',
+		'Per-file prop ownership (EXACT planned props for each writable file; never mix props between files — for reused catalog components with a pinned existing API, also keep all pinned $props() names, types and static defaults alongside these planned props):',
 		...lines
 	].join('\n');
 }

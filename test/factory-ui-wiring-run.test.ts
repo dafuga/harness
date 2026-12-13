@@ -856,3 +856,70 @@ test('designFramingIssues flags internal wording and operation names in prose bu
 	];
 	expect(designFramingIssues('ProjectFactoryDetail', 'page', factoryDetailLeaky).some((i) => i.includes('ReadPartDetail'))).toBe(true);
 });
+
+test('uiLocalDataIssues rejects ui-local on data collections/records while allowing headings and filter actions', async () => {
+	const { uiLocalDataIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPlan'
+	);
+	const issues = uiLocalDataIssues([
+		{ kind: 'field', component: 'packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte', prop: 'cards', factory: 'ui-local' },
+		{ kind: 'field', component: 'packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte', prop: 'plans', factory: 'ui-local' },
+		{ kind: 'field', component: 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte', prop: 'items', factory: 'ui-local' },
+		{ kind: 'field', component: 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte', prop: 'title', factory: 'ui-local' },
+		{ kind: 'field', component: 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte', prop: 'heading', factory: 'ui-local' },
+		{ kind: 'action', component: 'packages/reports/src/built/pages/HubVaultPage.svelte', prop: 'pending', factory: 'ui-local' }
+	]);
+	expect(issues.some((i) => i.includes('HubHomeBoardCards.svelte.cards'))).toBe(true);
+	expect(issues.some((i) => i.includes('HubHomePlans.svelte.plans'))).toBe(true);
+	expect(issues.some((i) => i.includes('ExplorerCaptureGallery.svelte.items'))).toBe(true);
+	expect(issues.some((i) => i.includes('SectionHeading'))).toBe(false);
+	expect(issues.some((i) => i.includes('CardFrame'))).toBe(false);
+	expect(issues.some((i) => i.includes('HubVaultPage'))).toBe(false);
+});
+
+test('fixtureRowShapeIssues rejects unknown fields on single records and empty collections in populated state', async () => {
+	const { fixtureRowShapeIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPropShapes'
+	);
+	const comp = 'packages/reports/src/built/pages/ProjectComponentDetailPage.svelte';
+	const partBinding = {
+		kind: 'field' as const,
+		selector: 'main',
+		label: 'Component detail',
+		component: comp,
+		prop: 'part',
+		factory: 'ReadPartDetail',
+		step: 'read-part-detail',
+		port: 'part',
+		apiRequest: 'GET /api/projects/:projectId/parts/components/:partId',
+		module: 'designs/factories/ReadPartDetail/factory.json',
+		moduleSha256: null,
+		definitionSha256: null
+	};
+	const gallery = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
+	const galleryBinding = {
+		...partBinding,
+		selector: 'section.capture-gallery',
+		label: 'ExplorerCaptureGallery',
+		component: gallery,
+		prop: 'items',
+		port: 'screenshots'
+	};
+	const issues = fixtureRowShapeIssues(process.cwd(), {
+		bindings: [partBinding, galleryBinding],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Component detail',
+				fixtureProps: {
+					[comp]: { part: { id: 'c1', name: 'CardFrame', disabled: false, offline: false } },
+					[gallery]: { items: [] }
+				}
+			}
+		]
+	});
+	expect(issues.some((i) => i.includes('"disabled"'))).toBe(true);
+	expect(issues.some((i) => i.includes('"offline"'))).toBe(true);
+	expect(issues.some((i) => i.includes('populated') && i.includes('items') && i.includes('non-empty'))).toBe(true);
+});

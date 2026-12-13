@@ -175,6 +175,24 @@ export function rowRouteIssues(
 	return issues;
 }
 
+const UI_LOCAL_DATA_PROP_RE =
+	/^(?:cards|plans|tasks|agents|agent|projects|project|requests|runs|scheduled|reminders|asks|items|screenshots|part|detail|apps)$/i;
+
+/** Reject ui-local bindings on user-data collections or records; headings, titles, filters and tabs remain allowed. */
+export function uiLocalDataIssues(
+	bindings: readonly Pick<PlanRow, 'kind' | 'component' | 'prop' | 'factory'>[]
+): string[] {
+	const issues: string[] = [];
+	for (const b of bindings) {
+		if (b.kind === 'field' && b.factory === 'ui-local' && UI_LOCAL_DATA_PROP_RE.test(b.prop)) {
+			issues.push(
+				`Field ${b.component}.${b.prop} binds user data to ui-local; bind it to a real operation's typed result instead`
+			);
+		}
+	}
+	return issues;
+}
+
 export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer<typeof proposal>, issues: string[]) {
 	unique(data.bindings.map((b) => b.component + ' ' + b.prop), issues);
 	unique(data.bindings.map((b) => b.kind + ' ' + b.selector), issues);
@@ -225,7 +243,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	issues.push(...collectionsCommandIssues(target, needsRows), ...compositionIssues(target, effective));
 	const inv = adjustment ? needsInventory(effective) : homeInventory(target,correctCollectionInventory(target, needsRows, items),needsRows);
 	coverage(inv, { ...data, bindings: effective }, issues);
-	issues.push(...rowRouteIssues(effective));
+	issues.push(...rowRouteIssues(effective), ...uiLocalDataIssues(effective));
 	const resolved = resolveTypedCatalogue(root, issues);
 	const catalogue = verifyHubComponentApi(root, target, resolved.catalogue, issues);
 	const fallbackKeys = new Set<string>();
