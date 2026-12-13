@@ -175,8 +175,8 @@ it('planUi pins ReadTasks even before assembly and resolves the built operation'
 	await withTempRepo((repo) => {
 		const unbuilt = planUi(repo.root, 'HubTasksPage', inv, { bindings: legacy, states: allStates });
 		expect(unbuilt.issues).toEqual([
-			expect.stringContaining('must compose catalog component SectionHeading'),
-			expect.stringContaining('must compose catalog component HubHomeBoardCards')
+			expect.stringContaining('must compose catalog component PageHeading'),
+			expect.stringContaining('must compose catalog component TaskCard')
 		]);
 		expect(unbuilt.bindings[0]).toMatchObject({ factory: 'ReadTasks', step: 'read-tasks', moduleSha256: null });
 
@@ -192,8 +192,8 @@ it('planUi pins ReadTasks even before assembly and resolves the built operation'
 		);
 		const built = planUi(repo.root, 'HubTasksPage', inv, { bindings: legacy, states: allStates });
 		expect(built.issues).toEqual([
-			expect.stringContaining('must compose catalog component SectionHeading'),
-			expect.stringContaining('must compose catalog component HubHomeBoardCards')
+			expect.stringContaining('must compose catalog component PageHeading'),
+			expect.stringContaining('must compose catalog component TaskCard')
 		]);
 		expect(built.bindings[0]).toMatchObject({ factory: 'ReadTasks', step: 'read-tasks', apiRequest: 'GET /api/tasks' });
 		expect(built.bindings[0].moduleSha256).toBeTruthy();
@@ -210,8 +210,8 @@ it('planUi preserves proved live endpoints when canonical API is absent and flag
 	}));
 	const livePlan = planUi(root, 'HubProjectsPage', projInv, { bindings: projects, states: allStates });
 	expect(livePlan.issues).toEqual([
-			expect.stringContaining('must compose catalog component SectionHeading'),
-			expect.stringContaining('must compose catalog component HubHomeProjectCard')
+			expect.stringContaining('must compose catalog component PageHeading'),
+			expect.stringContaining('must compose catalog component ProjectCard')
 		]);
 	expect(livePlan.bindings.find((b) => b.prop === 'projects')).toMatchObject({
 		factory: 'ListProjects',

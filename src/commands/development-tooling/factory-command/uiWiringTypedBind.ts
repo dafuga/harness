@@ -178,13 +178,18 @@ function responseFieldType(ep: HubEndpointProjection, wanted: string[]) {
 	const matched = matchesName(wanted, typeNames(ep.response)) || verifiedResponseOutputs(ep).includes(wanted[0] ?? '');
 	return { typeName: chosen?.typeName ?? (matched ? ep.response.name : undefined), type: chosen?.type };
 }
+function typeMatchesProp(propType: string, typeName: string): boolean {
+	const base = typeName.replace(/\[\]$/, '').trim();
+	const tokens = propType.match(/[A-Za-z_]\w*/g) ?? [];
+	return norm(propType) === norm(typeName) || tokens.some((t) => norm(t) === norm(base));
+}
 function fieldPropIssue(catalogue: HubRealTypesProjection, binding: TypedBindingLike, propType: string): string | null {
 	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;
 	const ep = parsed && parsed !== 'local' ? findEndpoint(catalogue, parsed.method, parsed.path) : undefined;
 	if (!ep) return null;
 	const { typeName, type } = responseFieldType(ep, [binding.port, binding.prop]);
 	if (!typeName || (norm(propType) === 'string' && isStringLiteralUnion(type))) return null;
-	return norm(propType).includes(norm(typeName))
+	return typeMatchesProp(propType, typeName)
 		? null
 		: `Field prop "${binding.prop}" type "${propType}" on ${binding.component} is incompatible with endpoint response field "${typeName}"`;
 }

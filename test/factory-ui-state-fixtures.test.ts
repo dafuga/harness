@@ -590,10 +590,10 @@ describe('planned component enforcement and exact provider errors', () => {
 		expect(prompt).toContain('Pinned binding table');
 		expect(prompt).toContain('packages/reports/src/built/pages/HubTasksPage.svelte');
 		expect(prompt).toContain(
-			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte'
+			'packages/reports/src/built/components/PageHeading.svelte'
 		);
 		expect(prompt).toContain(
-			'packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte'
+			'packages/reports/src/built/components/TaskCard.svelte'
 		);
 	});
 });

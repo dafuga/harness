@@ -85,7 +85,7 @@ function taskDetailFieldRow<T extends DomainBindingRow>(row: T): T {
 }
 
 function isTaskDetailCatalogComponent(component: string): boolean {
-	return /\/(?:SectionHeading|CardFrame)\.svelte$/.test(component);
+	return /\/(?:PageHeading|SectionHeading|CardFrame)\.svelte$/.test(component);
 }
 
 function taskDetailRow<T extends DomainBindingRow>(row: T): T | undefined {

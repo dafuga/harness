@@ -102,19 +102,23 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 			selector:
 				spec.rowAction.prop === 'openChat'
 					? 'button#pg-open-chat'
-					: spec.rowAction.prop === 'openApp'
-						? 'button#pg-open'
-						: spec.factory === 'ReadRequests'
-							? `button#pg-${spec.rowAction.prop}`
-							: `button[data-action="${spec.rowAction.prop}"]`,
+					: spec.rowAction.prop === 'toggleSteps'
+						? 'button#pg-open-steps'
+						: spec.rowAction.prop === 'openApp'
+							? 'button#pg-open'
+							: spec.factory === 'ReadRequests'
+								? `button#pg-${spec.rowAction.prop}`
+								: `button[data-action="${spec.rowAction.prop}"]`,
 			label:
 				spec.rowAction.prop === 'openChat'
 					? 'Open chat'
-					: spec.rowAction.prop === 'openApp'
-						? 'Open'
-						: spec.factory === 'ReadRequests'
-							? spec.rowAction.prop.charAt(0).toUpperCase() + spec.rowAction.prop.slice(1)
-							: spec.rowAction.prop,
+					: spec.rowAction.prop === 'toggleSteps'
+						? 'Open steps'
+						: spec.rowAction.prop === 'openApp'
+							? 'Open'
+							: spec.factory === 'ReadRequests'
+								? spec.rowAction.prop.charAt(0).toUpperCase() + spec.rowAction.prop.slice(1)
+								: spec.rowAction.prop,
 			component: spec.rowAction.component ?? component,
 			prop: spec.rowAction.prop,
 			factory: spec.rowAction.factory,

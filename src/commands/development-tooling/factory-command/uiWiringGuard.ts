@@ -80,7 +80,6 @@ const CONTENT_NAV_ROUTES: Array<[RegExp, string]> = [
 	[/^(?:view\s+agents|agents)$/i, '/agents'],
 	[/^(?:open\s+project)$/i, '/projects/:id'],
 	[/^(?:projects)$/i, '/projects'],
-	[/^(?:open\s+steps)$/i, '/plans/:id'],
 	[/^(?:back\s+to\s+home)$/i, '/home']
 ];
 
@@ -151,6 +150,7 @@ const SHELL_CHROME_ID_RE = /^#(brand-logo|scope-[\w-]+|account-btn|nav-[\w-]+|ch
 
 export function isShellChromeSelector(selector: string, attrs?: Record<string, unknown>): boolean {
 	if (attrs?.['data-context-frame'] === 'true') return true;
+	if (/^(?:a|button)$/i.test(selector.trim())) return true;
 	if (/\.(?:hs-nav-item|hh-account-trigger|hh-brand)\b/i.test(selector)) return true;
 	const id = canonicalSelectorId(selector);
 	return Boolean(id && SHELL_CHROME_ID_RE.test(id));

@@ -19,19 +19,13 @@ import { galleryIssues, gallerySpecFor } from './uiWiringGallery';
 
 export type { CompositionBindingRow, CompositionRequirement, CompositionSpec };
 
-const built = 'packages/reports/src/built/components/shared-primitives/';
 const hubHome = 'packages/reports/src/components/projects-sessions/hub-home/';
-const heading: CompositionRequirement = {
-	name: 'SectionHeading',
-	component: built + 'SectionHeading.svelte',
-	role: 'the page heading and its muted group labels'
-};
-const cardFrame: CompositionRequirement = {
-	name: 'CardFrame',
-	component: built + 'CardFrame.svelte',
-	role: 'the framed card region with heading, count and rows'
-};
 const builtRoot = 'packages/reports/src/built/components/';
+const pageHeading: CompositionRequirement = {
+	name: 'PageHeading',
+	component: builtRoot + 'PageHeading.svelte',
+	role: 'the page header (h1 title, optional subtitle, optional count pill, optional right slot for tabs or one action)'
+};
 const req = (
 	name: string,
 	component: string,
@@ -47,62 +41,75 @@ const specs: CompositionSpec[] = [
 	{
 		page: 'HubTasksPage',
 		required: [
-			heading,
-			req('HubHomeBoardCards', hubHome + 'HubHomeBoardCards.svelte', 'the task list (TaskList)', {
-				name: 'TaskCard',
-				component: builtRoot + 'TaskCard.svelte'
-			})
+			pageHeading,
+			req('TaskCard', builtRoot + 'TaskCard.svelte', 'each task card (one TaskSummary + open action)')
 		]
 	},
 	{
 		page: 'HubProjectsPage',
 		required: [
-			heading,
+			pageHeading,
 			req(
-				'HubHomeProjectCard',
-				hubHome + 'HubHomeProjectCard.svelte',
-				'each project card (ProjectCard)',
-				{ name: 'ProjectCard', component: builtRoot + 'ProjectCard.svelte' }
+				'ProjectCard',
+				builtRoot + 'ProjectCard.svelte',
+				'each project card (one ProjectSummary + open action)'
 			)
 		]
 	},
 	{
 		page: 'HubPlansPage',
 		required: [
-			heading,
-			req('HubHomePlans', hubHome + 'HubHomePlans.svelte', 'the grouped plan list (PlanCard list)', {
-				name: 'PlanCard',
-				component: builtRoot + 'PlanCard.svelte'
-			})
+			pageHeading,
+			req('PlanCard', builtRoot + 'PlanCard.svelte', 'each plan card (one PlanSummary + toggleSteps action)')
 		]
 	},
 	{
 		page: 'HubAgentsPage',
 		required: [
-			heading,
-			req('HubAgentCard', hubHome + 'HubAgentCard.svelte', 'each agent card (AgentCard)')
+			pageHeading,
+			req('AgentCard', builtRoot + 'AgentCard.svelte', 'each agent card (one AgentSummary + openChat action)')
 		]
 	},
-	{ page: 'HubScheduledPage', required: [heading, cardFrame] },
-	{ page: 'HubVaultPage', required: [heading, cardFrame] },
-	{ page: 'HubProjectDetailPage', required: [heading, cardFrame] },
-	{ page: 'HubTaskDetailPage', required: [heading, cardFrame] },
-	{ page: 'HubSettingsPage', required: [heading, cardFrame] },
+	{
+		page: 'HubScheduledPage',
+		required: [
+			pageHeading,
+			req(
+				'ScheduledCard',
+				builtRoot + 'ScheduledCard.svelte',
+				'each scheduled run card (one ScheduledRunSummary + openChat action)'
+			)
+		]
+	},
+	{
+		page: 'HubVaultPage',
+		required: [
+			pageHeading,
+			req(
+				'VaultRequestCard',
+				builtRoot + 'VaultRequestCard.svelte',
+				'each vault request card (one VaultRequestSummary + review action)'
+			)
+		]
+	},
+	{ page: 'HubProjectDetailPage', required: [pageHeading] },
+	{ page: 'HubTaskDetailPage', required: [pageHeading] },
+	{ page: 'HubSettingsPage', required: [pageHeading] },
 	{
 		page: 'HubRemindersPage',
 		required: [
-			heading,
-			req('ReminderGroupCard', built + 'ReminderGroupCard.svelte', 'each reminder group')
+			pageHeading,
+			req('ReminderCard', builtRoot + 'ReminderCard.svelte', 'each reminder card (one ReminderSummary)')
 		]
 	},
 	{
 		page: 'HubNeedsYouAnswerPage',
 		required: [
-			heading,
+			pageHeading,
 			req('HubHomeChoices', hubHome + 'HubHomeChoices.svelte', 'the answer options (OptionChoice)')
 		]
 	},
-	{ page: 'HubNeedsYouListPage', required: [heading, cardFrame] }
+	{ page: 'HubNeedsYouListPage', required: [pageHeading] }
 ];
 
 export function canonicalComponentPath(path: string): string {
@@ -145,6 +152,15 @@ export function compositionIssues(
 	rows: readonly CompositionBindingRow[]
 ): string[] {
 	const spec = compositionSpecFor(target);
+	const forbidden =
+		spec &&
+		rows.some((r) =>
+			/\/(?:SectionHeading|CardFrame)\.svelte$/.test(canonicalComponentPath(r.component))
+		)
+			? [
+					`Page ${target} must not use SectionHeading or CardFrame for page headers or wrappers; compose PageHeading (${builtRoot}PageHeading.svelte) and typed cards instead`
+				]
+			: [];
 	const baseIssues =
 		spec && rows.length
 			? missing(
@@ -155,7 +171,7 @@ export function compositionIssues(
 						`Hub page ${target} must compose catalog component ${r.name} (${canonicalComponentPath(r.component)}); monolith page bindings are rejected`
 				)
 			: [];
-	return [...baseIssues, ...galleryIssues(target, rows)];
+	return [...forbidden, ...baseIssues, ...galleryIssues(target, rows)];
 }
 
 /** Bundle check for emitted files: a page file alone is a monolith. */

@@ -27,25 +27,25 @@ const row = (component: string, prop: string): CompositionBindingRow => ({
 	port: prop
 });
 const page = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
-const heading = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-const agentCard = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+const heading = 'packages/reports/src/built/components/PageHeading.svelte';
+const agentCard = 'packages/reports/src/built/components/AgentCard.svelte';
 const monolithRows = [row(page, 'title'), row(page, 'agentName')];
 const composedRows = [row(heading, 'title'), row(agentCard, 'agent'), row(page, 'summary')];
 
-test('composition spec covers every Hub page with reuse-first catalog components', () => {
+test('composition spec covers every Hub page with PageHeading and typed cards', () => {
 	const expected: Record<string, string[]> = {
-		HubTasksPage: ['SectionHeading', 'HubHomeBoardCards'],
-		HubProjectsPage: ['SectionHeading', 'HubHomeProjectCard'],
-		HubPlansPage: ['SectionHeading', 'HubHomePlans'],
-		HubAgentsPage: ['SectionHeading', 'HubAgentCard'],
-		HubScheduledPage: ['SectionHeading', 'CardFrame'],
-		HubVaultPage: ['SectionHeading', 'CardFrame'],
-		HubProjectDetailPage: ['SectionHeading', 'CardFrame'],
-		HubTaskDetailPage: ['SectionHeading', 'CardFrame'],
-		HubSettingsPage: ['SectionHeading', 'CardFrame'],
-		HubRemindersPage: ['SectionHeading', 'ReminderGroupCard'],
-		HubNeedsYouAnswerPage: ['SectionHeading', 'HubHomeChoices'],
-		HubNeedsYouListPage: ['SectionHeading', 'CardFrame']
+		HubTasksPage: ['PageHeading', 'TaskCard'],
+		HubProjectsPage: ['PageHeading', 'ProjectCard'],
+		HubPlansPage: ['PageHeading', 'PlanCard'],
+		HubAgentsPage: ['PageHeading', 'AgentCard'],
+		HubScheduledPage: ['PageHeading', 'ScheduledCard'],
+		HubVaultPage: ['PageHeading', 'VaultRequestCard'],
+		HubProjectDetailPage: ['PageHeading'],
+		HubTaskDetailPage: ['PageHeading'],
+		HubSettingsPage: ['PageHeading'],
+		HubRemindersPage: ['PageHeading', 'ReminderCard'],
+		HubNeedsYouAnswerPage: ['PageHeading', 'HubHomeChoices'],
+		HubNeedsYouListPage: ['PageHeading']
 	};
 	for (const [target, names] of Object.entries(expected)) {
 		expect(isCompositionTarget(target), target).toBe(true);
@@ -65,8 +65,8 @@ test('composition spec covers every Hub page with reuse-first catalog components
 test('monolith plan bindings are rejected; composed bindings pass', () => {
 	const issues = compositionIssues('HubAgentsPage', monolithRows).join('\n');
 	expect(issues).toMatch(/must compose/);
-	expect(issues).toContain('SectionHeading');
-	expect(issues).toContain('HubAgentCard');
+	expect(issues).toContain('PageHeading');
+	expect(issues).toContain('AgentCard');
 	expect(issues).toMatch(/monolith/);
 	expect(compositionIssues('HubAgentsPage', composedRows)).toEqual([]);
 	expect(compositionIssues('Cart', monolithRows)).toEqual([]);
@@ -75,7 +75,7 @@ test('monolith plan bindings are rejected; composed bindings pass', () => {
 
 test('both built locations are accepted for shared primitives', () => {
 	const hubRows = [
-		row('packages/hub/src/built/components/shared-primitives/SectionHeading.svelte', 'title'),
+		row('packages/hub/src/built/components/PageHeading.svelte', 'title'),
 		row(agentCard, 'agent')
 	];
 	expect(compositionIssues('HubAgentsPage', hubRows)).toEqual([]);
@@ -87,8 +87,8 @@ test('both built locations are accepted for shared primitives', () => {
 test('build prompt requires composition for Hub pages only', () => {
 	const text = compositionPromptText('HubAgentsPage');
 	expect(text).toContain('Hub page composition');
-	expect(text).toContain('SectionHeading');
-	expect(text).toContain('HubAgentCard');
+	expect(text).toContain('PageHeading');
+	expect(text).toContain('AgentCard');
 	expect(text).toMatch(/monolith/);
 	expect(compositionPromptText('Cart')).toBe('');
 });
@@ -113,7 +113,7 @@ test('planUi records monolith rejection and buildInstructions carry the composit
 		expect(plan.issues.join('\n')).toMatch(/must compose[\s\S]*monolith/);
 		for (const draft of [false, true]) {
 			expect(buildInstructions(plan, draft), `draft=${draft}`).toContain('Hub page composition');
-			expect(buildInstructions(plan, draft)).toContain('HubAgentCard');
+			expect(buildInstructions(plan, draft)).toContain('AgentCard');
 		}
 		const composed = planUi(repo.root, 'HubAgentsPage', inventory, {
 			bindings: composedRows,
@@ -169,11 +169,11 @@ function composedBundle(pageSource: string) {
 			{ path: page, content: pageSource },
 			{
 				path: heading,
-				content: `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`
+				content: `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types';let {title}: PageHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`
 			},
 			{
 				path: agentCard,
-				content: `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><div data-field="agent">{agent}</div>`
+				content: `<script lang="ts">import type { AgentCardProps } from './AgentCard.types';let {agent}: AgentCardProps = $props();</script><div data-field="agent">{agent}</div>`
 			}
 		]
 	});
@@ -184,12 +184,12 @@ test('typed and draft composition allow exact approved catalog default imports w
 	const typedPage = [
 		`<script lang="ts">`,
 		`import type { HubAgentsPageProps } from './HubAgentsPage.types';`,
-		`import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';`,
-		`import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';`,
+		`import PageHeading from '../components/PageHeading.svelte';`,
+		`import AgentCard from '../components/AgentCard.svelte';`,
 		`let {summary, title, agent}: HubAgentsPageProps = $props();`,
 		`</script>`,
-		`<SectionHeading {title} />`,
-		`<HubAgentCard {agent} />`,
+		`<PageHeading {title} />`,
+		`<AgentCard {agent} />`,
 		`<p data-field="summary">{summary}</p>`
 	].join('');
 	expect(verifyUi(plan as never, composedBundle(typedPage))).toEqual([]);
@@ -204,22 +204,22 @@ test('typed and draft composition allow exact approved catalog default imports w
 test('composition rejects unrelated, mismatched, non-default, unused, self and standalone imports in both modes', () => {
 	const plan = composedPlan();
 	const baseHeader = `import type { HubAgentsPageProps } from './HubAgentsPage.types';`;
-	const validHeading = `import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';`;
-	const validCard = `import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';`;
+	const validHeading = `import PageHeading from '../components/PageHeading.svelte';`;
+	const validCard = `import AgentCard from '../components/AgentCard.svelte';`;
 	const props = `let {summary, title, agent}: HubAgentsPageProps = $props();`;
-	const body = `<SectionHeading {title} /><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`;
+	const body = `<PageHeading {title} /><AgentCard {agent} /><p data-field="summary">{summary}</p>`;
 
 	const badPages = [
 		`<script lang="ts">${baseHeader}${validHeading}${validCard}import helper from './helper';${props}</script>${body}`,
 		`<script lang="ts">${baseHeader}${validHeading}${validCard}import CardFrame from '../components/shared-primitives/CardFrame.svelte';${props}</script>${body}<CardFrame />`,
-		`<script lang="ts">${baseHeader}import SectionHeading from '../wrong/SectionHeading.svelte';${validCard}${props}</script>${body}`,
-		`<script lang="ts">${baseHeader}import Heading from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script><Heading {title} /><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`,
-		`<script lang="ts">${baseHeader}import { SectionHeading } from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script>${body}`,
-		`<script lang="ts">${baseHeader}import SectionHeading, { extra } from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script>${body}`,
-		`<script lang="ts">${baseHeader}import * as SectionHeading from '../components/shared-primitives/SectionHeading.svelte';${validCard}${props}</script>${body}`,
-		`<script lang="ts">${baseHeader}${validHeading}${validCard}${props}</script><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`,
+		`<script lang="ts">${baseHeader}import PageHeading from '../wrong/PageHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}import Heading from '../components/PageHeading.svelte';${validCard}${props}</script><Heading {title} /><AgentCard {agent} /><p data-field="summary">{summary}</p>`,
+		`<script lang="ts">${baseHeader}import { PageHeading } from '../components/PageHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}import PageHeading, { extra } from '../components/PageHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}import * as PageHeading from '../components/PageHeading.svelte';${validCard}${props}</script>${body}`,
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}${props}</script><AgentCard {agent} /><p data-field="summary">{summary}</p>`,
 		`<script lang="ts">${baseHeader}${validHeading}${validCard}${props}</script>${body}<CardFrame />`,
-		`<script lang="ts">${baseHeader}${validHeading}${validCard}let {summary, bogus, title, agent}: HubAgentsPageProps = $props();</script><SectionHeading title={bogus} /><HubAgentCard {agent} /><p data-field="summary">{summary}</p>`
+		`<script lang="ts">${baseHeader}${validHeading}${validCard}let {summary, bogus, title, agent}: HubAgentsPageProps = $props();</script><PageHeading title={bogus} /><AgentCard {agent} /><p data-field="summary">{summary}</p>`
 	];
 
 	for (const bad of badPages) {
@@ -235,11 +235,11 @@ test('composition rejects unrelated, mismatched, non-default, unused, self and s
 			},
 			{
 				path: heading,
-				content: `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';import SectionHeading from './SectionHeading.svelte';let {title}: SectionHeadingProps = $props();</script><SectionHeading {title} /><h1 data-field="title">{title}</h1>`
+				content: `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types';import PageHeading from './PageHeading.svelte';let {title}: PageHeadingProps = $props();</script><PageHeading {title} /><h1 data-field="title">{title}</h1>`
 			},
 			{
 				path: agentCard,
-				content: `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><div data-field="agent">{agent}</div>`
+				content: `<script lang="ts">import type { AgentCardProps } from './AgentCard.types';let {agent}: AgentCardProps = $props();</script><div data-field="agent">{agent}</div>`
 			}
 		]
 	});
@@ -265,8 +265,8 @@ test('buildInstructions resolve standalone vs catalog import conflict and preser
 		const composed = planUi(repo.root, 'HubAgentsPage', [], { bindings: composedRows, states });
 		for (const draft of [true, false]) {
 			const prompt = buildInstructions(composed, draft);
-			expect(prompt).toContain('SectionHeading');
-			expect(prompt).toContain('HubAgentCard');
+			expect(prompt).toContain('PageHeading');
+			expect(prompt).toContain('AgentCard');
 			expect(prompt).not.toContain('Never import another component');
 			expect(prompt).not.toContain('Repeat its markup inside the page');
 			expect(prompt).not.toContain('No runtime imports and no other runtime logic');

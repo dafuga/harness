@@ -43,10 +43,16 @@ function pinnedTablePrompt(root: string, target: string, bindings: readonly Pinn
 }
 
 function taskDetailRules(target: string) {
-	return /^(Hub)?TaskDetail(Page)?$/.test(target)
-		? 'Use ReadTaskDetail.read-task-detail (GET /api/tasks/:id) for task and latestNote. Show latestNote as plain wrapping paragraph text, never a form control, outlined box or icon. All sample copy is screenshot fixture data only. Render title, status, project, current work and latest note from the task response. Open chat uses OpenTaskChat.open-task-chat, control uses ControlTask.control-task. Never bind TaskDetailFactory.'
-		: '';
+	if (/^(Hub)?TaskDetail(Page)?$/.test(target))
+		return 'Use ReadTaskDetail.read-task-detail (GET /api/tasks/:id) for task and latestNote. Show all typed TaskDetailResult fields (status, project, agent, dates formatted for humans like "Today 09:00", and latestNote as plain wrapping paragraph text, never cut off or truncated). Open chat uses OpenTaskChat.open-task-chat, control uses ControlTask.control-task. Never bind TaskDetailFactory.';
+	if (/^(Hub)?ProjectDetail(Page)?$/.test(target))
+		return 'Use ReadProject.read-project (GET /api/projects/:projectId) for project (ProjectSummary: id, name, role, collaborationCommit, sourceRepository, createdAt, ownerId). Leave out any app list or app count (ReadProject does not return apps). Link to the project Parts page (/projects/:id/parts).';
+	if (/^(Hub)?Projects(Page)?$/.test(target))
+		return 'ProjectCard renders one ProjectSummary (name, role, sourceRepository, createdAt formatted for humans). Never invent app counts, "Shared" badges, or recent activity. Show "No screenshot yet" when no capture field exists.';
+	return '';
 }
+const SHARED_DATA_STYLE_RULES =
+	'Formatting and privacy rules: format all dates for humans (e.g. "Today 09:00", "Apr 12"), never raw ISO strings; never truncate or clip text; every card action sits inside its card; never use real people names in sample fixtures (use "Sam Example" and single initial "S").';
 export function instruction(root: string, rawInput: Record<string, unknown>, pinnedBindings: readonly PinnedBinding[] = []) {
 	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';
@@ -62,6 +68,7 @@ export function instruction(root: string, rawInput: Record<string, unknown>, pin
 		needsPromptForTarget(targetName),
 		compositionPromptText(targetName),
 		layoutInstructions(targetName),taskDetailRules(targetName),
+		SHARED_DATA_STYLE_RULES,
 		navigationEvidencePrompt(targetName),
 		stateFixturePrompt(),
 		galleryPromptText(targetName),

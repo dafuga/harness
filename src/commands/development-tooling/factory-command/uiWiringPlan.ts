@@ -179,6 +179,41 @@ export function rowRouteIssues(
 const UI_LOCAL_DATA_PROP_RE =
 	/^(?:cards|plans|tasks|agents|agent|projects|project|requests|runs|scheduled|reminders|asks|items|screenshots|part|detail|apps)$/i;
 
+const PAGE_OWN_ROUTE: Record<string, string> = {
+	home: '/home',
+	tasks: '/tasks',
+	plans: '/plans',
+	projects: '/projects',
+	agents: '/agents',
+	scheduled: '/scheduled',
+	vault: '/vault',
+	reminders: '/reminders',
+	settings: '/settings',
+	projectdetail: '/projects/:id',
+	taskdetail: '/tasks/:id'
+};
+
+/** Reject route bindings that link a page to itself (e.g. Open steps -> /plans on HubPlansPage). */
+export function selfRouteIssues(
+	target: string,
+	bindings: readonly Pick<PlanRow, 'kind' | 'selector' | 'label' | 'step' | 'route'>[]
+): string[] {
+	const key = target.trim().replace(/^Hub/, '').replace(/Page$/, '').toLowerCase();
+	const own = PAGE_OWN_ROUTE[key];
+	if (!own) return [];
+	const issues: string[] = [];
+	for (const b of bindings) {
+		if (b.kind !== 'route') continue;
+		const route = (b.route ?? b.step).trim().toLowerCase().replace(/\/+$/, '') || '/';
+		if (route === own && !/\.ex-tab-active\b/i.test(b.selector)) {
+			issues.push(
+				`Route ${b.route ?? b.step} links ${target} to itself (${b.selector}); remove self-links or use ui-local state`
+			);
+		}
+	}
+	return issues;
+}
+
 /** Reject ui-local bindings on user-data collections or records; headings, titles, filters and tabs remain allowed. */
 export function uiLocalDataIssues(
 	bindings: readonly Pick<PlanRow, 'kind' | 'component' | 'prop' | 'factory'>[]
@@ -229,7 +264,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const adjustment = needsPlanAdjustment(target, data.bindings);
 	const needsRows = adjustment?.rows ?? data.bindings;
 	const effective = correctHubComponentBindings(root, target, homeBindings(target,correctCollectionBindings(target, needsRows)));
-	const heading = compositionSpecFor(target)?.required.find(r => r.name === 'SectionHeading')?.component;
+	const heading = compositionSpecFor(target)?.required.find(r => r.name === 'PageHeading')?.component;
 	for (let i = 0; heading && i < effective.length; i++) {
 		const row = effective[i];
 		if (row.component === heading && row.prop === 'title' && /#account-btn|\.avatar|header\.topbar|\.sidebar|\.tabbar/i.test(row.selector))
@@ -244,7 +279,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	issues.push(...collectionsCommandIssues(target, needsRows), ...compositionIssues(target, effective));
 	const inv = adjustment ? needsInventory(effective) : homeInventory(target,correctCollectionInventory(target, needsRows, items),needsRows);
 	coverage(inv, { ...data, bindings: effective }, issues);
-	issues.push(...rowRouteIssues(effective), ...uiLocalDataIssues(effective));
+	issues.push(...rowRouteIssues(effective), ...selfRouteIssues(target, effective), ...uiLocalDataIssues(effective));
 	const resolved = resolveTypedCatalogue(root, issues);
 	const catalogue = verifyHubComponentApi(root, target, resolved.catalogue, issues);
 	const fallbackKeys = new Set<string>();

@@ -83,17 +83,15 @@ const wrongAnswerRows: NeedsBindingRow[] = [
 		apiRequest: 'GET /api/tracker-overview'
 	}
 ];
-const SECTION_HEADING_COMPONENT =
-	'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-const CARD_FRAME_COMPONENT =
-	'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+const PAGE_HEADING_COMPONENT =
+	'packages/reports/src/built/components/PageHeading.svelte';
 const HUB_HOME_CHOICES_COMPONENT =
 	'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
 const wave = (files: { path: string; content: string }[]) => JSON.stringify({ files });
 const headingAnswerSource = [
 	'<script lang="ts">',
-	"import type { SectionHeadingProps } from './SectionHeading.types';",
-	'let {title}: SectionHeadingProps = $props();',
+	"import type { PageHeadingProps } from './PageHeading.types';",
+	'let {title}: PageHeadingProps = $props();',
 	'</script>',
 	'<h1 data-field="title">{title}</h1>'
 ].join('\n');
@@ -117,24 +115,17 @@ const answerSource = [
 ].join('\n');
 const listHeadingSource = [
 	'<script lang="ts">',
-	"import type { SectionHeadingProps } from './SectionHeading.types';",
-	'let {}: SectionHeadingProps = $props();',
+	"import type { PageHeadingProps } from './PageHeading.types';",
+	'let {}: PageHeadingProps = $props();',
 	'</script>',
 	'<a href="/needs-you">Needs you</a>'
-].join('\n');
-const listCardSource = [
-	'<script lang="ts">',
-	"import type { CardFrameProps } from './CardFrame.types';",
-	'let {asks}: CardFrameProps = $props();',
-	'</script>',
-	'<section data-field="asks">{#each asks as ask}<article><h2>{ask.title}</h2></article>{/each}</section>'
 ].join('\n');
 const listSource = [
 	'<script lang="ts">',
 	"import type { HubNeedsYouListPageProps } from './HubNeedsYouListPage.types';",
-	'let {}: HubNeedsYouListPageProps = $props();',
+	'let {asks}: HubNeedsYouListPageProps = $props();',
 	'</script>',
-	'<main class="ny"><p>Open asks</p></main>'
+	'<main class="ny"><section data-field="asks">{#each asks as ask}<article><h2>{ask.title}</h2></article>{/each}</section></main>'
 ].join('\n');
 
 test('correction collapses per-sample actions into ReadOpenAsks fields and one SubmitAnswer action', () => {
@@ -280,7 +271,7 @@ test('corrected answer, list and OptionChoice plans pass planUi and the strict s
 			verifyUi(
 				answerPlan,
 				wave([
-					{ path: SECTION_HEADING_COMPONENT, content: headingAnswerSource },
+					{ path: PAGE_HEADING_COMPONENT, content: headingAnswerSource },
 					{ path: HUB_HOME_CHOICES_COMPONENT, content: choicesSource },
 					{ path: NEEDS_ANSWER_COMPONENT, content: answerSource }
 				])
@@ -297,8 +288,7 @@ test('corrected answer, list and OptionChoice plans pass planUi and the strict s
 			verifyUi(
 				listPlan,
 				wave([
-					{ path: SECTION_HEADING_COMPONENT, content: listHeadingSource },
-					{ path: CARD_FRAME_COMPONENT, content: listCardSource },
+					{ path: PAGE_HEADING_COMPONENT, content: listHeadingSource },
 					{ path: NEEDS_LIST_COMPONENT, content: listSource }
 				])
 			)

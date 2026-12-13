@@ -335,9 +335,8 @@ test('Hub infer-data pins real final component paths and repairs composition and
 		const { wireStep } =
 			await import('../src/commands/development-tooling/factory-command/uiWiringRun');
 		const pagePath = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
-		const headingPath =
-			'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-		const cardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const cardPath = 'packages/reports/src/built/components/AgentCard.svelte';
 		write(root, pagePath, '<script lang="ts">let { agents } = $props();</script>');
 		write(root, headingPath, '<script lang="ts">let { title } = $props();</script>');
 		write(root, cardPath, '<script lang="ts">let { openChat } = $props();</script>');
@@ -474,7 +473,7 @@ test('Hub infer-data pins real final component paths and repairs composition and
 		expect(repairPayload.bindings).toEqual(
 			expect.arrayContaining([expect.objectContaining({ component: pagePath, prop: 'agents' })])
 		);
-		expect(repairPayload.issues.some((i) => i.includes('must compose catalog component SectionHeading'))).toBe(
+		expect(repairPayload.issues.some((i) => i.includes('must compose catalog component PageHeading'))).toBe(
 			true
 		);
 		expect(repairPayload.bindings).toEqual(
@@ -1048,4 +1047,127 @@ test('fixtureRowShapeIssues fails on unresolved operation types, wrong overview 
 		]
 	});
 	expect(localOnlyIssues.some((i) => i.includes('"granted"'))).toBe(true);
+});
+
+test('single-row cards reject array fixtures, self-links are rejected, PersonalAgentSummary mismatches AgentSummary, and pages forbid SectionHeading/CardFrame', async () => {
+	const { fixtureRowShapeIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPropShapes'
+	);
+	const { selfRouteIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringPlan'
+	);
+	const { typedCatalogue, typedPropIssue } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringTypedBind'
+	);
+	const { isShellChromeSelector } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringGuard'
+	);
+	const { compositionIssues } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringComposition'
+	);
+	const taskCard = 'packages/reports/src/built/components/TaskCard.svelte';
+	const arrayCardIssues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'HubTasksPage',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'main .ny-grid',
+				label: 'TaskCard',
+				component: taskCard,
+				prop: 'task',
+				factory: 'ReadTasks',
+				step: 'read-tasks',
+				port: 'tasks',
+				apiRequest: 'GET /api/tasks',
+				module: 'designs/factories/ReadTasks/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Task card',
+				fixtureProps: {
+					[taskCard]: { task: [{ id: 't1', title: 'Fix', status: 'in_progress' }] }
+				}
+			}
+		]
+	});
+	expect(arrayCardIssues.some((i) => i.includes('single') && i.includes('not an array'))).toBe(true);
+	const objectCardIssues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'HubTasksPage',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'main .ny-grid',
+				label: 'TaskCard',
+				component: taskCard,
+				prop: 'task',
+				factory: 'ReadTasks',
+				step: 'read-tasks',
+				port: 'tasks',
+				apiRequest: 'GET /api/tasks',
+				module: 'designs/factories/ReadTasks/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Task card',
+				fixtureProps: {
+					[taskCard]: { task: { id: 't1', title: 'Fix', status: 'in_progress' } }
+				}
+			}
+		]
+	});
+	expect(objectCardIssues).toEqual([]);
+	const selfIssues = selfRouteIssues('HubPlansPage', [
+		{ kind: 'route', selector: 'button#pg-open-steps', label: 'Open steps', step: '/plans', route: '/plans' },
+		{ kind: 'route', selector: 'a#pg-tasks', label: 'Tasks', step: '/tasks', route: '/tasks' }
+	]);
+	expect(selfIssues.some((i) => i.includes('/plans') && i.includes('itself'))).toBe(true);
+	expect(selfIssues.some((i) => i.includes('/tasks'))).toBe(false);
+	const cat = typedCatalogue(process.cwd());
+	if (!cat || 'error' in cat) throw new Error('expected hub catalogue');
+	const agentPropErr = typedPropIssue(process.cwd(), cat.catalogue, {
+		kind: 'field',
+		component: 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte',
+		prop: 'agent',
+		port: 'agents',
+		factory: 'ReadAgents',
+		step: 'read-agents',
+		apiRequest: 'GET /api/agents'
+	});
+	expect(agentPropErr).toContain('incompatible');
+	expect(isShellChromeSelector('a')).toBe(true);
+	expect(isShellChromeSelector('button')).toBe(true);
+	expect(isShellChromeSelector('a.tile')).toBe(false);
+	const compIssues = compositionIssues('HubTasksPage', [
+		{
+			kind: 'field',
+			selector: 'h1',
+			label: 'Title',
+			component: 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte',
+			prop: 'title',
+			factory: 'ui-local',
+			step: 'title',
+			port: 'title'
+		},
+		{
+			kind: 'field',
+			selector: 'main',
+			label: 'Frame',
+			component: 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte',
+			prop: 'heading',
+			factory: 'ui-local',
+			step: 'heading',
+			port: 'heading'
+		}
+	]);
+	expect(compIssues.some((i) => i.includes('SectionHeading') && i.includes('CardFrame'))).toBe(true);
 });

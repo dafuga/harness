@@ -81,7 +81,14 @@ function catalogueFieldShape(
 	const ep = typed.catalogue.endpoints.find((e) => e.method === method && normPath(e.path) === normPath(reqPath));
 	if (!ep) return undefined;
 	const wanted = [binding.port, binding.prop].map(norm);
-	const field = ep.response.fields.find((f) => wanted.includes(norm(f.name)));
+	const field =
+		ep.response.fields.find((f) => wanted.includes(norm(f.name))) ??
+		ep.response.fields
+			.flatMap((f) => [
+				...(f.type?.fields ?? []),
+				...(f.type?.variants?.flatMap((v) => v.fields) ?? [])
+			])
+			.find((f) => wanted.includes(norm(f.name)));
 	const rawTarget = field?.type ?? ep.response;
 	const target =
 		rawTarget.kind === 'union'
@@ -89,9 +96,21 @@ function catalogueFieldShape(
 			: rawTarget;
 	if (target.kind === 'array') {
 		const elem = target.variants?.[0];
-		return { kind: 'array', typeName: elem?.name ?? target.name, fields: fieldsFromType(elem ?? target) };
+		const isSingularCard =
+			/Card\.svelte$/i.test(binding.component) &&
+			/^(?:task|plan|project|agent|run|request|reminder)$/i.test(binding.prop);
+		return {
+			kind: isSingularCard ? 'object' : 'array',
+			typeName: elem?.name ?? target.name,
+			fields: fieldsFromType(elem ?? target)
+		};
 	}
 	if (target.kind === 'interface' || target.kind === 'object-literal') {
+		if (
+			(binding.port === 'screenshots' || binding.component.endsWith('/ExplorerCaptureGallery.svelte')) &&
+			binding.prop === 'items'
+		)
+			return { kind: 'array', typeName: target.name, fields: [] };
 		return { kind: 'object', typeName: target.name, fields: fieldsFromType(target) };
 	}
 	return undefined;
@@ -219,7 +238,7 @@ export function fixtureRowShapeIssues(
 			const isPopulated = state.name.trim().toLowerCase() === 'populated';
 			if (isPopulated && isScreenshotProp && !hasImageSource(val))
 				issues.push(`State "populated" fixtureProps "${target}" must include a real image source (src/url/sha256/path), not a placeholder`);
-			if (shape.kind === 'array' || Array.isArray(val)) {
+			if (shape.kind === 'array') {
 				if (!Array.isArray(val)) {
 					issues.push(`State "${state.name}" fixtureProps "${target}" must be an array of ${typeName}`);
 					continue;
@@ -230,12 +249,16 @@ export function fixtureRowShapeIssues(
 				}
 				for (const item of val) {
 					if (!isPlainObject(item)) continue;
-					if (allowed.size && shape.kind === 'array')
+					if (allowed.size)
 						checkRowKeys(item, allowed, { state: state.name, target, typeName }, issues);
 					const itemKind = typeof item.kind === 'string' ? item.kind.toLowerCase() : typeof item.type === 'string' ? item.type.toLowerCase() : undefined;
 					if (expectedKind && itemKind && ['page', 'component', 'factory'].includes(itemKind) && itemKind !== expectedKind)
 						issues.push(`State "${state.name}" fixtureProps "${target}" contains ${itemKind} item on ${plan.target} (expected only ${expectedKind} items)`);
 				}
+			} else if (Array.isArray(val)) {
+				issues.push(
+					`State "${state.name}" fixtureProps "${target}" must be a single ${typeName} object, not an array`
+				);
 			} else if (allowed.size && isPlainObject(val)) {
 				checkRowKeys(val, allowed, { state: state.name, target, typeName }, issues);
 			}
@@ -255,7 +278,7 @@ export function operationRowShapesPrompt(root: string, bindings: readonly Bindin
 		.filter((r): r is NonNullable<typeof r> => Boolean(r));
 	if (!rows.length) return '';
 	return (
-		'Typed operation row shapes (every fixtureProps row/object for these props MUST use ONLY the exact allowedFields listed below; unknown or invented fields are rejected): ' +
+		'Typed operation row shapes (every fixtureProps row/object for these props MUST use ONLY the exact allowedFields listed below; when kind is "object" such as a single-row card component prop, fixtureProps MUST be one JSON object {...} and NEVER an array [...]; unknown or invented fields are rejected): ' +
 		JSON.stringify(rows)
 	);
 }

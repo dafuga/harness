@@ -46,7 +46,15 @@ export const collectionSpecs: CollectionSpec[] = [
 		factory: 'ReadPlans',
 		step: 'read-plans',
 		apiRequest: 'GET /api/plans',
-		key: 'id'
+		key: 'id',
+		rowAction: {
+			prop: 'toggleSteps',
+			port: 'onToggleSteps',
+			factory: 'ui-local',
+			step: 'toggle-steps',
+			apiRequest: local,
+			component: 'packages/reports/src/built/components/PlanCard.svelte'
+		}
 	},
 	{
 		name: 'HubAgentsPage',
@@ -66,7 +74,7 @@ export const collectionSpecs: CollectionSpec[] = [
 			factory: 'OpenAgentChat',
 			step: 'open-agent-chat',
 			apiRequest: 'POST /api/hub-home/chat',
-			component: 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte'
+			component: 'packages/reports/src/built/components/AgentCard.svelte'
 		}
 	},
 	{
@@ -109,7 +117,8 @@ export const collectionSpecs: CollectionSpec[] = [
 			port: 'agentId',
 			factory: 'OpenAgentChat',
 			step: 'open-agent-chat',
-			apiRequest: 'POST /api/hub-home/chat'
+			apiRequest: 'POST /api/hub-home/chat',
+			component: 'packages/reports/src/built/components/ScheduledCard.svelte'
 		}
 	},
 	{
@@ -145,16 +154,17 @@ export const collectionSpecs: CollectionSpec[] = [
 			port: 'onReview',
 			factory: 'ui-local',
 			step: 'open-native',
-			apiRequest: local
+			apiRequest: local,
+			component: 'packages/reports/src/built/components/VaultRequestCard.svelte'
 		}
 	},
 	{
 		name: 'HubProjectDetailPage',
 		component: page('HubProjectDetailPage'),
 		mode: 'merge',
-		prop: 'apps',
-		label: 'Apps',
-		selector: 'ul.ny-app-grid',
+		prop: 'project',
+		label: 'Project',
+		selector: 'main .ny-project',
 		port: 'project',
 		factory: 'ReadProject',
 		step: 'read-project',
@@ -169,14 +179,7 @@ export const collectionSpecs: CollectionSpec[] = [
 				step: 'select-tab'
 			}
 		],
-		rowAction: {
-			prop: 'openApp',
-			port: 'onOpenApp',
-			factory: 'ui-local',
-			step: 'open-app',
-			apiRequest: local
-		},
-		drop: [/^apps?\d/, /^open\d+$/, /^count\d/]
+		drop: [/^apps?\d*/i, /^showApps$/i, /^open(?:App|Project|\d+)?$/i, /^count\d*/i]
 	}
 ];
 

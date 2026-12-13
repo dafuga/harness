@@ -20,7 +20,6 @@ import {
 	uiStates
 } from './uiWiringPlan';
 import { normalizeRepeatedSelector } from './uiWiringRepeated';
-import { typedCatalogue, typedPropIssue } from './uiWiringTypedBind';
 export { hydrateManifestObject, wrapManifestDeps } from './uiWiringManifestHydrate';
 
 const record = z.record(z.string(), z.unknown());
@@ -205,55 +204,45 @@ export function mergeInferredProposal(root: string, input: Record<string, unknow
 
 type CatalogPin = { prop: string; selector: string; factory: string; step: string; port: string; apiRequest: string };
 function catalogPinFor(name: string, target: string): CatalogPin {
-	if (name === 'SectionHeading') return { prop: 'title', selector: 'h1#ny-title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
-	if (name === 'CardFrame') return { prop: 'heading', selector: 'main .ny-card', factory: 'ui-local', step: 'heading', port: 'heading', apiRequest: 'local only' };
-	if (name === 'ReminderGroupCard') return { prop: 'heading', selector: 'main .ny-grid', factory: 'ui-local', step: 'heading', port: 'heading', apiRequest: 'local only' };
-	if (name === 'HubAgentCard') return { prop: 'agent', selector: 'main .ny-grid', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' };
-	if (name === 'HubHomeBoardCards') return { prop: 'cards', selector: 'main .ny-grid', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', apiRequest: 'GET /api/tasks' };
-	if (name === 'HubHomePlans') return { prop: 'plans', selector: 'main .ny-grid', factory: 'ReadPlans', step: 'read-plans', port: 'plans', apiRequest: 'GET /api/plans' };
-	if (name === 'HubHomeProjectCard') return { prop: 'project', selector: 'main .ny-grid', factory: 'ListProjects', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' };
+	if (name === 'PageHeading') return { prop: 'title', selector: 'h1#ny-title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
+	if (name === 'TaskCard') return { prop: 'task', selector: 'main .ny-grid', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', apiRequest: 'GET /api/tasks' };
+	if (name === 'PlanCard') return { prop: 'plan', selector: 'main .ny-grid', factory: 'ReadPlans', step: 'read-plans', port: 'plans', apiRequest: 'GET /api/plans' };
+	if (name === 'ProjectCard') return { prop: 'project', selector: 'main .ny-grid', factory: 'ListProjects', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' };
+	if (name === 'AgentCard') return { prop: 'agent', selector: 'main .ny-grid', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' };
+	if (name === 'ScheduledCard') return { prop: 'run', selector: 'main .ny-grid', factory: 'ReadScheduled', step: 'read-scheduled', port: 'runs', apiRequest: 'GET /api/scheduled' };
+	if (name === 'VaultRequestCard') return { prop: 'request', selector: 'main .ny-grid', factory: 'ReadRequests', step: 'read-requests', port: 'requests', apiRequest: 'GET /api/vault/requests' };
+	if (name === 'ReminderCard') return { prop: 'reminder', selector: 'main .ny-grid', factory: 'ReadReminders', step: 'read-reminders', port: 'reminders', apiRequest: 'GET /api/reminders' };
 	if (name === 'ExplorerCaptureGallery') {
 		const kind = /ComponentDetail$/i.test(target) ? 'components' : 'pages';
-		return { prop: 'items', selector: 'section.capture-gallery', factory: 'ReadPartDetail', step: 'read-part-detail', port: 'screenshots', apiRequest: `GET /api/projects/:projectId/parts/${kind}/:partId` };
+		return { prop: 'items', selector: 'section.capture-gallery', factory: 'ReadPartDetail', step: 'read-part-detail', port: 'part', apiRequest: `GET /api/projects/:projectId/parts/${kind}/:partId` };
 	}
 	return { prop: 'title', selector: 'main .ny-grid', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
 }
-const ALT_ROW_PROP: Record<string, string> = { TaskCard: 'task', PlanCard: 'plan', ProjectCard: 'project' };
-function resolveCatalogPart(
-	root: string,
-	part: { name: string; component: string; alt?: { name: string; component: string } },
-	pin: CatalogPin
-): { name: string; component: string; pin: CatalogPin } {
-	if (!part.alt || pin.factory === 'ui-local') return { name: part.name, component: part.component, pin };
-	const cat = typedCatalogue(root);
-	if (!cat || 'error' in cat) return { name: part.name, component: part.component, pin };
-	const incompatible = typedPropIssue(root, cat.catalogue, { kind: 'field', component: part.component, ...pin });
-	if (!incompatible) return { name: part.name, component: part.component, pin };
-	const prop = ALT_ROW_PROP[part.alt.name] ?? pin.prop;
-	return { name: part.alt.name, component: part.alt.component, pin: { ...pin, prop } };
-}
 function pinCatalog(root:string,target:string,corrected: ReturnType<typeof correctNeedsBindings>, {states,emptyProposal}:{states:ReturnType<typeof mergeStates>;emptyProposal:boolean}){
 	const catalogSpec = compositionSpecFor(target) ?? gallerySpecFor(target);
-	const spec = catalogSpec?.required.every(p => existsSync(join(root,p.component))) ? catalogSpec : undefined;
+	const hasBuiltTree = existsSync(join(root, 'packages/reports/src/built'));
+	const spec = catalogSpec?.required.every(p => p.component.startsWith('packages/reports/src/built/components/') ? hasBuiltTree : existsSync(join(root,p.component))) ? catalogSpec : undefined;
 	const active = spec && !spec.page.startsWith('HubNeedsYou');
-	const normalized = active ? correctCollectionBindings(target,corrected) : corrected;
+	const normalized = (active ? correctCollectionBindings(target,corrected) : corrected).filter(
+		row => !(active && /\/(?:SectionHeading|CardFrame)\.svelte$/.test(row.component))
+	);
 	if (!active) return normalized;
-	const resolved = spec.required.map(p => ({ orig: p, ...resolveCatalogPart(root, p, catalogPinFor(p.name, target)) }));
-	const byComp = new Map(resolved.flatMap(r => [[r.component, r], [r.orig.component, r]]));
+	const resolved = spec.required.map(p => ({ name: p.name, component: p.component, pin: catalogPinFor(p.name, target) }));
+	const byComp = new Map(resolved.map(r => [r.component, r]));
 	for (let i = 0; i < normalized.length; i++) {
 		const row = normalized[i];
-		if (row.component.endsWith('/SectionHeading.svelte') && row.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(row.selector))
+		if (row.component.endsWith('/PageHeading.svelte') && row.prop === 'title' && /#account-btn|\.avatar|h2\.section-heading__title/i.test(row.selector))
 			normalized[i] = { ...row, selector: 'h1#ny-title' };
 		const entry = byComp.get(normalized[i].component);
 		if (entry && normalized[i].kind === 'field') {
 			const { pin, component } = entry;
-			const needsFix = component !== normalized[i].component || (pin.factory === 'ui-local' ? normalized[i].factory !== 'ui-local' : normalized[i].factory === 'ui-local' || normalized[i].port !== pin.port);
-			if (needsFix) normalized[i] = { ...normalized[i], component, prop: component !== normalized[i].component ? pin.prop : normalized[i].prop, factory: pin.factory, step: pin.step, port: pin.port, apiRequest: pin.apiRequest };
+			const needsFix = pin.factory === 'ui-local' ? normalized[i].factory !== 'ui-local' : normalized[i].factory === 'ui-local' || normalized[i].port !== pin.port;
+			if (needsFix) normalized[i] = { ...normalized[i], component, factory: pin.factory, step: pin.step, port: pin.port, apiRequest: pin.apiRequest };
 		}
 	}
 	for (const entry of resolved) {
-		if (normalized.some(row => row.component === entry.component)) continue;
-		if (emptyProposal && !states.some(s => 'fixtureProps' in s && (s.fixtureProps?.[entry.component] || s.fixtureProps?.[entry.orig.component]))) continue;
+		if (normalized.some(row => row.kind === 'field' && row.component === entry.component)) continue;
+		if (emptyProposal && !states.some(s => 'fixtureProps' in s && s.fixtureProps?.[entry.component])) continue;
 		normalized.push({kind:'field',component:entry.component,label:entry.name,...entry.pin});
 	}
 	return normalized;

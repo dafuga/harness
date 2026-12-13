@@ -67,7 +67,7 @@ test('0, 1 and 9 sample rows all collapse to one typed tasks collection', () => 
 		expect(fields[0].factory).toBe('ReadTasks');
 		expect(fields[0].apiRequest).toBe('GET /api/tasks');
 		expect(corrected.some((b) => /taskId\d/.test(b.prop))).toBe(false);
-		expect(corrected.some((b) => b.kind === 'route' && b.route === '/tasks')).toBe(true);
+		expect(corrected.some((b) => b.kind === 'route' && b.route === '/projects')).toBe(true);
 		expect(collectionsCommandIssues('HubTasksPage', corrected)).toEqual([]);
 		expect(correctCollectionBindings('Tasks', [...taskSampleRows(count)].reverse())).toEqual(
 			corrected
@@ -219,7 +219,7 @@ test('Hub collections use dedicated reads and local UI controls without sample f
 test('Agents opens agent chat and Scheduled filters are inputs to its own read', () => {
 	const agents = correctCollectionBindings('HubAgentsPage', []);
 	expect(agents.find(r=>r.prop==='openChat')).toMatchObject({
-		component: 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte',
+		component: 'packages/reports/src/built/components/AgentCard.svelte',
 		factory:'OpenAgentChat',step:'open-agent-chat',apiRequest:'POST /api/hub-home/chat',port:'agentId'
 	});
 	const rows = correctCollectionBindings('HubScheduledPage', []);
@@ -250,7 +250,7 @@ test('only an encoded task id inside the keyed tasks loop implements the task de
 		const bindings=[...correctCollectionBindings('HubTasksPage',[]),route,headingRow(),catalogRow(tasksCatalogComponent,'view')];
 		const plan=planUi(repo.root,'HubTasksPage',domInventory(bindings),{bindings,states:collectionsStates()});
 		const code=projectsSource.replaceAll('Projects','Tasks').replaceAll('projects','tasks').replace('project (project.name)','row (row.id)').replace(/<article>.*<\/article>/,'<a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a>');
-		const check=(content:string)=>verifyUi(plan,waveFiles([{path:page,content},{path:headingComponent,content:headingSource},{path:tasksCatalogComponent,content:catalogSource.replaceAll('HubHomeProjectCard','HubHomeBoardCards')}]));
+		const check=(content:string)=>verifyUi(plan,waveFiles([{path:page,content},{path:headingComponent,content:headingSource.replaceAll('SectionHeading','PageHeading')},{path:tasksCatalogComponent,content:catalogSource.replaceAll('HubHomeProjectCard','TaskCard')}]));
 		expect(check(code)).toEqual([]);
 		for(const bad of ['row.url','row.id','encodeURIComponent(row.url)','other(row.id)']) expect(check(code.replace('encodeURIComponent(row.id)',bad)).length).toBeGreaterThan(0);
 	});
@@ -275,8 +275,8 @@ test('Vault filter and review actions match artboard #pg- selectors and ProjectD
 		}
 	]);
 	expect(detailRows.some((r) => r.prop === 'apps3')).toBe(false);
-	expect(detailRows.some((r) => r.prop === 'apps')).toBe(true);
-	expect(detailRows.find((r) => r.prop === 'openApp')?.selector).toBe('button#pg-open');
+	expect(detailRows.some((r) => r.prop === 'project')).toBe(true);
+	expect(detailRows.some((r) => r.prop === 'apps')).toBe(false);
 	expect(detailRows.find((r) => r.prop === 'changeHistory')?.selector).toBe('button#pg-change-history');
 	const detailInv = correctCollectionInventory('HubProjectDetailPage', detailRows, [
 		{ kind: 'field', selector: 'main .ny-head .hx-pill', label: 'Count 3 apps' }

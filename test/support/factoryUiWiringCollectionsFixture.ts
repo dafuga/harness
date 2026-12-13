@@ -2,11 +2,11 @@ import type { CollectionBindingRow } from '../../src/commands/development-toolin
 
 export const tasksComponent = 'packages/reports/src/built/pages/HubTasksPage.svelte';
 export const headingComponent =
-	'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+	'packages/reports/src/built/components/PageHeading.svelte';
 export const projectsCatalogComponent =
-	'packages/reports/src/components/projects-sessions/hub-home/HubHomeProjectCard.svelte';
+	'packages/reports/src/built/components/ProjectCard.svelte';
 export const tasksCatalogComponent =
-	'packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardCards.svelte';
+	'packages/reports/src/built/components/TaskCard.svelte';
 
 const titles = [
 	'Check tablet layout',
@@ -35,13 +35,13 @@ export function taskSampleRows(count: number): CollectionBindingRow[] {
 	const rows = [
 		collectionRow({
 			kind: 'route',
-			selector: 'a#pg-tasks',
-			label: 'Tasks',
-			prop: 'tasksLink',
+			selector: 'a#pg-projects',
+			label: 'Projects',
+			prop: 'projectsLink',
 			factory: 'route',
-			step: '/tasks',
+			step: '/projects',
 			port: 'navigate',
-			route: '/tasks'
+			route: '/projects'
 		})
 	];
 	for (let i = 0; i < count; i++) {
@@ -88,12 +88,12 @@ export function domInventory(rows: CollectionBindingRow[]) {
 
 export function headingRow(): CollectionBindingRow {
 	return collectionRow({
-		selector: 'h2.section-heading__title',
+		selector: 'h1#ny-title',
 		label: 'Title',
 		component: headingComponent,
 		prop: 'title',
-		factory: 'HubPagesShellFactory',
-		step: 'load-account-identity-name-avatar',
+		factory: 'ui-local',
+		step: 'title',
 		port: 'title'
 	});
 }
@@ -116,7 +116,7 @@ export const waveFiles = (files: Array<{ path: string; content: string }>) =>
 export const projectsSource = [
 	'<script lang="ts">',
 	"import type { HubProjectsPageProps } from './HubProjectsPage.types';",
-	'let {projects}: HubProjectsPageProps = $props();',
+	'let {projects = []}: HubProjectsPageProps = $props();',
 	'</script>',
 	'<main>',
 	'<h1>{projects.length}</h1>',

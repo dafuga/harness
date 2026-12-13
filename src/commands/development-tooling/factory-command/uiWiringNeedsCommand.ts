@@ -18,10 +18,8 @@ export const NEEDS_ANSWER_COMPONENT = 'packages/hub/src/built/pages/HubNeedsYouA
 export const NEEDS_LIST_COMPONENT = 'packages/hub/src/built/pages/HubNeedsYouListPage.svelte';
 export const NEEDS_OPTION_CHOICE_COMPONENT = 'src/components/OptionChoice.svelte';
 export const NEEDS_ROUTE = '/needs-you';
-const SECTION_HEADING_COMPONENT =
-	'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-const CARD_FRAME_COMPONENT =
-	'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+const PAGE_HEADING_COMPONENT =
+	'packages/reports/src/built/components/PageHeading.svelte';
 const HUB_HOME_CHOICES_COMPONENT =
 	'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
 
@@ -77,11 +75,11 @@ const routeRow = (component: string): NeedsBindingRow => ({
 	apiRequest: 'local only'
 });
 
-/** Answer page: composed across SectionHeading, HubHomeChoices and the page route/question. */
+/** Answer page: composed across PageHeading, HubHomeChoices and the page route/question. */
 export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT): NeedsBindingRow[] {
 	return [
 		routeRow(component),
-		readField(SECTION_HEADING_COMPONENT, 'h1#ny-title', 'Question title', 'title'),
+		readField(PAGE_HEADING_COMPONENT, 'h1#ny-title', 'Question title', 'title'),
 		readField(component, 'p.ny-summary', 'Question', 'question'),
 		readField(HUB_HOME_CHOICES_COMPONENT, 'ul.ny-answer-grid', 'Answer options', 'options'),
 		readField(HUB_HOME_CHOICES_COMPONENT, 'div#ny-confirm', 'Confirm warning', 'confirm'),
@@ -89,9 +87,9 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 	];
 }
 
-/** List page: composed across SectionHeading and CardFrame; recommended choice only, no picks or forms. */
-export function needsListBindings(_component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
-	return [routeRow(SECTION_HEADING_COMPONENT), readField(CARD_FRAME_COMPONENT, 'section#ny-list', 'Open asks', 'asks')];
+/** List page: composed across PageHeading and the page's own ask list; recommended choice only, no picks or forms. */
+export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
+	return [routeRow(PAGE_HEADING_COMPONENT), readField(component, 'section#ny-list', 'Open asks', 'asks')];
 }
 
 /** Standalone OptionChoice component: options, optional confirm warning and one SubmitAnswer action. */

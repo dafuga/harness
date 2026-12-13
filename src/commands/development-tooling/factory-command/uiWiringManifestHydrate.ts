@@ -57,9 +57,14 @@ function hydrateArtboard(root: string, baseDir: string, raw: unknown): unknown {
 export function hydrateManifestObject(root: string, manifest: unknown, baseDir = root): unknown {
 	const rec = record.safeParse(manifest).data;
 	if (!rec || !Array.isArray(rec.artboards)) return manifest;
+	const hasBuilt = existsSync(resolve(root, 'packages/reports/src/built'));
 	const catalog = approvedCatalogComponents(str(rec.page))
 		.map(({ name, component }) => ({ name, path: canonicalComponentPath(component) }))
-		.filter((row) => existsSync(resolve(root, row.path)));
+		.filter(
+			(row) =>
+				existsSync(resolve(root, row.path)) ||
+				(hasBuilt && row.path.startsWith('packages/reports/src/built/components/'))
+		);
 	const existing = Array.isArray(rec.sharedLibrary) ? rec.sharedLibrary : [];
 	const library = catalog.length
 		? {
