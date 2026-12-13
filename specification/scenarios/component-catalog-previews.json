@@ -108,7 +108,6 @@
 		"desktop.page.tracker",
 		"hub.component.account-menu",
 		"hub.component.accounts-access-linked-computers",
-		"hub.component.agents-providers-xfeed-panel",
 		"hub.component.email-proof-panel",
 		"hub.component.hosted-workspace",
 		"hub.component.hub-frame",
@@ -172,7 +171,6 @@
 		"hub.page.root",
 		"hub.page.settings",
 		"hub.page.tracker-overview",
-		"hub.page.x-feed",
 		"reports.component.accounts-access-device-list-row",
 		"reports.component.activity-list",
 		"reports.component.appearance-settings",
@@ -2205,12 +2203,6 @@
 			"units": ["hub.component.accounts-access-linked-computers"]
 		},
 		{
-			"id": "hub-component-agents-providers-xfeed-panel",
-			"title": "XfeedPanel",
-			"coverage": "required",
-			"units": ["hub.component.agents-providers-xfeed-panel"]
-		},
-		{
 			"id": "hub-component-email-proof-panel",
 			"title": "Email proof panel",
 			"coverage": "required",
@@ -2587,12 +2579,6 @@
 			"title": "/tracker-overview",
 			"coverage": "required",
 			"units": ["hub.page.tracker-overview"]
-		},
-		{
-			"id": "hub-page-x-feed",
-			"title": "/x-feed",
-			"coverage": "required",
-			"units": ["hub.page.x-feed"]
 		},
 		{
 			"id": "reports-component-accounts-access-device-list-row",
@@ -9502,7 +9488,6 @@
 				"desktop-page-tracker",
 				"hub-component-account-menu",
 				"hub-component-accounts-access-linked-computers",
-				"hub-component-agents-providers-xfeed-panel",
 				"hub-component-email-proof-panel",
 				"hub-component-hosted-workspace",
 				"hub-component-hub-frame",
@@ -9566,7 +9551,6 @@
 				"hub-page-root",
 				"hub-page-settings",
 				"hub-page-tracker-overview",
-				"hub-page-x-feed",
 				"reports-component-accounts-access-device-list-row",
 				"reports-component-activity-list",
 				"reports-component-activity-list-empty",

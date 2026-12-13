@@ -4167,18 +4167,6 @@
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
-			"from": "packages/hub/src/components/agents-providers/XfeedPanel.svelte",
-			"specifier": "$shared/explorer-ui/explorer-kit/Notice.svelte",
-			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Notice.svelte",
-			"reason": "Resolves cross-workspace import through the package build alias."
-		},
-		{
-			"from": "packages/hub/src/components/agents-providers/XfeedPanel.svelte",
-			"specifier": "$shared/explorer-ui/explorer-kit/Pill.svelte",
-			"to": "packages/reports/src/components/explorer-ui/explorer-kit/Pill.svelte",
-			"reason": "Resolves cross-workspace import through the package build alias."
-		},
-		{
 			"from": "packages/hub/src/components/projects-sessions/HubAgentDock.svelte",
 			"specifier": "$reports/components/projects-sessions/hub-home/HubDock.svelte",
 			"to": "packages/reports/src/components/projects-sessions/hub-home/HubDock.svelte",
