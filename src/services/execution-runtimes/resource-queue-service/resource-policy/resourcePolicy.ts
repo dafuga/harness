@@ -71,22 +71,25 @@ export function resourcePolicy(
 		cpu: sample.cpuAvailableCores - (sample.usableCores * config.cpuReservePercent) / 100,
 		memory: sample.memoryAvailableBytes - memoryReserve(sample, config)
 	};
-	const granted = grantPool(roots, available.cpu, available.memory);
+	const granted = grantPool(roots, { ...available }, now);
 	for (const job of roots) if (granted.includes(job.id)) spend(job, available);
 	granted.push(...grantChildren(admitted, available));
 	return { granted, reason: granted.length ? null : 'Waiting for CPU and memory reservations' };
 }
-function grantPool(jobs: ResourceJob[], cpu: number, memory: number): string[] {
-	const running = jobs.filter((j) => j.state === 'running');
-	cpu -= running.reduce((n, j) => n + j.cpus, 0);
-	memory -= running.reduce((n, j) => n + j.memoryMiB * mib, 0);
+// Allow short gaps to be filled, then let running reservations drain for the waiting root.
+const backfillWindowMs = 5 * 60 * 1000;
+
+function grantPool(jobs: ResourceJob[], remaining: Budget, now: number): string[] {
+	for (const job of jobs) if (job.state === 'running') spend(job, remaining);
 	const queued = jobs.filter((j) => j.state === 'queued').sort(queueOrder);
 	const granted: string[] = [];
 	for (const job of queued) {
-		if (job.cpus > cpu || job.memoryMiB * mib > memory) break;
+		if (!fits(job, remaining)) {
+			if (now - job.createdAt >= backfillWindowMs) break;
+			continue;
+		}
 		granted.push(job.id);
-		cpu -= job.cpus;
-		memory -= job.memoryMiB * mib;
+		spend(job, remaining);
 	}
 	return granted;
 }

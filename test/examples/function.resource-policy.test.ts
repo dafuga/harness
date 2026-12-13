@@ -1,3 +1,4 @@
+import { job } from '../support/resourceFixture';
 import type { Config, Snapshot, Job, Request } from './function.resource-policy.test.types';
 import { test } from 'vitest';
 import {
@@ -31,22 +32,8 @@ const healthy: Snapshot = {
 	memoryAvailableBytes: 8192 * MIB,
 	memoryPressure: 'normal'
 };
-const base = {
-	priority: 'coding',
-	cpus: 1,
-	memoryMiB: 1024,
-	label: 'Managed work',
-	sequence: 1,
-	ownerPid: 101,
-	ownerStarted: 'fixture-owner',
-	state: 'queued',
-	createdAt: now,
-	heartbeatAt: now,
-	notice: null
-} as const;
-
 function makeJob(id: string, fields: Partial<Job>): Job {
-	return { ...base, id, ...fields };
+	return job({ id, createdAt: now, heartbeatAt: now, memoryMiB: 1024, ...fields });
 }
 
 function requestOf(cpus: number, memoryMiB: number): Request {
@@ -56,6 +43,7 @@ function requestOf(cpus: number, memoryMiB: number): Request {
 function summary(job: Job) {
 	return {
 		id: job.id,
+		ageMs: now - job.createdAt,
 		state: job.state,
 		priority: job.priority,
 		cpus: job.cpus,
@@ -180,6 +168,19 @@ test('Impossible requests exceed capacity after reserves', () => {
 });
 
 test('Priority queue grants roots and children within budgets', () => {
+	const heavy = makeJob('heavy', { memoryMiB: 8192, createdAt: now - 299999 });
+	const first = makeJob('first', { sequence: 2, cpus: 3, memoryMiB: 4096 });
+	const later = makeJob('later', { sequence: 3, cpus: 3 });
+	const last = makeJob('last', { sequence: 4, memoryMiB: 3072 });
+	const waiting = [later, last, first, heavy];
+	const aged = [{ ...heavy, createdAt: now - 300000 }, first];
+	const recovered = { ...healthy, memoryAvailableBytes: 10240 * MIB };
+	expect(resourcePolicy(waiting, healthy, config, now).granted).toEqual(['first']);
+	expect(resourcePolicy(aged, healthy, config, now).granted).toEqual([]);
+	expect(resourcePolicy(aged, recovered, config, now).granted).toEqual(['heavy']);
+	expect(
+		resourcePolicy(waiting, { ...healthy, cpuAvailableCores: NaN }, config, now).granted
+	).toEqual([]);
 	const roots = [
 		makeJob('q1', { cpus: 2, memoryMiB: 2048, sequence: 1 }),
 		makeJob('q2', { priority: 'environment', cpus: 1, memoryMiB: 1024, sequence: 2 }),
@@ -195,7 +196,10 @@ test('Priority queue grants roots and children within budgets', () => {
 		makeJob('c2', { parentId: 'p1', cpus: 2, memoryMiB: 1024, sequence: 3 })
 	];
 	const starvedCpu: Snapshot = { ...healthy, cpuAvailableCores: 0.5 };
-	expect(resourcePolicy(roots, healthy, config, now)).toEqual({ granted: ['q3'], reason: null });
+	expect(resourcePolicy(roots, healthy, config, now)).toEqual({
+		granted: ['q3', 'q2'],
+		reason: null
+	});
 	expect(resourcePolicy(busy, healthy, config, now)).toEqual({ granted: ['q1'], reason: null });
 	expect(resourcePolicy(busy, starvedCpu, config, now)).toEqual({
 		granted: [],
@@ -203,7 +207,10 @@ test('Priority queue grants roots and children within budgets', () => {
 	});
 	expect(resourcePolicy(nested, healthy, config, now)).toEqual({ granted: ['c1'], reason: null });
 	recordCases('resourcePolicy', 'priority-queue-grants-roots-and-children-within-budgets', [
-		policyCase('agent-test first; coding then blocked by remaining CPU', roots, healthy),
+		policyCase('backfill preserves FIFO and both budgets', waiting, healthy),
+		policyCase('five minutes protects the head', aged, healthy),
+		policyCase('capacity returns for the head', aged, recovered),
+		policyCase('environment fits after agent-test while coding waits', roots, healthy),
 		policyCase('queued root fits beside a running root', busy, healthy),
 		policyCase('CPU reserve exhausted admits nothing', busy, starvedCpu),
 		policyCase('child fits parent budget; sibling exceeds it', nested, healthy)
