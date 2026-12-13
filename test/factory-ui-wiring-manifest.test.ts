@@ -78,7 +78,8 @@ test('mergeInferredProposal preserves valid bindings and falls back to proposeUi
 			unresolvedFromLlm
 		);
 		const plan = planUi(root, 'TaskDetail', domElements, merged);
-		expect(plan.issues).toEqual([]);
+		expect(plan.issues).toEqual(['Needs review: planner omitted structured responsibility proposal']);
+		expect(plan.responsibilities).toBeUndefined();
 		expect(plan.bindings).toHaveLength(2);
 		expect(plan.bindings.find((b) => b.selector === '.ny-open-chat')).toMatchObject({
 			factory: 'TaskDetailFactory',
@@ -148,8 +149,11 @@ test('UIPlanFactory save-plan recovers when infer-data returns unresolved bindin
 			sleep: async () => {}
 		});
 		expect(run.status).toBe('passed');
-		expect(run.uiWiring?.issues).toEqual([]);
+		expect(run.uiWiring?.issues).toEqual([
+			'Needs review: planner omitted structured responsibility proposal'
+		]);
 		const saved = JSON.parse(readFileSync(run.uiWiring!.path, 'utf8'));
+		expect(saved.responsibilities).toBeUndefined();
 		expect(saved.bindings).toHaveLength(2);
 		expect(saved.model).toBe('gemini-4-hydrogen:medium');
 	}));

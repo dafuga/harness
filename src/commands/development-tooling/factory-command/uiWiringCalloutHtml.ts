@@ -4,6 +4,7 @@ import type {
 	AnnotatedView,
 	CalloutBox,
 	PlanState,
+	Responsibilities,
 	StateThumbnail
 } from './uiWiringViews.types';
 
@@ -29,9 +30,10 @@ export const CALLOUT_CSS = `
 .callout-canvas.is-tablet{max-width:860px}
 .callout-canvas img{display:block;width:100%;height:auto}
 .callout-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.callout-legend{width:100%;border-collapse:collapse;font-size:.85rem}
-.callout-legend th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:#526675;border-bottom:1px solid #d4dfe6;padding:.45rem .55rem}
-.callout-legend td{padding:.5rem .55rem;border-bottom:1px solid #eef2f6;vertical-align:top;overflow-wrap:anywhere}
+.callout-legend{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:fixed}
+.callout-legend th{text-align:left;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:#526675;border-bottom:1px solid #d4dfe6;padding:.45rem .45rem;overflow-wrap:anywhere}
+.callout-legend td{padding:.5rem .45rem;border-bottom:1px solid #eef2f6;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+.legend-wrap{overflow-x:auto;max-width:100%}
 .callout-legend tr.is-missing{background:#fffbeb}
 .num-pill{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 .35rem;border-radius:999px;background:#00746f;color:#fff;font-weight:700;font-size:.76rem}
 .num-pill.amber{background:#d97706;color:#fff}
@@ -118,24 +120,47 @@ function svgCallout(c: AnnotatedCallout, badge: { cx: number; cy: number; r: num
 	].join('');
 }
 
-function legendTable(view: AnnotatedView): string {
+function uiOnlyOwner(own?: Responsibilities['ownership'][number]): string | undefined {
+	if (!own) return undefined;
+	if (own.category === 'ui-only-formatting') return `UI-only formatting (${own.formattingHelper ?? 'shared'})`;
+	if (own.category === 'ui-only-local-control') return `UI-only control (${own.reason ?? 'local'})`;
+	return undefined;
+}
+
+function proposedOwnerFor(
+	item: { selector: string; component: string; prop: string },
+	resp?: Responsibilities
+): string {
+	if (!resp) return '—';
+	const own = resp.ownership.find((o) => o.selector === item.selector);
+	const uiOnly = uiOnlyOwner(own);
+	if (uiOnly) return uiOnly;
+	const ref = `${item.component}.${item.prop}`;
+	const fac = resp.factories.find((f) => f.bindingRefs.includes(ref) || f.bindingRefs.includes(item.selector));
+	return fac ? `${fac.name} [${fac.status}]` : (own?.category ?? '—');
+}
+
+function legendTable(view: AnnotatedView, resp?: Responsibilities): string {
 	const matchedRows = view.callouts.map((c) => {
 		const pillCls = c.missing ? 'num-pill amber' : 'num-pill';
 		const codeCls = c.missing ? 'step-code amber' : 'step-code';
 		const badge = c.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pillCls}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${codeCls}">${esc(c.factory)}.${esc(c.step)}</span>${badge}</td><td>${esc(c.kind)}</td></tr>`;
+		const proposed = resp ? `<td>${esc(proposedOwnerFor(c, resp))}</td>` : '';
+		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pillCls}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td>${proposed}<td><span class="${codeCls}">${esc(c.factory)}.${esc(c.step)}</span>${badge}</td><td>${esc(c.kind)}</td></tr>`;
 	});
 	const unmatchedRows = (view.unmatched ?? []).map((u) => {
 		const codeCls = u.missing ? 'step-code amber' : 'step-code';
 		const badge = u.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${codeCls}">${esc(u.factory)}.${esc(u.step)}</span>${badge}</td><td>${esc(u.kind)}</td></tr>`;
+		const proposed = resp ? `<td>${esc(proposedOwnerFor(u, resp))}</td>` : '';
+		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td>${proposed}<td><span class="${codeCls}">${esc(u.factory)}.${esc(u.step)}</span>${badge}</td><td>${esc(u.kind)}</td></tr>`;
 	});
 	const body = [...matchedRows, ...unmatchedRows].join('');
 	if (!body) return '<p>No callouts mapped for this view.</p>';
-	return `<table class="callout-legend" data-callout-legend><thead><tr><th>#</th><th>Element</th><th>Factory step</th><th>Kind</th></tr></thead><tbody>${body}</tbody></table>`;
+	const propHead = resp ? '<th>Proposed owner</th>' : '';
+	return `<table class="callout-legend" data-callout-legend><thead><tr><th>#</th><th>Element</th>${propHead}<th>Current binding (legacy)</th><th>Kind</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
-function renderViewCard(view: AnnotatedView): string {
+function renderViewCard(view: AnnotatedView, resp?: Responsibilities): string {
 	const missingCount = view.callouts.filter((c) => c.missing).length;
 	const missingBadge = missingCount
 		? `<span class="view-badge amber">${missingCount} missing</span>`
@@ -155,11 +180,11 @@ function renderViewCard(view: AnnotatedView): string {
 <div class="view-head"><div><strong>${esc(view.viewport)}</strong> · ${view.width}×${view.height}${sub}</div><div><span class="view-badge">${view.callouts.length} callouts</span> ${missingBadge}</div></div>
 <div class="callout-stack">
 <div class="${canvasCls}" data-callout-canvas><img src="${esc(view.imageDataUri)}" alt="${esc(view.title)} (${esc(view.viewport)})" width="${view.width}" height="${view.height}"><svg class="callout-svg" viewBox="0 0 ${view.width} ${view.height}" preserveAspectRatio="xMidYMid meet">${overlays}</svg></div>
-<div>${legendTable(view)}</div>
+<div class="legend-wrap">${legendTable(view, resp)}</div>
 </div></div>`;
 }
 
-export function annotatedViewsHtml(views?: AnnotatedView[]): string {
+export function annotatedViewsHtml(views?: AnnotatedView[], resp?: Responsibilities): string {
 	if (!views?.length) return '';
 	const groups = new Map<string, { label: string; items: AnnotatedView[] }>();
 	for (const view of views) {
@@ -174,7 +199,7 @@ export function annotatedViewsHtml(views?: AnnotatedView[]): string {
 	const sections = [...groups.values()]
 		.map(
 			(g) =>
-				`<div class="views-group"><h3>${esc(g.label)}</h3>${g.items.map(renderViewCard).join('')}</div>`
+				`<div class="views-group"><h3>${esc(g.label)}</h3>${g.items.map((v) => renderViewCard(v, resp)).join('')}</div>`
 		)
 		.join('');
 	return `<h2>Annotated screenshots · ${views.length} views</h2><div data-annotated-views>${sections}</div>`;
