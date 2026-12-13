@@ -11,6 +11,7 @@ import {
 	bindingModule
 } from '../src/commands/development-tooling/factory-command/uiWiringBinding';
 import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
+import { buildInstructions } from '../src/commands/development-tooling/factory-command/uiWiringRun';
 
 const path = 'src/Cart.svelte';
 const step = 'open-cart';
@@ -192,6 +193,70 @@ test('a declared missing factory permits a pinned page draft but never an assemb
 		).toThrow();
 	}));
 
+test('plain anchors satisfy only exact safe planned routes without callbacks', () =>
+	withTempRepo((repo) => {
+		ready(repo.root);
+		const routeInventory = [...inventory, { tag: 'a', selector: '#tasks', href: '/tasks' }];
+		const route = {
+			kind: 'route',
+			label: 'Tasks',
+			selector: '#tasks',
+			prop: 'goTasks',
+			component: path,
+			factory: 'route',
+			step: '/tasks',
+			port: 'navigate'
+		};
+		const plan = planUi(repo.root, 'Cart', routeInventory, {
+			bindings: [...bindings, route],
+			states
+		});
+		expect(plan.issues).toEqual([]);
+		const plain = source + '<a href="/tasks">Tasks</a>';
+		expect(verifyUi(plan, wave(plain))).toEqual([]);
+		expect(verifyUi(plan, wave(plain), { shared: [] })).toEqual([]);
+		expect(buildInstructions(plan, false)).toContain('<a href="/tasks">');
+		expect(buildInstructions(plan, true)).toContain('<a href="/tasks">');
+		for (const bad of [
+			source,
+			source + '<a href="/other">Other</a>',
+			plain + '<a href="/tasks">Again</a>',
+			source + '<a href="https://evil.example/tasks">X</a>',
+			source + '<a href="//evil.example/tasks">X</a>',
+			source + '<a href="javascript:alert(1)">X</a>',
+			source + '<a href="/tasks" onclick={openCart}>X</a>',
+			source + '<a href="/tasks" data-action="goTasks">X</a>',
+			source + '<a href={`/tasks/${total}`}>X</a>',
+			source + '<a>Tasks</a>'
+		]) {
+			expect(verifyUi(plan, wave(bad)), bad).not.toEqual([]);
+		}
+		for (const bad of [
+			source + '<a href="/other">Other</a>',
+			source + '<a href="https://evil.example/tasks">X</a>',
+			source + '<a href="//evil.example/tasks">X</a>',
+			source + '<a href="javascript:alert(1)">X</a>',
+			source + '<a href="/tasks" onclick={openCart}>X</a>',
+			source + '<a href="/tasks" data-action="goTasks">X</a>',
+			source + '<a href={`/tasks/${total}`}>X</a>',
+			source + '<a>Tasks</a>'
+		]) {
+			expect(verifyUi(plan, wave(bad), { shared: [] }), bad).not.toEqual([]);
+		}
+		expect(verifyUi(plan, wave(source + '<a href="/other">Other</a>')).join()).toContain(
+			'Unplanned plain route on a: /other'
+		);
+		expect(
+			verifyUi(plan, wave(source + '<a href="javascript:alert(1)">X</a>')).join()
+		).toContain('Unsafe plain route on a');
+		const unsafe = planUi(repo.root, 'Cart', routeInventory, {
+			bindings: [...bindings, { ...route, step: '//evil.example/tasks' }],
+			states
+		});
+		expect(
+			verifyUi(unsafe, wave(source + '<a href="//evil.example/tasks">X</a>')).length
+		).toBeGreaterThan(0);
+	}));
 test('allows inline type specifiers but reports a runtime component import in a draft', () =>
 	withTempRepo((repo) => {
 		const plan = planUi(repo.root, 'Cart', inventory, { bindings, states });
