@@ -15,6 +15,7 @@ export type RenderedDomSnapshot = {
 	looseIconsOrButtons: number;
 	clippedTexts: Array<{ text: string; scrollW: number; clientW: number }>;
 	countLabels: Array<{ text: string; count: number }>;
+	emptyOptionalElements?: string[];
 	visibleItemCount: number;
 	sectionTexts: string[];
 };
@@ -145,6 +146,11 @@ export function auditRenderedDomIssues(
 		const sample = snap.clippedTexts[0];
 		issues.push(`Cut-off text clipped horizontally ("${sample.text.slice(0, 40)}", ${sample.scrollW}px > ${sample.clientW}px)`);
 	}
+	if (snap.emptyOptionalElements?.length) {
+		issues.push(
+			`Empty optional element rendered visibly (${snap.emptyOptionalElements.slice(0, 3).join(', ')}) with no value; omit empty pills/badges/optional elements with {#if ...}`
+		);
+	}
 	issues.push(...countAndGapIssues(snap, spec));
 	issues.push(...sectionIssues(snap, spec));
 	return issues;
@@ -219,6 +225,20 @@ export async function collectRenderedDomSnapshot(
 					?? (el.classList.contains('hx-pill') ? /^(\d+)$/.exec(t) : null);
 				if (m) countLabels.push({ text: t, count: Number(m[1]) });
 			}
+			const emptyOptionalElements: string[] = [];
+			for (const el of Array.from(root.querySelectorAll('.hx-pill,.pill,.badge,.chip,.tag,[data-field]')).filter(vis)) {
+				const tag = el.tagName.toLowerCase();
+				if (['input', 'textarea', 'select', 'svg', 'img', 'main', 'ul', 'ol'].includes(tag)) continue;
+				if (txt(el).length > 0 || el.querySelector('svg,img,input,button,article')) continue;
+				const cs = getComputedStyle(el);
+				if (cs.position === 'absolute' && el.clientWidth <= 1 && el.clientHeight <= 1) continue;
+				const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+				const hasBorder = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0;
+				if (hasBg || hasBorder) {
+					const cls = typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/)[0]}` : '';
+					emptyOptionalElements.push(`${tag}${cls}`);
+				}
+			}
 			const firstEl = Array.from(root.querySelectorAll('h1,h2,a,p,article,section,header')).find(
 				(el) => vis(el) && txt(el).length > 0
 			);
@@ -238,6 +258,7 @@ export async function collectRenderedDomSnapshot(
 				looseIconsOrButtons,
 				clippedTexts,
 				countLabels,
+				emptyOptionalElements,
 				visibleItemCount: cardEls.length,
 				sectionTexts
 			};

@@ -378,3 +378,33 @@ test('captureUiPart and captureAndVerifyUiPlanStates collect all viewport and st
 	expect(stateErr).toContain('boom-disabled');
 	expect(stateErr).toContain('boom-empty');
 });
+
+test('fails when an optional pill/badge/field element is drawn visibly with empty text, passes when omitted', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.setContent(
+			`<style>.ny-head{padding:16px}.hx-pill{display:inline-flex;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #d5d0c0}</style>
+			<header class="ny-head" data-part="PageHeading"><h1>Scheduled</h1><span class="hx-pill" data-field="countLabel"></span></header>`,
+			{ waitUntil: 'load' }
+		);
+		const emptyPillSnap = await collectRenderedDomSnapshot(page, 'PageHeading', false);
+		expect(
+			auditRenderedDomIssues(emptyPillSnap, { expectedSections: [], componentKind: 'heading', expectedTitle: 'Scheduled' })
+				.some((i) => /empty optional element|empty.*pill/i.test(i))
+		).toBe(true);
+
+		// When omitted via {#if countLabel}, no empty pill is drawn -> passes
+		await page.setContent(
+			`<style>.ny-head{padding:16px}.hx-pill{display:inline-flex;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #d5d0c0}</style>
+			<header class="ny-head" data-part="PageHeading"><h1>Scheduled</h1></header>`,
+			{ waitUntil: 'load' }
+		);
+		const cleanSnap = await collectRenderedDomSnapshot(page, 'PageHeading', false);
+		expect(
+			auditRenderedDomIssues(cleanSnap, { expectedSections: [], componentKind: 'heading', expectedTitle: 'Scheduled' })
+		).toEqual([]);
+	} finally {
+		await page.close();
+	}
+});
