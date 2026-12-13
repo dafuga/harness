@@ -38,10 +38,13 @@ function reviewSummary(plan: z.infer<typeof wiring>) {
 export function wiringText(plan: z.infer<typeof wiring>) {
 	const summary = reviewSummary(plan);
 	const wiringRows = plan.bindings.map((b) => {
-		if (b.kind === 'route')
-			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.step}`;
-		const missing = !b.moduleSha256 || !b.definitionSha256 ? ' [missing factory]' : '';
-		return `- ${b.component} -> ${b.kind}: ${b.label} (${b.prop}) -> ${b.factory}.${b.step} (${b.port})${missing}`;
+		const api = b.apiRequest ?? 'local only';
+		const missing = b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256) ? ' [missing factory]' : '';
+		if (b.kind === 'route') {
+			const dest = b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : '';
+			return `- ${b.component} -> route: ${b.label} (${b.prop}) -> route ${b.route ?? b.step}${dest} (${api})${missing}`;
+		}
+		return `- ${b.component} -> ${b.kind}: ${b.label} (${b.prop}) -> ${b.factory}.${b.step} (${b.port}) [${api}]${missing}`;
 	});
 	const rows = plan.bindings.map(
 		(b) =>
@@ -76,6 +79,25 @@ export function wiringText(plan: z.infer<typeof wiring>) {
 		.join('\n');
 }
 
+function apiByFactoryHtml(plan: z.infer<typeof wiring>) {
+	const e = escape;
+	const byFac = new Map<string, Set<string>>();
+	for (const b of plan.bindings) {
+		if (b.factory === 'route') continue;
+		const set = byFac.get(b.factory) ?? new Set<string>();
+		set.add(`${b.step} → ${b.apiRequest ?? 'local only'}`);
+		byFac.set(b.factory, set);
+	}
+	if (!byFac.size) return '';
+	const groups = [...byFac.entries()]
+		.map(
+			([fac, steps]) =>
+				`<li><strong>${e(fac)}</strong>: ${[...steps].map((s) => `<code>${e(s)}</code>`).join(', ')}</li>`
+		)
+		.join('');
+	return `<div class="wiring-group" data-api-by-factory><h3>API requests by factory</h3><ul>${groups}</ul></div>`;
+}
+
 function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 	const e = escape;
 	const byComponent = new Map<string, z.infer<typeof wiring>['bindings']>();
@@ -85,33 +107,40 @@ function wiringPanelHtml(plan: z.infer<typeof wiring>) {
 		byComponent.set(b.component, list);
 	}
 	if (!byComponent.size) return '<p>No actions or fields mapped yet.</p>';
-	return [...byComponent.entries()]
+	const compHtml = [...byComponent.entries()]
 		.map(([comp, list]) => {
 			const items = list
 				.map((b) => {
-					if (b.kind === 'route')
-						return `<li><strong>route</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>route ${e(b.step)}</code></li>`;
-					const missing = !b.moduleSha256 || !b.definitionSha256;
+					const api = b.apiRequest ?? 'local only';
+					const missing = b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256);
 					const badge = missing ? ' <mark>Missing factory</mark>' : '';
+					if (b.kind === 'route') {
+						const dest = b.factory !== 'route' ? ` → ${b.factory}.${b.step}` : '';
+						return `<li><strong>route</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>route ${e(b.route ?? b.step)}${e(dest)}</code> <code>(${e(api)})</code>${badge}</li>`;
+					}
 					const kindLabel = b.kind === 'field' ? 'data' : b.kind;
-					return `<li><strong>${e(kindLabel)}</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span>${badge}</li>`;
+					return `<li><strong>${e(kindLabel)}</strong> ${e(b.label)} (<code>${e(b.prop)}</code>) → <code>${e(b.factory)}.${e(b.step)}</code> <span>(${e(b.port)})</span> <code>(${e(api)})</code>${badge}</li>`;
 				})
 				.join('');
 			return `<div class="wiring-group"><h3>${e(comp)}</h3><ul>${items}</ul></div>`;
 		})
 		.join('');
+	return compHtml + apiByFactoryHtml(plan);
 }
 
 export function wiringSheet(plan: z.infer<typeof wiring>) {
 	const e = escape;
 	const summary = reviewSummary(plan);
 	const reviewRow = `<div class="review-row" data-wiring-review><span><strong>Review</strong> · ${e(summary.status)}</span><span>Kind: ${e(summary.kind)}</span><span data-plan-model>Model: ${e(summary.model)}</span><span>Components: ${summary.components}</span><span>Bindings: ${summary.bindings}</span><span>Missing factories: ${summary.missing}</span></div>`;
-	const cards = plan.bindings.map((b) =>
-		b.kind === 'route'
-			? `<article><small>route</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code><p>route ${e(b.step)}</p></article>`
-			: `<article><small>${e(b.kind === 'field' ? 'data' : b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
- <p>${e(b.factory)} → ${e(b.step)} → ${e(b.port)}</p><code>${e(b.module)}</code></article>`
-	);
+	const cards = plan.bindings.map((b) => {
+		const api = b.apiRequest ?? 'local only';
+		if (b.kind === 'route') {
+			const dest = b.factory !== 'route' ? ` → ${b.factory}.${b.step}` : '';
+			return `<article><small>route</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code><p>route ${e(b.route ?? b.step)}${e(dest)}</p><code>API: ${e(api)}</code></article>`;
+		}
+		return `<article><small>${e(b.kind === 'field' ? 'data' : b.kind)}</small><h3>${e(b.label)}</h3><code>${e(b.component)} · ${e(b.prop)} · ${e(b.selector)}</code>
+ <p>${e(b.factory)} → ${e(b.step)} → ${e(b.port)}</p><code>API: ${e(api)} · ${e(b.module)}</code></article>`;
+	});
 	const statesHtml = statesSectionHtml(plan.states, plan.stateThumbnails);
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>${e(plan.target)} • UI plan</title>
  <style>body{font:16px/1.45 system-ui;margin:24px auto;padding:0 28px;max-width:1440px;color:#182c3a;background:#f0f4f8}h1{font-size:2.3rem;margin:0 0 .25em}h2{margin:1.5em 0 .65em}h3,p{margin:.4em 0}small{color:#00746f;font-weight:700;text-transform:uppercase;letter-spacing:.08em}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}article,.wiring-panel{background:white;border-radius:.75em;padding:1.15em;overflow-wrap:anywhere;border:1px solid #d4dfe6}code{font-size:.8rem;color:#425763}aside{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:1rem;border-radius:.6rem;overflow-wrap:anywhere;margin:.5rem 0}.review-row{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;background:#e4eef4;padding:.75rem 1rem;border-radius:.6rem;margin:1rem 0;font-size:.9rem}.wiring-group ul{margin:.4rem 0 0;padding-left:1.2rem}.wiring-group li{margin:.35rem 0}mark{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:.1rem .4rem;border-radius:.3rem;font-size:.8rem}${CALLOUT_CSS}</style>

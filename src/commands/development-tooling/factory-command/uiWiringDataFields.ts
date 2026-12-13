@@ -113,24 +113,46 @@ export function extractHtmlDataFields(html: string): ExtractedDataField[] {
 	return out;
 }
 
+export function extractShellDataFields(html: string): ExtractedDataField[] {
+	const out: ExtractedDataField[] = [];
+	if (/id="account-btn"[^>]*>[\s\S]*?class="avatar"/i.test(html)) {
+		out.push({
+			tag: 'span',
+			selector: '#account-btn .avatar',
+			field: 'Account identity (name & avatar)',
+			label: 'Account identity (name & avatar)'
+		});
+	}
+	if (/class="scope"[^>]*>[\s\S]*?id="scope-work"/i.test(html)) {
+		out.push({
+			tag: 'div',
+			selector: 'div.scope',
+			field: 'Active scope (Work / Personal)',
+			label: 'Active scope (Work / Personal)'
+		});
+	}
+	return out;
+}
+
 export function extractArtboardDataFields(
 	root: string,
 	input: Record<string, unknown>,
 	target: string
 ): ExtractedDataField[] {
-	if (input.kind === 'component') return [];
 	const boards = resolveDesignArtboards(root, input, target).filter(
 		(b) => !b.state && !b.component
 	);
 	const preferred = boards.find((b) => b.viewport === 'desktop') ?? boards[0];
-	return preferred ? extractHtmlDataFields(preferred.html) : [];
+	if (!preferred) return [];
+	if (input.kind === 'component') return extractShellDataFields(preferred.html);
+	return extractHtmlDataFields(preferred.html);
 }
 
 export function withArtboardData(
 	root: string,
 	input: Record<string, unknown>
 ): Record<string, unknown> {
-	if (input.artboardDataFields || input.kind === 'component') return input;
+	if (input.artboardDataFields) return input;
 	const target = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 	const fields = extractArtboardDataFields(root, input, target);
 	return fields.length ? { ...input, artboardDataFields: fields } : input;

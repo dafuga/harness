@@ -56,14 +56,6 @@ function displayKind(kind: AnnotatedCallout['kind']): string {
 }
 
 function calloutColors(c: Pick<AnnotatedCallout, 'kind' | 'missing'>) {
-	if (c.kind === 'route')
-		return {
-			stroke: '#334155',
-			fill: 'rgba(51,65,85,0.08)',
-			dash: '',
-			pill: 'num-pill route',
-			code: 'step-code route'
-		};
 	if (c.missing)
 		return {
 			stroke: '#d97706',
@@ -71,6 +63,14 @@ function calloutColors(c: Pick<AnnotatedCallout, 'kind' | 'missing'>) {
 			dash: ' stroke-dasharray="6 3"',
 			pill: 'num-pill amber',
 			code: 'step-code amber'
+		};
+	if (c.kind === 'route')
+		return {
+			stroke: '#334155',
+			fill: 'rgba(51,65,85,0.08)',
+			dash: '',
+			pill: 'num-pill route',
+			code: 'step-code route'
 		};
 	if (c.kind === 'field')
 		return {
@@ -89,8 +89,12 @@ function calloutColors(c: Pick<AnnotatedCallout, 'kind' | 'missing'>) {
 	};
 }
 
-function targetLabel(c: Pick<AnnotatedCallout, 'kind' | 'factory' | 'step'>): string {
-	return c.kind === 'route' ? `route ${c.step}` : `${c.factory}.${c.step}`;
+function targetLabel(c: Pick<AnnotatedCallout, 'kind' | 'factory' | 'step' | 'route'>): string {
+	if (c.kind === 'route') {
+		const path = c.route ?? c.step;
+		return c.factory !== 'route' ? `route ${path} -> ${c.factory}.${c.step}` : `route ${path}`;
+	}
+	return `${c.factory}.${c.step}`;
 }
 
 function svgCallout(c: AnnotatedCallout, badge: { cx: number; cy: number; r: number }): string {
@@ -113,16 +117,18 @@ function legendTable(view: AnnotatedView): string {
 	const matchedRows = view.callouts.map((c) => {
 		const { pill, code } = calloutColors(c);
 		const badge = c.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pill}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${code}">${esc(targetLabel(c))}</span>${badge}</td><td>${esc(displayKind(c.kind))}</td></tr>`;
+		const api = c.apiRequest ?? 'local only';
+		return `<tr class="${c.missing ? 'is-missing' : ''}" data-legend-index="${c.index}"><td><span class="${pill}">${c.index}</span></td><td><strong>${esc(c.label)}</strong> <code>(${esc(c.prop)})</code></td><td><span class="${code}">${esc(targetLabel(c))}</span>${badge}</td><td><code>${esc(api)}</code></td><td>${esc(displayKind(c.kind))}</td></tr>`;
 	});
 	const unmatchedRows = (view.unmatched ?? []).map((u) => {
 		const { code } = calloutColors(u);
 		const badge = u.missing ? '<span class="amber-tag">Missing</span>' : '';
-		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${code}">${esc(targetLabel(u))}</span>${badge}</td><td>${esc(displayKind(u.kind))}</td></tr>`;
+		const api = u.apiRequest ?? 'local only';
+		return `<tr class="${u.missing ? 'is-missing' : ''}" data-legend-unmatched="true"><td><span class="num-pill muted">—</span></td><td><strong>${esc(u.label)}</strong> <code>(${esc(u.prop)})</code></td><td><span class="${code}">${esc(targetLabel(u))}</span>${badge}</td><td><code>${esc(api)}</code></td><td>${esc(displayKind(u.kind))}</td></tr>`;
 	});
 	const body = [...matchedRows, ...unmatchedRows].join('');
 	if (!body) return '<p>No callouts mapped for this view.</p>';
-	return `<table class="callout-legend" data-callout-legend><thead><tr><th>#</th><th>Element</th><th>Factory step / Route</th><th>Kind</th></tr></thead><tbody>${body}</tbody></table>`;
+	return `<table class="callout-legend" data-callout-legend><thead><tr><th>#</th><th>Element</th><th>Factory step / Route</th><th>API request</th><th>Kind</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
 function renderViewCard(view: AnnotatedView): string {

@@ -191,7 +191,9 @@ export function buildCalloutLists(
 			factory: b.factory,
 			step: b.step,
 			port: b.port,
-			missing: b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256),
+			...(b.route ? { route: b.route } : {}),
+			...(b.apiRequest ? { apiRequest: b.apiRequest } : {}),
+			missing: b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256),
 			box: {
 				x: Math.max(0, box.x - offset.x),
 				y: Math.max(0, box.y - offset.y),
@@ -210,7 +212,9 @@ export function buildCalloutLists(
 			prop: b.prop,
 			factory: b.factory,
 			step: b.step,
-			missing: b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256)
+			...(b.route ? { route: b.route } : {}),
+			...(b.apiRequest ? { apiRequest: b.apiRequest } : {}),
+			missing: b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256)
 		};
 	});
 	return { callouts, unmatched };

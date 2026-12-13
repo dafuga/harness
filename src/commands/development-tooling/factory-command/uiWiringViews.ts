@@ -32,6 +32,8 @@ export const annotatedCalloutSchema = z.strictObject({
 	factory: label,
 	step: label,
 	port: label,
+	route: label.optional(),
+	apiRequest: label.optional(),
 	missing: z.boolean(),
 	box: calloutBoxSchema
 });
@@ -44,6 +46,8 @@ export const unmatchedCalloutSchema = z.strictObject({
 	prop: z.string().min(1).max(80),
 	factory: label,
 	step: label,
+	route: label.optional(),
+	apiRequest: label.optional(),
 	missing: z.boolean()
 });
 

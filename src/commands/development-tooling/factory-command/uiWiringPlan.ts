@@ -30,7 +30,9 @@ const binding = z.object({
 	prop: identifier,
 	factory: label,
 	step: label,
-	port: label
+	port: label,
+	route: label.optional(),
+	apiRequest: label.optional()
 });
 const state = z.union([
 	z.strictObject({ name: label, when: label, shows: label }),
@@ -164,10 +166,12 @@ export function componentMappings(plan: Pick<z.infer<typeof wiring>, 'bindings'>
 			missingFactories: new Set<string>()
 		};
 		const entry =
-			b.kind === 'route' ? `${b.prop} -> route ${b.step}` : `${b.prop} -> ${b.factory}.${b.step}`;
+			b.kind === 'route'
+				? `${b.prop} -> route ${b.route ?? b.step}${b.factory !== 'route' ? ` -> ${b.factory}.${b.step}` : ''}`
+				: `${b.prop} -> ${b.factory}.${b.step}`;
 		if (b.kind === 'field') row.fields.push(entry);
 		else row.actions.push(entry);
-		if (b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
+		if (b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
 			row.missingFactories.add(b.factory);
 		map.set(b.component, row);
 	}
@@ -183,7 +187,7 @@ export function missingFactories(plan: z.infer<typeof wiring>) {
 	return [
 		...new Set(
 			plan.bindings
-				.filter((b) => b.kind !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
+				.filter((b) => b.factory !== 'route' && (!b.moduleSha256 || !b.definitionSha256))
 				.map((b) => b.factory)
 		)
 	];
