@@ -93,6 +93,19 @@ function verifyReturned(plan: UiPartTransportPlan): Record<string, unknown> {
  * returned proof hashes. Without a runner this refuses instead of going live.
  * Stops at the first failed step; later steps (incl. cleanup) do not run.
  */
+export function redactUiPartTransportText(raw: string): string {
+	const clean = raw
+		.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, '[REDACTED]')
+		.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----/g, '[REDACTED]')
+		.replace(/\bMETA_API_KEY\b/g, '[REDACTED]')
+		.replace(/\b(api[_-]?key\s*[:=]\s*)\S+/gi, '$1[REDACTED]')
+		.replace(/\b(bearer\s+)[A-Za-z0-9._-]{6,}/gi, '$1[REDACTED]')
+		.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[REDACTED]')
+		.replace(/\s+/g, ' ')
+		.trim();
+	return clean.length > 200 ? clean.slice(0, 197) + '...' : clean;
+}
+
 export async function executeUiPartTransport(
 	plan: UiPartTransportPlan,
 	run?: UiPartTransportRunner,
@@ -106,7 +119,15 @@ export async function executeUiPartTransport(
 	for (const step of plan.steps) {
 		const result = await run([...step.argv]);
 		steps.push({ id: step.id, ...result });
-		requireTransport(result.exitCode === 0, 'Transport step failed: ' + step.id);
+		if (result.exitCode !== 0) {
+			const stderr = redactUiPartTransportText(result.stderr || result.stdout);
+			throw Object.assign(new Error('Transport step failed: ' + step.id), {
+				code: 'UI_PART_TRANSPORT_FAILED',
+				transportStep: step.id,
+				exitCode: result.exitCode,
+				stderr
+			});
+		}
 	}
 	const proof = verifyReturned(plan);
 	return { manifest: plan.manifest, steps, proof };

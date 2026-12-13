@@ -425,14 +425,31 @@ test('classifies transport failures into finite secret-safe stages without leaki
 
 	const mkdirErr = await runTransport(bag, { runner: stepRunner(1), env: {} });
 	expect(mkdirErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
+	expect((mkdirErr as Error).message).toContain('step=mkdir-remote');
+	expect((mkdirErr as Error).message).toContain('exit=1');
+	expect((mkdirErr as Error).message).not.toContain(secret);
 
 	const pushPlanRunner = stepRunner(2);
 	const pushPlanErr = await runTransport(bag, { runner: pushPlanRunner, env: {} });
 	expect(pushPlanErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
 	expect((pushPlanErr as Error).message).toContain('[stage=host]');
+	expect((pushPlanErr as Error).message).toContain('step=push-plan-commit');
+	expect((pushPlanErr as Error).message).toContain('exit=1');
 	expect(pushPlanRunner.mock.calls[1]?.[0]).toEqual(
 		expect.arrayContaining(['git', '-C', root, 'push', '--no-verify'])
 	);
+
+	const stderrRunner = vi.fn(async (_argv: string[]) => ({
+		exitCode: 2,
+		stdout: '',
+		stderr: `host-work refused: missing TRACKER_RUN_ID (${secret})`
+	}));
+	const detailedErr = await runTransport(bag, { runner: stderrRunner, env: {} });
+	expect(detailedErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
+	expect((detailedErr as Error).message).toContain('step=mkdir-remote');
+	expect((detailedErr as Error).message).toContain('exit=2');
+	expect((detailedErr as Error).message).toContain('host-work refused: missing TRACKER_RUN_ID');
+	expect((detailedErr as Error).message).not.toContain(secret);
 
 	const pushErr = await runTransport(bag, { runner: stepRunner(3), env: {} });
 	expect(pushErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'bundle' });

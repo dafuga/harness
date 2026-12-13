@@ -174,13 +174,64 @@ test('remote stage refuses non-MB2 hosts, keys and wrong CLI pins', async () => 
 
 test('tracker runner pins argv host, refuses delete flags, spawns without a shell', async () => {
 	const exec = vi.fn(async () => ({ code: 0, stdout: Buffer.from('done'), stderr: '' }));
-	const run = createTrackerUiPartRunner({ command: exec });
+	const run = createTrackerUiPartRunner({ command: exec, env: { TRACKER_RUN_ID: '4127' } });
 	const good = ['tracker', 'host-work', 'ssh', 'harbor-mbp-2', '--', 'true'];
 	await expect(run(good)).resolves.toEqual({ exitCode: 0, stdout: 'done', stderr: '' });
-	expect(exec).toHaveBeenCalledWith('tracker', good.slice(1), expect.anything());
+	expect(exec).toHaveBeenCalledWith(
+		'tracker',
+		good.slice(1),
+		expect.objectContaining({
+			env: { META_API_KEY: undefined, TRACKER_RUN_ID: '4127' }
+		})
+	);
 	const evil = [...good];
 	evil[3] = 'evil.example';
 	await expect(run(evil)).rejects.toMatchObject(remoteFailed);
 	await expect(run([...good, '--delete'])).rejects.toMatchObject(remoteFailed);
 	expect(exec).toHaveBeenCalledOnce();
+});
+
+test('tracker runner requires positive integer TRACKER_RUN_ID and forwards only it, not unrelated credentials', async () => {
+	const good = ['tracker', 'host-work', 'ssh', 'harbor-mbp-2', '--', 'true'];
+	const exec = vi.fn(async () => ({ code: 0, stdout: Buffer.from(''), stderr: '' }));
+	for (const bad of [undefined, '', '0', '-4', 'abc', '4127.5', ' 4127 ']) {
+		const run = createTrackerUiPartRunner({ command: exec, env: { TRACKER_RUN_ID: bad } });
+		await expect(run(good)).rejects.toMatchObject({
+			code: 'UI_PART_TRANSPORT_FAILED',
+			message: expect.stringMatching(/TRACKER_RUN_ID/)
+		});
+	}
+	expect(exec).not.toHaveBeenCalled();
+
+	// Prove through real BoundedCommandAdapter that TRACKER_RUN_ID arrives and synthetic secrets do not.
+	const { BoundedCommandAdapter } = await import(
+		'../src/adapters/execution-runtimes/BoundedCommandAdapter'
+	);
+	const prevSecret = process.env.SYNTHETIC_UNRELATED_SECRET;
+	const prevMeta = process.env.META_API_KEY;
+	process.env.SYNTHETIC_UNRELATED_SECRET = 'secret-should-not-leak';
+	process.env.META_API_KEY = 'meta-should-not-leak';
+	try {
+		const bounded = new BoundedCommandAdapter();
+		const run = createTrackerUiPartRunner({
+			env: { TRACKER_RUN_ID: '4127' },
+			command: (_cmd, _args, opts) =>
+				bounded.run(
+					process.execPath,
+					[
+						'-e',
+						'process.stdout.write(JSON.stringify({ runId: process.env.TRACKER_RUN_ID ?? null, secret: process.env.SYNTHETIC_UNRELATED_SECRET ?? null, meta: process.env.META_API_KEY ?? null }))'
+					],
+					opts
+				)
+		});
+		const res = await run(good);
+		expect(res.exitCode).toBe(0);
+		expect(JSON.parse(res.stdout)).toEqual({ runId: '4127', secret: null, meta: null });
+	} finally {
+		if (prevSecret === undefined) delete process.env.SYNTHETIC_UNRELATED_SECRET;
+		else process.env.SYNTHETIC_UNRELATED_SECRET = prevSecret;
+		if (prevMeta === undefined) delete process.env.META_API_KEY;
+		else process.env.META_API_KEY = prevMeta;
+	}
 });

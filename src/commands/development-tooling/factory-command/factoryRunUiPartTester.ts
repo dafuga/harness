@@ -14,6 +14,7 @@ import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 import { runUiPartOverTransport, uiPartTransportInputFromBag, type BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
+import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from './factoryRunUiScreenshotProof';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -43,12 +44,24 @@ const TRANSPORT_STAGE_RULES: readonly [RegExp, UiPartFailureStage][] = [
 	[/^(?:Prepared row |Transport input is not an object|UI part code lacks files)/, 'schema'],
 	[/^(?:UI part code |Missing UI part code|Credential-shaped code|Bundle file |Invalid Svelte path|(?:Duplicate|Unexpected|Missing) bundle file|Stage dir|Staged digest|Plan manifest drift)/, 'bundle'],
 	[/^(?:Invalid |Credential-shaped |No prepared targets|Missing or ambiguous part|Wrong (?:prepared path|component)|Run directory is unsafe|Local repo root)/, 'input'],
-	[/^(?:Transport |Host bypass|Delete flag|Force flag|Live runner|META_API_KEY|Remote repo dir)/, 'host']
+	[/^(?:Transport |Host bypass|Delete flag|Force flag|Live runner|META_API_KEY|TRACKER_RUN_ID|Remote repo dir)/, 'host']
 ];
 
-function stageError(stage: UiPartFailureStage, prefixed = false): Error {
-	const msg = `UI part verification failed [stage=${stage}]: ${STAGE_REMEDIATION[stage]}`;
-	return Object.assign(new Error(prefixed ? `PART_REVIEW_FAILED: ${msg}` : msg), { code: 'PART_REVIEW_FAILED', stage });
+type TransportDetail = { transportStep?: string; exitCode?: number; stderr?: string };
+function transportErrorDetail(error: unknown): { text?: string; meta?: TransportDetail } {
+	if (!(error instanceof Error) || (error as { code?: string }).code !== 'UI_PART_TRANSPORT_FAILED') return {};
+	const { transportStep, exitCode, stderr } = error as Error & TransportDetail;
+	if (typeof transportStep === 'string' && typeof exitCode === 'number') {
+		const snippet = typeof stderr === 'string' && stderr ? ` stderr=${stderr}` : '';
+		return { text: `step=${transportStep} exit=${exitCode}${snippet}`, meta: { transportStep, exitCode, stderr } };
+	}
+	const reason = redactUiPartTransportText(error.message);
+	return reason ? { text: reason } : {};
+}
+function stageError(stage: UiPartFailureStage, prefixed = false, detail?: { text?: string; meta?: TransportDetail }): Error {
+	const suffix = detail?.text ? ` (${detail.text})` : '';
+	const msg = `UI part verification failed [stage=${stage}]: ${STAGE_REMEDIATION[stage]}${suffix}`;
+	return Object.assign(new Error(prefixed ? `PART_REVIEW_FAILED: ${msg}` : msg), { code: 'PART_REVIEW_FAILED', stage, ...detail?.meta });
 }
 function classifyTransportError(error: unknown): UiPartFailureStage {
 	if (!(error instanceof Error) || (error as { code?: string }).code !== 'UI_PART_TRANSPORT_FAILED') return 'host';
@@ -161,7 +174,7 @@ export async function runBoundUiPartTesterWithDeps(
 			env: deps.env
 		});
 	} catch (error) {
-		throw stageError(classifyTransportError(error), true);
+		throw stageError(classifyTransportError(error), true, transportErrorDetail(error));
 	}
 }
 

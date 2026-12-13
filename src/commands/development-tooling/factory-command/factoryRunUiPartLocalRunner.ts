@@ -68,18 +68,34 @@ function checkArgv(argv: string[]) {
 	);
 }
 
+function requireTrackerRunId(env: Record<string, string | undefined>): string {
+	const value = env['TRACKER_RUN_ID'];
+	requireTransport(
+		typeof value === 'string' && /^[1-9]\d*$/.test(value),
+		'TRACKER_RUN_ID must be a positive integer'
+	);
+	return value;
+}
+
 /** Real runner: `tracker host-work ssh harbor-mbp-2 -- ...` with no shell. */
-export function createTrackerUiPartRunner(options: { command?: UiPartCommand; cwd?: string } = {}) {
+export function createTrackerUiPartRunner(
+	options: {
+		command?: UiPartCommand;
+		cwd?: string;
+		env?: Record<string, string | undefined>;
+	} = {}
+) {
 	const bounded = new BoundedCommandAdapter();
 	const command: UiPartCommand =
 		options.command ?? ((cmd, args, opts) => bounded.run(cmd, args, opts));
 	const runner: UiPartTransportRunner = async (argv) => {
 		checkArgv(argv);
+		const runId = requireTrackerRunId(options.env ?? process.env);
 		const result = await command('tracker', argv.slice(1), {
 			cwd: options.cwd ?? process.cwd(),
 			timeoutMs: 600_000,
 			maxBuffer: 8 * 1024 * 1024,
-			env: { META_API_KEY: undefined }
+			env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
 		});
 		return {
 			exitCode: result.code,
@@ -235,7 +251,7 @@ export async function runUiPartOverTransport(
 	try {
 		const outcome = await executeUiPartTransport(
 			staged.plan,
-			options.runner ?? createTrackerUiPartRunner(),
+			options.runner ?? createTrackerUiPartRunner({ env: options.env }),
 			{ env: options.env ?? process.env }
 		);
 		return copyReturned(staged.plan, outcome.proof, options.outDir);
