@@ -117,7 +117,10 @@ export function navigationEvidencePrompt(target: string): string {
 		'Use responsive square tiles. Bind real totals and working internal routes by project and part id.',
 		'Show only TestFactory build captures from the Explorer factory for the exact project, part, state and viewport.',
 		'Plan loading, captured, missing and failed states. Show “No screenshot yet” on absent or failed media, never a broken image or a mock.',
-		'Page and component tiles show the capture and title. Factory tiles show name and one short description.'
+		'Page and component tiles show the capture and title. Factory tiles show name and one short description.',
+		'Page copy is strictly for end users: never leak internal instructions, data-source names (ReadRegistry, ReadPartDetail, ReadPartsList, ReadPartsOverview, TestFactory, HubPagesShell) or brief wording (page-shaped, screenshot wells).',
+		'Use user-facing headings (Parts, Pages, Components, Factories), never internal module names. Never draw the Harness logo inside framed page content; HubPagesShell owns it.',
+		'Share one consistent breadcrumb and Pages/Components/Factories tab bar style. Keep tile titles unbroken (no break-all), prevent capture preview clipping at all viewports, keep local filters ui-local (never bound to a detail item route), and display only fields returned by the operation.'
 	];
 	if (key === 'projectdetail')
 		rules.push(

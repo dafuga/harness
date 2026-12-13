@@ -793,11 +793,10 @@ test('row-parameterized routes are rejected on filter/tab controls and allowed o
 	const { rowRouteIssues } = await import(
 		'../src/commands/development-tooling/factory-command/uiWiringPlan'
 	);
-	const comp = 'packages/reports/src/built/pages/ProjectFactoriesPage.svelte';
 	const issues = rowRouteIssues([
-		{ kind: 'route', selector: 'button#pg-all-factories', label: 'All factories', component: comp, prop: 'allFactories', factory: 'route', step: '/projects/:id/parts/factories/:partid', port: 'navigate', route: '/projects/:id/parts/factories/:partid' },
-		{ kind: 'route', selector: 'button.filter-btn', label: 'Reads', component: comp, prop: 'reads', factory: 'route', step: '/projects/:id/parts/factories/:partid', port: 'navigate', route: '/projects/:id/parts/factories/:partid' },
-		{ kind: 'route', selector: 'a.tile', label: 'Open factory', component: comp, prop: 'openFactory', factory: 'route', step: '/projects/:id/parts/factories/:partid', port: 'navigate', route: '/projects/:id/parts/factories/:partid' }
+		{ kind: 'route', selector: 'button#pg-all-factories', label: 'All factories', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' },
+		{ kind: 'route', selector: 'button.filter-btn', label: 'Reads', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' },
+		{ kind: 'route', selector: 'a.tile', label: 'Open factory', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' }
 	]);
 	expect(issues.some((i) => i.includes('All factories'))).toBe(true);
 	expect(issues.some((i) => i.includes('Reads'))).toBe(true);
