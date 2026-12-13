@@ -865,3 +865,43 @@ test('SectionHeading title never binds to the account avatar selector on HubAgen
 	expect(headingBinding?.selector).toBe('h1#ny-title');
 	expect(headingBinding?.selector).not.toContain('avatar');
 });
+
+test('all Hub composition pages pin required catalog components and keep catalog field props ui-local', () => {
+	for (const [target, required] of [
+		['HubPlansPage', ['SectionHeading.svelte', 'HubHomePlans.svelte']],
+		['HubVaultPage', ['SectionHeading.svelte', 'CardFrame.svelte']],
+		['HubSettingsPage', ['SectionHeading.svelte', 'CardFrame.svelte']],
+		['HubTaskDetailPage', ['SectionHeading.svelte', 'CardFrame.svelte']],
+		['HubProjectDetailPage', ['SectionHeading.svelte', 'CardFrame.svelte']],
+		['ProjectPageDetail', ['ExplorerCaptureGallery.svelte']]
+	] as const) {
+		const inferred = mergeInferredProposal(process.cwd(), { kind: 'page', 'target name': target, domElements: [] }, {});
+		const paths = inferred.bindings.map((b) => b.component);
+		for (const file of required) {
+			expect(paths.some((p) => p.endsWith('/' + file)), `${target} missing ${file}`).toBe(true);
+		}
+	}
+	const cardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+	const agentsInferred = mergeInferredProposal(
+		process.cwd(),
+		{ kind: 'page', 'target name': 'HubAgentsPage', domElements: [] },
+		{
+			bindings: [
+				{
+					kind: 'field',
+					selector: 'main .ny-grid',
+					label: 'HubAgentCard',
+					component: cardPath,
+					prop: 'agent',
+					factory: 'ReadAgents',
+					step: 'read-agents',
+					port: 'agent',
+					apiRequest: 'GET /api/agents'
+				}
+			],
+			states: []
+		}
+	);
+	const cardBinding = agentsInferred.bindings.find((b) => b.component === cardPath);
+	expect(cardBinding).toMatchObject({ factory: 'ui-local', apiRequest: 'local only', prop: 'agent' });
+});

@@ -82,7 +82,10 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 	for (const filter of spec.filters ?? [])
 		rows.push({
 			kind: 'action',
-			selector: spec.factory === 'ReadScheduled' ? `button#pg-${filter.prop}` : `button[data-filter="${filter.prop}"]`,
+			selector:
+				spec.factory === 'ReadScheduled' || spec.factory === 'ReadRequests'
+					? `button#pg-${filter.prop}`
+					: `button[data-filter="${filter.prop}"]`,
 			label: filter.label,
 			component,
 			prop: filter.prop,
@@ -94,9 +97,19 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 	if (spec.rowAction)
 		rows.push({
 			kind: 'action',
-			selector: spec.rowAction.prop === 'openChat' ? 'button#pg-open-chat' : `button[data-action="${spec.rowAction.prop}"]`,
-			label: spec.rowAction.prop === 'openChat' ? 'Open chat' : spec.rowAction.prop,
-			component,
+			selector:
+				spec.rowAction.prop === 'openChat'
+					? 'button#pg-open-chat'
+					: spec.factory === 'ReadRequests'
+						? `button#pg-${spec.rowAction.prop}`
+						: `button[data-action="${spec.rowAction.prop}"]`,
+			label:
+				spec.rowAction.prop === 'openChat'
+					? 'Open chat'
+					: spec.factory === 'ReadRequests'
+						? spec.rowAction.prop.charAt(0).toUpperCase() + spec.rowAction.prop.slice(1)
+						: spec.rowAction.prop,
+			component: spec.rowAction.component ?? component,
 			prop: spec.rowAction.prop,
 			factory: spec.rowAction.factory,
 			step: spec.rowAction.step,
@@ -173,7 +186,11 @@ export function correctCollectionInventory(
 	);
 	const present = new Set(kept.map((i) => `${i.kind} ${i.selector} ${i.label}`));
 	const additions = collectionsInventory(
-		corrected.filter((r) => collectionStem(r.component) === collectionStem(spec.name))
+		corrected.filter(
+			(r) =>
+				collectionStem(r.component) === collectionStem(spec.name) ||
+				(spec.rowAction?.component !== undefined && r.component === spec.rowAction.component)
+		)
 	).filter((i) => !present.has(`${i.kind} ${i.selector} ${i.label}`));
 	return [...kept, ...additions];
 }
@@ -222,14 +239,15 @@ function countIssues(spec: CollectionSpec, own: OwnRows): string[] {
 	return [];
 }
 
-function filterAndActionIssues(spec: CollectionSpec, own: OwnRows): string[] {
+function filterAndActionIssues(spec: CollectionSpec, own: OwnRows, all: OwnRows): string[] {
 	const issues = (spec.filters ?? [])
 		.filter((f) => !own.some((r) => r.kind === 'action' && r.prop === f.prop))
 		.map(
 			(f) =>
 				`List page ${spec.name} is missing filter action ${f.prop} from ${f.factory}.${f.step} (filters sit above the list)`
 		);
-	if (spec.rowAction && !own.some((r) => r.kind === 'action' && r.prop === spec.rowAction!.prop))
+	const actionRows = spec.rowAction?.component ? all : own;
+	if (spec.rowAction && !actionRows.some((r) => r.kind === 'action' && r.prop === spec.rowAction!.prop))
 		issues.push(
 			`List page ${spec.name} is missing the single row action ${spec.rowAction.prop}; per-row numbered actions are refused`
 		);
@@ -248,7 +266,7 @@ export function collectionsCommandIssues(
 		...sampleIssues(spec, own),
 		...collectionFieldIssues(spec, own),
 		...countIssues(spec, own),
-		...filterAndActionIssues(spec, own)
+		...filterAndActionIssues(spec, own, rows)
 	];
 }
 

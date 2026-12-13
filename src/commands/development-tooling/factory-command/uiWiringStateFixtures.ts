@@ -144,6 +144,8 @@ function validateStateFixtureProps(
 	for (const [compPath, compProps] of Object.entries(fixtureProps)) {
 		validateComponentFixtures({ stateName, compPath, compProps }, registry, issues);
 	}
+	const hasFields = [...registry.fieldsByComponent.values()].some((s) => s.size > 0);
+	if (!hasFields) return;
 	const signature = canonicalJson(fixtureProps);
 	const previous = seenByState.get(signature);
 	if (previous) {

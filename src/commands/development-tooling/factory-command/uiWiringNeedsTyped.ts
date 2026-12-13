@@ -81,18 +81,31 @@ function isHubTaskDetailReadRow(row: TypedPlanRowLike): boolean {
 	);
 }
 
+function isReplacedBuiltPage(target: string | undefined, component: string): boolean {
+	if (!target || !component.startsWith('packages/reports/src/built/pages/')) return false;
+	const stem = (s: string) =>
+		(s.trim().split('/').pop() ?? s.trim())
+			.replace(/\.svelte$/, '')
+			.replace(/^Hub/, '')
+			.replace(/Page$/, '')
+			.toLowerCase();
+	return stem(target) !== '' && stem(target) === stem(component);
+}
+
 /**
  * Typed catalogue and pinned-prop check for one binding row. Verified
  * ReadOpenAsks (port asks -> openAsks) and SubmitAnswer (port choice ->
  * HomeChatInput option/text) prove their real Hub endpoints; for corrected
- * Needs-you rows whose prop is absent from the stale pinned page, only the
- * declared-prop check is skipped.
+ * Needs-you rows or the replaced built page itself whose prop is absent from
+ * the stale pinned page, only the declared-prop check is skipped. Reused
+ * catalog components keep the full prop check.
  */
 export function wiringTypedIssue(
 	root: string,
 	catalogue: HubRealTypesProjection,
 	row: TypedPlanRowLike,
-	needsTarget: boolean
+	needsTarget: boolean,
+	target?: string
 ): string | null {
 	if (
 		row.factory === 'ReadSession' &&
@@ -101,7 +114,7 @@ export function wiringTypedIssue(
 	)
 		return typedBindingIssue(catalogue, { ...row, port: 'actor' });
 	const issue = verifiedNeedsTypedIssue(catalogue, row);
-	if (issue || !(needsTarget || isHubTaskDetailReadRow(row)))
+	if (issue || !(needsTarget || isHubTaskDetailReadRow(row) || isReplacedBuiltPage(target, row.component)))
 		return issue ?? typedPropIssue(root, catalogue, row);
 	return componentPropTypes(root, row.component)?.has(row.prop)
 		? typedPropIssue(root, catalogue, row)

@@ -217,7 +217,10 @@ test('Hub collections use dedicated reads and local UI controls without sample f
 
 test('Agents opens agent chat and Scheduled filters are inputs to its own read', () => {
 	const agents = correctCollectionBindings('HubAgentsPage', []);
-	expect(agents.find(r=>r.prop==='openChat')).toMatchObject({factory:'OpenAgentChat',step:'open-agent-chat',apiRequest:'POST /api/hub-home/chat',port:'agentId'});
+	expect(agents.find(r=>r.prop==='openChat')).toMatchObject({
+		component: 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte',
+		factory:'OpenAgentChat',step:'open-agent-chat',apiRequest:'POST /api/hub-home/chat',port:'agentId'
+	});
 	const rows = correctCollectionBindings('HubScheduledPage', []);
 	for (const prop of ['all','tracker','claude']) {
 		expect(rows.find(r=>r.prop===prop)).toMatchObject({kind:'action',factory:'ReadScheduled',step:'read-scheduled',port:'source',apiRequest:'GET /api/scheduled'});
@@ -250,4 +253,26 @@ test('only an encoded task id inside the keyed tasks loop implements the task de
 		expect(check(code)).toEqual([]);
 		for(const bad of ['row.url','row.id','encodeURIComponent(row.url)','other(row.id)']) expect(check(code.replace('encodeURIComponent(row.id)',bad)).length).toBeGreaterThan(0);
 	});
+});
+
+test('Vault filter and review actions match artboard #pg- selectors and ProjectDetail drops apps3', () => {
+	const vaultRows = correctCollectionBindings('HubVaultPage', []);
+	expect(vaultRows.find((r) => r.prop === 'pending')?.selector).toBe('button#pg-pending');
+	expect(vaultRows.find((r) => r.prop === 'history')?.selector).toBe('button#pg-history');
+	expect(vaultRows.find((r) => r.prop === 'review')?.selector).toBe('button#pg-review');
+	const detailRows = correctCollectionBindings('HubProjectDetailPage', [
+		{
+			kind: 'field',
+			selector: 'main .ny-head .hx-pill',
+			label: 'Apps 3',
+			component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte',
+			prop: 'apps3',
+			factory: 'ReadProject',
+			step: 'read-project',
+			port: 'project',
+			apiRequest: 'GET /api/projects/:projectId'
+		}
+	]);
+	expect(detailRows.some((r) => r.prop === 'apps3')).toBe(false);
+	expect(detailRows.some((r) => r.prop === 'apps')).toBe(true);
 });

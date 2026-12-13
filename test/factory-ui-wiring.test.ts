@@ -511,8 +511,8 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 		);
 		expect(plan.issues).toEqual([]);
 		const headingSrc = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
-		const goodCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2></article>`;
-		const badCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><span data-field="agent">{agent}</span>`;
+		const goodCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent,openChat}: HubAgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2><button type="button" data-action="openChat" onclick={openChat}>Open chat</button></article>`;
+		const badCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent,openChat}: HubAgentCardProps = $props();</script><span data-field="agent">{agent}</span><button type="button" data-action="openChat" onclick={openChat}>Open chat</button>`;
 		const bundle = (pageSrc: string, cardSrc = goodCardSrc) =>
 			JSON.stringify({
 				files: [
@@ -522,32 +522,46 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 				]
 			});
 		const pageShell = (body: string) =>
+			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';let {agents}: HubAgentsPageProps = $props();</script><SectionHeading title="Agents" />${body}`;
+		const pageActionPlan = {
+			...plan,
+			bindings: plan.bindings.map((b) => (b.prop === 'openChat' ? { ...b, component: pagePath } : b))
+		};
+		const pageActionCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2></article>`;
+		const pageActionShell = (body: string) =>
 			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';let {agents,openChat}: HubAgentsPageProps = $props();</script><SectionHeading title="Agents" />${body}`;
-		// Good: #each + safe row action (row) and (row.id)
+		// Good: card-owned openChat on HubAgentCard
 		expect(
 			verifyUi(
 				plan,
-				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button></li>{/each}</ul>'))
+				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul>'))
+			)
+		).toEqual([]);
+		// Good: #each + safe row action (row) and (row.id)
+		expect(
+			verifyUi(
+				pageActionPlan,
+				bundle(pageActionShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button></li>{/each}</ul>'), pageActionCardSrc)
 			)
 		).toEqual([]);
 		expect(
 			verifyUi(
-				plan,
-				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'))
+				pageActionPlan,
+				bundle(pageActionShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'), pageActionCardSrc)
 			)
 		).toEqual([]);
 		// Bad: direct text rendering of array prop or object prop
 		expect(
 			verifyUi(
 				plan,
-				bundle(pageShell('<span data-field="agents">{agents}</span><HubAgentCard agent={null} /><button type="button" data-action="openChat" onclick={openChat}>Open chat</button>'))
+				bundle(pageShell('<span data-field="agents">{agents}</span><HubAgentCard agent={null} />'))
 			)
 		).not.toEqual([]);
 		expect(
 			verifyUi(
 				plan,
 				bundle(
-					pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'),
+					pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul>'),
 					badCardSrc
 				)
 			)
@@ -559,7 +573,7 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat()}>Open chat</button></li>{/each}</ul>',
 			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button>'
 		]) {
-			expect(verifyUi(plan, bundle(pageShell(badBody))), badBody).not.toEqual([]);
+			expect(verifyUi(pageActionPlan, bundle(pageActionShell(badBody), pageActionCardSrc)), badBody).not.toEqual([]);
 		}
 		// Prompt checks: design HTML+CSS, scalar-only rule, array/object shapes from AgentsData + fixtures
 		const withDesign = {

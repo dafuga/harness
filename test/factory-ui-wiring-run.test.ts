@@ -477,8 +477,8 @@ test('Hub infer-data pins real final component paths and repairs composition and
 		expect(repairPayload.issues.some((i) => i.includes('must compose catalog component SectionHeading'))).toBe(
 			true
 		);
-		expect(repairPayload.issues.some((i) => i.includes('must compose catalog component HubAgentCard'))).toBe(
-			true
+		expect(repairPayload.bindings).toEqual(
+			expect.arrayContaining([expect.objectContaining({ component: cardPath, prop: 'openChat' })])
 		);
 	}));
 

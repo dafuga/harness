@@ -65,7 +65,8 @@ export const collectionSpecs: CollectionSpec[] = [
 			port: 'agentId',
 			factory: 'OpenAgentChat',
 			step: 'open-agent-chat',
-			apiRequest: 'POST /api/hub-home/chat'
+			apiRequest: 'POST /api/hub-home/chat',
+			component: 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte'
 		}
 	},
 	{
@@ -166,7 +167,7 @@ export const collectionSpecs: CollectionSpec[] = [
 			step: 'open-app',
 			apiRequest: local
 		},
-		drop: [/^app\d/, /^open\d+$/, /^count\d/]
+		drop: [/^apps?\d/, /^open\d+$/, /^count\d/]
 	}
 ];
 

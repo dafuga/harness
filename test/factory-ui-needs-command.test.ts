@@ -355,3 +355,31 @@ test('prompt hook pins ReadOpenAsks, SubmitAnswer, confirm warning and OptionCho
 	expect(isOptionChoiceTarget('OptionChoice')).toBe(true);
 	expect(isOptionChoiceTarget('HubNeedsYouAnswerPage')).toBe(false);
 });
+
+test('replaced built page skips stale prop check while reused catalog components keep it', () => {
+	const typed = typedCatalogue(repoRoot);
+	expect(typed).not.toBeNull();
+	if (!typed || 'error' in typed) throw new Error('typed catalogue unresolved');
+	const homeRow = {
+		kind: 'field' as const,
+		prop: 'needsYouCount',
+		port: 'asks',
+		component: 'packages/reports/src/built/pages/HubHomePage.svelte',
+		factory: 'ReadOpenAsks',
+		step: 'read-open-asks',
+		apiRequest: 'GET /api/needs-you'
+	};
+	expect(wiringTypedIssue(repoRoot, typed.catalogue, homeRow, false, 'HubHomePage')).toBeNull();
+	const catalogRow = {
+		kind: 'field' as const,
+		prop: 'bogusPropNotDeclared',
+		port: 'asks',
+		component: 'packages/reports/src/built/components/HubPagesShell.svelte',
+		factory: 'ReadOpenAsks',
+		step: 'read-open-asks',
+		apiRequest: 'GET /api/needs-you'
+	};
+	expect(wiringTypedIssue(repoRoot, typed.catalogue, catalogRow, false, 'HubHomePage')).toContain(
+		'is not declared by existing component'
+	);
+});

@@ -37,6 +37,7 @@ export interface CollectionActionSpec {
 	factory: string;
 	step: string;
 	apiRequest: string;
+	component?: string;
 }
 
 /**

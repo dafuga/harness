@@ -150,6 +150,42 @@ it('plans read-only note text and never takes the next paragraph for current wor
 			port: 'task'
 		});
 	}
+	const headingRow = {
+		kind: 'field' as const,
+		selector: 'h1#ny-title',
+		label: 'SectionHeading',
+		component: 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte',
+		factory: 'ui-local',
+		step: 'title',
+		prop: 'title',
+		port: 'title',
+		apiRequest: 'local only'
+	};
+	expect(resolveDomainBinding(process.cwd(), 'HubTaskDetailPage', headingRow, null).row).toMatchObject({
+		component: headingRow.component,
+		prop: 'title',
+		factory: 'ui-local',
+		port: 'title',
+		apiRequest: 'local only'
+	});
+	const cardRow = {
+		kind: 'field' as const,
+		selector: 'main .ny-card',
+		label: 'CardFrame',
+		component: 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte',
+		factory: 'ui-local',
+		step: 'heading',
+		prop: 'heading',
+		port: 'heading',
+		apiRequest: 'local only'
+	};
+	expect(resolveDomainBinding(process.cwd(), 'HubTaskDetailPage', cardRow, null).row).toMatchObject({
+		component: cardRow.component,
+		prop: 'heading',
+		factory: 'ui-local',
+		port: 'heading',
+		apiRequest: 'local only'
+	});
 });
 
 import { answerContractIssue } from '../src/commands/development-tooling/factory-command/factoryBuildDeps';
