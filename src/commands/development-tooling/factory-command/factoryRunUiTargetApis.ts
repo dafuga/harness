@@ -139,6 +139,23 @@ function typeResolver(root: string, commit: string) {
 	};
 	return resolve;
 }
+function extractPinnedHeader(source: string): string | undefined {
+	const file = uiInstance(source);
+	if (!file) return undefined;
+	const lines: string[] = [];
+	for (const stmt of file.statements) {
+		if (ts.isImportDeclaration(stmt) && stmt.importClause?.isTypeOnly) {
+			lines.push(stmt.getText(file).replace(/\s+/g, ' ').trim());
+		} else if (
+			ts.isVariableStatement(stmt) &&
+			stmt.declarationList.declarations.some((d) => d.initializer?.getText(file) === '$props()')
+		) {
+			lines.push(stmt.getText(file).replace(/\s+/g, ' ').trim());
+		}
+	}
+	const joined = lines.join(' ');
+	return joined && joined.length <= 1200 ? joined : undefined;
+}
 function readFacts(root: string, planCommit: string, prepared: unknown) {
 	const paths = targets(prepared);
 	if (typeof planCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(planCommit))
@@ -162,7 +179,8 @@ function readFacts(root: string, planCommit: string, prepared: unknown) {
 			continue;
 		}
 		const props = uiProps(text, false, resolve, path);
-		facts.push({ path, componentName: info.componentName, blob, props });
+		const declaration = extractPinnedHeader(text);
+		facts.push({ path, componentName: info.componentName, blob, props, ...(declaration ? { declaration } : {}) });
 	}
 	if (JSON.stringify(facts).length > 65536) invalid();
 	return { facts, resolve };
@@ -254,7 +272,8 @@ export function uiTargetApiIssues(
 					checkGenerated(root, fact, src, resolve);
 				} catch {
 					const sig = fact.props.map((p) => `${p.name}${p.optional ? '?' : ''}: ${p.type}`).join('; ');
-					issues.push(`${fact.path} — Generated target does not preserve its pinned component API (preserve exact $props: { ${sig} })`);
+					const hint = 'declaration' in fact && fact.declaration ? `preserve exact pinned declaration: ${fact.declaration}` : `preserve exact $props: { ${sig} }`;
+					issues.push(`${fact.path} — Generated target does not preserve its pinned component API (${hint})`);
 				}
 			}
 			return issues.length ? issues : ['Generated target does not preserve its pinned component API.'];

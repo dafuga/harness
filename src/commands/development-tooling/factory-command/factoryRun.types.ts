@@ -192,6 +192,13 @@ export interface FactoryRunReceipt {
 		adapter?: string;
 	};
 	actions: FactoryRecordedAction[];
+	reusedComponents?: Array<{
+		part: string;
+		path: string;
+		componentName: string;
+		commit: string;
+		blob?: string;
+	}>;
 	targetCounts?: Record<string, FactoryRunTargetCounts>;
 	fallbackSummary?: FactoryRunFallbackSummary;
 	receiptPath: string;
@@ -200,7 +207,7 @@ export interface FactoryRunReceipt {
 /** Per-run counters the deps write to. */
 export interface FactoryRunTally extends Pick<
 	FactoryRunReceipt,
-	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions'
+	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions' | 'reusedComponents'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

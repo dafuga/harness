@@ -105,8 +105,9 @@ function shellRouteAnchor(binding: PinnedBinding) {
 	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
 }
 
-function sourceExample(plan: z.infer<typeof wiring>, root?: string) {
+function sourceExample(plan: z.infer<typeof wiring>, root?: string, reusedPaths?: ReadonlySet<string>) {
 	return [...new Set(plan.bindings.map((b) => b.component))]
+		.filter((path) => !reusedPaths?.has(path))
 		.map((path) => {
 			const base = componentBase(path);
 			const shell = isShellComponent(path);
@@ -130,7 +131,12 @@ function sourceExample(plan: z.infer<typeof wiring>, root?: string) {
 		.join('\n');
 }
 
-export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean, root?: string) {
+export function buildInstructions(
+	plan: z.infer<typeof wiring>,
+	draft: boolean,
+	root?: string,
+	reusedPaths?: ReadonlySet<string>
+) {
 	const catalog = approvedCatalogComponents(plan.target);
 	const composed = catalog.length > 0;
 	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
@@ -162,15 +168,15 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean, 
 		].filter(Boolean).join('\n');
 	}
 	const runtimeRule = composed
-		? `Return ui-part-code as JSON text {files:[{path,content}]}. Each file has one $props() statement. For the replaced page target, destructure ONLY its planned nonroute prop names (plus any planned props forwarded to composed catalog components) as let { ... }: <ComponentName>Props = $props(); preceded by import type { <ComponentName>Props } from './<ComponentName>.types'; with no defaults. For every reused catalog component whose Target section below lists existing pinned props, PRESERVE its exact pinned $props() names, types and optionality (using its exact inline type annotation or sibling .types import) AND give every required prop a safe static default (such as = '', = 0, = false, = [], or = () => {}) so isolated mounting works. No rest (...rest), no alias (name: other), no second $props() call and no props object. Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports and all other runtime logic are prohibited: no other imports, functions, $state, $derived, $effect or module script.`
+		? `Return ui-part-code as JSON text {files:[{path,content}]}. Write ONLY the page file and any new components not yet in the catalog; DO NOT include reused read-only catalog components in ui-part-code. Each file has one $props() statement. For the replaced page target, destructure ONLY its planned nonroute prop names (plus any planned props forwarded to composed catalog components) as let { ... }: <ComponentName>Props = $props(); preceded by import type { <ComponentName>Props } from './<ComponentName>.types'; with no defaults. For any writable existing component whose Target section below lists pinned props, PRESERVE its exact pinned $props() names, types and optionality (using its exact inline type annotation or sibling .types import) AND give every required prop a safe static default (such as = '', = 0, = false, = [], or = () => {}) so isolated mounting works. No rest (...rest), no alias (name: other), no second $props() call and no props object. Compose only the exact approved catalog components for this target using matching default imports and render each imported component in the template: ${catalogList}. All other runtime imports and all other runtime logic are prohibited: no other imports, functions, $state, $derived, $effect or module script.`
 		: "Return ui-part-code as JSON text {files:[{path,content}]}. Each file has exactly one runtime statement, in this exact form with all of that file’s nonroute prop names and nothing else: let { ... }: <ComponentName>Props = $props();, preceded by exactly one sibling type-only import: import type { <ComponentName>Props } from './<ComponentName>.types';. No defaults, no alias (name: other), no rest (...rest), no second $props() call and no props object. No runtime imports and no other runtime logic: no other statements, functions, $state, $derived, $effect or module script.";
 	return [
 		`${runtimeRule} Route props are not listed in the destructuring. Every identifier referenced in the template (including props passed to child components) must be declared in $props() or an enclosing {#each}. When a page composes a catalog component for a collection, pass the planned rows prop to that component and do NOT draw the list or cards a second time on the page (passing the prop satisfies the field binding). Wrapper components such as CardFrame may destructure children and render {@render children?.()} once to wrap page content; never render an empty CardFrame above content. Never add elements that the approved design lacks. Wire each action with a literal data-action="propName" and either exactly one direct event such as onclick={propName} or, inside an {#each ... as row} loop, the safe row action form onclick={() => propName(row)} or onclick={() => propName(row.id)}; no other inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. For scalar props only: Display each field directly as {propName} on an element with a literal data-field="propName". For array props put data-field="propName" on the list element and loop with {#each propName as row}; for object props put data-field="propName" on the container and display its fields (never render an array or object prop directly as {propName}). Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, set aria-current on each planned route anchor from pathname (with /home also current for / only), and drive scope toggle aria-pressed from activeScopeWorkPersonal on div.scope (aria-pressed={activeScopeWorkPersonal !== 'personal'} on #scope-work and aria-pressed={activeScopeWorkPersonal === 'personal'} on #scope-personal, never static aria-pressed="true"/"false"). Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined.`,
 		designSection,
-		perFileOwnershipSection(plan),
+		perFileOwnershipSection(plan, reusedPaths),
 		shapesSection,
 		plainRouteInstruction(plan),
-		sourceExample(plan, root),
+		sourceExample(plan, root, reusedPaths),
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states),
 		...tail

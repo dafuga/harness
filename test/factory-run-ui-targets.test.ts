@@ -81,7 +81,7 @@ function fixture(repo: TemporaryRepo, overrides: Record<string, unknown> = {}) {
 	};
 }
 
-test('prepares declared new and uniquely resolved existing files from the exact committed bytes', async () => {
+test('prepares new page targets and marks existing shared catalog components as read-only reused in page builds', async () => {
 	await withTempRepo(async (repo) => {
 		const req = fixture(repo);
 		write(repo.root, planPath, 'uncommitted edit');
@@ -95,24 +95,39 @@ test('prepares declared new and uniquely resolved existing files from the exact 
 				componentName: 'Inbox',
 				content: section.content,
 				sharedDependencies: ['Badge']
-			},
-			{
-				...common,
-				part: 'Badge',
-				target: badge,
-				path: badge,
-				componentName: 'Badge',
-				content: shared.content,
-				sharedDependencies: []
 			}
 		];
 		const start = performance.now();
 		const result = await prepare(repo.root, req);
-		expect(result.prepared, 'expected verified plan-bound targets').toEqual(expected);
+		expect(result.prepared, 'expected only non-reused targets in prepared').toEqual(expected);
 		expect(result.ok).toBe(true);
 		expect(result.judgeRows).toEqual(expected.map((row) => ({ ...row, status: 'pending-review' })));
+		expect(result.reused).toEqual([
+			{
+				part: 'Badge',
+				path: badge,
+				componentName: 'Badge',
+				commit: req.planCommit,
+				blob: expect.stringMatching(/^[a-f0-9]{40}$/)
+			}
+		]);
 		expect(performance.now() - start).toBeLessThan(5000);
 		expect(repo.git('status', '--porcelain')).toBe('M ' + planPath);
+
+		// A standalone component build still prepares an existing component as a writable code target
+		const compPlan = { ...req.plan, target: 'component', parts: [{ name: 'Badge' }], remainingParts: [{ name: 'Badge' }] };
+		const compResult = await prepare(repo.root, { ...req, targets: ['component'], plan: compPlan });
+		expect((compResult.prepared as Array<{ part: string }>).map((r) => r.part)).toEqual(['Badge']);
+		expect(compResult.reused).toBeUndefined();
+
+		// Unchanged check passes while the reused file matches planCommit, and fails if edited on disk
+		const { verifyReusedUnchanged } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiTargets'
+		);
+		const reused = result.reused as Parameters<typeof verifyReusedUnchanged>[1];
+		expect(verifyReusedUnchanged(repo.root, reused)).toEqual([]);
+		write(repo.root, badge, '<span>Mutated</span>');
+		expect(verifyReusedUnchanged(repo.root, reused)[0]).toContain('modified on disk');
 	});
 });
 

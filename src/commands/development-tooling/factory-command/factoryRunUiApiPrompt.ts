@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import ts from 'typescript';
 import { z } from 'zod';
 import {
+	formatReusedComponentSection,
 	formatTargetSection,
 	type MethodPath,
 	type WiringBinding
@@ -186,6 +187,15 @@ function isReplacedPageTarget(
 	);
 }
 
+const reusedSchema = z.array(
+	z.object({
+		part: z.string().min(1),
+		path: targetSchema.shape.path,
+		componentName: z.string().min(1),
+		commit: commitSchema
+	})
+);
+
 /** Build the code-part API prompt from the pinned Git plan commit only. */
 export function pinnedApiPrompt(root: string, input: Record<string, unknown>): string {
 	if (typeof root !== 'string' || !root.trim()) invalid();
@@ -202,14 +212,30 @@ export function pinnedApiPrompt(root: string, input: Record<string, unknown>): s
 	const apis = catalogRows.length ? readUiTargetApis(root, commit.data, catalogRows) : [];
 	const apiByPath = new Map(apis.map((api) => [api.path, api]));
 	const pinnedEndpoints = readPinnedEndpoints(root, commit.data);
-	return prepared.data
-		.map((row) =>
-			formatTargetSection(row, apiByPath.get(row.path), {
-				planName,
-				bindings,
-				pinnedEndpoints,
-				commit: commit.data
-			})
-		)
-		.join('\n\n');
+	const sections = prepared.data.map((row) =>
+		formatTargetSection(row, apiByPath.get(row.path), {
+			planName,
+			bindings,
+			pinnedEndpoints,
+			commit: commit.data
+		})
+	);
+	const reusedParsed = reusedSchema.safeParse(input?.reusedComponents);
+	if (reusedParsed.success && reusedParsed.data.length) {
+		const synthetic = reusedParsed.data.map((r) => ({
+			part: r.part,
+			path: r.path,
+			target: r.path,
+			componentName: r.componentName,
+			content: r.part,
+			sharedDependencies: [] as string[],
+			planSha256: prepared.data[0].planSha256
+		}));
+		const reusedApis = readUiTargetApis(root, commit.data, synthetic);
+		const reusedApiByPath = new Map(reusedApis.map((api) => [api.path, api]));
+		for (const row of reusedParsed.data) {
+			sections.push(formatReusedComponentSection(row, reusedApiByPath.get(row.path), row.commit));
+		}
+	}
+	return sections.join('\n\n');
 }

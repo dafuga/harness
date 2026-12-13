@@ -26,7 +26,8 @@ function formatPropsLines(
 					.map((p) => `- ${p.name}: ${p.type} (${p.optional ? 'optional' : 'required'})`)
 					.join('\n')
 			: 'Props: none';
-		return [propsBlock, `Required props: ${required.length ? required.join(', ') : 'none'}`];
+		const decl = 'declaration' in api && api.declaration ? [`Pinned declaration to preserve (add static defaults for required props): ${api.declaration}`] : [];
+		return [propsBlock, `Required props: ${required.length ? required.join(', ') : 'none'}`, ...decl];
 	}
 	const plannedNonRoute = planned.filter((b) => b.kind !== 'route' && typeof b.prop === 'string' && b.prop);
 	if (plannedNonRoute.length) {
@@ -77,6 +78,19 @@ function formatEndpointsTable(
 		? 'Method and path table:\n| Method | Path |\n| --- | --- |\n' +
 				sorted.map((e) => `| ${e.method} | ${e.path} |`).join('\n')
 		: 'Method and path table: none';
+}
+
+/** Format a reused read-only catalog component's exact props as context (not a code target). */
+export function formatReusedComponentSection(
+	row: TargetRow,
+	api: TargetApi | undefined,
+	commit: string
+): string {
+	return [
+		`Reused read-only catalog component (DO NOT include in ui-part-code; import and use as-is at commit ${commit}):`,
+		`Target ${row.path} (part: ${row.part}, component: ${row.componentName}, commit: ${commit})`,
+		...formatPropsLines(api, [], false)
+	].join('\n');
 }
 
 /** Format one prepared target's props, slots and endpoint table section. */

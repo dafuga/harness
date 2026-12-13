@@ -234,6 +234,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		modelCalls: parts.tally.modelCalls,
 		tokenUsage: tokenReport(parts.tally.tokenCalls),
 		...(parts.tally.uiWiring ? { uiWiring: parts.tally.uiWiring } : {}),
+		...(parts.tally.reusedComponents?.length ? { reusedComponents: parts.tally.reusedComponents } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

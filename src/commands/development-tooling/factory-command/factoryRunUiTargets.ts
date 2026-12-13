@@ -2,7 +2,7 @@
 import { verifiedPageDependency } from './factoryUiPageDependencies';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstatSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -183,6 +183,35 @@ function checkBinding(value: z.infer<typeof part>, row: z.infer<typeof component
 	}
 }
 
+export type ReusedCatalogComponent = {
+	part: string;
+	path: string;
+	componentName: string;
+	commit: string;
+	blob: string;
+};
+
+/** Verify that reused catalog component files on disk match their pinned Git blob at planCommit. */
+export function verifyReusedUnchanged(
+	root: string,
+	reused: readonly ReusedCatalogComponent[]
+): string[] {
+	const issues: string[] = [];
+	for (const item of reused) {
+		const full = join(root, item.path);
+		if (!existsSync(full)) continue;
+		const buf = readFileSync(full);
+		const algo = item.blob.length === 64 ? 'sha256' : 'sha1';
+		const digest = createHash(algo).update(`blob ${buf.length}\0`).update(buf).digest('hex');
+		if (digest !== item.blob) {
+			issues.push(
+				`${item.path} — Reused catalog component file was modified on disk (expected unchanged blob from ${item.commit})`
+			);
+		}
+	}
+	return issues;
+}
+
 /** Prepare only the remaining files and their review criteria. Approval belongs to the caller. */
 export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 	const parsed = binding.safeParse(req);
@@ -192,7 +221,18 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 	const approved = readPlan(bytes, req.approvedPlan);
 	checkIdentity(request, approved);
 	const { shared, entries } = catalog(approved);
-	const prepared = settled(request.plan, approved.parts).map((value) => {
+	const target = request.targets[0];
+	const prepared: Array<{
+		part: string;
+		target: string;
+		path: string;
+		componentName: string;
+		content: string;
+		sharedDependencies: string[];
+		planSha256: string;
+	}> = [];
+	const reused: ReusedCatalogComponent[] = [];
+	for (const value of settled(request.plan, approved.parts)) {
 		const part = partName(value);
 		const entry = entries.get(part);
 		if (!entry) invalid('Missing component definition');
@@ -208,14 +248,19 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 			invalid('Unknown shared dependency');
 		const row = { part, target: path, path, componentName, content, sharedDependencies };
 		checkBinding(value, row);
-		return { ...row, planSha256: request.planSha256 };
-	});
-	const target = request.targets[0];
+		const existingBlob = /^100(?:644|755) blob ([a-f0-9]+)$/.exec(files.get(path) ?? '')?.[1];
+		if (target === 'page' && shared.has(part) && existingBlob) {
+			reused.push({ part, path, componentName, commit: request.planCommit, blob: existingBlob });
+			continue;
+		}
+		prepared.push({ ...row, planSha256: request.planSha256 });
+	}
+	if (!prepared.length) invalid('No remaining targets to build');
 	if (
 		!['page', 'component', 'feature'].includes(target) &&
 		prepared.some((row) => row.path !== target)
 	)
 		invalid('Target is outside the settled build');
 	const judgeRows = prepared.map((row) => ({ ...row, status: 'pending-review' }));
-	return { ok: true, prepared, judgeRows };
+	return { ok: true, prepared, judgeRows, ...(reused.length ? { reused } : {}) };
 }

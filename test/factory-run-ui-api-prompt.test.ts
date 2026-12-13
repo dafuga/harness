@@ -375,3 +375,157 @@ test('Tasks regression: assertUiTargetApis accepts replaced page with planned AP
 		expect(uiTargetApiIssues(repo.root, commit, prepared, badBoardBundle)[0]).toContain(boardPath);
 	});
 });
+
+test('pinned catalog components allow data-field for pinned props, $reports type-only imports, and surface pinned declaration in prompts and API errors', async () => {
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const { uiTargetApiIssues } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiTargetApis'
+	);
+	const cardPath = 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+	const plansPath = 'packages/reports/src/components/projects-sessions/hub-home/HubHomePlans.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'Vault',
+		kind: 'page' as const,
+		needs: 'Vault',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				label: 'Heading',
+				selector: '.card-heading',
+				component: cardPath,
+				prop: 'heading',
+				factory: 'ui-local',
+				step: 'heading',
+				port: 'heading',
+				module: 'ui-local',
+				moduleSha256: null,
+				definitionSha256: null,
+				apiRequest: 'local only'
+			}
+		],
+		states: [{ name: 'populated', when: 'loaded', shows: 'content' }],
+		components: [],
+		issues: []
+	};
+	const cardSource = `<script lang="ts">let { heading = '', count = '', rows = [] }: { heading: string; count: string; rows: { title: string }[] } = $props();</script><section class="card-heading"><h2 data-field="heading">{heading}</h2><span data-field="count">{count}</span><ul data-field="rows">{#each rows as r}<li>{r.title}</li>{/each}</ul></section>`;
+	const pinnedMap = new Map([[cardPath, new Set(['heading', 'count', 'rows'])]]);
+	expect(verifyUi(plan, JSON.stringify({ files: [{ path: cardPath, content: cardSource }] }), undefined, pinnedMap)).toEqual([]);
+
+	const plansPlan = {
+		...plan,
+		target: 'Plans',
+		bindings: [
+			{
+				kind: 'field' as const,
+				label: 'Plans',
+				selector: '.plans',
+				component: plansPath,
+				prop: 'plans',
+				factory: 'ui-local',
+				step: 'plans',
+				port: 'plans',
+				module: 'ui-local',
+				moduleSha256: null,
+				definitionSha256: null,
+				apiRequest: 'local only'
+			}
+		],
+		components: []
+	};
+	const plansSource = `<script lang="ts">import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types'; let { plans = null, agents = [] }: { plans: HomePlan[] | null; agents: HomeAgent[] } = $props();</script><ul class="plans" data-field="plans">{#each plans ?? [] as row}<li>{row.title}</li>{/each}</ul>`;
+	const plansPinned = new Map([[plansPath, new Set(['plans', 'agents'])]]);
+	expect(
+		verifyUi(plansPlan, JSON.stringify({ files: [{ path: plansPath, content: plansSource }] }), undefined, plansPinned)
+	).toEqual([]);
+
+	await withTempRepo((repo) => {
+		const viewTypes = 'packages/reports/src/components/projects-sessions/hub-home/hubHomeView.types.ts';
+		const projCard = 'packages/reports/src/components/projects-sessions/hub-home/HubHomeProjectCard.svelte';
+		write(repo.root, viewTypes, 'export interface HomeView { owner: boolean; now: number; }\n');
+		write(
+			repo.root,
+			projCard,
+			`<script lang="ts">import type { HomeView } from './hubHomeView.types';\nlet { view, open }: { view: HomeView; open: () => void } = $props();</script><section></section>`
+		);
+		const planObj = { schemaVersion: 1, name: 'HubProjectsPage', uiWiring: { bindings: [] } };
+		const planText = JSON.stringify(planObj);
+		write(repo.root, planPath, planText);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'projects pin');
+		const commit = repo.git('rev-parse', 'HEAD');
+		const sha = createHash('sha256').update(planText).digest('hex');
+		const prepared = [targetRow('HubHomeProjectCard', projCard, 'HubHomeProjectCard', sha)];
+		const prompt = pinnedApiPrompt(repo.root, {
+			planCommit: commit,
+			planPath,
+			planSha256: sha,
+			approvedPlan: planObj,
+			'prepared-targets': prepared
+		});
+		expect(prompt).toContain("import type { HomeView } from './hubHomeView.types'");
+		const issues = uiTargetApiIssues(
+			repo.root,
+			commit,
+			prepared,
+			JSON.stringify({ files: [{ path: projCard, content: '<script lang="ts">let { project }: { project: string } = $props();</script>' }] })
+		);
+		expect(issues[0]).toContain("import type { HomeView } from './hubHomeView.types'");
+
+		// Page build with reused read-only catalog component:
+		// 1. pinnedApiPrompt exposes the reused component's exact props as read-only context
+		const reusedPrompt = pinnedApiPrompt(repo.root, {
+			planCommit: commit,
+			planPath,
+			planSha256: sha,
+			approvedPlan: planObj,
+			'prepared-targets': [
+				targetRow('HubProjectsPage', 'packages/reports/src/built/pages/HubProjectsPage.svelte', 'HubProjectsPage', sha)
+			],
+			reusedComponents: [{ part: 'HubHomeProjectCard', path: projCard, componentName: 'HubHomeProjectCard', commit }]
+		});
+		expect(reusedPrompt).toContain('Reused read-only catalog component');
+		expect(reusedPrompt).toContain("import type { HomeView } from './hubHomeView.types'");
+
+		// 2. verifyUi accepts page-only bundle omitting reusedPaths, and rejects rewriting a reused path
+		const pagePath = 'packages/reports/src/built/pages/HubVaultPage.svelte';
+		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
+		const reusedSet = new Set([cardPath, headingPath]);
+		const vaultPlan = {
+			...plan,
+			target: 'HubVaultPage',
+			bindings: [
+				...plan.bindings,
+				{
+					kind: 'field' as const,
+					label: 'Items',
+					selector: '.items',
+					component: pagePath,
+					prop: 'items',
+					factory: 'ui-local',
+					step: 'items',
+					port: 'items',
+					module: 'ui-local',
+					moduleSha256: null,
+					definitionSha256: null,
+					apiRequest: 'local only'
+				}
+			]
+		};
+		const pageOnly = `<script lang="ts">import type { HubVaultPageProps } from './HubVaultPage.types'; import CardFrame from '../components/shared-primitives/CardFrame.svelte'; import SectionHeading from '../components/shared-primitives/SectionHeading.svelte'; let { items }: HubVaultPageProps = $props();</script><SectionHeading title="Vault" groups={[]} /><CardFrame heading="Vault" count="0" rows={[]}><div class="items" data-field="items">{items}</div></CardFrame>`;
+		expect(
+			verifyUi(vaultPlan, JSON.stringify({ files: [{ path: pagePath, content: pageOnly }] }), undefined, undefined, reusedSet)
+		).toEqual([]);
+		const rewritten = verifyUi(
+			vaultPlan,
+			JSON.stringify({ files: [{ path: pagePath, content: pageOnly }, { path: cardPath, content: cardSource }] }),
+			undefined,
+			undefined,
+			reusedSet
+		);
+		expect(rewritten.some((m) => m.includes('Reused catalog component is read-only'))).toBe(true);
+	});
+});

@@ -49,11 +49,13 @@ function propNames(s: ts.Statement, allowDefaults = false) {
 		return item.name.text;
 	});
 }
-function typeOnly(s: ts.Statement) {
+function typeOnly(s: ts.Statement, allowProjectTypes = false) {
 	if (ts.isTypeAliasDeclaration(s) || ts.isInterfaceDeclaration(s)) return true;
 	if (!ts.isImportDeclaration(s)) return false;
 	const specifier = s.moduleSpecifier.getText();
-	if (!specifier.startsWith("'./") && !specifier.startsWith('"./')) return false;
+	const isRelative = specifier.startsWith("'./") || specifier.startsWith('"./');
+	const isProjectType = allowProjectTypes && /^['"](?:\.\.?\/|\$(?:reports|lib|hub)\/)/.test(specifier);
+	if (!isRelative && !isProjectType) return false;
 	const clause = s.importClause;
 	if (!clause || clause.name) return false;
 	if (clause.isTypeOnly) return true;
@@ -163,7 +165,7 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 	const imported = new Map<string, string>();
 	const props = new Set<string>();
 	for (const s of file?.statements ?? []) {
-		if (typeOnly(s)) continue;
+		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
 			const match = matchCatalogImport(s, path, allowed);
 			if (!match || imported.has(match.name)) throw Error();
@@ -218,7 +220,7 @@ function reads(node: AST.RegularElement, key: string) {
 	let found = false;
 	walk(node.fragment, (n) => {
 		if (n.type === 'ExpressionTag' && readsIdentifier(n.expression, key)) found = true;
-		if (n.type === 'EachBlock' && (n.expression as { name?: string })?.name === key) found = true;
+		if (n.type === 'EachBlock' && readsIdentifier(n.expression, key)) found = true;
 	});
 	return found;
 }
@@ -532,7 +534,10 @@ function sourceBindings(
 	const used = usedCatalogComponents(doc.fragment, walk);
 	for (const name of imported.keys())
 		if (!used.has(name)) issues.push('Unused catalog component import ' + name);
-	for (const key of seen) if (!expected.has(key)) issues.push('Undeclared ' + key);
+	for (const key of seen) {
+		const [, prop] = key.split(' ');
+		if (!expected.has(key) && !context.pinnedProps?.has(prop)) issues.push('Undeclared ' + key);
+	}
 	for (const key of expected) {
 		const [kind, prop] = key.split(' ');
 		if (!seen.has(key) && kind === 'field' && imported.size > 0 && forwarded.has(prop)) {
@@ -564,10 +569,12 @@ export function verifyUi(
 	plan: z.infer<typeof wiring>,
 	code: unknown,
 	approved?: unknown,
-	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>
+	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>,
+	reusedPaths?: ReadonlySet<string>
 ) {
 	const issues = [...plan.issues];
 	const paths = new Set(plan.bindings.map((b) => b.component));
+	if (reusedPaths) for (const p of reusedPaths) paths.delete(p);
 	const seen = new Set<string>();
 	let files: z.infer<typeof wave>['files'];
 	try {
@@ -575,19 +582,14 @@ export function verifyUi(
 	} catch {
 		return [...issues, 'Invalid UI file bundle. Expected JSON with Svelte files.'];
 	}
-	issues.push(
-		...compositionSourceIssues(
-			plan.target,
-			files.map((f) => f.path)
-		)
-	);
-	issues.push(
-		...gallerySourceIssues(
-			plan.target,
-			files.map((f) => f.path)
-		)
-	);
+	const allPaths = [...files.map((f) => f.path), ...(reusedPaths ?? [])];
+	issues.push(...compositionSourceIssues(plan.target, allPaths));
+	issues.push(...gallerySourceIssues(plan.target, allPaths));
 	for (const { path, content } of files) {
+		if (reusedPaths?.has(path)) {
+			issues.push(`${path} — Reused catalog component is read-only at plan commit and must not be rewritten in a page build`);
+			continue;
+		}
 		if (seen.has(path)) issues.push('Duplicate component ' + path);
 		seen.add(path);
 		paths.delete(path);

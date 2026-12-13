@@ -332,8 +332,8 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 			return runPartTester(family, action, request);
 		if (ui && family + ':' + action === 'registry:update')
 			return runRegistryUpdate(family, action, request);
-		if (ui && family + ':' + action === 'target:prepare')
-			return ctx.outsideAdapter(family, action, {
+		if (ui && family + ':' + action === 'target:prepare') {
+			const result = await ctx.outsideAdapter(family, action, {
 				item: ctx.bag.item,
 				buildName: ctx.bag.buildName ?? ctx.bag.name,
 				planPath: ctx.bag.planPath,
@@ -342,6 +342,13 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 				approvedPlan: ctx.bag.approvedPlan,
 				...request
 			});
+			const reused = Array.isArray(result.reused) ? result.reused : undefined;
+			if (reused?.length) {
+				ctx.bag.reusedComponents = reused;
+				ctx.tally.reusedComponents = reused as typeof ctx.tally.reusedComponents;
+			}
+			return result;
+		}
 		if (!ui || family + ':' + action !== 'test-factory:invoke')
 			return ctx.outsideAdapter(family, action, request);
 		if (cfg.mock && !called) {

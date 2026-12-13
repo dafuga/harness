@@ -20,6 +20,7 @@ import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
+import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { fixtureRowShapeIssues } from './uiWiringPropShapes';
@@ -149,6 +150,14 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 		const design = plan.design?.length ? plan.design : resolveUiWiringDesign(root, { ...ctx.bag, ...input }, plan.target);
 		const promptPlan = design.length && !plan.design?.length ? { ...plan, design } : plan;
 		const draft = isDraftPlan(input, plan);
+		const reusedList = (
+			Array.isArray(ctx.bag.reusedComponents)
+				? ctx.bag.reusedComponents
+				: Array.isArray(input.reusedComponents)
+					? input.reusedComponents
+					: []
+		) as ReusedCatalogComponent[];
+		const reusedPaths = reusedList.length ? new Set(reusedList.map((r) => r.path)) : undefined;
 		const pinnedCatalogProps =
 			!cfg.mock && typeof input.planCommit === 'string' && Array.isArray(input['prepared-targets'])
 				? new Map(
@@ -159,7 +168,10 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 					)
 				: undefined;
 		const { output, issues } = await repairUiCode(
-			[buildInstructions(promptPlan, draft, root), cfg.mock ? '' : pinnedApiPrompt(root, input)].join('\n'),
+			[
+				buildInstructions(promptPlan, draft, root, reusedPaths),
+				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) })
+			].join('\n'),
 			async (prompt) => {
 				const output = record.parse(await fn(input, promptModel(deps, prompt)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
@@ -167,9 +179,17 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 					!cfg.mock && !draft && input.planCommit && input['prepared-targets']
 						? uiTargetApiIssues(root, input.planCommit, input['prepared-targets'], output['ui-part-code'])
 						: [];
+				const unchangedIssues = reusedList.length ? verifyReusedUnchanged(root, reusedList) : [];
 				const issues = [
-					...verifyUi(promptPlan, output['ui-part-code'], draft ? input.approvedPlan : undefined, pinnedCatalogProps),
-					...apiIssues
+					...verifyUi(
+						promptPlan,
+						output['ui-part-code'],
+						draft ? input.approvedPlan : undefined,
+						pinnedCatalogProps,
+						reusedPaths
+					),
+					...apiIssues,
+					...unchangedIssues
 				];
 				return { output, issues };
 			},
