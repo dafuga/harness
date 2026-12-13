@@ -19,65 +19,47 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port blocked1 for NeedsYouTilesGrid from GET /api/tracker-overview, second ny-grid tile count.",
+				"responsibility": "Derive blocked1 as Blocked 1 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint.",
 				"inputs": [
-					"GET /api/tracker-overview"
+					"trackerOverview"
 				],
 				"outputs": [
 					"blocked1"
 				],
 				"errors": [
-					"LOAD_FAILED"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-blocked1",
-				"flow:supply-home-values"
+				"flow:load-home-ports"
 			],
 			"judgeRows": [
 				{
-					"id": "load-blocked1:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-blocked1; verifies tools, inputs, and output shape.",
+					"id": "load-blocked1:call",
+					"lane": "call",
+					"description": "Verify load-blocked1 returns declared outputs [blocked1] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/tracker-overview"
+						"trackerOverview"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
 						"blocked1"
 					]
 				},
 				{
-					"id": "load-blocked1:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-blocked1; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"GET /api/tracker-overview"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"blocked1"
-					]
-				},
-				{
-					"id": "load-blocked1:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-blocked1; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"GET /api/tracker-overview"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+					"id": "load-blocked1:failure",
+					"lane": "failure",
+					"description": "Verify load-blocked1 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadInProgress2",
@@ -86,65 +68,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port inProgress2 for NeedsYouTilesGrid from GET /api/tracker-overview, third ny-grid tile count.",
+				"responsibility": "Derive inProgress2 as In progress 2 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint.",
 				"inputs": [
-					"GET /api/tracker-overview"
+					"trackerOverview"
 				],
 				"outputs": [
 					"inProgress2"
 				],
 				"errors": [
-					"LOAD_FAILED"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-in-progress2",
-				"flow:supply-home-values"
+				"flow:load-home-ports"
 			],
 			"judgeRows": [
 				{
-					"id": "load-in-progress2:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-in-progress2; verifies tools, inputs, and output shape.",
+					"id": "load-in-progress2:call",
+					"lane": "call",
+					"description": "Verify load-in-progress2 returns declared outputs [inProgress2] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/tracker-overview"
+						"trackerOverview"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
 						"inProgress2"
 					]
 				},
 				{
-					"id": "load-in-progress2:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-in-progress2; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-in-progress2:failure",
+					"lane": "failure",
+					"description": "Verify load-in-progress2 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/tracker-overview"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"inProgress2"
+						"trackerOverview"
 					]
-				},
-				{
-					"id": "load-in-progress2:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-in-progress2; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"GET /api/tracker-overview"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadNeedsYou4",
@@ -153,65 +119,57 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port needsYou4 for NeedsYouTilesGrid from GET /api/tracker-overview, first ny-grid tile count.",
+				"responsibility": "Derive needsYou4 as Needs you 4 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint.",
 				"inputs": [
-					"GET /api/tracker-overview"
+					"trackerOverview"
 				],
 				"outputs": [
 					"needsYou4"
 				],
 				"errors": [
-					"LOAD_FAILED"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-needs-you4",
-				"flow:supply-home-values"
+				"flow:load-home-ports"
 			],
 			"judgeRows": [
 				{
-					"id": "load-needs-you4:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-needs-you4; verifies tools, inputs, and output shape.",
+					"id": "load-needs-you4:call",
+					"lane": "call",
+					"description": "Verify load-needs-you4 returns declared outputs [needsYou4] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/tracker-overview"
+						"trackerOverview"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
 						"needsYou4"
 					]
 				},
 				{
-					"id": "load-needs-you4:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-needs-you4; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"GET /api/tracker-overview"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"needsYou4"
-					]
+					"id": "load-needs-you4:failure-missing-authorized-data",
+					"lane": "failure",
+					"description": "Verify load-needs-you4 honors failurePolicy (stop) on error when authorized trackerOverview data is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
 				},
 				{
-					"id": "load-needs-you4:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-needs-you4; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-needs-you4:failure-malformed-request",
+					"lane": "failure",
+					"description": "Verify load-needs-you4 honors failurePolicy (stop) on error when the trackerOverview request is malformed.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/tracker-overview"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+						"trackerOverview"
+					]
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadValue",
@@ -220,79 +178,61 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port value for LinkedComputersAndQuotaStatus from GET /api/hub-home, linked computers and quota remaining quiet line.",
+				"responsibility": "Derive value as 3 linked computers · 72% quota remaining from authorized GET /api/hub-home response data and produce a typed request for that endpoint.",
 				"inputs": [
-					"GET /api/hub-home"
+					"hubHome"
 				],
 				"outputs": [
 					"value"
 				],
 				"errors": [
-					"LOAD_FAILED"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-value",
-				"flow:supply-home-values",
-				"transition:loading->loaded",
-				"transition:loading->empty",
-				"transition:loading->error",
+				"flow:load-home-ports",
+				"transition:waiting->loaded",
+				"transition:waiting->failed",
 				"failure:load-needs-you4",
 				"failure:load-blocked1",
 				"failure:load-in-progress2",
-				"failure:load-value",
-				"permission:https:get"
+				"failure:load-value"
 			],
 			"judgeRows": [
 				{
-					"id": "load-value:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-value; verifies tools, inputs, and output shape.",
+					"id": "load-value:call",
+					"lane": "call",
+					"description": "Verify load-value returns declared outputs [value] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/hub-home"
+						"hubHome"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
 						"value"
 					]
 				},
 				{
-					"id": "load-value:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-value; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-value:failure",
+					"lane": "failure",
+					"description": "Verify load-value honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"GET /api/hub-home"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"value"
+						"hubHome"
 					]
-				},
-				{
-					"id": "load-value:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-value; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"GET /api/hub-home"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-value:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [loaded, empty, error].",
+					"description": "Verify state machine transitions reach terminal states [loaded, failed].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"GET /api/hub-home"
+						"hubHome"
 					]
 				},
 				{
@@ -302,11 +242,11 @@
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"GET /api/hub-home"
+						"hubHome"
 					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -318,34 +258,6 @@
 			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"load-needs-you4",
-				"load-blocked1",
-				"load-in-progress2",
-				"load-value"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"load-needs-you4",
-				"load-blocked1",
-				"load-in-progress2",
-				"load-value"
-			]
 		},
 		{
 			"id": "run-log",
@@ -364,44 +276,40 @@
 			"step:load-blocked1",
 			"step:load-in-progress2",
 			"step:load-value",
-			"transition:loading->loaded",
-			"transition:loading->empty",
-			"transition:loading->error",
-			"flow:supply-home-values",
+			"transition:waiting->loaded",
+			"transition:waiting->failed",
+			"flow:load-home-ports",
 			"failure:load-needs-you4",
 			"failure:load-blocked1",
 			"failure:load-in-progress2",
-			"failure:load-value",
-			"permission:https:get"
+			"failure:load-value"
 		],
 		"coveredRows": [
 			"step:load-needs-you4",
 			"step:load-blocked1",
 			"step:load-in-progress2",
 			"step:load-value",
-			"transition:loading->loaded",
-			"transition:loading->empty",
-			"transition:loading->error",
-			"flow:supply-home-values",
+			"transition:waiting->loaded",
+			"transition:waiting->failed",
+			"flow:load-home-ports",
 			"failure:load-needs-you4",
 			"failure:load-blocked1",
 			"failure:load-in-progress2",
-			"failure:load-value",
-			"permission:https:get"
+			"failure:load-value"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "399a9736ce0bf64cfb473d6db4215ea03366634cd4abf6802a7a28a9758f0594",
-	"judgeContentHash": "682d3fdd8b7e694010bdeeee5379958a721d19301350dc2dd552d38159baa6f0",
+	"approvalHash": "cd3c22cc2c38cc1063e24b83bd39657ad25da91409f4e89835b2423d184b46a9",
+	"judgeContentHash": "043a4d674133143ca0f0161caac06e6c0ab192b7329965149e2583c7bd808526",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadBlocked1 | service | factory-specific | Port blocked1 for NeedsYouTilesGrid from GET /api/tracker-overview, second ny-grid tile count. | — | step:load-blocked1, flow:supply-home-values | ai-replay |\n| LoadInProgress2 | service | factory-specific | Port inProgress2 for NeedsYouTilesGrid from GET /api/tracker-overview, third ny-grid tile count. | — | step:load-in-progress2, flow:supply-home-values | ai-replay |\n| LoadNeedsYou4 | service | factory-specific | Port needsYou4 for NeedsYouTilesGrid from GET /api/tracker-overview, first ny-grid tile count. | — | step:load-needs-you4, flow:supply-home-values | ai-replay |\n| LoadValue | service | factory-specific | Port value for LinkedComputersAndQuotaStatus from GET /api/hub-home, linked computers and quota remaining quiet line. | — | step:load-value, flow:supply-home-values, transition:loading->loaded, transition:loading->empty, transition:loading->error, failure:load-needs-you4, failure:load-blocked1, failure:load-in-progress2, failure:load-value, permission:https:get | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| LoadBlocked1 | service | factory-specific | Derive blocked1 as Blocked 1 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint. | — | step:load-blocked1, flow:load-home-ports | call, failure |\n| LoadInProgress2 | service | factory-specific | Derive inProgress2 as In progress 2 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint. | — | step:load-in-progress2, flow:load-home-ports | call, failure |\n| LoadNeedsYou4 | service | factory-specific | Derive needsYou4 as Needs you 4 from authorized GET /api/tracker-overview response data and produce a typed request for that endpoint. | — | step:load-needs-you4, flow:load-home-ports | call, failure |\n| LoadValue | service | factory-specific | Derive value as 3 linked computers · 72% quota remaining from authorized GET /api/hub-home response data and produce a typed request for that endpoint. | — | step:load-value, flow:load-home-ports, transition:waiting->loaded, transition:waiting->failed, failure:load-needs-you4, failure:load-blocked1, failure:load-in-progress2, failure:load-value | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HomeFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HomeFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HomeFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HomeFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (399a9736ce0b)?",
-		"approvalHash": "399a9736ce0bf64cfb473d6db4215ea03366634cd4abf6802a7a28a9758f0594",
+		"question": "Review the plan (cd3c22cc2c38)?",
+		"approvalHash": "cd3c22cc2c38cc1063e24b83bd39657ad25da91409f4e89835b2423d184b46a9",
 		"mode": "LIVE"
 	},
 	"modelCalls": [

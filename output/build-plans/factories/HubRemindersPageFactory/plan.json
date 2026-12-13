@@ -19,70 +19,49 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Handle the New reminder action by POSTing NewReminderInput to /api/hub-personal with credentials included and bounded JSON.",
+				"responsibility": "Handle new reminder via newReminder POST /api/hub-personal.",
 				"inputs": [
-					"newReminderInput"
+					"newReminder"
 				],
 				"outputs": [
-					"newReminderResult"
+					"newReminderRequest"
 				],
 				"errors": [
-					"invalid-request",
-					"unauthorized",
-					"forbidden",
-					"personal-unavailable"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-new-reminder",
-				"permission:api:post",
-				"failure:api:post",
 				"flow:new-reminder"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-new-reminder:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-new-reminder; verifies tools, inputs, and output shape.",
+					"id": "handle-new-reminder:call",
+					"lane": "call",
+					"description": "Verify handle-new-reminder returns declared outputs [newReminderRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"newReminderInput"
+						"newReminder"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"newReminderResult"
-					]
+						"newReminderRequest"
+					],
+					"fixture": "fixture"
 				},
 				{
-					"id": "handle-new-reminder:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-new-reminder; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-new-reminder:failure",
+					"lane": "failure",
+					"description": "Verify handle-new-reminder honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"newReminderInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"newReminderResult"
+						"newReminder"
 					]
-				},
-				{
-					"id": "handle-new-reminder:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-new-reminder; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"newReminderInput"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadReviewReleaseNotes",
@@ -91,18 +70,15 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Locally select the Review release notes reminder from the authorized snapshot reminders with no network call and no invented rows.",
+				"responsibility": "Load review release notes from caller data locally.",
 				"inputs": [
-					"snapshot.reminders"
-				],
-				"outputs": [
 					"reviewReleaseNotes"
 				],
+				"outputs": [
+					"reviewReleaseNotesResult"
+				],
 				"errors": [
-					"invalid-request",
-					"unauthorized",
-					"forbidden",
-					"personal-unavailable"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
@@ -112,47 +88,30 @@
 			],
 			"judgeRows": [
 				{
-					"id": "load-review-release-notes:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-review-release-notes; verifies tools, inputs, and output shape.",
+					"id": "load-review-release-notes:call",
+					"lane": "call",
+					"description": "Verify load-review-release-notes returns declared outputs [reviewReleaseNotesResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"snapshot.reminders"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"reviewReleaseNotes"
+					],
+					"expectedOutputFields": [
+						"reviewReleaseNotesResult"
 					]
 				},
 				{
-					"id": "load-review-release-notes:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-review-release-notes; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-review-release-notes:failure",
+					"lane": "failure",
+					"description": "Verify load-review-release-notes honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"snapshot.reminders"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"reviewReleaseNotes"
 					]
-				},
-				{
-					"id": "load-review-release-notes:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-review-release-notes; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"snapshot.reminders"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadSharePaletteDraft",
@@ -161,82 +120,61 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Locally select the Share palette draft reminder from the same authorized snapshot with no network call and no invented rows.",
+				"responsibility": "Load share palette draft from caller data locally.",
 				"inputs": [
-					"snapshot.reminders"
-				],
-				"outputs": [
 					"sharePaletteDraft"
 				],
+				"outputs": [
+					"sharePaletteDraftResult"
+				],
 				"errors": [
-					"invalid-request",
-					"unauthorized",
-					"forbidden",
-					"personal-unavailable"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-share-palette-draft",
 				"flow:share-palette-draft",
-				"transition:waiting->loading",
-				"transition:loading->ready",
-				"transition:loading->failed",
+				"transition:waiting->handling",
+				"transition:handling->done",
+				"transition:waiting->failed",
+				"transition:handling->failed",
 				"failure:handle-new-reminder",
-				"failure:api:post",
 				"failure:load-review-release-notes",
-				"failure:load-share-palette-draft",
-				"permission:api:post"
+				"failure:load-share-palette-draft"
 			],
 			"judgeRows": [
 				{
-					"id": "load-share-palette-draft:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-share-palette-draft; verifies tools, inputs, and output shape.",
+					"id": "load-share-palette-draft:call",
+					"lane": "call",
+					"description": "Verify load-share-palette-draft returns declared outputs [sharePaletteDraftResult] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"snapshot.reminders"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"sharePaletteDraft"
+					],
+					"expectedOutputFields": [
+						"sharePaletteDraftResult"
 					]
 				},
 				{
-					"id": "load-share-palette-draft:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-share-palette-draft; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "load-share-palette-draft:failure",
+					"lane": "failure",
+					"description": "Verify load-share-palette-draft honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"snapshot.reminders"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
 						"sharePaletteDraft"
 					]
-				},
-				{
-					"id": "load-share-palette-draft:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-share-palette-draft; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [
-						"snapshot.reminders"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-share-palette-draft:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [ready, failed].",
+					"description": "Verify state machine transitions reach terminal states [done, failed].",
 					"scenario": "transition",
 					"checkMode": "contract",
 					"inputs": [
-						"snapshot.reminders"
+						"sharePaletteDraft"
 					]
 				},
 				{
@@ -246,11 +184,11 @@
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"snapshot.reminders"
+						"sharePaletteDraft"
 					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -264,32 +202,6 @@
 			"usedBy": []
 		},
 		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-new-reminder",
-				"load-review-release-notes",
-				"load-share-palette-draft"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-new-reminder",
-				"load-review-release-notes",
-				"load-share-palette-draft"
-			]
-		},
-		{
 			"id": "run-log",
 			"name": "recordFactoryRun",
 			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
@@ -297,19 +209,6 @@
 			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "api:post",
-			"name": "api:post",
-			"does": "Handles the outside action api:post; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"api:post"
-			],
-			"usedBy": [
-				"handle-new-reminder"
-			]
 		}
 	],
 	"coverage": {
@@ -318,47 +217,45 @@
 			"step:handle-new-reminder",
 			"step:load-review-release-notes",
 			"step:load-share-palette-draft",
-			"transition:waiting->loading",
-			"transition:loading->ready",
-			"transition:loading->failed",
+			"transition:waiting->handling",
+			"transition:handling->done",
+			"transition:waiting->failed",
+			"transition:handling->failed",
 			"flow:new-reminder",
 			"flow:review-release-notes",
 			"flow:share-palette-draft",
 			"failure:handle-new-reminder",
-			"failure:api:post",
 			"failure:load-review-release-notes",
-			"failure:load-share-palette-draft",
-			"permission:api:post"
+			"failure:load-share-palette-draft"
 		],
 		"coveredRows": [
 			"step:handle-new-reminder",
 			"step:load-review-release-notes",
 			"step:load-share-palette-draft",
-			"transition:waiting->loading",
-			"transition:loading->ready",
-			"transition:loading->failed",
+			"transition:waiting->handling",
+			"transition:handling->done",
+			"transition:waiting->failed",
+			"transition:handling->failed",
 			"flow:new-reminder",
 			"flow:review-release-notes",
 			"flow:share-palette-draft",
 			"failure:handle-new-reminder",
-			"failure:api:post",
 			"failure:load-review-release-notes",
-			"failure:load-share-palette-draft",
-			"permission:api:post"
+			"failure:load-share-palette-draft"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "8241c8af4d3a8511e5e9789d6b25d97a4855d5eda1ba32cff53322d4394937da",
-	"judgeContentHash": "32d56c5ecbcec85a886f1d86eba2c9da115ade0e95adf405ba14ce718656ea56",
+	"approvalHash": "676312c4ba574df1828fdea9e778d6c8118bf41efb6946a7f1c1116b0aa27904",
+	"judgeContentHash": "6d26af9caff72441eeb2e86fbcb2a7dd72314dbd861754bc2991c9101b19e378",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleNewReminder | service | factory-specific | Handle the New reminder action by POSTing NewReminderInput to /api/hub-personal with credentials included and bounded JSON. | — | step:handle-new-reminder, permission:api:post, failure:api:post, flow:new-reminder | ai-replay |\n| LoadReviewReleaseNotes | service | factory-specific | Locally select the Review release notes reminder from the authorized snapshot reminders with no network call and no invented rows. | — | step:load-review-release-notes, flow:review-release-notes | ai-replay |\n| LoadSharePaletteDraft | service | factory-specific | Locally select the Share palette draft reminder from the same authorized snapshot with no network call and no invented rows. | — | step:load-share-palette-draft, flow:share-palette-draft, transition:waiting->loading, transition:loading->ready, transition:loading->failed, failure:handle-new-reminder, failure:api:post, failure:load-review-release-notes, failure:load-share-palette-draft, permission:api:post | ai-replay, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleNewReminder | service | factory-specific | Handle new reminder via newReminder POST /api/hub-personal. | — | step:handle-new-reminder, flow:new-reminder | call, failure |\n| LoadReviewReleaseNotes | service | factory-specific | Load review release notes from caller data locally. | — | step:load-review-release-notes, flow:review-release-notes | call, failure |\n| LoadSharePaletteDraft | service | factory-specific | Load share palette draft from caller data locally. | — | step:load-share-palette-draft, flow:share-palette-draft, transition:waiting->handling, transition:handling->done, transition:waiting->failed, transition:handling->failed, failure:handle-new-reminder, failure:load-review-release-notes, failure:load-share-palette-draft | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubRemindersPageFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubRemindersPageFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubRemindersPageFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubRemindersPageFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (8241c8af4d3a)?",
-		"approvalHash": "8241c8af4d3a8511e5e9789d6b25d97a4855d5eda1ba32cff53322d4394937da",
+		"question": "Review the plan (676312c4ba57)?",
+		"approvalHash": "676312c4ba574df1828fdea9e778d6c8118bf41efb6946a7f1c1116b0aa27904",
 		"mode": "LIVE"
 	},
 	"modelCalls": [

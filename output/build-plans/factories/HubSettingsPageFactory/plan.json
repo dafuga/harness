@@ -19,58 +19,48 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Handle appearance port locally with no network I/O.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Handle appearance port for Appearance using local only caller data.",
+				"inputs": [
 					"appearance"
 				],
+				"outputs": [
+					"appearanceRequest"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-appearance",
-				"flow:run-hub-settings-bindings"
+				"flow:handle-settings-actions"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-appearance:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-appearance; verifies tools, inputs, and output shape.",
+					"id": "handle-appearance:call",
+					"lane": "call",
+					"description": "Verify handle-appearance returns declared outputs [appearanceRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"appearance"
+					],
+					"expectedOutputFields": [
+						"appearanceRequest"
 					]
 				},
 				{
-					"id": "handle-appearance:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-appearance; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"id": "handle-appearance:failure",
+					"lane": "failure",
+					"description": "Verify handle-appearance honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"appearance"
 					]
-				},
-				{
-					"id": "handle-appearance:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-appearance; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleDownload",
@@ -79,60 +69,48 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Handle download port with real API GET /api/hub-home.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Handle download port for Download producing a typed GET /api/hub-home request.",
+				"inputs": [
 					"download"
 				],
+				"outputs": [
+					"downloadRequest"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-download",
-				"permission:api:get",
-				"failure:api:get",
-				"flow:run-hub-settings-bindings"
+				"flow:handle-settings-actions"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-download:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-download; verifies tools, inputs, and output shape.",
+					"id": "handle-download:call",
+					"lane": "call",
+					"description": "Verify handle-download returns declared outputs [downloadRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"download"
+					],
+					"expectedOutputFields": [
+						"downloadRequest"
 					]
 				},
 				{
-					"id": "handle-download:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-download; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"id": "handle-download:failure",
+					"lane": "failure",
+					"description": "Verify handle-download honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"download"
 					]
-				},
-				{
-					"id": "handle-download:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-download; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleManage",
@@ -141,60 +119,48 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Handle manage port with real API GET /api/hub-home.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Handle manage port for Manage producing a typed GET /api/hub-home request.",
+				"inputs": [
 					"manage"
 				],
+				"outputs": [
+					"manageRequest"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-manage",
-				"permission:api:get",
-				"failure:api:get",
-				"flow:run-hub-settings-bindings"
+				"flow:handle-settings-actions"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-manage:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-manage; verifies tools, inputs, and output shape.",
+					"id": "handle-manage:call",
+					"lane": "call",
+					"description": "Verify handle-manage returns declared outputs [manageRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"manage"
+					],
+					"expectedOutputFields": [
+						"manageRequest"
 					]
 				},
 				{
-					"id": "handle-manage:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-manage; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"id": "handle-manage:failure",
+					"lane": "failure",
+					"description": "Verify handle-manage honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"manage"
 					]
-				},
-				{
-					"id": "handle-manage:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-manage; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleOpen",
@@ -203,58 +169,48 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Handle open port locally with no network I/O.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Handle open port for Open using local only caller data.",
+				"inputs": [
 					"open"
 				],
+				"outputs": [
+					"openRequest"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-open",
-				"flow:run-hub-settings-bindings"
+				"flow:handle-settings-actions"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-open:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-open; verifies tools, inputs, and output shape.",
+					"id": "handle-open:call",
+					"lane": "call",
+					"description": "Verify handle-open returns declared outputs [openRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"open"
+					],
+					"expectedOutputFields": [
+						"openRequest"
 					]
 				},
 				{
-					"id": "handle-open:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-open; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"id": "handle-open:failure",
+					"lane": "failure",
+					"description": "Verify handle-open honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"open"
 					]
-				},
-				{
-					"id": "handle-open:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-open; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadLightMode",
@@ -263,58 +219,46 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Load lightMode port locally with no network I/O.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Load lightMode port for Light mode using local only caller data.",
+				"inputs": [
 					"lightMode"
 				],
+				"outputs": [
+					"lightModeValue"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-light-mode",
-				"flow:run-hub-settings-bindings"
+				"flow:load-settings-values"
 			],
 			"judgeRows": [
 				{
-					"id": "load-light-mode:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-light-mode; verifies tools, inputs, and output shape.",
+					"id": "load-light-mode:call",
+					"lane": "call",
+					"description": "Verify load-light-mode returns declared outputs [lightModeValue] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"lightMode"
+					],
+					"expectedOutputFields": [
+						"lightModeValue"
 					]
 				},
 				{
-					"id": "load-light-mode:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-light-mode; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"lightMode"
-					]
-				},
-				{
-					"id": "load-light-mode:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-light-mode; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
+					"id": "load-light-mode:failure",
+					"lane": "failure",
+					"description": "Verify load-light-mode honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadMacApp",
@@ -323,69 +267,67 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Load macApp port with real API GET /api/project-overview.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Load macApp port for Mac app producing a typed GET /api/project-overview request.",
+				"inputs": [
 					"macApp"
 				],
+				"outputs": [
+					"macAppValue"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-mac-app",
-				"permission:api:get",
-				"failure:api:get",
-				"flow:run-hub-settings-bindings",
-				"transition:waiting->running",
-				"transition:running->completed",
-				"transition:running->failed",
-				"failure:run-step"
+				"flow:load-settings-values",
+				"transition:waiting->handling",
+				"transition:handling->completed",
+				"transition:waiting->rejected",
+				"transition:handling->rejected",
+				"failure:handle-appearance",
+				"failure:handle-manage",
+				"failure:handle-open",
+				"failure:handle-download",
+				"failure:load-light-mode",
+				"failure:load-value",
+				"failure:load-value2",
+				"failure:load-mac-app"
 			],
 			"judgeRows": [
 				{
-					"id": "load-mac-app:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-mac-app; verifies tools, inputs, and output shape.",
+					"id": "load-mac-app:call",
+					"lane": "call",
+					"description": "Verify load-mac-app returns declared outputs [macAppValue] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"macApp"
+					],
+					"expectedOutputFields": [
+						"macAppValue"
 					]
 				},
 				{
-					"id": "load-mac-app:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-mac-app; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"id": "load-mac-app:failure",
+					"lane": "failure",
+					"description": "Verify load-mac-app honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"macApp"
 					]
-				},
-				{
-					"id": "load-mac-app:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-mac-app; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "load-mac-app:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [completed, failed].",
+					"description": "Verify state machine transitions reach terminal states [completed, rejected].",
 					"scenario": "transition",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"macApp"
+					]
 				},
 				{
 					"id": "load-mac-app:flow-replay",
@@ -393,10 +335,12 @@
 					"description": "Replay declared factory flows end-to-end against HubSettingsPageFactory.",
 					"scenario": "success",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"macApp"
+					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		},
 		{
 			"name": "LoadValue",
@@ -405,58 +349,46 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Load value port locally with no network I/O.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Load value port for 2 devices using local only caller data.",
+				"inputs": [
 					"value"
 				],
+				"outputs": [
+					"devicesValue"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-value",
-				"flow:run-hub-settings-bindings"
+				"flow:load-settings-values"
 			],
 			"judgeRows": [
 				{
-					"id": "load-value:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-value; verifies tools, inputs, and output shape.",
+					"id": "load-value:call",
+					"lane": "call",
+					"description": "Verify load-value returns declared outputs [devicesValue] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"value"
+					],
+					"expectedOutputFields": [
+						"devicesValue"
 					]
 				},
 				{
-					"id": "load-value:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-value; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"value"
-					]
-				},
-				{
-					"id": "load-value:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-value; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
+					"id": "load-value:failure",
+					"lane": "failure",
+					"description": "Verify load-value honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "LoadValue2",
@@ -465,58 +397,48 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Load value2 port locally with no network I/O.",
-				"inputs": [],
-				"outputs": [
+				"responsibility": "Load value2 port for 4 projects using local only caller data.",
+				"inputs": [
 					"value2"
 				],
+				"outputs": [
+					"projectsValue"
+				],
 				"errors": [
-					"API_FAILURE",
-					"STEP_FAILURE"
+					"MALFORMED_REQUEST"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:load-value2",
-				"flow:run-hub-settings-bindings"
+				"flow:load-settings-values"
 			],
 			"judgeRows": [
 				{
-					"id": "load-value2:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for load-value2; verifies tools, inputs, and output shape.",
+					"id": "load-value2:call",
+					"lane": "call",
+					"description": "Verify load-value2 returns declared outputs [projectsValue] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"checkMode": "contract",
+					"inputs": [
 						"value2"
+					],
+					"expectedOutputFields": [
+						"projectsValue"
 					]
 				},
 				{
-					"id": "load-value2:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for load-value2; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": [
+					"id": "load-value2:failure",
+					"lane": "failure",
+					"description": "Verify load-value2 honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"value2"
 					]
-				},
-				{
-					"id": "load-value2:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for load-value2; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		}
 	],
 	"sharedModules": [
@@ -530,42 +452,6 @@
 			"usedBy": []
 		},
 		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-appearance",
-				"handle-manage",
-				"handle-open",
-				"handle-download",
-				"load-light-mode",
-				"load-value",
-				"load-value2",
-				"load-mac-app"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-appearance",
-				"handle-manage",
-				"handle-open",
-				"handle-download",
-				"load-light-mode",
-				"load-value",
-				"load-value2",
-				"load-mac-app"
-			]
-		},
-		{
 			"id": "run-log",
 			"name": "recordFactoryRun",
 			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
@@ -573,21 +459,6 @@
 			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "api:get",
-			"name": "api:get",
-			"does": "Handles the outside action api:get; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"api:get"
-			],
-			"usedBy": [
-				"handle-manage",
-				"handle-download",
-				"load-mac-app"
-			]
 		}
 	],
 	"coverage": {
@@ -601,13 +472,20 @@
 			"step:load-value",
 			"step:load-value2",
 			"step:load-mac-app",
-			"transition:waiting->running",
-			"transition:running->completed",
-			"transition:running->failed",
-			"flow:run-hub-settings-bindings",
-			"failure:api:get",
-			"failure:run-step",
-			"permission:api:get"
+			"transition:waiting->handling",
+			"transition:handling->completed",
+			"transition:waiting->rejected",
+			"transition:handling->rejected",
+			"flow:handle-settings-actions",
+			"flow:load-settings-values",
+			"failure:handle-appearance",
+			"failure:handle-manage",
+			"failure:handle-open",
+			"failure:handle-download",
+			"failure:load-light-mode",
+			"failure:load-value",
+			"failure:load-value2",
+			"failure:load-mac-app"
 		],
 		"coveredRows": [
 			"step:handle-appearance",
@@ -618,27 +496,34 @@
 			"step:load-value",
 			"step:load-value2",
 			"step:load-mac-app",
-			"transition:waiting->running",
-			"transition:running->completed",
-			"transition:running->failed",
-			"flow:run-hub-settings-bindings",
-			"failure:api:get",
-			"failure:run-step",
-			"permission:api:get"
+			"transition:waiting->handling",
+			"transition:handling->completed",
+			"transition:waiting->rejected",
+			"transition:handling->rejected",
+			"flow:handle-settings-actions",
+			"flow:load-settings-values",
+			"failure:handle-appearance",
+			"failure:handle-manage",
+			"failure:handle-open",
+			"failure:handle-download",
+			"failure:load-light-mode",
+			"failure:load-value",
+			"failure:load-value2",
+			"failure:load-mac-app"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "c247c9f8f9678f8f24383514d3a763a505dea87ed352910cb59c3b2bc90b757e",
-	"judgeContentHash": "5b239780ffec315bf943c3fcf2444e703f7cc55c56f8ea9c3749d19adb586a4d",
+	"approvalHash": "db4bcd7e7969529f977996cd9f02d24af34230331b17663a4014816a01b41b2a",
+	"judgeContentHash": "4289672808267ad5c76d4675096f5aa4ffc06089dd8df4c9642dac0e58451066",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleAppearance | service | factory-specific | Handle appearance port locally with no network I/O. | — | step:handle-appearance, flow:run-hub-settings-bindings | ai-replay |\n| HandleDownload | service | factory-specific | Handle download port with real API GET /api/hub-home. | — | step:handle-download, permission:api:get, failure:api:get, flow:run-hub-settings-bindings | ai-replay |\n| HandleManage | service | factory-specific | Handle manage port with real API GET /api/hub-home. | — | step:handle-manage, permission:api:get, failure:api:get, flow:run-hub-settings-bindings | ai-replay |\n| HandleOpen | service | factory-specific | Handle open port locally with no network I/O. | — | step:handle-open, flow:run-hub-settings-bindings | ai-replay |\n| LoadLightMode | service | factory-specific | Load lightMode port locally with no network I/O. | — | step:load-light-mode, flow:run-hub-settings-bindings | ai-replay |\n| LoadMacApp | service | factory-specific | Load macApp port with real API GET /api/project-overview. | — | step:load-mac-app, permission:api:get, failure:api:get, flow:run-hub-settings-bindings, transition:waiting->running, transition:running->completed, transition:running->failed, failure:run-step | ai-replay, transition, flow-replay |\n| LoadValue | service | factory-specific | Load value port locally with no network I/O. | — | step:load-value, flow:run-hub-settings-bindings | ai-replay |\n| LoadValue2 | service | factory-specific | Load value2 port locally with no network I/O. | — | step:load-value2, flow:run-hub-settings-bindings | ai-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleAppearance | service | factory-specific | Handle appearance port for Appearance using local only caller data. | — | step:handle-appearance, flow:handle-settings-actions | call, failure |\n| HandleDownload | service | factory-specific | Handle download port for Download producing a typed GET /api/hub-home request. | — | step:handle-download, flow:handle-settings-actions | call, failure |\n| HandleManage | service | factory-specific | Handle manage port for Manage producing a typed GET /api/hub-home request. | — | step:handle-manage, flow:handle-settings-actions | call, failure |\n| HandleOpen | service | factory-specific | Handle open port for Open using local only caller data. | — | step:handle-open, flow:handle-settings-actions | call, failure |\n| LoadLightMode | service | factory-specific | Load lightMode port for Light mode using local only caller data. | — | step:load-light-mode, flow:load-settings-values | call, failure |\n| LoadMacApp | service | factory-specific | Load macApp port for Mac app producing a typed GET /api/project-overview request. | — | step:load-mac-app, flow:load-settings-values, transition:waiting->handling, transition:handling->completed, transition:waiting->rejected, transition:handling->rejected, failure:handle-appearance, failure:handle-manage, failure:handle-open, failure:handle-download, failure:load-light-mode, failure:load-value, failure:load-value2, failure:load-mac-app | call, failure, transition, flow-replay |\n| LoadValue | service | factory-specific | Load value port for 2 devices using local only caller data. | — | step:load-value, flow:load-settings-values | call, failure |\n| LoadValue2 | service | factory-specific | Load value2 port for 4 projects using local only caller data. | — | step:load-value2, flow:load-settings-values | call, failure |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubSettingsPageFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubSettingsPageFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubSettingsPageFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/HubSettingsPageFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (c247c9f8f967)?",
-		"approvalHash": "c247c9f8f9678f8f24383514d3a763a505dea87ed352910cb59c3b2bc90b757e",
+		"question": "Review the plan (db4bcd7e7969)?",
+		"approvalHash": "db4bcd7e7969529f977996cd9f02d24af34230331b17663a4014816a01b41b2a",
 		"mode": "LIVE"
 	},
 	"modelCalls": [

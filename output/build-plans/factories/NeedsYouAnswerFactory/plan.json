@@ -19,15 +19,17 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port approveRecommendedUseThisLayoutOnRemainingPages using GET /api/tracker-overview for Approve Recommended Use this layout on remaining pages.",
+				"responsibility": "Port approveRecommendedUseThisLayoutOnRemainingPages: produce a typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages from caller-supplied authorized response data.",
 				"inputs": [
-					"request"
+					"authorizedResponseData"
 				],
 				"outputs": [
-					"approveResult"
+					"approveRecommendedRequest"
 				],
 				"errors": [
-					"MALFORMED_REQUEST"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA",
+					"MISSING_DIFFERENT_ANSWER"
 				]
 			},
 			"dependsOn": [],
@@ -37,47 +39,50 @@
 			],
 			"judgeRows": [
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-approve-recommended-use-this-layout-on-remaining-pages; verifies tools, inputs, and output shape.",
+					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:call",
+					"lane": "call",
+					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages returns declared outputs [approveRecommendedRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
+						"authorizedResponseData"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"approveResult"
+						"approveRecommendedRequest"
 					]
 				},
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-approve-recommended-use-this-layout-on-remaining-pages; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-authorized-data",
+					"lane": "failure",
+					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MISSING_AUTHORIZED_DATA when authorizedResponseData is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"approveResult"
+						"authorizedResponseData"
 					]
 				},
 				{
-					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-approve-recommended-use-this-layout-on-remaining-pages; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-malformed-request",
+					"lane": "failure",
+					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MALFORMED_REQUEST when authorizedResponseData is malformed.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+						"authorizedResponseData"
+					]
+				},
+				{
+					"id": "handle-approve-recommended-use-this-layout-on-remaining-pages:failure-missing-different-answer",
+					"lane": "failure",
+					"description": "Verify handle-approve-recommended-use-this-layout-on-remaining-pages honors failurePolicy (stop) with MISSING_DIFFERENT_ANSWER when authorizedResponseData lacks the different answer.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"authorizedResponseData"
+					]
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		},
 		{
 			"name": "HandleOtherGiveAdifferentAnswer",
@@ -86,72 +91,66 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port otherGiveADifferentAnswer using GET /api/tracker-overview for Other Give a different answer.",
+				"responsibility": "Port otherGiveADifferentAnswer: produce a typed GET /api/tracker-overview request for Other Give a different answer from caller-supplied authorized response data.",
 				"inputs": [
-					"request"
+					"authorizedResponseData",
+					"differentAnswer"
 				],
 				"outputs": [
-					"otherResult"
+					"otherDifferentAnswerRequest"
 				],
 				"errors": [
-					"MALFORMED_REQUEST"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA",
+					"MISSING_DIFFERENT_ANSWER"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:handle-other-give-adifferent-answer",
 				"flow:other-different-answer",
-				"transition:ready->completed",
-				"transition:ready->rejected",
-				"failure:validate-request",
-				"permission:tracker-overview:read"
+				"transition:waiting->handled",
+				"transition:waiting->rejected",
+				"failure:handle-approve-recommended-use-this-layout-on-remaining-pages",
+				"failure:handle-revise-request-changes-before-we-continue",
+				"failure:handle-other-give-adifferent-answer"
 			],
 			"judgeRows": [
 				{
-					"id": "handle-other-give-adifferent-answer:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-other-give-adifferent-answer; verifies tools, inputs, and output shape.",
+					"id": "handle-other-give-adifferent-answer:call",
+					"lane": "call",
+					"description": "Verify handle-other-give-adifferent-answer returns declared outputs [otherDifferentAnswerRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
+						"authorizedResponseData",
+						"differentAnswer"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"otherResult"
+						"otherDifferentAnswerRequest"
 					]
 				},
 				{
-					"id": "handle-other-give-adifferent-answer:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-other-give-adifferent-answer; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-other-give-adifferent-answer:failure",
+					"lane": "failure",
+					"description": "Verify handle-other-give-adifferent-answer honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"otherResult"
+						"authorizedResponseData",
+						"differentAnswer"
 					]
-				},
-				{
-					"id": "handle-other-give-adifferent-answer:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-other-give-adifferent-answer; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
-					"inputs": [],
-					"expectedTools": [],
-					"expectedOutputFields": []
 				},
 				{
 					"id": "handle-other-give-adifferent-answer:transition",
 					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [completed, rejected].",
+					"description": "Verify state machine transitions reach terminal states [handled, rejected].",
 					"scenario": "transition",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"authorizedResponseData",
+						"differentAnswer"
+					]
 				},
 				{
 					"id": "handle-other-give-adifferent-answer:flow-replay",
@@ -159,10 +158,13 @@
 					"description": "Replay declared factory flows end-to-end against NeedsYouAnswerFactory.",
 					"scenario": "success",
 					"checkMode": "contract",
-					"inputs": []
+					"inputs": [
+						"authorizedResponseData",
+						"differentAnswer"
+					]
 				}
 			],
-			"proof": "ai-replay, transition, flow-replay"
+			"proof": "call, failure, transition, flow-replay"
 		},
 		{
 			"name": "HandleReviseRequestChangesBeforeWeContinue",
@@ -171,15 +173,17 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Port reviseRequestChangesBeforeWeContinue using GET /api/tracker-overview for Revise Request changes before we continue.",
+				"responsibility": "Port reviseRequestChangesBeforeWeContinue: produce a typed GET /api/tracker-overview request for Revise Request changes before we continue from caller-supplied authorized response data.",
 				"inputs": [
-					"request"
+					"authorizedResponseData"
 				],
 				"outputs": [
-					"reviseResult"
+					"reviseRequestChangesRequest"
 				],
 				"errors": [
-					"MALFORMED_REQUEST"
+					"MALFORMED_REQUEST",
+					"MISSING_AUTHORIZED_DATA",
+					"MISSING_DIFFERENT_ANSWER"
 				]
 			},
 			"dependsOn": [],
@@ -189,47 +193,48 @@
 			],
 			"judgeRows": [
 				{
-					"id": "handle-revise-request-changes-before-we-continue:ai-success",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays success for handle-revise-request-changes-before-we-continue; verifies tools, inputs, and output shape.",
+					"id": "handle-revise-request-changes-before-we-continue:call",
+					"lane": "call",
+					"description": "Verify handle-revise-request-changes-before-we-continue returns declared outputs [reviseRequestChangesRequest] for valid inputs.",
 					"scenario": "success",
-					"checkMode": "tools-inputs-shape",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
+						"authorizedResponseData"
 					],
-					"expectedTools": [],
 					"expectedOutputFields": [
-						"reviseResult"
+						"reviseRequestChangesRequest"
 					]
 				},
 				{
-					"id": "handle-revise-request-changes-before-we-continue:ai-refused",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays refused action for handle-revise-request-changes-before-we-continue; verifies guard refusal and output shape.",
-					"scenario": "refused-action",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-revise-request-changes-before-we-continue:failure-missing-authorized-data",
+					"lane": "failure",
+					"description": "Verify handle-revise-request-changes-before-we-continue honors failurePolicy (stop) with MISSING_AUTHORIZED_DATA when authorizedResponseData is absent.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
+				},
+				{
+					"id": "handle-revise-request-changes-before-we-continue:failure-missing-different-answer",
+					"lane": "failure",
+					"description": "Verify handle-revise-request-changes-before-we-continue honors failurePolicy (stop) with MISSING_DIFFERENT_ANSWER when authorizedResponseData contains no different answer.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": [
-						"reviseResult"
+						"authorizedResponseData"
 					]
 				},
 				{
-					"id": "handle-revise-request-changes-before-we-continue:ai-failure",
-					"lane": "ai-replay",
-					"description": "Scripted fake model replays model failure for handle-revise-request-changes-before-we-continue; verifies failure policy handling.",
-					"scenario": "model-failure",
-					"checkMode": "tools-inputs-shape",
+					"id": "handle-revise-request-changes-before-we-continue:failure-malformed-request",
+					"lane": "failure",
+					"description": "Verify handle-revise-request-changes-before-we-continue honors failurePolicy (stop) with MALFORMED_REQUEST when authorizedResponseData is malformed.",
+					"scenario": "failure",
+					"checkMode": "contract",
 					"inputs": [
-						"request"
-					],
-					"expectedTools": [],
-					"expectedOutputFields": []
+						"authorizedResponseData"
+					]
 				}
 			],
-			"proof": "ai-replay"
+			"proof": "call, failure"
 		}
 	],
 	"sharedModules": [
@@ -243,19 +248,6 @@
 			"usedBy": []
 		},
 		{
-			"id": "model-call",
-			"name": "structuredDesignCall",
-			"does": "One structured model call with a budget cap and timeout",
-			"status": "exists",
-			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-approve-recommended-use-this-layout-on-remaining-pages",
-				"handle-revise-request-changes-before-we-continue",
-				"handle-other-give-adifferent-answer"
-			]
-		},
-		{
 			"id": "record-approval",
 			"name": "recordApproval",
 			"does": "Records an approval pinned to one commit and checks it later",
@@ -264,19 +256,6 @@
 			"covers": [],
 			"usedBy": [
 				"handle-approve-recommended-use-this-layout-on-remaining-pages"
-			]
-		},
-		{
-			"id": "mock-model",
-			"name": "Mock model",
-			"does": "Scripted fake model so --mock runs make 0 paid calls",
-			"status": "move",
-			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
-			"covers": [],
-			"usedBy": [
-				"handle-approve-recommended-use-this-layout-on-remaining-pages",
-				"handle-revise-request-changes-before-we-continue",
-				"handle-other-give-adifferent-answer"
 			]
 		},
 		{
@@ -295,39 +274,41 @@
 			"step:handle-approve-recommended-use-this-layout-on-remaining-pages",
 			"step:handle-revise-request-changes-before-we-continue",
 			"step:handle-other-give-adifferent-answer",
-			"transition:ready->completed",
-			"transition:ready->rejected",
+			"transition:waiting->handled",
+			"transition:waiting->rejected",
 			"flow:approve-recommended",
 			"flow:revise-request-changes",
 			"flow:other-different-answer",
-			"failure:validate-request",
-			"permission:tracker-overview:read"
+			"failure:handle-approve-recommended-use-this-layout-on-remaining-pages",
+			"failure:handle-revise-request-changes-before-we-continue",
+			"failure:handle-other-give-adifferent-answer"
 		],
 		"coveredRows": [
 			"step:handle-approve-recommended-use-this-layout-on-remaining-pages",
 			"step:handle-revise-request-changes-before-we-continue",
 			"step:handle-other-give-adifferent-answer",
-			"transition:ready->completed",
-			"transition:ready->rejected",
+			"transition:waiting->handled",
+			"transition:waiting->rejected",
 			"flow:approve-recommended",
 			"flow:revise-request-changes",
 			"flow:other-different-answer",
-			"failure:validate-request",
-			"permission:tracker-overview:read"
+			"failure:handle-approve-recommended-use-this-layout-on-remaining-pages",
+			"failure:handle-revise-request-changes-before-we-continue",
+			"failure:handle-other-give-adifferent-answer"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "a1bdbd57164089e16469fadde6a01c852a688990267759203ef8037b3bd15162",
-	"judgeContentHash": "622f4bc98c16606b82c924a3870953353496a2da8d433e7febbcbd6f56500291",
+	"approvalHash": "c0475a9610d5bb4a929da30efe76261ca5e8bb1baeda4bdad746b7541b3a38f7",
+	"judgeContentHash": "908a4d43abc9f328b14471af9c42039128a132ab0242c04ab683747c262c7360",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleApproveRecommendedUseThisLayoutOnRemainingPages | service | factory-specific | Port approveRecommendedUseThisLayoutOnRemainingPages using GET /api/tracker-overview for Approve Recommended Use this layout on remaining pages. | — | step:handle-approve-recommended-use-this-layout-on-remaining-pages, flow:approve-recommended | ai-replay |\n| HandleOtherGiveAdifferentAnswer | service | factory-specific | Port otherGiveADifferentAnswer using GET /api/tracker-overview for Other Give a different answer. | — | step:handle-other-give-adifferent-answer, flow:other-different-answer, transition:ready->completed, transition:ready->rejected, failure:validate-request, permission:tracker-overview:read | ai-replay, transition, flow-replay |\n| HandleReviseRequestChangesBeforeWeContinue | service | factory-specific | Port reviseRequestChangesBeforeWeContinue using GET /api/tracker-overview for Revise Request changes before we continue. | — | step:handle-revise-request-changes-before-we-continue, flow:revise-request-changes | ai-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| HandleApproveRecommendedUseThisLayoutOnRemainingPages | service | factory-specific | Port approveRecommendedUseThisLayoutOnRemainingPages: produce a typed GET /api/tracker-overview request for Approve Recommended Use this layout on remaining pages from caller-supplied authorized response data. | — | step:handle-approve-recommended-use-this-layout-on-remaining-pages, flow:approve-recommended | call, failure |\n| HandleOtherGiveAdifferentAnswer | service | factory-specific | Port otherGiveADifferentAnswer: produce a typed GET /api/tracker-overview request for Other Give a different answer from caller-supplied authorized response data. | — | step:handle-other-give-adifferent-answer, flow:other-different-answer, transition:waiting->handled, transition:waiting->rejected, failure:handle-approve-recommended-use-this-layout-on-remaining-pages, failure:handle-revise-request-changes-before-we-continue, failure:handle-other-give-adifferent-answer | call, failure, transition, flow-replay |\n| HandleReviseRequestChangesBeforeWeContinue | service | factory-specific | Port reviseRequestChangesBeforeWeContinue: produce a typed GET /api/tracker-overview request for Revise Request changes before we continue from caller-supplied authorized response data. | — | step:handle-revise-request-changes-before-we-continue, flow:revise-request-changes | call, failure |",
 	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/NeedsYouAnswerFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (a1bdbd571640)?",
-		"approvalHash": "a1bdbd57164089e16469fadde6a01c852a688990267759203ef8037b3bd15162",
+		"question": "Review the plan (c0475a9610d5)?",
+		"approvalHash": "c0475a9610d5bb4a929da30efe76261ca5e8bb1baeda4bdad746b7541b3a38f7",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
