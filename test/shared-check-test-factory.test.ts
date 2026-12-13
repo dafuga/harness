@@ -215,6 +215,37 @@ test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed gu
 	await checkLiveEvidence(root);
 });
 
+test('mock gate merges shared HomeFactory trackerOverview samples across consumer steps', async () => {
+	let titles: string[] = [];
+	let hasBlocked1 = false;
+	let stepResults: { stepId: string; status: string }[] = [];
+	await runTestFactoryGate({
+		root: process.cwd(),
+		factories: ['HomeFactory'],
+		modes: ['mock'],
+		runFactoryFn: async (_, { outsideAdapter, inputs }) => {
+			const sample = inputs?.sampleInput as Record<string, Record<string, unknown>> | undefined;
+			const overview = sample?.trackerOverview;
+			const sections = Array.isArray(overview?.sections) ? overview.sections : [];
+			titles = sections.map((section) => String((section as Record<string, unknown>).title ?? ''));
+			hasBlocked1 = Boolean((overview?.data as Record<string, unknown> | undefined)?.blocked1);
+			const target = await outsideAdapter!('run-target-factory', 'run', {
+				name: 'HomeFactory',
+				inputs: inputs?.sampleInput
+			});
+			stepResults = target.stepResults as { stepId: string; status: string }[];
+			return makeReceipt({ mode: 'mock', costUsd: 0, paidCalls: 0 });
+		}
+	});
+	expect(titles).toContain('Needs you');
+	expect(titles).toContain('In progress 2');
+	expect(hasBlocked1).toBe(true);
+	expect(stepResults).toContainEqual(
+		expect.objectContaining({ stepId: 'load-blocked1', status: 'passed' })
+	);
+	expect(stepResults.every((step) => step.status === 'passed')).toBe(true);
+});
+
 test('CLI exits 0 for passing factory and 1 for missing factory', () => {
 	for (const [factory, status] of [
 		['DesignFactory', 0],
