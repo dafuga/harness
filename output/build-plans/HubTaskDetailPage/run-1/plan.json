@@ -5,33 +5,25 @@
   "model": "muse-ember-1.1:medium",
   "parts": [
     "HubTaskDetailPage",
-    "CardFrame",
-    "SectionHeading"
+    "PageHeading"
   ],
   "sections": [
     {
       "path": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
       "componentName": "HubTaskDetailPage",
-      "content": "HubTaskDetailPage\nagent -> ReadTaskDetail.read-task-detail\ncurrentWork -> ReadTaskDetail.read-task-detail\nlatestNote -> ReadTaskDetail.read-task-detail\nproject -> ReadTaskDetail.read-task-detail\nstartedAt -> ReadTaskDetail.read-task-detail\nstatus -> ReadTaskDetail.read-task-detail\ntaskTitle -> ReadTaskDetail.read-task-detail\ntasks -> route /tasks\nopenChat -> OpenTaskChat.open-task-chat\nStates: loading, populated, empty, error, disabled, offline, pending approval",
+      "content": "HubTaskDetailPage\nagent -> ReadTaskDetail.read-task-detail\ncurrentWork -> ReadTaskDetail.read-task-detail\nlatestNote -> ReadTaskDetail.read-task-detail\nproject -> ReadTaskDetail.read-task-detail\nstartedAt -> ReadTaskDetail.read-task-detail\nstatus -> ReadTaskDetail.read-task-detail\ntaskTitle -> ReadTaskDetail.read-task-detail\ntasks -> route /tasks\nopenChat -> OpenTaskChat.open-task-chat\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "HubTaskDetailPage",
       "sharedDependencies": [
-        "CardFrame",
-        "SectionHeading"
+        "PageHeading"
       ]
     }
   ],
   "shared": [
     {
-      "path": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-      "componentName": "CardFrame",
-      "content": "CardFrame\nheading -> ui-local.heading\nStates: loading, populated, empty, error, disabled, offline, pending approval",
-      "name": "CardFrame"
-    },
-    {
-      "path": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
-      "componentName": "SectionHeading",
-      "content": "SectionHeading\ntitle -> ui-local.title\nStates: loading, populated, empty, error, disabled, offline, pending approval",
-      "name": "SectionHeading"
+      "path": "packages/reports/src/built/components/PageHeading.svelte",
+      "componentName": "PageHeading",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "name": "PageHeading"
     }
   ],
   "uiWiring": {
@@ -132,20 +124,6 @@
       },
       {
         "kind": "field",
-        "selector": "main .ny-card",
-        "label": "CardFrame",
-        "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-        "prop": "heading",
-        "factory": "ui-local",
-        "step": "heading",
-        "port": "heading",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/heading/heading.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
-      },
-      {
-        "kind": "field",
         "selector": "main .ny-latest-note p",
         "label": "Latest note",
         "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
@@ -231,8 +209,8 @@
       {
         "kind": "field",
         "selector": "h1#ny-title",
-        "label": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "label": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
         "factory": "ui-local",
         "step": "title",
@@ -262,15 +240,7 @@
         "missingFactories": []
       },
       {
-        "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-        "actions": [],
-        "fields": [
-          "heading -> ui-local.heading"
-        ],
-        "missingFactories": []
-      },
-      {
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
           "title -> ui-local.title"
@@ -349,25 +319,6 @@
           {
             "index": 4,
             "kind": "field",
-            "label": "CardFrame",
-            "selector": "main .ny-card",
-            "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-            "prop": "heading",
-            "factory": "ui-local",
-            "step": "heading",
-            "port": "heading",
-            "apiRequest": "local only",
-            "missing": false,
-            "box": {
-              "x": 1318,
-              "y": 13,
-              "width": 34,
-              "height": 34
-            }
-          },
-          {
-            "index": 5,
-            "kind": "field",
             "label": "Latest note",
             "selector": "main .ny-latest-note p",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
@@ -385,7 +336,7 @@
             }
           },
           {
-            "index": 6,
+            "index": 5,
             "kind": "field",
             "label": "Project",
             "selector": "main .ny-project-identity .ny-eyebrow",
@@ -404,7 +355,7 @@
             }
           },
           {
-            "index": 7,
+            "index": 6,
             "kind": "field",
             "label": "Started",
             "selector": "main .ny-task-start strong",
@@ -423,7 +374,7 @@
             }
           },
           {
-            "index": 8,
+            "index": 7,
             "kind": "field",
             "label": "Task status",
             "selector": "main .ny-status",
@@ -442,7 +393,7 @@
             }
           },
           {
-            "index": 9,
+            "index": 8,
             "kind": "field",
             "label": "Task title",
             "selector": "main #ny-title",
@@ -461,7 +412,7 @@
             }
           },
           {
-            "index": 10,
+            "index": 9,
             "kind": "action",
             "label": "Open chat",
             "selector": "button#pg-open-chat",
@@ -480,11 +431,11 @@
             }
           },
           {
-            "index": 11,
+            "index": 10,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -929,55 +880,10 @@
         ]
       },
       {
-        "id": "component-cardframe-desktop",
+        "id": "component-pageheading-desktop",
         "scope": "component",
-        "title": "CardFrame",
-        "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-        "viewport": "desktop",
-        "width": 82,
-        "height": 71,
-        "imageDataUri": "data:image/png;base64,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",
-        "callouts": [
-          {
-            "index": 1,
-            "kind": "field",
-            "label": "CardFrame",
-            "selector": "main .ny-card",
-            "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-            "prop": "heading",
-            "factory": "ui-local",
-            "step": "heading",
-            "port": "heading",
-            "apiRequest": "local only",
-            "missing": false,
-            "box": {
-              "x": 24,
-              "y": 13,
-              "width": 34,
-              "height": 34
-            }
-          }
-        ],
-        "obstacles": [
-          {
-            "x": 36,
-            "y": 22,
-            "width": 9,
-            "height": 15
-          },
-          {
-            "x": 68,
-            "y": 22,
-            "width": 48,
-            "height": 15
-          }
-        ]
-      },
-      {
-        "id": "component-sectionheading-desktop",
-        "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "desktop",
         "width": 337,
         "height": 84,
@@ -986,9 +892,9 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1088,25 +994,6 @@
           {
             "index": 4,
             "kind": "field",
-            "label": "CardFrame",
-            "selector": "main .ny-card",
-            "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-            "prop": "heading",
-            "factory": "ui-local",
-            "step": "heading",
-            "port": "heading",
-            "apiRequest": "local only",
-            "missing": false,
-            "box": {
-              "x": 646,
-              "y": 13,
-              "width": 34,
-              "height": 34
-            }
-          },
-          {
-            "index": 5,
-            "kind": "field",
             "label": "Latest note",
             "selector": "main .ny-latest-note p",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
@@ -1124,7 +1011,7 @@
             }
           },
           {
-            "index": 6,
+            "index": 5,
             "kind": "field",
             "label": "Project",
             "selector": "main .ny-project-identity .ny-eyebrow",
@@ -1143,7 +1030,7 @@
             }
           },
           {
-            "index": 7,
+            "index": 6,
             "kind": "field",
             "label": "Started",
             "selector": "main .ny-task-start strong",
@@ -1162,7 +1049,7 @@
             }
           },
           {
-            "index": 8,
+            "index": 7,
             "kind": "field",
             "label": "Task status",
             "selector": "main .ny-status",
@@ -1181,7 +1068,7 @@
             }
           },
           {
-            "index": 9,
+            "index": 8,
             "kind": "field",
             "label": "Task title",
             "selector": "main #ny-title",
@@ -1200,7 +1087,7 @@
             }
           },
           {
-            "index": 10,
+            "index": 9,
             "kind": "action",
             "label": "Open chat",
             "selector": "button#pg-open-chat",
@@ -1219,11 +1106,11 @@
             }
           },
           {
-            "index": 11,
+            "index": 10,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1680,55 +1567,10 @@
         ]
       },
       {
-        "id": "component-cardframe-tablet",
+        "id": "component-pageheading-tablet",
         "scope": "component",
-        "title": "CardFrame",
-        "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-        "viewport": "tablet",
-        "width": 82,
-        "height": 71,
-        "imageDataUri": "data:image/png;base64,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",
-        "callouts": [
-          {
-            "index": 1,
-            "kind": "field",
-            "label": "CardFrame",
-            "selector": "main .ny-card",
-            "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-            "prop": "heading",
-            "factory": "ui-local",
-            "step": "heading",
-            "port": "heading",
-            "apiRequest": "local only",
-            "missing": false,
-            "box": {
-              "x": 24,
-              "y": 13,
-              "width": 34,
-              "height": 34
-            }
-          }
-        ],
-        "obstacles": [
-          {
-            "x": 36,
-            "y": 22,
-            "width": 9,
-            "height": 15
-          },
-          {
-            "x": 68,
-            "y": 22,
-            "width": 48,
-            "height": 15
-          }
-        ]
-      },
-      {
-        "id": "component-sectionheading-tablet",
-        "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "tablet",
         "width": 337,
         "height": 84,
@@ -1737,9 +1579,9 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -1839,25 +1681,6 @@
           {
             "index": 4,
             "kind": "field",
-            "label": "CardFrame",
-            "selector": "main .ny-card",
-            "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-            "prop": "heading",
-            "factory": "ui-local",
-            "step": "heading",
-            "port": "heading",
-            "apiRequest": "local only",
-            "missing": false,
-            "box": {
-              "x": 334,
-              "y": 13,
-              "width": 34,
-              "height": 34
-            }
-          },
-          {
-            "index": 5,
-            "kind": "field",
             "label": "Latest note",
             "selector": "main .ny-latest-note p",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
@@ -1875,7 +1698,7 @@
             }
           },
           {
-            "index": 6,
+            "index": 5,
             "kind": "field",
             "label": "Project",
             "selector": "main .ny-project-identity .ny-eyebrow",
@@ -1894,7 +1717,7 @@
             }
           },
           {
-            "index": 7,
+            "index": 6,
             "kind": "field",
             "label": "Started",
             "selector": "main .ny-task-start strong",
@@ -1913,7 +1736,7 @@
             }
           },
           {
-            "index": 8,
+            "index": 7,
             "kind": "field",
             "label": "Task status",
             "selector": "main .ny-status",
@@ -1932,7 +1755,7 @@
             }
           },
           {
-            "index": 9,
+            "index": 8,
             "kind": "field",
             "label": "Task title",
             "selector": "main #ny-title",
@@ -1951,7 +1774,7 @@
             }
           },
           {
-            "index": 10,
+            "index": 9,
             "kind": "action",
             "label": "Open chat",
             "selector": "button#pg-open-chat",
@@ -1970,11 +1793,11 @@
             }
           },
           {
-            "index": 11,
+            "index": 10,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -2413,49 +2236,10 @@
         ]
       },
       {
-        "id": "component-cardframe-phone",
+        "id": "component-pageheading-phone",
         "scope": "component",
-        "title": "CardFrame",
-        "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-        "viewport": "phone",
-        "width": 80,
-        "height": 71,
-        "imageDataUri": "data:image/png;base64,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",
-        "callouts": [
-          {
-            "index": 1,
-            "kind": "field",
-            "label": "CardFrame",
-            "selector": "main .ny-card",
-            "component": "packages/reports/src/built/components/shared-primitives/CardFrame.svelte",
-            "prop": "heading",
-            "factory": "ui-local",
-            "step": "heading",
-            "port": "heading",
-            "apiRequest": "local only",
-            "missing": false,
-            "box": {
-              "x": 24,
-              "y": 13,
-              "width": 34,
-              "height": 34
-            }
-          }
-        ],
-        "obstacles": [
-          {
-            "x": 36,
-            "y": 22,
-            "width": 9,
-            "height": 15
-          }
-        ]
-      },
-      {
-        "id": "component-sectionheading-phone",
-        "scope": "component",
-        "title": "SectionHeading",
-        "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+        "title": "PageHeading",
+        "component": "packages/reports/src/built/components/PageHeading.svelte",
         "viewport": "phone",
         "width": 240,
         "height": 104,
@@ -2464,9 +2248,9 @@
           {
             "index": 1,
             "kind": "field",
-            "label": "SectionHeading",
+            "label": "PageHeading",
             "selector": "h1#ny-title",
-            "component": "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte",
+            "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
             "step": "title",
@@ -2523,139 +2307,157 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadTaskDetail request is pending",
-        "shows": "Loading placeholders for title, status, project, current work, agent, started and latest note, and a disabled Open chat button",
+        "when": "ReadTaskDetail.read-task-detail is pending for the taskId",
+        "shows": "Loading placeholders for the heading, facts, current work and latest note; Open chat is unavailable until data arrives",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "",
-            "status": "",
-            "latestNote": "",
-            "currentWork": "",
             "agent": "",
+            "latestNote": {
+              "text": "",
+              "updatedAt": ""
+            },
             "startedAt": "",
-            "project": ""
+            "status": "Loading",
+            "taskTitle": "",
+            "project": "",
+            "currentWork": ""
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": ""
-          },
-          "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": ""
-          }
-        }
-      },
-      {
-        "name": "populated",
-        "when": "Task and latestNote are present in the response",
-        "shows": "Task title, status, project, current work, agent, started time, latest note as plain wrapping paragraph text, and an enabled Open chat button",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "Fix tracker sync",
-            "status": "In progress",
-            "latestNote": "Worker picked up the sync fix and is running checks.",
-            "currentWork": "Running tracker sync checks",
-            "agent": "Muse",
-            "startedAt": "2026-12-13T09:30:00Z",
-            "project": "Harness"
-          },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Fix tracker sync"
-          },
-          "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Task details"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Loading task"
           }
         }
       },
       {
         "name": "empty",
-        "when": "Task is present but latestNote and currentWork are empty",
-        "shows": "Task title, status, project, agent and started time, an empty current work area, no latest note text, and an enabled Open chat button",
+        "when": "The task loads but latestNote text and currentWork are empty",
+        "shows": "Task title, status, agent, project and start time with empty placeholders for current work and latest note",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "Review weekly report",
-            "status": "Queued",
-            "latestNote": "",
-            "currentWork": "",
-            "agent": "Codex",
-            "startedAt": "2026-12-12T14:00:00Z",
-            "project": "Reports"
+            "agent": "Sam Example",
+            "latestNote": {
+              "text": "",
+              "updatedAt": ""
+            },
+            "startedAt": "Today 09:00",
+            "status": "Open",
+            "taskTitle": "Untitled task",
+            "project": "Harness Hub",
+            "currentWork": ""
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Review weekly report"
-          },
-          "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Task summary"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Untitled task"
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadTaskDetail request fails or taskId is invalid",
-        "shows": "An error message, no task fields, and a disabled Open chat button, with the back link still available",
+        "when": "ReadTaskDetail.read-task-detail fails or the task is not found",
+        "shows": "An error message for the task detail with the Tasks route still available and no misleading populated fields",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "Task unavailable",
-            "status": "Error",
-            "latestNote": "",
-            "currentWork": "Unavailable",
             "agent": "",
+            "latestNote": {
+              "text": "",
+              "updatedAt": ""
+            },
             "startedAt": "",
-            "project": ""
+            "status": "Unavailable",
+            "taskTitle": "Task unavailable",
+            "project": "",
+            "currentWork": ""
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Task unavailable"
+          }
+        }
+      },
+      {
+        "name": "populated",
+        "when": "ReadTaskDetail.read-task-detail returns a task and latestNote",
+        "shows": "Project eyebrow, task title, status, agent, started time, current work, the full latest note as wrapping paragraph text and an enabled Open chat button",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
+            "agent": "Sam Example",
+            "latestNote": {
+              "text": "Latest work is ready for review.",
+              "updatedAt": "Today 10:15"
+            },
+            "startedAt": "Today 09:00",
+            "status": "In progress",
+            "taskTitle": "Build task detail page",
+            "project": "Harness Hub",
+            "currentWork": "Implementing the task detail view"
           },
-          "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Unavailable"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Build task detail page"
           }
         }
       },
       {
         "name": "disabled",
-        "when": "Open chat must not be activated because the task is loading or has no taskId",
-        "shows": "Task fields as available and a disabled Open chat button with its accessible name retained",
+        "when": "OpenTaskChat.open-task-chat is pending or the task is updating",
+        "shows": "Open chat disabled with progress announced, while the populated task fields remain readable",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "Prepare release notes",
-            "status": "Pending",
-            "latestNote": "Draft notes are being prepared.",
-            "currentWork": "Preparing release notes",
-            "agent": "Opus",
-            "startedAt": "2026-12-13T08:15:00Z",
-            "project": "Harbor"
+            "agent": "Sam Example",
+            "latestNote": {
+              "text": "Chat is unavailable while this task is being updated.",
+              "updatedAt": "Today 11:00"
+            },
+            "startedAt": "Today 09:00",
+            "status": "Updating",
+            "taskTitle": "Build task detail page",
+            "project": "Harness Hub",
+            "currentWork": "Waiting for the current update to finish"
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Prepare release notes"
-          },
-          "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Release task"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Build task detail page"
           }
         }
       },
       {
         "name": "offline",
-        "when": "The network is unavailable and the task request cannot complete",
-        "shows": "An offline message, no live task fields, and a disabled Open chat button, with the back link still available",
+        "when": "The device is offline and only the last saved task data is available",
+        "shows": "The last saved task fields with an offline notice and Open chat unavailable until connectivity returns",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "Offline",
+            "agent": "Sam Example",
+            "latestNote": {
+              "text": "You are offline. The last saved note is shown.",
+              "updatedAt": "Yesterday 16:30"
+            },
+            "startedAt": "Yesterday 15:00",
             "status": "Offline",
-            "latestNote": "You are offline. Reconnect to load this task.",
-            "currentWork": "Offline",
-            "agent": "",
-            "startedAt": "",
-            "project": "Offline"
+            "taskTitle": "Build task detail page",
+            "project": "Harness Hub",
+            "currentWork": "Offline changes are queued locally"
           },
-          "packages/reports/src/built/components/shared-primitives/SectionHeading.svelte": {
-            "title": "Offline"
-          },
-          "packages/reports/src/built/components/shared-primitives/CardFrame.svelte": {
-            "heading": "Offline task"
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Build task detail page"
           }
         }
       },
       {
         "name": "pending approval",
-        "notApplicable": "No approval control exists on this page; task status is display-only and no approval action is offered"
+        "when": "The returned task status is pending approval",
+        "shows": "Status text Pending approval, current work awaiting approval, the latest note and Open chat for follow-up, with no bypass of approval",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
+            "agent": "Sam Example",
+            "latestNote": {
+              "text": "Submitted for approval.",
+              "updatedAt": "Today 12:00"
+            },
+            "startedAt": "Today 09:00",
+            "status": "Pending approval",
+            "taskTitle": "Build task detail page",
+            "project": "Harness Hub",
+            "currentWork": "Awaiting approval"
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Build task detail page"
+          }
+        }
       }
     ],
     "issues": []
