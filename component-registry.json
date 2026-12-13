@@ -1,0 +1,38 @@
+{
+  "components": {
+    "answer-page": {
+      "part": "answer-page",
+      "path": "packages/hub/src/built/pages/HubNeedsYouAnswerPage.svelte",
+      "planSha256": "750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8",
+      "codeSha256": "7908870d2a49a3d67170b51a0d73092422053588bc1ddb71448dbc9a2d7dc376",
+      "item": "wmx0dz"
+    },
+    "question-context": {
+      "part": "question-context",
+      "path": "packages/hub/src/components/projects-sessions/NeedsYouPrompt.svelte",
+      "planSha256": "750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8",
+      "codeSha256": "7908870d2a49a3d67170b51a0d73092422053588bc1ddb71448dbc9a2d7dc376",
+      "item": "wmx0dz"
+    },
+    "answer-choices": {
+      "part": "answer-choices",
+      "path": "packages/hub/src/components/projects-sessions/NeedsYouChoice.svelte",
+      "planSha256": "750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8",
+      "codeSha256": "7908870d2a49a3d67170b51a0d73092422053588bc1ddb71448dbc9a2d7dc376",
+      "item": "wmx0dz"
+    },
+    "CardFrame": {
+      "part": "CardFrame",
+      "path": "packages/hub/src/built/components/shared-primitives/CardFrame.svelte",
+      "planSha256": "750ee6571e1538e2bcb6163b9fc566e21eae1ea9a2b055ad0ef0592d9b559bd8",
+      "codeSha256": "7908870d2a49a3d67170b51a0d73092422053588bc1ddb71448dbc9a2d7dc376",
+      "item": "wmx0dz"
+    }
+  },
+  "landed-parts": [
+    "answer-page",
+    "question-context",
+    "answer-choices",
+    "CardFrame"
+  ]
+}
