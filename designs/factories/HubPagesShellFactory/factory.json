@@ -172,7 +172,8 @@
   "states": {
     "initial": "waiting",
     "terminal": [
-      "built"
+      "built",
+      "failed"
     ],
     "nodes": [
       {
