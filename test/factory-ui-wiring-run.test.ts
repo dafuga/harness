@@ -809,11 +809,13 @@ test('row-parameterized routes are rejected on filter/tab controls and allowed o
 	const issues = rowRouteIssues([
 		{ kind: 'route', selector: 'button#pg-all-factories', label: 'All factories', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' },
 		{ kind: 'route', selector: 'button.filter-btn', label: 'Reads', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' },
-		{ kind: 'route', selector: 'a.tile', label: 'Open factory', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' }
+		{ kind: 'route', selector: 'a.tile', label: 'Open factory', step: '/projects/:id/parts/factories/:partid', route: '/projects/:id/parts/factories/:partid' },
+		{ kind: 'route', selector: 'a.ex-tab-active', label: 'Factories', step: '/projects/:id/parts/factories', route: '/projects/:id/parts/factories' }
 	]);
 	expect(issues.some((i) => i.includes('All factories'))).toBe(true);
 	expect(issues.some((i) => i.includes('Reads'))).toBe(true);
 	expect(issues.some((i) => i.includes('a.tile'))).toBe(false);
+	expect(issues.some((i) => i.includes('ex-tab-active'))).toBe(false);
 });
 
 test('designFramingIssues flags internal wording and operation names in prose but allows factory names in row tiles', async () => {
@@ -834,7 +836,7 @@ test('designFramingIssues flags internal wording and operation names in prose bu
 	const cleanTiles = [
 		{
 			viewport: 'desktop' as const,
-			html: '<main><h1>Factories</h1><p class="ny-summary">Operations for this project</p><ul class="ny-grid"><li><a class="tile"><h2>ReadAgents</h2><p>Reads live agents</p></a></li><li><a class="tile"><h2>ControlTask</h2><p>Controls a task</p></a></li></ul></main>',
+			html: '<main><h1>Factories</h1><p class="ny-summary">Operations for this project</p><div class="grid"><a class="factory-card"><h2>ReadAgents</h2><p>Reads live agents</p></a><a class="factory-card"><h2>ControlTask</h2><p>Controls a task</p></a></div></main>',
 			css: 'main{background:#f2efe3}'
 		}
 	];
@@ -1015,4 +1017,35 @@ test('fixtureRowShapeIssues fails on unresolved operation types, wrong overview 
 	expect(issues.some((i) => i.includes('"granted"'))).toBe(true);
 	expect(issues.some((i) => i.includes('kind') && i.includes('component'))).toBe(true);
 	expect(issues.some((i) => i.includes('image source'))).toBe(true);
+	// Also resolves Explorer operations by factory name even when apiRequest is "local only"
+	const localOnlyIssues = fixtureRowShapeIssues(process.cwd(), {
+		target: 'ProjectParts',
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'main .overview',
+				label: 'Overview',
+				component: partsPage,
+				prop: 'overview',
+				factory: 'ReadPartsOverview',
+				step: 'read-parts-overview',
+				port: 'overview',
+				apiRequest: 'local only',
+				module: 'designs/factories/ReadPartsOverview/factory.json',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'Loaded',
+				shows: 'Overview',
+				fixtureProps: {
+					[partsPage]: { overview: { granted: true, actorId: 'u1', outgoingDrafts: [] } }
+				}
+			}
+		]
+	});
+	expect(localOnlyIssues.some((i) => i.includes('"granted"'))).toBe(true);
 });

@@ -166,7 +166,8 @@ export function rowRouteIssues(
 		if (!/:[A-Za-z]\w*/.test(route)) continue;
 		const isFilterOrTab = FILTER_OR_TAB_SELECTOR_RE.test(b.selector) || FILTER_OR_TAB_LABEL_RE.test(b.label.trim());
 		const isRowControl = !isFilterOrTab && ROW_CONTROL_SELECTOR_RE.test(b.selector);
-		if ((ROW_PARAM_ROUTE_RE.test(route) && !isRowControl) || isFilterOrTab) {
+		const isRowRoute = ROW_PARAM_ROUTE_RE.test(route) || /^\/tasks\/:id$/i.test(route);
+		if (isRowRoute && (!isRowControl || isFilterOrTab)) {
 			issues.push(
 				`Route ${route} has a row parameter and cannot bind to non-row control ${b.selector} (${b.label}); use ui-local for filters and tabs`
 			);

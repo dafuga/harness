@@ -242,7 +242,8 @@ function internalLeakIssues(target: string, vp: UiWiringDesignViewport): string[
 	let proseHtml = vp.html
 		.replace(/<li\b[^>]*>[\s\S]*?<\/li>/gi, ' ')
 		.replace(/<article\b[^>]*>[\s\S]*?<\/article>/gi, ' ')
-		.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, ' ');
+		.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, ' ')
+		.replace(/<a\b[^>]*class=["'][^"']*\b(?:factory-card|tile|card)\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, ' ');
 	for (const m of visibleText(proseHtml).matchAll(EXPLORER_SOURCE_PROSE_RE)) found.add(m[0]);
 	if (/FactoryDetail$/i.test(target.trim())) {
 		proseHtml = proseHtml

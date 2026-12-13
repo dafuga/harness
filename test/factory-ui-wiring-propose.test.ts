@@ -228,16 +228,19 @@ test('assignComponent never assigns page links or tabs to a Shell component', ()
 			kind: 'page',
 			'validated target name': 'ProjectPageDetail',
 			'shared library index': [
-				{ name: 'HubPagesShell', path: 'packages/reports/src/built/components/HubPagesShell.svelte' }
+				{ name: 'HubPagesShell', path: 'packages/reports/src/built/components/HubPagesShell.svelte' },
+				{ name: 'Card', path: 'packages/reports/src/components/explorer-ui/explorer-kit/Card.svelte' }
 			],
 			domElements: [
 				{ tag: 'a', selector: 'a[href="/projects/:id/parts/pages"]', label: 'Pages', route: '/projects/:id/parts/pages' },
+				{ tag: 'a', selector: 'a.factory-card', label: 'No screenshot yet Card', route: '/projects/:id/parts/components/:partId' },
 				{ tag: 'span', selector: '#pages-count', field: 'Pages' }
 			]
 		});
-		expect(proposed.bindings.length).toBe(2);
+		expect(proposed.bindings.length).toBe(3);
 		for (const b of proposed.bindings) {
 			expect(b.component).not.toContain('HubPagesShell');
+			if (b.kind === 'route') expect(b.component).not.toContain('Card.svelte');
 		}
 	}));
 

@@ -56,17 +56,29 @@ function fieldsFromType(type: HubTypeProjection | undefined): Array<{ name: stri
 	return first ? first.fields.map((f) => ({ name: f.name, type: f.typeName })) : [];
 }
 
+function explorerPathForFactory(factory: string, target?: string): string | undefined {
+	if (factory === 'ReadPartsOverview') return '/api/projects/:projectId/parts/overview';
+	const kind = /Component/i.test(target ?? '') ? 'components' : /Factor/i.test(target ?? '') ? 'factories' : 'pages';
+	if (factory === 'ReadPartsList') return `/api/projects/:projectId/parts/${kind}`;
+	if (factory === 'ReadPartDetail') return `/api/projects/:projectId/parts/${kind}/:partId`;
+	return undefined;
+}
+
 function catalogueFieldShape(
 	root: string | undefined,
-	binding: Binding
+	binding: Binding,
+	targetName?: string
 ): { kind: FieldKind; typeName?: string; fields: Array<{ name: string; type?: string }> } | undefined {
-	if (!root || !binding.apiRequest) return undefined;
+	if (!root) return undefined;
 	if (binding.port === 'task' && binding.prop !== 'task') return undefined;
-	const parsed = parseApiRequest(binding.apiRequest);
-	if (!parsed || parsed === 'local') return undefined;
+	const parsed = binding.apiRequest ? parseApiRequest(binding.apiRequest) : null;
+	const fallbackPath = explorerPathForFactory(binding.factory, targetName ?? binding.component);
+	const method = parsed && parsed !== 'local' ? parsed.method : fallbackPath ? 'GET' : undefined;
+	const reqPath = parsed && parsed !== 'local' ? parsed.path : fallbackPath;
+	if (!method || !reqPath) return undefined;
 	const typed = typedCatalogue(root);
 	if (!typed || 'error' in typed) return undefined;
-	const ep = typed.catalogue.endpoints.find((e) => e.method === parsed.method && normPath(e.path) === normPath(parsed.path));
+	const ep = typed.catalogue.endpoints.find((e) => e.method === method && normPath(e.path) === normPath(reqPath));
 	if (!ep) return undefined;
 	const wanted = [binding.port, binding.prop].map(norm);
 	const field = ep.response.fields.find((f) => wanted.includes(norm(f.name)));
@@ -115,9 +127,10 @@ const CHILD_ROW_PROP_MATCH: Record<string, string[]> = {
 function resolvedRowShape(
 	root: string | undefined,
 	binding: Binding,
-	allBindings: readonly Binding[]
+	allBindings: readonly Binding[],
+	targetName?: string
 ): { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> } | undefined {
-	const direct = catalogueFieldShape(root, binding);
+	const direct = catalogueFieldShape(root, binding, targetName);
 	if (direct && direct.kind !== 'scalar' && (direct.fields.length > 0 || direct.kind === 'array'))
 		return direct as { kind: 'array' | 'object'; typeName?: string; fields: Array<{ name: string; type?: string }> };
 	if (binding.factory !== 'ui-local') return undefined;
@@ -176,12 +189,12 @@ export function fixtureRowShapeIssues(
 		: undefined;
 	for (const binding of plan.bindings) {
 		if (binding.kind !== 'field') continue;
-		const shape = resolvedRowShape(root, binding, plan.bindings);
+		const shape = resolvedRowShape(root, binding, plan.bindings, plan.target);
 		const target = `${binding.component}.${binding.prop}`;
 		const isRemoteOp =
 			binding.factory !== 'ui-local' &&
 			binding.factory !== 'route' &&
-			Boolean(binding.apiRequest && binding.apiRequest !== 'local only') &&
+			(Boolean(binding.apiRequest && binding.apiRequest !== 'local only') || binding.factory === 'ReadRegistry') &&
 			!(binding.port === 'task' && binding.prop !== 'task');
 		if (!shape) {
 			if (hasCat && isRemoteOp) {

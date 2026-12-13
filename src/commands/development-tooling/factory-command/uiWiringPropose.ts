@@ -58,14 +58,14 @@ function uniqueProp(
 }
 
 function assignComponent(
-	item: { label: string; selector: string; component?: string },
+	item: { kind?: 'action' | 'field' | 'route'; label: string; selector: string; component?: string },
 	defaultComponent: string,
 	candidates: string[],
 	kind: 'page' | 'component'
 ): string {
 	if (item.component && SVELTE_PATH_RE.test(item.component)) return item.component;
 	if (item.component) return toSveltePath(item.component, 'component');
-	if (kind === 'component' || !candidates.length) return defaultComponent;
+	if (kind === 'component' || item.kind === 'route' || !candidates.length) return defaultComponent;
 	const itemTokens = new Set(tokens(item.label + ' ' + item.selector));
 	let best = defaultComponent;
 	let bestScore = 0;
