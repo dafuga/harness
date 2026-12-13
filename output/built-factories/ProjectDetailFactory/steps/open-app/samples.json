@@ -1,0 +1,9 @@
+{
+	"open-app:call": {
+		"onOpenApp": true,
+		"id": "hub",
+		"available": true,
+		"appDestination": "/projects/proj-harness/hub/pages"
+	},
+	"open-app:failure": {}
+}

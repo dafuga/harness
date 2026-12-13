@@ -1,0 +1,29 @@
+[
+	{
+		"id": "open-app:call",
+		"lane": "call",
+		"description": "Verify open-app returns declared outputs [opened, destination] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onOpenApp",
+			"id",
+			"available",
+			"appDestination"
+		],
+		"expectedOutputFields": [
+			"opened",
+			"destination"
+		],
+		"fixture": "mock-open-app"
+	},
+	{
+		"id": "open-app:failure",
+		"lane": "failure",
+		"description": "Verify open-app honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-open-app"
+	}
+]

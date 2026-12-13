@@ -1,0 +1,668 @@
+{
+	"mode": "MOCK",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "SelectProject",
+			"stepId": "select-project",
+			"unitId": "adapter.projectdetailfactory-select-project",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827111,
+			"finishedAt": 1797120827232,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "select-project:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [projectId, name, repositoryLabel, active] for success.",
+					"sample": {
+						"projects": [
+							{
+								"id": "proj-harness",
+								"name": "Harness",
+								"repository": "harness/harness",
+								"active": true
+							}
+						],
+						"selectedProjectId": "proj-harness",
+						"authorized": true
+					}
+				},
+				{
+					"rowId": "select-project:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 69.923,
+				"memoryBytes": 11279737,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/select-project/select-project.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/select-project/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/select-project/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "CloseDetail",
+			"stepId": "close-detail",
+			"unitId": "adapter.projectdetailfactory-close-detail",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827232,
+			"finishedAt": 1797120827259,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "close-detail:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selectedProjectId, returnView] for success.",
+					"sample": {
+						"onBack": true
+					}
+				},
+				{
+					"rowId": "close-detail:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				},
+				{
+					"rowId": "close-detail:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [selectedProjectId, returnView] for transition.",
+					"sample": {
+						"onBack": true
+					}
+				},
+				{
+					"rowId": "close-detail:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [selectedProjectId, returnView] for success.",
+					"sample": {
+						"onBack": true
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 24.131,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/close-detail/close-detail.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/close-detail/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/close-detail/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "PresentProject",
+			"stepId": "present-project",
+			"unitId": "adapter.projectdetailfactory-present-project",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827237,
+			"finishedAt": 1797120827261,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "present-project:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [mark, description] for success.",
+					"sample": {
+						"name": "Acme Console",
+						"repositoryLabel": "acme/console"
+					}
+				},
+				{
+					"rowId": "present-project:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 21.368,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/present-project/present-project.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/present-project/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/present-project/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReadApps",
+			"stepId": "read-apps",
+			"unitId": "adapter.projectdetailfactory-read-apps",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827241,
+			"finishedAt": 1797120827262,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-apps:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [apps, id, name, platform] for success.",
+					"sample": {
+						"projectId": "proj-harness",
+						"entities": [
+							{
+								"id": "hub/home-page",
+								"kind": "page",
+								"app": "hub",
+								"platform": "web"
+							},
+							{
+								"id": "hub/header-nav",
+								"kind": "component",
+								"app": "hub"
+							}
+						],
+						"authorized": true
+					}
+				},
+				{
+					"rowId": "read-apps:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 17.037,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/read-apps/read-apps.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/read-apps/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/read-apps/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReadHistory",
+			"stepId": "read-history",
+			"unitId": "adapter.projectdetailfactory-read-history",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827248,
+			"finishedAt": 1797120827263,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-history:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [historyAvailable, commitHash, subject, authoredAt] for success.",
+					"sample": {
+						"projectId": "proj-harness",
+						"commits": [
+							{
+								"hash": "abcdef1234567890",
+								"subject": "Initial project detail view",
+								"authoredAt": "2026-12-12T10:30:00Z"
+							}
+						],
+						"authorized": true,
+						"now": "2026-12-12T12:00:00Z"
+					}
+				},
+				{
+					"rowId": "read-history:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 13.229,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/read-history/read-history.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/read-history/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/read-history/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "SelectTab",
+			"stepId": "select-tab",
+			"unitId": "adapter.projectdetailfactory-select-tab",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827253,
+			"finishedAt": 1797120827265,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "select-tab:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selectedTab] for success.",
+					"sample": {
+						"onApps": false,
+						"onHistory": true,
+						"currentTab": "Apps",
+						"previousProjectId": "proj-harness",
+						"projectId": "proj-harness"
+					}
+				},
+				{
+					"rowId": "select-tab:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 9.862,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/select-tab/select-tab.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/select-tab/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/select-tab/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "ResolveAccess",
+			"stepId": "resolve-access",
+			"unitId": "adapter.projectdetailfactory-resolve-access",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827265,
+			"finishedAt": 1797120827272,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "resolve-access:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [canOpenProject, available] for success.",
+					"sample": {
+						"projectId": "proj-harness",
+						"active": true,
+						"authorized": true,
+						"appDestination": "/projects/proj-harness/hub/pages"
+					}
+				},
+				{
+					"rowId": "resolve-access:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 5.745,
+				"memoryBytes": 2013644,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/resolve-access/resolve-access.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/resolve-access/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/resolve-access/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "OpenApp",
+			"stepId": "open-app",
+			"unitId": "adapter.projectdetailfactory-open-app",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827272,
+			"finishedAt": 1797120827280,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "open-app:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [opened, destination] for success.",
+					"sample": {
+						"onOpenApp": true,
+						"id": "hub",
+						"available": true,
+						"appDestination": "/projects/proj-harness/hub/pages"
+					}
+				},
+				{
+					"rowId": "open-app:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 6.22,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/open-app/open-app.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/open-app/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/open-app/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "OpenProject",
+			"stepId": "open-project",
+			"unitId": "adapter.projectdetailfactory-open-project",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827275,
+			"finishedAt": 1797120827282,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "open-project:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [route, opened] for success.",
+					"sample": {
+						"onOpenProject": true,
+						"projectId": "proj-harness",
+						"canOpenProject": true
+					}
+				},
+				{
+					"rowId": "open-project:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 5.257,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/open-project/open-project.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/open-project/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/open-project/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "PresentApp",
+			"stepId": "present-app",
+			"unitId": "adapter.projectdetailfactory-present-app",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797120827277,
+			"finishedAt": 1797120827283,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "present-app:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [iconKind, actionLabel] for success.",
+					"sample": {
+						"id": "hub",
+						"name": "hub",
+						"available": true,
+						"iconMetadata": ""
+					}
+				},
+				{
+					"rowId": "present-app:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 4.629,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/present-app/present-app.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/present-app/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/steps/present-app/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "ProjectDetailFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [],
+	"judgeHash": "57b9b049b8c370e83bf48122fd118c87eebef916ae2b2b9cead991dd6180345f",
+	"waves": [
+		[
+			"select-project"
+		],
+		[
+			"close-detail",
+			"present-project",
+			"read-apps",
+			"read-history",
+			"select-tab"
+		],
+		[
+			"resolve-access"
+		],
+		[
+			"open-app",
+			"open-project",
+			"present-app"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "ProjectDetailFactory",
+		"runId": "build-mxl3c904",
+		"mode": "mock",
+		"commit": "14c3f89a4a886643f719057666228d76592662ff",
+		"recordedAt": "2026-12-13T00:13:47.297Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "select-project",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 121
+			},
+			{
+				"stepId": "present-project",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 24
+			},
+			{
+				"stepId": "read-apps",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 21
+			},
+			{
+				"stepId": "resolve-access",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "present-app",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 6
+			},
+			{
+				"stepId": "read-history",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 15
+			},
+			{
+				"stepId": "select-tab",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 12
+			},
+			{
+				"stepId": "open-project",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "open-app",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 8
+			},
+			{
+				"stepId": "close-detail",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 27
+			}
+		]
+	},
+	"pr": {
+		"opened": false,
+		"branch": "factory/ProjectDetailFactory",
+		"title": "feat: build factory ProjectDetailFactory",
+		"body": "Factory ProjectDetailFactory built from its approved plan.\n- select-project: 2 rows passed, 0 attempt(s)\n- close-detail: 4 rows passed, 0 attempt(s)\n- present-project: 2 rows passed, 0 attempt(s)\n- read-apps: 2 rows passed, 0 attempt(s)\n- read-history: 2 rows passed, 0 attempt(s)\n- select-tab: 2 rows passed, 0 attempt(s)\n- resolve-access: 2 rows passed, 0 attempt(s)\n- open-app: 2 rows passed, 0 attempt(s)\n- open-project: 2 rows passed, 0 attempt(s)\n- present-app: 2 rows passed, 0 attempt(s)",
+		"files": [
+			"output/built-factories/ProjectDetailFactory/steps/select-project/select-project.ts",
+			"output/built-factories/ProjectDetailFactory/steps/select-project/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/select-project/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/close-detail/close-detail.ts",
+			"output/built-factories/ProjectDetailFactory/steps/close-detail/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/close-detail/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/present-project/present-project.ts",
+			"output/built-factories/ProjectDetailFactory/steps/present-project/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/present-project/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/read-apps/read-apps.ts",
+			"output/built-factories/ProjectDetailFactory/steps/read-apps/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/read-apps/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/read-history/read-history.ts",
+			"output/built-factories/ProjectDetailFactory/steps/read-history/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/read-history/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/select-tab/select-tab.ts",
+			"output/built-factories/ProjectDetailFactory/steps/select-tab/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/select-tab/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/resolve-access/resolve-access.ts",
+			"output/built-factories/ProjectDetailFactory/steps/resolve-access/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/resolve-access/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/open-app/open-app.ts",
+			"output/built-factories/ProjectDetailFactory/steps/open-app/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/open-app/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/open-project/open-project.ts",
+			"output/built-factories/ProjectDetailFactory/steps/open-project/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/open-project/samples.json",
+			"output/built-factories/ProjectDetailFactory/steps/present-app/present-app.ts",
+			"output/built-factories/ProjectDetailFactory/steps/present-app/judge-rows.json",
+			"output/built-factories/ProjectDetailFactory/steps/present-app/samples.json"
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-wt/9mqdxe-factories/output/built-factories/ProjectDetailFactory/receipt.json"
+}

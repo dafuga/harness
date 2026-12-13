@@ -1,0 +1,7 @@
+{
+	"present-project:call": {
+		"name": "Acme Console",
+		"repositoryLabel": "acme/console"
+	},
+	"present-project:failure": {}
+}

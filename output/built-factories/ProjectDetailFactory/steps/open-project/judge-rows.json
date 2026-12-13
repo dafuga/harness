@@ -1,0 +1,28 @@
+[
+	{
+		"id": "open-project:call",
+		"lane": "call",
+		"description": "Verify open-project returns declared outputs [route, opened] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"onOpenProject",
+			"projectId",
+			"canOpenProject"
+		],
+		"expectedOutputFields": [
+			"route",
+			"opened"
+		],
+		"fixture": "mock-open-project"
+	},
+	{
+		"id": "open-project:failure",
+		"lane": "failure",
+		"description": "Verify open-project honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [],
+		"fixture": "mock-open-project"
+	}
+]
