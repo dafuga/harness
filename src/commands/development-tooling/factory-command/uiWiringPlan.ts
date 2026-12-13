@@ -1,18 +1,16 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
-import { isDestructiveStepMatch } from './uiWiringGuard';
 import { inventoryItems } from './uiWiringInventory';
 import {
 	collectionsCommandIssues,
 	correctCollectionBindings,
-	correctCollectionInventory,
-	isCollectionProp
+	correctCollectionInventory
 } from './uiWiringCollections';
-import { isDomainProp } from './domainRegistry';
-import { collectDomainIssues, resolveDomainBinding } from './domainRegistryPlan';
+import { collectDomainIssues } from './domainRegistryPlan';
 import { compositionIssues } from './uiWiringComposition';
 import { needsInventory } from './uiWiringNeedsCommand';
-import { needsPlanAdjustment, wiringTypedIssue } from './uiWiringNeedsTyped';
+import { needsPlanAdjustment } from './uiWiringNeedsTyped';
+import { type PlanRowContext, resolvePlannedRow } from './uiWiringPlanPorts';
 import { typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 
@@ -46,7 +44,12 @@ const binding = z.object({
 	apiRequest: label.optional()
 });
 const state = z.union([
-	z.strictObject({ name: label, when: label, shows: label }),
+	z.strictObject({
+		name: label,
+		when: label,
+		shows: label,
+		fixtureProps: z.record(component, z.record(identifier, z.json())).optional()
+	}),
 	z.strictObject({ name: label, notApplicable: label })
 ]);
 export const proposal = z.object({
@@ -116,6 +119,16 @@ export function coverage(
 	if (!data.states.some((s) => s.name === 'populated' && 'shows' in s))
 		issues.push('Missing populated state');
 }
+function resolveTypedCatalogue(root: string, issues: string[]) {
+	const typed = typedCatalogue(root);
+	if (!typed) return { hasTypedError: false, catalogue: null };
+	if ('error' in typed) {
+		issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
+		return { hasTypedError: true, catalogue: null };
+	}
+	return { hasTypedError: false, catalogue: typed.catalogue };
+}
+
 export function planUi(root: string, target: string, inventory: unknown, input: unknown) {
 	const items = inventoryItems(inventory);
 	const parsed = proposal.safeParse(input);
@@ -127,71 +140,26 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const needsRows = adjustment?.rows ?? data.bindings;
 	const effective = correctCollectionBindings(target, needsRows);
 	if (adjustment) issues.push(...adjustment.issues);
-	issues.push(...collectionsCommandIssues(target, needsRows));
-	issues.push(...compositionIssues(target, effective));
-	coverage(
-		adjustment ? needsInventory(effective) : correctCollectionInventory(target, needsRows, items),
-		{ ...data, bindings: effective },
-		issues
+	issues.push(
+		...collectionsCommandIssues(target, needsRows),
+		...compositionIssues(target, effective)
 	);
-	const typed = typedCatalogue(root);
-	if (typed && 'error' in typed) issues.push('Typed Hub API catalogue unresolved: ' + typed.error);
-	const catalogue = typed && !('error' in typed) ? typed.catalogue : null;
+	const inv = adjustment
+		? needsInventory(effective)
+		: correctCollectionInventory(target, needsRows, items);
+	coverage(inv, { ...data, bindings: effective }, issues);
+	const { hasTypedError, catalogue } = resolveTypedCatalogue(root, issues);
 	const fallbackKeys = new Set<string>();
-	const bindings = effective.flatMap((row) => {
-		if (
-			row.kind !== 'field' &&
-			row.factory !== 'route' &&
-			isDestructiveStepMatch(`${row.label} ${row.selector} ${row.prop}`, `${row.step} ${row.port}`)
-		) {
-			issues.push(
-				`Destructive step ${row.factory}.${row.step} cannot bind to non-destructive element ${row.label}`
-			);
-			return [];
-		}
-		if (
-			typed &&
-			'error' in typed &&
-			(row.kind !== 'route' || (row.apiRequest && row.apiRequest !== 'local only'))
-		)
-			return [];
-		try {
-			const { row: chosen, owner, fallbackPreserved } = resolveDomainBinding(
-				root,
-				target,
-				row,
-				catalogue
-			);
-			if (fallbackPreserved) fallbackKeys.add(`${chosen.factory}/${chosen.step}`);
-			const resolved = [{ ...chosen, ...owner }];
-			if (!catalogue) return resolved;
-			const issue = wiringTypedIssue(
-				root,
-				catalogue,
-				chosen,
-				adjustment !== null || isCollectionProp(target, chosen.prop) || isDomainProp(target, chosen.prop)
-			);
-			if (issue) {
-				issues.push(issue);
-				return [];
-			}
-			return resolved;
-		} catch {
-			issues.push(
-				'Unverified ' +
-					row.kind +
-					' ' +
-					row.label +
-					' → ' +
-					row.factory +
-					' / ' +
-					row.step +
-					' / ' +
-					row.port
-			);
-			return [];
-		}
-	});
+	const ctx: PlanRowContext = {
+		root,
+		target,
+		hasTypedError,
+		catalogue,
+		hasAdjustment: adjustment !== null,
+		issues,
+		fallbackKeys
+	};
+	const bindings = effective.flatMap((rawRow) => resolvePlannedRow(ctx, rawRow));
 	issues.push(...collectDomainIssues(target, bindings, fallbackKeys));
 	return wiring.parse({
 		version: 1,

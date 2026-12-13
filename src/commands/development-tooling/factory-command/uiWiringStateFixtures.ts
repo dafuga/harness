@@ -1,0 +1,204 @@
+// @harness-uid u_kw7hf3onif
+import { SVELTE_PATH_RE } from './uiWiringGuard';
+import { canonicalJson, isPlainObject, validateFixtureValue } from './uiWiringStateFixturesValue';
+
+const PROP_NAME_RE = /^[A-Za-z_$][\w$]{0,79}$/;
+const FORBIDDEN_PROPS = new Set(['constructor', 'prototype', '__proto__']);
+const SCREENSHOT_STATE_KEYS = [
+	'imageDataUri',
+	'screenshot',
+	'screenshots',
+	'thumbnail',
+	'thumbnails',
+	'syntheticScreenshot'
+];
+
+interface ComponentRegistry {
+	registeredPaths: Set<string>;
+	fieldsByComponent: Map<string, Set<string>>;
+	actionsByComponent: Map<string, Set<string>>;
+}
+
+function addSetEntry(map: Map<string, Set<string>>, key: string, value: string): void {
+	const set = map.get(key) ?? new Set<string>();
+	set.add(value);
+	map.set(key, set);
+}
+
+function addStringProps(map: Map<string, Set<string>>, comp: string, list: unknown): void {
+	if (!Array.isArray(list)) return;
+	for (const item of list) {
+		if (typeof item === 'string') addSetEntry(map, comp, item);
+	}
+}
+
+function collectBindings(bindings: unknown, registry: ComponentRegistry): void {
+	if (!Array.isArray(bindings)) return;
+	for (const b of bindings) {
+		if (!isPlainObject(b) || typeof b.component !== 'string') continue;
+		registry.registeredPaths.add(b.component);
+		if (typeof b.prop !== 'string') continue;
+		if (b.kind === 'field') addSetEntry(registry.fieldsByComponent, b.component, b.prop);
+		else if (b.kind === 'action' || b.kind === 'route')
+			addSetEntry(registry.actionsByComponent, b.component, b.prop);
+	}
+}
+
+function collectComponentRegistry(
+	plan: Record<string, unknown>,
+	issues: string[]
+): ComponentRegistry {
+	const registry: ComponentRegistry = {
+		registeredPaths: new Set<string>(),
+		fieldsByComponent: new Map<string, Set<string>>(),
+		actionsByComponent: new Map<string, Set<string>>()
+	};
+	for (const entry of Array.isArray(plan.components) ? plan.components : []) {
+		if (!isPlainObject(entry) || typeof entry.component !== 'string') continue;
+		registry.registeredPaths.add(entry.component);
+		addStringProps(registry.fieldsByComponent, entry.component, entry.fields);
+		addStringProps(registry.actionsByComponent, entry.component, entry.actions);
+	}
+	collectBindings(plan.bindings, registry);
+	for (const comp of registry.registeredPaths) {
+		if (!SVELTE_PATH_RE.test(comp)) {
+			issues.push(
+				`Registered component "${comp}" must be a full Svelte target path (e.g. src/Component.svelte)`
+			);
+		}
+	}
+	return registry;
+}
+
+function validateComponentProps(
+	target: { stateName: string; compPath: string; compProps: Record<string, unknown> },
+	registry: ComponentRegistry,
+	issues: string[]
+): void {
+	const { stateName, compPath, compProps } = target;
+	const context = `State "${stateName}" component "${compPath}"`;
+	const actions = registry.actionsByComponent.get(compPath);
+	for (const [propName, propVal] of Object.entries(compProps)) {
+		if (!PROP_NAME_RE.test(propName) || FORBIDDEN_PROPS.has(propName)) {
+			issues.push(`${context} has invalid Svelte prop name "${propName}"`);
+		}
+		if (actions?.has(propName)) {
+			issues.push(`${context} must not include action/route handler "${propName}" in fixtureProps`);
+		}
+		validateFixtureValue(propVal, `${context} prop "${propName}"`, issues);
+	}
+	for (const fieldProp of registry.fieldsByComponent.get(compPath) ?? []) {
+		if (!(fieldProp in compProps)) {
+			issues.push(`${context} is missing fixture value for field prop "${fieldProp}"`);
+		}
+	}
+}
+
+function validateComponentFixtures(
+	target: { stateName: string; compPath: string; compProps: unknown },
+	registry: ComponentRegistry,
+	issues: string[]
+): void {
+	const { stateName, compPath, compProps } = target;
+	if (!SVELTE_PATH_RE.test(compPath)) {
+		issues.push(
+			`State "${stateName}" fixtureProps key "${compPath}" must be a full Svelte target path (e.g. src/Component.svelte)`
+		);
+	}
+	if (registry.registeredPaths.size > 0 && !registry.registeredPaths.has(compPath)) {
+		issues.push(
+			`State "${stateName}" fixtureProps references unregistered component "${compPath}"`
+		);
+	}
+	if (!isPlainObject(compProps)) {
+		issues.push(
+			`State "${stateName}" fixtureProps for "${compPath}" must be a plain object keyed by exact prop name`
+		);
+		return;
+	}
+	validateComponentProps({ stateName, compPath, compProps }, registry, issues);
+}
+
+function validateStateFixtureProps(
+	target: { stateName: string; fixtureProps: Record<string, unknown> },
+	registry: ComponentRegistry,
+	seenByState: Map<string, string>,
+	issues: string[]
+): void {
+	const { stateName, fixtureProps } = target;
+	for (const compPath of registry.registeredPaths) {
+		if (!(compPath in fixtureProps)) {
+			issues.push(
+				`State "${stateName}" is missing fixtureProps for registered component "${compPath}"`
+			);
+		}
+	}
+	for (const [compPath, compProps] of Object.entries(fixtureProps)) {
+		validateComponentFixtures({ stateName, compPath, compProps }, registry, issues);
+	}
+	const signature = canonicalJson(fixtureProps);
+	const previous = seenByState.get(signature);
+	if (previous) {
+		issues.push(
+			`State "${stateName}" reuses identical fixtureProps from state "${previous}"; provide distinct fixtureProps per state`
+		);
+		return;
+	}
+	seenByState.set(signature, stateName);
+}
+
+function validateStateEntry(
+	state: unknown,
+	registry: ComponentRegistry,
+	seenByState: Map<string, string>,
+	issues: string[]
+): void {
+	if (!isPlainObject(state)) {
+		issues.push('Each state entry in plan.states must be an object');
+		return;
+	}
+	const stateName =
+		typeof state.name === 'string' && state.name.trim() ? state.name.trim() : '(unnamed)';
+	for (const key of SCREENSHOT_STATE_KEYS) {
+		if (key in state) {
+			issues.push(
+				`State "${stateName}" must not include synthetic screenshot field "${key}"; render real captures from fixtureProps`
+			);
+		}
+	}
+	if (typeof state.notApplicable === 'string' && state.notApplicable.trim()) return;
+	if (!isPlainObject(state.fixtureProps)) {
+		issues.push(
+			`State "${stateName}" must define fixtureProps as an object keyed by full Svelte target path`
+		);
+		return;
+	}
+	validateStateFixtureProps(
+		{ stateName, fixtureProps: state.fixtureProps },
+		registry,
+		seenByState,
+		issues
+	);
+}
+
+/** Build the UIPlanFactory prompt instructing the model to emit typed state.fixtureProps. */
+export function stateFixturePrompt(): string {
+	return [
+		'For every applicable state ({name,when,shows}, not notApplicable), return state.fixtureProps keyed first by full Svelte target path (e.g. src/Component.svelte or packages/<pkg>/src/.../Component.svelte), then by exact Svelte prop name.',
+		'Provide valid JSON fixture values typed for Svelte (strings, finite numbers, booleans, arrays, plain objects, or null) matching each field prop type.',
+		'Never include functions, callback expressions, action/route handlers, secrets, API keys, tokens, or synthetic screenshot data URIs in fixtureProps or state objects.',
+		'Give every applicable state and registered component path its own distinct fixtureProps; never reuse identical fixtureProps across states.'
+	].join('\n');
+}
+
+/** Validate state.fixtureProps across every applicable state and registered component path. */
+export function stateFixtureIssues(plan: unknown): string[] {
+	if (!isPlainObject(plan) || !Array.isArray(plan.states)) {
+		return ['Plan must be an object with a states array'];
+	}
+	const issues: string[] = [];
+	const registry = collectComponentRegistry(plan, issues);
+	const seenByState = new Map<string, string>();
+	for (const state of plan.states) validateStateEntry(state, registry, seenByState, issues);
+	return issues;
+}

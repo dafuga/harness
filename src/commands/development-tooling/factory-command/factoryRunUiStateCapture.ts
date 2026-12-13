@@ -1,0 +1,208 @@
+// Shared plan-state screenshot capture orchestrator for TestFactory live gates.
+// Invokes the live render callback once per prepared module and applicable plan
+// state with a distinct fixture, verifies each capture, and publishes index.json.
+import {
+	UI_SCREENSHOT_VIEWPORTS,
+	gateUiScreenshotProofs,
+	uiScreenshotBuildId,
+	uiScreenshotPlanStates,
+	uiScreenshotProjectId,
+	verifyUiScreenshotProofs
+} from './factoryRunUiScreenshotProof';
+import type {
+	UiScreenshotGateTarget,
+	UiScreenshotPublishedIndex,
+	UiScreenshotViewport
+} from './factoryRunUiScreenshotProof.types';
+
+export type UiStateRenderRequest = {
+	root: string;
+	outDir: string;
+	target: UiScreenshotGateTarget;
+	state: string;
+	visualFixture: Record<string, unknown>;
+	codeSha256: string;
+	planSha256: string;
+	planCommit?: string;
+	projectId: string;
+	buildId: string;
+	viewports: readonly UiScreenshotViewport[];
+	inputs?: Record<string, unknown>;
+};
+
+export type UiStateRenderCallback = (request: UiStateRenderRequest) => Promise<unknown> | unknown;
+
+export type UiStateCaptureInput = {
+	root: string;
+	outDir: string;
+	targets: UiScreenshotGateTarget[];
+	codeSha256: string;
+	planSha256: string;
+	planCommit?: string;
+	projectId?: string;
+	plan?: unknown;
+	planStates?: string[];
+	visualFixture?: unknown;
+	visualFixtures?: unknown;
+	testerInputs?: Record<string, unknown>;
+	now?: Date;
+	notBefore?: Date;
+};
+
+export type UiStateCaptureDeps = {
+	renderState?: UiStateRenderCallback;
+};
+
+type VerifyCtx = {
+	outDir: string;
+	codeSha256: string;
+	planSha256: string;
+	buildId: string;
+	projectId: string;
+	now?: Date;
+	notBefore: Date;
+};
+
+function fail(reason: string): never {
+	throw Object.assign(new Error('TEST_FACTORY_FAILED: ' + reason), { code: 'TEST_FACTORY_FAILED' });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function resolveStates(input: UiStateCaptureInput): string[] {
+	const extracted =
+		input.planStates ?? (input.plan !== undefined ? uiScreenshotPlanStates(input.plan) : undefined);
+	if (extracted === undefined) return ['default'];
+	const states = [...new Set(extracted.map((s) => s.trim()).filter(Boolean))].sort();
+	if (!states.length) {
+		const label = input.targets[0]?.part ?? 'target';
+		fail('Missing screenshot proof for ' + label + ' (no applicable plan states)');
+	}
+	return states;
+}
+
+function planStateEntries(plan: unknown): Map<string, Record<string, unknown>> {
+	const entries = new Map<string, Record<string, unknown>>();
+	if (!isRecord(plan)) return entries;
+	const raw = isRecord(plan['uiWiring']) ? plan['uiWiring']['states'] : plan['states'];
+	if (!Array.isArray(raw)) return entries;
+	for (const item of raw) {
+		if (isRecord(item) && typeof item['name'] === 'string' && item['name'].trim()) {
+			entries.set(item['name'].trim(), item);
+		}
+	}
+	return entries;
+}
+
+function buildStateFixture(
+	input: UiStateCaptureInput,
+	target: UiScreenshotGateTarget,
+	state: string,
+	entries: Map<string, Record<string, unknown>>
+): Record<string, unknown> {
+	const base = isRecord(input.visualFixture) ? input.visualFixture : {};
+	const perState =
+		isRecord(input.visualFixtures) && isRecord(input.visualFixtures[state])
+			? input.visualFixtures[state]
+			: {};
+	const entry = entries.get(state);
+	return {
+		...base,
+		...perState,
+		state,
+		part: target.part,
+		target: target.path,
+		planSha256: input.planSha256,
+		...(entry ? { planState: { ...entry } } : {})
+	};
+}
+
+function verifyStateCapture(
+	ctx: VerifyCtx,
+	target: UiScreenshotGateTarget,
+	state: string,
+	seenPaths: Set<string>
+) {
+	const records = verifyUiScreenshotProofs({
+		outDir: ctx.outDir,
+		expected: [
+			{
+				targetId: target.part,
+				target: target.path,
+				codeSha256: ctx.codeSha256,
+				planSha256: ctx.planSha256,
+				buildId: ctx.buildId,
+				projectId: ctx.projectId,
+				states: [state]
+			}
+		],
+		now: ctx.now,
+		notBefore: ctx.notBefore
+	});
+	const mine = records.filter(
+		(r) => r.targetId === target.part && r.target === target.path && r.state === state
+	);
+	for (const viewport of UI_SCREENSHOT_VIEWPORTS) {
+		const match = mine.find((r) => r.viewport === viewport.name);
+		if (!match)
+			fail('Missing screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name);
+		if (seenPaths.has(match.path))
+			fail('Reused screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name);
+		seenPaths.add(match.path);
+	}
+}
+
+/**
+ * Render and verify every prepared module across all applicable plan states
+ * at desktop/tablet/phone using a distinct plan fixture per state.
+ */
+export async function captureAndVerifyUiPlanStates(
+	input: UiStateCaptureInput,
+	deps: UiStateCaptureDeps = {}
+): Promise<UiScreenshotPublishedIndex> {
+	if (!input.targets.length) fail('Missing landed targets for screenshot proof');
+	const states = resolveStates(input);
+	if (typeof deps.renderState !== 'function')
+		fail('Missing live render callback for UI state capture');
+	const { root, outDir, codeSha256, planSha256, planCommit, now } = input;
+	const buildId = uiScreenshotBuildId({ planCommit, planSha256, codeSha256 });
+	const projectId = uiScreenshotProjectId(root, input.projectId);
+	const notBefore = input.notBefore ?? new Date();
+	const entries = planStateEntries(input.plan);
+	const seenPaths = new Set<string>();
+	const ctx: VerifyCtx = { outDir, codeSha256, planSha256, buildId, projectId, now, notBefore };
+	for (const target of input.targets) {
+		for (const state of states) {
+			const visualFixture = buildStateFixture(input, target, state, entries);
+			await deps.renderState({
+				root,
+				outDir,
+				target,
+				state,
+				visualFixture,
+				codeSha256,
+				planSha256,
+				planCommit,
+				projectId,
+				buildId,
+				viewports: UI_SCREENSHOT_VIEWPORTS,
+				inputs: input.testerInputs
+			});
+			verifyStateCapture(ctx, target, state, seenPaths);
+		}
+	}
+	return gateUiScreenshotProofs({
+		root,
+		outDir,
+		targets: input.targets,
+		codeSha256,
+		planSha256,
+		planCommit,
+		projectId: input.projectId,
+		planStates: states,
+		now,
+		notBefore
+	});
+}
