@@ -59,10 +59,10 @@ function parsePartsLimit(parts?: number) {
 	return parts;
 }
 
-/** complete: every planned part passed; partial: --parts stopped early with no failure. */
+/** complete: unlimited run, every planned part passed; partial: --parts run with no failure. */
 function buildStatus(steps: FactoryBuiltStepResult[], planned: number, parts?: number) {
 	if (!steps.every((s) => s.status === 'passed')) return 'failed' as const;
-	if (steps.length === planned) return 'complete' as const;
+	if (steps.length === planned && parts === undefined) return 'complete' as const;
 	return parts === undefined ? ('failed' as const) : ('partial' as const);
 }
 

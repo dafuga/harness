@@ -30,6 +30,19 @@ it('builds only the first --parts parts in wave order, as a partial run with no 
 	);
 });
 
+it('opens no PR when --parts covers every part', async () => {
+	const root = await approvedPlanRepo(repos.make('factory-build-parts-all-'));
+	const total = readDoorLockPlan(root).parts.length;
+	const { run, calls, pr } = liveBuild(root, undefined, { parts: total });
+	const receipt = await run;
+	expect(receipt.steps).toHaveLength(total);
+	expect(calls).toHaveLength(total);
+	expect(receipt.status).toBe('partial');
+	expect(receipt.pr).toBeUndefined();
+	expect(pr.calls).toHaveLength(0);
+	expect(readBuiltFactoriesCount(root)).toBe(0);
+});
+
 it('judges success rows with the real shared factory-spec-schema, never an invented one', async () => {
 	const pin = readDoorLockPlan(
 		await approvedPlanRepo(repos.make('factory-build-shared-input-'))
