@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "name": "HomeFactory",
+  "summary": "Supplies the Hub Home page field values from existing Hub contracts, with no network writes.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "the Hub user viewing Home",
+    "readableData": [
+      "GET /api/tracker-overview",
+      "GET /api/hub-home"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "https:get",
+      "scope": "hub",
+      "limits": {
+        "maxPerRun": 4,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "load-needs-you4",
+      "summary": "Port needsYou4 for NeedsYouTilesGrid from GET /api/tracker-overview, first ny-grid tile count.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-needs-you4.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "needs-you4-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "GET /api/tracker-overview"
+      ],
+      "outputs": [
+        "needsYou4"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "load-blocked1",
+      "summary": "Port blocked1 for NeedsYouTilesGrid from GET /api/tracker-overview, second ny-grid tile count.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-blocked1.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "blocked1-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "GET /api/tracker-overview"
+      ],
+      "outputs": [
+        "blocked1"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "load-in-progress2",
+      "summary": "Port inProgress2 for NeedsYouTilesGrid from GET /api/tracker-overview, third ny-grid tile count.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-in-progress2.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "in-progress2-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "GET /api/tracker-overview"
+      ],
+      "outputs": [
+        "inProgress2"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "load-value",
+      "summary": "Port value for LinkedComputersAndQuotaStatus from GET /api/hub-home, linked computers and quota remaining quiet line.",
+      "kind": "ai",
+      "ai": {
+        "model": "claude-sonnet-5-5",
+        "effort": "medium",
+        "fallbackOrder": [
+          "claude-sonnet-5-5"
+        ],
+        "promptFile": "prompts/load-value.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 0.5,
+          "perMinuteUsd": 0.5
+        },
+        "timeoutMs": 60000,
+        "validationCheck": {
+          "name": "value-present",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "GET /api/hub-home"
+      ],
+      "outputs": [
+        "value"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "home-request",
+        "type": "string",
+        "description": "The Hub Home page requests its initial field values."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "needsYou4",
+        "type": "number",
+        "description": "First ny-grid tile count for NeedsYouTilesGrid from GET /api/tracker-overview."
+      },
+      {
+        "name": "blocked1",
+        "type": "number",
+        "description": "Second ny-grid tile count for NeedsYouTilesGrid from GET /api/tracker-overview."
+      },
+      {
+        "name": "inProgress2",
+        "type": "number",
+        "description": "Third ny-grid tile count for NeedsYouTilesGrid from GET /api/tracker-overview."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "Linked computers and quota remaining quiet line for LinkedComputersAndQuotaStatus from GET /api/hub-home."
+      }
+    ],
+    "errors": [
+      {
+        "code": "LOAD_FAILED",
+        "when": "A tracker-overview or hub-home request fails or the user is offline."
+      }
+    ]
+  },
+  "states": {
+    "initial": "loading",
+    "terminal": [
+      "loaded",
+      "empty",
+      "error"
+    ],
+    "nodes": [
+      {
+        "id": "loading",
+        "description": "Loading shows no final counts."
+      },
+      {
+        "id": "loaded",
+        "description": "Counts and the linked computers and quota line are supplied."
+      },
+      {
+        "id": "empty",
+        "description": "Empty shows zero counts."
+      },
+      {
+        "id": "error",
+        "description": "Error or offline shows an error indication instead of invented counts."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "loading",
+        "to": "loaded",
+        "on": "Counts received from GET /api/tracker-overview and GET /api/hub-home."
+      },
+      {
+        "from": "loading",
+        "to": "empty",
+        "on": "Empty response shows zero counts."
+      },
+      {
+        "from": "loading",
+        "to": "error",
+        "on": "Error or offline shows an error indication instead of invented counts."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "supply-home-values",
+      "steps": [
+        "load-needs-you4",
+        "load-blocked1",
+        "load-in-progress2",
+        "load-value"
+      ],
+      "description": "Supply Hub Home page field values from existing Hub contracts with no network writes."
+    }
+  ],
+  "failures": [
+    {
+      "action": "load-needs-you4",
+      "failure": "GET /api/tracker-overview fails or the user is offline.",
+      "handling": "Show an error indication instead of invented counts."
+    },
+    {
+      "action": "load-blocked1",
+      "failure": "GET /api/tracker-overview fails or the user is offline.",
+      "handling": "Show an error indication instead of invented counts."
+    },
+    {
+      "action": "load-in-progress2",
+      "failure": "GET /api/tracker-overview fails or the user is offline.",
+      "handling": "Show an error indication instead of invented counts."
+    },
+    {
+      "action": "load-value",
+      "failure": "GET /api/hub-home fails or the user is offline.",
+      "handling": "Show an error indication instead of invented counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "tracker-overview",
+      "owner": "hub",
+      "fields": [
+        "needsYou4",
+        "blocked1",
+        "inProgress2"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "hub-home",
+      "owner": "hub",
+      "fields": [
+        "linked computers",
+        "quota remaining"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
