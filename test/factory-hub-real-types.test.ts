@@ -57,6 +57,13 @@ test('projects actual Hub home and chat signed-in types', () => {
 		'POST /api/hub-personal',
 		'GET /api/outgoing-drafts',
 		'POST /api/outgoing-drafts',
+		'GET /api/projects/:projectId/parts/components',
+		'GET /api/projects/:projectId/parts/components/:partId',
+		'GET /api/projects/:projectId/parts/factories',
+		'GET /api/projects/:projectId/parts/factories/:partId',
+		'GET /api/projects/:projectId/parts/overview',
+		'GET /api/projects/:projectId/parts/pages',
+		'GET /api/projects/:projectId/parts/pages/:partId',
 		'GET /api/tracker-overview'
 	]);
 	const home = endpointAt('GET', '/api/hub-home');
@@ -87,6 +94,31 @@ test('projects actual Hub home and chat signed-in types', () => {
 	});
 	expect(endpointAt('GET', '/api/hub-home/design').response.name).toBe('DesignCanvasData');
 	expect(endpointAt('GET', '/api/hub-home/doc').response.name).toBe('TrackerAttachmentDocument');
+}, 120_000);
+
+test('projects actual Hub project parts endpoints', () => {
+	const overview = endpointAt('GET', '/api/projects/:projectId/parts/overview');
+	expect(overview.response.name).toBe('ExplorerOverview');
+	expect(field(overview.response.fields, 'counts')).toBeTruthy();
+	expect(field(overview.response.fields, 'changedParts')).toBeTruthy();
+	const pages = endpointAt('GET', '/api/projects/:projectId/parts/pages');
+	expect(pages.response.name).toBe('ExplorerPageSummary[]');
+	expect(field(variantOf(pages.response, 'ExplorerPageSummary').fields, 'title')).toBeTruthy();
+	const pageDetail = endpointAt('GET', '/api/projects/:projectId/parts/pages/:partId');
+	expect(pageDetail.response.name).toBe('ExplorerPageDetail');
+	expect(field(pageDetail.response.fields, 'composition')).toBeTruthy();
+	expect(field(pageDetail.response.fields, 'factoryCallouts')).toBeTruthy();
+	const componentDetail = endpointAt('GET', '/api/projects/:projectId/parts/components/:partId');
+	expect(componentDetail.response.name).toBe('ExplorerComponentDetail');
+	expect(field(componentDetail.response.fields, 'usage')).toBeTruthy();
+	const factories = endpointAt('GET', '/api/projects/:projectId/parts/factories');
+	expect(factories.response.name).toBe('ExplorerFactorySummary[]');
+	expect(
+		field(variantOf(factories.response, 'ExplorerFactorySummary').fields, 'stepCount')
+	).toBeTruthy();
+	const factoryDetail = endpointAt('GET', '/api/projects/:projectId/parts/factories/:partId');
+	expect(factoryDetail.response.name).toBe('ExplorerFactoryDetail');
+	expect(field(factoryDetail.response.fields, 'steps')).toBeTruthy();
 }, 120_000);
 
 test('projects actual Hub personal, outgoing and tracker types', () => {

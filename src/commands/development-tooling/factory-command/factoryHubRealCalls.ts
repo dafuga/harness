@@ -23,7 +23,7 @@ function rel(root: string, abs: string): string {
 		.join('/');
 }
 
-const PATH_RE = /^\/[A-Za-z0-9\-._~%]+(?:\/[A-Za-z0-9\-._~%]+)*$/;
+const PATH_RE = /^\/[A-Za-z0-9\-._~%]+(?:\/(?:[A-Za-z0-9\-._~%]+|:[A-Za-z][A-Za-z0-9_-]*))*$/;
 export function literalString(ctx: HubRealCtx, node: ts.Node | undefined): string | undefined {
 	if (!node) return undefined;
 	if (ts.isStringLiteral(node)) return node.text;
@@ -33,10 +33,89 @@ export function literalString(ctx: HubRealCtx, node: ts.Node | undefined): strin
 	return typeof value === 'string' ? value : undefined;
 }
 
+type PathEnv = Map<string, ts.Node | undefined>;
+
+function isParameter(ctx: HubRealCtx, node: ts.Identifier): boolean {
+	const symbol = ctx.checker.getSymbolAtLocation(node);
+	return !!symbol?.declarations?.some((d) => ts.isParameter(d));
+}
+
+function helperDeclaration(sf: ts.SourceFile, name: string): ts.FunctionDeclaration | undefined {
+	return sf.statements.find(
+		(s): s is ts.FunctionDeclaration => ts.isFunctionDeclaration(s) && s.name?.text === name
+	);
+}
+
+function helperReturn(decl: ts.FunctionDeclaration): ts.Expression | undefined {
+	if (!decl.body) return undefined;
+	if (!ts.isBlock(decl.body)) return decl.body;
+	const returns = decl.body.statements.filter(ts.isReturnStatement);
+	return decl.body.statements.length === 1 && returns.length === 1
+		? returns[0]?.expression
+		: undefined;
+}
+
+// Statically evaluates a client path expression from actual code: literal
+// text, const literals, template spans, encodeURIComponent(param) segments
+// (:param), parameter spans (:param) and same-file helper calls whose single
+// return is such an expression. Anything else stays unprovable (undefined).
+function evalPath(
+	ctx: HubRealCtx,
+	node: ts.Node,
+	sf: ts.SourceFile,
+	env: PathEnv,
+	depth: number
+): string | undefined {
+	if (depth > 4) return undefined;
+	if (ts.isStringLiteral(node)) return node.text;
+	if (ts.isParenthesizedExpression(node)) return evalPath(ctx, node.expression, sf, env, depth + 1);
+	if (ts.isTemplateExpression(node)) {
+		const parts = [node.head.text];
+		for (const span of node.templateSpans) {
+			const value = evalPath(ctx, span.expression, sf, env, depth + 1);
+			if (value === undefined) return undefined;
+			parts.push(value, span.literal.text);
+		}
+		return parts.join('');
+	}
+	if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
+		const left = evalPath(ctx, node.left, sf, env, depth + 1);
+		const right = left === undefined ? undefined : evalPath(ctx, node.right, sf, env, depth + 1);
+		return left === undefined || right === undefined ? undefined : left + right;
+	}
+	if (ts.isIdentifier(node)) {
+		if (env.has(node.text)) {
+			const bound = env.get(node.text);
+			return bound ? evalPath(ctx, bound, sf, new Map(), depth + 1) : undefined;
+		}
+		const literal = literalString(ctx, node);
+		if (literal !== undefined) return literal;
+		return isParameter(ctx, node) ? ':' + node.text : undefined;
+	}
+	if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+		const callee = node.expression.text;
+		if (callee === 'encodeURIComponent') {
+			const arg = node.arguments[0];
+			return arg && ts.isIdentifier(arg) ? ':' + arg.text : undefined;
+		}
+		const decl = helperDeclaration(sf, callee);
+		const returned = decl ? helperReturn(decl) : undefined;
+		if (!decl || !returned) return undefined;
+		const inner: PathEnv = new Map(
+			decl.parameters.map((p, i) => [ts.isIdentifier(p.name) ? p.name.text : '', node.arguments[i]])
+		);
+		return evalPath(ctx, returned, sf, inner, depth + 1);
+	}
+	return undefined;
+}
+
 export function pathOf(ctx: HubRealCtx, node: ts.Node | undefined, where: string): string {
 	const path = literalString(ctx, node);
-	if (path === undefined || !PATH_RE.test(path)) hubRealTypesFail(`unprovable path at ${where}`);
-	return path;
+	if (path !== undefined && PATH_RE.test(path)) return path;
+	const evaluated = node ? evalPath(ctx, node, node.getSourceFile(), new Map(), 0) : undefined;
+	if (evaluated === undefined || !PATH_RE.test(evaluated))
+		hubRealTypesFail(`unprovable path at ${where}`);
+	return evaluated;
 }
 
 export function project(ctx: HubRealCtx, type: ts.Type): HubTypeProjection {
@@ -126,7 +205,7 @@ export function endpointOf(
 			if (literal?.startsWith('/')) hubRealTypesFail(`ambiguous client call at ${where}`);
 			return undefined;
 		}
-		return browserEndpoint(ctx, node, where, name);
+		return browserEndpoint(ctx, node, where, name, fn);
 	}
 	const method = fetchMethod(node.arguments[1], where);
 	const path = pathOf(ctx, node.arguments[0], where);
@@ -144,22 +223,114 @@ export function endpointOf(
 	};
 }
 
+function aliasDeclaration(ctx: HubRealCtx, node: ts.Node): ts.TypeAliasDeclaration | undefined {
+	if (!ts.isTypeReferenceNode(node)) return undefined;
+	let symbol = ctx.checker.getSymbolAtLocation(node.typeName);
+	if (!symbol) return undefined;
+	if (symbol.flags & ts.SymbolFlags.Alias) symbol = ctx.checker.getAliasedSymbol(symbol);
+	return symbol.declarations?.find((d): d is ts.TypeAliasDeclaration =>
+		ts.isTypeAliasDeclaration(d)
+	);
+}
+
+function conditionalBranch(decl: ts.TypeAliasDeclaration, literal: string): ts.Node | undefined {
+	const param = decl.typeParameters?.[0];
+	if (!param || !ts.isIdentifier(param.name)) return undefined;
+	let node: ts.Node = decl.type;
+	while (ts.isConditionalTypeNode(node)) {
+		const checkName = ts.isIdentifier(node.checkType)
+			? node.checkType.text
+			: ts.isTypeReferenceNode(node.checkType)
+				? node.checkType.typeName.getText()
+				: '';
+		if (checkName !== param.name.text) return undefined;
+		if (!ts.isLiteralTypeNode(node.extendsType) || !ts.isStringLiteral(node.extendsType.literal))
+			return undefined;
+		if (node.extendsType.literal.text === literal) return node.trueType;
+		node = node.falseType;
+	}
+	return node;
+}
+
+function expandGenericResponse(
+	ctx: HubRealCtx,
+	node: ts.TypeNode,
+	literals: string[]
+): Array<{ literal: string; type: ts.Type }> | undefined {
+	const isArray = ts.isArrayTypeNode(node);
+	const element = isArray ? node.elementType : node;
+	const decl = aliasDeclaration(ctx, element);
+	if (!decl) return undefined;
+	const createArray = (
+		ctx.checker as { createArrayType?: (t: ts.Type) => ts.Type }
+	).createArrayType?.bind(ctx.checker);
+	if (isArray && !createArray) return undefined;
+	const out: Array<{ literal: string; type: ts.Type }> = [];
+	for (const literal of literals) {
+		const branch = conditionalBranch(decl, literal);
+		if (!branch || !ts.isTypeNode(branch)) return undefined;
+		const concrete = ctx.checker.getTypeFromTypeNode(branch);
+		out.push({ literal, type: isArray ? createArray(concrete) : concrete });
+	}
+	return out.length === literals.length ? out : undefined;
+}
+
+function genericSegmentLiterals(
+	ctx: HubRealCtx,
+	fn: ts.Node | undefined,
+	segment: string
+): string[] | undefined {
+	if (!fn || !segment.startsWith(':')) return undefined;
+	const param = (fn as ts.FunctionLikeDeclaration).parameters?.find(
+		(p) => ts.isIdentifier(p.name) && p.name.text === segment.slice(1)
+	);
+	if (!param) return undefined;
+	const type = ctx.checker.getTypeAtLocation(param);
+	if (!(type.flags & ts.TypeFlags.TypeParameter)) return undefined;
+	const constraint = ctx.checker.getBaseConstraintOfType(type);
+	const literals = (constraint?.types ?? [])
+		.map((t) => (t as ts.LiteralType).value as unknown as string)
+		.filter((v): v is string => typeof v === 'string');
+	return literals.length ? literals : undefined;
+}
+
 export function browserEndpoint(
 	ctx: HubRealCtx,
 	node: ts.CallExpression,
 	where: string,
-	name: 'get' | 'send'
+	name: 'get' | 'send',
+	fn?: ts.Node
 ) {
 	if (name === 'get') {
 		const path = pathOf(ctx, node.arguments[0], where);
+		const query = node.arguments[1]
+			? project(ctx, ctx.checker.getTypeAtLocation(node.arguments[1]))
+			: null;
+		const typeNode = node.typeArguments?.[0];
+		const segment = path
+			.split('/')
+			.find(
+				(s) => s.startsWith(':') && s.length > 1 && genericSegmentLiterals(ctx, fn, s) !== undefined
+			);
+		const literals = typeNode ? genericSegmentLiterals(ctx, fn, segment ?? '') : undefined;
+		const expanded =
+			typeNode && literals ? expandGenericResponse(ctx, typeNode, literals) : undefined;
+		if (expanded) {
+			return expanded.map(({ literal, type }) => ({
+				path: path.replace(':' + segment?.slice(1), literal),
+				method: 'GET' as const,
+				request: null,
+				query,
+				response: project(ctx, type),
+				where
+			}));
+		}
 		const response = responseOf(ctx, node);
 		return {
 			path,
 			method: 'GET' as const,
 			request: null,
-			query: node.arguments[1]
-				? project(ctx, ctx.checker.getTypeAtLocation(node.arguments[1]))
-				: null,
+			query,
 			response: project(ctx, response),
 			where
 		};
@@ -204,7 +375,8 @@ export function walk(ctx: HubRealCtx, sf: ts.SourceFile, found: HubEndpointProje
 		const inner = ts.isFunctionLike(node) ? node : fn;
 		if (ts.isCallExpression(node)) {
 			const hit = endpointOf(ctx, node, sf, inner);
-			if (hit) found.push(hit as unknown as HubEndpointProjection);
+			if (Array.isArray(hit)) found.push(...(hit as unknown as HubEndpointProjection[]));
+			else if (hit) found.push(hit as unknown as HubEndpointProjection);
 		}
 		node.forEachChild((c) => visit(c, inner));
 	};

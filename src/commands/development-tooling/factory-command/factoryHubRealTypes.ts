@@ -14,6 +14,7 @@ const ENTRY_FILES = [
 	'packages/hub/src/components/projects-sessions/hubHomeReads.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts',
 	'packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts',
+	'packages/hub/src/components/projects-sessions/hubProjectPartsClient.ts',
 	'packages/hub/src/routes/tracker-overview/overviewClient.ts'
 ];
 
