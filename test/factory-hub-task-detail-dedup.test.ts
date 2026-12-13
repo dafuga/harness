@@ -1,3 +1,7 @@
+import {
+	typedBindingIssue,
+	typedCatalogue
+} from '../src/commands/development-tooling/factory-command/uiWiringTypedBind';
 import { readFileSync } from 'node:fs';
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
@@ -8,8 +12,8 @@ import {
 	uiStates
 } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 
-const page = 'packages/hub/src/built/pages/HubTaskDetailPage.svelte';
-const typesPath = 'packages/hub/src/built/pages/HubTaskDetailPage.types.ts';
+const page = 'packages/reports/src/built/pages/HubTaskDetailPage.svelte';
+const typesPath = 'packages/reports/src/built/pages/HubTaskDetailPage.types.ts';
 const bareProp = 'allNineLabelsAreVisibleNextILlCheckTheSpacingAroundEachOne';
 const currentWorkProp = bareProp + 'CurrentWork';
 const latestNoteProp = bareProp + 'LatestNote';
@@ -72,14 +76,24 @@ const states = uiStates.map((name) =>
 		: { name, when: `TaskDetail ${name}`, shows: `Render ${name} state` }
 );
 
-test('single-owner TaskDetail plan verifies with distinct current-work and latest-note props', () => {
+test('TaskDetail migrates legacy bindings to operations with distinct current-work and latest-note props', () => {
 	const plan = planUi(process.cwd(), 'TaskDetail', inventory, { bindings, states });
-	expect(plan.issues).toEqual([]);
+	const operations = plan.bindings.filter((b) => b.kind !== 'route');
+	for (const row of operations) {
+		const chat = row.kind === 'action';
+		expect(row.factory).toBe(chat ? 'OpenTaskChat' : 'ReadTaskDetail');
+		expect(row.apiRequest).toBe(chat ? 'POST /api/tasks/:id/chat' : 'GET /api/tasks/:id');
+	}
+	// Unregistered routes must block approval, independently of the two distinct props.
+	const typed = typedCatalogue(process.cwd());
+	if (!typed || 'error' in typed) throw new Error('Cannot check Hub contracts');
+	const errors = operations.map((row) => typedBindingIssue(typed.catalogue, row)).filter(Boolean);
+	expect(plan.issues).toEqual(errors);
 	expect(missingFactories(plan)).toEqual([]);
 	expect(plan.bindings).toHaveLength(5);
 	expect(new Set(plan.bindings.map((b) => b.prop)).size).toBe(5);
-	expect(plan.bindings.map((b) => b.prop)).toContain(currentWorkProp);
-	expect(plan.bindings.map((b) => b.prop)).toContain(latestNoteProp);
+	expect(plan.bindings.map((b) => b.prop)).toContain('currentWork');
+	expect(plan.bindings.map((b) => b.prop)).toContain('latestNote');
 	expect(plan.bindings.map((b) => b.prop)).not.toContain(bareProp);
 	for (const binding of plan.bindings) {
 		expect(binding.component).toBe(page);
@@ -120,7 +134,7 @@ function collect(root: unknown, found: AstNode[] = []): AstNode[] {
 function attrValues(node: AstNode, name: string): AstNode[] {
 	const value = node.attributes?.find((entry) => entry.name === name)?.value;
 	if (Array.isArray(value)) return value as AstNode[];
-	return value && typeof value === 'object' ? [value as AstNode] : [];
+	return value && typeof value === 'object' ? [value] : [];
 }
 const attrText = (node: AstNode, name: string) =>
 	attrValues(node, name)
@@ -137,27 +151,27 @@ const exprNames = (root: unknown) =>
 		node.type === 'ExpressionTag' && node.expression?.name ? [node.expression.name] : []
 	);
 
-function propDefaults(tree: unknown): Map<string, unknown> {
-	const body =
-		(tree as { instance?: { content: { body: AstNode[] } } | null }).instance?.content.body ?? [];
+function propEntries(declaration: AstNode) {
+	return declaration.init?.callee?.name === '$props' && declaration.id?.type === 'ObjectPattern'
+		? (declaration.id.properties ?? [])
+		: [];
+}
+function propDefaults(tree: unknown) {
 	const defaults = new Map<string, unknown>();
-	for (const statement of body) {
-		if (statement.type !== 'VariableDeclaration') continue;
-		for (const declaration of statement.declarations ?? []) {
-			if (declaration.init?.callee?.name !== '$props') continue;
-			if (declaration.id?.type !== 'ObjectPattern') continue;
-			for (const entry of declaration.id.properties ?? []) {
-				if (!entry.key?.name) continue;
-				const pattern = entry.value as AstNode | undefined;
-				const fallback = pattern?.type === 'AssignmentPattern' ? pattern.right : undefined;
-				defaults.set(entry.key.name, fallback?.type === 'Literal' ? fallback.value : undefined);
-			}
+	for (const declaration of collect(tree)) {
+		for (const entry of propEntries(declaration)) {
+			if (entry.key?.name)
+				defaults.set(entry.key.name, defaultValue(entry.value as AstNode | undefined));
 		}
 	}
 	return defaults;
 }
-
-test('HubTaskDetailPage consumes both distinct props at their sections with existing sample texts', () => {
+function defaultValue(pattern?: AstNode) {
+	return pattern?.type === 'AssignmentPattern' && pattern.right?.type === 'Literal'
+		? pattern.right.value
+		: undefined;
+}
+function checkLegacyProps() {
 	const types = readFileSync(typesPath, 'utf8');
 	const typesFile = ts.createSourceFile(typesPath, types, ts.ScriptTarget.Latest, true);
 	const iface = typesFile.statements.find(
@@ -175,7 +189,9 @@ test('HubTaskDetailPage consumes both distinct props at their sections with exis
 		expect(members.get(prop)?.type?.kind).toBe(ts.SyntaxKind.StringKeyword);
 	}
 	expect(members.has(bareProp)).toBe(false);
-
+}
+test('HubTaskDetailPage consumes both distinct props at their sections with existing sample texts', () => {
+	checkLegacyProps();
 	const tree = parse(readFileSync(page, 'utf8'), { modern: true });
 	const defaults = propDefaults(tree);
 	expect(defaults.get(currentWorkProp)).toBe('Checking navigation at 768px');
