@@ -221,6 +221,7 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 		const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as {
 			status?: string;
 			steps?: Array<Record<string, unknown>>;
+			uiWiring?: { issues?: string[] };
 		};
 		const step = {
 			stepId: 'normalize-stored-proposal',
@@ -231,7 +232,9 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 			issues: plan.issues
 		};
 		receipt.steps = [...(receipt.steps ?? []).filter((s) => s.stepId !== 'normalize-stored-proposal'), step];
-		if (plan.issues.length > 0) receipt.status = 'failed';
+		if (receipt.uiWiring) receipt.uiWiring.issues = plan.issues;
+		const allStepsPassed = receipt.steps.every((s) => s.status === 'passed' || s.status === 'skipped');
+		receipt.status = plan.issues.length === 0 && allStepsPassed ? 'passed' : 'failed';
 		writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n', 'utf8');
 	}
 	return { ok: plan.issues.length === 0, issues: plan.issues };

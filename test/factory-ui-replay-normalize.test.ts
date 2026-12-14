@@ -48,7 +48,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			};
 			writeFileSync(join(dir, 'ui-wiring.json'), JSON.stringify(plan, null, 2));
 			writeFileSync(join(dir, 'plan.json'), JSON.stringify({ uiWiring: plan, sections: [] }, null, 2));
-			writeFileSync(join(dir, 'run-receipt.json'), JSON.stringify({ status: 'passed', steps: [] }, null, 2));
+			writeFileSync(join(dir, 'run-receipt.json'), JSON.stringify({ status: 'failed', steps: [{ stepId: 'save-plan', status: 'passed' }], uiWiring: { issues: plan.issues } }, null, 2));
 
 			const res = replayNormalizePlanRun(dir, process.cwd());
 			expect(res).toEqual({ ok: true, issues: [] });
@@ -56,7 +56,9 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			const saved = JSON.parse(readFileSync(join(dir, 'ui-wiring.json'), 'utf8')) as NormalizablePlan;
 			expect(saved.bindings.find((b) => b.selector === 'nav.ex-crumb a:nth-of-type(2)')?.label).toBe('Project');
 			expect(saved.bindings.find((b) => b.selector === 'nav.ex-crumb a:nth-of-type(5)')?.label).toBe('Part');
-			const receipt = JSON.parse(readFileSync(join(dir, 'run-receipt.json'), 'utf8')) as { steps: Array<{ stepId: string; note?: string; status: string }> };
+			const receipt = JSON.parse(readFileSync(join(dir, 'run-receipt.json'), 'utf8')) as { status: string; uiWiring: { issues: string[] }; steps: Array<{ stepId: string; note?: string; status: string }> };
+			expect(receipt.status).toBe('passed');
+			expect(receipt.uiWiring.issues).toEqual([]);
 			expect(receipt.steps.at(-1)).toMatchObject({
 				stepId: 'normalize-stored-proposal',
 				status: 'passed',
