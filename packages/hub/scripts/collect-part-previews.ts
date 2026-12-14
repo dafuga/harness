@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { collectReceiptPathsUnder, parseVerifiedReceipt } from '../../../src/commands/development-tooling/factory-command/v7PreviewReceipt';
 import { loadAcceptedBuilds, resolveProofDirForReceipt } from './collect-part-previews.builds';
 import { renderComponentClipsFromAcceptedPages } from './collect-part-previews.clips';
+import { renderFactoryCardThumbWebp } from './collect-part-previews.factory-thumb';
 import { cropPageToContent, encodeThumbUnderCap, measureNonBackgroundRatio } from './collect-part-previews.images';
 import type {
 	AcceptedBuildEntry,
@@ -31,7 +32,8 @@ type WritePairFn = (
 	part: string,
 	fullSourcePng: Buffer,
 	thumbMode: 'cover-nw' | 'contain-bg',
-	meta: { scenario: string; state: string; viewport: string; receiptSha256: string; runId?: string; commit?: string }
+	meta: { scenario: string; state: string; viewport: string; receiptSha256: string; runId?: string; commit?: string },
+	thumbOverrideWebp?: Buffer
 ) => Promise<void>;
 
 async function collectAcceptedPageEntry(
@@ -103,12 +105,14 @@ async function collectFactoryPlanSheets(
 			['receipt.json', 'approved.json', 'factory.json'].map((f) => join(dir, f)).find((p) => existsSync(p)) ?? sheetPath;
 		const receiptSha256 = sha256(readFileSync(receiptSource));
 		const rawSheet = readFileSync(sheetPath);
-		await writePair(name, rawSheet, 'contain-bg', {
-			scenario: 'plan-sheet',
-			state: 'plan-sheet',
-			viewport: 'sheet',
-			receiptSha256
-		});
+		const fJson = join(dir, 'factory.json');
+		const steps = existsSync(fJson)
+			? ((JSON.parse(readFileSync(fJson, 'utf8')) as { steps?: Array<{ id?: string; kind?: string }> }).steps ?? [])
+					.filter((s) => typeof s?.id === 'string' && s.id.trim().length > 0)
+					.map((s) => ({ id: s.id!.trim(), kind: typeof s.kind === 'string' ? s.kind : 'code' }))
+			: [];
+		const thumbOverride = steps.length ? (await renderFactoryCardThumbWebp(name, steps)).webp : undefined;
+		await writePair(name, rawSheet, 'contain-bg', { scenario: 'plan-sheet', state: 'plan-sheet', viewport: 'sheet', receiptSha256 }, thumbOverride);
 	}
 }
 
@@ -126,8 +130,8 @@ export async function collectPartPreviews(options: CollectPartPreviewsOptions = 
 	const usedFiles = new Set<string>();
 	const componentTargets: ComponentClipTarget[] = [];
 
-	const writePair: WritePairFn = async (part, fullSourcePng, thumbMode, meta) => {
-		const thumbBuf = await encodeThumbUnderCap(fullSourcePng, thumbMode);
+	const writePair: WritePairFn = async (part, fullSourcePng, thumbMode, meta, thumbOverrideWebp) => {
+		const thumbBuf = thumbOverrideWebp ?? (await encodeThumbUnderCap(fullSourcePng, thumbMode));
 		const fullBuf = await sharp(fullSourcePng).webp({ quality: 85 }).toBuffer();
 		const hash = sha256(thumbBuf);
 		const tag = hash.slice(0, 12);

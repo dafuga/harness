@@ -4,7 +4,10 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { resolveProofDirForReceipt } from '../packages/hub/scripts/collect-part-previews';
-import { encodeThumbUnderCap } from '../packages/hub/scripts/collect-part-previews.images';
+import {
+	buildFactoryCardThumbSvg,
+	renderFactoryCardThumbWebp
+} from '../packages/hub/scripts/collect-part-previews.factory-thumb';
 import {
 	buildV13FactoryDetails,
 	buildV13PartGallery,
@@ -181,7 +184,25 @@ describe('v13ExplorerDetailData', () => {
 		).toEqual([]);
 	});
 
-	test('sample-factory-thumb/full and all list-page *-thumb.webp / factory *-full.webp are uncropped full-height', async () => {
+	test('factory list thumbnails draw 4 boxes + remaining count (>5 steps) or all boxes (<=5) at >=11px while full sheets keep full height', async () => {
+		const buildJson = JSON.parse(readFileSync(resolve(ROOT, 'designs/factories/BuildFactory/factory.json'), 'utf8'));
+		const buildSteps = (buildJson.steps ?? []).map((s: { id: string; kind?: string }) => ({ id: s.id, kind: s.kind }));
+		const buildLayout = buildFactoryCardThumbSvg('BuildFactory', buildSteps);
+		expect(buildLayout.boxCount).toBe(4);
+		expect(buildLayout.remainingCount).toBe(buildSteps.length - 4);
+		expect(buildLayout.minFontSizePx).toBeGreaterThanOrEqual(11);
+		expect(buildLayout.svg).toContain(`+ ${buildSteps.length - 4} more steps`);
+		const fontSizes = [...buildLayout.svg.matchAll(/font-size="(\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+		expect(fontSizes.length).toBeGreaterThan(0);
+		expect(Math.min(...fontSizes)).toBeGreaterThanOrEqual(11);
+
+		// <= 5 steps renders complete with zero remaining line
+		const fiveSteps = Array.from({ length: 5 }, (_, i) => ({ id: `step-${i + 1}`, kind: 'code' }));
+		const fiveLayout = buildFactoryCardThumbSvg('SmallFactory', fiveSteps);
+		expect(fiveLayout.boxCount).toBe(5);
+		expect(fiveLayout.remainingCount).toBe(0);
+		expect(fiveLayout.svg).not.toContain('more step');
+
 		const buildSheet = readFileSync(resolve(ROOT, 'designs/factories/BuildFactory/sheet.png'));
 		const srcMeta = await sharp(buildSheet).metadata();
 		const sampleFull = readFileSync(resolve(ROOT, 'packages/hub/static/part-previews/sample-factory-full.webp'));
@@ -192,7 +213,7 @@ describe('v13ExplorerDetailData', () => {
 		expect(fullMeta.height).toBe(srcMeta.height);
 		expect(thumbMeta.width).toBe(480);
 		expect(thumbMeta.height).toBe(360);
-		const expectedThumb = await encodeThumbUnderCap(buildSheet, 'contain-bg');
+		const { webp: expectedThumb } = await renderFactoryCardThumbWebp('BuildFactory', buildSteps);
 		expect(sampleThumb.equals(expectedThumb)).toBe(true);
 
 		const manifest = JSON.parse(
