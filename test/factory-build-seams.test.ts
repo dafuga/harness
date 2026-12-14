@@ -9,10 +9,19 @@ import { judgeFactoryStep } from '../src/commands/development-tooling/factory-co
 import type { FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
+import {
+	museSubscription,
+	repos as museRepos
+} from './support/factories/factorySubscriptionFixture';
 import { writeRelayFactory } from './support/factories/factoryRunFixture';
 
 const repos = factoryRepos();
-afterEach(() => repos.cleanup());
+afterEach(() => {
+	vi.unstubAllEnvs();
+	vi.restoreAllMocks();
+	museRepos.cleanup();
+	repos.cleanup();
+});
 
 const downstreamPart: FactoryPlannedPart = {
 	unitId: 'u_requeue',
@@ -120,33 +129,24 @@ it('caps runFactory AI steps at muse-ember-1.1 with zero Claude calls and retrie
 	};
 	writeFileSync(planPath, JSON.stringify(spec, null, '\t'));
 
-	const calledModels: string[] = [];
-	let attempts = 0;
-	const modelCaller = vi.fn(async (req: { model: string }) => {
-		calledModels.push(req.model);
-		attempts += 1;
-		if (attempts === 1) {
-			throw Object.assign(new Error('invalid json'), { code: 'E_MUSE_BAD_OUTPUT' });
-		}
-		return { model: req.model, costUsd: 0.005, data: { draft: 'ember draft after retry' } };
-	});
-	const outsideAdapter = vi.fn(async () => ({ commit: 'def456' }));
-
+	const muse = museSubscription(['not JSON', '{"draft":"ember draft after retry"}']);
 	const receipt = await runFactory('Relay', {
 		root,
 		flow: 'main',
 		outDir: 'out',
 		inputs: { goal: 'Ship note', trackerItem: 'it-1' },
 		env: { HARNESS_FACTORY_MAX_MODEL: 'muse-ember-1.1' },
-		modelCaller,
-		outsideAdapter,
+		outsideAdapter: async () => ({ commit: 'def456' }),
 		sleep: async () => undefined
 	});
 
 	expect(receipt.status).toBe('passed');
-	expect(calledModels).toEqual(['muse-ember-1.1', 'muse-ember-1.1']);
-	expect(calledModels.some((m) => m.includes('claude'))).toBe(false);
-	expect(receipt.paidCalls).toBe(1);
+	const calls = muse.read('calls').trim().split('\n');
+	expect(calls).toHaveLength(2);
+	for (const args of calls) expect(args).toContain('exec --model muse-ember-1.1 ');
+	expect(muse.read('input')).toContain('Previous output failed JSON schema validation.');
+	expect(muse.read('other')).toBe('');
+	expect(receipt).toMatchObject({ costUsd: 0, paidCalls: 0 });
 });
 
 it('omits undeclared mock flag from downstream step input and documents mock guard in prompt (#1562)', async () => {
