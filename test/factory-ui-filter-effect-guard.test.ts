@@ -187,6 +187,9 @@ describe('UI local filter effect guard (Tasks 063441 regression + general contra
 			expect(() => loadApprovedFilterRules(dir, undefined, 'broken.json')).toThrow(/invalid JSON/);
 			writeFileSync(join(dir, 'unmapped.json'), JSON.stringify(unknownFilterPlan));
 			expect(() => loadApprovedFilterRules(dir, undefined, 'unmapped.json')).toThrow(/has no allowed values/);
+			writeFileSync(join(dir, 'plan.json'), JSON.stringify({ schemaVersion: 1, name: 'Tasks', uiWiring: TASKS_063441_PLAN }));
+			const loaded = loadApprovedFilterRules(dir, undefined, 'plan.json');
+			expect(loaded.map((r) => r.actionProp)).toEqual(['filterAll', 'filterInProgress', 'filterBlocked', 'filterDone']);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

@@ -105,6 +105,9 @@ export function buildReconstructedBag(params: {
 		'landed-parts': buildLandedPartsEntry(branch, landedTarget, landedPartsOrdered, rebuilt)
 	};
 	if (meta.planCommit) { bag.planCommit = meta.planCommit; bag.from = meta.planCommit; }
+	if (typeof params.expectedInputs?.planPath === 'string' && params.expectedInputs.planPath) {
+		bag.planPath = params.expectedInputs.planPath;
+	}
 	if (meta.planSha256) bag.planSha256 = meta.planSha256;
 	attachRebuiltOutputs(bag, rebuilt, needsFreshModuleTests, stoppedAt, receipt);
 	return { bag, planCommit: meta.planCommit, needsFreshModuleTests };

@@ -104,7 +104,15 @@ export function loadApprovedFilterRules(
 			{ code: 'PART_REVIEW_FAILED', stage: 'render' }
 		);
 	}
-	const planObj = parsed as Parameters<typeof resolvePlanFilterRules>[0];
+	const obj =
+		parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+			? (parsed as Record<string, unknown>)
+			: undefined;
+	const planObj = (
+		obj?.uiWiring && typeof obj.uiWiring === 'object' && !Array.isArray(obj.uiWiring)
+			? obj.uiWiring
+			: obj
+	) as Parameters<typeof resolvePlanFilterRules>[0];
 	const ruleIssues = planFilterRuleIssues(planObj);
 	if (ruleIssues.length) {
 		throw Object.assign(
