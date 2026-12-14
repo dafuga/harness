@@ -110,7 +110,7 @@ function stateFrameSlotMap(bindings: readonly BindingLike[]): ComponentSlotMap {
 		component: comp,
 		containerSelector: 'main',
 		slots: [
-			{ selector: 'main h1', kind: 'title', label: 'Dark #0d1a26 heading ONLY when !hasData (with data render children only)', source: 'title' },
+			{ selector: 'main h2', kind: 'title', label: 'Dark #0d1a26 heading ONLY when !hasData (with data render children only)', source: 'title' },
 			{ selector: 'section.card', kind: 'meta', label: 'One card when !hasData; offline+hasData = children + thin line, no card', source: 'status' },
 			{ selector: 'section.card p', kind: 'body', label: 'Plain-word error/offline text (no status codes or URLs)', source: 'errorMessage', optional: true },
 			{ selector: 'button.btn-retry', kind: 'button', label: 'Try again / Trying... (1 call even on double click)', source: 'fixed:Try again' }

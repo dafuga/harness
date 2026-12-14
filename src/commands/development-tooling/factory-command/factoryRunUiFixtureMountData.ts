@@ -175,6 +175,18 @@ export function mountData(
 		if (!hasChild(fields)) failMount('Missing HubFrame children snippet');
 		props.children = 'Child content';
 		snippets.push('children');
+	} else if (
+		!Object.hasOwn(props, 'children') &&
+		fields.some(
+			(f) =>
+				f.name === 'children' &&
+				(f.type === 'Snippet' ||
+					/\bSnippet\b/.test(f.type) ||
+					((target.endsWith('Frame.svelte') || target.endsWith('Shell.svelte')) && f.type === 'unknown'))
+		)
+	) {
+		props.children = 'Page content';
+		snippets.push('children');
 	}
 	if (
 		!skipShellPathnameDefault &&

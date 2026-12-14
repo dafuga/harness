@@ -102,7 +102,7 @@ export const V12_SAMPLE_FACTORIES = [
 ];
 
 export const HUB_PAGE_STATE_FRAME_BINDINGS: BindingLike[] = [
-	{ kind: 'field', selector: 'main h1', label: 'Page title', component: STATE_FRAME_COMP, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/title/title.ts', moduleSha256: null, definitionSha256: null },
+	{ kind: 'field', selector: 'main h2', label: 'Page title', component: STATE_FRAME_COMP, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/title/title.ts', moduleSha256: null, definitionSha256: null },
 	{ kind: 'field', selector: 'section.card', label: 'Frame status', component: STATE_FRAME_COMP, prop: 'status', factory: 'ui-local', step: 'status', port: 'status', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/status/status.ts', moduleSha256: null, definitionSha256: null },
 	{ kind: 'field', selector: 'main', label: 'Has loaded data', component: STATE_FRAME_COMP, prop: 'hasData', factory: 'ui-local', step: 'has-data', port: 'hasData', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/has-data/has-data.ts', moduleSha256: null, definitionSha256: null },
 	{ kind: 'field', selector: 'section.card p', label: 'Plain-word error message', component: STATE_FRAME_COMP, prop: 'errorMessage', factory: 'ui-local', step: 'error-message', port: 'errorMessage', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/error-message/error-message.ts', moduleSha256: null, definitionSha256: null },
