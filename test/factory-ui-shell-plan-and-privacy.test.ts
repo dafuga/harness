@@ -110,7 +110,8 @@ describe('dynamic privacy check and HubPagesShell v13 plan/topbarActions support
 		};
 
 		const prompt = buildInstructions(plan, false);
-		expect(prompt).toContain('topbarActions?: Snippet');
+		expect(prompt).toContain('Top-bar actions slot (`topbarActions`, typed in `./HubPagesShell.types.ts`');
+		expect(prompt).toContain('{@render topbarActions?.()}');
 		expect(prompt).toContain('Pressing `Escape` while `moreOpen` is true MUST close the menu');
 		expect(prompt).toContain('do NOT include a "Needs you" link yet');
 
