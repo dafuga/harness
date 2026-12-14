@@ -37,9 +37,10 @@ const message = (itemId: string, change: Partial<HomeChatInput> = {}) =>
 		...change
 	}) as HomeChatInput;
 
-type Answer = () => Promise<unknown>;
-
-function links(answers: Answer[], listed: boolean[] | Error = answers.map(() => true)) {
+function links(
+	answers: (() => Promise<unknown>)[],
+	listed: boolean[] | Error = answers.map(() => true)
+) {
 	const made = answers.map((read) => ({
 		request: vi.fn(read),
 		chat: vi.fn(async (input: object) => ({ ...input, status: 'sent' }) as unknown),
@@ -64,7 +65,7 @@ function links(answers: Answer[], listed: boolean[] | Error = answers.map(() => 
 }
 
 const failure =
-	(code: RemoteFailure['code']): Answer =>
+	(code: RemoteFailure['code']): (() => Promise<unknown>) =>
 	async () => {
 		throw new RemoteFailure(code);
 	};
@@ -97,7 +98,7 @@ test.each([
 	['update-app', [failure('method-denied')], [true]],
 	['update-page', [async () => ({ version: 2, status: 'ready' })], [true]],
 	['tracker-unreadable', [async () => ({ version: 1, status: 'unavailable' })], [true]]
-] as [string, Answer[], boolean[] | Error][])(
+] as [string, (() => Promise<unknown>)[], boolean[] | Error][])(
 	'says %s instead of an empty list',
 	async (state, answers, listed) => {
 		expect(await links(answers, listed).service.openAsks()).toEqual({ state });
