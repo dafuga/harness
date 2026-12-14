@@ -20,6 +20,7 @@ import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
+import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
@@ -204,6 +205,14 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 					!cfg.mock && !draft && input.planCommit && input['prepared-targets']
 						? uiTargetApiIssues(root, input.planCommit, input['prepared-targets'], output['ui-part-code'])
 						: [];
+				const fieldIssues =
+					!cfg.mock && !draft && input.planCommit && input['prepared-targets'] && apiIssues.length === 0
+						? uiTargetFieldIssues(root, input.planCommit, input['prepared-targets'], output['ui-part-code'])
+						: [];
+				const moduleIssues =
+					!draft && Array.isArray(input['prepared-targets'])
+						? await uiModuleCheckIssues(input['prepared-targets'], output['ui-part-code'])
+						: [];
 				const unchangedIssues = reusedList.length ? verifyReusedUnchanged(root, reusedList) : [];
 				const issues = [
 					...verifyUi(
@@ -213,7 +222,9 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 						pinnedCatalogProps,
 						reusedPaths
 					),
+					...moduleIssues,
 					...apiIssues,
+					...fieldIssues,
 					...unchangedIssues
 				];
 				return { output, issues };
