@@ -23,6 +23,7 @@ import {
 import { draftReplyCardDefaultBindings, draftReplyCardStates, isDraftReplyCardTarget } from './uiWiringDraftReplyStates';
 import { draftEditorDefaultBindings, draftEditorStates, isDraftEditorTarget } from './uiWiringDraftEditorStates';
 import { agentChatDefaultBindings, agentChatStates, isAgentChatTarget } from './uiWiringAgentChatStates';
+import { isSessionCardTarget, sessionCardDefaultBindings, sessionCardName, sessionCardStates } from './uiWiringSessionCardStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -79,6 +80,8 @@ function normalizePlanStates(
 		const canonical = agentChatStates();
 		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
 	}
+	const sc = sessionCardName(plan.target);
+	if (sc) { const c = sessionCardStates(sc); return { states: c, changed: JSON.stringify(plan.states) !== JSON.stringify(c) }; }
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let changed = false;
 	const states = plan.states.map((st) => {
@@ -111,36 +114,22 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const isTaskDetail = /^(?:Hub)?TaskDetail(?:Page)?$/i.test(plan.target);
 
 	const bindRes0 = normalizePlanBindings(plan, pageComp, isTaskDetail, hasPageHeadingTitle);
+	const canonBindings = isTasksBoardTarget(plan.target)
+		? tasksBoardDefaultBindings()
+		: isDraftReplyCardTarget(plan.target)
+			? draftReplyCardDefaultBindings()
+			: isDraftEditorTarget(plan.target)
+				? draftEditorDefaultBindings()
+				: isAgentChatTarget(plan.target)
+					? agentChatDefaultBindings()
+					: sessionCardName(plan.target)
+						? sessionCardDefaultBindings(sessionCardName(plan.target)!)
+						: null;
 	const bindRes = isHubPagesShellTarget(plan.target)
-		? (() => {
-				const sh = ensureHubPagesShellBindings(bindRes0.bindings);
-				return { bindings: sh.bindings, changed: bindRes0.changed || sh.changed };
-			})()
-		: isTasksBoardTarget(plan.target)
-			? (() => {
-					const canon = tasksBoardDefaultBindings();
-					const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
-					return { bindings: canon, changed: bindRes0.changed || changed };
-				})()
-			: isDraftReplyCardTarget(plan.target)
-				? (() => {
-						const canon = draftReplyCardDefaultBindings();
-						const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
-						return { bindings: canon, changed: bindRes0.changed || changed };
-					})()
-				: isDraftEditorTarget(plan.target)
-					? (() => {
-							const canon = draftEditorDefaultBindings();
-							const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
-							return { bindings: canon, changed: bindRes0.changed || changed };
-						})()
-					: isAgentChatTarget(plan.target)
-						? (() => {
-								const canon = agentChatDefaultBindings();
-								const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
-								return { bindings: canon, changed: bindRes0.changed || changed };
-							})()
-					: bindRes0;
+		? (() => { const sh = ensureHubPagesShellBindings(bindRes0.bindings); return { bindings: sh.bindings, changed: bindRes0.changed || sh.changed }; })()
+		: canonBindings
+			? { bindings: canonBindings, changed: bindRes0.changed || JSON.stringify(bindRes0.bindings) !== JSON.stringify(canonBindings) }
+			: bindRes0;
 	const designRes = normalizePlanDesign(plan, pageComp);
 	const stateRes = normalizePlanStates(designRes.plan, pageComp, isTaskDetail, hasPageHeadingTitle);
 
@@ -148,7 +137,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const withParams = ensureRouteParamBindings(cleaned.plan);
 	const finalPlan = withParams.plan as T;
 	let filterChanged = normalizeScheduledPlan(finalPlan, pageComp);
-	if ((isTasksBoardTarget(finalPlan.target) || isDraftReplyCardTarget(finalPlan.target) || isDraftEditorTarget(finalPlan.target) || isAgentChatTarget(finalPlan.target)) && Array.isArray(finalPlan.inventory)) {
+	if ((isTasksBoardTarget(finalPlan.target) || isDraftReplyCardTarget(finalPlan.target) || isDraftEditorTarget(finalPlan.target) || isAgentChatTarget(finalPlan.target) || isSessionCardTarget(finalPlan.target)) && Array.isArray(finalPlan.inventory)) {
 		const allowed = new Set(finalPlan.bindings.map((b) => b.selector));
 		const filtered = finalPlan.inventory.filter((i) => allowed.has(i.selector));
 		if (filtered.length !== finalPlan.inventory.length) {
