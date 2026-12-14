@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadPlansLinked",
+  "summary": "Reads visible plans on Daniel's Mac via guardHidden (all 9 exclusions by agent or project plus descendants: personal, dad, family, doc, claire, boating, coach, life-coach, recruiting) + readShownPlans + readPlans over the narrow encrypted homePlans RPC (strictly { version: 1 }, never homeSnapshot). Filtering runs before any counts or timestamps. Runs ONLY on the Mac and in the browser (LinkedReadsService.plans / parsePlans adds unreadable only in browser). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext. The web server, hooks, Relay and D1 NEVER see plaintext. Each Mac read verifies the current grant and applies the full hidden-item guard to agents and projects, descendants and quotes. Every total is counted after it. A hidden target gets the same reply as an unknown one. An unreadable guard refuses the read.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readPlans(items)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readPlans",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-plans-linked",
+      "summary": "Validate empty input {} (reject unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadPlansLinked' }) on host:mac (guardHidden first on all 9 agent/project exclusions + descendants before counts/times, backed by readShownPlans + readPlans, narrow homePlans { version: 1 }, never homeSnapshot), and return HomeReadResult<HomePlansRead>: { status: 'unavailable' } alone on source/guard failure OR { status: 'ready', plans: HomePlan[], total, readAt, changedAt } (max 65 newest plans, max 12 open-first steps per plan, no planning/docs). Browser parsePlans adds unreadable only there. NEVER reachable from web server or Relay Worker.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "status",
+        "plans",
+        "total",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when Tracker loaded on the Mac, 'unavailable' when Tracker could not be read."
+      },
+      {
+        "name": "plans",
+        "type": "HomePlan[] | undefined",
+        "description": "Up to 65 newest visible HomePlan rows ({ id, title, project: string|null, state: draft|in-review|approved|in-progress|done, stage?, total, done, steps: { id, title, done }[] (max 12 open-first), updatedAt }; no planning/docs; all 9 agent/project exclusions + descendants filtered first)."
+      },
+      {
+        "name": "total",
+        "type": "number | undefined",
+        "description": "Post-guard total count of visible plans before 65 cap (excluding CoS chat); required when status is 'ready', omitted when 'unavailable'."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 timestamp when the Mac read Tracker; required when status is 'ready', omitted when 'unavailable'."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 newest cleaned item timestamp or epoch; required when status is 'ready', omitted when 'unavailable'."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "Unexpected input keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the encrypted device connection."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an encrypted homePlans request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading filtered plans via readShownPlans + readPlans on the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', plans, total, readAt, changedAt }."
+      },
+      {
+        "id": "unavailable",
+        "description": "Mac could not read Tracker; returned { status: 'unavailable' }."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated caller, or unreachable Mac."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-plans-linked"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "plans-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "tracker-null"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-plans-linked",
+      "steps": [
+        "read-plans-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeReadPlansLinked via createHomeReads; browser decrypts and shapes via LinkedReadsService.plans(). Zero plaintext reaches web server or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Tracker unreadable or unreachable Mac.",
+      "handling": "Return { status: 'unavailable' } or MAC_UNREACHABLE without fabricating plans or exposing hidden plan counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "readPlans",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readPlans.ts",
+      "fields": [
+        "status",
+        "plans",
+        "total",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadAgentsLinked",
+  "summary": "Narrow linked read for homeAgents({ version: 1 }) ONLY (never homeSnapshot or full /items). Delegates to createHomeReads.homeAgents (withDetails(fetcher, shared, readAgents, false) per #2041 + #2042 freshness: fresh /home-items + /hidden-items, selected /home-details with second guard, re-project after cleaning items AND runs, returning { status: 'unavailable' } on changed selection, missing/malformed guard, or unreadable Tracker). Enforces full hidden-item guard on the Mac by BOTH project AND agent (including descendants, deleted/sensitive/ignored/personal, and hidden runs on visible agents) with zero count or hint. Runs ONLY on the Mac and browser; zero plaintext reaches web server (+server.ts, hooks, Relay Worker) or D1, and no real data appears in receipts. The web server, hooks, Relay and D1 NEVER see plaintext. Each Mac read verifies the current grant and applies the full hidden-item guard to agents and projects, descendants and quotes. Every total is counted after it. A hidden target gets the same reply as an unknown one. An unreadable guard refuses the read.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "createHomeReads.homeAgents (withDetails(fetcher, shared, readAgents, false))"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readAgents",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-agents-linked",
+      "summary": "Validate strict empty input {} (reject unexpected keys as INVALID_INPUT; envelope version: 1 is handled by createHomeReads). Invoke one granted deps.tracker('read', { operation: 'ReadAgentsLinked' }) on the Mac delegating to createHomeReads.homeAgents (#2041+#2042 fresh /home-items + /hidden-items + selected /home-details with second guard, guarding items AND runs by BOTH project and agent with zero count or hint, never homeSnapshot). Return ONLY HomeReadResult<HomeAgentsRead>: { status: 'ready', agents: HomeAgent[] (0..50 rows after guard, sorted needs-you -> working -> idle -> offline then name, Chief of Staff display name for cos), total: number (post-guard visible count before slice, 0..100000), readAt: ISO UTC, changedAt: latest visible updated_at or epoch if empty } or { status: 'unavailable' } without other fields (browser parseAgents adds unreadable only there). Security boundary: Mac + browser only; zero plaintext on web server/D1/relay; no real data in receipts.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "status",
+        "agents",
+        "total",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when guarded Mac read succeeded, 'unavailable' (without other fields) when guard missing/malformed, selection changed mid-read, or Tracker unreadable."
+      },
+      {
+        "name": "agents",
+        "type": "HomeAgent[] | undefined",
+        "description": "0..50 visible HomeAgent rows (hubHome.types.ts: id, name, task, since, state, sessions, tasks[<=5], subAgents, itemId, machine, model, question, runId?, taskType?, options?, confirm?, messages) AFTER project+agent hidden guard; sorted needs-you, working, idle, offline then name; Chief of Staff for cos."
+      },
+      {
+        "name": "total",
+        "type": "number | undefined",
+        "description": "Post-guard integer count (0..100000) of all visible agents/projects before the 50-row slice."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 UTC timestamp when the Mac read Tracker."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 UTC latest visible updated_at timestamp (epoch 1970-01-01T00:00:00.000Z if empty)."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "Unexpected input keys are supplied (step input must be strict {})."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the encrypted device connection (transport only)."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection (transport only)."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an encrypted homeAgents({ version: 1 }) request."
+      },
+      {
+        "id": "reading",
+        "description": "Running fresh /home-items + /hidden-items + guarded /home-details via createHomeReads.homeAgents on the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', agents: HomeAgent[], total, readAt, changedAt }."
+      },
+      {
+        "id": "unavailable",
+        "description": "Guard missing/malformed, selection changed, or Tracker unreadable; returned { status: 'unavailable' } without other fields."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input (INVALID_INPUT) or transport-level UNAUTHENTICATED/MAC_UNREACHABLE."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-agents-linked"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "agents-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "tracker-null"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-agents-linked",
+      "steps": [
+        "read-agents-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeReadAgentsLinked via createHomeReads.homeAgents (#2041+#2042 guarded items+runs by project and agent, never homeSnapshot); browser decrypts and shapes via LinkedReadsService.agents()/parseAgents. Zero plaintext reaches web server or D1; no real data in receipts."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Guard missing/malformed, mid-read selection change, Tracker unreadable, or unreachable Mac.",
+      "handling": "Fail closed: return { status: 'unavailable' } without other fields (or transport MAC_UNREACHABLE), never fabricating agents or leaking hidden counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "readAgents",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readAgents.ts",
+      "fields": [
+        "status",
+        "agents",
+        "total",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

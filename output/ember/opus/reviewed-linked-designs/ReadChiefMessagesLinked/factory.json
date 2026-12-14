@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadChiefMessagesLinked",
+  "summary": "Reads the latest 20 encrypted homeChiefMessages for the verified linked owner on the Mac host, filters hidden items, and returns ready messages or unavailable without sending plaintext to the web server. The web server, hooks, Relay and D1 NEVER see plaintext. Each Mac read verifies the current grant and applies the full hidden-item guard to agents and projects, descendants and quotes. Every total is counted after it. A hidden target gets the same reply as an unknown one. An unreadable guard refuses the read.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "homeChiefMessages"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1,
+    "onCap": "stop"
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readChiefMessages",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-chief-messages-linked",
+      "summary": "Accept {} only, reject unexpected keys with INVALID_INPUT before calling deps.tracker('read', { operation: 'ReadChiefMessagesLinked' }) once. Mac adapter uses createHomeReads.homeChiefMessages({version:1}), strips transport version, then readShownChat + guardHidden.clean + readChiefMessages, filtering hidden items, descendants and quotes including private agents and projects on Mac. Keep latest 20 oldest first including receipt status, messageId, reason and replyTo; ready returns exactly status:'ready', messages:HomeMessage[], readAt and changedAt ISO strings, with empty ready as []. Guard or Tracker failure returns only {status:'unavailable'}. Browser LinkedReadsService.chiefMessages decrypts and parses; never send plaintext to web server (+server.ts, hooks, Relay Worker) or D1, and never log message text. No broad snapshot or writes, no progress, agent chat, totals or hidden hints.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "status",
+        "messages",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ],
+      "failurePolicy": "stop"
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "Unavailable carries no other keys."
+      },
+      {
+        "name": "messages",
+        "type": "HomeMessage[] | undefined",
+        "description": "On ready, at most 20 visible messages, oldest first."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "On ready, ISO UTC time of the read."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "On ready, ISO UTC time of the last visible change."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "Input is not exactly {} or contains unexpected keys; rejected before calling deps.tracker('read', { operation: 'ReadChiefMessagesLinked' })."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "invalid-input"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the verified linked owner request."
+      },
+      {
+        "id": "ready",
+        "description": "Ready with latest 20 messages oldest first, or [] when empty, plus readAt and changedAt."
+      },
+      {
+        "id": "unavailable",
+        "description": "Guard or Tracker failure; returns only {status:'unavailable'}."
+      },
+      {
+        "id": "invalid-input",
+        "description": "Rejected with INVALID_INPUT for unexpected input keys."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "invalid-input",
+        "on": "Unexpected input keys rejected with INVALID_INPUT before Tracker read"
+      },
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "Mac adapter returns filtered homeChiefMessages for verified linked owner"
+      },
+      {
+        "from": "waiting",
+        "to": "unavailable",
+        "on": "Guard or Tracker failure"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-chief-messages",
+      "steps": [
+        "read-chief-messages-linked"
+      ],
+      "description": "Reads encrypted homeChiefMessages only via host:mac, filters hidden items, descendants and quotes on Mac, and returns ready or unavailable without sending plaintext to the web server or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Guard or Tracker failure",
+      "handling": "Return only {status:'unavailable'} with no messages, progress, totals or hidden hints."
+    },
+    {
+      "action": "read-chief-messages-linked",
+      "failure": "Unexpected input keys",
+      "handling": "Reject with INVALID_INPUT before calling deps.tracker('read', { operation: 'ReadChiefMessagesLinked' })."
+    },
+    {
+      "action": "read-chief-messages-linked",
+      "failure": "Unverified or unlinked owner",
+      "handling": "Return only {status:'unavailable'}; only verified linked owner may read."
+    }
+  ],
+  "data": [
+    {
+      "name": "homeChiefMessages",
+      "owner": "host:mac adapter",
+      "fields": [
+        "status",
+        "messages",
+        "readAt",
+        "changedAt",
+        "messageId",
+        "reason",
+        "replyTo",
+        "receipt status"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadTaskDetailLinked",
+  "summary": "Narrow linked read for homeTaskDetail({ version: 1, itemId }) ONLY (never homeSnapshot, never direct unguarded readTaskDetail). Delegates via createHomeReads -> readShownTask + current #2042 guardHidden (by BOTH agent and project including descendants) + readTaskDetail over the encrypted device connection. Unknown and hidden items return IDENTICAL { status: 'ready', task: null, readAt, changedAt: '1970-01-01T00:00:00.000Z' } with zero count or hint; guard unreadable returns { status: 'unavailable' } even if the item exists. Runs ONLY on Mac and browser; zero plaintext reaches web server (+server.ts, hooks, Relay Worker) or D1; no real data in receipts. The web server, hooks, Relay and D1 NEVER see plaintext. Each Mac read verifies the current grant and applies the full hidden-item guard to agents and projects, descendants and quotes. Every total is counted after it. A hidden target gets the same reply as an unknown one. An unreadable guard refuses the read.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "createHomeReads.homeTaskDetail (readShownTask + guardHidden + readTaskDetail)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readTaskDetail",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-task-detail-linked",
+      "summary": "Validate exact { itemId: string } matching /^[a-z0-9-]{1,200}$/i with NO trimming and NO extra fields (throw INVALID_INPUT BEFORE any tracker:read action; envelope version: 1 is handled at RPC only). Invoke one granted deps.tracker('read', { operation: 'ReadTaskDetailLinked', itemId }) on the Mac via createHomeReads -> readShownTask + current #2042 guardHidden (agent AND project including descendants) + readTaskDetail (never homeSnapshot, never direct unguarded readTaskDetail). Return ONLY the discriminated union { status: 'ready', task: { card: HomeTaskCard, notes: HomeBoardNote[] (latest 20 non-automated notes newest first, max 1000 chars each), ask: HomeOpenAsk | null } | null, readAt: ISO UTC, changedAt: ISO UTC } OR { status: 'unavailable' } without other fields. Unknown and hidden items MUST return identical task: null and changedAt: '1970-01-01T00:00:00.000Z' with zero count or hint; guard unreadable MUST return { status: 'unavailable' } even if item exists. Security boundary: Mac + browser only; zero plaintext on web server/D1/relay; no real data in receipts.",
+      "kind": "code",
+      "inputs": [
+        "itemId"
+      ],
+      "outputs": [
+        "status",
+        "task",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "itemId",
+        "type": "string",
+        "description": "Exact Tracker item identifier matching /^[a-z0-9-]{1,200}$/i (no trimming, no extra keys; INVALID_INPUT before action)."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when guarded Mac read succeeded, 'unavailable' (without other fields) when guard unreadable or Tracker could not be read (even if item exists)."
+      },
+      {
+        "name": "task",
+        "type": "{ card: HomeTaskCard; notes: HomeBoardNote[]; ask: HomeOpenAsk | null } | null | undefined",
+        "description": "Visible task detail (latest 20 non-automated notes newest first, max 1000 chars each), or null identically for unknown and hidden items (zero count or hint)."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 UTC timestamp when the Mac read Tracker."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 UTC latest change timestamp, or '1970-01-01T00:00:00.000Z' identically when task is null (unknown or hidden)."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "itemId fails /^[a-z0-9-]{1,200}$/i (no trimming) or unexpected input keys are supplied (rejected before tracker:read)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session or grant on the encrypted device connection (transport only)."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection (transport only)."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an encrypted homeTaskDetail({ version: 1, itemId }) request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading one guarded task via createHomeReads -> readShownTask + guardHidden + readTaskDetail on the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', task, readAt, changedAt } (task: null and epoch changedAt identically for unknown or hidden)."
+      },
+      {
+        "id": "unavailable",
+        "description": "Guard unreadable or Tracker could not be read; returned { status: 'unavailable' } without other fields."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected INVALID_INPUT before action, or transport-level UNAUTHENTICATED/MAC_UNREACHABLE."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-task-detail-linked"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "task-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "tracker-null"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-task-detail-linked",
+      "steps": [
+        "read-task-detail-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeReadTaskDetailLinked via createHomeReads -> readShownTask + #2042 guardHidden + readTaskDetail (never homeSnapshot); browser decrypts and shapes via LinkedReadsService.taskDetail(itemId)/parseTaskDetail. Zero plaintext reaches web server or D1; no real data in receipts."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Guard unreadable, Tracker unreadable, unknown/hidden item, or unreachable Mac.",
+      "handling": "Return identical task: null + epoch changedAt for unknown/hidden with zero hint; return { status: 'unavailable' } without other fields when guard or Tracker is unreadable (even if item exists), or transport MAC_UNREACHABLE."
+    }
+  ],
+  "data": [
+    {
+      "name": "readTaskDetail",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readTaskDetail.ts",
+      "fields": [
+        "status",
+        "task",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
