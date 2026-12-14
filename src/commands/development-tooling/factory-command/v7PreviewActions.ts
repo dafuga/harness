@@ -67,6 +67,18 @@ export function classifyV7Action(binding: V7PlanActionBinding): V7ClassifiedActi
 		return { ...base, kind: 'operation', method: 'POST', path: '/api/auth/logout' };
 	}
 
+	if (binding.factory === 'OpenAgentChat') {
+		return { ...base, kind: 'operation', method: 'POST', path: '/api/hub-home/chat' };
+	}
+
+	if (binding.factory === 'OpenTaskChat') {
+		return { ...base, kind: 'operation', method: 'POST', path: '/api/tasks/:id/chat' };
+	}
+
+	if (binding.factory === 'SubmitAnswer') {
+		return { ...base, kind: 'operation', method: 'POST', path: '/api/hub-home/chat' };
+	}
+
 	if (binding.factory === 'ui-local' && binding.step === 'open-native') {
 		return {
 			...base,
