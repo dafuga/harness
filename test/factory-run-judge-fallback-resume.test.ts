@@ -169,7 +169,8 @@ describe('judge Hydrogen fallback on E_MODEL_LIMIT and limit-only resume', () =>
 			['test-part-and-eye-review', 'passed'],
 			['finish-build', 'passed']
 		]);
-		expect(existsSync(join(outDir, 'resume-state.json'))).toBe(false);
+		// Completed runs retain resume-state.json so --resume --from test-part-and-eye-review can reopen them (5b94cac87f0).
+		expect(existsSync(join(outDir, 'resume-state.json'))).toBe(true);
 	});
 
 	it('refuses --resume when the prior failure was not a model limit', async () => {

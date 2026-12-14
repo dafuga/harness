@@ -209,10 +209,10 @@ it('planUi preserves proved live endpoints when canonical API is absent and flag
 		...(b.kind === 'route' ? { href: b.route ?? b.step } : { field: b.prop })
 	}));
 	const livePlan = planUi(root, 'HubProjectsPage', projInv, { bindings: projects, states: allStates });
+	// ProjectCard is already composed via correctCollectionBindings (c2d8601b75b); only PageHeading is missing here.
 	expect(livePlan.issues).toEqual([
-			expect.stringContaining('must compose catalog component PageHeading'),
-			expect.stringContaining('must compose catalog component ProjectCard')
-		]);
+		expect.stringContaining('must compose catalog component PageHeading')
+	]);
 	expect(livePlan.bindings.find((b) => b.prop === 'projects')).toMatchObject({
 		factory: 'ListProjects',
 		apiRequest: 'GET /api/projects'

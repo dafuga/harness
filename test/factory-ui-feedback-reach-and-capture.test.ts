@@ -86,7 +86,7 @@ test('multi-action reach (actions[], expectDisabledAfter, drag, payload value eq
 			window.addEventListener('mouseup', async () => {
 				if (!dragging) return;
 				dragging = false;
-				captured = await callAction('cropScreenshot', { x: 0.15, y: 0.2, w: 0.85, h: 0.5 });
+				captured = await callAction('cropScreenshot', { x: 0.15, y: 0.2, width: 0.85, height: 0.5 });
 				cropBox.style.display = 'block';
 				cropBox.textContent = 'cropped';
 			});
@@ -94,7 +94,7 @@ test('multi-action reach (actions[], expectDisabledAfter, drag, payload value eq
 				if (sendingInFlight) return;
 				sendingInFlight = true;
 				syncSend();
-				void callAction('submitFeedback', { screenshot: captured, note: note.value, path: '/tasks' });
+				void callAction('submitFeedback', { screenshot: captured, note: note.value, path: '/preview/tasks' });
 			});
 			document.querySelector('.extra').addEventListener('click', () => {
 				callAction('undeclaredOp');

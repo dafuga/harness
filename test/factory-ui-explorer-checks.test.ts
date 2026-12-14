@@ -37,12 +37,12 @@ test('bad case ProjectParts 014029: catches wrong active Factories tab, bare sec
 	expect(issues.some((i) => i.includes('hardcoded sample text ("Harness")'))).toBe(true);
 });
 
-test('good ProjectParts source: no active tab, all 3 empty sentences, dynamic projectId crumb', () => {
+test('good ProjectParts source: no active tab, all 3 empty sentences, dynamic projectName crumb', () => {
 	const goodSrc = `<script lang="ts">let { overview } = $props();</script>
 <main>
   <nav class="ex-crumb" aria-label="Breadcrumb">
     <a href="/projects">Projects</a>
-    <a href={\`/projects/\${encodeURIComponent(overview.projectId)}\`}>{overview.projectId}</a>
+    <a href={\`/projects/\${encodeURIComponent(overview.projectId)}\`}>{overview?.projectName || 'Project'}</a>
     <a href={\`/projects/\${encodeURIComponent(overview.projectId)}/parts\`} aria-current="page">Parts</a>
   </nav>
   <nav class="ex-tabs" aria-label="Explorer sections">

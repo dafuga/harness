@@ -92,7 +92,8 @@ test('stage + loadUiPartRemoteStage preserves bound context and refuses tampered
 	const loaded = loadUiPartRemoteStage(stageRemote(), {
 		planCommit: input.planCommit,
 		part: input.part,
-		target: input.target
+		target: input.target,
+		allowVitestTesterFallback: true
 	});
 	expect(loaded.request).toMatchObject(boundContext);
 	expect(loaded.manifest).toEqual(staged.manifest);

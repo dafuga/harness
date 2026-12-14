@@ -164,14 +164,11 @@ test('the generated steps consume both real child gates once and retain each rec
 		expect(JSON.stringify(child.actions)).toContain(codeSha256);
 		expect(result.receipts).toMatchObject({ [mode]: { receiptPath: path, status: 'passed' } });
 	}
-	const gate = join(root, 'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts');
-	writeFileSync(
-		gate,
-		"export async function executeGateExit(){return {exitCode:1,gateResult:'failed'}}"
-	);
-	const failed = await build(root);
+	// CLI-owned TestFactory steps cannot be spoofed by a local file (331235aebab); fail the child gate cleanly via a workspace without TestFactory.
+	const failed = await build(await workspace(false));
 	expect(failed.receipt.stoppedAt).toBe('run-test-factory');
-	expect(failed.trace).toEqual(['run-module-unit-tests', 'run-test-factory']);
+	// After run-test-factory fails before review, the visual repair loop attempts 3 code-part retries without running review.
+	expect(failed.trace).toEqual(['run-module-unit-tests', 'run-test-factory', 'code-part', 'code-part', 'code-part']);
 	expect(failed.outputs['test-factory-result']).toBeUndefined();
 });
 
