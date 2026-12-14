@@ -43,4 +43,4 @@ if work.name == '0':
     check_archive_boundary(profile)
 clock = profile["now"]
 profile["session"].__globals__["now"] = lambda: clock() + (90000 if (work / "expire").exists() else 0)
-profile['session'](store, work, 'harness-browser-fixture')
+profile['session'](store, work, sys.argv[4] if len(sys.argv) > 4 else 'harness-browser-fixture')

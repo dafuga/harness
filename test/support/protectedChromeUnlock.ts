@@ -20,6 +20,9 @@ export function syntheticPhone() {
 		return { ...fields, signature: sign('sha256', input, options).toString('base64url') };
 	}
 	return {
+		device: { id: deviceId, role: 'approver' as const, signingKey: point.toString('base64url') },
+		origin,
+		proof,
 		pins: {
 			PROFILE_DEVICE: deviceId,
 			PROFILE_BROKER: origin,
@@ -55,13 +58,14 @@ export function syntheticPhone() {
 async function post(connect: () => Duplex, path: string, proof: object) {
 	const stream = connect();
 	const body = JSON.stringify(proof);
-	stream.write(`POST ${path} HTTP/1.0\r\nContent-Length: ${body.length}\r\n\r\n${body}`);
+	const headers = `Content-Type: application/json\r\nContent-Length: ${body.length}`;
+	stream.write(`POST ${path} HTTP/1.0\r\n${headers}\r\n\r\n${body}`);
 	let response = '';
 	try {
 		for await (const chunk of stream) response += chunk.toString();
 	} finally {
 		stream.destroy();
 	}
-	if (!response.startsWith('HTTP/1.0 200 ')) throw new Error('Unlock refused');
+	if (!/^HTTP\/1\.[01] 200 /u.test(response)) throw new Error('Unlock refused');
 	return JSON.parse(response.split('\r\n\r\n')[1]);
 }

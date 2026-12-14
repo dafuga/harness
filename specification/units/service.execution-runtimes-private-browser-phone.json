@@ -25,6 +25,7 @@
 			"PrivateBrowserFieldScope",
 			"PrivateBrowserPhoneOffer",
 			"PrivateBrowserPhoneConfig",
+			"PrivateBrowserPhoneRoutes",
 			"PendingPhoneOffer"
 		]
 	},

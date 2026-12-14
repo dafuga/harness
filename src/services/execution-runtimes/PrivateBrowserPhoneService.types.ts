@@ -1,6 +1,7 @@
 // @harness-uid u_xwkimz47da
 import type { VaultRunnerKey } from '../../adapters/accounts-access/VaultSealAdapter.types';
 import type { VaultDeviceRepository } from '../../repositories/accounts-access/VaultDeviceRepository';
+import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import type { PrivateBrowserGateService } from './PrivateBrowserGateService';
 
 export interface PrivateBrowserFieldScope {
@@ -37,6 +38,14 @@ export interface PrivateBrowserPhoneConfig {
 		plaintext: Buffer,
 		signal: AbortSignal
 	): Promise<void>;
+}
+
+/** What the phone listener serves. The unlock relay answers first while a profile is locked. */
+export interface PrivateBrowserPhoneRoutes {
+	challenge(proof: VaultProof): object | Promise<object>;
+	signedOffer(proof: VaultProof): object | Promise<object>;
+	submit(proof: VaultProof): Promise<boolean>;
+	grantViewer(proof: VaultProof): boolean;
 }
 
 export interface PendingPhoneOffer {

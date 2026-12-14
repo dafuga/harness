@@ -133,15 +133,16 @@ function fixtureField(fields?: string[]) {
 	};
 }
 
+interface ExecutorIngress extends Pick<PrivateBrowserExecutorOptions, 'phonePort' | 'container'> {
+	origin: string;
+	cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;
+}
+
 export async function privateBrowserExecutorFixture(
 	state: string,
 	device: { id: string; signingKey: string },
 	fields?: string[],
-	ingress: {
-		origin: string;
-		phonePort?: number;
-		cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;
-	} = { origin }
+	ingress: ExecutorIngress = { origin }
 ) {
 	const socketPath = join(state, 'native', 'broker.sock');
 	const agentSocket = join(state, 'native-agent.sock');
@@ -159,6 +160,7 @@ export async function privateBrowserExecutorFixture(
 		origin: ingress.origin,
 		privateBrowserExecutor: {
 			phonePort: ingress.phonePort,
+			container: ingress.container,
 			cleanup: {
 				revokeInput: async () => undefined,
 				disposeForm: async () => {

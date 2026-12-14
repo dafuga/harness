@@ -1,0 +1,220 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.execution-runtimes-protected-browser",
+	"uid": "u_xpkmgz5o54",
+	"kind": "adapter",
+	"title": "ProtectedBrowserAdapter",
+	"responsibility": "Run the confined Chrome container whose volume holds only ciphertext, and reach its unlock socket through docker exec.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/adapters/execution-runtimes/ProtectedBrowserAdapter.ts",
+			"src/adapters/execution-runtimes/ProtectedBrowserAdapter.types.ts"
+		],
+		"symbols": [
+			"ProtectedBrowserAdapter",
+			"ProtectedBrowserAdapter.constructor",
+			"ProtectedBrowserAdapter.start",
+			"ProtectedBrowserAdapter.connect",
+			"ProtectedBrowserAdapter.running",
+			"ProtectedBrowserAdapter.stop",
+			"ProtectedBrowserConfig",
+			"ProtectedBrowserConfig"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ProtectedBrowserAdapter.constructor.config",
+				"type": "ProtectedBrowserConfig",
+				"required": true,
+				"description": "Profile, image, engine socket, credential-free Docker config, seccomp file and broker origin."
+			},
+			{
+				"name": "ProtectedBrowserAdapter.constructor.host",
+				"type": "ContainerBrowserHost",
+				"required": false,
+				"description": "Docker runner for that engine; tests supply a fake one."
+			},
+			{
+				"name": "ProtectedBrowserAdapter.start.approver",
+				"type": "VaultDevice",
+				"required": true,
+				"description": "The enrolled phone whose signature the locked container will require."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ProtectedBrowserAdapter.start",
+				"type": "Promise<void>",
+				"description": "Resolves once the locked container is waiting for the phone."
+			},
+			{
+				"name": "ProtectedBrowserAdapter.connect",
+				"type": "Duplex",
+				"description": "One private pipe to the waiting container’s unlock socket."
+			},
+			{
+				"name": "ProtectedBrowserAdapter.running",
+				"type": "Promise<boolean>",
+				"description": "Whether the container is running now."
+			},
+			{
+				"name": "ProtectedBrowserAdapter.stop",
+				"type": "Promise<boolean>",
+				"description": "True only when a container existed and saved its profile before exiting. The volume is kept."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "The container did not start, or never asked for its unlock."
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "ProtectedBrowserAdapter.start",
+				"inputs": [
+					{
+						"name": "ProtectedBrowserAdapter.start.approver",
+						"type": "VaultDevice",
+						"required": true,
+						"description": "The enrolled phone whose signature the locked container will require."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ProtectedBrowserAdapter.start",
+						"type": "Promise<void>",
+						"description": "Resolves once the locked container is waiting for the phone."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ProtectedBrowserAdapter.connect",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ProtectedBrowserAdapter.connect",
+						"type": "Duplex",
+						"description": "One private pipe to the waiting container’s unlock socket."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ProtectedBrowserAdapter.running",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ProtectedBrowserAdapter.running",
+						"type": "Promise<boolean>",
+						"description": "Whether the container is running now."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ProtectedBrowserAdapter.stop",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "ProtectedBrowserAdapter.stop",
+						"type": "Promise<boolean>",
+						"description": "True only when a container existed and saved its profile before exiting. The volume is kept."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": [
+			{
+				"name": "ProtectedBrowserAdapter.constructor",
+				"inputs": [
+					{
+						"name": "ProtectedBrowserAdapter.constructor.config",
+						"type": "ProtectedBrowserConfig",
+						"required": true,
+						"description": "Profile, image, engine socket, credential-free Docker config, seccomp file and broker origin."
+					},
+					{
+						"name": "ProtectedBrowserAdapter.constructor.host",
+						"type": "ContainerBrowserHost",
+						"required": false,
+						"description": "Docker runner for that engine; tests supply a fake one."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ProtectedBrowserAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "adapter.execution-runtimes-container-browser",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-container-browser-adapter-container-browser-args",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "adapter.execution-runtimes-container-browser-adapter-docker-host",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.accounts-access-vault-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.execution-runtimes-private-browser-unlock",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/execution-runtimes/ProtectedBrowserAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/execution-runtimes/ProtectedBrowserAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -21,6 +21,8 @@
 			"VaultDeviceRepository.issueSigned",
 			"VaultDeviceRepository.authenticate",
 			"VaultDeviceRepository.authenticateDecision",
+			"VaultDeviceRepository.approverDevice",
+			"VaultDeviceRepository.isSigned",
 			"VaultChallenge",
 			"VaultDevice",
 			"VaultDevice",
@@ -108,6 +110,24 @@
 				"type": "VaultApprovalBinding",
 				"required": true,
 				"description": "The scope the broker recorded for the request."
+			},
+			{
+				"name": "VaultDeviceRepository.approverDevice.deviceId",
+				"type": "string",
+				"required": true,
+				"description": "An enrolled approver."
+			},
+			{
+				"name": "VaultDeviceRepository.isSigned.path",
+				"type": "string",
+				"required": true,
+				"description": "The route the proof was signed for."
+			},
+			{
+				"name": "VaultDeviceRepository.isSigned.proof",
+				"type": "VaultProof",
+				"required": true,
+				"description": "The device proof to check."
 			}
 		],
 		"outputs": [
@@ -341,6 +361,52 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "VaultDeviceRepository.approverDevice",
+				"inputs": [
+					{
+						"name": "VaultDeviceRepository.approverDevice.deviceId",
+						"type": "string",
+						"required": true,
+						"description": "An enrolled approver."
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultDeviceRepository.approverDevice",
+						"type": "VaultDevice",
+						"description": "A copy of that phone’s public record."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "VaultDeviceRepository.isSigned",
+				"inputs": [
+					{
+						"name": "VaultDeviceRepository.isSigned.path",
+						"type": "string",
+						"required": true,
+						"description": "The route the proof was signed for."
+					},
+					{
+						"name": "VaultDeviceRepository.isSigned.proof",
+						"type": "VaultProof",
+						"required": true,
+						"description": "The device proof to check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "VaultDeviceRepository.isSigned",
+						"type": "boolean",
+						"description": "Whether the enrolled key signed this proof. It does not consume a nonce."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": [

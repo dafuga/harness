@@ -3,6 +3,7 @@ import { lstatSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { VaultPeerAdapter } from '../../../adapters/accounts-access/VaultPeerAdapter';
+import { ProtectedBrowserAdapter } from '../../../adapters/execution-runtimes/ProtectedBrowserAdapter';
 import { openSqlite } from '../../../adapters/development-tooling/openSqlite';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type {
@@ -41,7 +42,8 @@ export async function loadPrivateBrowserDriver(
 				submitField,
 				viewer,
 				phonePort: driver.phonePort,
-				phoneSignIn: driver.phoneSignIn && { subject: driver.phoneSignIn.subject }
+				phoneSignIn: driver.phoneSignIn && { subject: driver.phoneSignIn.subject },
+				container: driver.protectedBrowser && new ProtectedBrowserAdapter(driver.protectedBrowser)
 			},
 			release
 		};
