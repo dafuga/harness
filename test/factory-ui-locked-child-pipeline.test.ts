@@ -19,7 +19,10 @@ import {
 import { uiPartTransportInputFromBag } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTrackerRunner';
 import { stageUiPartBundle } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportPlan';
 import { loadUiPartRemoteStage } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemoteStage';
-import { verifyUiPartProof } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
+import {
+	UI_PART_REMOTE_STAGE_ROOT,
+	verifyUiPartProof
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
 import {
 	uiRegistryEvidence
 } from '../src/commands/development-tooling/factory-command/factoryRunUiRegistryUpdate';
@@ -354,8 +357,9 @@ describe('locked child building blocks across module-tests, part-tester, registr
 			host: 'test-render-worker'
 		});
 		dirs.push(staged.stageDir);
-		const remoteStageDir = join(stageRoot, '.cache', 'ui-part-tester', manifest.runId);
-		mkdirSync(join(stageRoot, '.cache', 'ui-part-tester'), { recursive: true });
+		const remoteStageParent = join(stageRoot, UI_PART_REMOTE_STAGE_ROOT);
+		const remoteStageDir = join(remoteStageParent, manifest.runId);
+		mkdirSync(remoteStageParent, { recursive: true });
 		cpSync(staged.stageDir, remoteStageDir, { recursive: true });
 		delete process.env.HARNESS_ACCEPTED_LIST_PATH;
 		delete process.env.HARNESS_ACCEPTED_BUILDS_DIR;
@@ -483,6 +487,9 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		// (D) stageNonGitBuildInputs refuses missing v13.txt when plan requires locked ActionButton
 		const emptyRoot = mkdtempSync(join(tmpdir(), 'missing-v13-'));
 		dirs.push(emptyRoot);
+		const pinsDir = join(emptyRoot, 'output', 'ember', 'opus', 'pins');
+		mkdirSync(pinsDir, { recursive: true });
+		writeFileSync(join(pinsDir, 'InlineNotice.input.json'), JSON.stringify({ approvedPlan: bag.approvedPlan }));
 		const outDir = join(emptyRoot, 'out');
 		mkdirSync(outDir, { recursive: true });
 		expect(() =>
