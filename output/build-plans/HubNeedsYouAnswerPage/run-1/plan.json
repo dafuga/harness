@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte",
       "componentName": "HubNeedsYouAnswerPage",
-      "content": "HubNeedsYouAnswerPage\nask -> ReadOpenAsks.read-open-asks\nneedsYou -> route /needs-you\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: populated, selected, confirming, sending, sent, failed, empty, loading, error, offline, disabled, pending approval",
+      "content": "HubNeedsYouAnswerPage\nask -> ReadOpenAsks.read-open-asks\nneedsYou -> route /needs-you\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: loading, populated, empty, error, offline, disabled, selected, confirming, pending approval, sending, sent, failed",
       "id": "HubNeedsYouAnswerPage",
       "sharedDependencies": [
         "AskAnswerForm",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/built/components/AskAnswerForm.svelte",
       "componentName": "AskAnswerForm",
-      "content": "AskAnswerForm\nconfirm -> ReadOpenAsks.read-open-asks\noptions -> ReadOpenAsks.read-open-asks\nquestion -> ReadOpenAsks.read-open-asks\nStates: populated, selected, confirming, sending, sent, failed, empty, loading, error, offline, disabled, pending approval",
+      "content": "AskAnswerForm\nconfirm -> ReadOpenAsks.read-open-asks\noptions -> ReadOpenAsks.read-open-asks\nquestion -> ReadOpenAsks.read-open-asks\nStates: loading, populated, empty, error, offline, disabled, selected, confirming, pending approval, sending, sent, failed",
       "name": "AskAnswerForm"
     },
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ReadOpenAsks.read-open-asks\nStates: populated, selected, confirming, sending, sent, failed, empty, loading, error, offline, disabled, pending approval",
+      "content": "PageHeading\ntitle -> ReadOpenAsks.read-open-asks\nStates: loading, populated, empty, error, offline, disabled, selected, confirming, pending approval, sending, sent, failed",
       "name": "PageHeading"
     }
   ],
@@ -1936,398 +1936,96 @@
     ],
     "states": [
       {
-        "name": "populated",
-        "when": "ask is loaded and no option has been selected yet",
-        "shows": "PageHeading title, question, all answer options with hollow radios and a Recommended badge where applicable, confirm warning, and Submit answer disabled inside the form card below the confirm strip",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "ask": {
-              "id": "ask-deploy-approval-1",
-              "itemId": "item-deploy-approval-1",
-              "agentId": "agent-astra-1",
-              "title": "Approve production deploy?",
-              "question": "Should the assistant deploy the approved build to production now?",
-              "options": [
-                {
-                  "label": "Deploy now",
-                  "effect": "Deploys the approved build to production immediately",
-                  "recommended": true
-                },
-                {
-                  "label": "Wait until tomorrow",
-                  "effect": "Delays deployment until tomorrow morning"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:00:00.000Z",
-              "syncedAt": "2026-12-13T09:05:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": "deploy",
-            "options": [
-              {
-                "id": "ask-deploy-approval-1",
-                "itemId": "item-deploy-approval-1",
-                "agentId": "agent-astra-1",
-                "title": "Approve production deploy?",
-                "question": "Should the assistant deploy the approved build to production now?",
-                "options": [
-                  {
-                    "label": "Deploy now",
-                    "effect": "Deploys the approved build to production immediately",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Wait until tomorrow",
-                    "effect": "Delays deployment until tomorrow morning"
-                  }
-                ],
-                "confirm": "deploy",
-                "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:00:00.000Z",
-                "syncedAt": "2026-12-13T09:05:00.000Z"
-              }
-            ],
-            "question": "Should the assistant deploy the approved build to production now?"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
-          }
-        }
+        "name": "loading",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "selected",
-        "when": "Daniel clicks an answer option tile",
-        "shows": "Selected option with accent border and filled radio, other options remain unselected, Submit answer becomes enabled, and no request is sent",
+        "name": "populated",
+        "when": "ReadOpenAsks returns one open ask and no option is selected",
+        "shows": "PageHeading h1 title, question, all option tiles with label and effect and Recommended badge on the recommended tile, confirm warning when present, disabled Submit answer, back link to /needs-you",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "ask": {
-              "id": "ask-deploy-approval-1",
-              "itemId": "item-deploy-approval-1",
-              "agentId": "agent-astra-1",
-              "title": "Approve production deploy?",
-              "question": "Should the assistant deploy the approved build to production now?",
+              "id": "ask-101",
+              "itemId": "ask-101",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
               "options": [
                 {
-                  "label": "Deploy now",
-                  "effect": "Deploys the approved build to production immediately",
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
                   "recommended": true
                 },
                 {
-                  "label": "Wait until tomorrow",
-                  "effect": "Delays deployment until tomorrow morning"
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                },
+                {
+                  "label": "Cancel deploy",
+                  "effect": "Stops the preview deploy"
                 }
               ],
               "confirm": "deploy",
               "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:06:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
               "syncedAt": "2026-12-13T09:06:00.000Z"
             }
           },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": "deploy",
+            "question": "Should the preview be deployed to the test environment now?",
             "options": [
               {
-                "id": "ask-deploy-approval-1",
-                "itemId": "item-deploy-approval-1",
-                "agentId": "agent-astra-1",
-                "title": "Approve production deploy?",
-                "question": "Should the assistant deploy the approved build to production now?",
+                "id": "ask-101",
+                "itemId": "ask-101",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
                 "options": [
                   {
-                    "label": "Deploy now",
-                    "effect": "Deploys the approved build to production immediately",
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
                     "recommended": true
                   },
                   {
-                    "label": "Wait until tomorrow",
-                    "effect": "Delays deployment until tomorrow morning"
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  },
+                  {
+                    "label": "Cancel deploy",
+                    "effect": "Stops the preview deploy"
                   }
                 ],
                 "confirm": "deploy",
                 "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:06:00.000Z",
+                "updatedAt": "2026-12-13T09:05:00.000Z",
                 "syncedAt": "2026-12-13T09:06:00.000Z"
               }
             ],
-            "question": "Should the assistant deploy the approved build to production now?"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
-          }
-        }
-      },
-      {
-        "name": "confirming",
-        "when": "Daniel clicks Submit answer and ask.confirm is deploy, money or secret",
-        "shows": "Explicit second confirmation step showing the confirm warning before submitting, with no request sent until Daniel confirms",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "ask": {
-              "id": "ask-deploy-approval-1",
-              "itemId": "item-deploy-approval-1",
-              "agentId": "agent-astra-1",
-              "title": "Approve production deploy?",
-              "question": "Should the assistant deploy the approved build to production now?",
-              "options": [
-                {
-                  "label": "Deploy now",
-                  "effect": "Deploys the approved build to production immediately",
-                  "recommended": true
-                },
-                {
-                  "label": "Wait until tomorrow",
-                  "effect": "Delays deployment until tomorrow morning"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:07:00.000Z",
-              "syncedAt": "2026-12-13T09:07:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": "deploy",
-            "options": [
-              {
-                "id": "ask-deploy-approval-1",
-                "itemId": "item-deploy-approval-1",
-                "agentId": "agent-astra-1",
-                "title": "Approve production deploy?",
-                "question": "Should the assistant deploy the approved build to production now?",
-                "options": [
-                  {
-                    "label": "Deploy now",
-                    "effect": "Deploys the approved build to production immediately",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Wait until tomorrow",
-                    "effect": "Delays deployment until tomorrow morning"
-                  }
-                ],
-                "confirm": "deploy",
-                "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:07:00.000Z",
-                "syncedAt": "2026-12-13T09:07:00.000Z"
-              }
-            ],
-            "question": "Should the assistant deploy the approved build to production now?"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
-          }
-        }
-      },
-      {
-        "name": "sending",
-        "when": "Daniel has confirmed and the submit request is in flight",
-        "shows": "Submit answer disabled or busy, selection preserved, and at most one request in flight even on double click",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "ask": {
-              "id": "ask-deploy-approval-1",
-              "itemId": "item-deploy-approval-1",
-              "agentId": "agent-astra-1",
-              "title": "Approve production deploy?",
-              "question": "Should the assistant deploy the approved build to production now?",
-              "options": [
-                {
-                  "label": "Deploy now",
-                  "effect": "Deploys the approved build to production immediately",
-                  "recommended": true
-                },
-                {
-                  "label": "Wait until tomorrow",
-                  "effect": "Delays deployment until tomorrow morning"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:08:00.000Z",
-              "syncedAt": "2026-12-13T09:08:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": "deploy",
-            "options": [
-              {
-                "id": "ask-deploy-approval-1",
-                "itemId": "item-deploy-approval-1",
-                "agentId": "agent-astra-1",
-                "title": "Approve production deploy?",
-                "question": "Should the assistant deploy the approved build to production now?",
-                "options": [
-                  {
-                    "label": "Deploy now",
-                    "effect": "Deploys the approved build to production immediately",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Wait until tomorrow",
-                    "effect": "Delays deployment until tomorrow morning"
-                  }
-                ],
-                "confirm": "deploy",
-                "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:08:00.000Z",
-                "syncedAt": "2026-12-13T09:08:00.000Z"
-              }
-            ],
-            "question": "Should the assistant deploy the approved build to production now?"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
-          }
-        }
-      },
-      {
-        "name": "sent",
-        "when": "SubmitAnswer accepts the answer",
-        "shows": "Sent confirmation message, form no longer awaiting an answer",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "ask": {
-              "id": "ask-deploy-approval-1",
-              "itemId": "item-deploy-approval-1",
-              "agentId": "agent-astra-1",
-              "title": "Approve production deploy?",
-              "question": "Should the assistant deploy the approved build to production now?",
-              "options": [
-                {
-                  "label": "Deploy now",
-                  "effect": "Deploys the approved build to production immediately",
-                  "recommended": true
-                },
-                {
-                  "label": "Wait until tomorrow",
-                  "effect": "Delays deployment until tomorrow morning"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:09:00.000Z",
-              "syncedAt": "2026-12-13T09:09:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": "deploy",
-            "options": [
-              {
-                "id": "ask-deploy-approval-1",
-                "itemId": "item-deploy-approval-1",
-                "agentId": "agent-astra-1",
-                "title": "Approve production deploy?",
-                "question": "Should the assistant deploy the approved build to production now?",
-                "options": [
-                  {
-                    "label": "Deploy now",
-                    "effect": "Deploys the approved build to production immediately",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Wait until tomorrow",
-                    "effect": "Delays deployment until tomorrow morning"
-                  }
-                ],
-                "confirm": "deploy",
-                "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:09:00.000Z",
-                "syncedAt": "2026-12-13T09:09:00.000Z"
-              }
-            ],
-            "question": "Should the assistant deploy the approved build to production now?"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
-          }
-        }
-      },
-      {
-        "name": "failed",
-        "when": "SubmitAnswer rejects the answer",
-        "shows": "Error message with Retry control, selection preserved so Daniel can retry without re-picking",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "ask": {
-              "id": "ask-deploy-approval-1",
-              "itemId": "item-deploy-approval-1",
-              "agentId": "agent-astra-1",
-              "title": "Approve production deploy?",
-              "question": "Should the assistant deploy the approved build to production now?",
-              "options": [
-                {
-                  "label": "Deploy now",
-                  "effect": "Deploys the approved build to production immediately",
-                  "recommended": true
-                },
-                {
-                  "label": "Wait until tomorrow",
-                  "effect": "Delays deployment until tomorrow morning"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:10:00.000Z",
-              "syncedAt": "2026-12-13T09:10:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": "deploy",
-            "options": [
-              {
-                "id": "ask-deploy-approval-1",
-                "itemId": "item-deploy-approval-1",
-                "agentId": "agent-astra-1",
-                "title": "Approve production deploy?",
-                "question": "Should the assistant deploy the approved build to production now?",
-                "options": [
-                  {
-                    "label": "Deploy now",
-                    "effect": "Deploys the approved build to production immediately",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Wait until tomorrow",
-                    "effect": "Delays deployment until tomorrow morning"
-                  }
-                ],
-                "confirm": "deploy",
-                "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:10:00.000Z",
-                "syncedAt": "2026-12-13T09:10:00.000Z"
-              }
-            ],
-            "question": "Should the assistant deploy the approved build to production now?"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
+            "confirm": "deploy"
           }
         }
       },
       {
         "name": "empty",
-        "when": "ask is null and no open ask matches the item",
-        "shows": "PageHeading title and a visible sentence stating there is nothing yet, with a not-found message and no form, no options and no sample card",
+        "when": "ask is null because the question was already answered or is no longer open",
+        "shows": "Neutral PageHeading title Question not found, sentence This question was already answered or is no longer open, and back link to /needs-you, without the form",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
             "ask": null
           },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "confirm": null,
-            "options": [],
-            "question": ""
-          },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve production deploy?"
+            "title": "Question not found"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "",
+            "options": [],
+            "confirm": null
           }
         }
-      },
-      {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "error",
@@ -2339,11 +2037,489 @@
       },
       {
         "name": "disabled",
-        "notApplicable": "Covered by populated, where no option is selected and Submit answer is disabled, and by sending, where Submit answer is disabled while a request is in flight"
+        "when": "Populated ask is shown and no option is selected",
+        "shows": "All radios hollow and Submit answer disabled until an option is selected",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "ask": {
+              "id": "ask-102",
+              "itemId": "ask-102",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
+              "options": [
+                {
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
+                  "recommended": true
+                },
+                {
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:01:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:07:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should the preview be deployed to the test environment now?",
+            "options": [
+              {
+                "id": "ask-102",
+                "itemId": "ask-102",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
+                "options": [
+                  {
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  }
+                ],
+                "confirm": "deploy",
+                "createdAt": "2026-12-13T09:01:00.000Z",
+                "updatedAt": "2026-12-13T09:05:00.000Z",
+                "syncedAt": "2026-12-13T09:07:00.000Z"
+              }
+            ],
+            "confirm": "deploy"
+          }
+        }
+      },
+      {
+        "name": "selected",
+        "when": "User clicks an option tile and before any request is sent",
+        "shows": "Selected tile with accent border and filled radio, Submit answer enabled, zero requests made",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "ask": {
+              "id": "ask-103",
+              "itemId": "ask-103",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
+              "options": [
+                {
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
+                  "recommended": true
+                },
+                {
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                },
+                {
+                  "label": "Cancel deploy",
+                  "effect": "Stops the preview deploy"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:02:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:08:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should the preview be deployed to the test environment now?",
+            "options": [
+              {
+                "id": "ask-103",
+                "itemId": "ask-103",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
+                "options": [
+                  {
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  },
+                  {
+                    "label": "Cancel deploy",
+                    "effect": "Stops the preview deploy"
+                  }
+                ],
+                "confirm": "deploy",
+                "createdAt": "2026-12-13T09:02:00.000Z",
+                "updatedAt": "2026-12-13T09:05:00.000Z",
+                "syncedAt": "2026-12-13T09:08:00.000Z"
+              }
+            ],
+            "confirm": "deploy"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "ul.ask-options",
+              "nth": 0
+            }
+          ],
+          "expectedActionCalls": 0,
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ]
+        }
+      },
+      {
+        "name": "confirming",
+        "when": "User clicks Submit answer while confirm is deploy, money or secret",
+        "shows": "Explicit second confirmation step showing the confirm warning, zero requests made until explicit confirmation",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "ask": {
+              "id": "ask-104",
+              "itemId": "ask-104",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
+              "options": [
+                {
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
+                  "recommended": true
+                },
+                {
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:03:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:09:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should the preview be deployed to the test environment now?",
+            "options": [
+              {
+                "id": "ask-104",
+                "itemId": "ask-104",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
+                "options": [
+                  {
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  }
+                ],
+                "confirm": "deploy",
+                "createdAt": "2026-12-13T09:03:00.000Z",
+                "updatedAt": "2026-12-13T09:05:00.000Z",
+                "syncedAt": "2026-12-13T09:09:00.000Z"
+              }
+            ],
+            "confirm": "deploy"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "ul.ask-options",
+              "nth": 0
+            },
+            {
+              "selector": "button#pg-submit-answer"
+            }
+          ],
+          "expectedActionCalls": 0,
+          "expectedPayloadKeys": [
+            "itemId",
+            "option"
+          ],
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ]
+        }
       },
       {
         "name": "pending approval",
-        "notApplicable": "No pending-approval input on this page; the deploy, money or secret decision is shown in populated and confirming through the confirm warning"
+        "notApplicable": "Handled by the confirming state; there is no separate approval queue on this page"
+      },
+      {
+        "name": "sending",
+        "when": "User explicitly confirms and submitAnswer is pending",
+        "shows": "Submit in sending state, further clicks ignored so at most one request fires",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "ask": {
+              "id": "ask-105",
+              "itemId": "ask-105",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
+              "options": [
+                {
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
+                  "recommended": true
+                },
+                {
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:04:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:10:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should the preview be deployed to the test environment now?",
+            "options": [
+              {
+                "id": "ask-105",
+                "itemId": "ask-105",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
+                "options": [
+                  {
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  }
+                ],
+                "confirm": "deploy",
+                "createdAt": "2026-12-13T09:04:00.000Z",
+                "updatedAt": "2026-12-13T09:05:00.000Z",
+                "syncedAt": "2026-12-13T09:10:00.000Z"
+              }
+            ],
+            "confirm": "deploy"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "ul.ask-options",
+              "nth": 0
+            },
+            {
+              "selector": "button#pg-submit-answer",
+              "doubleClick": true
+            }
+          ],
+          "action": {
+            "prop": "submitAnswer",
+            "outcome": "pending"
+          },
+          "expectedActionCalls": 1,
+          "expectedPayloadKeys": [
+            "itemId",
+            "option"
+          ],
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ]
+        }
+      },
+      {
+        "name": "sent",
+        "when": "submitAnswer promise resolves",
+        "shows": "Sent confirmation and no further submission",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "ask": {
+              "id": "ask-106",
+              "itemId": "ask-106",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
+              "options": [
+                {
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
+                  "recommended": true
+                },
+                {
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:05:00.000Z",
+              "updatedAt": "2026-12-13T09:06:00.000Z",
+              "syncedAt": "2026-12-13T09:11:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should the preview be deployed to the test environment now?",
+            "options": [
+              {
+                "id": "ask-106",
+                "itemId": "ask-106",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
+                "options": [
+                  {
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  }
+                ],
+                "confirm": "deploy",
+                "createdAt": "2026-12-13T09:05:00.000Z",
+                "updatedAt": "2026-12-13T09:06:00.000Z",
+                "syncedAt": "2026-12-13T09:11:00.000Z"
+              }
+            ],
+            "confirm": "deploy"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "ul.ask-options",
+              "nth": 0
+            },
+            {
+              "selector": "button#pg-submit-answer"
+            }
+          ],
+          "action": {
+            "prop": "submitAnswer",
+            "outcome": "resolves"
+          },
+          "expectedActionCalls": 1,
+          "expectedPayloadKeys": [
+            "itemId",
+            "option"
+          ],
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ]
+        }
+      },
+      {
+        "name": "failed",
+        "when": "submitAnswer promise rejects",
+        "shows": "Failure message with Retry and the selection retained",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "ask": {
+              "id": "ask-107",
+              "itemId": "ask-107",
+              "agentId": "agent-example",
+              "title": "Approve the preview deploy",
+              "question": "Should the preview be deployed to the test environment now?",
+              "options": [
+                {
+                  "label": "Deploy preview",
+                  "effect": "Publishes the preview for review",
+                  "recommended": true
+                },
+                {
+                  "label": "Keep waiting",
+                  "effect": "Leaves the preview unpublished"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:06:00.000Z",
+              "updatedAt": "2026-12-13T09:07:00.000Z",
+              "syncedAt": "2026-12-13T09:12:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the preview deploy"
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should the preview be deployed to the test environment now?",
+            "options": [
+              {
+                "id": "ask-107",
+                "itemId": "ask-107",
+                "agentId": "agent-example",
+                "title": "Approve the preview deploy",
+                "question": "Should the preview be deployed to the test environment now?",
+                "options": [
+                  {
+                    "label": "Deploy preview",
+                    "effect": "Publishes the preview for review",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Keep waiting",
+                    "effect": "Leaves the preview unpublished"
+                  }
+                ],
+                "confirm": "deploy",
+                "createdAt": "2026-12-13T09:06:00.000Z",
+                "updatedAt": "2026-12-13T09:07:00.000Z",
+                "syncedAt": "2026-12-13T09:12:00.000Z"
+              }
+            ],
+            "confirm": "deploy"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "ul.ask-options",
+              "nth": 0
+            },
+            {
+              "selector": "button#pg-submit-answer"
+            }
+          ],
+          "action": {
+            "prop": "submitAnswer",
+            "outcome": "rejects",
+            "rejectMessage": "Network error"
+          },
+          "expectedActionCalls": 1,
+          "expectedPayloadKeys": [
+            "itemId",
+            "option"
+          ],
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ]
+        }
       }
     ],
     "issues": []
