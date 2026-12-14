@@ -78,7 +78,7 @@ describe('Pin preflight: ALL pinned plans pass canonical synthesis + code-part +
 			target: 'HubPageStateFrame',
 			kind: 'component' as const,
 			model: 'claude-opus-4-6',
-			inventory: { actions: [], fields: [], routes: [], sections: [] },
+			inventory: [],
 			bindings: [
 				{
 					kind: 'field' as const,
@@ -89,7 +89,10 @@ describe('Pin preflight: ALL pinned plans pass canonical synthesis + code-part +
 					factory: 'ui-local',
 					step: 'title',
 					port: 'title',
-					apiRequest: 'local only'
+					apiRequest: 'local only',
+					module: 'ui-local',
+					moduleSha256: null,
+					definitionSha256: null
 				},
 				{
 					kind: 'field' as const,
@@ -100,7 +103,10 @@ describe('Pin preflight: ALL pinned plans pass canonical synthesis + code-part +
 					factory: 'ui-local',
 					step: 'status',
 					port: 'status',
-					apiRequest: 'local only'
+					apiRequest: 'local only',
+					module: 'ui-local',
+					moduleSha256: null,
+					definitionSha256: null
 				}
 			],
 			components: [],

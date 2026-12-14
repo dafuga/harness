@@ -206,11 +206,6 @@ test('the generated steps consume both real child gates once and retain each rec
 	const recoded = await build(
 		recodeRoot,
 		{
-			museAdapter: async () => ({
-				model: 'claude-opus-4-6',
-				costUsd: 0,
-				data: { 'ui-part-code': fixedCode }
-			}),
 			modelCaller: async ({ prompt, model }) => {
 				if (prompt.includes('childChecks')) {
 					return { model, costUsd: 0, data: { 'test-factory-result': { ok: true, passed: true } } };

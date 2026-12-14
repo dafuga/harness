@@ -43,7 +43,18 @@ const files = [
 	{ path: target, content: '<header data-part="Header">My account</header>' }
 ];
 const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
-function request(code = JSON.stringify({ files }, null, 2), prepared = [header, footer]) {
+function request(
+	code = JSON.stringify({ files }, null, 2),
+	prepared: Array<{
+		target: string;
+		path: string;
+		sharedDependencies: string[];
+		planSha256: string;
+		part: string;
+		componentName: string;
+		content: string;
+	}> = [header, footer]
+) {
 	return {
 		part: header.part,
 		target,
@@ -662,7 +673,7 @@ test('mounts visualFixture props for components using imported prop type files',
 		false
 	);
 	expect(newMounted.fixture).toBe(true);
-	expect(newMounted.allowEmpty).toBe(true);
+	expect('allowEmpty' in newMounted ? newMounted.allowEmpty : false).toBe(true);
 
 	const badBound = { ...bound, props: { undeclared: 'x' } };
 	await expect(

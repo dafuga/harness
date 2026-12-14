@@ -89,7 +89,7 @@ describe('judge Hydrogen fallback on E_MODEL_LIMIT and limit-only resume', () =>
 				});
 			}
 			return {
-				reply: { ok: true, passed: true },
+				data: { ok: true, passed: true },
 				costUsd: 0.01,
 				model: req.model
 			};
@@ -155,7 +155,7 @@ describe('judge Hydrogen fallback on E_MODEL_LIMIT and limit-only resume', () =>
 			geminiQuotaCheck: okQuota,
 			onStepOutput: (stepId) => ranSteps.push(stepId),
 			modelCaller: async (req) => ({
-				reply: { ok: true, passed: true },
+				data: { ok: true, passed: true },
 				costUsd: 0.01,
 				model: req.model
 			})

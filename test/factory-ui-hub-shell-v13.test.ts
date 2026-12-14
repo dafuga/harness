@@ -26,7 +26,9 @@ const SHELL_PLAN = {
 	version: 1 as const,
 	target: 'HubPagesShell',
 	kind: 'component' as const,
-	inventory: { actions: [], fields: [], routes: [], sections: [] },
+	model: 'test',
+	inventory: [],
+	components: [],
 	issues: [] as string[],
 	design: [
 		{
@@ -36,23 +38,23 @@ const SHELL_PLAN = {
 		}
 	],
 	bindings: [
-		{ kind: 'field' as const, selector: '#account-btn .avatar', label: 'Account identity', component: SHELL_SVELTE, prop: 'accountIdentityNameAvatar', factory: 'ReadSession', step: 'read-session', port: 'request' },
-		{ kind: 'field' as const, selector: '.scope', label: 'Scope', component: SHELL_SVELTE, prop: 'activeScopeWorkPersonal', factory: 'ui-local', step: 'activeScopeWorkPersonal', port: 'activeScopeWorkPersonal' },
-		{ kind: 'route' as const, selector: '#brand-logo', label: 'Harness', component: SHELL_SVELTE, prop: 'harnessLogoHome', factory: 'route', step: '/home', port: 'navigate', route: '/home' },
-		{ kind: 'route' as const, selector: '#nav-home', label: 'Home', component: SHELL_SVELTE, prop: 'home', factory: 'route', step: '/home', port: 'navigate', route: '/home' },
-		{ kind: 'route' as const, selector: '#nav-tasks', label: 'Tasks', component: SHELL_SVELTE, prop: 'tasks', factory: 'route', step: '/tasks', port: 'navigate', route: '/tasks' },
-		{ kind: 'route' as const, selector: '#nav-reminders', label: 'Reminders', component: SHELL_SVELTE, prop: 'reminders', factory: 'route', step: '/reminders', port: 'navigate', route: '/reminders' },
-		{ kind: 'route' as const, selector: '#nav-agents', label: 'Agents', component: SHELL_SVELTE, prop: 'agents', factory: 'route', step: '/agents', port: 'navigate', route: '/agents' },
-		{ kind: 'route' as const, selector: '#nav-projects', label: 'Projects', component: SHELL_SVELTE, prop: 'projects', factory: 'route', step: '/projects', port: 'navigate', route: '/projects' },
-		{ kind: 'route' as const, selector: '#nav-scheduled', label: 'Scheduled', component: SHELL_SVELTE, prop: 'scheduled', factory: 'route', step: '/scheduled', port: 'navigate', route: '/scheduled' },
-		{ kind: 'route' as const, selector: '#nav-plans', label: 'Plans', component: SHELL_SVELTE, prop: 'plans', factory: 'route', step: '/plans', port: 'navigate', route: '/plans' },
-		{ kind: 'route' as const, selector: '#nav-settings', label: 'Settings', component: SHELL_SVELTE, prop: 'settings', factory: 'route', step: '/settings', port: 'navigate', route: '/settings' },
-		{ kind: 'route' as const, selector: '#nav-vault', label: 'Vault', component: SHELL_SVELTE, prop: 'vault', factory: 'route', step: '/vault', port: 'navigate', route: '/vault' },
-		{ kind: 'action' as const, selector: '#scope-work', label: 'Work', component: SHELL_SVELTE, prop: 'workScope', factory: 'ui-local', step: 'workScope', port: 'workScope' },
-		{ kind: 'action' as const, selector: '#scope-personal', label: 'Personal', component: SHELL_SVELTE, prop: 'personalScope', factory: 'ui-local', step: 'personalScope', port: 'personalScope' },
-		{ kind: 'action' as const, selector: '#account-btn', label: 'Account', component: SHELL_SVELTE, prop: 'account', factory: 'ui-local', step: 'account', port: 'account' },
-		{ kind: 'action' as const, selector: '#chief-btn', label: 'Chief of Staff', component: SHELL_SVELTE, prop: 'chiefOfStaff', factory: 'ui-local', step: 'chiefOfStaff', port: 'chiefOfStaff' },
-		{ kind: 'action' as const, selector: '#nav-more', label: 'More', component: SHELL_SVELTE, prop: 'morePhone', factory: 'ui-local', step: 'morePhone', port: 'morePhone' }
+		{ kind: 'field' as const, selector: '#account-btn .avatar', label: 'Account identity', component: SHELL_SVELTE, prop: 'accountIdentityNameAvatar', factory: 'ReadSession', step: 'read-session', port: 'request', module: 'ReadSession.read-session', moduleSha256: null, definitionSha256: null },
+		{ kind: 'field' as const, selector: '.scope', label: 'Scope', component: SHELL_SVELTE, prop: 'activeScopeWorkPersonal', factory: 'ui-local', step: 'activeScopeWorkPersonal', port: 'activeScopeWorkPersonal', module: 'ui-local', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#brand-logo', label: 'Harness', component: SHELL_SVELTE, prop: 'harnessLogoHome', factory: 'route', step: '/home', port: 'navigate', route: '/home', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-home', label: 'Home', component: SHELL_SVELTE, prop: 'home', factory: 'route', step: '/home', port: 'navigate', route: '/home', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-tasks', label: 'Tasks', component: SHELL_SVELTE, prop: 'tasks', factory: 'route', step: '/tasks', port: 'navigate', route: '/tasks', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-reminders', label: 'Reminders', component: SHELL_SVELTE, prop: 'reminders', factory: 'route', step: '/reminders', port: 'navigate', route: '/reminders', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-agents', label: 'Agents', component: SHELL_SVELTE, prop: 'agents', factory: 'route', step: '/agents', port: 'navigate', route: '/agents', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-projects', label: 'Projects', component: SHELL_SVELTE, prop: 'projects', factory: 'route', step: '/projects', port: 'navigate', route: '/projects', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-scheduled', label: 'Scheduled', component: SHELL_SVELTE, prop: 'scheduled', factory: 'route', step: '/scheduled', port: 'navigate', route: '/scheduled', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-plans', label: 'Plans', component: SHELL_SVELTE, prop: 'plans', factory: 'route', step: '/plans', port: 'navigate', route: '/plans', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-settings', label: 'Settings', component: SHELL_SVELTE, prop: 'settings', factory: 'route', step: '/settings', port: 'navigate', route: '/settings', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'route' as const, selector: '#nav-vault', label: 'Vault', component: SHELL_SVELTE, prop: 'vault', factory: 'route', step: '/vault', port: 'navigate', route: '/vault', module: 'route', moduleSha256: null, definitionSha256: null },
+		{ kind: 'action' as const, selector: '#scope-work', label: 'Work', component: SHELL_SVELTE, prop: 'workScope', factory: 'ui-local', step: 'workScope', port: 'workScope', module: 'ui-local', moduleSha256: null, definitionSha256: null },
+		{ kind: 'action' as const, selector: '#scope-personal', label: 'Personal', component: SHELL_SVELTE, prop: 'personalScope', factory: 'ui-local', step: 'personalScope', port: 'personalScope', module: 'ui-local', moduleSha256: null, definitionSha256: null },
+		{ kind: 'action' as const, selector: '#account-btn', label: 'Account', component: SHELL_SVELTE, prop: 'account', factory: 'ui-local', step: 'account', port: 'account', module: 'ui-local', moduleSha256: null, definitionSha256: null },
+		{ kind: 'action' as const, selector: '#chief-btn', label: 'Chief of Staff', component: SHELL_SVELTE, prop: 'chiefOfStaff', factory: 'ui-local', step: 'chiefOfStaff', port: 'chiefOfStaff', module: 'ui-local', moduleSha256: null, definitionSha256: null },
+		{ kind: 'action' as const, selector: '#nav-more', label: 'More', component: SHELL_SVELTE, prop: 'morePhone', factory: 'ui-local', step: 'morePhone', port: 'morePhone', module: 'ui-local', moduleSha256: null, definitionSha256: null }
 	],
 	states: [{ name: 'populated', when: 'ready', shows: 'shell' }]
 };
@@ -120,7 +122,7 @@ describe('HubPagesShell 4-file pipeline support, shell allowlist, and $app/state
 			...SHELL_PLAN,
 			target: 'DemoCard',
 			bindings: [
-				{ kind: 'field' as const, selector: '.demo', label: 'Demo', component: 'packages/reports/src/built/components/DemoCard.svelte', prop: 'title', factory: 'ui-local', step: 'title', port: 'title' }
+				{ kind: 'field' as const, selector: '.demo', label: 'Demo', component: 'packages/reports/src/built/components/DemoCard.svelte', prop: 'title', factory: 'ui-local', step: 'title', port: 'title', module: 'ui-local', moduleSha256: null, definitionSha256: null }
 			]
 		};
 		const nonShellBundle = JSON.stringify({

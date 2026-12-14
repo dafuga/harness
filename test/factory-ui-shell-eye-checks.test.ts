@@ -376,7 +376,7 @@ test('sample fixtures reject real personal names and default shell pathname to /
 			{ name: 'activeScopeWorkPersonal', type: 'string', optional: true }
 		]
 	);
-	expect(mounted.mount?.props.pathname).toBe('/home');
+	expect('mount' in mounted ? mounted.mount?.props.pathname : undefined).toBe('/home');
 });
 
 test('test-part-and-eye-review passes per-viewport design specs for desktop, tablet, and phone', async () => {

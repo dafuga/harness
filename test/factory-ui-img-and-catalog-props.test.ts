@@ -7,7 +7,10 @@ import {
 	catalogFixturePropShapeIssues,
 	catalogPassedPropIssues
 } from '../src/commands/development-tooling/factory-command/uiWiringCatalogPropShapes';
-import type { WiringPlan } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import type { z } from 'zod';
+import type { wiring } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+
+type WiringPlan = z.infer<typeof wiring>;
 
 const GALLERY_COMP =
 	'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
@@ -36,9 +39,11 @@ function baseSnapshot(overrides: Partial<RenderedDomSnapshot> = {}): RenderedDom
 	};
 }
 
+type JsonVal = string | number | boolean | null | JsonVal[] | { [key: string]: JsonVal };
+
 function sampleDetailPlan(opts: {
-	galleryItems: unknown[];
-	pagePart: Record<string, unknown>;
+	galleryItems: JsonVal[];
+	pagePart: { [key: string]: JsonVal };
 }): Pick<WiringPlan, 'bindings' | 'states'> & { target: string } {
 	return {
 		target: 'ProjectPageDetail',
@@ -51,7 +56,10 @@ function sampleDetailPlan(opts: {
 				prop: 'part',
 				factory: 'ReadPartDetail',
 				step: 'read-part-detail',
-				port: 'part'
+				port: 'part',
+				module: 'ReadPartDetail.read-part-detail',
+				moduleSha256: null,
+				definitionSha256: null
 			},
 			{
 				kind: 'field',
@@ -61,13 +69,17 @@ function sampleDetailPlan(opts: {
 				prop: 'items',
 				factory: 'ReadPartDetail',
 				step: 'read-part-detail',
-				port: 'part'
+				port: 'part',
+				module: 'ReadPartDetail.read-part-detail',
+				moduleSha256: null,
+				definitionSha256: null
 			}
 		],
 		states: [
 			{
 				name: 'populated',
 				when: 'Part loaded',
+				shows: 'Part detail',
 				fixtureProps: {
 					[PAGE_COMP]: { part: opts.pagePart },
 					[GALLERY_COMP]: { items: opts.galleryItems }

@@ -271,6 +271,8 @@ describe('interactive component script rules, forbidden APIs, and reach executio
 			version: 1 as const,
 			target: 'HubFeedback',
 			kind: 'component' as const,
+			model: 'test',
+			components: [],
 			inventory: [
 				{ kind: 'field' as const, selector: 'textarea.fb-note', label: 'Note' },
 				{ kind: 'action' as const, selector: 'button.primary', label: 'Send feedback' }
@@ -283,7 +285,7 @@ describe('interactive component script rules, forbidden APIs, and reach executio
 			],
 			states: [
 				{ name: 'populated', when: 'open', shows: 'form' },
-				{ name: 'sending', when: 'clicks send', shows: 'sending', reach: { clicks: [{ selector: 'button.primary', doubleClick: true }], action: { prop: 'submitFeedback', outcome: 'pending' }, expectedActionCalls: 1 } }
+				{ name: 'sending', when: 'clicks send', shows: 'sending', reach: { clicks: [{ selector: 'button.primary', doubleClick: true }], action: { prop: 'submitFeedback', outcome: 'pending' as const }, expectedActionCalls: 1 } }
 			],
 			issues: []
 		};
