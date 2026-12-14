@@ -4465,8 +4465,8 @@
           {
             "selector": "nav.ex-crumb span[aria-current=\"page\"]",
             "kind": "meta",
-            "label": "Current part (span aria-current=\"page\" with part.title, no <a>)",
-            "source": "part.title",
+            "label": "Current part (span aria-current=\"page\" with part.name, no <a>)",
+            "source": "part.name",
             "emptyText": "Part"
           }
         ]
