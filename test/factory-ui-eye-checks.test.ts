@@ -628,3 +628,72 @@ test('TaskDetail error state: error notice with Retry passes, blank data card fa
 	);
 	expect(prompt).toContain('no blank data card');
 });
+
+test('TaskDetail 000908 regression: verifyUi rejects duplicate raw <h1> alongside <PageHeading> and accepts fallback title expression forwarding', async () => {
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const pagePath = 'packages/reports/src/built/pages/HubTaskDetailPage.svelte';
+	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+	const fieldBinding = (prop: string, label: string, selector: string) => ({
+		kind: 'field' as const,
+		selector,
+		label,
+		component: pagePath,
+		prop,
+		factory: 'ReadTaskDetail',
+		step: 'read-task-detail',
+		port: prop,
+		route: null,
+		apiRequest: 'GET /api/tasks/:id',
+		module: 'ReadTaskDetail.read-task-detail',
+		moduleSha256: null,
+		definitionSha256: null
+	});
+	const plan = {
+		version: 1 as const,
+		target: 'HubTaskDetailPage',
+		kind: 'page' as const,
+		model: 'test',
+		inventory: [],
+		bindings: [
+			fieldBinding('taskTitle', 'Task title', 'h1'),
+			fieldBinding('status', 'Status', 'span.status'),
+			fieldBinding('project', 'Project', 'span.project')
+		],
+		states: [{ name: 'populated', when: 'loaded', shows: 'task details' }],
+		components: [
+			{ component: pagePath, actions: [], fields: ['taskTitle -> ReadTaskDetail.read-task-detail', 'status -> ReadTaskDetail.read-task-detail', 'project -> ReadTaskDetail.read-task-detail'], missingFactories: [] },
+			{ component: headingPath, actions: [], fields: ['title -> ui-local.title'], missingFactories: [] }
+		],
+		issues: []
+	};
+	const reused = new Set([headingPath]);
+
+	// Bad (TaskDetail 000908): composes <PageHeading> AND renders a duplicate raw <h1>
+	const dupSource = `<script lang="ts">
+import type { HubTaskDetailPageProps } from './HubTaskDetailPage.types';
+import PageHeading from '../components/PageHeading.svelte';
+let { taskTitle = '', status = '', project = '' }: HubTaskDetailPageProps = $props();
+</script>
+<main class="ny" data-part="HubTaskDetailPage">
+	<PageHeading title={taskTitle || status || 'Task'} subtitle={project} countLabel={status} />
+	<h1 data-field="taskTitle">{taskTitle}</h1>
+</main>
+<style>.ny { padding: 24px; }</style>`;
+	const dupIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: dupSource }] }), undefined, undefined, reused);
+	expect(dupIssues.some((i) => /PageHeading.*already renders.*<h1>/i.test(i))).toBe(true);
+
+	// Good: composes <PageHeading title={taskTitle || status || 'Task'} ... /> with NO second <h1>
+	const cleanSource = `<script lang="ts">
+import type { HubTaskDetailPageProps } from './HubTaskDetailPage.types';
+import PageHeading from '../components/PageHeading.svelte';
+let { taskTitle = '', status = '', project = '' }: HubTaskDetailPageProps = $props();
+</script>
+<main class="ny" data-part="HubTaskDetailPage">
+	<PageHeading title={taskTitle || status || 'Task'} subtitle={project} countLabel={status} />
+</main>
+<style>.ny { padding: 24px; }</style>`;
+	const cleanIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: cleanSource }] }), undefined, undefined, reused);
+	expect(cleanIssues).toEqual([]);
+});

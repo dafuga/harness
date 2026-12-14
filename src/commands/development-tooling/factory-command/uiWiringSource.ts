@@ -441,12 +441,41 @@ function controls(
 		else issues.push('Unwired field ' + field);
 	}
 }
+function collectExprIdentifiers(node: unknown, out: Set<string>) {
+	if (!node || typeof node !== 'object') return;
+	if (Array.isArray(node)) {
+		for (const item of node) collectExprIdentifiers(item, out);
+		return;
+	}
+	const rec = node as Record<string, unknown>;
+	if (rec.type === 'Identifier' && typeof rec.name === 'string') {
+		out.add(rec.name);
+		return;
+	}
+	if (rec.type === 'MemberExpression') {
+		collectExprIdentifiers(rec.object, out);
+		if (rec.computed) collectExprIdentifiers(rec.property, out);
+		return;
+	}
+	if (rec.type === 'Property') {
+		if (rec.computed) collectExprIdentifiers(rec.key, out);
+		collectExprIdentifiers(rec.value, out);
+		return;
+	}
+	for (const [k, v] of Object.entries(rec)) {
+		if (k !== 'loc' && k !== 'metadata' && k !== 'parent') collectExprIdentifiers(v, out);
+	}
+}
 function forwardedProps(node: Record<string, unknown>, out: Set<string>) {
 	const attrs = (node.attributes as AST.Attribute[] | undefined) ?? [];
 	for (const attr of attrs) {
 		if (attr.type !== 'Attribute') continue;
 		const ref = reference(attr);
-		if (ref) out.add(ref);
+		if (ref) {
+			out.add(ref);
+			continue;
+		}
+		if (attr.value && typeof attr.value === 'object') collectExprIdentifiers(attr.value, out);
 	}
 }
 function isForwardedCatalogProp(
@@ -599,6 +628,7 @@ function sourceBindings(
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
+	let rawH1Count = 0;
 	let pathnameUsed = false;
 	walk(doc.fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) {
@@ -631,7 +661,8 @@ function sourceBindings(
 			} else issues.push('Hand-written glue: RenderTag');
 		}
 		if (n.type === 'Identifier' && n.name === 'pathname') pathnameUsed = true;
-		if (n.type === 'RegularElement')
+		if (n.type === 'RegularElement') {
+			if (n.name === 'h1') rawH1Count++;
 			controls(n as unknown as AST.RegularElement, seen, issues, {
 				routes,
 				plannedRouteHrefs,
@@ -639,6 +670,7 @@ function sourceBindings(
 				taskLink: taskLinks.has(n),
 				safeEvents
 			});
+		}
 		if (
 			!(n.type === 'CallExpression' && safeCalls.has(n)) &&
 			!(n.type === 'ArrowFunctionExpression' && safeArrows.has(n)) &&
@@ -670,6 +702,11 @@ function sourceBindings(
 			issues.push(formatGlueIssue(n));
 	});
 	const used = usedCatalogComponents(doc.fragment, walk);
+	if (used.has('PageHeading') && rawH1Count > 0) {
+		issues.push(
+			'Page composes <PageHeading> which already renders the page <h1>; remove the duplicate raw <h1> element from the page template (passing title={...} to <PageHeading> satisfies the title field binding).'
+		);
+	}
 	for (const name of imported.keys())
 		if (!used.has(name)) issues.push('Unused catalog component import ' + name);
 	for (const key of seen) {
