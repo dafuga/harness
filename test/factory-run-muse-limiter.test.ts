@@ -10,7 +10,9 @@ import {
 	MUSE_MAX_CONCURRENCY,
 	MUSE_QUIET_RECOVERY_MS,
 	acquireMuseSlot,
+	classifyMuseTraceEvents,
 	inspectMuseLimiter,
+	readMuseTraceStatusSince,
 	recordMuseRateLimit
 } from '../src/commands/development-tooling/factory-command/factoryRunMuseLimiter';
 import { isLimitStepFailure } from '../src/commands/development-tooling/factory-command/factoryRunResume';
@@ -187,6 +189,126 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 			await new Promise((r) => setTimeout(r, 310));
 			const recovered = await inspectMuseLimiter(limOpts);
 			expect(recovered.effectiveLimit).toBeGreaterThanOrEqual(2);
+		});
+	});
+
+	it('detects 429 vs 503 from Muse bootstrap cli-*.log when stdout/stderr only prints "retrying meta model stream"', async () => {
+		await withTempDir('muse-trace-real-', async (dir) => {
+			// 1. Real muse behavior on 429: NO "429" on stdout/stderr, only "retrying meta model stream" + cli-*.log status
+			const stateDir1 = join(dir, 'limiter-429');
+			const traceDir1 = join(dir, 'trace-429');
+			mkdirSync(traceDir1, { recursive: true });
+			const fake429 = join(dir, 'fake-real-429.sh');
+			const log429 = join(traceDir1, 'cli-1001.log');
+			writeFileSync(
+				fake429,
+				[
+					'#!/bin/sh',
+					'ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")',
+					`echo "$ts WARN provider_request.lifecycle http_status=429 reason=\\"rate_limited\\" secret_token=DO_NOT_PRINT" >> "${log429}"`,
+					'echo "retrying meta model stream in 1200 ms" >&2',
+					'sleep 30'
+				].join('\n')
+			);
+			chmodSync(fake429, 0o755);
+
+			let err429: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: fake429,
+					timeoutMs: 350,
+					limiter: { stateDir: stateDir1, traceDir: traceDir1, initialBackoffMs: 120, maxBackoffMs: 500, pollMs: 15 }
+				});
+			} catch (e) {
+				err429 = e;
+			}
+			const e429 = err429 as Error & { code?: string };
+			expect(e429.code).toBe('RATE_LIMITED');
+			expect(e429.message).not.toContain('DO_NOT_PRINT');
+			const st429 = await inspectMuseLimiter({ stateDir: stateDir1, traceDir: traceDir1 });
+			expect(st429.effectiveLimit).toBe(1);
+			expect(st429.pauseUntil).toBeGreaterThan(Date.now());
+
+			// 2. Real muse behavior on 503: NO "503" on stdout/stderr, only "retrying meta model stream" + cli-*.log 503 -> PROVIDER_DOWN with pause
+			const stateDir2 = join(dir, 'limiter-503');
+			const traceDir2 = join(dir, 'trace-503');
+			mkdirSync(traceDir2, { recursive: true });
+			const fake503 = join(dir, 'fake-real-503.sh');
+			const log503 = join(traceDir2, 'cli-1002.log');
+			writeFileSync(
+				fake503,
+				[
+					'#!/bin/sh',
+					'ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")',
+					`echo "$ts WARN provider_request.lifecycle http_status=503 reason=\\"server_error\\" secret_token=DO_NOT_PRINT" >> "${log503}"`,
+					'echo "retrying meta model stream in 1500 ms" >&2',
+					'sleep 30'
+				].join('\n')
+			);
+			chmodSync(fake503, 0o755);
+
+			let err503: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: fake503,
+					timeoutMs: 350,
+					limiter: { stateDir: stateDir2, traceDir: traceDir2, initialBackoffMs: 120, maxBackoffMs: 500, pollMs: 15 }
+				});
+			} catch (e) {
+				err503 = e;
+			}
+			const e503 = err503 as Error & { code?: string };
+			expect(e503.code).toBe('PROVIDER_DOWN');
+			expect(e503.message).not.toContain('DO_NOT_PRINT');
+			const st503 = await inspectMuseLimiter({ stateDir: stateDir2, traceDir: traceDir2 });
+			expect(st503.effectiveLimit).toBe(1);
+			expect(st503.pauseUntil).toBeGreaterThan(Date.now());
+
+			// 3. Missing trace dir returns { has429: false, has5xx: false } cleanly
+			expect(readMuseTraceStatusSince(Date.now(), join(dir, 'nonexistent-trace'))).toEqual({
+				has429: false,
+				has5xx: false
+			});
+		});
+	});
+
+	it('replays tonight 04:02-04:12 status+time timeline (429 burst then 503/504 outage)', () => {
+		// Status and timestamp summary from 2026-12-14 04:02Z-04:12Z (no tokens or log text)
+		const timeline = [
+			...Array.from({ length: 6 }, (_, i) => ({ tsMs: Date.parse(`2026-12-14T04:02:${String(i * 8).padStart(2, '0')}Z`), status: 429, reason: 'rate_limited' })),
+			...Array.from({ length: 10 }, (_, i) => ({ tsMs: Date.parse(`2026-12-14T04:03:${String(i * 5).padStart(2, '0')}Z`), status: 429, reason: 'rate_limited' })),
+			...Array.from({ length: 8 }, (_, i) => ({ tsMs: Date.parse(`2026-12-14T04:04:${String(i * 6).padStart(2, '0')}Z`), status: 429, reason: 'rate_limited' })),
+			...Array.from({ length: 3 }, (_, i) => ({ tsMs: Date.parse(`2026-12-14T04:05:${String(i * 10).padStart(2, '0')}Z`), status: 429, reason: 'rate_limited' })),
+			{ tsMs: Date.parse('2026-12-14T04:05:45Z'), status: 503, reason: 'server_error' },
+			{ tsMs: Date.parse('2026-12-14T04:07:15Z'), status: 503, reason: 'server_error' },
+			{ tsMs: Date.parse('2026-12-14T04:09:10Z'), status: 503, reason: 'server_error' },
+			{ tsMs: Date.parse('2026-12-14T04:09:40Z'), status: 429, reason: 'rate_limited' },
+			{ tsMs: Date.parse('2026-12-14T04:10:15Z'), status: 503, reason: 'server_error' },
+			{ tsMs: Date.parse('2026-12-14T04:11:20Z'), status: 503, reason: 'server_error' },
+			{ tsMs: Date.parse('2026-12-14T04:12:10Z'), status: 503, reason: 'server_error' },
+			{ tsMs: Date.parse('2026-12-14T04:12:40Z'), status: 504, reason: 'server_error' }
+		];
+
+		// During 04:02-04:04 burst: 429 only -> RATE_LIMITED
+		const burst = timeline.filter((e) => e.tsMs < Date.parse('2026-12-14T04:05:00Z'));
+		expect(classifyMuseTraceEvents(burst, Date.parse('2026-12-14T04:02:00Z'))).toEqual({
+			has429: true,
+			has5xx: false
+		});
+
+		// During 04:07-04:08 outage: 503 only -> PROVIDER_DOWN
+		const outageOnly = timeline.filter(
+			(e) => e.tsMs >= Date.parse('2026-12-14T04:07:00Z') && e.tsMs < Date.parse('2026-12-14T04:09:00Z')
+		);
+		expect(classifyMuseTraceEvents(outageOnly, Date.parse('2026-12-14T04:07:00Z'))).toEqual({
+			has429: false,
+			has5xx: true
+		});
+
+		// During 04:10-04:12 outage: 503 + 504 -> PROVIDER_DOWN
+		expect(classifyMuseTraceEvents(timeline, Date.parse('2026-12-14T04:10:00Z'))).toEqual({
+			has429: false,
+			has5xx: true
 		});
 	});
 });

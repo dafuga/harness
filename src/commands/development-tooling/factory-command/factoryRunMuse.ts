@@ -6,6 +6,7 @@ import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
 import {
 	acquireMuseSlot,
+	readMuseTraceStatusSince,
 	recordMuseRateLimit,
 	type MuseLimiterConfig
 } from './factoryRunMuseLimiter';
@@ -155,6 +156,7 @@ async function runMuseOnce(
 		...opts.limiter,
 		slotMaxAgeMs: opts.limiter?.slotMaxAgeMs ?? opts.timeoutMs + 60_000
 	});
+	const callStartedAt = Date.now();
 	let result;
 	try {
 		const command = new BoundedCommandAdapter();
@@ -183,7 +185,11 @@ async function runMuseOnce(
 				return fail('E_MODEL_NOT_FOUND', `Muse CLI (${opts.bin}) not found (ENOENT).`);
 			}
 			if (/timed out/i.test(msg) || errno === 'ETIMEDOUT') {
-				if (RATE_LIMITED_429_RE.test(combined) && !hasJsonAnswer(capturedOut)) {
+				const sawRetrying = PROVIDER_DOWN_STREAM_RE.test(combined);
+				const trace = sawRetrying
+					? readMuseTraceStatusSince(callStartedAt, opts.limiter?.traceDir)
+					: { has429: false, has5xx: false };
+				if ((RATE_LIMITED_429_RE.test(combined) || trace.has429) && !hasJsonAnswer(capturedOut)) {
 					const backoff = await recordMuseRateLimit(opts.limiter);
 					const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
 					return fail(
@@ -191,10 +197,12 @@ async function runMuseOnce(
 						`Muse provider rate-limited (HTTP 429); concurrency reduced to 1 with ${secs}s backoff pause, no attempt counted — run --resume once pause clears.`
 					);
 				}
-				if (PROVIDER_DOWN_STREAM_RE.test(combined) && !hasJsonAnswer(capturedOut)) {
+				if ((sawRetrying || trace.has5xx) && !hasJsonAnswer(capturedOut)) {
+					const backoff = await recordMuseRateLimit(opts.limiter);
+					const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
 					return fail(
 						'PROVIDER_DOWN',
-						`Muse provider is down (only printed "retrying meta model stream" until timeout); no attempt counted, no page fault — run --resume once provider recovers.`
+						`Muse provider is down (${trace.has5xx ? 'HTTP 5xx' : 'retrying meta model stream'} until timeout); ${secs}s pause applied, no attempt counted, no page fault — run --resume once provider recovers.`
 					);
 				}
 				const secs = Math.max(1, Math.round(opts.timeoutMs / 1000));
@@ -215,7 +223,12 @@ async function runMuseOnce(
 			`Muse CLI sign-in required or expired${stderrTail ? `: ${stderrTail}` : ''}; sign in again before resuming.`
 		);
 	}
-	if (RATE_LIMITED_429_RE.test(combined) && !hasJsonAnswer(output)) {
+	const sawRetryingOnExit = PROVIDER_DOWN_STREAM_RE.test(combined);
+	const exitTrace =
+		sawRetryingOnExit || result.code !== 0
+			? readMuseTraceStatusSince(callStartedAt, opts.limiter?.traceDir)
+			: { has429: false, has5xx: false };
+	if ((RATE_LIMITED_429_RE.test(combined) || exitTrace.has429) && !hasJsonAnswer(output)) {
 		const backoff = await recordMuseRateLimit(opts.limiter);
 		const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
 		return fail(
@@ -226,10 +239,15 @@ async function runMuseOnce(
 	if (/quota|credit|limit|billing/i.test(combined) && result.code !== 0) {
 		return fail('E_MODEL_LIMIT', 'Muse subscription usage limit reached.');
 	}
-	if ((PROVIDER_DOWN_STREAM_RE.test(combined) || PROVIDER_DOWN_5XX_RE.test(combined)) && !hasJsonAnswer(output)) {
+	if (
+		(sawRetryingOnExit || PROVIDER_DOWN_5XX_RE.test(combined) || exitTrace.has5xx) &&
+		!hasJsonAnswer(output)
+	) {
+		const backoff = await recordMuseRateLimit(opts.limiter);
+		const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
 		return fail(
 			'PROVIDER_DOWN',
-			`Muse provider is down${stderrTail ? ` (${stderrTail})` : ' (retrying meta model stream / 5xx)'}; no attempt counted, no page fault — run --resume once provider recovers.`
+			`Muse provider is down${exitTrace.has5xx ? ' (HTTP 5xx)' : stderrTail ? ` (${stderrTail})` : ' (retrying meta model stream / 5xx)'}; ${secs}s pause applied, no attempt counted, no page fault — run --resume once provider recovers.`
 		);
 	}
 	if (result.code !== 0 || !extractMuseReplyText(output).trim()) {

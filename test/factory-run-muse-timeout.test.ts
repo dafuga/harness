@@ -115,8 +115,8 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 
 			const res = await museSubscription(dir, baseReq, 'hello', {
 				bin: fakeBin,
-				timeoutMs: 600,
-				limiter: { stateDir: join(dir, 'limiter'), pollMs: 15 }
+				timeoutMs: 800,
+				limiter: { stateDir: join(dir, 'limiter'), traceDir: join(dir, 'empty-trace'), pollMs: 15 }
 			});
 			expect(res.data).toEqual({ ok: true });
 			expect(readFileSync(countFile, 'utf8').trim().split('\n')).toHaveLength(2);
@@ -214,7 +214,7 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 				await museSubscription(dir, baseReq, 'hello', {
 					bin: streamBin,
 					timeoutMs: 350,
-					limiter: { stateDir: join(dir, 'limiter'), pollMs: 15 }
+					limiter: { stateDir: join(dir, 'limiter'), traceDir: join(dir, 'empty-trace'), pollMs: 15 }
 				});
 			} catch (err) {
 				caught = err;
@@ -268,7 +268,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			chmodSync(overloadedBin, 0o755);
 			let overloadedErr: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: overloadedBin, timeoutMs: 1000 });
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: overloadedBin,
+					timeoutMs: 1000,
+					limiter: { stateDir: join(dir, 'lim-503'), traceDir: join(dir, 'empty-trace'), initialBackoffMs: 20, pollMs: 15 }
+				});
 			} catch (e) {
 				overloadedErr = e;
 			}
@@ -280,7 +284,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			chmodSync(authBin, 0o755);
 			let authErr: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: authBin, timeoutMs: 1000 });
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: authBin,
+					timeoutMs: 1000,
+					limiter: { stateDir: join(dir, 'lim-auth'), traceDir: join(dir, 'empty-trace'), pollMs: 15 }
+				});
 			} catch (e) {
 				authErr = e;
 			}
@@ -300,7 +308,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			chmodSync(emptyBin, 0o755);
 			let emptyErr: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: emptyBin, timeoutMs: 1000 });
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: emptyBin,
+					timeoutMs: 1000,
+					limiter: { stateDir: join(dir, 'lim-empty'), traceDir: join(dir, 'empty-trace'), pollMs: 15 }
+				});
 			} catch (e) {
 				emptyErr = e;
 			}
@@ -322,7 +334,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			chmodSync(badArgBin, 0o755);
 			let badArgErr: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: badArgBin, timeoutMs: 1000 });
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: badArgBin,
+					timeoutMs: 1000,
+					limiter: { stateDir: join(dir, 'lim-badarg'), traceDir: join(dir, 'empty-trace'), pollMs: 15 }
+				});
 			} catch (e) {
 				badArgErr = e;
 			}
