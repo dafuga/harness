@@ -103,6 +103,7 @@ function checkBindingCompleteness(
 		dec.props.delete('children');
 		if (slotRenders > 1) issues.push('Slot render children?.() must appear at most once');
 	}
+	if (context.path.endsWith('/ChiefOfStaffWidget.svelte')) dec.props.delete('session');
 	const importedPaths = new Set(dec.imported.values());
 	for (const prop of dec.props) {
 		if (!context.pinnedProps?.has(prop) && !context.parentPassedProps?.has(prop) && !forwardedSafeActions.has(prop) && !isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps)) {

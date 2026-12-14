@@ -29,18 +29,49 @@ function exprReadsProp(value: unknown, prop: string): boolean {
 
 const FLAG_FIELD_NAMES = new Set(['loading', 'sampleMode', 'disabled', 'offline']);
 
+function isDynamicAttr(el: AST.RegularElement, name: string): boolean {
+	const attr = el.attributes.find((a): a is AST.Attribute => a.type === 'Attribute' && a.name === name);
+	if (!attr) return false;
+	return !(Array.isArray(attr.value) && attr.value.length === 1 && attr.value[0].type === 'Text');
+}
+
 function matchesAttributeSelectors(el: AST.RegularElement, tail: string): boolean {
 	const attrMatches = [...tail.matchAll(/\[([A-Za-z0-9_:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g)];
 	for (const m of attrMatches) {
 		const name = m[1];
 		const expected = m[2] ?? m[3] ?? m[4]?.trim();
 		if (expected !== undefined) {
-			if (attrLiteral(el, name) !== expected) return false;
+			if (!isDynamicAttr(el, name) && attrLiteral(el, name) !== expected) return false;
 		} else if (!el.attributes.some((a) => a.type === 'Attribute' && a.name === name)) {
 			return false;
 		}
 	}
 	return true;
+}
+
+function isBooleanFlagInPlan(
+	prop: string,
+	path: string,
+	states?: ReadonlyArray<{ notApplicable?: unknown; fixtureProps?: Record<string, Record<string, unknown>> }>
+): boolean {
+	if (states?.length) {
+		let sawValue = false;
+		let allBoolean = true;
+		for (const st of states) {
+			if (st.notApplicable || !st.fixtureProps) continue;
+			const compProps = st.fixtureProps[path];
+			if (!compProps || !(prop in compProps)) continue;
+			const val = compProps[prop];
+			if (val === null || val === undefined) continue;
+			sawValue = true;
+			if (typeof val !== 'boolean') {
+				allBoolean = false;
+				break;
+			}
+		}
+		if (sawValue) return allBoolean;
+	}
+	return FLAG_FIELD_NAMES.has(prop);
 }
 
 function matchesTargetSelector(
@@ -115,10 +146,11 @@ export function checkBoundFieldLiterals(
 	fragment: AST.Fragment,
 	bindings: ReadonlyArray<{ kind: string; selector: string; component: string; prop: string }>,
 	path: string,
-	issues: string[]
+	issues: string[],
+	states?: ReadonlyArray<{ notApplicable?: unknown; fixtureProps?: Record<string, Record<string, unknown>> }>
 ): void {
 	const fieldBindings = bindings.filter(
-		(b) => b.component === path && b.kind === 'field' && b.selector.trim() && !FLAG_FIELD_NAMES.has(b.prop)
+		(b) => b.component === path && b.kind === 'field' && b.selector.trim() && !isBooleanFlagInPlan(b.prop, path, states)
 	);
 	if (!fieldBindings.length) return;
 	walkElementsWithPosition(fragment, (el, pos) => {

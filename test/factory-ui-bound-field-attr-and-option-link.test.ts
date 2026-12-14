@@ -49,6 +49,76 @@ let { loadError = null }: { loadError?: string | null } = $props();
 		expect(issues).toHaveLength(1);
 		expect(issues[0]).toContain('Bound field "loadError"');
 	});
+
+	it('treats dynamic attribute values (data-status={status}) as a possible match so static literals are never bypassed', () => {
+		const src = `<script lang="ts">
+let { loadError = null, status = 'error' }: { loadError?: string | null; status?: string } = $props();
+</script>
+<div class="cos-status-banner" data-status={status}>Hardcoded error message</div>`;
+		const doc = parse(src, { modern: true });
+		const issues: string[] = [];
+		checkBoundFieldLiterals(doc.fragment, bindings, COS_PATH, issues);
+		expect(issues).toHaveLength(1);
+		expect(issues[0]).toContain('Bound field "loadError"');
+	});
+
+	it('infers boolean flag fields from plan.states (even for unseen flag names) while keeping string fields strict', () => {
+		const customBindings = [
+			{ kind: 'field', selector: 'div.notice[data-kind="maint"]', component: COS_PATH, prop: 'isMaintenanceMode' },
+			{ kind: 'field', selector: 'div.notice[data-kind="msg"]', component: COS_PATH, prop: 'bannerMessage' }
+		];
+		const states = [
+			{ fixtureProps: { [COS_PATH]: { isMaintenanceMode: true, bannerMessage: 'Service paused' } } },
+			{ fixtureProps: { [COS_PATH]: { isMaintenanceMode: false, bannerMessage: null } } }
+		];
+		const src = `<script lang="ts">
+let { isMaintenanceMode = false, bannerMessage = null }: { isMaintenanceMode?: boolean; bannerMessage?: string | null } = $props();
+</script>
+<div class="notice" data-kind="maint">Maintenance in progress.</div>
+<div class="notice" data-kind="msg">Hardcoded message</div>`;
+		const doc = parse(src, { modern: true });
+		const issues: string[] = [];
+		checkBoundFieldLiterals(doc.fragment, customBindings, COS_PATH, issues, states);
+		expect(issues).toHaveLength(1);
+		expect(issues[0]).toContain('Bound field "bannerMessage"');
+		expect(issues.some((i) => i.includes('isMaintenanceMode'))).toBe(false);
+	});
+
+	it('catches missing planned field loudly in sourceBindings (never silent when no element wires the field)', () => {
+		const plan = wiring.parse({
+			version: 1,
+			target: 'ChiefOfStaffWidget',
+			kind: 'component',
+			inventory: [{ kind: 'field', selector: 'div.cos-status-banner[data-status="error"]', label: 'Load error' }],
+			bindings: [
+				{
+					kind: 'field',
+					selector: 'div.cos-status-banner[data-status="error"]',
+					label: 'Load error',
+					component: COS_PATH,
+					prop: 'loadError',
+					factory: 'ui-local',
+					step: 'loadError',
+					port: 'loadError',
+					apiRequest: 'local only',
+					module: 'output/built-factories/ui-local/steps/loadError/loadError.ts',
+					moduleSha256: null,
+					definitionSha256: null
+				}
+			],
+			components: [{ component: COS_PATH, actions: [], fields: ['loadError -> ui-local.loadError'], missingFactories: [] }],
+			views: [],
+			states: [{ name: 'error', when: 'err', shows: 'err', fixtureProps: { [COS_PATH]: { loadError: 'Failed' } } }],
+			issues: []
+		});
+		const src = `<script lang="ts">
+let { loadError = null, session = null }: { loadError?: string | null; session?: { actor?: string | null } | null } = $props();
+</script>
+<div data-part="ChiefOfStaffWidget"><div class="cos-status-banner" data-status="other">Static</div></div>`;
+		const issues = sourceBindings(src, new Set(['field loadError']), new Map(), { path: COS_PATH, plan });
+		expect(issues).toContain('Missing field loadError');
+		expect(issues.some((i) => i.includes('Unmapped prop session'))).toBe(false);
+	});
 });
 
 describe('AskAnswerForm sibling option link vs forbidden onclick on <a>', () => {
