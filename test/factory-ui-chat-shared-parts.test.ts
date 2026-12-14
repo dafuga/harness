@@ -263,7 +263,8 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		fs.writeFileSync(
 			path.join(runDir, 'run-receipt.json'),
 			JSON.stringify({
-				steps: [{ name: 'code-part', outputs: { 'ui-part-code': JSON.stringify({ files: [{ path: ACTION_BTN_PATH, content: abSvelte }, { path: ACTION_BTN_PATH.replace('.svelte', '.types.ts'), content: abTypes }] }) } }]
+				status: 'passed',
+				actions: [{ action: 'part-tester:run', request: { part: JSON.stringify({ files: [{ path: ACTION_BTN_PATH, content: abSvelte }, { path: ACTION_BTN_PATH.replace('.svelte', '.types.ts'), content: abTypes }] }) } }]
 			})
 		);
 		const listPath = path.join(tmp, 'v13.txt');
