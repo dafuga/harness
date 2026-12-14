@@ -596,4 +596,40 @@ describe('planned component enforcement and exact provider errors', () => {
 			'packages/reports/src/built/components/TaskCard.svelte'
 		);
 	});
+
+	test('empty state requires required title prop to keep a non-empty value while optional fields are empty', () => {
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const base = {
+			bindings: [
+				{ kind: 'field', component: headingPath, prop: 'title' },
+				{ kind: 'field', component: headingPath, prop: 'subtitle' },
+				{ kind: 'field', component: headingPath, prop: 'countLabel' }
+			]
+		};
+		const bad = stateFixtureIssues({
+			...base,
+			states: [
+				{
+					name: 'empty',
+					when: 'Optional fields absent',
+					shows: 'Heading title without subtitle or pill',
+					fixtureProps: { [headingPath]: { title: '', subtitle: '', countLabel: '' } }
+				}
+			]
+		});
+		expect(bad.some((i) => /empty/i.test(i) && /title/.test(i))).toBe(true);
+
+		const good = stateFixtureIssues({
+			...base,
+			states: [
+				{
+					name: 'empty',
+					when: 'Optional fields absent',
+					shows: 'Heading title without subtitle or pill',
+					fixtureProps: { [headingPath]: { title: 'Tasks', subtitle: '', countLabel: '' } }
+				}
+			]
+		});
+		expect(good).toEqual([]);
+	});
 });

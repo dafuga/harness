@@ -1,5 +1,6 @@
 // Fixed argv plan, isolated local staging and stage disposal for the
 // primary -> harbor-mbp-2 UI part transport. No process is spawned here.
+import { randomBytes } from 'node:crypto';
 import {
 	existsSync,
 	lstatSync,
@@ -33,8 +34,8 @@ const quoted = uiPartTransportQuoted;
 const sha256 = uiPartTransportSha256;
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
-const remoteStage = (manifest: UiPartTransportManifest) =>
-	`${UI_PART_REMOTE_STAGE_ROOT}/${manifest.runId}`;
+const remoteStage = (manifest: UiPartTransportManifest, attemptId?: string) =>
+	`${UI_PART_REMOTE_STAGE_ROOT}/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
 
 const hostWork = (command: string[]) => [
 	'tracker',
@@ -55,6 +56,7 @@ export function buildUiPartTransportPlan(
 		localRepoRoot?: string;
 		remoteRepoDir?: string;
 		commandCommit?: string;
+		attemptId?: string;
 	}
 ): UiPartTransportPlan {
 	const manifest = verifyUiPartProof(input);
@@ -67,9 +69,11 @@ export function buildUiPartTransportPlan(
 		options.commandCommit !== undefined
 			? checkUiPartCommandCommit(options.commandCommit)
 			: undefined;
-	const stage = remoteStage(manifest);
+	const attemptId =
+		options.attemptId !== undefined ? checkUiPartAttemptId(options.attemptId) : undefined;
+	const stage = remoteStage(manifest, attemptId);
 	const homeStage = `"$HOME/${stage}"`;
-	const planRef = `refs/harness/ui-plans/${manifest.runId}`;
+	const planRef = `refs/harness/ui-plans/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
 	const mkdirCmd = commandCommit
 		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage}`
 		: `mkdir -p ${homeStage}`;
@@ -139,6 +143,7 @@ export function stageUiPartBundle(
 		localRepoRoot?: string;
 		remoteRepoDir?: string;
 		commandCommit?: string;
+		attemptId?: string;
 	} = {}
 ): { stageDir: string; manifest: UiPartTransportManifest; plan: UiPartTransportPlan } {
 	const manifest = verifyUiPartProof(input);
@@ -174,7 +179,8 @@ export function stageUiPartBundle(
 		stageDir,
 		localRepoRoot: options.localRepoRoot,
 		remoteRepoDir: options.remoteRepoDir,
-		commandCommit: options.commandCommit
+		commandCommit: options.commandCommit,
+		attemptId: options.attemptId ?? randomBytes(6).toString('hex')
 	});
 	requireTransport(isDeepStrictEqual(plan.manifest, manifest), 'Plan manifest drift');
 	return { stageDir, manifest, plan };
@@ -220,6 +226,14 @@ export function checkUiPartTransportLocalRepoRoot(repoRoot: string): string {
 	const resolved = resolve(repoRoot);
 	requireTransport(resolved !== sep, 'Local repo root too shallow');
 	return resolved;
+}
+
+function checkUiPartAttemptId(attemptId: string): string {
+	requireTransport(
+		typeof attemptId === 'string' && /^[a-f0-9]{8,32}$/.test(attemptId),
+		'Attempt id refused'
+	);
+	return attemptId;
 }
 
 export function checkUiPartCommandCommit(value: string): string {

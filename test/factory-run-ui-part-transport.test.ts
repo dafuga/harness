@@ -297,3 +297,19 @@ test('staging refuses reuse; dispose refuses non-stage and symlinked dirs', () =
 	disposeUiPartStage(staged.stageDir);
 	expect(existsSync(staged.stageDir)).toBe(false);
 });
+
+test('every transport attempt gets its own remote stage directory without deleting prior folders', () => {
+	const first = stageUiPartBundle(transportFixture());
+	const second = stageUiPartBundle(transportFixture());
+	try {
+		const mkdir1 = first.plan.steps.find((s) => s.id === 'mkdir-remote')!.argv.at(-1)!;
+		const mkdir2 = second.plan.steps.find((s) => s.id === 'mkdir-remote')!.argv.at(-1)!;
+		expect(mkdir1).not.toBe(mkdir2);
+		expect(mkdir1).not.toMatch(/\brm\b/);
+		expect(mkdir2).not.toMatch(/\brm\b/);
+		expect(first.manifest.runId).toBe(second.manifest.runId);
+	} finally {
+		disposeUiPartStage(first.stageDir);
+		disposeUiPartStage(second.stageDir);
+	}
+});
