@@ -172,39 +172,27 @@ export function buildStateJudgeBatchPrompt(opts: {
 }): string {
 	const { batch, states, slotMaps } = opts;
 	const stateNames = batch.states.map((s) => `${s.part}:${s.state}`).join(', ');
+	const classified = batch.duplicateAliases.map((d) => ({ d, cls: classifyDuplicateAlias(d, states, { slotMaps }) }));
+	const hasBuilderCheck = classified.some((x) => x.cls.kind === 'builder-fault');
 	const lines: string[] = [
 		`Multi-state eye review batch #${batch.batchIndex + 1} covering states: ${stateNames}.`,
 		'Inspect EVERY attached screenshot (desktop, tablet, phone) and EVERY pixel-identical alias below against each state\'s planned fixtureProps and "shows" description.',
-		'Fail with structured visualFailures whenever a state shows broken layout, clipped/cropped controls or text, missing planned UI for that state, raw lowercase/underscore status words, or a state marked [BUILDER FAULT CHECK] whose props/clicks differ but rendered pixels are identical.'
+		`Fail with structured visualFailures whenever a state shows broken layout, clipped/cropped controls or text, missing planned UI for that state, raw lowercase/underscore status words${hasBuilderCheck ? ', or a state marked [BUILDER FAULT CHECK] whose props/clicks differ but rendered pixels are identical' : ''}.`
 	];
 	for (const ref of batch.states) {
 		const sec = buildStateFixtureJudgeSection(states, slotMaps, ref.state);
 		if (sec) lines.push(sec);
 		const entry = states?.find((s) => s.name === ref.state);
 		const hostClose = isHostOwnedCloseOrExpectedReturn(entry);
-		if (hostClose) {
-			lines.push(
-				`NOTE for ${ref.part} state="${ref.state}" [EXPECTED SAME — NOT A FAULT]: ${hostClose}. Do NOT fail this state for remaining open or looking identical to populated.`
-			);
-		}
+		if (hostClose) lines.push(`NOTE for ${ref.part} state="${ref.state}" [EXPECTED SAME — NOT A FAULT]: ${hostClose}. Do NOT fail this state for remaining open or looking identical to populated.`);
 		const planFault = detectMissingStateSignalPlanFault(entry);
-		if (planFault) {
-			lines.push(
-				`NOTE for ${ref.part} state="${ref.state}" [PLAN FAULT — NON-BLOCKING]: ${planFault}. Do NOT fail the builder for missing a state-specific error/loading/offline notice here.`
-			);
-		}
+		if (planFault) lines.push(`NOTE for ${ref.part} state="${ref.state}" [PLAN FAULT — NON-BLOCKING]: ${planFault}. Do NOT fail the builder for missing a state-specific error/loading/offline notice here.`);
 	}
-	if (batch.duplicateAliases.length) {
+	if (classified.length) {
 		lines.push(
 			'PIXEL-IDENTICAL SCREENSHOTS (deduplicated by sha256 — NOT re-attached):',
-			...batch.duplicateAliases.map((d) => {
-				const cls = classifyDuplicateAlias(d, states);
-				const tag =
-					cls.kind === 'expected-same'
-						? '[EXPECTED SAME — NOT A FAULT]'
-						: cls.kind === 'plan-fault'
-							? '[PLAN FAULT — NON-BLOCKING]'
-							: '[BUILDER FAULT CHECK]';
+			...classified.map(({ d, cls }) => {
+				const tag = cls.kind === 'expected-same' ? '[EXPECTED SAME — NOT A FAULT]' : cls.kind === 'plan-fault' ? '[PLAN FAULT — NON-BLOCKING — DO NOT FAIL]' : '[BUILDER FAULT CHECK]';
 				return `- ${tag} ${d.part} state="${d.state}" (${d.viewport}) is pixel-identical (sha256=${d.sha256.slice(0, 12)}) to ${d.identicalTo} (${cls.reason})`;
 			})
 		);

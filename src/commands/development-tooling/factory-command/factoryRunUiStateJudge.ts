@@ -90,6 +90,8 @@ export async function runPostTestFactoryStateJudge(opts: {
 	const planWarnings: string[] = [];
 	let totalCostUsd = 0;
 	const planStates = opts.approvedPlan?.uiWiring?.states;
+	const slotMaps = opts.approvedPlan?.uiWiring?.slotMaps;
+	const warnedPlanStates = new Set<string>();
 
 	for (const batch of batches) {
 		const nonBlockingStates = new Set<string>();
@@ -99,16 +101,31 @@ export async function runPostTestFactoryStateJudge(opts: {
 			const planFault = detectMissingStateSignalPlanFault(entry);
 			if (planFault) {
 				nonBlockingStates.add(ref.state.toLowerCase());
-				planWarnings.push(
-					`Plan fault (non-blocking): ${ref.part} state="${ref.state}" cannot be distinguished by the builder (${planFault}); complete the plan fixtureProps/props.`
-				);
+				if (!warnedPlanStates.has(stateKey(ref.part, ref.state))) {
+					warnedPlanStates.add(stateKey(ref.part, ref.state));
+					planWarnings.push(`Plan fault (non-blocking): ${ref.part} state="${ref.state}" cannot be distinguished by the builder (${planFault}); complete the plan fixtureProps/props.`);
+				}
 			}
 		}
-		const prompt = buildStateJudgeBatchPrompt({
-			batch,
-			states: planStates,
-			slotMaps: opts.approvedPlan?.uiWiring?.slotMaps
-		});
+		let allAliasesNonBlocking = batch.duplicateAliases.length > 0;
+		for (const alias of batch.duplicateAliases) {
+			const cls = classifyDuplicateAlias(alias, planStates, { slotMaps });
+			if (cls.kind === 'builder-fault') allAliasesNonBlocking = false;
+			if (cls.kind === 'expected-same' || cls.kind === 'plan-fault') nonBlockingStates.add(alias.state.toLowerCase());
+			if (cls.kind === 'plan-fault' && !warnedPlanStates.has(stateKey(alias.part, alias.state))) {
+				warnedPlanStates.add(stateKey(alias.part, alias.state));
+				planWarnings.push(`Plan fault (non-blocking): ${alias.part} state="${alias.state}" cannot be distinguished by the builder (${cls.reason}); complete the plan fixtureProps/reach.`);
+			}
+		}
+		if (batch.images.length === 0 && allAliasesNonBlocking) {
+			for (const ref of batch.states) {
+				reviewedKeys.add(stateKey(ref.part, ref.state));
+				reviewedStates.push(`${ref.part}:${ref.state}`);
+			}
+			proofs.push({ model: 'skipped-non-blocking-aliases', imageCount: 0, images: [], visibleDetails: ['All states in batch are non-blocking duplicate aliases (expected-same or plan-fault).'], reviewedStates: batch.states.map((s) => `${s.part}:${s.state}`) });
+			continue;
+		}
+		const prompt = buildStateJudgeBatchPrompt({ batch, states: planStates, slotMaps });
 		const callRes = await opts.callModel(
 			{
 				stepId: 'run-test-factory',
@@ -169,35 +186,24 @@ export async function runPostTestFactoryStateJudge(opts: {
 		}
 		const blockingFailures = data.visualFailures.filter((f) => {
 			const lowerState = f.state.trim().toLowerCase();
+			if (nonBlockingStates.has(lowerState)) return false;
 			const matchedAlias = batch.duplicateAliases.find(
 				(a) => a.state.toLowerCase() === lowerState && a.viewport.toLowerCase() === f.viewport.trim().toLowerCase()
 			);
 			if (matchedAlias && /pixel-identical|identical to|not differentiated/i.test(f.detail)) {
-				const cls = classifyDuplicateAlias(matchedAlias, planStates);
+				const cls = classifyDuplicateAlias(matchedAlias, planStates, { slotMaps });
 				if (cls.kind === 'expected-same' || cls.kind === 'plan-fault') return false;
-			}
-			if (!nonBlockingStates.has(lowerState)) return true;
-			const entry = planStates?.find((s) => s.name?.toLowerCase() === lowerState);
-			// Host-owned close (a) or missing state-signal plan fault (b): do not block builder
-			if (isHostOwnedCloseOrExpectedReturn(entry) || detectMissingStateSignalPlanFault(entry)) {
-				return false;
 			}
 			return true;
 		});
 		for (const f of blockingFailures) failures.push(formatFailure(f));
 		if (!data.eyeReviewPassed && !data.visualFailures.length) {
-			failures.push(
-				`Batch #${batch.batchIndex + 1} (${batch.states.map((s) => s.state).join(', ')}) returned eyeReviewPassed=false without visualFailures.`
-			);
+			failures.push(`Batch #${batch.batchIndex + 1} (${batch.states.map((s) => s.state).join(', ')}) returned eyeReviewPassed=false without visualFailures.`);
 		}
 	}
 
 	const uncovered = allCapturedStates.filter((s) => !reviewedKeys.has(stateKey(s.part, s.state)));
-	if (uncovered.length) {
-		failures.push(
-			`Unreviewed captured states remain (${uncovered.map((s) => `${s.part}:${s.state}`).join(', ')}); failing closed.`
-		);
-	}
+	if (uncovered.length) failures.push(`Unreviewed captured states remain (${uncovered.map((s) => `${s.part}:${s.state}`).join(', ')}); failing closed.`);
 
 	const passed = failures.length === 0;
 	return {
