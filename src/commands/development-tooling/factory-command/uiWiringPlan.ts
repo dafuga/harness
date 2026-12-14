@@ -339,6 +339,11 @@ export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer
 	for (const item of items) {
 		const covered =
 			data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector) ||
+			(item.kind === 'field' &&
+				/(?:#ny-title|\bh1\b)/i.test(item.selector.trim()) &&
+				data.bindings.some(
+					(b) => b.kind === 'field' && b.component.endsWith('/PageHeading.svelte') && b.prop === 'title'
+				)) ||
 			(item.kind === 'action' && /(?:^|[\s>+~])a\.(?:active|ex-tab-active|ex-crumb-current)\b/i.test(item.selector.trim())) ||
 			(item.kind === 'action' &&
 				/(?:^|[\s>+~])(?:a|article\.tile)(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&

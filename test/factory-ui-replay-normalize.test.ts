@@ -7,6 +7,7 @@ import {
 	replayNormalizePlanRun,
 	type NormalizablePlan
 } from '../src/commands/development-tooling/factory-command/uiWiringReplayNormalize';
+import { coverage } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 
 describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 	test('normalizes hardcoded Explorer crumb labels Harness/Card, binds missing crumb, and passes design coverage', () => {
@@ -114,5 +115,37 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		expect((sending?.reach as { expectDisabledAfter?: string[] })?.expectDisabledAfter).toEqual(['button.btn.btn-send']);
 		expect((empty?.reach as { expectDisabledAfter?: string[] })?.expectDisabledAfter).toEqual(['button.btn.btn-send']);
 		expect((cropped?.reach as { actions?: unknown[] })?.actions).toHaveLength(2);
+	});
+
+	test('coverage accepts PageHeading.title as covering main #ny-title inventory field', () => {
+		const issues: string[] = [];
+		coverage(
+			[{ kind: 'field', selector: 'main #ny-title', label: 'Task title' }],
+			{
+				bindings: [
+					{
+						kind: 'field',
+						selector: 'main h1, h1#ny-title, h1',
+						label: 'PageHeading',
+						component: 'packages/reports/src/built/components/PageHeading.svelte',
+						prop: 'title',
+						factory: 'ReadTaskDetail',
+						step: 'read-task-detail',
+						port: 'task'
+					}
+				],
+				states: [
+					{ name: 'populated', when: 'Loaded', shows: 'Task', fixtureProps: {} },
+					{ name: 'loading', notApplicable: 'route' },
+					{ name: 'empty', notApplicable: 'route' },
+					{ name: 'error', notApplicable: 'route' },
+					{ name: 'disabled', notApplicable: 'route' },
+					{ name: 'offline', notApplicable: 'route' },
+					{ name: 'pending approval', notApplicable: 'route' }
+				]
+			} as Parameters<typeof coverage>[1],
+			issues
+		);
+		expect(issues).toEqual([]);
 	});
 });
