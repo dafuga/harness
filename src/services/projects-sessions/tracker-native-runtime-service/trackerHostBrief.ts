@@ -26,7 +26,7 @@ import { buildFlexityIssueHandling } from '../tracker-adapter-poll-service/githu
 function trackerLaunchRules(soft: number, hard: number) {
 	const handoffK = `${Math.round(soft / 1000)}k`;
 	return [
-		'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Production deploys/promotions require Daniel’s explicit approval.',
+		'Never merge into a Greymass repository (stop at PR). For other repos, work on a branch and open a PR; merge only if Daniel authorized it or standing authorization for Harness PRs covers it. Never deploy to Greymass. BuildFlexity preprod and production require Daniel’s direct approval. Production deploys/promotions require Daniel’s explicit approval.',
 		'Outgoing messages/emails/posts on Daniel’s behalf must use `tracker draft create <file.json>` (Daniel approves the exact draft by tapping Send in Chief of Staff chat). Before raising a problem or asking Daniel, run `tracker check "<topic>"`; reuse existing items and if ignored, do not raise it again.',
 		'If a file, credential or tool your task needs is missing or fails silently, run `tracker alert <id> "environment: …"` then `tracker block`.',
 		'',

@@ -26,6 +26,10 @@ const labelled = (cell: string, label: string) =>
  * Rows it cannot read are left out, so those task types keep the built-in model.
  */
 export function parseTrackerModelStatus(text: string): TrackerTaskTable {
+	// Older sections still say CURRENT, including a superseded task table.
+	const first = text.matchAll(policyHeading).next().value?.[1] ?? '';
+	if (/^EVERY SESSION ON ASTRA MEDIUM, EXCEPT CHIEF OF STAFF\b/i.test(first))
+		return { defaultAstra: true };
 	const table = defaultRoute(text);
 	for (const [task, cell] of ruleRows(text)) {
 		if (/coordinator|orchestrator/i.test(task)) table.coordinator = named(cell);

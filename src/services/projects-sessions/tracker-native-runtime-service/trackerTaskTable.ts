@@ -11,6 +11,7 @@ const metaKey = 'tracker_task_table';
 const model = z.string().min(1).max(160).optional();
 const stored = z.object({
 	table: z.object({
+		defaultAstra: z.literal(true).optional(),
 		defaultEmber: z.literal(true).optional(),
 		mapEmberEscapes: z.array(z.string().min(1).max(160)).max(80).optional(),
 		defaultAntigravity: z.literal(true).optional(),
