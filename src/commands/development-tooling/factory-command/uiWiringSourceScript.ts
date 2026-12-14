@@ -11,6 +11,7 @@ import { parseShellLocalToggleState } from './uiWiringShellRules';
 import {
 	isInteractiveComponent,
 	parseInteractiveScriptStatement,
+	resolveDerivedPropOrigins,
 	validateInteractiveStatements,
 	type InteractiveScriptInfo
 } from './uiInteractiveScriptRules';
@@ -139,7 +140,9 @@ export function declared(
 		derivedNames: new Set<string>(),
 		localHandlers: new Map<string, Set<string>>(),
 		bindRefs: new Set<string>(),
-		statePropOrigin: new Map<string, string>()
+		statePropOrigin: new Map<string, string>(),
+		rawStateDeps: new Map<string, Set<string>>(),
+		derivedPropOrigins: new Map<string, Set<string>>()
 	};
 	const scriptIssues: string[] = [];
 	const seenIssues = new Set<string>();
@@ -182,6 +185,7 @@ export function declared(
 		}
 	}
 	if (allowPlannedLocalState && interactiveStmts.length > 0 && file) {
+		resolveDerivedPropOrigins(interactiveInfo, info.props);
 		const allowedCallees = new Set([...info.props, ...interactiveInfo.localHandlers.keys(), ...info.formatHelpers]);
 		validateInteractiveStatements(file, interactiveStmts, allowedCallees, onErr);
 	}

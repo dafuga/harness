@@ -43,6 +43,7 @@ export type ControlsContext = {
 	interactiveLocalActions?: boolean;
 	eachAliases?: ReadonlyMap<string, EachAliasBinding>;
 	statePropOrigin?: ReadonlyMap<string, string>;
+	derivedPropOrigins?: ReadonlyMap<string, ReadonlySet<string>>;
 	parentPassedProps?: ReadonlySet<string>;
 	parentPassedHrefs?: ReadonlySet<string>;
 	allPlanRouteHrefs?: ReadonlySet<string>;

@@ -85,6 +85,11 @@ function checkBindingCompleteness(
 	for (const origin of dec.interactiveInfo.statePropOrigin.values()) {
 		if (/^(?:initialStatus|projectId|taskId|itemId|partId)$/i.test(origin) && expected.has('field ' + origin)) seen.add('field ' + origin);
 	}
+	for (const origins of dec.interactiveInfo.derivedPropOrigins.values()) {
+		for (const origin of origins) {
+			if (/^(?:initialStatus|projectId|taskId|itemId|partId)$/i.test(origin) && expected.has('field ' + origin)) seen.add('field ' + origin);
+		}
+	}
 	for (const key of expected) {
 		const [kind, prop] = key.split(' ');
 		if (!seen.has(key) && kind === 'field' && dec.imported.size > 0 && forwarded.has(prop)) seen.add(key);
@@ -158,7 +163,7 @@ function walkSourceTemplate(
 			controls(n as unknown as AST.RegularElement, seen, issues, {
 				routes, plannedRouteHrefs, shell, taskLink: taskLinks.has(n), dynamicRoute: dynamicRoutes.get(n),
 				safeEvents: safe.events, safeBinds: safe.binds, handlerActionBindings, expectedFields, expectedActions: actionProps,
-				interactiveLocalActions: allowLocal, eachAliases: elementEachAliases.get(n), statePropOrigin: dec.interactiveInfo.statePropOrigin,
+				interactiveLocalActions: allowLocal, eachAliases: elementEachAliases.get(n), statePropOrigin: dec.interactiveInfo.statePropOrigin, derivedPropOrigins: dec.interactiveInfo.derivedPropOrigins,
 				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n), source, dynamicRouteHint
 			});
 		}

@@ -112,10 +112,14 @@ function readsFieldFromElement(
 	node: AST.RegularElement,
 	attrs: AST.Attribute[],
 	field: string,
-	statePropOrigin?: ReadonlyMap<string, string>
+	statePropOrigin?: ReadonlyMap<string, string>,
+	derivedPropOrigins?: ReadonlyMap<string, ReadonlySet<string>>
 ): boolean {
 	if (reads(node, field)) return true;
 	if ([...(statePropOrigin?.entries() ?? [])].some(([alias, origin]) => origin === field && reads(node, alias))) {
+		return true;
+	}
+	if ([...(derivedPropOrigins?.entries() ?? [])].some(([alias, origins]) => origins.has(field) && reads(node, alias))) {
 		return true;
 	}
 	if (attrs.some((a) => ['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field)) {
@@ -125,7 +129,7 @@ function readsFieldFromElement(
 		if (a.type !== 'BindDirective' || !['value', 'checked'].includes(a.name)) return false;
 		const expr = a.expression as unknown as Record<string, unknown>;
 		const ref = expr?.type === 'Identifier' ? String(expr.name ?? '') : '';
-		return ref === field || statePropOrigin?.get(ref) === field;
+		return ref === field || statePropOrigin?.get(ref) === field || Boolean(derivedPropOrigins?.get(ref)?.has(field));
 	});
 }
 
@@ -144,7 +148,10 @@ function checkDataField(
 		seen.add('field ' + nestedParent);
 		return;
 	}
-	if ((ctx.expectedFields.has(field) || !ctx.eachAliases?.has(field)) && readsFieldFromElement(node, attrs, field, ctx.statePropOrigin)) {
+	if (
+		(ctx.expectedFields.has(field) || !ctx.eachAliases?.has(field)) &&
+		readsFieldFromElement(node, attrs, field, ctx.statePropOrigin, ctx.derivedPropOrigins)
+	) {
 		mark(seen, 'field ' + field, issues);
 		return;
 	}

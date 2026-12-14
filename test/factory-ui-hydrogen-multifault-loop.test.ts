@@ -113,4 +113,54 @@ describe('Hydrogen multi-fault static collection and progress-aware repair loop'
 		expect(capped.repairAttempts).toHaveLength(6);
 		expect(capped.repairAttempts.every((r) => r.status === 'failed')).toBe(true);
 	});
+
+	it('061915/Tasks regression: reports all round 0 & 1 faults across both files at once, accepts round 2 transitive $derived, and still refuses unwired $derived', () => {
+		const tasksDir = join(ROOT, 'output/ember/opus/builds/061915/Tasks');
+		const wiringPath = join(tasksDir, 'ui-wiring.json');
+		if (!existsSync(wiringPath)) return;
+		const plan = { ...JSON.parse(readFileSync(wiringPath, 'utf8')), issues: [] };
+		const reused = new Set(['packages/reports/src/built/components/PageHeading.svelte']);
+		const cardPath = 'packages/reports/src/built/components/TaskCard.svelte';
+		const pagePath = 'packages/reports/src/built/pages/HubTasksPage.svelte';
+		const loadRound = (r: number) =>
+			JSON.stringify({
+				files: [
+					{ path: cardPath, content: readFileSync(join(tasksDir, `rejected/${r}`, cardPath), 'utf8') },
+					{ path: pagePath, content: readFileSync(join(tasksDir, `rejected/${r}`, pagePath), 'utf8') }
+				]
+			});
+
+		// Round 0: all 3 real faults reported in one pass (TaskCard const STATUS_MAP + HubTasksPage $state + inner scroll box)
+		const r0 = verifyUi(plan, loadRound(0), undefined, undefined, reused);
+		expect(r0).toHaveLength(3);
+		expect(r0.some((i) => /STATUS_MAP/.test(i) && /\{#if\}\/\{:else if\}/.test(i))).toBe(true);
+		expect(r0.some((i) => /\$state\(\) initializer for "activeFilter"/.test(i))).toBe(true);
+		expect(r0.some((i) => /max-height with overflow-y/.test(i))).toBe(true);
+
+		// Round 1: all 4 real faults reported in one pass (TaskCard Map/.get/NewExpression + HubTasksPage inner scroll box)
+		const r1 = verifyUi(plan, loadRound(1), undefined, undefined, reused);
+		expect(r1).toHaveLength(4);
+		expect(r1.some((i) => /Undeclared identifier Map/.test(i))).toBe(true);
+		expect(r1.some((i) => /NewExpression/.test(i))).toBe(true);
+		expect(r1.some((i) => /max-height with overflow-y/.test(i))).toBe(true);
+
+		// Round 2: transitive $derived (filteredTasks -> allTasks -> tasks; currentFilter -> initialStatus) passes cleanly
+		const r2 = verifyUi(plan, loadRound(2), undefined, undefined, reused);
+		expect(r2).toEqual([]);
+
+		// Strictness: breaking the $derived link so allTasks no longer reads tasks MUST still fail
+		const brokenPage = readFileSync(join(tasksDir, 'rejected/2', pagePath), 'utf8').replace(
+			'const allTasks = $derived(Array.isArray(tasks) ? tasks : []);',
+			'const allTasks = $derived([] as typeof tasks);'
+		);
+		const brokenBundle = JSON.stringify({
+			files: [
+				{ path: cardPath, content: readFileSync(join(tasksDir, 'rejected/2', cardPath), 'utf8') },
+				{ path: pagePath, content: brokenPage }
+			]
+		});
+		const rBroken = verifyUi(plan, brokenBundle, undefined, undefined, reused);
+		expect(rBroken.some((i) => /Unwired field tasks/.test(i))).toBe(true);
+		expect(rBroken.some((i) => /Missing field tasks/.test(i))).toBe(true);
+	});
 });

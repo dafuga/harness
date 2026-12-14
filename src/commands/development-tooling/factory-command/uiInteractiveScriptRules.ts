@@ -58,6 +58,8 @@ export interface InteractiveScriptInfo {
 	localHandlers: Map<string, Set<string>>;
 	bindRefs: Set<string>;
 	statePropOrigin: Map<string, string>;
+	rawStateDeps: Map<string, Set<string>>;
+	derivedPropOrigins: Map<string, Set<string>>;
 }
 
 function isRuneCall(expr: ts.Expression | undefined, rune: string): ts.CallExpression | undefined {
@@ -70,6 +72,57 @@ function isRuneCall(expr: ts.Expression | undefined, rune: string): ts.CallExpre
 		expr.expression.name.text === 'by'
 	) return expr;
 	return undefined;
+}
+
+function collectFreeIdentifiers(node: ts.Node, out: Set<string>, shadowed: ReadonlySet<string> = new Set()): void {
+	if (ts.isTypeNode(node)) return;
+	if (ts.isIdentifier(node)) {
+		const parent = node.parent;
+		const isPropName =
+			(ts.isPropertyAccessExpression(parent) && parent.name === node) ||
+			(ts.isPropertyAssignment(parent) && parent.name === node) ||
+			(ts.isBindingElement(parent) && parent.propertyName === node);
+		if (!isPropName && !shadowed.has(node.text) && !SAFE_BUILTINS.has(node.text) && !node.text.startsWith('$')) {
+			out.add(node.text);
+		}
+		return;
+	}
+	if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
+		const next = new Set(shadowed);
+		for (const p of node.parameters) {
+			if (ts.isIdentifier(p.name)) next.add(p.name.text);
+		}
+		const addLocals = (n: ts.Node) => {
+			if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) next.add(n.name.text);
+			ts.forEachChild(n, addLocals);
+		};
+		addLocals(node.body);
+		collectFreeIdentifiers(node.body, out, next);
+		return;
+	}
+	ts.forEachChild(node, (child) => collectFreeIdentifiers(child, out, shadowed));
+}
+
+/** Resolve transitive $state/$derived dependencies strictly down to declared $props() names. */
+export function resolveDerivedPropOrigins(info: InteractiveScriptInfo, declaredProps: ReadonlySet<string>): void {
+	info.derivedPropOrigins.clear();
+	for (const name of info.rawStateDeps.keys()) {
+		const visited = new Set<string>();
+		const origins = new Set<string>();
+		const stack = [...(info.rawStateDeps.get(name) ?? [])];
+		while (stack.length) {
+			const cur = stack.pop()!;
+			if (visited.has(cur)) continue;
+			visited.add(cur);
+			if (declaredProps.has(cur)) {
+				origins.add(cur);
+				continue;
+			}
+			const nextDeps = info.rawStateDeps.get(cur);
+			if (nextDeps) for (const dep of nextDeps) stack.push(dep);
+		}
+		if (origins.size) info.derivedPropOrigins.set(name, origins);
+	}
 }
 
 function collectCalledIdentifiers(node: ts.Node, out: Set<string>): void {
@@ -175,6 +228,9 @@ export function parseInteractiveScriptStatement(
 						? arg.left.text
 						: undefined;
 				if (origin) info.statePropOrigin.set(name, origin);
+				const deps = new Set<string>();
+				collectFreeIdentifiers(arg, deps);
+				if (deps.size) info.rawStateDeps.set(name, deps);
 			}
 			info.localStates.add(name);
 			return true;
@@ -182,13 +238,11 @@ export function parseInteractiveScriptStatement(
 		const derivedCall = isRuneCall(d.initializer, '$derived');
 		if (derivedCall) {
 			info.derivedNames.add(name);
-			const text = derivedCall.getText(file);
-			for (const idMatch of text.matchAll(/(?:^|[^A-Za-z0-9_$])([A-Za-z_$][\w$]*)/g)) {
-				const id = idMatch[1];
-				if (id !== '$derived' && id !== 'by' && !info.statePropOrigin.has(name)) {
-					info.statePropOrigin.set(name, id);
-					break;
-				}
+			const deps = new Set<string>();
+			for (const arg of derivedCall.arguments) collectFreeIdentifiers(arg, deps);
+			if (deps.size) {
+				info.rawStateDeps.set(name, deps);
+				if (!info.statePropOrigin.has(name)) info.statePropOrigin.set(name, [...deps][0]);
 			}
 			return true;
 		}
