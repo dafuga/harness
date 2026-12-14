@@ -211,8 +211,10 @@ export function paidStepModel(
 		request: Pick<
 			Run.FactoryRunModelRequest,
 			'prompt' | 'systemPrompt' | 'temperature' | 'maxTokens' | 'outputMode'
-		> & { facts: Record<string, unknown> }
+		> & { facts: Record<string, unknown>; effort?: string }
 	) => {
+		const effectiveEffort =
+			model === 'gemini-4-hydrogen' && request.effort === 'high' ? 'high' : effort;
 		const fields = stepFields(outputs, model, example);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
@@ -231,7 +233,7 @@ export function paidStepModel(
 				maxTokens: request.maxTokens,
 				temperature: request.temperature,
 				model,
-				effort,
+				effort: effectiveEffort,
 				prompt,
 				schema
 			})

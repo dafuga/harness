@@ -697,3 +697,104 @@ let { taskTitle = '', status = '', project = '' }: HubTaskDetailPageProps = $pro
 	const cleanIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: cleanSource }] }), undefined, undefined, reused);
 	expect(cleanIssues).toEqual([]);
 });
+
+test('NeedsYouAnswer 002350 & TaskDetail 002355 regressions: enforce PageHeading presence/title, merge child fixtureProps, surface exact script line/reason, and use high effort on repairs', async () => {
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const { populatedPartFixture } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunCallFactory'
+	);
+	const { repairUiCode } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiPrompt'
+	);
+	const pagePath = 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
+	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'HubNeedsYouAnswerPage',
+		kind: 'page' as const,
+		model: 'test',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				selector: 'p.ny-summary',
+				label: 'Question',
+				component: pagePath,
+				prop: 'question',
+				factory: 'ReadOpenAsks',
+				step: 'read-open-asks',
+				port: 'asks',
+				route: null,
+				apiRequest: 'GET /api/needs-you',
+				module: 'ReadOpenAsks.read-open-asks',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'loaded',
+				shows: 'ask',
+				fixtureProps: {
+					[pagePath]: { question: 'Approve layout?' },
+					[headingPath]: { title: 'Layout choice for Sam Example' }
+				}
+			}
+		],
+		components: [
+			{ component: pagePath, actions: [], fields: ['question -> ReadOpenAsks.read-open-asks'], missingFactories: [] },
+			{ component: headingPath, actions: [], fields: ['title -> ReadOpenAsks.read-open-asks'], missingFactories: [] }
+		],
+		issues: []
+	};
+	const reused = new Set([headingPath]);
+
+	// 1a. Missing <PageHeading> when plan includes PageHeading -> caught at code-part
+	const missingHeadingSrc = `<script lang="ts">
+import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';
+let { question = '' }: HubNeedsYouAnswerPageProps = $props();
+</script>
+<main class="ny" data-part="HubNeedsYouAnswerPage"><p data-field="question">{question}</p></main>
+<style>.ny{padding:24px}</style>`;
+	const missingIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: missingHeadingSrc }] }), undefined, undefined, reused);
+	expect(missingIssues.some((i) => /PageHeading/i.test(i) && /exactly one/i.test(i))).toBe(true);
+
+	// 1b. populatedPartFixture merges PageHeading.title into page props when page declares title
+	const pageWithTitleSrc = `<script lang="ts">
+import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';
+import PageHeading from '../components/PageHeading.svelte';
+let { question = '', title = '' }: HubNeedsYouAnswerPageProps = $props();
+</script>
+<main class="ny" data-part="HubNeedsYouAnswerPage"><PageHeading {title} /><p data-field="question">{question}</p></main>
+<style>.ny{padding:24px}</style>`;
+	const bundle = JSON.stringify({ files: [{ path: pagePath, content: pageWithTitleSrc }] });
+	const pop = populatedPartFixture({ uiWiring: plan }, 'HubNeedsYouAnswerPage', pagePath, 'a'.repeat(64), bundle);
+	expect((pop?.visualFixture?.props as Record<string, unknown>)?.title).toBe('Layout choice for Sam Example');
+
+	// 2. TaskDetail 002355: helper function / const in <script> names exact line & snippet, never opaque "hand-written glue"
+	const glueSrc = `<script lang="ts">
+import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';
+let { question = '' }: HubNeedsYouAnswerPageProps = $props();
+function formatDate(v: string) { return v; }
+</script>
+<main class="ny" data-part="HubNeedsYouAnswerPage"><p data-field="question">{question}</p></main>
+<style>.ny{padding:24px}</style>`;
+	const glueIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: glueSrc }] }), undefined, undefined, reused);
+	expect(glueIssues.some((i) => /Line \d+/i.test(i) && /formatDate/.test(i))).toBe(true);
+	expect(glueIssues.some((i) => /hand-written glue/i.test(i))).toBe(false);
+
+	// 3. repairUiCode passes attempt index (0 for initial, 1+ for repairs) so Hydrogen repairs can elevate to effort=high
+	const attempts: number[] = [];
+	await repairUiCode(
+		'base',
+		async (_prompt, attempt) => {
+			attempts.push(attempt);
+			return { output: {}, issues: attempt === 0 ? ['err'] : [] };
+		},
+		2
+	);
+	expect(attempts).toEqual([0, 1]);
+});

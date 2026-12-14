@@ -60,18 +60,34 @@ function isSafeStaticDefault(init: ts.Expression): boolean {
 		init.body.statements.length === 0
 	);
 }
-function propNames(s: ts.Statement, allowDefaults = false): Array<{ name: string; hasDefault: boolean }> {
+function scriptRuleError(file: ts.SourceFile, node: ts.Node, message: string): never {
+	const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+	const snippet = node.getText(file).replace(/\s+/g, ' ').trim().slice(0, 80);
+	throw new Error(`Line ${line}: ${message} (found "${snippet}")`);
+}
+function propNames(file: ts.SourceFile, s: ts.Statement, allowDefaults = false): Array<{ name: string; hasDefault: boolean }> {
 	if (
 		!ts.isVariableStatement(s) ||
 		s.declarationList.declarations.length !== 1 ||
 		s.modifiers?.length
 	)
-		throw Error();
+		scriptRuleError(
+			file,
+			s,
+			'unsupported <script> statement; only type-only imports, approved catalog component imports, and one typed $props() destructuring are allowed in <script> (move helpers/formatting into inline template expressions)'
+		);
 	const d = s.declarationList.declarations[0];
-	if (d.initializer?.getText() !== '$props()' || !ts.isObjectBindingPattern(d.name)) throw Error();
+	if (d.initializer?.getText(file) !== '$props()' || !ts.isObjectBindingPattern(d.name))
+		scriptRuleError(
+			file,
+			s,
+			'unsupported variable declaration in <script>; only one typed object destructuring let { ... }: Props = $props() is allowed (no const/let helpers or $derived in <script>)'
+		);
 	return d.name.elements.map((item) => {
-		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken) throw Error();
-		if (item.initializer && !allowDefaults && !isSafeStaticDefault(item.initializer)) throw Error();
+		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken)
+			scriptRuleError(file, item, 'rest (...rest) or renamed alias (a: b) is not allowed in $props(); destructure each prop name directly');
+		if (item.initializer && !allowDefaults && !isSafeStaticDefault(item.initializer))
+			scriptRuleError(file, item, 'non-static default in $props(); use only static defaults (\'\', 0, false, null, [], {}, () => {})');
 		return { name: item.name.text, hasDefault: Boolean(item.initializer) };
 	});
 }
@@ -196,20 +212,29 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
 			const match = matchCatalogImport(s, path, allowed);
-			if (!match || imported.has(match.name)) throw Error();
+			if (!match || imported.has(match.name)) {
+				const allowedNames = allowed.map((c) => c.name).join(', ') || 'none';
+				scriptRuleError(
+					file!,
+					s,
+					`unapproved or duplicate import; only type-only imports and approved catalog components [${allowedNames}] are allowed`
+				);
+			}
 			imported.set(match.name, canonicalComponentPath(match.component));
 			continue;
 		}
 		if (shell) {
 			const stateName = parseShellLocalToggleState(s);
 			if (stateName) {
-				if (localStates.has(stateName) || props.has(stateName)) throw Error();
+				if (localStates.has(stateName) || props.has(stateName))
+					scriptRuleError(file!, s, `duplicate local state "${stateName}"`);
 				localStates.add(stateName);
 				continue;
 			}
 		}
-		for (const { name: key, hasDefault } of propNames(s, allowDefaults)) {
-			if (props.has(key) || localStates.has(key)) throw Error();
+		for (const { name: key, hasDefault } of propNames(file!, s, allowDefaults)) {
+			if (props.has(key) || localStates.has(key))
+				scriptRuleError(file!, s, `duplicate prop "${key}" in $props()`);
 			props.add(key);
 			if (hasDefault) defaulted.add(key);
 		}
@@ -555,6 +580,25 @@ function checkDesignStyling(
 			'Component sets 100vh/100dvh viewport height on a non-shell component; size the component to its own content height instead'
 		);
 	}
+	const isSharedComponent = !isShellPath(context.path) && !context.path.includes('/pages/');
+	if (isSharedComponent && doc.css?.content.styles.trim()) {
+		const css = doc.css.content.styles;
+		if (/\bmargin(?:-inline|-left|-right)?\s*:[^;}]*\bauto\b/i.test(css)) {
+			issues.push(
+				'Shared component sets auto margins (e.g. margin: 0 auto); remove auto margins so the owning page controls alignment and width'
+			);
+		}
+		if (/\bmax-width\s*:\s*(?:[6-9]\d{2}|[1-9]\d{3,})px\b/i.test(css)) {
+			issues.push(
+				'Shared component sets a page-level max-width (>=600px); remove page max-width and use width: 100% so the component fills its parent container'
+			);
+		}
+		if (!/\bwidth\s*:\s*100%\b/i.test(css)) {
+			issues.push(
+				'Shared component root CSS must set width: 100% so it fills its parent in block, flex-center, and grid-center containers'
+			);
+		}
+	}
 	const classes = designClasses(context.plan);
 	if (classes.length && !classes.some((cls) => new RegExp(`\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source))) {
 		issues.push(`Unstyled component: template uses none of the approved design classes (${classes.slice(0, 6).join(', ')}); reproduce the approved design HTML structure and classes`);
@@ -629,6 +673,8 @@ function sourceBindings(
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let rawH1Count = 0;
+	let pageHeadingCount = 0;
+	let pageHeadingEmptyTitle = false;
 	let pathnameUsed = false;
 	walk(doc.fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) {
@@ -650,6 +696,21 @@ function sourceBindings(
 		}
 		if (n.type === 'Component') {
 			const name = String(n.name ?? '');
+			if (name === 'PageHeading') {
+				pageHeadingCount++;
+				const attrs = (n.attributes as AST.Attribute[] | undefined) ?? [];
+				const titleAttr = attrs.find((a) => a.type === 'Attribute' && a.name === 'title');
+				if (titleAttr && Array.isArray(titleAttr.value) && titleAttr.value.length === 0)
+					pageHeadingEmptyTitle = true;
+				if (
+					titleAttr &&
+					Array.isArray(titleAttr.value) &&
+					titleAttr.value.length === 1 &&
+					titleAttr.value[0]?.type === 'Text' &&
+					!String((titleAttr.value[0] as { data?: string }).data ?? '').trim()
+				)
+					pageHeadingEmptyTitle = true;
+			}
 			if (!imported.has(name)) issues.push('Undeclared component ' + name);
 			else forwardedProps(n, forwarded);
 		}
@@ -702,6 +763,20 @@ function sourceBindings(
 			issues.push(formatGlueIssue(n));
 	});
 	const used = usedCatalogComponents(doc.fragment, walk);
+	const planRequiresPageHeading =
+		!shell &&
+		context.path.includes('/pages/') &&
+		context.plan.components.some((c) => c.component.endsWith('/PageHeading.svelte'));
+	if (planRequiresPageHeading && pageHeadingCount !== 1) {
+		issues.push(
+			`Page plan includes PageHeading, so this page must import and render exactly one <PageHeading ... /> (found ${pageHeadingCount}).`
+		);
+	}
+	if (pageHeadingEmptyTitle) {
+		issues.push(
+			'<PageHeading> has an empty literal title=""; pass a non-empty title prop or fallback expression.'
+		);
+	}
 	if (used.has('PageHeading') && rawH1Count > 0) {
 		issues.push(
 			'Page composes <PageHeading> which already renders the page <h1>; remove the duplicate raw <h1> element from the page template (passing title={...} to <PageHeading> satisfies the title field binding).'
@@ -788,12 +863,15 @@ export function verifyUi(
 						catalogPinnedProps: pinnedCatalogProps
 					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
-		} catch {
+		} catch (error) {
+			const detail = error instanceof Error && error.message.trim() ? error.message.trim() : '';
 			issues.push(
 				path +
-					(approved
-						? ' — Invalid Svelte syntax or unsupported $props pattern. Use typed object destructuring.'
-						: ' — hand-written glue or unsupported component source')
+					(detail
+						? ' — ' + detail
+						: approved
+							? ' — Invalid Svelte syntax or unsupported $props pattern. Use typed object destructuring.'
+							: ' — hand-written glue or unsupported component source')
 			);
 		}
 	}

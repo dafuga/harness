@@ -87,10 +87,10 @@ export function stepPrompt(
 /** Retry only code synthesis and its pure validation. Never repeat a host action or a write. */
 export async function repairUiCode<T>(
 	base: string,
-	generate: (prompt: string) => Promise<{ output: T; issues: string[] }>,
+	generate: (prompt: string, attempt: number) => Promise<{ output: T; issues: string[] }>,
 	repairs = 2
 ) {
-	let result = await generate(base);
+	let result = await generate(base, 0);
 	for (let attempt = 1; result.issues.length && attempt <= repairs; attempt++) {
 		const errors = result.issues.slice(0, 20).map((issue) => issue.slice(0, 700));
 		const prevCode =
@@ -110,7 +110,8 @@ export async function repairUiCode<T>(
 				prevBlock
 			]
 				.filter(Boolean)
-				.join('\n')
+				.join('\n'),
+			attempt
 		);
 	}
 	return result;

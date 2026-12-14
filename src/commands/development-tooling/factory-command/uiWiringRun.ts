@@ -34,7 +34,7 @@ const isStrictHub = (target: string) => /^(Hub|Project)/.test(target);
 const targetName = (input: Record<string, unknown>) =>
 	String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
 
-function promptModel(deps: unknown, extra: string) {
+function promptModel(deps: unknown, extra: string, effort?: string) {
 	const host = record.parse(deps);
 	const model = host.model as FactoryStepFn;
 	return {
@@ -42,6 +42,7 @@ function promptModel(deps: unknown, extra: string) {
 		model: (req: Record<string, unknown>) =>
 			model({
 				...req,
+				...(effort ? { effort } : {}),
 				systemPrompt: [req.systemPrompt, 'Apply this UI ownership contract even when examples differ.', extra]
 					.filter(Boolean)
 					.join('\n')
@@ -196,8 +197,8 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) })
 			].join('\n'),
-			async (prompt) => {
-				const output = record.parse(await fn(input, promptModel(deps, prompt)));
+			async (prompt, attempt) => {
+				const output = record.parse(await fn(input, promptModel(deps, prompt, attempt > 0 ? 'high' : undefined)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
 				const apiIssues =
 					!cfg.mock && !draft && input.planCommit && input['prepared-targets']
