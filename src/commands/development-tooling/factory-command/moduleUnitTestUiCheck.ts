@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
+import { resolveBuildFileContract } from './uiWiringBuildFiles';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -161,14 +162,15 @@ async function inspectUiBundle(paths: Map<string, string>, source: string): Prom
 /** Non-browser check for code-part repair loop: Svelte compile + exact files + single data-part per part. */
 export async function uiModuleCheckIssues(
 	preparedTargets: unknown,
-	source: unknown
+	source: unknown,
+	contractPartToPath?: ReadonlyMap<string, string>
 ): Promise<string[]> {
 	if (!Array.isArray(preparedTargets) || preparedTargets.length === 0) return [];
 	if (typeof source !== 'string') return ['ui-part-code must be a JSON string'];
-	const paths = new Map<string, string>();
+	const paths = new Map<string, string>(contractPartToPath ?? []);
 	for (const row of preparedTargets) {
 		if (!isRecord(row) || typeof row.part !== 'string' || typeof row.path !== 'string') continue;
-		if (row.part.trim()) paths.set(row.part, row.path);
+		if (row.part.trim() && !paths.has(row.part)) paths.set(row.part, row.path);
 	}
 	if (paths.size === 0) return [];
 	return inspectUiBundle(paths, source);
@@ -205,6 +207,27 @@ export async function checkUiModule(inputs: Record<string, unknown>) {
 	} catch (error) {
 		const msg = error instanceof Error ? error.message : String(error);
 		throw coded('MODULE_UNIT_TESTS_FAILED', `Invalid prepared UI module inputs: ${msg}`);
+	}
+	const approvedWiring =
+		isRecord(inputs.approvedPlan) && isRecord(inputs.approvedPlan.uiWiring)
+			? (inputs.approvedPlan.uiWiring as { target?: string; bindings?: Array<{ component?: string }> })
+			: undefined;
+	if (approvedWiring) {
+		const reused = Array.isArray(inputs.reusedComponents)
+			? new Set(
+					inputs.reusedComponents
+						.filter((r): r is { path: string } => isRecord(r) && typeof r.path === 'string')
+						.map((r) => r.path)
+				)
+			: undefined;
+		const contract = resolveBuildFileContract({
+			plan: approvedWiring,
+			preparedTargets: inputs['prepared-targets'],
+			reusedPaths: reused
+		});
+		for (const [part, p] of contract.partToPath) {
+			if (!paths.has(part)) paths.set(part, p);
+		}
 	}
 	const issues = await inspectUiBundle(paths, source);
 	if (issues.length > 0) {

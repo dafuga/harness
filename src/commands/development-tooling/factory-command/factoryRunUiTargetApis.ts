@@ -20,16 +20,21 @@ export function assertUiTargetApis(
 	root: string,
 	planCommit: unknown,
 	prepared: unknown,
-	code: unknown
+	code: unknown,
+	allowedBundlePaths?: ReadonlySet<string>
 ) {
 	try {
 		const paths = parsePreparedTargets(prepared);
-		const sveltePaths = new Set(paths.keys());
+		const sveltePaths = new Set([...paths.keys(), ...(allowedBundlePaths ?? [])]);
 		if (typeof planCommit !== 'string' || typeof code !== 'string') invalidTargetApi('missing planCommit or ui-part-code');
 		const candidate = new Map<string, string>();
 		const bundleTypes = new Map<string, ts.SourceFile>();
 		for (const file of bundleFilesSchema.parse(JSON.parse(code)).files) {
 			if (!paths.delete(file.path)) {
+				if (allowedBundlePaths?.has(file.path) && !candidate.has(file.path)) {
+					candidate.set(file.path, file.content);
+					continue;
+				}
 				if (companionOwnerSveltePath(file.path, sveltePaths) && !candidate.has(file.path)) {
 					const compIssues = companionFileIssues(file.path, file.content);
 					if (compIssues.length) invalidTargetApi(compIssues[0]);
@@ -91,7 +96,8 @@ export function uiTargetApiIssues(
 	root: string,
 	planCommit: unknown,
 	prepared: unknown,
-	code: unknown
+	code: unknown,
+	allowedBundlePaths?: ReadonlySet<string>
 ): string[] {
 	if (typeof planCommit !== 'string' || typeof code !== 'string') return [];
 	let parsedFiles: Map<string, string>;
@@ -101,7 +107,7 @@ export function uiTargetApiIssues(
 		return [];
 	}
 	try {
-		assertUiTargetApis(root, planCommit, prepared, code);
+		assertUiTargetApis(root, planCommit, prepared, code, allowedBundlePaths);
 		return [];
 	} catch {
 		try {

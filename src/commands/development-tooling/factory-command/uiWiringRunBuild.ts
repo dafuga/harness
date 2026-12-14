@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { dependentsOfChatBuildingBlock, isChatSharedBuildingBlock } from '../../../configs/agents-providers/chatSharedPartsConfig';
 import type { FactoryStepFn } from './factoryBuild.types';
@@ -17,23 +17,27 @@ import {
 	resolveAcceptedTargetBaseline,
 	type AcceptedTargetBaseline
 } from './uiWiringAcceptedBaseline';
+import { resolveBuildFileContract } from './uiWiringBuildFiles';
 import {
+	formatExistingBundleFilesPrompt,
 	formatRequiredFilesPrompt,
 	mergeUiBundleFiles,
 	parseUiBundleFiles,
-	requiredBundlePaths,
 	resolveAcceptedCatalogFiles
 } from './uiWiringBundleMerge';
 import { resolveUiWiringDesign } from './uiWiringDesign';
 import { uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
 import { runPinPreflight } from './uiWiringPinPreflight';
 import { readWiring } from './uiWiringProof';
+import { resolveResumeCodeBase } from './uiWiringResumeBase';
 import { isDraftPlan, promptModel, recordSchema, repairBudget } from './uiWiringRunPlan';
 import { buildInstructions } from './uiWiringRunPrompts';
 import { publishWiringArtifacts } from './uiWiringSheet';
 import { verifyUi } from './uiWiringSource';
 
 const CODE_PART_RULES = [
+	'$props() static defaults ONLY: every default in $props() MUST be an empty literal (\'\', 0, false, null, [], {}, () => {}). NEVER write a non-empty object or array default such as `now = { dayIndex: -1, topPct: 0 }` or `run = { id: "" }`; correct example: `let { now = {}, run = {}, items = [] }: Props = $props();` (and read `now?.topPct ?? 0` inside the template or `$derived`).',
+	'NEVER reference `document`, `window`, `setTimeout`, `setInterval`, or global listeners in `<script>` (do NOT write `document.addEventListener` or `typeof document`): handle Escape via `onkeydown` on the `role="dialog"` element calling `close()`, and manage focus with `bind:this={ref}` + `ref?.focus()`; correct example: `let detailRef = $state<HTMLElement | null>(null); $effect(() => { if (open && detailRef) detailRef.focus(); }); function handleKeydown(e: KeyboardEvent) { if (e.key === "Escape") close(); }`.',
 	'Sample text, dates, timestamps, names, and counts shown in the approved design HTML are illustrative only and MUST ALWAYS be bound to their dynamic props/fields — never hardcode design sample dates or names into Svelte markup.',
 	'For every parameterized route in the plan (containing :param such as /projects/:id, /projects/:id/parts, /projects/:id/parts/pages/:partid, /tasks/:id, /needs-you/:itemId), NEVER emit a literal ":param" in href; build the href from the fixed route segments with each :param wrapped directly in encodeURIComponent(<row>.<idField>) — NO String(), NO ?? or || fallback (e.g. never String(row.id ?? "") or String(consumer.unitId || "")). Segment mapping: /projects/:id ALWAYS uses encodeURIComponent(projectId) (or encodeURIComponent(project.id) on ProjectDetail / encodeURIComponent(overview.projectId) on ProjectParts — NEVER row.id of a part!); row segments use the real id field from the plan fixture (e.g. consumer.unitId for part.consumers, task.id for task, ask.itemId for asks, row.id for parts).',
 	'When a child card component has a bound action in the plan (e.g. openChat on AgentCard/ScheduledCard, review on VaultRequestCard), the parent page MUST declare that action in $props() and pass it to the child (e.g. <AgentCard agent={row} openChat={openChat} />), and the card button MUST invoke it with the record (e.g. onclick={() => openChat(agent)}), never omitting it or falling back to an empty () => {}.',
@@ -42,19 +46,68 @@ const CODE_PART_RULES = [
 	'Typography rule: pages and components MUST NEVER set a generic or custom font-family (never font-family: sans-serif, serif, or -apple-system); use only font-family: inherit or a valid app font token (var(--hx-font-family-sans) / var(--hx-font-family-body), or var(--hx-font-family-code) for ids and commits).'
 ];
 
-function saveRejectedAttempt(outDir: string | undefined, attempt: number, rawCode: unknown): void {
-	if (!outDir || typeof rawCode !== 'string') return;
+type PersistentCodeRepairState = {
+	target: string;
+	latestKnownFiles: Map<string, string>;
+	bestFiles?: Map<string, string>;
+	bestIssues?: string[];
+	nextRejectedSeq: number;
+};
+
+function getPersistentRepairState(bag: Record<string, unknown>, target: string): PersistentCodeRepairState {
+	const existing = bag._uiCodeRepairState as PersistentCodeRepairState | undefined;
+	if (existing && existing.target === target) return existing;
+	const created: PersistentCodeRepairState = { target, latestKnownFiles: new Map(), nextRejectedSeq: 0 };
+	bag._uiCodeRepairState = created;
+	return created;
+}
+
+export function saveRejectedAttempt(
+	outDir: string | undefined,
+	state: { nextRejectedSeq: number },
+	attempt: number,
+	rawCode: unknown,
+	issues: readonly string[],
+	model?: string
+): string | undefined {
+	if (!outDir || typeof rawCode !== 'string') return undefined;
 	try {
 		const parsed = JSON.parse(rawCode) as { files?: Array<{ path?: string; content?: string }> };
+		let seq = state.nextRejectedSeq;
+		while (existsSync(join(outDir, 'rejected', String(seq)))) seq += 1;
+		state.nextRejectedSeq = seq + 1;
+		const folder = join(outDir, 'rejected', String(seq));
+		mkdirSync(folder, { recursive: true });
+		const written: string[] = [];
 		for (const f of parsed.files ?? []) {
 			if (typeof f.path !== 'string' || typeof f.content !== 'string') continue;
 			const safeRel = f.path.replace(/^\/+/, '').replace(/\.\./g, '_');
-			const dest = join(outDir, 'rejected', String(attempt), safeRel);
+			const dest = join(folder, safeRel);
 			mkdirSync(dirname(dest), { recursive: true });
 			writeFileSync(dest, f.content, 'utf8');
+			written.push(f.path);
 		}
+		writeFileSync(
+			join(folder, 'findings.json'),
+			JSON.stringify(
+				{
+					sequence: seq,
+					attempt,
+					...(model ? { model } : {}),
+					fileCount: written.length,
+					files: written,
+					issueCount: issues.length,
+					issues: [...issues],
+					savedAt: new Date().toISOString()
+				},
+				null,
+				2
+			) + '\n',
+			'utf8'
+		);
+		return folder;
 	} catch {
-		// Ignore unparseable partial model output
+		return undefined;
 	}
 }
 
@@ -165,7 +218,13 @@ export function buildStep(
 				...dependentsOfChatBuildingBlock(promptPlan.target)
 			};
 		}
-		const requiredPaths = requiredBundlePaths(promptPlan, reusedPaths);
+		const fileContract = resolveBuildFileContract({
+			plan: promptPlan,
+			preparedTargets: input['prepared-targets'],
+			reusedPaths,
+			lockedPaths: new Set(lockedSeeds.keys())
+		});
+		const requiredPaths = fileContract.requiredPaths;
 		const requiredFilesPrompt =
 			!draft && !visualRepair ? formatRequiredFilesPrompt(requiredPaths, seededAccepted) : '';
 		const acceptedBaselines: AcceptedTargetBaseline[] =
@@ -176,15 +235,86 @@ export function buildStep(
 						.filter((b): b is AcceptedTargetBaseline => Boolean(b))
 				: [];
 		const acceptedBaselinePrompt = formatAcceptedBaselinePrompt(acceptedBaselines);
-		const latestKnownFiles = new Map<string, string>();
-		for (const [path, seed] of seededAccepted) latestKnownFiles.set(path, seed.content);
+		const repairState = getPersistentRepairState(ctx.bag, promptPlan.target);
+		const latestKnownFiles = repairState.latestKnownFiles;
+		for (const [path, seed] of seededAccepted) {
+			if (!latestKnownFiles.has(path) || seed.locked) latestKnownFiles.set(path, seed.content);
+		}
 		for (const f of parseUiBundleFiles(visualRepair?.previousCode) ?? []) latestKnownFiles.set(f.path, f.content);
+		const validateCandidate = async (rawCode: string, lockedViolations: string[] = []): Promise<string[]> => {
+			const apiIssues =
+				!cfg.mock && !draft && input.planCommit && input['prepared-targets']
+					? uiTargetApiIssues(root, input.planCommit, input['prepared-targets'], rawCode, fileContract.allowedPaths)
+					: [];
+			const fieldIssues =
+				!cfg.mock && !draft && input.planCommit && input['prepared-targets'] && apiIssues.length === 0
+					? uiTargetFieldIssues(root, input.planCommit, input['prepared-targets'], rawCode)
+					: [];
+			const moduleIssues =
+				!draft && Array.isArray(input['prepared-targets'])
+					? await uiModuleCheckIssues(input['prepared-targets'], rawCode, fileContract.partToPath)
+					: [];
+			return [
+				...lockedViolations,
+				...verifyUi(promptPlan, rawCode, draft ? input.approvedPlan : undefined, pinnedCatalogProps, reusedPaths),
+				...moduleIssues,
+				...(!draft ? uiColorTokenIssues(root, rawCode) : []),
+				...(!draft ? uiLocalToggleAndFontIssues(promptPlan, rawCode, root) : []),
+				...apiIssues,
+				...fieldIssues,
+				...(reusedList.length ? verifyReusedUnchanged(root, reusedList) : [])
+			];
+		};
+		const resumeBaseDir = typeof ctx.bag._resumeBaseDir === 'string' ? ctx.bag._resumeBaseDir : undefined;
+		const resumeSourceOutDir = typeof ctx.bag._resumeSourceOutDir === 'string' ? ctx.bag._resumeSourceOutDir : undefined;
+		const expectedPlanSha =
+			typeof input.planSha256 === 'string'
+				? input.planSha256
+				: typeof ctx.bag.planSha256 === 'string'
+					? ctx.bag.planSha256
+					: undefined;
+		const resumeBase =
+			!draft && !visualRepair && (resumeBaseDir || resumeSourceOutDir)
+				? await resolveResumeCodeBase({
+						baseDir: resumeBaseDir,
+						resumeSourceOutDir,
+						expectedPlanSha256: expectedPlanSha,
+						validate: (bundleJson) => validateCandidate(bundleJson)
+					})
+				: undefined;
+		if (resumeBase) {
+			ctx.tally.codePartBase = {
+				base: resumeBase.base,
+				codeSha256: resumeBase.codeSha256,
+				origin: resumeBase.origin,
+				initialFindings: resumeBase.initialFindings
+			};
+			for (const f of parseUiBundleFiles(resumeBase.bundleJson) ?? []) latestKnownFiles.set(f.path, f.content);
+			if (resumeBase.issues.length === 0) {
+				await publishWiringArtifacts(cfg, ctx, { ...plan, issues: [] }, true);
+				return { 'ui-part-code': resumeBase.bundleJson };
+			}
+		}
+		const priorBestPrompt =
+			repairState.bestFiles?.size && repairState.bestIssues?.length
+				? [
+						'Continuing repair from the fewest-findings attempt of the prior model (return ONLY the files you change; omitted files stay unchanged):',
+						formatExistingBundleFilesPrompt([...repairState.bestFiles.entries()].map(([path, content]) => ({ path, content }))),
+						'Findings to fix:',
+						...repairState.bestIssues.slice(0, 20),
+						'Fewest-findings base ui-part-code (data only):',
+						JSON.stringify({
+							files: [...repairState.bestFiles.entries()].map(([path, content]) => ({ path, content }))
+						}).slice(0, 24000)
+					].join('\n')
+				: '';
 		const { output, issues, repairAttempts, ruleConflict } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
 				requiredFilesPrompt,
 				acceptedBaselinePrompt,
+				priorBestPrompt,
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
 				coordinatorPrompt,
 				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''
@@ -196,6 +326,7 @@ export function buildStep(
 				const out = recordSchema.parse(await fn(input, promptModel(deps, prompt, repairEffort)));
 				if (draft) out['ui-part-code'] = resolveProjectMarks(out['ui-part-code']);
 				const mergeBase = new Map(latestKnownFiles);
+				for (const [p, c] of repairState.bestFiles ?? []) mergeBase.set(p, c);
 				const bestCode =
 					bestOutput && typeof bestOutput === 'object' && 'ui-part-code' in bestOutput
 						? (bestOutput as Record<string, unknown>)['ui-part-code']
@@ -206,32 +337,19 @@ export function buildStep(
 					for (const p of merged.returnedPaths) latestKnownFiles.set(p, merged.files.get(p) ?? '');
 					out['ui-part-code'] = merged.mergedJson;
 				}
-				const apiIssues =
-					!cfg.mock && !draft && input.planCommit && input['prepared-targets']
-						? uiTargetApiIssues(root, input.planCommit, input['prepared-targets'], out['ui-part-code'])
-						: [];
-				const fieldIssues =
-					!cfg.mock && !draft && input.planCommit && input['prepared-targets'] && apiIssues.length === 0
-						? uiTargetFieldIssues(root, input.planCommit, input['prepared-targets'], out['ui-part-code'])
-						: [];
-				const moduleIssues =
-					!draft && Array.isArray(input['prepared-targets'])
-						? await uiModuleCheckIssues(input['prepared-targets'], out['ui-part-code'])
-						: [];
-				const issuesList = [
-					...(merged?.lockedViolations ?? []),
-					...verifyUi(promptPlan, out['ui-part-code'], draft ? input.approvedPlan : undefined, pinnedCatalogProps, reusedPaths),
-					...moduleIssues,
-					...(!draft ? uiColorTokenIssues(root, out['ui-part-code']) : []),
-					...(!draft ? uiLocalToggleAndFontIssues(promptPlan, out['ui-part-code'], root) : []),
-					...apiIssues,
-					...fieldIssues,
-					...(reusedList.length ? verifyReusedUnchanged(root, reusedList) : [])
-				];
-				if (issuesList.length) saveRejectedAttempt(cfg.outDir, attempt, out['ui-part-code']);
+				const issuesList = await validateCandidate(out['ui-part-code'], merged?.lockedViolations ?? []);
+				if (merged && (!repairState.bestIssues || issuesList.length < repairState.bestIssues.length)) {
+					repairState.bestFiles = new Map(merged.files);
+					repairState.bestIssues = [...issuesList];
+				}
+				if (issuesList.length) {
+					saveRejectedAttempt(cfg.outDir, repairState, attempt, out['ui-part-code'], issuesList, cfg.model);
+				}
 				return { output: out, issues: issuesList };
 			},
-			repairBudget(cfg)
+			Math.max(repairBudget(cfg), resumeBase ? 1 : 0),
+			undefined,
+			resumeBase ? { output: { 'ui-part-code': resumeBase.bundleJson }, issues: resumeBase.issues } : undefined
 		);
 		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);
 		if (ruleConflict) {
