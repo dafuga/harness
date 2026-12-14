@@ -187,6 +187,8 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'textarea.cos-composer-input', prop: 'draft' }
 		]);
 		expect(fullCos[0].slots.find((s) => s.selector.includes('cos-actor'))?.droppedReason).toContain('computer owner');
+		expect(fullCos[0].tileVariantField).toBe('computers[0].online');
+		expect(fullCos[0].slots.find((s) => s.selector === 'span.cos-widget-status')?.label).toContain('.cos-status-dot green ONLY when online');
 		expect(fullCos[0].slots.find((s) => s.selector === 'span.cos-widget-status')?.source).toBe('computers[0].name · computers[0].online');
 		expect(fullCos[0].slots.find((s) => s.kind === 'date')).toMatchObject({ source: 'messages[0].time', formatter: 'timeLabel' });
 		expect(slotMapIssues(fullCos, design)).toEqual([]);

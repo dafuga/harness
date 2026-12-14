@@ -511,9 +511,10 @@ export function deriveComponentSlotMaps(
 		out.push({
 			component: comp,
 			containerSelector: 'section.cos-widget, aside.cos-widget, div.cos-widget',
+			tileVariantField: 'computers[0].online',
 			slots: [
 				{ selector: 'header.cos-widget-header .cos-actor', kind: 'label', droppedReason: 'Do not show signed-in person in header as computer owner' },
-				{ selector: 'span.cos-widget-status', kind: 'meta', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
+				{ selector: 'span.cos-widget-status', kind: 'meta', label: 'Computer · linked/offline; .cos-status-dot green ONLY when online', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
 				{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', source: 'messages[0].time', formatter: 'timeLabel' },
 				{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff', optional: true },
 				{ selector: 'button.cos-send-btn', kind: 'button', source: 'fixed:Send' }
