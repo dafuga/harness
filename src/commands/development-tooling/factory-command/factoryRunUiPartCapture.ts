@@ -133,6 +133,24 @@ async function verifyClearance(page: Page, props: Record<string, unknown>) {
 	requireProof(valid, 'Invalid rendered part');
 }
 
+export function classifyUiPartKind(
+	part: string,
+	target?: string
+): 'shell' | 'heading' | 'page' | 'card' {
+	if (part.endsWith('Shell')) return 'shell';
+	if (part.endsWith('Heading')) return 'heading';
+	if (target) {
+		return target.includes('/pages/') ? 'page' : 'card';
+	}
+	if (
+		part.endsWith('Page') ||
+		(/^Project[A-Z]/.test(part) && !part.endsWith('Card') && !part.endsWith('Widget'))
+	) {
+		return 'page';
+	}
+	return 'card';
+}
+
 async function observe(
 	page: Page,
 	part: string,
@@ -229,15 +247,10 @@ async function observe(
 			);
 			if (mount && !part.endsWith('Shell') && !isVaultClearance(part, mount.target))
 				await verifyPageContent(page, part, width, mount);
-			const isHeading = part.endsWith('Heading');
-			const isPage =
-				!isHeading &&
-				(part.endsWith('Page') ||
-					/^Project[A-Z]/.test(part) ||
-					Boolean(mount?.target?.includes('/pages/')) ||
-					(Boolean(mount) && !isVaultClearance(part, mount!.target)));
-			const isChildComponent =
-				!isHeading && !isPage && !part.endsWith('Shell') && !isVaultClearance(part, mount?.target ?? '');
+			const partKind = classifyUiPartKind(part, mount?.target);
+			const isHeading = partKind === 'heading';
+			const isPage = partKind === 'page' && !isVaultClearance(part, mount?.target ?? '');
+			const isChildComponent = partKind === 'card' && !isVaultClearance(part, mount?.target ?? '');
 			if ((isHeading || isPage || isChildComponent || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {
 				const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
 				const expectedTitle =

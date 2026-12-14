@@ -95,7 +95,15 @@ export function extractDesignSections(
 }
 
 function headingIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
-	if (snap.isShell || spec?.componentKind === 'shell' || spec?.componentKind === 'card') return [];
+	if (snap.isShell || spec?.componentKind === 'shell') return [];
+	if (spec?.componentKind === 'card') {
+		if (snap.h1s.length > 0) {
+			return [
+				`Non-page component must not render <h1> (found ${snap.h1s.length}, including hidden ones); use <h2> or <h3> for card titles`
+			];
+		}
+		return [];
+	}
 	const issues: string[] = [];
 	const visibleH1s = snap.h1s.filter((h) => h.visible && norm(h.text).length > 0);
 	if (!visibleH1s.length) {
