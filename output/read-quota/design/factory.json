@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadQuota",
+  "summary": "Reads owner-scoped quota, quota usage, and sync timestamp from D1 hub_quota for GET /api/status/quota.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "hub_quota"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0,
+    "onCap": "stop"
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "hub_quota",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-quota",
+      "summary": "Read owner-scoped quota, quotaUsage, and syncedAt from D1 hub_quota via QuotaData.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "quota",
+        "quotaUsage",
+        "syncedAt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "quota",
+        "type": "array | null",
+        "description": "Array of provider quota records (id, provider, plan, account, readAt, limits, credits) or null."
+      },
+      {
+        "name": "quotaUsage",
+        "type": "array | null",
+        "description": "Array of per-host quota usage records (host, updatedAt, costUsd) or null."
+      },
+      {
+        "name": "syncedAt",
+        "type": "number | null",
+        "description": "Sync timestamp number or null."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No authenticated session is present (HTTP 401)."
+      },
+      {
+        "code": "D1_READ_FAILED",
+        "when": "Database read from hub_quota fails (HTTP 500); return error with no fabricated zeros."
+      }
+    ]
+  },
+  "states": {
+    "initial": "authenticating",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "authenticating",
+        "description": "Deriving owner strictly from verified authenticated session."
+      },
+      {
+        "id": "reading",
+        "description": "Querying D1 hub_quota WHERE owner_id = ? via QuotaData."
+      },
+      {
+        "id": "completed",
+        "description": "Returned owner-scoped quota, quotaUsage, and syncedAt."
+      },
+      {
+        "id": "failed",
+        "description": "Returned UNAUTHENTICATED or D1_READ_FAILED error."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "authenticating",
+        "to": "reading",
+        "on": "session-verified"
+      },
+      {
+        "from": "authenticating",
+        "to": "failed",
+        "on": "UNAUTHENTICATED"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "d1-read-succeeded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "D1_READ_FAILED"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-quota",
+      "steps": [
+        "read-quota"
+      ],
+      "description": "Verify authenticated session owner and read owner-scoped quota data from D1 hub_quota."
+    }
+  ],
+  "failures": [
+    {
+      "action": "session:verify",
+      "failure": "UNAUTHENTICATED",
+      "handling": "Return 401 UNAUTHENTICATED when signed out."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1_READ_FAILED",
+      "handling": "Return 500 D1_READ_FAILED with no fabricated zeros when the D1 read fails."
+    }
+  ],
+  "data": [
+    {
+      "name": "hub_quota",
+      "owner": "owner_id",
+      "fields": [
+        "owner_id",
+        "quota",
+        "quotaUsage",
+        "syncedAt"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
