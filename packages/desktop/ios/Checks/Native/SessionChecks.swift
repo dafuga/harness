@@ -126,6 +126,18 @@ func homeWorkChecks() {
     check(snapshot.answer?.cachedAt == nil && snapshot.answer != nil, "Home work is read live")
     check(entries(bench.root) == 0, "the phone does not keep the Home work snapshot on disk")
 
+    let decision: [String: Any] = [
+        "kind": "answer", "id": "fixture-answer", "itemId": "fixture", "agentId": "release",
+        "text": "Wait", "question": "Ship now?", "confirmed": true
+    ]
+    let unverified = bench.ask("homeChat", decision)
+    bench.answer(link, "homeSnapshot", value: ["openAsks": [[
+        "itemId": "fixture", "agentId": "release", "question": "Ship now?",
+        "since": "2026-12-14T12:00:00Z", "confirm": "deploy"
+    ]]])
+    check(link.asked("homeChat").isEmpty && unverified.failure != nil,
+          "Home cannot send a deploy answer on the renderer confirmation alone")
+
     let message = ["id": "fixture-send", "itemId": "cos", "text": "Attached Tracker schedule: fixture"]
     let chat = bench.ask("homeChat", message)
     let input = link.asked("homeChat").last?["input"] as? [String: Any]
