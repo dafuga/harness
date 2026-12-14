@@ -78,7 +78,7 @@ export function buildUiPartTransportPlan(
 	);
 	const homeStage = `"$HOME/${stage}"`;
 	const planRef = `refs/harness/ui-plans/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
-	const planCheck = `(git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`;
+	const planCheck = `(git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref ${quoted(planRef)} ${quoted(manifest.planCommit)} && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`;
 	const mkdirCmd = commandCommit
 		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage} && ${planCheck}`
 		: `mkdir -p ${homeStage} && ${planCheck}`;

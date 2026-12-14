@@ -98,6 +98,9 @@ describe('Saving 2: skip push-plan-commit when present, strict exact-folder clea
 					env: { ...process.env, HOME: fakeHome },
 					encoding: 'utf8'
 				});
+				// Per-try ref must be pinned locally even when push-plan-commit is skipped
+				const refs = execFileSync('git', ['show-ref'], { cwd: fakeRepo, encoding: 'utf8' });
+				expect(refs).toContain('refs/harness/ui-plans/');
 				return { exitCode: 0, stdout, stderr: '' };
 			}
 			if (argv.includes('push')) {

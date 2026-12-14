@@ -97,7 +97,7 @@ test('buildUiPartTransportPlan pins host and fixed argv templates', () => {
 	const planRef = `refs/harness/ui-plans/${plan.manifest.runId}`;
 	const byId = new Map(plan.steps.map((s) => [s.id, s.argv]));
 	expect(byId.get('mkdir-remote')!.at(-1)).toBe(
-		`mkdir -p "$HOME/${stage}" && (git -C "$HOME/projects/harness" cat-file -e '${transportPlanCommit}'^{commit} 2>/dev/null && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`
+		`mkdir -p "$HOME/${stage}" && (git -C "$HOME/projects/harness" cat-file -e '${transportPlanCommit}'^{commit} 2>/dev/null && git -C "$HOME/projects/harness" -c core.hooksPath=/dev/null update-ref '${planRef}' '${transportPlanCommit}' && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`
 	);
 	expect(byId.get('push-plan-commit')!.slice(5)).toEqual([
 		'git',
