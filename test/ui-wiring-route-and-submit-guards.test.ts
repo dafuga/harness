@@ -13,6 +13,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
 import { collectionSpecFor } from '../src/commands/development-tooling/factory-command/uiWiringCollectionSpecs';
 import { headerDuplicateFieldIssues } from '../src/commands/development-tooling/factory-command/uiWiringHeaderDuplicates';
+import { needsAnswerCanonicalReach } from '../src/commands/development-tooling/factory-command/uiWiringNeedsStates';
 
 describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
 	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
@@ -283,5 +284,24 @@ describe('route query preservation, real route pattern check, and write-on-selec
 			}
 		];
 		expect(headerDuplicateFieldIssues('ProjectPageDetail', 'page', clean)).toEqual([]);
+	});
+
+	it('provides canonical NeedsYouAnswer state.reach using [role="radio"] for both confirm and non-confirm asks', () => {
+		expect(needsAnswerCanonicalReach('selected')).toMatchObject({
+			clicks: [{ selector: '[role="radio"]', nth: 0 }],
+			expectedActionCalls: 0
+		});
+		expect(needsAnswerCanonicalReach('confirming')).toMatchObject({
+			clicks: [{ selector: '[role="radio"]', nth: 0 }, { selector: 'button#pg-submit-answer' }],
+			expectedActionCalls: 0
+		});
+		expect(needsAnswerCanonicalReach('sent')).toMatchObject({
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'option', 'confirmed']
+		});
+		expect(needsAnswerCanonicalReach('sentDirect')).toMatchObject({
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'option']
+		});
 	});
 });

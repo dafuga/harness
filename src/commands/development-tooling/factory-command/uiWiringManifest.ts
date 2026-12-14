@@ -4,7 +4,8 @@ import {join} from 'node:path';
 import { compositionSpecFor } from './uiWiringComposition';
 import { gallerySpecFor } from './uiWiringGallery';
 import { collectionSpecFor, correctCollectionBindings } from './uiWiringCollections';
-import { correctNeedsBindings } from './uiWiringNeedsCommand';
+import { correctNeedsBindings, isNeedsAnswerTarget } from './uiWiringNeedsCommand';
+import { needsAnswerCanonicalReach } from './uiWiringNeedsStates';
 import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { resolveStepApiRequest } from './uiWiringApi';
@@ -99,7 +100,8 @@ function normalizeState(raw: unknown, root: string, target: string) {
 	const when = clip(s.when),
 		shows = clip(s.shows);
 	if (when && shows) {
-		const reach = record.safeParse(s.reach).data;
+		const canonicalReach = isNeedsAnswerTarget(target) ? needsAnswerCanonicalReach(name) : undefined;
+		const reach = canonicalReach ?? record.safeParse(s.reach).data;
 		const props = record.safeParse(s.fixtureProps).data;
 		if (!props) return { name, when, shows, ...(reach ? { reach } : {}) };
 		const fixtureProps = Object.fromEntries(
@@ -108,6 +110,16 @@ function normalizeState(raw: unknown, root: string, target: string) {
 				value
 			])
 		);
+		if (isNeedsAnswerTarget(target)) {
+			const pageEntry = Object.entries(fixtureProps).find(([k]) => k.endsWith('/HubNeedsYouAnswerPage.svelte'));
+			const formEntry = Object.entries(fixtureProps).find(([k]) => k.endsWith('/AskAnswerForm.svelte'));
+			const pageObj = record.safeParse(pageEntry?.[1]).data;
+			const formObj = record.safeParse(formEntry?.[1]).data;
+			const askObj = record.safeParse(pageObj?.ask).data;
+			if (askObj && Array.isArray(askObj.options) && !askObj.options.length && Array.isArray(formObj?.options) && formObj.options.length) {
+				askObj.options = formObj.options;
+			}
+		}
 		return { name, when, shows, fixtureProps, ...(reach ? { reach } : {}) };
 	}
 	const notApplicable = clip(s.notApplicable);

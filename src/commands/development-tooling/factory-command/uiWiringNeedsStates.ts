@@ -90,6 +90,60 @@ export function needsOptionChoiceStates(): { name: string; when: string; shows: 
 	);
 }
 
+/** Deterministic canonical state.reach for HubNeedsYouAnswerPage interactive states. */
+export function needsAnswerCanonicalReach(stateName: string): Record<string, unknown> | undefined {
+	const key = stateName.toLowerCase().replace(/[^a-z0-9]+/g, '');
+	const radio0 = { selector: '[role="radio"]', nth: 0 };
+	const submitBtn = { selector: 'button#pg-submit-answer' };
+	const confirmBtn = { selector: 'button[data-action="confirmSubmit"]' };
+	if (key === 'selected') {
+		return {
+			clicks: [radio0],
+			expectedActionCalls: 0,
+			expectDisabledBefore: ['button#pg-submit-answer']
+		};
+	}
+	if (key === 'confirming') {
+		return {
+			clicks: [radio0, submitBtn],
+			expectedActionCalls: 0
+		};
+	}
+	if (key === 'sending') {
+		return {
+			clicks: [radio0, submitBtn, { ...confirmBtn, doubleClick: true }],
+			action: { prop: 'submitAnswer', outcome: 'pending' },
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'option', 'confirmed']
+		};
+	}
+	if (key === 'sent') {
+		return {
+			clicks: [radio0, submitBtn, { ...confirmBtn, doubleClick: true }],
+			action: { prop: 'submitAnswer', outcome: 'resolves' },
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'option', 'confirmed']
+		};
+	}
+	if (key === 'failed') {
+		return {
+			clicks: [radio0, submitBtn, confirmBtn],
+			action: { prop: 'submitAnswer', outcome: 'rejects', rejectMessage: 'Could not send answer' },
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'option', 'confirmed']
+		};
+	}
+	if (key === 'sentdirect' || key === 'sentnoconfirm') {
+		return {
+			clicks: [radio0, { ...submitBtn, doubleClick: true }],
+			action: { prop: 'submitAnswer', outcome: 'resolves' },
+			expectedActionCalls: 1,
+			expectedPayloadKeys: ['itemId', 'option']
+		};
+	}
+	return undefined;
+}
+
 /** Build prompt hook for the shellcommand Run owner (append in buildInstructions). */
 export function needsCommandPromptText(): string {
 	return [
