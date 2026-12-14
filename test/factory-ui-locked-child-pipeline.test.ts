@@ -86,14 +86,19 @@ function setupAcceptedActionButton(): string {
 		join(runDir, 'run-receipt.json'),
 		JSON.stringify({
 			status: 'passed',
-			outputs: {
-				'ui-part-code': JSON.stringify({
-					files: [
-						{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
-						{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
-					]
-				})
-			}
+			actions: [
+				{
+					action: 'module-tests:invoke',
+					request: {
+						part: JSON.stringify({
+							files: [
+								{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+								{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+							]
+						})
+					}
+				}
+			]
 		})
 	);
 	const listPath = join(dir, 'v13.txt');
@@ -264,5 +269,37 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		expect(() => compileUiPartComponents(root, parsed, lockedSeeds)).toThrow(
 			/unexpected or duplicate file/i
 		);
+	});
+
+	it('keeps every NEW part in paths/parts for a multi-part page (Scheduled: HubScheduledPage, ScheduledCard, ScheduledCalendar)', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'multipart-page-'));
+		dirs.push(root);
+		const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+		const cardPath = 'packages/reports/src/built/components/ScheduledCard.svelte';
+		const calPath = 'packages/reports/src/built/components/ScheduledCalendar.svelte';
+		const prepared = [
+			{ part: 'HubScheduledPage', path: pagePath, target: pagePath, planSha256: PLAN_SHA, componentName: 'HubScheduledPage', content: 'HubScheduledPage', sharedDependencies: ['ScheduledCard', 'ScheduledCalendar'] },
+			{ part: 'ScheduledCard', path: cardPath, target: cardPath, planSha256: PLAN_SHA, componentName: 'ScheduledCard', content: 'ScheduledCard', sharedDependencies: [] },
+			{ part: 'ScheduledCalendar', path: calPath, target: calPath, planSha256: PLAN_SHA, componentName: 'ScheduledCalendar', content: 'ScheduledCalendar', sharedDependencies: [] }
+		];
+		const code = JSON.stringify({
+			files: [
+				{ path: pagePath, content: '<main data-part="HubScheduledPage">Scheduled</main>' },
+				{ path: cardPath, content: '<article data-part="ScheduledCard">Card</article>' },
+				{ path: calPath, content: '<section data-part="ScheduledCalendar">Cal</section>' }
+			]
+		});
+		const bag = {
+			item: 'scheduled-item',
+			planSha256: PLAN_SHA,
+			'prepared-targets': prepared,
+			'judge-rows': prepared.map((r) => ({ ...r, status: 'pending-review' as const })),
+			'ui-part-code': code,
+			part: code
+		};
+		const modResult = await runUiModuleTests(root, bag);
+		expect(modResult.parts).toEqual(['HubScheduledPage', 'ScheduledCard', 'ScheduledCalendar']);
+		expect(modResult.paths).toEqual([pagePath, cardPath, calPath]);
+		expect(checkedUiModuleResult(modResult, bag, ['mock'])).toBe(modResult);
 	});
 });

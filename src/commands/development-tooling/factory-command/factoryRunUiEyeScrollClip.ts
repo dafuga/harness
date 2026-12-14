@@ -31,6 +31,17 @@ export function filterScrollAndBlockClipCandidates(raw: {
 	verticallyClippedBlocks: VerticallyClippedBlockRecord[];
 	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
 } {
+	if (
+		!raw ||
+		typeof raw !== 'object' ||
+		!Array.isArray(raw.scrollCandidates) ||
+		!Array.isArray(raw.clipCandidates) ||
+		!Array.isArray(raw.undersizedPhoneButtons)
+	) {
+		throw new Error(
+			'Invalid scroll/clip DOM collector payload: expected { scrollCandidates, clipCandidates, undersizedPhoneButtons } arrays'
+		);
+	}
 	const hiddenScrollAreas: HiddenScrollAreaRecord[] = [];
 	for (const sc of raw.scrollCandidates) {
 		if (isVisuallyHiddenSrOnly(sc.meta) || sc.hostHintPresent) continue;

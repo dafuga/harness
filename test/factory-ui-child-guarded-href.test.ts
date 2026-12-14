@@ -363,14 +363,20 @@ describe('childSourceSafelyGuardsHrefProp and locked-child dynamic href forwardi
 		const buildDir = join(dir, 'builds', '140700', 'ActionButton', 'resume-141610');
 		mkdirSync(buildDir, { recursive: true });
 		const acceptedReceipt = {
-			outputs: {
-				'ui-part-code': JSON.stringify({
-					files: [
-						{ path: CHILD_PATH, content: GUARDED_ACTION_BUTTON },
-						{ path: CHILD_TYPES_PATH, content: GUARDED_ACTION_BUTTON_TYPES }
-					]
-				})
-			}
+			status: 'passed',
+			actions: [
+				{
+					action: 'module-tests:invoke',
+					request: {
+						part: JSON.stringify({
+							files: [
+								{ path: CHILD_PATH, content: GUARDED_ACTION_BUTTON },
+								{ path: CHILD_TYPES_PATH, content: GUARDED_ACTION_BUTTON_TYPES }
+							]
+						})
+					}
+				}
+			]
 		};
 		writeFileSync(join(buildDir, 'run-receipt.json'), JSON.stringify(acceptedReceipt));
 		const acceptedList = join(dir, 'v13.txt');

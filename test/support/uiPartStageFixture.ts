@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { vi } from 'vitest';
 import { runUiPartTester } from '../../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
 import { UI_RUNTIME_PACKAGES } from '../../src/commands/development-tooling/factory-command/factoryRunUiRuntime';
+import { fakeEyePageEvaluate } from './fakeEyePageEvaluate';
 import { syntheticPng } from './syntheticPng';
 import { pinUiPartTestRepo } from './uiPartTesterRepo';
 const planSha256 = 'b'.repeat(64);
@@ -61,26 +62,10 @@ function fakeBrowser(step: <T>(name: string, value: T) => Promise<T>, mounts: st
 			evaluateAll: (_: unknown, part: string) =>
 				step('inspect-' + width, [{ part, visible: true, meaningful: true, fits: true }])
 		}),
-		evaluate: async (_fn: unknown, arg?: unknown) => {
-			if (arg && typeof arg === 'object' && 'partName' in arg) {
-				return {
-					isShell: Boolean((arg as { shell?: boolean }).shell),
-					viewport: { width: width || 1440, height: height || 900 },
-					rootText: 'Example',
-					rootRect: { left: 0, top: 0, right: width || 1440, bottom: 80, width: width || 1440, height: 80 },
-					firstContentTop: 0,
-					h1s: [],
-					headings: [],
-					cards: [],
-					looseIconsOrButtons: 0,
-					clippedTexts: [],
-					countLabels: [],
-					visibleItemCount: 1,
-					sectionTexts: []
-				};
-			}
-			return [];
-		},
+		evaluate: async (fn: unknown, arg?: unknown) =>
+			fakeEyePageEvaluate(fn, arg, {
+				viewport: () => ({ width: width || 1440, height: height || 900 })
+			}),
 		screenshot: () => step('screenshot-' + width, syntheticPng(width, height))
 	};
 	const context = {

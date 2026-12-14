@@ -8,6 +8,7 @@ import { compile } from 'svelte/compiler';
 import { render } from 'svelte/server';
 import { vi } from 'vitest';
 import type { TemporaryRepo } from './temporary.types';
+import { fakeEyePageEvaluate } from './fakeEyePageEvaluate';
 import { syntheticPng } from './syntheticPng';
 import { runUiPartTester } from '../../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
 import { UI_RUNTIME_PACKAGES } from '../../src/commands/development-tooling/factory-command/factoryRunUiRuntime';
@@ -92,26 +93,13 @@ function fakeBrowser(component: string, wrongHeight: boolean) {
 			evaluateAll: async (fn: (nodes: unknown[], part: string) => unknown, part: string) =>
 				fn([view(html.at(-1)!, viewport.width)], part)
 		}),
-		evaluate: async (_fn: unknown, arg?: unknown) => {
-			if (arg && typeof arg === 'object' && 'partName' in arg) {
-				return {
-					isShell: false,
-					viewport,
-					rootText: (html.at(-1) ?? '').replace(/<[^>]*>/g, '').trim(),
-					rootRect: { left: 0, top: 0, right: viewport.width, bottom: 45, width: viewport.width, height: 45 },
-					firstContentTop: 0,
-					h1s: [],
-					headings: [],
-					cards: [],
-					looseIconsOrButtons: 0,
-					clippedTexts: [],
-					countLabels: [],
-					visibleItemCount: 1,
-					sectionTexts: []
-				};
-			}
-			return [];
-		},
+		evaluate: async (fn: unknown, arg?: unknown) =>
+			fakeEyePageEvaluate(fn, arg, {
+				viewport: () => viewport,
+				rootText: () => (html.at(-1) ?? '').replace(/<[^>]*>/g, '').trim(),
+				rootHeight: 45,
+				shell: () => false
+			}),
 		screenshot: async () => syntheticPng(viewport.width, wrongHeight ? 844 : viewport.height)
 	};
 	const context = {

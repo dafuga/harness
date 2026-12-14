@@ -85,6 +85,9 @@ describe('eye checks: hidden scroll-area content without hint, vertically clippe
 		expect(filtered.verticallyClippedBlocks).toEqual([
 			{ el: 'button.cal-event', text: '08:00 Morning tracker sync', scrollH: 38, clientH: 24 }
 		]);
+		expect(() => filterScrollAndBlockClipCandidates([] as never)).toThrow(
+			/Invalid scroll\/clip DOM collector payload/
+		);
 	});
 
 	it('passes cleanly when no scroll area hides items without a hint and no block clips text vertically', () => {

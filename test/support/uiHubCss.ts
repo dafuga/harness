@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { TemporaryRepo } from './temporary.types';
+import { fakeEyePageEvaluate } from './fakeEyePageEvaluate';
 import { syntheticPng } from './syntheticPng';
 
 export const desk = 'packages/desktop/src/lib/styles/';
@@ -147,28 +148,14 @@ export function browser(html: string[]) {
 				{ part, visible: true, meaningful: true, fits: true }
 			]
 		}),
-		evaluate: async (_fn: unknown, arg?: unknown) => {
-			if (arg && typeof arg === 'object' && 'partName' in arg) {
-				const partName = String((arg as { partName?: string }).partName ?? '');
-				const isPage = /Page$/.test(partName) || /^(?:Home|Tasks|Vault)$/.test(partName);
-				return {
-					isShell: Boolean((arg as { shell?: boolean }).shell),
-					viewport: { width: width || 1440, height: height || 900 },
-					rootText: 'Example',
-					rootRect: { left: 0, top: 0, right: width || 1440, bottom: 80, width: width || 1440, height: 80 },
-					firstContentTop: 0,
-					h1s: isPage ? [{ text: 'Example', left: 0, top: 0, width: 120, height: 28 }] : [],
-					headings: [],
-					cards: [],
-					looseIconsOrButtons: 0,
-					clippedTexts: [],
-					countLabels: [],
-					visibleItemCount: 1,
-					sectionTexts: []
-				};
-			}
-			return [];
-		}
+		evaluate: async (fn: unknown, arg?: unknown) =>
+			fakeEyePageEvaluate(fn, arg, {
+				viewport: () => ({ width: width || 1440, height: height || 900 }),
+				h1s: (partName) =>
+					/Page$/.test(partName) || /^(?:Home|Tasks|Vault)$/.test(partName)
+						? [{ text: 'Example', left: 0, top: 0, width: 120, height: 28 }]
+						: []
+			})
 	};
 	const context = {
 		close: () => {},

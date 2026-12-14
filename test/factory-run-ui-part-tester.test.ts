@@ -12,6 +12,7 @@ import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-
 import { executeTestPartAndEyeReview } from '../output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review';
 import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
+import { fakeEyePageEvaluate } from './support/fakeEyePageEvaluate';
 import { createTempDirectory } from './support/temporary';
 
 async function invoke(request: Record<string, unknown>) {
@@ -82,27 +83,12 @@ const page = {
 	locator,
 	screenshot,
 	setViewportSize: vi.fn(),
-	evaluate: vi.fn(async (_fn: unknown, arg?: unknown) => {
-		if (arg && typeof arg === 'object' && 'partName' in arg) {
-			const vp = page.setViewportSize.mock.lastCall?.[0] ?? { width: 1440, height: 900 };
-			return {
-				isShell: Boolean((arg as { shell?: boolean }).shell),
-				viewport: vp,
-				rootText: 'Header',
-				rootRect: { left: 0, top: 0, right: vp.width, bottom: 80, width: vp.width, height: 80 },
-				firstContentTop: 0,
-				h1s: [],
-				headings: [],
-				cards: [],
-				looseIconsOrButtons: 0,
-				clippedTexts: [],
-				countLabels: [],
-				visibleItemCount: 1,
-				sectionTexts: []
-			};
-		}
-		return [];
-	})
+	evaluate: vi.fn(async (fn: unknown, arg?: unknown) =>
+		fakeEyePageEvaluate(fn, arg, {
+			viewport: () => page.setViewportSize.mock.lastCall?.[0] ?? { width: 1440, height: 900 },
+			rootText: () => 'Header'
+		})
+	)
 };
 
 beforeEach(async () => {
