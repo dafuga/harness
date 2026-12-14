@@ -9,4 +9,5 @@ export interface AuditCommandOptions extends AnalyticsContext {
 	gate?: boolean;
 	dryRun?: boolean;
 	refresh?: boolean;
+	updateBaseline?: boolean;
 }

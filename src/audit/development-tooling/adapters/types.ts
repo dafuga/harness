@@ -1,4 +1,5 @@
 // @harness-uid u_ezqv7gb6yy
+import type { AuditBaselineSummary } from '../auditBaseline.types';
 import type { AuditFinding } from '../types';
 import type { HarnessRuleLimits } from '../../../rules/explorer-ui/catalog';
 import type { CleanCodeConfig, CleanCodeOptions, CleanCodeReport } from '../cleanCodeTypes';
@@ -61,6 +62,7 @@ export interface AdapterCoverage {
 }
 
 export interface AuditResult {
+	baseline?: AuditBaselineSummary;
 	cleanCode?: CleanCodeReport;
 	findings: AuditFinding[];
 	coverage: AuditCoverage;

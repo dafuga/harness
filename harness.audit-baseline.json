@@ -1,0 +1,1848 @@
+{
+	"seal": "a00a4be2229cc6c0103fac3f470940a31cd1dfbb54878f7ce53d9074ffcc6c1d",
+	"entries": [
+		{
+			"path": "deploy/container-browser/protected-profile.py",
+			"rule": "max-nesting",
+			"subject": "__init__",
+			"value": 6
+		},
+		{
+			"path": "deploy/container-browser/protected-profile.py",
+			"rule": "max-nesting",
+			"subject": "save",
+			"value": 6
+		},
+		{
+			"path": "deploy/container-browser/protected-profile.py",
+			"rule": "python-broad-exception",
+			"subject": "Catch specific Python exceptions."
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/generate-part/generate-part.ts",
+			"rule": "max-complexity",
+			"subject": "executeGeneratePart",
+			"value": 84
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/generate-part/generate-part.ts",
+			"rule": "small-function",
+			"subject": "executeGeneratePart",
+			"value": 66
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/land-wave-parts/land-wave-parts.ts",
+			"rule": "max-complexity",
+			"subject": "executeLandWaveParts",
+			"value": 40
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/land-wave-parts/land-wave-parts.ts",
+			"rule": "small-function",
+			"subject": "executeLandWaveParts",
+			"value": 124
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/note-wave/note-wave.ts",
+			"rule": "max-complexity",
+			"subject": "executeNoteWave",
+			"value": 55
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/note-wave/note-wave.ts",
+			"rule": "small-function",
+			"subject": "executeNoteWave",
+			"value": 64
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/plan-dependency-waves/plan-dependency-waves.ts",
+			"rule": "max-complexity",
+			"subject": "executePlanDependencyWaves",
+			"value": 57
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/plan-dependency-waves/plan-dependency-waves.ts",
+			"rule": "small-function",
+			"subject": "executePlanDependencyWaves",
+			"value": 126
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/prepare-judge/prepare-judge.ts",
+			"rule": "max-complexity",
+			"subject": "executePrepareJudge",
+			"value": 24
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/prepare-judge/prepare-judge.ts",
+			"rule": "small-function",
+			"subject": "executePrepareJudge",
+			"value": 79
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/prepare-task-build/prepare-task-build.ts",
+			"rule": "max-complexity",
+			"subject": "executePrepareTaskBuild",
+			"value": 24
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/queue-wave-contracts/queue-wave-contracts.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/record-outcome/record-outcome.ts",
+			"rule": "max-complexity",
+			"subject": "executeRecordOutcome",
+			"value": 62
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/record-outcome/record-outcome.ts",
+			"rule": "small-function",
+			"subject": "executeRecordOutcome",
+			"value": 74
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/requeue-blamed-children/requeue-blamed-children.ts",
+			"rule": "max-complexity",
+			"subject": "executeRequeueBlamedChildren",
+			"value": 36
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"rule": "max-complexity",
+			"subject": "executeRunModuleUnitTests",
+			"value": 28
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"rule": "small-function",
+			"subject": "executeRunModuleUnitTests",
+			"value": 92
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/run-test-factory/run-test-factory.ts",
+			"rule": "max-complexity",
+			"subject": "executeRunTestFactory",
+			"value": 32
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/run-test-factory/run-test-factory.ts",
+			"rule": "small-function",
+			"subject": "executeRunTestFactory",
+			"value": 87
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/settle-registry-parts/settle-registry-parts.ts",
+			"rule": "max-complexity",
+			"subject": "executeSettleRegistryParts",
+			"value": 13
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/test-and-eye-review-part/test-and-eye-review-part.ts",
+			"rule": "max-complexity",
+			"subject": "executeTestAndEyeReviewPart",
+			"value": 22
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/test-and-eye-review-part/test-and-eye-review-part.ts",
+			"rule": "small-function",
+			"subject": "executeTestAndEyeReviewPart",
+			"value": 77
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/validate-request/validate-request.ts",
+			"rule": "max-complexity",
+			"subject": "executeValidateRequest",
+			"value": 22
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/validate-request/validate-request.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/validate-request/validate-request.ts",
+			"rule": "small-function",
+			"subject": "executeValidateRequest",
+			"value": 93
+		},
+		{
+			"path": "output/built-factories/BuildFactory/steps/write-receipt/write-receipt.ts",
+			"rule": "max-complexity",
+			"subject": "executeWriteReceipt",
+			"value": 40
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/ask-review/ask-review.ts",
+			"rule": "max-complexity",
+			"subject": "executeAskReview",
+			"value": 16
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/ask-review/ask-review.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Deps to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/commit-design/commit-design.ts",
+			"rule": "max-complexity",
+			"subject": "executeCommitDesign",
+			"value": 17
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/draw-factory/draw-factory.ts",
+			"rule": "max-complexity",
+			"subject": "check",
+			"value": 52
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/draw-factory/draw-factory.ts",
+			"rule": "max-complexity",
+			"subject": "executeDrawFactory",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/draw-factory/draw-factory.ts",
+			"rule": "max-parameters",
+			"subject": "check",
+			"value": 5
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/draw-factory/draw-factory.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 266
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/draw-factory/draw-factory.ts",
+			"rule": "small-function",
+			"subject": "check",
+			"value": 114
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/draw-factory/draw-factory.ts",
+			"rule": "small-function",
+			"subject": "executeDrawFactory",
+			"value": 56
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/fix-factory/fix-factory.ts",
+			"rule": "max-complexity",
+			"subject": "executeFixFactory",
+			"value": 11
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/fix-factory/fix-factory.ts",
+			"rule": "max-complexity",
+			"subject": "validateFactory",
+			"value": 62
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/fix-factory/fix-factory.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Deps to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/fix-factory/fix-factory.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Obj to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/fix-factory/fix-factory.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 260
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/fix-factory/fix-factory.ts",
+			"rule": "small-function",
+			"subject": "validateFactory",
+			"value": 153
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/read-brief/read-brief.ts",
+			"rule": "max-complexity",
+			"subject": "executeReadBrief",
+			"value": 19
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/read-brief/read-brief.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Deps to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/read-brief/read-brief.ts",
+			"rule": "small-function",
+			"subject": "executeReadBrief",
+			"value": 92
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/record-approval/record-approval.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Deps to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-complexity",
+			"subject": "checkSchema",
+			"value": 38
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-complexity",
+			"subject": "describe",
+			"value": 13
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-complexity",
+			"subject": "outsideActionChecks",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-complexity",
+			"subject": "stateChecks",
+			"value": 20
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-complexity",
+			"subject": "validate",
+			"value": 73
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-parameters",
+			"subject": "reportUnion",
+			"value": 6
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-parameters",
+			"subject": "runBranches",
+			"value": 5
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "max-parameters",
+			"subject": "validate",
+			"value": 6
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Json to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Problem to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 543
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "small-function",
+			"subject": "checkSchema",
+			"value": 74
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "small-function",
+			"subject": "stateChecks",
+			"value": 57
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/self-check/self-check.ts",
+			"rule": "small-function",
+			"subject": "validate",
+			"value": 185
+		},
+		{
+			"path": "output/built-factories/DesignFactory/steps/write-receipt/write-receipt.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Rec to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/check-inputs/check-inputs.ts",
+			"rule": "max-complexity",
+			"subject": "executeCheckInputs",
+			"value": 27
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
+			"rule": "max-complexity",
+			"subject": "executeCheckTablesAndPictures",
+			"value": 36
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
+			"rule": "small-function",
+			"subject": "executeCheckTablesAndPictures",
+			"value": 62
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/infer-data/infer-data.ts",
+			"rule": "max-complexity",
+			"subject": "executeInferData",
+			"value": 34
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 325
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/mark-shared-registry/mark-shared-registry.ts",
+			"rule": "max-complexity",
+			"subject": "executeMarkSharedRegistry",
+			"value": 40
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"rule": "max-complexity",
+			"subject": "executePlanChangeFit",
+			"value": 75
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"rule": "max-nesting",
+			"subject": "executePlanChangeFit",
+			"value": 6
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 225
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"rule": "small-function",
+			"subject": "executePlanChangeFit",
+			"value": 225
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/plan-sections/plan-sections.ts",
+			"rule": "max-complexity",
+			"subject": "executePlanSections",
+			"value": 43
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/plan-shared/plan-shared.ts",
+			"rule": "max-complexity",
+			"subject": "isRecord",
+			"value": 65
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/post-review/post-review.ts",
+			"rule": "max-complexity",
+			"subject": "executePostReview",
+			"value": 15
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/post-review/post-review.ts",
+			"rule": "small-function",
+			"subject": "executePostReview",
+			"value": 62
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/review-crops/review-crops.ts",
+			"rule": "max-complexity",
+			"subject": "executeReviewCrops",
+			"value": 50
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/review-crops/review-crops.ts",
+			"rule": "small-function",
+			"subject": "executeReviewCrops",
+			"value": 145
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__arr\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__err\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__hasCode\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__isRecord\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__lower\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__normList\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__records\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "function-name-pattern",
+			"subject": "Function \"__txt\" should use camelCase."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "max-complexity",
+			"subject": "executeSavePlan",
+			"value": 161
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move SecInfo to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "small-function",
+			"subject": "executeSavePlan",
+			"value": 72
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/select-and-crop/select-and-crop.ts",
+			"rule": "max-complexity",
+			"subject": "isRecord",
+			"value": 185
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/select-and-crop/select-and-crop.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move LayoutInfo to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/PlanFactory/steps/select-and-crop/select-and-crop.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Rect to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/ProjectDetailFactory/steps/read-apps/read-apps.ts",
+			"rule": "max-complexity",
+			"subject": "executeReadApps",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/RemindersFactory/steps/select-scope/select-scope.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Scope to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TaskDetailFactory/steps/read-card/read-card.ts",
+			"rule": "max-complexity",
+			"subject": "executeReadCard",
+			"value": 11
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "analyzeTarget",
+			"value": 26
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "collectCodes",
+			"value": 15
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "executeCheckHandoffSeams",
+			"value": 106
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "extractDeclaredErrors",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "normalizeSchema",
+			"value": 36
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "typeDescriptorKind",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "max-complexity",
+			"subject": "unwrapStepEntry",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DeclaredEntry to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move NormSchema to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move StepEntry to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TargetInfo to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 326
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"rule": "small-function",
+			"subject": "executeCheckHandoffSeams",
+			"value": 113
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/diagnose-failures/diagnose-failures.ts",
+			"rule": "max-complexity",
+			"subject": "executeDiagnoseFailures",
+			"value": 33
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts",
+			"rule": "max-complexity",
+			"subject": "executeGateExit",
+			"value": 112
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/load-target/load-target.ts",
+			"rule": "max-complexity",
+			"subject": "executeLoadTarget",
+			"value": 33
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/load-target/load-target.ts",
+			"rule": "small-function",
+			"subject": "executeLoadTarget",
+			"value": 87
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/prepare-env/prepare-env.ts",
+			"rule": "max-complexity",
+			"subject": "executePrepareEnv",
+			"value": 21
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/prepare-env/prepare-env.ts",
+			"rule": "max-complexity",
+			"subject": "hasExplicitPaidIntent",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/prepare-env/prepare-env.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move GuardError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/prepare-env/prepare-env.ts",
+			"rule": "small-function",
+			"subject": "executePrepareEnv",
+			"value": 136
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "max-complexity",
+			"subject": "executeRenderResultSheet",
+			"value": 91
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "max-complexity",
+			"subject": "renderSheet",
+			"value": 16
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "max-parameters",
+			"subject": "drawText",
+			"value": 6
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "max-parameters",
+			"subject": "fillRect",
+			"value": 6
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "max-parameters",
+			"subject": "renderSheet",
+			"value": 9
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Drawing to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move RenderedSheet to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 747
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "small-function",
+			"subject": "executeRenderResultSheet",
+			"value": 305
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"rule": "small-function",
+			"subject": "renderSheet",
+			"value": 60
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/run-baseline-compare/run-baseline-compare.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Deps to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/run-baseline-compare/run-baseline-compare.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DiffItem to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/run-target-steps/run-target-steps.ts",
+			"rule": "max-complexity",
+			"subject": "executeRunTargetSteps",
+			"value": 85
+		},
+		{
+			"path": "output/built-factories/TestFactory/steps/run-target-steps/run-target-steps.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodeError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/finish-build/finish-build.ts",
+			"rule": "max-complexity",
+			"subject": "checkOutcome",
+			"value": 20
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/finish-build/finish-build.ts",
+			"rule": "max-complexity",
+			"subject": "completedBuild",
+			"value": 17
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/group-dependency-waves/group-dependency-waves.ts",
+			"rule": "max-complexity",
+			"subject": "addPlanDeps",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/group-dependency-waves/group-dependency-waves.ts",
+			"rule": "max-complexity",
+			"subject": "executeGroupDependencyWaves",
+			"value": 47
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/group-dependency-waves/group-dependency-waves.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move PartInfo to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/group-dependency-waves/group-dependency-waves.ts",
+			"rule": "small-function",
+			"subject": "executeGroupDependencyWaves",
+			"value": 70
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/land-wave/land-wave.ts",
+			"rule": "max-complexity",
+			"subject": "executeLandWave",
+			"value": 35
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/prepare-targets-and-judge/prepare-targets-and-judge.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/queue-wave-work/queue-wave-work.ts",
+			"rule": "max-complexity",
+			"subject": "executeQueueWaveWork",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/queue-wave-work/queue-wave-work.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/queue-wave-work/queue-wave-work.ts",
+			"rule": "small-function",
+			"subject": "executeQueueWaveWork",
+			"value": 71
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/run-module-unit-tests/run-module-unit-tests.ts",
+			"rule": "max-complexity",
+			"subject": "executeRunModuleUnitTests",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/validate-build-request/validate-build-request.ts",
+			"rule": "max-complexity",
+			"subject": "executeValidateBuildRequest",
+			"value": 79
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/validate-build-request/validate-build-request.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/validate-build-request/validate-build-request.ts",
+			"rule": "small-function",
+			"subject": "executeValidateBuildRequest",
+			"value": 181
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/verify-plan-and-settle-parts.ts",
+			"rule": "max-complexity",
+			"subject": "collectLanded",
+			"value": 13
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/verify-plan-and-settle-parts.ts",
+			"rule": "max-complexity",
+			"subject": "executeVerifyPlanAndSettleParts",
+			"value": 34
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/verify-plan-and-settle-parts/verify-plan-and-settle-parts.ts",
+			"rule": "small-function",
+			"subject": "executeVerifyPlanAndSettleParts",
+			"value": 100
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/write-initial-receipt/write-initial-receipt.ts",
+			"rule": "max-complexity",
+			"subject": "executeWriteInitialReceipt",
+			"value": 30
+		},
+		{
+			"path": "output/built-factories/UIBuildFactory/steps/write-initial-receipt/write-initial-receipt.ts",
+			"rule": "small-function",
+			"subject": "executeWriteInitialReceipt",
+			"value": 101
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/ai-vision-review/ai-vision-review.ts",
+			"rule": "max-complexity",
+			"subject": "executeAiVisionReview",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/check-existing-approved-design/check-existing-approved-design.ts",
+			"rule": "max-complexity",
+			"subject": "executeCheckExistingApprovedDesign",
+			"value": 54
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/draw-desktop-artboard/draw-desktop-artboard.ts",
+			"rule": "max-complexity",
+			"subject": "executeDrawDesktopArtboard",
+			"value": 19
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/draw-phone-artboard/draw-phone-artboard.ts",
+			"rule": "max-complexity",
+			"subject": "executeDrawPhoneArtboard",
+			"value": 53
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/draw-phone-artboard/draw-phone-artboard.ts",
+			"rule": "small-function",
+			"subject": "executeDrawPhoneArtboard",
+			"value": 211
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/draw-tablet-artboard/draw-tablet-artboard.ts",
+			"rule": "max-complexity",
+			"subject": "executeDrawTabletArtboard",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/draw-tablet-artboard/draw-tablet-artboard.ts",
+			"rule": "small-function",
+			"subject": "executeDrawTabletArtboard",
+			"value": 62
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/poll-tracker-for-approval/poll-tracker-for-approval.ts",
+			"rule": "max-complexity",
+			"subject": "executePollTrackerForApproval",
+			"value": 12
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/poll-tracker-for-approval/poll-tracker-for-approval.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/preflight-inventory-and-git/preflight-inventory-and-git.ts",
+			"rule": "max-complexity",
+			"subject": "executePreflightInventoryAndGit",
+			"value": 77
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/preflight-inventory-and-git/preflight-inventory-and-git.ts",
+			"rule": "small-function",
+			"subject": "executePreflightInventoryAndGit",
+			"value": 164
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/publish-design/publish-design.ts",
+			"rule": "max-complexity",
+			"subject": "local",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/redraw-problem-layouts/redraw-problem-layouts.ts",
+			"rule": "max-complexity",
+			"subject": "executeRedrawProblemLayouts",
+			"value": 44
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/redraw-problem-layouts/redraw-problem-layouts.ts",
+			"rule": "small-function",
+			"subject": "executeRedrawProblemLayouts",
+			"value": 148
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/resolve-feedback-and-load-assets/resolve-feedback-and-load-assets.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 248
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/run-self-check/run-self-check.ts",
+			"rule": "max-complexity",
+			"subject": "fail",
+			"value": 84
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/save-run-json/save-run-json.ts",
+			"rule": "max-complexity",
+			"subject": "readRun",
+			"value": 16
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/save-run-json/save-run-json.ts",
+			"rule": "max-complexity",
+			"subject": "validateReport",
+			"value": 13
+		},
+		{
+			"path": "output/built-factories/UIDesignFactory/steps/validate-request/validate-request.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CodedError to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/check-inputs/check-inputs.ts",
+			"rule": "max-complexity",
+			"subject": "normalizeKey",
+			"value": 30
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
+			"rule": "max-complexity",
+			"subject": "checkFacts",
+			"value": 18
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "max-complexity",
+			"subject": "parseUnknownContent",
+			"value": 32
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "max-complexity",
+			"subject": "valueToText",
+			"value": 14
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Parsed to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Pos to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ReadReviewFn to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 527
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"rule": "small-function",
+			"subject": "parseUnknownContent",
+			"value": 98
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
+			"rule": "max-complexity",
+			"subject": "executeInferData",
+			"value": 21
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
+			"rule": "small-function",
+			"subject": "executeInferData",
+			"value": 69
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "max-complexity",
+			"subject": "executeLoadAndCapture",
+			"value": 96
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move AnyRecord to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ArtboardEntry to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CropSectionEntry to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DomEntry to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move LibraryPictureEntry to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 603
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"rule": "small-function",
+			"subject": "executeLoadAndCapture",
+			"value": 347
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"rule": "max-complexity",
+			"subject": "executePlanChangeFit",
+			"value": 49
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"rule": "small-function",
+			"subject": "executePlanChangeFit",
+			"value": 112
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
+			"rule": "max-complexity",
+			"subject": "executePlanSections",
+			"value": 19
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Section to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
+			"rule": "small-function",
+			"subject": "executePlanSections",
+			"value": 69
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/plan-shared/plan-shared.ts",
+			"rule": "max-complexity",
+			"subject": "executePlanShared",
+			"value": 11
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/review-crops/review-crops.ts",
+			"rule": "max-complexity",
+			"subject": "executeReviewCrops",
+			"value": 61
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "max-complexity",
+			"subject": "executeSavePlan",
+			"value": 183
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move FitItem to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move OtherPlan to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Section to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move SettledItem to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move SharedItem to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move WriterFn to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/select-and-crop/select-and-crop.ts",
+			"rule": "max-complexity",
+			"subject": "executeSelectAndCrop",
+			"value": 37
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
+			"rule": "max-complexity",
+			"subject": "executeSharedOnlyMarkAndRepost",
+			"value": 84
+		},
+		{
+			"path": "output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
+			"rule": "small-function",
+			"subject": "executeSharedOnlyMarkAndRepost",
+			"value": 193
+		},
+		{
+			"path": "output/built-factories/VaultRequestsFactory/steps/read-summaries/read-summaries.ts",
+			"rule": "max-complexity",
+			"subject": "executeReadSummaries",
+			"value": 15
+		},
+		{
+			"path": "output/built-factories/VaultRequestsFactory/steps/read-summaries/read-summaries.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move NormalizedStatus to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "output/built-factories/VaultRequestsFactory/steps/read-summaries/read-summaries.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move RedactedRequestSummary to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "scripts/cloud-setup.sh",
+			"rule": "shell-strict-mode",
+			"subject": "Shell scripts should use set -euo pipefail."
+		},
+		{
+			"path": "scripts/shared-checks.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 233
+		},
+		{
+			"path": "scripts/shared-checks/checkExecution.ts",
+			"rule": "small-function",
+			"subject": "executeCandidate",
+			"value": 57
+		},
+		{
+			"path": "scripts/shared-checks/checkLease.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "scripts/shared-checks/checkNucActivation.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "scripts/shared-checks/checkPlanning.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "scripts/shared-checks/runCommandFactoryTarget.ts",
+			"rule": "small-function",
+			"subject": "runCommandFactoryTarget",
+			"value": 72
+		},
+		{
+			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
+			"rule": "max-complexity",
+			"subject": "runTarget",
+			"value": 12
+		},
+		{
+			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move GateCase to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TestTarget to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 238
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/directions-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/directions-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-1-in-chat-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-1-in-chat-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-2-sheets-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-2-sheets-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-3-states-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-3-states-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-4-narrow-long-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/iphone-4-narrow-long-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/mac-1-in-chat-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/mac-1-in-chat-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/mac-2-sheets-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/mac-2-sheets-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/mac-3-states-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/mac-3-states-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-1-in-chat-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-1-in-chat-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-2-sheets-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-2-sheets-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-3-states-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-3-states-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-4-phone-width-dark.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "specification/features/planned/chat-choice-card/web-4-phone-width-light.png",
+			"rule": "harness-spec-structure",
+			"subject": "Feature specs should live in specification/features/ with kebab-case names."
+		},
+		{
+			"path": "src/adapters/agents-providers/TrackerNoteAdapter.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CommentTarget to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/audit/development-tooling/structure-rules/structureRules.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryBuild.types.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 262
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryBuildJudge.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 236
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ReplayRun to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 245
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryBuildRunner.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 226
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryPlan.types.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 227
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryPlanContracts.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 223
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryPlanNormalize.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryRun.types.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 232
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryRunModel.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 240
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryRunRunner.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts",
+			"rule": "max-complexity",
+			"subject": "requirements",
+			"value": 12
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargets.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringApi.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move RouteDestination to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ExtractedDataField to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DiscoveredFactory to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DiscoveredStep to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringDiscovery.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DiscoveryCatalog to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringEndpoints.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move DiscoveredEndpoint to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringManifest.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 241
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringMeasure.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringRun.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
+			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 225
+		},
+		{
+			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move HostWorkTiming to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
+			"path": "src/index.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "src/services/agents-providers/GeminiDecisionsService.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move CallContext to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/agents-providers/GeminiDecisionsService.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ResolvedConfig to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/agents-providers/TrackerDispatcherService.types.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
+			"path": "src/services/agents-providers/gemini-decisions-service/geminiDecisions.types.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Keep runtime implementations outside type files; retain type-only declarations and compatibility re-exports here."
+		},
+		{
+			"path": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move LiveDecisionsOptions to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/agents-providers/gemini-decisions-service/liveGeminiDecisions.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move RawDecisionsPayload to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/agents-providers/tracker-dispatcher-service/runReceipt.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 227
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-adapter-poll-service/githubIntakeRecord.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 227
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-hub-sync/trackerEmberLandingReview.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move LandingHead to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TrackerHostLaunchEffects to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 230
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogConfig.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move WatchdogConfig to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerPendingWakeup.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TrackerWakeupCheck to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerRelayHealth.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move RelayState to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStartResourceGuard.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Start to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWakeupRecord.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move WakeupRow to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchLaunchRequests.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 237
+		},
+		{
+			"path": "src/utils/projects-sessions/trackerMuseKey.ts",
+			"rule": "function-name-pattern",
+			"subject": "Utility files should export \"trackerMuseKey\"."
+		},
+		{
+			"path": "src/utils/projects-sessions/trackerMuseKey.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TrackerMuseTaskLike to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "src/validators/accounts-access/VaultManagementValidator.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move VaultManagementResponse to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/adapters/execution-runtimes/container-browser.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 226
+		},
+		{
+			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher-gemini.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
+			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 230
+		},
+		{
+			"path": "test/audit.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
+			"path": "test/cli.e2e.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 226
+		},
+		{
+			"path": "test/credential-vault-ios-phone-sign-in.e2e.test.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Phone to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/credential-vault-ios-phone-sign-in.e2e.test.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TokenCall to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/credential-vault-ios-private-entry.e2e.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 233
+		},
+		{
+			"path": "test/examples/workflow.run-audit.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "test/factory-build-seams.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "test/factory-build.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 229
+		},
+		{
+			"path": "test/factory-call-factory-run.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 228
+		},
+		{
+			"path": "test/factory-design.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 243
+		},
+		{
+			"path": "test/factory-plan-board-capture.test.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Row to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/factory-run-ladder.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 229
+		},
+		{
+			"path": "test/factory-run-ui-part-tester.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 231
+		},
+		{
+			"path": "test/factory-switch-gaps.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 228
+		},
+		{
+			"path": "test/factory-ui-fixes.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 229
+		},
+		{
+			"path": "test/factory-ui-wiring-callouts.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "test/factory-ui-wiring-guard.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
+			"path": "test/helpers/planning-collaboration/plan-github-issue-intake.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 229
+		},
+		{
+			"path": "test/scripts/",
+			"rule": "harness-test-structure",
+			"subject": "Test folder \"scripts\" is outside the Harness scaffold catalog."
+		},
+		{
+			"path": "test/services/projects-sessions/tracker-muse-key-placement.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 228
+		},
+		{
+			"path": "test/services/projects-sessions/tracker-slot-invariants.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "test/services/projects-sessions/tracker-transcript-scan.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 229
+		},
+		{
+			"path": "test/shared-check-batching.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		},
+		{
+			"path": "test/shared-check-test-factory.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 230
+		},
+		{
+			"path": "test/support/credential-vault/broker.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ExecutorIngress to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/support/credential-vault/paypalCard.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Driver to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/support/protectedChromeExecutor.py",
+			"rule": "max-nesting",
+			"subject": "verify_relay",
+			"value": 6
+		},
+		{
+			"path": "test/support/trackerClaudeStartupFixture.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 222
+		},
+		{
+			"path": "test/support/trackerFleetFixture.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 221
+		}
+	]
+}
