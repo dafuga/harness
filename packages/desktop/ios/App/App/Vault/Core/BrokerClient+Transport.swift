@@ -151,13 +151,6 @@ public enum DecisionKeyRoute {
         withDecisionKey: @MainActor () async throws -> T,
         withSigningKey: @MainActor () async throws -> T
     ) async throws -> T {
-        @MainActor func proveAcceptance() async throws -> T {
-            let result = try await withDecisionKey()
-            // An unavailable private request can return false before checking the signature.
-            if (result as? Bool) != false { try confirm() }
-            return result
-        }
-
         if try isConfirmed() {
             do {
                 return try await withDecisionKey()
@@ -171,17 +164,27 @@ public enum DecisionKeyRoute {
             try await enrol()
         } catch BrokerError.http(409) {
             // A conflict alone cannot prove that the broker holds this particular key.
-            return try await proveAcceptance()
+            return try await proveAcceptance(withDecisionKey, confirm: confirm)
         } catch let error as BrokerError where lacksEnrolment(error) {
             do {
                 return try await withSigningKey()
             } catch BrokerError.http(401) {
                 // This broker took the decision key at pairing and has no enrol route.
-                return try await proveAcceptance()
+                return try await proveAcceptance(withDecisionKey, confirm: confirm)
             }
         }
         try confirm()
         return try await withDecisionKey()
+    }
+
+    @MainActor
+    private static func proveAcceptance<T>(
+        _ operation: @MainActor () async throws -> T, confirm: () throws -> Void
+    ) async throws -> T {
+        let result = try await operation()
+        // An unavailable private request can return false before checking the signature.
+        if (result as? Bool) != false { try confirm() }
+        return result
     }
 
     /// Older brokers reject the new challenge path with 400 or 404; a sign-in gate hides a route not yet opened.
