@@ -12,11 +12,13 @@ import {
 	staticUiPartHostDefault
 } from './factoryRunUiPartHost';
 import type {
+	UiPartLockedFile,
 	UiPartTransportFile,
 	UiPartTransportInput,
 	UiPartTransportManifest,
 	UiPartTransportPreparedRow
 } from './factoryRunUiPartTransport.types';
+import { companionOwnerSveltePath } from './uiComponentCompanions';
 
 export const UI_PART_TRANSPORT_HOST = staticUiPartHostDefault();
 export const UI_PART_REMOTE_RUNNER =
@@ -157,24 +159,53 @@ function checkModuleProof(
 		);
 }
 
+function checkLockedFiles(raw: unknown): { map: Map<string, UiPartLockedFile>; digest?: string } {
+	const map = new Map<string, UiPartLockedFile>();
+	if (raw === undefined) return { map };
+	requireTransport(Array.isArray(raw) && raw.length > 0, 'Invalid lockedFiles');
+	for (const entry of raw) {
+		requireTransport(isRecord(entry), 'Invalid lockedFiles');
+		const path = entry['path'];
+		const content = entry['content'];
+		const digest = entry['sha256'];
+		requireTransport(
+			nonempty(path) && !map.has(path) && typeof content === 'string' && content.length > 0 && nonempty(digest),
+			'Invalid lockedFiles'
+		);
+		requireTransport(
+			secretPatterns.every((p) => !p.test(content)),
+			'Credential-shaped lockedFiles refused'
+		);
+		requireTransport(sha256(content) === digest, `Locked file sha256 mismatch: ${path}`);
+		map.set(path, { path, content, sha256: digest });
+	}
+	return { map, digest: sha256(JSON.stringify(raw)) };
+}
+
 function checkBundle(
 	codeText: string,
-	prepared: UiPartTransportPreparedRow[]
+	prepared: UiPartTransportPreparedRow[],
+	lockedMap: ReadonlyMap<string, UiPartLockedFile>
 ): UiPartTransportFile[] {
 	const files = parseFiles(codeText);
 	const wanted = new Set(prepared.map((row) => row.path));
 	const seen = new Set(files.map((file) => file.path));
 	requireTransport(seen.size === files.length, 'Duplicate bundle file');
-	requireTransport(
-		files.every((file) => wanted.has(file.path)),
-		'Unexpected bundle file'
-	);
-	requireTransport(wanted.size === seen.size, 'Missing bundle file');
-	const byPath = new Map(files.map((file) => [file.path, file.content]));
-	return prepared.map((row) => {
-		const content = byPath.get(row.path)!;
-		return { path: row.path, sha256: sha256(content), bytes: Buffer.byteLength(content) };
-	});
+	for (const file of files) {
+		if (wanted.has(file.path) || companionOwnerSveltePath(file.path, wanted)) continue;
+		const locked = lockedMap.get(file.path);
+		requireTransport(Boolean(locked), 'Unexpected bundle file');
+		requireTransport(
+			file.content === locked!.content,
+			`Locked building block modified in bundle: ${file.path}`
+		);
+	}
+	for (const path of wanted) requireTransport(seen.has(path), 'Missing bundle file');
+	return files.map((file) => ({
+		path: file.path,
+		sha256: sha256(file.content),
+		bytes: Buffer.byteLength(file.content)
+	}));
 }
 
 function boundTextDigest(value: unknown, label: string): string | undefined {
@@ -267,6 +298,7 @@ export function verifyUiPartProof(
 	);
 	const codeSha256 = sha256(codeText);
 	checkModuleProof(input, prepared, parts, codeSha256);
+	const locked = checkLockedFiles(input.lockedFiles);
 	const index = prepared.indexOf(selected);
 	return {
 		version: 1,
@@ -279,6 +311,7 @@ export function verifyUiPartProof(
 		codeSha256,
 		rowSha256: sha256(JSON.stringify(judgeRows[index])),
 		...checkBoundContext(input),
-		files: checkBundle(codeText, prepared)
+		...(locked.digest ? { lockedFilesSha256: locked.digest } : {}),
+		files: checkBundle(codeText, prepared, locked.map)
 	};
 }

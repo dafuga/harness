@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync } from 'node:fs';
 import { render, renderBatch } from './factoryRunUiBrowser';
 import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
@@ -31,7 +32,8 @@ import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from '
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { hubStyles } from './factoryUiHubCss';
-import { resolveLockedBundleSeeds } from './uiWiringBundleMerge';
+import { resolveLockedBundleSeeds, type AcceptedCatalogSeed } from './uiWiringBundleMerge';
+import type { UiPartLockedFile } from './factoryRunUiPartTransport.types';
 
 export type { UiPartFailureStage } from './factoryRunUiPartTesterErrors';
 
@@ -67,7 +69,7 @@ export async function runBoundUiPartTesterWithDeps(
 		);
 	}
 	try {
-		return await runUiPartOverTransport(uiPartTransportInputFromBag(proof.inputs, request), {
+		return await runUiPartOverTransport(uiPartTransportInputFromBag(proof.inputs, request, root), {
 			outDir: outDir ?? root,
 			localRepoRoot: root,
 			runner: deps.runner,
@@ -91,6 +93,36 @@ export function runBoundUiPartTester(
 	return runBoundUiPartTesterWithDeps(root, request, outDir, {});
 }
 
+function lockedSeedsFromRequest(
+	root: string,
+	request: Record<string, unknown>
+): Map<string, AcceptedCatalogSeed> {
+	const raw = request.lockedFiles as UiPartLockedFile[] | undefined;
+	if (Array.isArray(raw) && raw.length > 0) {
+		const map = new Map<string, AcceptedCatalogSeed>();
+		for (const entry of raw) {
+			requireUiPartTesterProof(
+				entry &&
+					typeof entry.path === 'string' &&
+					typeof entry.content === 'string' &&
+					typeof entry.sha256 === 'string' &&
+					createHash('sha256').update(entry.content).digest('hex') === entry.sha256,
+				'bundle',
+				`file="${String(entry?.path ?? '')}": invalid or tampered lockedFiles transport entry`
+			);
+			map.set(entry.path, {
+				content: entry.content,
+				sourceBuild: 'transport-locked',
+				sha256: entry.sha256,
+				locked: true,
+				props: []
+			});
+		}
+		return map;
+	}
+	return resolveLockedBundleSeeds(root, request);
+}
+
 /** Render the exact generated target in an isolated browser before eye review. */
 export async function runUiPartTester(
 	root: string,
@@ -100,7 +132,7 @@ export async function runUiPartTester(
 	let stage: UiPartFailureStage = 'input';
 	try {
 		const input = parseUiPartCandidate(request);
-		const lockedSeeds = resolveLockedBundleSeeds(root, request);
+		const lockedSeeds = lockedSeedsFromRequest(root, request);
 		const allowedPaths = new Set([...input.prepared.map((r) => r.path), ...lockedSeeds.keys()]);
 		stage = 'proof';
 		const facts = assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code'], allowedPaths);

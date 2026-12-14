@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { basename, resolve, join, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
+import { buildUiPartTransportInput } from './factoryRunUiPartTrackerRunner';
 import {
 	requireUiPartTransport,
 	uiPartTransportQuoted,
@@ -284,23 +285,7 @@ export function stageUiPartBundle(
 	requireTransport(stats.isDirectory() && !stats.isSymbolicLink(), 'Stage dir is unsafe');
 	const bundleMeta = writeStaged(stageDir, 'bundle.json', input['ui-part-code']);
 	const manifestMeta = writeStaged(stageDir, 'manifest.json', JSON.stringify(manifest, null, 2) + '\n');
-	const request: Record<string, unknown> = {
-		part: input.part,
-		target: input.target,
-		planCommit: input.planCommit,
-		planSha256: input.planSha256,
-		...(input.planPath !== undefined ? { planPath: input.planPath } : {}),
-		...(input.uiTheme !== undefined ? { uiTheme: input.uiTheme } : {}),
-		'prepared-targets': input['prepared-targets'],
-		'judge-rows': input['judge-rows'],
-		'ui-part-code': input['ui-part-code'],
-		'module-test-result': input['module-test-result'],
-		...(input.visualFixture !== undefined ? { visualFixture: input.visualFixture } : {}),
-		...(input.state !== undefined ? { state: input.state } : {}),
-		...(input.stateBatch !== undefined ? { stateBatch: input.stateBatch } : {}),
-		...(input.filterRules !== undefined ? { filterRules: input.filterRules } : {}),
-		...(input.projectId !== undefined ? { projectId: input.projectId } : {})
-	};
+	const request = buildUiPartTransportInput(input as Record<string, unknown>);
 	const requestMeta = writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');
 	writeStaged(
 		stageDir,

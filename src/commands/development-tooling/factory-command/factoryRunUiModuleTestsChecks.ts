@@ -125,7 +125,8 @@ export function testerBag(inputs: FactoryJsonRecord, planSha256: unknown): Facto
 		'filterRules',
 		'approvedPlan',
 		'uiWiring',
-		'reusedComponents'
+		'reusedComponents',
+		'lockedFiles'
 	]) {
 		if (inputs[key] !== undefined) bag[key] = inputs[key];
 	}

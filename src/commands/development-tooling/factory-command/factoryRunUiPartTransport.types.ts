@@ -17,6 +17,13 @@ export type UiPartStateBatchEntry = {
 	visualFixture: Record<string, unknown>;
 };
 
+/** One locked building-block file (path + accepted content + sha256) shipped in transport input. */
+export type UiPartLockedFile = {
+	path: string;
+	content: string;
+	sha256: string;
+};
+
 /** Exact `runUiPartTester` request keys plus the plan pin. */
 export type UiPartTransportInput = {
 	part: string;
@@ -34,6 +41,7 @@ export type UiPartTransportInput = {
 	stateBatch?: UiPartStateBatchEntry[];
 	filterRules?: UiFilterRule[];
 	projectId?: string;
+	lockedFiles?: UiPartLockedFile[];
 };
 
 export type UiPartTransportFile = {
@@ -59,6 +67,7 @@ export type UiPartTransportManifest = {
 	stateSha256?: string;
 	stateBatchSha256?: string;
 	projectIdSha256?: string;
+	lockedFilesSha256?: string;
 	files: UiPartTransportFile[];
 };
 

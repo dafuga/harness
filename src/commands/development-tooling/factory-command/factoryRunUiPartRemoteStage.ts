@@ -18,10 +18,8 @@ import {
 	verifyUiPartProof,
 	UI_PART_REMOTE_STAGE_ROOT
 } from './factoryRunUiPartTransport';
-import type {
-	UiPartTransportInput,
-	UiPartTransportManifest
-} from './factoryRunUiPartTransport.types';
+import { buildUiPartTransportInput } from './factoryRunUiPartTrackerRunner';
+import type { UiPartTransportManifest } from './factoryRunUiPartTransport.types';
 
 const fail = uiPartTransportFail;
 const requireRemote: typeof requireUiPartTransport = requireUiPartTransport;
@@ -113,32 +111,8 @@ function checkManifest(
 	return raw as unknown as UiPartTransportManifest;
 }
 
-function transportInput(request: Record<string, unknown>): UiPartTransportInput {
-	return {
-		part: request['part'] as string,
-		target: request['target'] as string,
-		planCommit: request['planCommit'] as string,
-		planSha256: request['planSha256'] as string,
-		...(request['planPath'] !== undefined ? { planPath: request['planPath'] as string } : {}),
-		...(request['uiTheme'] !== undefined
-			? { uiTheme: request['uiTheme'] as 'light' | 'dark' }
-			: {}),
-		'prepared-targets': request['prepared-targets'] as UiPartTransportInput['prepared-targets'],
-		'judge-rows': request['judge-rows'] as UiPartTransportInput['judge-rows'],
-		'ui-part-code': request['ui-part-code'] as string,
-		'module-test-result': request[
-			'module-test-result'
-		] as UiPartTransportInput['module-test-result'],
-		...(request['visualFixture'] !== undefined ? { visualFixture: request['visualFixture'] } : {}),
-		...(request['state'] !== undefined ? { state: request['state'] as string } : {}),
-		...(request['stateBatch'] !== undefined
-			? { stateBatch: request['stateBatch'] as UiPartTransportInput['stateBatch'] }
-			: {}),
-		...(request['filterRules'] !== undefined
-			? { filterRules: request['filterRules'] as UiPartTransportInput['filterRules'] }
-			: {}),
-		...(request['projectId'] !== undefined ? { projectId: request['projectId'] as string } : {})
-	};
+function transportInput(request: Record<string, unknown>) {
+	return buildUiPartTransportInput(request);
 }
 
 function verifyTransferChecksums(resolved: string): void {

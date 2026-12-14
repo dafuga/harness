@@ -16,6 +16,10 @@ import {
 	compileUiPartComponents,
 	parseUiPartCandidate
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTesterBundle';
+import { uiPartTransportInputFromBag } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTrackerRunner';
+import { stageUiPartBundle } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportPlan';
+import { loadUiPartRemoteStage } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemoteStage';
+import { verifyUiPartProof } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
 import {
 	uiRegistryEvidence
 } from '../src/commands/development-tooling/factory-command/factoryRunUiRegistryUpdate';
@@ -143,6 +147,7 @@ function makeBag(files: Array<{ path: string; content: string }>) {
 	};
 	return {
 		item: 'inline-notice-item',
+		planCommit: 'b'.repeat(40),
 		planSha256: PLAN_SHA,
 		'prepared-targets': prepared,
 		'judge-rows': judgeRows,
@@ -301,5 +306,62 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		expect(modResult.parts).toEqual(['HubScheduledPage', 'ScheduledCard', 'ScheduledCalendar']);
 		expect(modResult.paths).toEqual([pagePath, cardPath, calPath]);
 		expect(checkedUiModuleResult(modResult, bag, ['mock'])).toBe(modResult);
+	});
+
+	it('ships lockedFiles through the real transport (uiPartTransportInputFromBag -> stageUiPartBundle -> loadUiPartRemoteStage) and verifies without accepted/v13.txt on the remote host', async () => {
+		const root = setupAcceptedActionButton();
+		const bag = makeBag([
+			{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+			{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+			{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+		]);
+		const modResult = await runUiModuleTests(root, bag);
+		const bagWithMod = { ...bag, 'module-test-result': modResult };
+
+		// Parent resolves lockedFiles from `root` (where accepted/v13.txt exists) via the real transport builder.
+		const transportInput = uiPartTransportInputFromBag(
+			bagWithMod,
+			{ part: 'InlineNotice', target: NOTICE_PATH },
+			root
+		);
+		expect(transportInput.lockedFiles?.map((f) => f.path)).toEqual([
+			ACTION_BTN_PATH,
+			ACTION_BTN_TYPES_PATH
+		]);
+
+		const manifest = verifyUiPartProof(transportInput, { host: 'test-host' });
+		expect(manifest.lockedFilesSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(manifest.files.map((f) => f.path)).toEqual([
+			NOTICE_PATH,
+			ACTION_BTN_PATH,
+			ACTION_BTN_TYPES_PATH
+		]);
+
+		// Stage & reload on a remote host where accepted/v13.txt is completely absent.
+		const stageRoot = mkdtempSync(join(tmpdir(), 'locked-transport-stage-'));
+		dirs.push(stageRoot);
+		const stageParent = join(stageRoot, '.cache', 'ui-part-tester');
+		mkdirSync(stageParent, { recursive: true });
+		const stageDir = join(stageParent, manifest.runId);
+		const staged = stageUiPartBundle(transportInput, {
+			localRepoRoot: root,
+			remoteRepoDir: '/remote/no-accepted-dir',
+			stageDir,
+			host: 'test-host'
+		});
+		delete process.env.HARNESS_ACCEPTED_LIST_PATH;
+		delete process.env.HARNESS_ACCEPTED_BUILDS_DIR;
+
+		const loaded = loadUiPartRemoteStage(staged.stageDir, {
+			expectedHost: 'test-host',
+			allowVitestTesterFallback: true
+		});
+		expect(loaded.manifest.lockedFilesSha256).toBe(manifest.lockedFilesSha256);
+		expect(Array.isArray(loaded.request.lockedFiles)).toBe(true);
+
+		// Missing accepted list on parent fails closed with a clear error (never silent empty map).
+		expect(() =>
+			uiPartTransportInputFromBag(bagWithMod, { part: 'InlineNotice', target: NOTICE_PATH }, stageRoot)
+		).toThrow(/Unresolved locked building block/);
 	});
 });

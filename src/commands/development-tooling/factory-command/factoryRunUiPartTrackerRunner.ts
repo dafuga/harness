@@ -1,10 +1,13 @@
+import { createHash } from 'node:crypto';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { isTrackerTransientError, runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import type { UiPartCommand } from './factoryRunUiPartLocalRunner.types';
 import { runSshWithConnectionRetry } from './factoryRunUiPartSshRetry';
 import { requireUiPartTransport } from './factoryRunUiPartTransport';
-import type { UiPartTransportInput, UiPartTransportRunner } from './factoryRunUiPartTransport.types';
+import type { UiPartLockedFile, UiPartTransportInput, UiPartTransportRunner } from './factoryRunUiPartTransport.types';
+import { companionOwnerSveltePath } from './uiComponentCompanions';
+import { resolveLockedBundleSeeds } from './uiWiringBundleMerge';
 
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
@@ -80,22 +83,66 @@ export function createTrackerUiPartRunner(
 	return runner;
 }
 
-/** Pick the exact transport inputs from bag-bound proof; host keys refuse. */
-export function uiPartTransportInputFromBag(
+function resolveTransportLockedFiles(
 	inputs: Record<string, unknown>,
-	request: Record<string, unknown>
+	request: Record<string, unknown>,
+	root?: string
+): UiPartLockedFile[] | undefined {
+	const existing = (request.lockedFiles ?? inputs.lockedFiles) as UiPartLockedFile[] | undefined;
+	if (Array.isArray(existing) && existing.length > 0) return existing;
+	if (!root) return undefined;
+	const seeds = resolveLockedBundleSeeds(root, inputs);
+	const out: UiPartLockedFile[] = [...seeds.entries()]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([path, seed]) => ({
+			path,
+			content: seed.content,
+			sha256: seed.sha256 || createHash('sha256').update(seed.content).digest('hex')
+		}));
+	const code = inputs['ui-part-code'];
+	const prepared = Array.isArray(inputs['prepared-targets'])
+		? (inputs['prepared-targets'] as Array<{ path?: unknown }>)
+		: [];
+	if (typeof code === 'string' && prepared.length > 0) {
+		try {
+			const parsed = JSON.parse(code) as { files?: Array<{ path?: unknown }> };
+			const targetPaths = new Set(prepared.map((r) => String(r.path ?? '')).filter(Boolean));
+			const lockedPaths = new Set(out.map((f) => f.path));
+			for (const f of parsed.files ?? []) {
+				const p = typeof f?.path === 'string' ? f.path : '';
+				if (!p || targetPaths.has(p) || lockedPaths.has(p) || companionOwnerSveltePath(p, targetPaths)) continue;
+				requireTransport(
+					false,
+					`Unresolved locked building block "${p}": present in ui-part-code but missing from accepted builds under ${root}`
+				);
+			}
+		} catch (error) {
+			if (error instanceof Error && /Unresolved locked building block/.test(error.message)) throw error;
+		}
+	}
+	return out.length > 0 ? out : undefined;
+}
+
+/** Single shared builder for UiPartTransportInput (used by both parent transport and remote stage loader). */
+export function buildUiPartTransportInput(
+	inputs: Record<string, unknown>,
+	request: Record<string, unknown> = inputs,
+	options?: { root?: string; checkHostKeys?: boolean }
 ): UiPartTransportInput {
-	for (const key of ['host', 'runner', 'localRepoRoot', 'remoteRepoDir', 'transportRunner'])
-		requireTransport(!(key in inputs), 'Host bypass refused');
+	if (options?.checkHostKeys) {
+		for (const key of ['host', 'runner', 'localRepoRoot', 'remoteRepoDir', 'transportRunner'])
+			requireTransport(!(key in inputs), 'Host bypass refused');
+	}
 	const pick = (key: string) => (request[key] !== undefined ? request[key] : inputs[key]);
 	const visualFixture = pick('visualFixture');
 	const state = pick('state');
 	const stateBatch = pick('stateBatch');
 	const filterRules = pick('filterRules');
 	const projectId = pick('projectId');
+	const lockedFiles = resolveTransportLockedFiles(inputs, request, options?.root);
 	return {
-		part: request.part as string,
-		target: request.target as string,
+		part: pick('part') as string,
+		target: pick('target') as string,
 		planCommit: inputs.planCommit as string,
 		planSha256: inputs.planSha256 as string,
 		...(inputs.planPath !== undefined ? { planPath: inputs.planPath as string } : {}),
@@ -110,8 +157,18 @@ export function uiPartTransportInputFromBag(
 		...(state !== undefined ? { state: state as string } : {}),
 		...(stateBatch !== undefined ? { stateBatch: stateBatch as UiPartTransportInput['stateBatch'] } : {}),
 		...(filterRules !== undefined ? { filterRules: filterRules as UiPartTransportInput['filterRules'] } : {}),
-		...(projectId !== undefined ? { projectId: projectId as string } : {})
+		...(projectId !== undefined ? { projectId: projectId as string } : {}),
+		...(lockedFiles !== undefined ? { lockedFiles } : {})
 	};
+}
+
+/** Pick the exact transport inputs from bag-bound proof; host keys refuse. */
+export function uiPartTransportInputFromBag(
+	inputs: Record<string, unknown>,
+	request: Record<string, unknown>,
+	root?: string
+): UiPartTransportInput {
+	return buildUiPartTransportInput(inputs, request, { root, checkHostKeys: true });
 }
 
 const SINGLE_SSH_NON_FALLBACK_RE =
