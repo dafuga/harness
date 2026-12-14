@@ -180,7 +180,10 @@ describe('Hydrogen multi-fault static collection and progress-aware repair loop'
 					prop: 'part',
 					factory: 'ReadProjectPart',
 					step: 'read',
-					port: 'out'
+					port: 'out',
+					module: 'src/pages/ProjectPageDetail.svelte',
+					moduleSha256: null,
+					definitionSha256: null
 				}
 			],
 			components: [
@@ -215,7 +218,10 @@ describe('Hydrogen multi-fault static collection and progress-aware repair loop'
 					prop: 'selectOpt',
 					factory: 'ui-local',
 					step: 'local',
-					port: 'in'
+					port: 'in',
+					module: 'src/pages/ProjectPageDetail.svelte',
+					moduleSha256: null,
+					definitionSha256: null
 				}
 			]
 		};
