@@ -1,54 +1,20 @@
-// Live Reads v1 adapter for encrypted-device operations (NeedsYouList, NeedsYouAnswer, TasksBoard).
+// Live Reads v1 adapter backed by the real LinkedReadsService (encrypted device connection).
 // Never falls back to POST /api/hub-home/chat or any cloud hub_* table API.
+import type { LinkedOpenAsks, LinkedRead } from '../../../../reports/src/lib/projects-sessions/hub-home/homeReads.types';
+import type { HomeChatInput, HomeChatReceipt, HomeOpenAsk } from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import { LinkedReadsService } from '../../services/networking-security/LinkedReadsService';
+import type { Connect } from '../../services/networking-security/LinkedReadsService.types';
+import type { BrowserApi } from '../../utils/browserApi';
 import { buildAnswerChatPayload, makeUuid } from './v12LiveContract';
 
-export type LinkedReadErrorState =
-	| 'not-connected'
-	| 'none-linked'
-	| 'list-unreadable'
-	| 'no-answer'
-	| 'update-app'
-	| 'update-page'
-	| 'tracker-unreadable';
+export type { HomeChatInput, HomeChatReceipt, HomeOpenAsk, LinkedOpenAsks, LinkedRead };
+export type LinkedReadErrorState = Exclude<LinkedRead<unknown>, { state: 'ready' }>['state'];
+export type LinkedSendReceipt = HomeChatReceipt;
+export type LinkedReadsClient = Pick<LinkedReadsService, 'openAsks' | 'send' | 'close'>;
 
-export type LinkedRead<T> =
-	| { state: 'ready'; value: T; linked: number; answered: number }
-	| { state: LinkedReadErrorState };
-
-export interface HomeOpenAskOption {
-	label: string;
-	effect: string;
-	recommended?: true;
-}
-
-export interface HomeOpenAsk {
-	itemId: string;
-	agentId: string;
-	agentName: string;
-	title: string;
-	question: string;
-	options: HomeOpenAskOption[];
-	confirm?: 'deploy' | 'money' | 'secret';
-	attachments?: unknown[];
-	since: string;
-}
-
-export interface LinkedOpenAsks {
-	asks: HomeOpenAsk[];
-	total: number;
-	unreadable: number;
-	readAt: string;
-}
-
-export interface LinkedSendReceipt {
-	id: string;
-	status: 'sent' | 'refused' | 'unconfirmed';
-}
-
-export interface LinkedReadsClient {
-	openAsks(): Promise<LinkedRead<LinkedOpenAsks>>;
-	send(message: Record<string, unknown>): Promise<LinkedSendReceipt | null>;
-	close(): void;
+/** Instantiate the real encrypted-device LinkedReadsService (fakes belong in tests only). */
+export function createLinkedReadsClient(api: BrowserApi, actor: string, create?: Connect): LinkedReadsService {
+	return new LinkedReadsService(api, actor, create);
 }
 
 export const LINKED_READ_MESSAGES: Record<LinkedReadErrorState, { message: string; retryable: boolean }> = {
@@ -144,7 +110,7 @@ export async function sendLinkedAskAnswer(
 			? buildAnswerChatPayload(ask, input.optionIndex, input.confirmed, input.id)
 			: buildFreeTextAnswerPayload(ask, input.freeText ?? '', input.confirmed, input.id);
 	if (!payload) return { ok: false, status: 'invalid', message: 'Missing question or answer text.', keepDraft: true };
-	const receipt = await client.send(payload);
+	const receipt = await client.send(payload as HomeChatInput);
 	if (!receipt) {
 		return { ok: false, status: 'not-sent', id: payload.id, message: 'Not sent — no connected computer showed this question.', keepDraft: true };
 	}
@@ -176,7 +142,7 @@ export async function sendLinkedChiefMessage(
 ): Promise<LinkedSendResult> {
 	const payload = buildLinkedChiefMessagePayload(input.text, input.id);
 	if (!payload) return { ok: false, status: 'invalid', message: 'Message cannot be empty.', keepDraft: true };
-	const receipt = await client.send(payload);
+	const receipt = await client.send(payload as HomeChatInput);
 	if (!receipt) {
 		return { ok: false, status: 'not-sent', id: payload.id, message: 'Not sent: no connection. Your message is kept.', keepDraft: true };
 	}
