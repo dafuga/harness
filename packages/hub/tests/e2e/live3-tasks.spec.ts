@@ -378,17 +378,27 @@ for (const { width, height } of VIEWPORTS) {
 		await linkedComputersFixture(page, undefined, [], undefined, { reads: taskReads([]) });
 		await page.goto(livePath('/preview/tasks'));
 		const lane = page.locator('section[data-column="blocked"]');
-		await expect(lane).toBeVisible({ timeout: 20000 });
+		await expect(page.locator('section[data-column="todo"]')).toBeVisible({ timeout: 20000 });
+		const lanes = page.locator('section[data-column]');
+		expect(await lanes.evaluateAll((els) => els.map((el) => el.getAttribute('data-column'))))
+			.toEqual(['todo', 'blocked', 'progress', 'done']);
+		const tabs = page.locator('.tabs button');
+		if (await tabs.first().isVisible())
+			await expect(tabs).toHaveText([/^To do/, /^Blocked/, /^In progress/, /^Done/]);
 		await expect(page.locator('[data-column="needs-you"]')).toHaveCount(0);
 		if (width === 1440) {
 			const boxes = await page
 				.locator('section[data-column]')
 				.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
 			expect(boxes).toHaveLength(4);
+			const left = await lanes.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
+			expect(left.every((x, i) => !i || x > left[i - 1])).toBe(true);
 			expect(new Set(boxes).size).toBe(1);
 		}
 		if (process.env.LIVE3_PICTURES)
 			await page.screenshot({ path: process.env.LIVE3_PICTURES + '/' + width + '-board.png' });
+		if (await tabs.first().isVisible()) await tabs.nth(1).click();
+		await expect(lane).toBeVisible();
 		const titles = lane.locator('button.title');
 		const styles = await titles.evaluateAll((nodes) =>
 			nodes.map((node) => {

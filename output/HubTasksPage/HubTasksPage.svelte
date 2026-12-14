@@ -31,7 +31,7 @@
 		(c) => c.column === 'needs-you' && (c.cards.length || c.offset < c.total)
 	);
 	$: lanes = order.filter((key) => key !== 'needs-you' || hasQuestions);
-	$: if (!hasQuestions && $page.data && active === 'needs-you') active = 'blocked';
+	$: if (!hasQuestions && $page.data && active === 'needs-you') active = 'todo';
 	$: if (!questionId) addressed = null;
 	$: if (
 		questionId &&

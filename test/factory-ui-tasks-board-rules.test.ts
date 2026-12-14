@@ -6,6 +6,19 @@ import { normalizeUnknownHubTokens, uiColorTokenIssues } from '../src/commands/d
 import { propNames } from '../src/commands/development-tooling/factory-command/uiWiringSourceProps';
 import { validateInteractiveStatements } from '../src/commands/development-tooling/factory-command/uiInteractiveScriptValidate';
 
+import { tasksBoardStates } from '../src/commands/development-tooling/factory-command/uiWiringTasksBoardStates';
+import { taskDetailRules } from '../src/commands/development-tooling/factory-command/uiWiringRunTargetRules';
+
+it('keeps Tasks page and board prompts and fixtures in display order', () => {
+	for (const target of ['HubTasksPage', 'TasksBoard'])
+		expect(taskDetailRules(target)).toContain('Needs you, To do, Blocked, In progress, Done');
+	const key = 'packages/reports/src/built/components/TasksBoard.svelte';
+	const boards = tasksBoardStates().map((state) => state.fixtureProps?.[key]?.columns).filter(Array.isArray);
+	expect(boards.length).toBeGreaterThan(0);
+	for (const columns of boards)
+		expect(columns.map(({ id }: { id: string }) => id)).toEqual(['needs-you', 'todo', 'blocked', 'in-progress', 'done']);
+});
+
 function parsePropsIssues(script: string): string[] {
 	const file = ts.createSourceFile('test.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 	const issues: string[] = [];

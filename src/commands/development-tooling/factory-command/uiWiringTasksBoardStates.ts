@@ -103,8 +103,8 @@ function buildColumns(opts: {
 	return [
 		{ id: 'needs-you', label: 'Needs you', items: asks, total: asks.length, status: 'ready' },
 		{ id: 'todo', label: 'To do', items: todo, total: todo.length, status: 'ready' },
-		{ id: 'in-progress', label: 'In progress', items: inProg, total: inProg.length, status: 'ready' },
 		{ id: 'blocked', label: 'Blocked', ...blocked },
+		{ id: 'in-progress', label: 'In progress', items: inProg, total: inProg.length, status: 'ready' },
 		{ id: 'done', label: 'Done · 7d', ...done }
 	];
 }
@@ -179,7 +179,7 @@ export function tasksBoardSlotMap(comp = BOARD_COMP): ComponentSlotMap {
 export function tasksBoardStates(): StateLike[] {
 	const pop = boardProps();
 	return [
-		{ name: 'populated', when: 'Default board with 5 columns (Needs you, To do, In progress, Blocked 770, Done · 7d 550; 6 cards + Show 20 more)', shows: '5 columns (3-5 flexible: side by side desktop, 2/row tablet, scrollable tabs phone), Chief of Staff ask in Needs you, answered card in In progress, plain Blocked reasons, >=96px bottom clearance', fixtureProps: pop },
+		{ name: 'populated', when: 'Default board with 5 columns (Needs you, To do, Blocked 770, In progress, Done · 7d 550; 6 cards + Show 20 more)', shows: '5 columns (3-5 flexible: side by side desktop, 2/row tablet, scrollable tabs phone), Chief of Staff ask in Needs you, answered card in In progress, plain Blocked reasons, >=96px bottom clearance', fixtureProps: pop },
 		{ name: 'columnsUnavailable', when: 'Blocked (noneLinked) and Done · 7d (noAnswer) are unavailable over the device connection', shows: 'Blocked shows "Link your Mac to see these" and Done · 7d shows "No linked Mac answered. Try again." (or "Update the Harness app on your Mac" for updateApp; never "offline") with "—" count', fixtureProps: boardProps({ columns: buildColumns({ blocked: { items: [], total: 0, status: 'unavailable', unavailableReason: 'noneLinked' }, done: { items: [], total: 0, status: 'unavailable', unavailableReason: 'noAnswer' } }) }) },
 		{ name: 'partialDone', when: 'Older Mac app returns partial: true for Done · 7d', shows: 'Done · 7d shows quiet line "Some tasks may be missing" alongside its cards', fixtureProps: boardProps({ columns: buildColumns({ done: { items: DONE_6, total: 550, status: 'ready', partial: true } }) }) },
 		{ name: 'tapped', when: 'Wrapper supplies pendingAnswer during 6s Undo window after option tap', shows: 'Card shows "Sending shortly" and Undo toast above phone tabbar/Chief button; clicking Undo calls wrapper undo', fixtureProps: boardProps({ pendingAnswer: { itemId: 'ask-rollout-1', optionLabel: 'Ship canary first' }, cardPhases: { 'ask-rollout-1': { phase: 'pending', choiceLabel: 'Ship canary first' } } }) },

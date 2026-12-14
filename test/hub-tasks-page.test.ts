@@ -34,7 +34,7 @@ function fixture(confirm?: Ask['confirm']) {
 		kind: 'task'
 	};
 	const board = {
-		columns: order.map((column) => ({
+		columns: (['needs-you', 'blocked', 'progress', 'todo', 'done'] as Column[]).map((column) => ({
 			column,
 			cards: column === 'needs-you' ? [task] : [],
 			offset: column === 'needs-you' ? 1 : 0,
@@ -152,9 +152,10 @@ test('one card, source totals, independent source offsets, no duplicate in-fligh
 	board.columns[2].total = 21;
 	board.columns[2].offset = 20;
 	board.columns.reverse();
+	assert.deepEqual(order, ['needs-you', 'todo', 'blocked', 'progress', 'done']);
 	assert.deepEqual(
 		page.snapshot().columns.map((c) => c.total),
-		[1, 47, 21, 0, 0]
+		[1, 0, 47, 21, 0]
 	);
 	assert.equal(page.snapshot().columns.flatMap((c) => c.cards).length, 1);
 	await Promise.all(order.concat('blocked').map((key) => page.read(key)));

@@ -2,9 +2,9 @@ import type { Ask, Column, Lane, Review, TasksLive } from './HubTasksPage.types'
 
 export const labels = {
 	'needs-you': 'Needs you',
+	todo: 'To do',
 	blocked: 'Blocked',
 	progress: 'In progress',
-	todo: 'To do',
 	done: 'Done'
 } as const;
 export const order = Object.keys(labels) as Column[];
