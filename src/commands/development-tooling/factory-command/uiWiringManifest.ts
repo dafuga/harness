@@ -268,7 +268,7 @@ function catalogPinFor(name: string, target: string): CatalogPin {
 	if (name === 'AgentCard') return { prop: 'agent', selector: 'main .ny-grid', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' };
 	if (name === 'ScheduledCard') return { prop: 'run', selector: 'main .ny-grid', factory: 'ReadScheduled', step: 'read-scheduled', port: 'runs', apiRequest: 'GET /api/scheduled' };
 	if (name === 'VaultRequestCard') return { prop: 'request', selector: 'main .ny-grid', factory: 'ReadRequests', step: 'read-requests', port: 'requests', apiRequest: 'GET /api/vault/requests' };
-	if (name === 'ReminderCard') return { prop: 'reminder', selector: 'main .ny-grid', factory: 'ReadReminders', step: 'read-reminders', port: 'liveReminders', apiRequest: 'GET /api/reminders' };
+	if (name === 'ReminderCard') return { prop: 'reminder', selector: 'section.card .reminder-row, section.card, main .ny-grid', factory: 'ReadReminders', step: 'read-reminders', port: 'liveReminders', apiRequest: 'GET /api/reminders' };
 	if (name === 'ExplorerCaptureGallery') {
 		const kind = /ComponentDetail$/i.test(target) ? 'components' : 'pages';
 		return { prop: 'items', selector: 'section[aria-labelledby="screenshots-heading"], section.capture-gallery', factory: 'ReadPartDetail', step: 'read-part-detail', port: 'part', apiRequest: `GET /api/projects/:projectId/parts/${kind}/:partId` };

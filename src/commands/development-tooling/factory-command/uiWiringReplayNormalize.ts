@@ -107,6 +107,10 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					...(isProject ? { route: '/projects/:id', step: '/projects/:id' } : {})
 				};
 			}
+			if (b.kind === 'field' && b.component.endsWith('/ReminderCard.svelte') && b.selector === 'main .ny-grid') {
+				changed = true;
+				return { ...b, selector: 'section.card .reminder-row, section.card, main .ny-grid' };
+			}
 			return b;
 		});
 
