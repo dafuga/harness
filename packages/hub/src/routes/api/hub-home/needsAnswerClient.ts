@@ -1,4 +1,4 @@
-import { askIdentityKey, homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import { homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type { HomeChatInput, HomeChatReceipt } from './needsAnswerClient.types';
 import type {
 	AnswerIdStorage,
@@ -11,74 +11,15 @@ import type {
 import type { HubAdapter } from '$reports/built/runtime/hubAssemblyRuntime.types';
 import { readHome } from '../../../components/projects-sessions/hubHomeClient';
 import type { BrowserApi } from '../../../utils/browserApi';
+import { clearAnswerId, stableAnswerId, type AnswerKeyInput } from './needsAnswerIdStorage';
+
+export { clearAnswerId, stableAnswerId };
 
 /** The one canonical tracker-answer endpoint; the server policy owns every guard. */
 export const needsAnswerPath = '/api/hub-home/chat';
 
 const maxOptions = 4;
 const maxOtherText = 2000;
-const answerIdPrefix = 'harness:needs-answer-id:';
-const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function defaultStorage(): AnswerIdStorage | null {
-	try {
-		const candidate =
-			(globalThis as { sessionStorage?: AnswerIdStorage; localStorage?: AnswerIdStorage })
-				.sessionStorage ??
-			(globalThis as { localStorage?: AnswerIdStorage }).localStorage;
-		return candidate && typeof candidate.getItem === 'function' ? candidate : null;
-	} catch {
-		return null;
-	}
-}
-
-type AnswerKeyInput = Pick<NeedsAsk, 'agentId' | 'itemId' | 'question'> &
-	Partial<Pick<NeedsAsk, 'since' | 'options'>>;
-
-function answerIdKey(ask: AnswerKeyInput): string {
-	return `${answerIdPrefix}${askIdentityKey(ask)}`;
-}
-
-/**
- * Returns one stable UUID per open question (keyed by question identity, not just itemId),
- * persisted in browser storage so retries AND page reloads after an unclear timeout reuse the same id.
- */
-export function stableAnswerId(
-	ask: AnswerKeyInput,
-	storage: AnswerIdStorage | null = defaultStorage()
-): string {
-	const key = answerIdKey(ask);
-	if (storage) {
-		try {
-			const existing = storage.getItem(key);
-			if (existing && uuidRe.test(existing)) return existing;
-		} catch {
-			// Fall back to generating a fresh UUID if storage is unavailable.
-		}
-	}
-	const generated = crypto.randomUUID();
-	if (storage) {
-		try {
-			storage.setItem(key, generated);
-		} catch {
-			// Ignore storage quota/privacy failures.
-		}
-	}
-	return generated;
-}
-
-/** Clears the stored answerId for a question once delivery is settled so sessionStorage does not grow. */
-export function clearAnswerId(
-	ask: AnswerKeyInput,
-	storage: AnswerIdStorage | null = defaultStorage()
-): void {
-	if (!storage) return;
-	try {
-		storage.removeItem(answerIdKey(ask));
-	} catch {
-		// Ignore storage failures.
-	}
-}
 
 function invalid(message: string): never {
 	throw new Error(`needs-answer: ${message}`);
