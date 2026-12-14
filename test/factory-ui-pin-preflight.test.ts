@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { runPinPreflight } from '../src/commands/development-tooling/factory-command/uiWiringPinPreflight';
+import { buildableUiPlan } from '../src/commands/development-tooling/factory-command/uiWiringBinding';
+import { validateUiBuildRequestShape } from '../src/commands/development-tooling/factory-command/factoryRunUiTargets';
 
 const INDEX_PATH = 'output/ember/opus/pins/index.json';
 const ALL_PIN_NAMES: string[] = existsSync(INDEX_PATH)
@@ -67,5 +69,99 @@ describe('Pin preflight: ALL pinned plans pass canonical synthesis + code-part +
 		});
 		expect(res.ok).toBe(false);
 		expect(res.issues.join(' ')).toContain('Unresolved binding on demo');
+	});
+
+	it('HubPageStateFrame 5c23ecc995 parity: preflight rejects empty approvedPlan.parts like prepareUiTargets and buildableUiPlan recovers parts from bindings', async () => {
+		const comp = 'packages/reports/src/built/components/HubPageStateFrame.svelte';
+		const uiWiring = {
+			version: 1 as const,
+			target: 'HubPageStateFrame',
+			kind: 'component' as const,
+			model: 'claude-opus-4-6',
+			inventory: { actions: [], fields: [], routes: [], sections: [] },
+			bindings: [
+				{
+					kind: 'field' as const,
+					selector: 'main h1',
+					label: 'Page title',
+					component: comp,
+					prop: 'title',
+					factory: 'ui-local',
+					step: 'title',
+					port: 'title',
+					apiRequest: 'local only'
+				},
+				{
+					kind: 'field' as const,
+					selector: 'section.card',
+					label: 'Frame status',
+					component: comp,
+					prop: 'status',
+					factory: 'ui-local',
+					step: 'status',
+					port: 'status',
+					apiRequest: 'local only'
+				}
+			],
+			components: [],
+			states: [
+				{
+					name: 'populated',
+					when: 'ready',
+					shows: 'frame',
+					fixtureProps: {
+						[comp]: { title: 'Tasks', status: 'ready' }
+					}
+				}
+			],
+			issues: []
+		};
+		const brokenPinPlan = {
+			schemaVersion: 1,
+			name: 'HubPageStateFrame',
+			kind: 'component',
+			model: 'claude-opus-4-6',
+			parts: [],
+			sections: [],
+			shared: [],
+			uiWiring
+		};
+
+		// 1. Preflight MUST reject the broken 5c23ecc995 shape with the exact same INVALID_BUILD_REQUEST error as prepareUiTargets
+		const brokenRes = await runPinPreflight({
+			root: process.cwd(),
+			page: 'HubPageStateFrame',
+			planPath: 'output/build-plans/HubPageStateFrame/run-1/plan.json',
+			planCommit: '5c23ecc995e4f4c67e0e3f2b5d866363266b9b9d',
+			planSha256: 'ce7e9b8b4b0722011997ea2bd46d1f903633c2fe3e80115ae60948f6cf8f27c2',
+			approvedPlan: brokenPinPlan
+		});
+		expect(brokenRes.ok).toBe(false);
+		expect(brokenRes.issues).toContain('INVALID_BUILD_REQUEST: Missing UI target or plan binding');
+
+		// 2. Root-cause fix: buildableUiPlan recovers parts/sections from bindings even when uiWiring.components is []
+		const fixedPlan = buildableUiPlan(uiWiring);
+		expect(fixedPlan.parts).toEqual(['HubPageStateFrame']);
+		expect(fixedPlan.sections).toHaveLength(1);
+		expect(fixedPlan.sections[0].id).toBe('HubPageStateFrame');
+		expect(
+			validateUiBuildRequestShape({
+				item: 'preflight',
+				buildName: 'HubPageStateFrame',
+				planPath: 'output/build-plans/HubPageStateFrame/run-1/plan.json',
+				planSha256: 'ce7e9b8b4b0722011997ea2bd46d1f903633c2fe3e80115ae60948f6cf8f27c2',
+				planCommit: '5c23ecc995e4f4c67e0e3f2b5d866363266b9b9d',
+				approvedPlan: fixedPlan,
+				targets: ['component'],
+				plan: {
+					item: 'preflight',
+					name: 'HubPageStateFrame',
+					branch: 'build/preflight',
+					from: '5c23ecc995e4f4c67e0e3f2b5d866363266b9b9d',
+					target: 'component',
+					parts: fixedPlan.parts
+				}
+			})
+		).toEqual([]);
 	});
 });

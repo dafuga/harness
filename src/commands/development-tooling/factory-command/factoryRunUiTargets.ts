@@ -212,6 +212,34 @@ export function verifyReusedUnchanged(
 	return issues;
 }
 
+/**
+ * Run the same request and approvedPlan structural validation as prepareUiTargets
+ * without requiring Git object lookup, so pin preflight fails closed on the exact
+ * same INVALID_BUILD_REQUEST errors (for example, empty approvedPlan.parts).
+ */
+export function validateUiBuildRequestShape(req: Record<string, unknown>): string[] {
+	try {
+		const parsed = binding.safeParse(req);
+		if (!parsed.success) invalid('Missing UI target or plan binding');
+		const request = parsed.data;
+		const approvedResult = uiPlan.safeParse(req.approvedPlan);
+		if (!approvedResult.success) invalid('Committed UI plan mismatch');
+		const approved = approvedResult.data;
+		checkIdentity(request, approved);
+		const { entries } = catalog(approved);
+		for (const value of settled(request.plan, approved.parts)) {
+			const name = partName(value);
+			const entry = entries.get(name);
+			if (!entry) invalid('Missing component definition');
+			const content = entry.content ?? entry.description;
+			if (!content?.trim()) invalid('Missing component content');
+		}
+		return [];
+	} catch (err) {
+		return [`INVALID_BUILD_REQUEST: ${err instanceof Error ? err.message : String(err)}`];
+	}
+}
+
 /** Prepare only the remaining files and their review criteria. Approval belongs to the caller. */
 export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 	const parsed = binding.safeParse(req);

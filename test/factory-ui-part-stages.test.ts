@@ -6,12 +6,14 @@ const { load } = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
 	loadChromium: load
 }));
-vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', () => ({
+vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
 	isUiPartTesterHost: () => true
 }));
 
 afterEach(() => {
 	vi.useRealTimers();
+	vi.unstubAllEnvs();
 	vi.unstubAllGlobals();
 	vi.resetAllMocks();
 });
@@ -46,12 +48,19 @@ test('two sequential targets reuse only trusted runtime bytes and mount both tar
 		expect(f.build).toHaveBeenCalledOnce();
 		expect(f.launch).toHaveBeenCalledTimes(2);
 		expect(f.mounts).toEqual(targets.map((t) => expect.stringContaining('/' + t.path)));
+		// Each viewport captures both the viewport shot and the full-page proof shot (bab622ff108).
 		expect(f.events.filter((e) => e.startsWith('screenshot-'))).toEqual([
 			'screenshot-1440',
-			'screenshot-768',
-			'screenshot-390',
 			'screenshot-1440',
 			'screenshot-768',
+			'screenshot-768',
+			'screenshot-390',
+			'screenshot-390',
+			'screenshot-1440',
+			'screenshot-1440',
+			'screenshot-768',
+			'screenshot-768',
+			'screenshot-390',
 			'screenshot-390'
 		]);
 		expect(f.contextClose).toHaveBeenCalledTimes(2);
@@ -87,7 +96,7 @@ test.each([
 			message: expect.stringContaining(stage)
 		});
 		expect(String(result)).toMatch(/timed out/i);
-		expect(readdirSync(f.out)).toHaveLength(first ? 0 : 1);
+		expect(readdirSync(f.out).filter((entry) => entry.startsWith('part-'))).toHaveLength(first ? 0 : 1);
 		if (first) expect(f.launch).not.toHaveBeenCalled();
 		else if (!stage.startsWith('browser-l')) expect(f.browserClose).toHaveBeenCalledTimes(2);
 		if (!first && !['browser-load', 'browser-launch', 'context-open'].includes(stage))

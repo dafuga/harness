@@ -10,7 +10,8 @@ const { load } = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
 	loadChromium: load
 }));
-vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', () => ({
+vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', async (importOriginal) => ({
+	...(await importOriginal<Record<string, unknown>>()),
 	isUiPartTesterHost: () => true
 }));
 afterEach(() => {

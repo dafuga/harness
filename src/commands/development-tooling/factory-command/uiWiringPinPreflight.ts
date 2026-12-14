@@ -7,6 +7,7 @@ import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { uiProps } from './factoryUiProps';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
+import { validateUiBuildRequestShape } from './factoryRunUiTargets';
 
 export type PinPreflightResult = {
 	page: string;
@@ -521,6 +522,46 @@ export async function runPinPreflight(params: {
 	const bundle = synthesizeCanonicalSvelteBundle(plan, { reusedPaths });
 	const bundleJson = JSON.stringify(bundle);
 	const issues: string[] = [];
+
+	if (
+		params.approvedPlan &&
+		('parts' in params.approvedPlan ||
+			'schemaVersion' in params.approvedPlan ||
+			'sections' in params.approvedPlan)
+	) {
+		const approvedRec = params.approvedPlan as Record<string, unknown>;
+		const buildName = typeof approvedRec.name === 'string' ? approvedRec.name : params.page;
+		const item =
+			typeof approvedRec.item === 'string' && approvedRec.item.trim()
+				? approvedRec.item
+				: 'preflight';
+		const planCommit =
+			params.planCommit && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(params.planCommit)
+				? params.planCommit
+				: '0'.repeat(40);
+		const planPath = params.planPath ?? `output/build-plans/${buildName}/run-1/plan.json`;
+		const target =
+			approvedRec.kind === 'component' || plan.kind === 'component' ? 'component' : 'page';
+		issues.push(
+			...validateUiBuildRequestShape({
+				item,
+				buildName,
+				planPath,
+				planSha256: params.planSha256 ?? '0'.repeat(64),
+				planCommit,
+				approvedPlan: approvedRec,
+				targets: [target],
+				plan: {
+					item,
+					name: buildName,
+					branch: 'build/' + item,
+					from: planCommit,
+					target,
+					parts: approvedRec.parts
+				}
+			})
+		);
+	}
 
 	issues.push(
 		...verifyUi(

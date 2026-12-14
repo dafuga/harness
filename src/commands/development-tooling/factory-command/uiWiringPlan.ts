@@ -425,6 +425,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	};
 	const { plan: normalized } = normalizeProposalPlan(rawPlan);
 	const { plan: withRouteParams } = ensureRouteParamBindings(normalized);
+	withRouteParams.components = componentMappings({ bindings: withRouteParams.bindings });
 	withRouteParams.issues.push(...missingRouteParamIssues(withRouteParams), ...explorerPlanIssues(withRouteParams));
 	return wiring.parse(withRouteParams);
 }

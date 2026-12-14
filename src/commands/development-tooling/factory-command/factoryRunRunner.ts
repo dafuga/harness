@@ -83,24 +83,32 @@ function resolveRunModelLadder(
 	});
 }
 
-const CLI_OWNED_FACTORIES = new Set([
+const CLI_RUNNER_FACTORIES = new Set([
 	'UIBuildFactory',
 	'BuildFactory',
+	'UIPlanFactory',
+	'PlanFactory'
+]);
+const CLI_FALLBACK_FACTORIES = new Set([
 	'TestFactory',
 	'ModuleUnitTestFactory',
-	'UIPlanFactory',
-	'PlanFactory',
 	'DesignFactory'
 ]);
 const CLI_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 export function resolveFactoryStepsDir(root: string, name: string, explicitStepsDir?: string): string {
 	if (explicitStepsDir) return resolve(root, explicitStepsDir);
-	if (CLI_OWNED_FACTORIES.has(name)) {
+	const localSteps = resolve(root, join('output', 'built-factories', name, 'steps'));
+	if (CLI_RUNNER_FACTORIES.has(name)) {
 		const cliSteps = join(CLI_REPO_ROOT, 'output', 'built-factories', name, 'steps');
 		if (existsSync(cliSteps)) return cliSteps;
 	}
-	return resolve(root, join('output', 'built-factories', name, 'steps'));
+	if (existsSync(localSteps)) return localSteps;
+	if (CLI_FALLBACK_FACTORIES.has(name)) {
+		const cliSteps = join(CLI_REPO_ROOT, 'output', 'built-factories', name, 'steps');
+		if (existsSync(cliSteps)) return cliSteps;
+	}
+	return localSteps;
 }
 
 function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {

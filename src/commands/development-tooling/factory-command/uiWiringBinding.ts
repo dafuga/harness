@@ -51,7 +51,7 @@ export function bindingModule(plan: z.infer<typeof wiring>) {
 
 /** Emit the same pinned component inventory that prepareUiTargets consumes. */
 export function buildableUiPlan(plan: z.infer<typeof wiring>) {
-	const entries = (plan.components ?? componentMappings(plan)).map(
+	const entries = (plan.components?.length ? plan.components : componentMappings(plan)).map(
 		({ component: path, actions, fields }) => {
 			const componentName = path
 				.split('/')
