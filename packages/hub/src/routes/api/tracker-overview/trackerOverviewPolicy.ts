@@ -1,10 +1,7 @@
 // @harness-uid u_k4rxbz6pq3
 import type { HubEnv } from '../../../configs/development-tooling/hubEnvConfig.types';
-import { authConfig } from '../../../lib/verification-evidence/server/auth/authConfig';
-import { createD1AuthStore } from '../../../lib/verification-evidence/server/auth/auth';
-import { authSecrets } from '../../../lib/verification-evidence/server/auth/authSecrets';
-import { RequestSessionService } from '../../../lib/verification-evidence/server/auth/request-session-service/RequestSessionService';
-import { SessionRepository } from '../../../repositories/projects-sessions/SessionRepository';
+import type { RequestSessionService } from '../../../lib/verification-evidence/server/auth/request-session-service/RequestSessionService';
+import { createHubRouteSessions } from '../../../utils/networking-security/hub-route-shell/hubRouteSession';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
 import type { OverviewDeps } from './trackerOverviewPolicy.types';
 import { clearOverview, overviewKey, readOverview, storeOverview } from './trackerOverviewCache';
@@ -15,14 +12,7 @@ import { parseOverviewPayload, readOverviewText } from './trackerOverviewInput';
  * for browsers, an Authorization bearer for native clients, and never a fallback between them.
  */
 export function overviewSessions(env: HubEnv): Pick<RequestSessionService, 'resolve'> | null {
-	const config = authConfig(env);
-	if (!config || !env.DB) return null;
-	const repository = new SessionRepository({
-		store: createD1AuthStore(env.DB).sessions,
-		secrets: authSecrets(config.secret),
-		now: () => Date.now()
-	});
-	return new RequestSessionService({ sessions: repository, origin: config.origin });
+	return createHubRouteSessions(env);
 }
 
 /** The one path this endpoint answers. Trailing slashes and other aliases are not the same resource. */
