@@ -5,9 +5,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
+import type { UiPartCommand } from './factoryRunUiPartLocalRunner.types';
 import type { SingleSshRunner } from './factoryRunUiPartSingleSsh.types';
 import { buildSingleSshSpec } from './factoryRunUiPartSingleSshSpec';
 import { extractVerifiedOutTar } from './factoryRunUiPartSingleSshTar';
+import { runSshWithConnectionRetry } from './factoryRunUiPartSshRetry';
 import { requireUiPartTransport } from './factoryRunUiPartTransport';
 import type { UiPartTransportPlan } from './factoryRunUiPartTransport.types';
 import {
@@ -22,9 +24,17 @@ export { assertSafeTarEntries, extractVerifiedOutTar } from './factoryRunUiPartS
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
 export function createSingleSshTrackerRunner(
-	options: { env?: Record<string, string | undefined>; cwd?: string } = {}
+	options: {
+		command?: UiPartCommand;
+		env?: Record<string, string | undefined>;
+		cwd?: string;
+		sshRetryDelaysMs?: readonly number[];
+		sleep?: (ms: number) => Promise<void>;
+	} = {}
 ): SingleSshRunner {
 	const bounded = new BoundedCommandAdapter();
+	const command: UiPartCommand =
+		options.command ?? ((cmd, args, opts) => bounded.run(cmd, args, opts));
 	return async (argv, stdin) => {
 		const env = options.env ?? process.env;
 		const runId = env['TRACKER_RUN_ID'];
@@ -32,13 +42,17 @@ export function createSingleSshTrackerRunner(
 			typeof runId === 'string' && /^[1-9]\d*$/.test(runId),
 			'TRACKER_RUN_ID must be a positive integer'
 		);
-		const res = await bounded.run('tracker', argv.slice(1), {
-			cwd: options.cwd ?? process.cwd(),
-			timeoutMs: 600_000,
-			maxBuffer: 64 * 1024 * 1024,
-			input: stdin,
-			env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
-		});
+		const res = await runSshWithConnectionRetry(
+			() =>
+				command('tracker', argv.slice(1), {
+					cwd: options.cwd ?? process.cwd(),
+					timeoutMs: 600_000,
+					maxBuffer: 64 * 1024 * 1024,
+					input: stdin,
+					env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
+				}),
+			{ delaysMs: options.sshRetryDelaysMs, sleep: options.sleep }
+		);
 		return { exitCode: res.code, stdout: res.stdout, stderr: res.stderr };
 	};
 }

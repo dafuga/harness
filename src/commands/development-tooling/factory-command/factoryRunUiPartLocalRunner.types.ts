@@ -4,6 +4,7 @@ export type UiPartCommandOptions = {
 	cwd: string;
 	timeoutMs: number;
 	maxBuffer: number;
+	input?: Buffer;
 	env: Record<string, string | undefined>;
 };
 

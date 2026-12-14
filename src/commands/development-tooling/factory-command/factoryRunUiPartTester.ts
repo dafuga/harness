@@ -75,6 +75,9 @@ export async function runBoundUiPartTesterWithDeps(
 			env: deps.env
 		});
 	} catch (error) {
+		if (error instanceof Error && (error as { code?: string }).code === 'HOST_UNREACHABLE') {
+			throw error;
+		}
 		throw stageError(classifyTransportError(error), true, transportErrorDetail(error));
 	}
 }

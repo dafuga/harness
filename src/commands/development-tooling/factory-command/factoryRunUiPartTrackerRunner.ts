@@ -2,6 +2,7 @@ import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/Boun
 import { isTrackerTransientError, runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import type { UiPartCommand } from './factoryRunUiPartLocalRunner.types';
+import { runSshWithConnectionRetry } from './factoryRunUiPartSshRetry';
 import { requireUiPartTransport, UI_PART_REMOTE_RUNNER } from './factoryRunUiPartTransport';
 import type { UiPartTransportInput, UiPartTransportRunner } from './factoryRunUiPartTransport.types';
 
@@ -43,6 +44,7 @@ export function createTrackerUiPartRunner(
 		cwd?: string;
 		env?: Record<string, string | undefined>;
 		retryDelaysMs?: readonly number[];
+		sshRetryDelaysMs?: readonly number[];
 		sleep?: (ms: number) => Promise<void>;
 	} = {}
 ) {
@@ -60,12 +62,17 @@ export function createTrackerUiPartRunner(
 				env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
 			});
 		const isRemoteRun = argv.some((arg) => arg.includes(UI_PART_REMOTE_RUNNER));
-		const result = isRemoteRun
-			? await runOnce()
-			: await runTrackerHostWorkWithRetry(runOnce, {
-					delaysMs: options.retryDelaysMs,
-					sleep: options.sleep
-				});
+		const runStep = () =>
+			isRemoteRun
+				? runOnce()
+				: runTrackerHostWorkWithRetry(runOnce, {
+						delaysMs: options.retryDelaysMs,
+						sleep: options.sleep
+					});
+		const result = await runSshWithConnectionRetry(runStep, {
+			delaysMs: options.sshRetryDelaysMs ?? options.retryDelaysMs,
+			sleep: options.sleep
+		});
 		return {
 			exitCode: result.code,
 			stdout: result.stdout.toString('utf8'),
@@ -117,7 +124,8 @@ const SINGLE_SSH_TRANSPORT_ERR_RE =
 /** True only for single-SSH transport/wire errors — never for failed UI/eye/contract checks. */
 export function isSingleSshFallbackableTransportError(error: unknown): boolean {
 	if (!(error instanceof Error)) return false;
-	const rec = error as Error & { stderr?: unknown; exitCode?: unknown; transportStep?: unknown };
+	const rec = error as Error & { code?: unknown; stderr?: unknown; exitCode?: unknown; transportStep?: unknown };
+	if (rec.code === 'HOST_UNREACHABLE') return false;
 	const text = `${error.message} ${typeof rec.stderr === 'string' ? rec.stderr : ''}`;
 	if (SINGLE_SSH_NON_FALLBACK_RE.test(text)) return false;
 	if (rec.exitCode === 2 || rec.exitCode === 5) return false;
