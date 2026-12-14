@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { remoteIdentity, remoteKeys } from '../../../remote/src/index';
 import { setup } from '../remote-device-fixture';
 
 const snapshot = { overview: { status: 'unavailable' }, agents: [], plans: [] };
@@ -79,4 +80,21 @@ test('one Home read is its own request, offered without the whole Home view', as
 	s.sessions.revoke(s.deviceId);
 	await phone.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
 	expect(homeOpenAsks).toHaveBeenCalledTimes(1);
+}, 30000);
+
+test('a browser this Mac never approved, as of another account, reads nothing', async () => {
+	const homeOpenAsks = vi.fn(async () => ({ version: 1, status: 'ready', asks: [] }));
+	const homeChat = vi.fn();
+	const s = await setup(false, false, undefined, { homeChat, homeReads: { homeOpenAsks } });
+	const keys = await remoteKeys();
+	const stranger = s.phone(keys, await remoteIdentity(keys.publicKey));
+	await stranger.handshake();
+	await stranger.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
+	// Claiming an approved device's id gets only the handshake reply, which carries no data.
+	const impostor = s.phone(keys, s.deviceId);
+	await expect(impostor.attach()).rejects.toMatchObject({ code: 'deadline' });
+	await impostor.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
+	expect(s.sent.map(({ packet }) => packet.type)).toEqual(['reject', 'accept']);
+	expect(homeOpenAsks).not.toHaveBeenCalled();
+	expect(homeChat).not.toHaveBeenCalled();
 }, 30000);

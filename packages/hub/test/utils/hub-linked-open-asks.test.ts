@@ -56,6 +56,8 @@ test.each([
 	['private', { sensitive: true }],
 	['deleted', { deleted: true }],
 	['personal', { agent: 'personal' }],
+	['family', { agent: 'family' }],
+	['parent', { agent: 'dad' }],
 	['ignored', { status: 'ignored' }],
 	['already answered', { resolved: true }]
 ])('a question on a %s item never leaves the Mac', async (_name, change) => {
