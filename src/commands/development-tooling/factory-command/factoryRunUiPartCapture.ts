@@ -83,8 +83,6 @@ async function runEyeChecksForViewport(
 		eyeIssues.push(...formatDeadControlIssues(controlResult));
 		if (options.filterRules?.length && mount?.props) {
 			eyeIssues.push(...(await sweepFilterButtonsOnPage(page, mount.props, options.filterRules, origin + '/')));
-		} else {
-			eyeIssues.push(...(await detectUnruledFilterButtonsOnPage(page, part)));
 		}
 	}
 	requireUiPartProof(
@@ -154,8 +152,18 @@ async function observe(page: Page, part: string, [width, height]: number[], opti
 				isDeepStrictEqual(core, [expected]),
 				formatRenderFailure(part, state, width, height, matches, expected, errors)
 			);
-			if (mount && !part.endsWith('Shell') && !isVaultClearance(part, mount.target))
+			if (mount && !part.endsWith('Shell') && !isVaultClearance(part, mount.target)) {
+				if (!options.filterRules?.length && state !== 'empty' && classifyUiPartKind(part, mount.target) === 'page') {
+					const unruled = await detectUnruledFilterButtonsOnPage(page, part);
+					if (unruled.length) {
+						throw Object.assign(new Error(`COMMAND_FAULT: ${unruled.join(' / ')}`), {
+							code: 'PART_REVIEW_FAILED',
+							stage: 'input'
+						});
+					}
+				}
 				await verifyPageContent(page, part, width, mount, options.filterRule);
+			}
 			if (options.filterRule && mount?.props) {
 				const filterIssues = await verifyActiveFilterOnPage(page, mount.props, options.filterRule);
 				requireUiPartProof(

@@ -11,7 +11,12 @@ import {
 	verifyRenderedFilterEffect,
 	type UiFilterRule
 } from '../src/commands/development-tooling/factory-command/uiWiringFilterRules';
-import { resolveFilterRulesFromPlan } from '../src/commands/development-tooling/factory-command/factoryRunUiFilterSweep';
+import { matchFilterRuleForState, resolveFilterRulesFromPlan } from '../src/commands/development-tooling/factory-command/factoryRunUiFilterSweep';
+import { testerBag } from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTestsChecks';
+import {
+	DETERMINISTIC_STOP_RE,
+	classifyVisualRepairFailure
+} from '../src/commands/development-tooling/factory-command/factoryRunUiRepairClassify';
 import { uiPartTransportInputFromBag } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTrackerRunner';
 import { loadApprovedFilterRules } from '../src/commands/development-tooling/factory-command/factoryRunUiDesignSpecs';
 import { collectMissingPageContent, requirementsFromFixture } from '../src/commands/development-tooling/factory-command/factoryRunUiPageProof';
@@ -286,5 +291,35 @@ describe('UI local filter effect guard (Tasks 063441 regression + general contra
 			allowedValues: { notIn: ['pending'] }
 		};
 		expect(verifyRenderedFilterEffect('Vault\nApprove vault access for deploy keys', vaultRows, historyRule)).toEqual([]);
+
+		// Regression for Tasks resume-081017: testerBag MUST preserve filterRules resolved from approvedPlan for run-test-factory
+		const bag = testerBag(
+			{
+				approvedPlan: { schemaVersion: 1, name: 'Tasks', uiWiring: TASKS_063441_PLAN },
+				planCommit: 'a'.repeat(40)
+			},
+			'b'.repeat(64)
+		);
+		expect((bag.filterRules as UiFilterRule[]).map((r) => r.actionProp)).toEqual([
+			'filterAll',
+			'filterInProgress',
+			'filterBlocked',
+			'filterDone'
+		]);
+
+		// Unified active filter resolution: reach > initialStatus > default (Vault starts on pending; Tasks/Scheduled default to all)
+		expect(matchFilterRuleForState(rules!, undefined, { initialStatus: 'blocked' })?.actionProp).toBe('filterBlocked');
+		expect(matchFilterRuleForState(rules!, undefined, { initialStatus: 'all' })).toBeUndefined();
+		const vaultRules: UiFilterRule[] = [
+			{ selector: 'button#pg-pending', actionProp: 'pending', collectionProp: 'requests', matchField: 'status', allowedValues: ['pending'] },
+			historyRule
+		];
+		expect(matchFilterRuleForState(vaultRules, undefined, {})?.actionProp).toBe('pending');
+		expect(matchFilterRuleForState(vaultRules, { clicks: [{ selector: 'button#pg-history' }] }, {})?.actionProp).toBe('history');
+
+		// Missing filterRules on a page with filter buttons is a loud COMMAND_FAULT (never recoded, stops immediately)
+		const cmdFault = 'COMMAND_FAULT: Page "HubTasksPage" renders local filter control(s) without filterRules';
+		expect(classifyVisualRepairFailure(cmdFault).kind).toBe('transport-retry');
+		expect(DETERMINISTIC_STOP_RE.test(cmdFault)).toBe(true);
 	});
 });

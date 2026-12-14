@@ -4,6 +4,7 @@ import { isAbsolute, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryRunReceipt } from './factoryRun.types';
+import { resolveFilterRulesFromPlan } from './factoryRunUiFilterSweep';
 import { gateUiScreenshotProofs } from './factoryRunUiScreenshotProof';
 import type { UiScreenshotGateTarget } from './factoryRunUiScreenshotProof.types';
 import {
@@ -120,9 +121,14 @@ export function testerBag(inputs: FactoryJsonRecord, planSha256: unknown): Facto
 		'planPath',
 		'planSha256',
 		'uiTheme',
-		'projectId'
+		'projectId',
+		'filterRules'
 	]) {
 		if (inputs[key] !== undefined) bag[key] = inputs[key];
+	}
+	if (bag.filterRules === undefined) {
+		const resolved = resolveFilterRulesFromPlan(inputs.approvedPlan ?? inputs.uiWiring ?? inputs.plan);
+		if (resolved !== undefined) bag.filterRules = resolved;
 	}
 	return bag;
 }

@@ -53,7 +53,7 @@ export async function sweepFilterButtonsOnPage(
 	return issues;
 }
 
-/** Match the active filterRule for a state from its reach clicks/steps or initialStatus/initialFilter prop. */
+/** Match the active filterRule for a state from its reach clicks/steps, initialStatus/initialFilter/activeFilter prop, or default initial filter (e.g. Vault pending when no All rule exists). */
 export function matchFilterRuleForState(
 	filterRules: readonly UiFilterRule[],
 	reach?: { clicks?: readonly { selector?: string }[]; steps?: readonly { click?: string }[] },
@@ -64,16 +64,26 @@ export function matchFilterRuleForState(
 		reach?.clicks?.[reach.clicks.length - 1]?.selector ??
 		reach?.steps?.[reach.steps.length - 1]?.click;
 	if (last) return filterRules.find((r) => r.selector === last);
-	const initial =
+	const rawInitial =
 		typeof props?.initialStatus === 'string'
-			? props.initialStatus.trim().toLowerCase()
+			? props.initialStatus
 			: typeof props?.initialFilter === 'string'
-				? props.initialFilter.trim().toLowerCase()
-				: '';
-	if (!initial || initial === 'all') return undefined;
-	return filterRules.find(
-		(r) => Array.isArray(r.allowedValues) && r.allowedValues.some((v) => v.toLowerCase() === initial)
-	);
+				? props.initialFilter
+				: typeof props?.activeFilter === 'string'
+					? props.activeFilter
+					: '';
+	const initial = rawInitial.trim().toLowerCase();
+	if (initial === 'all') return undefined;
+	if (initial) {
+		return filterRules.find(
+			(r) => Array.isArray(r.allowedValues) && r.allowedValues.some((v) => v.toLowerCase() === initial)
+		);
+	}
+	// If the page has no "All" ('*') filter (e.g. Vault starts on Pending), default to its first positive-value filter.
+	if (!filterRules.some((r) => r.allowedValues === '*')) {
+		return filterRules.find((r) => Array.isArray(r.allowedValues) && r.allowedValues.length > 0);
+	}
+	return undefined;
 }
 
 const LOCAL_FILTER_CONTROL_SELECTOR =

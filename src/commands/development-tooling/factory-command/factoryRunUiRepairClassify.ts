@@ -4,7 +4,7 @@ const CODE_OR_VISUAL_RE =
 	/Eye review did not pass|Eye review hard check failed|Eye review rejected|Invalid rendered part|Required page content|Unsupported or invalid pinned component|Unsupported or ambiguous Svelte prop contract|Generated target does not preserve|consoleErrors=|pageerror@|Rendered card without|Duplicate page title|Missing <h1>|overflow\/clip outside card|Cut-off text|Empty visible|Low text contrast|Text wrapped in too-narrow box|Overlapping text inside card|Heading alignment mismatch|Excessive top spacing|Large empty gap|data-part markers mismatch|must be disabled before a selection|changed nothing|step=(?:pre-check|click|fill|action-count|payload|post-value)|payload is .* expected \{/i;
 
 const NON_CODE_TESTER_FAULT_RE =
-	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|transfer truncated|transfer sha256 mismatch|response truncated|response sha256 mismatch|response transfer missing|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|E_MODEL_EXEC|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
+	/COMMAND_FAULT:|\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|transfer truncated|transfer sha256 mismatch|response truncated|response sha256 mismatch|response transfer missing|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|E_MODEL_EXEC|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
 
 const GATE_STARTUP_FAULT_RE =
 	/Missing sub-factory|Missing factory spec|No factory\.json|ENOENT:\s*no such file or directory|Cannot find module|ERR_MODULE_NOT_FOUND|Failed to load step|Missing step (?:file|module)|Expected runner-owned TestFactory receipts|Missing or failed TestFactory receipt|Invalid UI TestFactory modes or budget/i;
@@ -16,7 +16,7 @@ const GENERATED_PAGE_ORIGIN_RE =
 	/(?:pageerror@|consoleErrors=|\/built\/|src\/pages\/|\.svelte\b)/i;
 
 export const DETERMINISTIC_STOP_RE =
-	/PROVIDER_DOWN|RATE_LIMITED|AUTH_REQUIRED|E_MODEL_NOT_FOUND|E_HOST_VERIFICATION_FAILED|Cannot verify transport target|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
+	/COMMAND_FAULT:|PROVIDER_DOWN|RATE_LIMITED|AUTH_REQUIRED|E_MODEL_NOT_FOUND|E_HOST_VERIFICATION_FAILED|Cannot verify transport target|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
 
 export function extractVisualFindings(error: string): string {
 	const freshIdx = error.indexOf('\n\nFresh ');
