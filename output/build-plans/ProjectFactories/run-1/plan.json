@@ -11,7 +11,7 @@
     {
       "path": "src/pages/ProjectFactories.svelte",
       "componentName": "ProjectFactories",
-      "content": "ProjectFactories\nparts2 -> ReadPartsList.read-parts-list\nprojectId -> route.route-param\ncomponents -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nfactories2 -> route /projects/:id/parts/factories\nproject -> route /projects/:id\nopenFactory -> route /projects/:id/parts/factories/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "ProjectFactories\nfactories -> ReadPartsList.read-parts-list\nprojectId -> route.route-param\ncomponents -> route /projects/:id/parts/components\nfactoriesTab -> route /projects/:id/parts/factories\nfactories2 -> route /projects/:id/parts/factories\nproject -> route /projects/:id\nopenFactory -> route /projects/:id/parts/factories/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "ProjectFactories",
       "sharedDependencies": [
         "PageHeading"
@@ -149,7 +149,7 @@
         "selector": "nav.ex-crumb a:nth-of-type(4)",
         "label": "Factories",
         "component": "src/pages/ProjectFactories.svelte",
-        "prop": "factories",
+        "prop": "factoriesTab",
         "factory": "route",
         "step": "/projects/:id/parts/factories",
         "port": "navigate",
@@ -254,7 +254,7 @@
         "selector": "main .factory-grid",
         "label": "parts",
         "component": "src/pages/ProjectFactories.svelte",
-        "prop": "parts2",
+        "prop": "factories",
         "factory": "ReadPartsList",
         "step": "read-parts-list",
         "port": "parts",
@@ -297,7 +297,7 @@
         "component": "src/pages/ProjectFactories.svelte",
         "actions": [],
         "fields": [
-          "parts2 -> ReadPartsList.read-parts-list",
+          "factories -> ReadPartsList.read-parts-list",
           "projectId -> route.route-param"
         ],
         "missingFactories": []
@@ -4399,44 +4399,172 @@
       {
         "name": "populated",
         "when": "parts2 contains at least one factory",
-        "shows": "PageHeading title Factories, breadcrumb and tabs with Factories current, and a factory card per item showing its name and short summary",
+        "shows": "Two groups \"Hub operations\" and \"Build pipeline\" with count each; square tiles with title, plainSummary, optional preview.thumbUrl or quiet step names (never \"No screenshot yet\") linking to detail",
         "fixtureProps": {
           "src/pages/ProjectFactories.svelte": {
-            "parts2": [
+            "projectId": "project-harbor-example",
+            "factories": [
               {
-                "id": "factory-example-one",
-                "name": "Example Factory One",
-                "summary": "Builds example parts for review",
-                "projectName": "Harbor Example",
-                "mode": "mock",
-                "stepCount": 3,
+                "id": "ReadTasks",
+                "name": "ReadTasks",
+                "title": "Read tasks",
+                "summary": "Reads live workspace tasks from GET /api/tasks.",
+                "plainSummary": "Loads the workspace task list with live status and assignment.",
+                "group": "hub-operations",
+                "projectName": "Example Project",
+                "preview": {
+                  "scenario": "plan-sheet",
+                  "state": "plan-sheet",
+                  "viewport": "sheet",
+                  "thumbUrl": "/part-previews/sample-factory-thumb.webp",
+                  "fullUrl": "/part-previews/sample-factory-full.webp"
+                },
+                "mode": "live",
+                "stepCount": 2,
+                "stepNames": [
+                  "read-tasks",
+                  "format-status"
+                ],
                 "apiRequests": [
-                  "GET /api/projects/project-harbor-example/parts/factories"
+                  "GET /api/tasks"
                 ],
                 "mockModes": [
+                  "live",
+                  "sample"
+                ],
+                "consumerCount": 2,
+                "approved": true,
+                "built": true,
+                "status": "approved"
+              },
+              {
+                "id": "ReadAgents",
+                "name": "ReadAgents",
+                "title": "Read agents",
+                "summary": "Reads active coding agents from GET /api/agents.",
+                "plainSummary": "Shows which agents are running, idle, or waiting on a machine.",
+                "group": "hub-operations",
+                "projectName": "Example Project",
+                "preview": {
+                  "scenario": "plan-sheet",
+                  "state": "plan-sheet",
+                  "viewport": "sheet",
+                  "thumbUrl": "/part-previews/sample-factory-thumb.webp",
+                  "fullUrl": "/part-previews/sample-factory-full.webp"
+                },
+                "mode": "live",
+                "stepCount": 2,
+                "stepNames": [
+                  "read-agents",
+                  "join-hosts"
+                ],
+                "apiRequests": [
+                  "GET /api/agents"
+                ],
+                "mockModes": [
+                  "live",
+                  "sample"
+                ],
+                "consumerCount": 2,
+                "approved": true,
+                "built": true,
+                "status": "approved"
+              },
+              {
+                "id": "SubmitFeedback",
+                "name": "SubmitFeedback",
+                "title": "Submit feedback",
+                "summary": "Submits user feedback and cropped screenshot via POST /api/feedback.",
+                "plainSummary": "Sends a note and cropped screenshot from the Hub top bar.",
+                "group": "hub-operations",
+                "projectName": "Example Project",
+                "preview": null,
+                "mode": "live",
+                "stepCount": 3,
+                "stepNames": [
+                  "validate-note",
+                  "check-image",
+                  "post-feedback"
+                ],
+                "apiRequests": [
+                  "POST /api/feedback"
+                ],
+                "mockModes": [
+                  "live",
+                  "sample"
+                ],
+                "consumerCount": 1,
+                "approved": true,
+                "built": true,
+                "status": "approved"
+              },
+              {
+                "id": "UIPlanFactory",
+                "name": "UIPlanFactory",
+                "title": "UI plan factory",
+                "summary": "Plans page sections, wiring bindings, slot maps, and fixture states.",
+                "plainSummary": "Turns an approved design board into a typed wiring plan.",
+                "group": "build-pipeline",
+                "projectName": "Example Project",
+                "preview": {
+                  "scenario": "plan-sheet",
+                  "state": "plan-sheet",
+                  "viewport": "sheet",
+                  "thumbUrl": "/part-previews/sample-factory-thumb.webp",
+                  "fullUrl": "/part-previews/sample-factory-full.webp"
+                },
+                "mode": "live",
+                "stepCount": 8,
+                "stepNames": [
+                  "load-and-capture",
+                  "infer-data",
+                  "plan-sections",
+                  "save-plan"
+                ],
+                "apiRequests": [],
+                "mockModes": [
+                  "live",
                   "mock"
                 ],
                 "consumerCount": 1,
                 "approved": true,
                 "built": true,
-                "status": "built"
+                "status": "approved"
               },
               {
-                "id": "factory-example-two",
-                "name": "Example Factory Two",
-                "summary": "Checks example parts before landing",
-                "projectName": "Harbor Example",
+                "id": "UIBuildFactory",
+                "name": "UIBuildFactory",
+                "title": "UI build factory",
+                "summary": "Generates Svelte components, verifies wiring, and captures device proofs.",
+                "plainSummary": "Builds verified Svelte parts from a pinned plan across desktop, tablet, and phone.",
+                "group": "build-pipeline",
+                "projectName": "Example Project",
+                "preview": {
+                  "scenario": "plan-sheet",
+                  "state": "plan-sheet",
+                  "viewport": "sheet",
+                  "thumbUrl": "/part-previews/sample-factory-thumb.webp",
+                  "fullUrl": "/part-previews/sample-factory-full.webp"
+                },
                 "mode": "live",
-                "stepCount": 2,
+                "stepCount": 6,
+                "stepNames": [
+                  "verify-plan",
+                  "code-part",
+                  "test-states",
+                  "capture-proof"
+                ],
                 "apiRequests": [],
-                "mockModes": [],
-                "consumerCount": 2,
-                "approved": false,
-                "built": false,
-                "status": "draft"
+                "mockModes": [
+                  "live",
+                  "mock"
+                ],
+                "consumerCount": 1,
+                "approved": true,
+                "built": true,
+                "status": "approved"
               }
-            ],
-            "projectId": "project-harbor-example"
+            ]
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Factories"
@@ -4449,8 +4577,8 @@
         "shows": "PageHeading title Factories and the visible sentence No factories yet with no factory cards",
         "fixtureProps": {
           "src/pages/ProjectFactories.svelte": {
-            "parts2": [],
-            "projectId": "project-harbor-example"
+            "projectId": "project-harbor-example",
+            "factories": []
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Factories"
@@ -4487,9 +4615,34 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
-            "source": "parts2[0].projectName",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
+            "source": "factories[0].projectName",
             "emptyText": "Project"
+          },
+          {
+            "selector": "main section[data-group]",
+            "kind": "label",
+            "label": "Two groups: Hub operations & Build pipeline with count each",
+            "source": "factories[0].group"
+          },
+          {
+            "selector": "main article.tile h2",
+            "kind": "title",
+            "label": "Square tile title (links to factory detail)",
+            "source": "factories[0].title"
+          },
+          {
+            "selector": "main article.tile p",
+            "kind": "body",
+            "label": "Plain summary (fallback summary)",
+            "source": "factories[0].plainSummary"
+          },
+          {
+            "selector": "main article.tile .tile-preview",
+            "kind": "preview",
+            "label": "Optional preview.thumbUrl; if null show stepNames, never No screenshot yet",
+            "source": "factories[0].preview.thumbUrl",
+            "optional": true
           }
         ]
       }
