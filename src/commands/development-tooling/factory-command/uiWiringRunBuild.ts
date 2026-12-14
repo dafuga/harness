@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+import { dependentsOfChatBuildingBlock, isChatSharedBuildingBlock } from '../../../configs/agents-providers/chatSharedPartsConfig';
 import type { FactoryStepFn } from './factoryBuild.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
@@ -144,6 +145,21 @@ export function buildStep(
 		}
 		const seededAccepted =
 			!cfg.mock && !draft && !visualRepair ? resolveAcceptedCatalogFiles(root, promptPlan, reusedPaths) : new Map();
+		const lockedSeeds = new Map([...seededAccepted.entries()].filter(([, s]) => s.locked));
+		if (lockedSeeds.size) {
+			ctx.tally.lockedBuildingBlocks = [...lockedSeeds.entries()].map(([path, s]) => ({
+				name: basename(path, '.svelte'),
+				path,
+				sha256: s.sha256,
+				sourceBuild: s.sourceBuild
+			}));
+		}
+		if (isChatSharedBuildingBlock(promptPlan.target)) {
+			ctx.tally.rebuildAffectedCards = {
+				block: promptPlan.target,
+				...dependentsOfChatBuildingBlock(promptPlan.target)
+			};
+		}
 		const requiredFilesPrompt =
 			!draft && !visualRepair
 				? formatRequiredFilesPrompt(requiredBundlePaths(promptPlan, reusedPaths), seededAccepted)
@@ -172,7 +188,7 @@ export function buildStep(
 						? (bestOutput as Record<string, unknown>)['ui-part-code']
 						: undefined;
 				for (const f of parseUiBundleFiles(bestCode) ?? []) mergeBase.set(f.path, f.content);
-				const merged = mergeUiBundleFiles(mergeBase, out['ui-part-code']);
+				const merged = mergeUiBundleFiles(mergeBase, out['ui-part-code'], lockedSeeds);
 				if (merged) {
 					for (const p of merged.returnedPaths) latestKnownFiles.set(p, merged.files.get(p) ?? '');
 					out['ui-part-code'] = merged.mergedJson;
@@ -190,6 +206,7 @@ export function buildStep(
 						? await uiModuleCheckIssues(input['prepared-targets'], out['ui-part-code'])
 						: [];
 				const issuesList = [
+					...(merged?.lockedViolations ?? []),
 					...verifyUi(promptPlan, out['ui-part-code'], draft ? input.approvedPlan : undefined, pinnedCatalogProps, reusedPaths),
 					...moduleIssues,
 					...(!draft ? uiColorTokenIssues(root, out['ui-part-code']) : []),

@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { parse } from 'svelte/compiler';
 import type { z } from 'zod';
+import { isChatSharedBuildingBlock } from '../../../configs/agents-providers/chatSharedPartsConfig';
 import { approvedCatalogComponents } from './uiWiringComposition';
 import type { wiring } from './uiWiringPlan';
 
@@ -12,11 +14,15 @@ export type MergedUiBundle = {
 	files: Map<string, string>;
 	returnedPaths: string[];
 	carriedOverPaths: string[];
+	ignoredLockedPaths: string[];
+	lockedViolations: string[];
 };
 
 export type AcceptedCatalogSeed = {
 	content: string;
 	sourceBuild: string;
+	sha256: string;
+	locked: boolean;
 };
 
 /** Parse a serialized `{"files":[{"path","content"}]}` ui-part-code string. */
@@ -38,16 +44,31 @@ export function parseUiBundleFiles(raw: unknown): UiBundleFile[] | null {
 	}
 }
 
-/** Merge a partial or full repair output onto previously delivered files. */
+/** Merge a partial or full repair output onto previously delivered files; locked building blocks cannot be overwritten. */
 export function mergeUiBundleFiles(
 	previousFiles: ReadonlyMap<string, string>,
-	rawCurrent: unknown
+	rawCurrent: unknown,
+	lockedFiles?: ReadonlyMap<string, AcceptedCatalogSeed>
 ): MergedUiBundle | null {
 	const current = parseUiBundleFiles(rawCurrent);
 	if (!current) return null;
 	const files = new Map<string, string>(previousFiles);
+	if (lockedFiles) {
+		for (const [p, seed] of lockedFiles) files.set(p, seed.content);
+	}
 	const returnedSet = new Set<string>();
+	const ignoredLockedPaths: string[] = [];
+	const lockedViolations: string[] = [];
 	for (const f of current) {
+		const locked = lockedFiles?.get(f.path);
+		if (locked) {
+			ignoredLockedPaths.push(f.path);
+			files.set(f.path, locked.content);
+			lockedViolations.push(
+				`${f.path} — Locked accepted building block (sha256 ${locked.sha256.slice(0, 12)}) must not be returned or modified; model version ignored`
+			);
+			continue;
+		}
 		files.set(f.path, f.content);
 		returnedSet.add(f.path);
 	}
@@ -56,7 +77,7 @@ export function mergeUiBundleFiles(
 	const mergedJson = JSON.stringify({
 		files: [...files.entries()].map(([path, content]) => ({ path, content }))
 	});
-	return { mergedJson, files, returnedPaths, carriedOverPaths };
+	return { mergedJson, files, returnedPaths, carriedOverPaths, ignoredLockedPaths, lockedViolations };
 }
 
 /** Extract top-level `$props()` destructured prop names from a Svelte 5 component. */
@@ -160,7 +181,9 @@ export function resolveAcceptedCatalogFiles(
 			const exactMatch =
 				acceptedProps.size === plannedProps.size && [...plannedProps].every((p) => acceptedProps.has(p));
 			if (exactMatch) {
-				seeded.set(path, { content: match.content, sourceBuild: relBuild });
+				const sha256 = createHash('sha256').update(match.content).digest('hex');
+				const locked = isChatSharedBuildingBlock(basename(path, '.svelte'));
+				seeded.set(path, { content: match.content, sourceBuild: relBuild, sha256, locked });
 				break;
 			}
 		}
@@ -182,10 +205,22 @@ export function formatRequiredFilesPrompt(
 			: ''
 	];
 	if (seeded.size) {
-		const given = [...seeded.entries()].map(([p, s]) => `${p} (accepted from ${s.sourceBuild}, exact contract match)`);
-		lines.push(
-			`Already provided as given files (do NOT rewrite unless you must change them; omitted files are kept unchanged): ${given.join('; ')}.`
-		);
+		const lockedEntries = [...seeded.entries()].filter(([, s]) => s.locked);
+		const unlockedEntries = [...seeded.entries()].filter(([, s]) => !s.locked);
+		if (lockedEntries.length) {
+			const lockedList = lockedEntries.map(
+				([p, s]) => `${p} (accepted from ${s.sourceBuild}, sha256 ${s.sha256.slice(0, 12)})`
+			);
+			lines.push(
+				`LOCKED accepted building blocks (DO NOT return or modify — any returned version is ignored and reported): ${lockedList.join('; ')}.`
+			);
+		}
+		if (unlockedEntries.length) {
+			const given = unlockedEntries.map(([p, s]) => `${p} (accepted from ${s.sourceBuild}, exact contract match)`);
+			lines.push(
+				`Already provided as given files (do NOT rewrite unless you must change them; omitted files are kept unchanged): ${given.join('; ')}.`
+			);
+		}
 	}
 	return lines.filter(Boolean).join('\n');
 }

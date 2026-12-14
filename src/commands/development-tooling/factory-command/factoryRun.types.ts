@@ -254,6 +254,17 @@ export interface FactoryRunReceipt {
 		removedProps: string[];
 		callers: string[];
 	}>;
+	lockedBuildingBlocks?: Array<{
+		name: string;
+		path: string;
+		sha256: string;
+		sourceBuild: string;
+	}>;
+	rebuildAffectedCards?: {
+		block: string;
+		affectedBlocks: string[];
+		affectedCards: string[];
+	};
 	receiptPath: string;
 }
 
@@ -271,6 +282,8 @@ export interface FactoryRunTally extends Pick<
 	| 'findingsFile'
 	| 'findingsInPrompts'
 	| 'callersToBeUpdated'
+	| 'lockedBuildingBlocks'
+	| 'rebuildAffectedCards'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

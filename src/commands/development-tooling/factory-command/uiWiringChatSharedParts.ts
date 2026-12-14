@@ -1,0 +1,187 @@
+import { basename } from 'node:path';
+import { parse, type AST } from 'svelte/compiler';
+import {
+	CHAT_SHARED_CARD_RULES,
+	isChatSharedBuildingBlock,
+	type ChatSharedBlockName
+} from '../../../configs/agents-providers/chatSharedPartsConfig';
+import { attrLiteral, walkAst } from './uiWiringShellFieldLiterals';
+
+export interface ChatSharedPartsCheckResult {
+	issues: string[];
+	warnings: string[];
+}
+
+const RAW_INPUT_BUTTON_TYPES = new Set(['button', 'submit', 'reset']);
+const FORBIDDEN_BUTTON_ATOMS = new Set(['HtmlButton', 'HtmlInputButton']);
+const STATUS_FIELD_RE = /^(?:status|state|badge|phase)$|status$/i;
+const MEDIA_OR_INPUT_TAGS = new Set(['img', 'svg', 'picture', 'video', 'figure', 'input', 'textarea', 'select']);
+const EXEMPT_SELECTOR_WORDS = /(?:avatar|photo|picture|thumb|icon|dot|indicator|mark|logo|circle|swatch|spinner|ring|input|field|search|textarea|composer)/i;
+const PILL_LABEL_TAGS = new Set(['span', 'div', 'p', 'em', 'strong', 'small', 'mark', 'b', 'label']);
+
+function parsePixelRadius(value: string): number {
+	const v = value.trim().toLowerCase();
+	if (v === '50%') return 50;
+	const m = /^(\d+(?:\.\d+)?)(px|rem|em)$/.exec(v);
+	if (!m) return 0;
+	const n = Number(m[1]);
+	return m[2] === 'px' ? n : n * 16;
+}
+
+function selectorInfo(rule: Record<string, unknown>): {
+	names: string[];
+	tags: string[];
+	text: string;
+} {
+	const names: string[] = [];
+	const tags: string[] = [];
+	const parts: string[] = [];
+	walkAst(rule.prelude, (n) => {
+		if (n.type === 'ClassSelector' && typeof n.name === 'string') {
+			names.push(n.name);
+			parts.push('.' + n.name);
+		} else if (n.type === 'IdSelector' && typeof n.name === 'string') {
+			names.push(n.name);
+			parts.push('#' + n.name);
+		} else if (n.type === 'TypeSelector' && typeof n.name === 'string') {
+			tags.push(n.name.toLowerCase());
+			parts.push(n.name.toLowerCase());
+		}
+	});
+	return { names, tags, text: parts.join('') || '(selector)' };
+}
+
+function isCssPillRule(
+	rule: Record<string, unknown>,
+	classToTags: ReadonlyMap<string, ReadonlySet<string>>
+): string | null {
+	const block = rule.block as { children?: Array<Record<string, unknown>> } | undefined;
+	if (!Array.isArray(block?.children)) return null;
+	const decls = new Map<string, string>();
+	for (const d of block.children) {
+		if (d.type === 'Declaration' && typeof d.property === 'string' && typeof d.value === 'string') {
+			decls.set(d.property.toLowerCase(), d.value.trim());
+		}
+	}
+	const radius = decls.get('border-radius');
+	if (!radius) return null;
+	const px = parsePixelRadius(radius);
+	if (px < 99) return null; // Only fully-rounded pill radii (e.g. 999px / 9999px / >=99px)
+
+	const info = selectorInfo(rule);
+	if (info.tags.some((t) => MEDIA_OR_INPUT_TAGS.has(t))) return null;
+	if (info.names.some((n) => EXEMPT_SELECTOR_WORDS.test(n))) return null;
+	if (decls.has('object-fit')) return null;
+	const w = decls.get('width');
+	const h = decls.get('height');
+	if (w && h && w === h) return null; // Equal width/height circle (avatar/icon/dot), not a pill label
+
+	// Check actual DOM tags in the template for any matched class: exempt if used on img/input/textarea/select.
+	const matchedTags = new Set<string>(info.tags);
+	for (const name of info.names) {
+		for (const tag of classToTags.get(name) ?? []) matchedTags.add(tag);
+	}
+	if ([...matchedTags].some((t) => MEDIA_OR_INPUT_TAGS.has(t))) return null;
+	const looksLikeLabel =
+		[...matchedTags].some((t) => PILL_LABEL_TAGS.has(t)) ||
+		decls.has('padding') ||
+		decls.has('font-size') ||
+		decls.has('white-space') ||
+		/inline-flex|inline-block/i.test(decls.get('display') ?? '');
+	if (!looksLikeLabel) return null;
+	return info.text;
+}
+
+function collectDemandedBlocks(
+	cardName: string,
+	plan?: { bindings?: ReadonlyArray<{ component?: string; label?: string; prop?: string }>; components?: ReadonlyArray<string> }
+): ChatSharedBlockName[] {
+	const rule = CHAT_SHARED_CARD_RULES[cardName];
+	if (!rule) return [];
+	if (!plan) return [...rule.blocks];
+	const mentioned = new Set<string>();
+	for (const c of plan.components ?? []) mentioned.add(basename(c, '.svelte'));
+	for (const b of plan.bindings ?? []) {
+		if (b.component) mentioned.add(basename(b.component, '.svelte'));
+	}
+	const demanded = rule.blocks.filter((block) => mentioned.has(block));
+	// If plan explicitly names building blocks, enforce those demanded blocks; otherwise enforce ActionButton & StatusPill baseline.
+	return demanded.length ? demanded : [];
+}
+
+/**
+ * AST-only check enforcing shared building blocks on chat cards.
+ * Exempts building blocks themselves; reports (does not fail) report-only cards such as ChiefOfStaffWidget.
+ */
+export function checkChatSharedParts(
+	filePath: string,
+	source: string,
+	plan?: { bindings?: ReadonlyArray<{ component?: string; kind?: string; prop?: string; label?: string }>; components?: ReadonlyArray<string> }
+): ChatSharedPartsCheckResult {
+	const componentName = basename(filePath, '.svelte');
+	if (isChatSharedBuildingBlock(componentName)) return { issues: [], warnings: [] };
+	const rule = CHAT_SHARED_CARD_RULES[componentName];
+	if (!rule) return { issues: [], warnings: [] };
+
+	let doc: ReturnType<typeof parse>;
+	try {
+		doc = parse(source, { modern: true });
+	} catch {
+		return { issues: [], warnings: [] };
+	}
+
+	const findings: string[] = [];
+	const usedComponents = new Set<string>();
+	const classToTags = new Map<string, Set<string>>();
+	const statusFieldProps = new Set(
+		(plan?.bindings ?? [])
+			.filter((b) => b.component === filePath && b.kind === 'field' && typeof b.prop === 'string' && STATUS_FIELD_RE.test(b.prop))
+			.map((b) => b.prop!)
+	);
+
+	walkAst(doc.fragment, (node) => {
+		if (node.type === 'Component' && typeof node.name === 'string') {
+			usedComponents.add(node.name);
+			if (FORBIDDEN_BUTTON_ATOMS.has(node.name)) {
+				findings.push(`${filePath} — Shared parts violation: direct <${node.name}> is forbidden in ${componentName}; use <ActionButton>`);
+			}
+			return;
+		}
+		if (node.type !== 'RegularElement') return;
+		const el = node as unknown as AST.RegularElement;
+		const tag = el.name.toLowerCase();
+		for (const cls of attrLiteral(el, 'class').split(/\s+/).filter(Boolean)) {
+			const set = classToTags.get(cls) ?? new Set<string>();
+			set.add(tag);
+			classToTags.set(cls, set);
+		}
+		if (tag === 'button') {
+			findings.push(`${filePath} — Shared parts violation: raw <button> is forbidden in ${componentName}; use <ActionButton>`);
+		} else if (tag === 'input' && RAW_INPUT_BUTTON_TYPES.has(attrLiteral(el, 'type').toLowerCase())) {
+			findings.push(`${filePath} — Shared parts violation: raw <input type="${attrLiteral(el, 'type')}"> is forbidden in ${componentName}; use <ActionButton>`);
+		} else if (attrLiteral(el, 'role').toLowerCase() === 'button') {
+			findings.push(`${filePath} — Shared parts violation: role="button" on <${tag}> is forbidden in ${componentName}; use <ActionButton>`);
+		}
+		const df = attrLiteral(el, 'data-field');
+		if (df && (STATUS_FIELD_RE.test(df) || statusFieldProps.has(df))) {
+			findings.push(`${filePath} — Shared parts violation: status field "${df}" on <${tag}> must use <StatusPill> in ${componentName}`);
+		}
+	});
+
+	walkAst(doc.css, (node) => {
+		if (node.type !== 'Rule') return;
+		const pillSel = isCssPillRule(node, classToTags);
+		if (pillSel) {
+			findings.push(`${filePath} — Shared parts violation: custom pill style "${pillSel}" in ${componentName}; use <StatusPill>`);
+		}
+	});
+
+	for (const block of collectDemandedBlocks(componentName, plan)) {
+		if (!usedComponents.has(block)) {
+			findings.push(`${filePath} — Shared parts violation: ${componentName} does not use required building block <${block}>`);
+		}
+	}
+
+	const unique = [...new Set(findings)];
+	return rule.mode === 'report-only' ? { issues: [], warnings: unique } : { issues: unique, warnings: [] };
+}

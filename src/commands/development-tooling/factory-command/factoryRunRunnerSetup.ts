@@ -227,6 +227,8 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 		...(parts.tally.findingsFile ? { findingsFile: parts.tally.findingsFile } : {}),
 		...(parts.tally.findingsFile ? { findingsInPrompts: parts.tally.findingsInPrompts ?? [] } : {}),
 		...(parts.tally.callersToBeUpdated?.length ? { callersToBeUpdated: parts.tally.callersToBeUpdated } : {}),
+		...(parts.tally.lockedBuildingBlocks?.length ? { lockedBuildingBlocks: parts.tally.lockedBuildingBlocks } : {}),
+		...(parts.tally.rebuildAffectedCards ? { rebuildAffectedCards: parts.tally.rebuildAffectedCards } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath
