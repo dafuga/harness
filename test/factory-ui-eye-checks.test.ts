@@ -503,3 +503,85 @@ test('captureUiPart attaches captured screenshots on failure and saveFailedUiPar
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+
+test('hard-fails clipped card buttons, overflowing commit text, placeholder card title, empty circles, and hardcoded count/date literals', async () => {
+	// 1. Plans on phone: card clips Open steps button vertically (scrollHeight > clientHeight)
+	const clippedCard = await auditHtml(
+		`<style>.ny{padding:16px}.ny-tile{width:200px;height:80px;overflow:hidden;border:1px solid #ccc;padding:12px}</style>
+		<main class="ny" data-part="HubPlansPage"><h1>Plans</h1>
+			<article class="hx-card ny-tile"><p class="ny-q">Alpha plan</p><p>Line 1</p><p>Line 2</p><button style="margin-top:40px">Open steps</button></article>
+		</main>`,
+		'HubPlansPage',
+		{ viewport: { width: 390, height: 844 } }
+	);
+	expect(clippedCard.some((i) => /overflow|clip|outside/i.test(i))).toBe(true);
+
+	// 2. Projects on phone: long commit text runs out of the card horizontally
+	const overflowText = await auditHtml(
+		`<style>.ny{padding:16px}.ny-tile{width:180px;padding:12px;border:1px solid #ccc}.commit{white-space:nowrap;width:300px}</style>
+		<main class="ny" data-part="HubProjectsPage"><h1>Projects</h1>
+			<article class="hx-card ny-tile"><h2>Harness</h2><p class="commit">commit-abcdef1234567890abcdef1234567890</p><button>Open</button></article>
+		</main>`,
+		'HubProjectsPage',
+		{ viewport: { width: 390, height: 844 } }
+	);
+	expect(overflowText.some((i) => /overflow|outside/i.test(i))).toBe(true);
+
+	// 3. Placeholder 'No screenshot yet' used as card title -> fails
+	const placeholderTitle = await auditHtml(
+		`<style>.ny{padding:16px}.ny-tile{width:240px;padding:12px;border:1px solid #ccc}</style>
+		<main class="ny" data-part="HubProjectsPage"><h1>Projects</h1>
+			<article class="hx-card ny-tile"><h2>No screenshot yet</h2><button>Open</button></article>
+		</main>`,
+		'HubProjectsPage'
+	);
+	expect(placeholderTitle.some((i) => /placeholder|title/i.test(i))).toBe(true);
+
+	// 4. Empty circle (.avatar) with background and empty text -> fails
+	const emptyCircle = await auditHtml(
+		`<style>.ny{padding:16px}.avatar{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#f3c33b}</style>
+		<main class="ny" data-part="HubAgentsPage"><h1>Agents</h1><span class="avatar"></span></main>`,
+		'HubAgentsPage'
+	);
+	expect(emptyCircle.some((i) => /empty optional element/i.test(i))).toBe(true);
+
+	// 5. Hardcoded data literals ('Four tasks', 'Fri 11 Dec') in static Svelte template -> fails at code-part
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const pagePath = 'packages/reports/src/built/pages/HubTasksPage.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'HubTasksPage',
+		kind: 'page' as const,
+		needs: 'Tasks',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				label: 'Tasks',
+				selector: '.ny-grid',
+				component: pagePath,
+				prop: 'tasks',
+				factory: 'ReadTasks',
+				step: 'read-tasks',
+				port: 'tasks',
+				module: 'ReadTasks',
+				moduleSha256: null,
+				definitionSha256: null,
+				apiRequest: 'GET /api/tasks'
+			}
+		],
+		states: [{ name: 'populated', when: 'loaded', shows: 'tasks' }],
+		components: [],
+		issues: []
+	};
+	const reused = new Set([
+		'packages/reports/src/built/components/PageHeading.svelte',
+		'packages/reports/src/built/components/TaskCard.svelte'
+	]);
+	const withLiterals = `<script lang="ts">import type { HubTasksPageProps } from './HubTasksPage.types'; import PageHeading from '../components/PageHeading.svelte'; import TaskCard from '../components/TaskCard.svelte'; let { tasks = [] }: HubTasksPageProps = $props();</script><PageHeading title="Tasks" /><p>Four tasks · Fri 11 Dec</p><ul class="ny-grid" data-field="tasks">{#each tasks as row (row.id)}<li><TaskCard task={row} /></li>{/each}</ul>`;
+	const litIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: withLiterals }] }), undefined, undefined, reused);
+	expect(litIssues.some((m) => /Four tasks/i.test(m))).toBe(true);
+	expect(litIssues.some((m) => /Fri 11 Dec/i.test(m))).toBe(true);
+});

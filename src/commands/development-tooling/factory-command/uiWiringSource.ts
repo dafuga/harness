@@ -471,6 +471,28 @@ function isForwardedCatalogProp(
 	return false;
 }
 const BROKEN_TEXT_RE = /\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/;
+const HARDCODED_DATE_RE =
+	/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/;
+const HARDCODED_COUNT_RE =
+	/\b(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\s+(?:tasks?|agents?|projects?|plans?|reminders?|runs?|requests?|apps?)\b/i;
+
+function checkStaticDataLiterals(fragment: AST.Fragment, issues: string[]) {
+	walk(fragment, (n) => {
+		if (n.type !== 'Text' || typeof n.data !== 'string') return;
+		const dateMatch = HARDCODED_DATE_RE.exec(n.data);
+		if (dateMatch) {
+			issues.push(
+				`Hardcoded date literal "${dateMatch[0]}" in static template text; bind dates from props or omit`
+			);
+		}
+		const countMatch = HARDCODED_COUNT_RE.exec(n.data);
+		if (countMatch) {
+			issues.push(
+				`Hardcoded count literal "${countMatch[0]}" in static template text; bind counts from props or omit`
+			);
+		}
+	});
+}
 function designClasses(plan: z.infer<typeof wiring>): string[] {
 	const html = plan.design?.[0]?.html ?? '';
 	if (!html) return [];
@@ -533,6 +555,7 @@ function sourceBindings(
 	const issues: string[] = [];
 	const scopeIds = new Set([...props, ...localStates]);
 	checkTemplateScope(doc.fragment, scopeIds, issues);
+	checkStaticDataLiterals(doc.fragment, issues);
 	const safeCalls = new Set<object>();
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();

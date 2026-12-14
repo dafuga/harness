@@ -52,7 +52,7 @@ function taskDetailRules(target: string) {
 	return '';
 }
 const SHARED_DATA_STYLE_RULES =
-	'Formatting and privacy rules: keep raw ISO-8601 timestamps in *At fixture fields (e.g. "2026-12-13T09:00:00.000Z") and format them for humans in the rendered UI (e.g. "Today 09:00"), never displaying raw ISO text on screen; never truncate or clip text; every card action sits inside its card; never use real people names in sample fixtures (use "Sam Example" and single initial "S").';
+	'Formatting and privacy rules: keep raw ISO-8601 timestamps in *At fixture fields (e.g. "2026-12-13T09:00:00.000Z") and format them for humans in the rendered UI (e.g. "Today 09:00"), never displaying raw ISO text on screen; never truncate, clip, or overflow text or buttons out of their card (avoid fixed aspect-ratio:1/1 on mobile cards and use overflow-wrap:anywhere on commit/ID strings); left-align page headings with cards; never use "No screenshot yet" as a card title; never dump raw IDs (owner-1, project-1, abc1234) without human labels; never hardcode dates ("Fri 11 Dec") or word counts ("Four tasks") in static template text; never use real people names in sample fixtures—always use full made-up names (e.g. "Sam Example", "Alex Rivera") and use a single initial like "S" ONLY inside an avatar badge prop, never as a person or agent name.';
 export function instruction(root: string, rawInput: Record<string, unknown>, pinnedBindings: readonly PinnedBinding[] = []) {
 	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';

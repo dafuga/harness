@@ -102,14 +102,19 @@ function headingIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): 
 function cardAndControlIssues(snap: RenderedDomSnapshot): string[] {
 	const issues: string[] = [];
 	for (const card of snap.cards) {
-		if (!norm(card.titleText)) {
+		const title = norm(card.titleText);
+		if (!title) {
 			issues.push('Rendered card without a title');
+			break;
+		}
+		if (/^no screenshot yet$/i.test(title)) {
+			issues.push(`Placeholder "${title}" used as card title`);
 			break;
 		}
 	}
 	for (const card of snap.cards) {
 		if (card.outsideControls.length) {
-			issues.push(`Icons or buttons extend outside card (${card.outsideControls.slice(0, 3).join(', ')})`);
+			issues.push(`Content or controls overflow/clip outside card (${card.outsideControls.slice(0, 3).join(', ')})`);
 			break;
 		}
 	}
@@ -253,7 +258,20 @@ export async function collectRenderedDomSnapshot(
 				const titleEl = card.querySelector('h1,h2,h3,h4,[data-card-title],.ny-q,.ny-title,[data-title],strong');
 				const titleText = titleEl && vis(titleEl) ? txt(titleEl) : '';
 				const outsideControls: string[] = [];
-				for (const ctrl of Array.from(card.querySelectorAll('button,svg')).filter(vis)) {
+				const cardCs = getComputedStyle(card);
+				if (
+					(cardCs.overflowY === 'hidden' || cardCs.overflowY === 'clip') &&
+					card.scrollHeight > card.clientHeight + 2
+				) {
+					outsideControls.push('card-clipped-y');
+				}
+				if (
+					(cardCs.overflowX === 'hidden' || cardCs.overflowX === 'clip') &&
+					card.scrollWidth > card.clientWidth + 2
+				) {
+					outsideControls.push('card-clipped-x');
+				}
+				for (const ctrl of Array.from(card.querySelectorAll('button,a,svg,p,span,h1,h2,h3,h4')).filter(vis)) {
 					const br = ctrl.getBoundingClientRect();
 					if (br.left < cr.left - 4 || br.right > cr.right + 4 || br.top < cr.top - 4 || br.bottom > cr.bottom + 4) {
 						outsideControls.push(ctrl.tagName.toLowerCase());
@@ -286,7 +304,7 @@ export async function collectRenderedDomSnapshot(
 				if (m) countLabels.push({ text: t, count: Number(m[1]) });
 			}
 			const emptyOptionalElements: string[] = [];
-			for (const el of Array.from(root.querySelectorAll('.hx-pill,.pill,.badge,.chip,.tag,[data-field]')).filter(vis)) {
+			for (const el of Array.from(root.querySelectorAll('.hx-pill,.pill,.badge,.chip,.tag,.avatar,.circle,.dot,[data-field]')).filter(vis)) {
 				const tag = el.tagName.toLowerCase();
 				if (['input', 'textarea', 'select', 'svg', 'img', 'main', 'ul', 'ol'].includes(tag)) continue;
 				if (txt(el).length > 0 || el.querySelector('svg,img,input,button,article')) continue;
