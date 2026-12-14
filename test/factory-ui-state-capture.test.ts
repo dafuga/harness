@@ -10,6 +10,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
 import {
 	captureAndVerifyUiPlanStates,
+	resolveReachForTarget,
 	type UiStateRenderRequest
 } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCapture';
 import { syntheticPng } from './support/syntheticPng';
@@ -139,6 +140,7 @@ test('fails closed when renderState is missing or plan has no applicable states'
 				targets: [{ part: 'Header', path: header }],
 				codeSha256,
 				planSha256,
+				planCommit,
 				plan: approvedPlan
 			})
 		).rejects.toThrow(/TEST_FACTORY_FAILED: Missing live render callback/);
@@ -185,5 +187,96 @@ test('fails closed when a viewport is missing', async () => {
 				}
 			)
 		).rejects.toThrow(/TEST_FACTORY_FAILED: Missing screenshot proof for Header empty tablet/);
+	});
+});
+
+test('Vault 025618 regression: child VaultRequestCard skips page-owned history reach clicks while HubVaultPage runs them and unowned selectors fail loudly', async () => {
+	const cardPath = 'packages/reports/src/built/components/VaultRequestCard.svelte';
+	const pagePath = 'packages/reports/src/built/pages/HubVaultPage.svelte';
+	const plan = {
+		uiWiring: {
+			bindings: [
+				{ kind: 'field', component: cardPath, selector: 'main .ny-grid', prop: 'request' },
+				{ kind: 'field', component: pagePath, selector: 'ul.ny-grid', prop: 'requests' },
+				{ kind: 'action', component: pagePath, selector: 'button#pg-history', prop: 'history' }
+			],
+			states: [
+				{
+					name: 'populated',
+					when: 'populated',
+					shows: 'pending cards',
+					fixtureProps: {
+						[cardPath]: { request: { id: 'r1', status: 'pending' } },
+						[pagePath]: { requests: [{ id: 'r1', status: 'pending' }] }
+					}
+				},
+				{
+					name: 'history',
+					when: 'history clicked',
+					shows: 'history cards',
+					fixtureProps: {
+						[cardPath]: { request: { id: 'r2', status: 'approved' } },
+						[pagePath]: { requests: [{ id: 'r2', status: 'approved' }] }
+					},
+					reach: { clicks: [{ selector: 'button#pg-history' }] }
+				}
+			]
+		}
+	};
+
+	const historyEntry = plan.uiWiring.states[1] as Record<string, unknown>;
+	expect(resolveReachForTarget(plan, { part: 'VaultRequestCard', path: cardPath }, 'history', historyEntry)).toBe(false);
+	expect(resolveReachForTarget(plan, { part: 'HubVaultPage', path: pagePath }, 'history', historyEntry)).toBe(true);
+
+	// Unowned selector must fail loudly, never skip silently.
+	expect(() =>
+		resolveReachForTarget(plan, { part: 'VaultRequestCard', path: cardPath }, 'history', {
+			name: 'history',
+			reach: { clicks: [{ selector: 'button#pg-nonexistent' }] }
+		})
+	).toThrow(/TEST_FACTORY_FAILED: State "history" reach click selector "button#pg-nonexistent" is not owned by any component/);
+
+	// End-to-end: VaultRequestCard passes history without clicks (no reach passed), while HubVaultPage receives reach and fails if button#pg-history is missing.
+	await withTempDir('ui-state-capture-vault-reach-', async (outDir) => {
+		const seenReach = new Map<string, unknown>();
+		const published = await captureAndVerifyUiPlanStates(
+			{
+				root: outDir,
+				outDir,
+				targets: [
+					{ part: 'VaultRequestCard', path: cardPath },
+					{ part: 'HubVaultPage', path: pagePath }
+				],
+				codeSha256,
+				planSha256,
+				planCommit,
+				plan
+			},
+			{
+				renderState(req) {
+					const ps = req.visualFixture.planState as Record<string, unknown> | undefined;
+					seenReach.set(`${req.target.part}:${req.state}`, ps?.reach);
+					const shots = req.viewports.map((vp) => {
+						const raw = syntheticPng(vp.width, vp.height);
+						const bytes = ps?.reach ? Buffer.concat([raw, Buffer.from(req.state)]) : raw;
+						return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+					});
+					saveUiPart(req.outDir, shots, {
+						part: req.target.part,
+						target: req.target.path,
+						planSha256: req.planSha256,
+						codeSha256: req.codeSha256,
+						state: req.state,
+						buildId: req.buildId,
+						projectId: req.projectId,
+						capturedAt: new Date().toISOString(),
+						capturedHost: UI_SCREENSHOT_HOST
+					});
+				}
+			}
+		);
+		expect(seenReach.get('VaultRequestCard:history')).toBeUndefined();
+		expect(seenReach.get('HubVaultPage:history')).toEqual({ clicks: [{ selector: 'button#pg-history' }] });
+		expect(published.entries.length).toBe(12);
 	});
 });

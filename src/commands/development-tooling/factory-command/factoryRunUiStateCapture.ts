@@ -131,6 +131,61 @@ function isChildNotRenderedInState(
 	return values.length > 0 && values.every((v) => v === null || v === undefined);
 }
 
+function planBindings(plan: unknown): Array<{ selector: string; component: string }> {
+	if (!isRecord(plan)) return [];
+	const raw = isRecord(plan['uiWiring']) ? plan['uiWiring']['bindings'] : plan['bindings'];
+	if (!Array.isArray(raw)) return [];
+	return raw
+		.filter((b): b is Record<string, unknown> => isRecord(b) && typeof b['selector'] === 'string' && typeof b['component'] === 'string')
+		.map((b) => ({ selector: String(b['selector']), component: String(b['component']) }));
+}
+
+function bindingMatchesSelector(bindingSelector: string, targetSelector: string): boolean {
+	const want = targetSelector.trim();
+	if (!want) return false;
+	if (bindingSelector.trim() === want) return true;
+	return bindingSelector.split(',').some((part) => part.trim() === want);
+}
+
+/**
+ * Determine whether a state's reach sequence applies to `target`.
+ * - If any reach click selector is not owned by ANY component in uiWiring.bindings, fail loudly.
+ * - Pages run reach steps for their own and child-owned selectors.
+ * - Child components run reach steps ONLY when every click selector is owned by that component.
+ */
+export function resolveReachForTarget(
+	plan: unknown,
+	target: Pick<UiScreenshotGateTarget, 'part' | 'path'>,
+	state: string,
+	entry: Record<string, unknown> | undefined
+): boolean {
+	const reach = entry && isRecord(entry['reach']) ? entry['reach'] : undefined;
+	if (!reach) return false;
+	const rawClicks = Array.isArray(reach['clicks'])
+		? reach['clicks']
+		: Array.isArray(reach['steps'])
+			? reach['steps']
+			: [];
+	const selectors = rawClicks
+		.filter((c): c is Record<string, unknown> => isRecord(c))
+		.map((c) => (typeof c['selector'] === 'string' ? c['selector'] : typeof c['click'] === 'string' ? c['click'] : '').trim())
+		.filter(Boolean);
+	if (!selectors.length) return true;
+	const bindings = planBindings(plan);
+	if (!bindings.length) return true;
+	const ownersPerSelector = selectors.map((sel) => ({
+		sel,
+		owners: [...new Set(bindings.filter((b) => bindingMatchesSelector(b.selector, sel)).map((b) => b.component))]
+	}));
+	for (const { sel, owners } of ownersPerSelector) {
+		if (!owners.length) {
+			fail(`State "${state}" reach click selector "${sel}" is not owned by any component in uiWiring.bindings`);
+		}
+	}
+	if (uiScreenshotTargetKind(target.path) === 'page') return true;
+	return ownersPerSelector.every(({ owners }) => owners.includes(target.path));
+}
+
 function buildStateFixture(
 	input: UiStateCaptureInput,
 	target: UiScreenshotGateTarget,
@@ -143,6 +198,15 @@ function buildStateFixture(
 			? input.visualFixtures[state]
 			: {};
 	const entry = entries.get(state);
+	let planState: Record<string, unknown> | undefined;
+	if (entry) {
+		if (isRecord(entry['reach']) && !resolveReachForTarget(input.plan, target, state, entry)) {
+			const { reach: _omitted, ...rest } = entry;
+			planState = rest;
+		} else {
+			planState = { ...entry };
+		}
+	}
 	return {
 		...base,
 		...perState,
@@ -150,7 +214,7 @@ function buildStateFixture(
 		part: target.part,
 		target: target.path,
 		planSha256: input.planSha256,
-		...(entry ? { planState: { ...entry } } : {})
+		...(planState ? { planState } : {})
 	};
 }
 
@@ -367,6 +431,7 @@ export async function captureAndVerifyUiPlanStates(
 		for (const state of applicableByTarget.get(target.part) ?? []) {
 			if (state === 'populated') continue;
 			const entry = entries.get(state);
+			if (!resolveReachForTarget(input.plan, target, state, entry)) continue;
 			const reach = entry && isRecord(entry['reach']) ? entry['reach'] : undefined;
 			const clicks = reach
 				? Array.isArray(reach['clicks'])
