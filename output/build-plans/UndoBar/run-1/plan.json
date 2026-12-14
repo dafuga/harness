@@ -64,6 +64,104 @@
         "module": "output/built-factories/ui-local/steps/undo-click/undo-click.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn",
+        "label": "Button label",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "label",
+        "factory": "ui-local",
+        "step": "btn-label",
+        "port": "label",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-label/btn-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn[data-variant]",
+        "label": "Button variant (primary/secondary/destructive/link)",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "variant",
+        "factory": "ui-local",
+        "step": "btn-variant",
+        "port": "variant",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-variant/btn-variant.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn[data-busy]",
+        "label": "Busy label while in flight",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "busyLabel",
+        "factory": "ui-local",
+        "step": "btn-busy",
+        "port": "busyLabel",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-busy/btn-busy.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "p.ab-reason",
+        "label": "Disabled reason text",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "disabledReason",
+        "factory": "ui-local",
+        "step": "btn-reason",
+        "port": "disabledReason",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-reason/btn-reason.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "a.ab-btn--link",
+        "label": "Optional external href (via linkSegments)",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "href",
+        "factory": "ui-local",
+        "step": "btn-href",
+        "port": "href",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-href/btn-href.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn[aria-label]",
+        "label": "Accessible name (required when label has no letters, e.g. \"Back\", \"Close chat\")",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "ariaLabel",
+        "factory": "ui-local",
+        "step": "btn-aria-label",
+        "port": "ariaLabel",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-aria-label/btn-aria-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.ab-btn",
+        "label": "Click handler",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "onClick",
+        "factory": "ui-local",
+        "step": "btn-click",
+        "port": "onClick",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-click/btn-click.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -75,6 +173,21 @@
         "fields": [
           "message -> ui-local.undo-msg",
           "state -> ui-local.undo-state"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "actions": [
+          "onClick -> ui-local.btn-click"
+        ],
+        "fields": [
+          "label -> ui-local.btn-label",
+          "variant -> ui-local.btn-variant",
+          "busyLabel -> ui-local.btn-busy",
+          "disabledReason -> ui-local.btn-reason",
+          "href -> ui-local.btn-href",
+          "ariaLabel -> ui-local.btn-aria-label"
         ],
         "missingFactories": []
       }
