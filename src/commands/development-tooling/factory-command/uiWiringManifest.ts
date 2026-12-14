@@ -6,6 +6,7 @@ import { gallerySpecFor } from './uiWiringGallery';
 import { collectionSpecFor, correctCollectionBindings } from './uiWiringCollections';
 import { correctNeedsBindings, isNeedsAnswerTarget } from './uiWiringNeedsCommand';
 import { needsAnswerCanonicalReach } from './uiWiringNeedsStates';
+import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
 import { z } from 'zod';
 import { canonicalSelectorId, isDestructiveStepMatch, isMetaFactory } from './uiWiringGuard';
 import { resolveStepApiRequest } from './uiWiringApi';
@@ -128,6 +129,7 @@ function normalizeState(raw: unknown, root: string, target: string) {
 const stateKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function mergeStates(root: string, target: string, raw: unknown, fallback: ReturnType<typeof proposeUiWiring>['states']) {
+	if (isFeedbackWidgetTarget(target)) return feedbackWidgetStates();
 	const rawStates = Array.isArray(raw)
 		? raw.map((item) => normalizeState(item, root, target)).filter((s) => s !== undefined)
 		: [];
