@@ -45,11 +45,28 @@ function collectTitles(value: unknown, out: string[] = []): string[] {
 	return out;
 }
 
-/** Verify that states or fixture titles naming an item count ("3 tiles", "7-day", "3 options") actually supply that many items in fixtureProps. */
+const BUILDER_JARGON_RE = /\b(?:iso\s+dates?|derived\s+from|fixture\s+props?|ui-local|sample\s+fixture)\b/i;
+
+function collectBuilderJargon(value: unknown, stateName: string, out: string[]): void {
+	if (typeof value === 'string') {
+		const m = BUILDER_JARGON_RE.exec(value);
+		if (m) out.push(`State "${stateName}" sample data contains builder-note jargon "${m[0]}" (use user-facing copy)`);
+		return;
+	}
+	if (Array.isArray(value)) {
+		for (const item of value) collectBuilderJargon(item, stateName, out);
+		return;
+	}
+	if (!value || typeof value !== 'object') return;
+	for (const v of Object.values(value as Record<string, unknown>)) collectBuilderJargon(v, stateName, out);
+}
+
+/** Verify that states or fixture titles naming an item count ("3 tiles", "7-day", "3 options") actually supply that many items in fixtureProps, and refuse builder-note jargon in visible sample strings. */
 export function collectCountParityIssues(plan: Pick<PlanShape, 'states'>): string[] {
 	const issues: string[] = [];
 	for (const st of plan.states ?? []) {
 		if (st.notApplicable || !st.fixtureProps) continue;
+		collectBuilderJargon(st.fixtureProps, st.name, issues);
 		const arrays = collectArrays(st.fixtureProps);
 		if (arrays.length === 0) continue;
 		const texts = [st.when ?? '', st.shows ?? '', ...collectTitles(st.fixtureProps)].join(' | ');

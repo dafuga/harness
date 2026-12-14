@@ -38,6 +38,18 @@ describe('uiWiringCountParity preflight rule', () => {
 		expect(issues[0]).toMatch(/3 tiles.*only 1/);
 	});
 
+	test('rejects builder-note jargon like "Derived from ISO dates in data" in sample fixtureProps', () => {
+		const issues = collectCountParityIssues({
+			states: [{
+				name: 'expanded',
+				when: '7-day forecast expanded',
+				fixtureProps: { 'WeatherCard.svelte': { card: { subtitle: 'Derived from ISO dates in data', days: [1, 2, 3, 4, 5, 6, 7] } } }
+			}]
+		});
+		expect(issues.length).toBeGreaterThan(0);
+		expect(issues[0]).toMatch(/builder-note jargon/i);
+	});
+
 	test('passes when counts match or when "Showing 2 of 6" is explicit', () => {
 		const issues = collectCountParityIssues({
 			states: [
