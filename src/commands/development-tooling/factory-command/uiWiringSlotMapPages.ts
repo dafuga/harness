@@ -127,9 +127,9 @@ function chiefWidgetSlotMap(bindings: readonly BindingLike[]): ComponentSlotMap 
 		tileVariantField: 'computers[0].online',
 		slots: [
 			{ selector: 'header.cos-widget-header .cos-actor', kind: 'label', droppedReason: 'Do not show signed-in person in header as computer owner' },
-			{ selector: 'span.cos-widget-status', kind: 'meta', label: 'Computer · linked/offline; .cos-status-dot green ONLY when online', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
-			{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', label: 'Day divider ("Today", "Dec 13"), formatted via timeLabel', source: 'messages[0].time', formatter: 'timeLabel' },
-			{ selector: 'div.cos-status-banner', kind: 'meta', label: 'Sample/sent/error banner above composer (always visible)', source: 'sampleMode | loadError' },
+			{ selector: 'span.cos-widget-status', kind: 'meta', label: 'Computer · linked/offline (with Sample mark in sampleMode); .cos-status-dot green ONLY when online and not sampleMode', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
+			{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', label: 'Day divider as a date in Europe/Lisbon ("Today", "Dec 14", not HH:MM), formatted via timeLabel', source: 'messages[0].time', formatter: 'timeLabel' },
+			{ selector: 'div.cos-status-banner', kind: 'meta', label: 'Sample/queued/sent/refused/unconfirmed/error banner above composer (always visible when active)', source: 'sampleMode | loadError', optional: true },
 			{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff', optional: true },
 			{ selector: 'button.cos-send-btn', kind: 'button', source: 'fixed:Send' }
 		]

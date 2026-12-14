@@ -99,8 +99,9 @@ function correctChiefBindings<T extends PlanRow>(spec: HubSpec, comp: string, ro
 		{ kind: 'action', selector: 'textarea.cos-composer-input', label: 'Edit message draft', component: comp, prop: 'onDraftChange', factory: 'ui-local', step: 'onDraftChange', port: 'onDraftChange', apiRequest: 'local only' },
 		{ kind: 'field', selector: 'textarea.cos-composer-input', label: 'Message draft', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft', apiRequest: 'local only' },
 		{ kind: 'field', selector: 'section.cos-widget, aside.cos-widget, div.cos-widget', label: 'Sample mode flag', component: comp, prop: 'sampleMode', factory: 'ui-local', step: 'sampleMode', port: 'sampleMode', apiRequest: 'local only' },
-		{ kind: 'field', selector: 'div.cos-messages', label: 'Conversation loading flag', component: comp, prop: 'loading', factory: 'ui-local', step: 'loading', port: 'loading', apiRequest: 'local only' },
-		{ kind: 'field', selector: 'div.cos-messages', label: 'Conversation load error', component: comp, prop: 'loadError', factory: 'ui-local', step: 'loadError', port: 'loadError', apiRequest: 'local only' }
+		{ kind: 'field', selector: 'div.cos-status-banner[data-status="loading"]', label: 'Conversation loading flag', component: comp, prop: 'loading', factory: 'ui-local', step: 'loading', port: 'loading', apiRequest: 'local only' },
+		{ kind: 'field', selector: 'div.cos-status-banner[data-status="error"]', label: 'Conversation load error', component: comp, prop: 'loadError', factory: 'ui-local', step: 'loadError', port: 'loadError', apiRequest: 'local only' },
+		{ kind: 'action', selector: 'button.cos-retry-btn', label: 'Retry loading chat', component: comp, prop: 'onRetry', factory: 'ui-local', step: 'onRetry', port: 'onRetry', apiRequest: 'local only' }
 	]);
 }
 
