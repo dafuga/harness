@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "ProjectFactoryDetail",
   "kind": "page",
-  "model": "gemini-4-hydrogen:medium",
+  "model": "muse-ember-1.1:medium",
   "parts": [
     "ProjectFactoryDetail",
     "PageHeading"
@@ -11,7 +11,7 @@
     {
       "path": "src/pages/ProjectFactoryDetail.svelte",
       "componentName": "ProjectFactoryDetail",
-      "content": "ProjectFactoryDetail\npart -> ReadPartDetail.read-part-detail\nfactories -> route /projects/:id/parts/factories\nStates: populated, empty, loading, error, disabled, offline, pending approval",
+      "content": "ProjectFactoryDetail\npart -> ReadPartDetail.read-part-detail\ncomponents -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nfactories2 -> route /projects/:id/parts/factories\nharness -> route /projects/:id\nopenConsumer -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "ProjectFactoryDetail",
       "sharedDependencies": [
         "PageHeading"
@@ -22,7 +22,7 @@
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, disabled, offline, pending approval",
+      "content": "PageHeading\ntitle -> ReadPartDetail.read-part-detail\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -30,8 +30,48 @@
     "version": 1,
     "target": "ProjectFactoryDetail",
     "kind": "page",
-    "model": "gemini-4-hydrogen:medium",
+    "model": "muse-ember-1.1:medium",
     "inventory": [
+      {
+        "kind": "action",
+        "selector": "nav.ex-crumb a:nth-of-type(1)",
+        "label": "nav.ex-crumb a:nth-of-type(1)"
+      },
+      {
+        "kind": "action",
+        "selector": "nav.ex-crumb a:nth-of-type(2)",
+        "label": "nav.ex-crumb a:nth-of-type(2)"
+      },
+      {
+        "kind": "action",
+        "selector": "nav.ex-crumb a:nth-of-type(3)",
+        "label": "nav.ex-crumb a:nth-of-type(3)"
+      },
+      {
+        "kind": "action",
+        "selector": "nav.ex-crumb a:nth-of-type(4)",
+        "label": "nav.ex-crumb a:nth-of-type(4)"
+      },
+      {
+        "kind": "action",
+        "selector": "nav.ex-tabs a:nth-of-type(1)",
+        "label": "nav.ex-tabs a:nth-of-type(1)"
+      },
+      {
+        "kind": "action",
+        "selector": "nav.ex-tabs a:nth-of-type(2)",
+        "label": "nav.ex-tabs a:nth-of-type(2)"
+      },
+      {
+        "kind": "action",
+        "selector": "nav.ex-tabs a:nth-of-type(3)",
+        "label": "nav.ex-tabs a:nth-of-type(3)"
+      },
+      {
+        "kind": "action",
+        "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+        "label": "section[aria-labelledby=\"consumers-h\"] li a"
+      },
       {
         "kind": "action",
         "selector": "a.active",
@@ -39,19 +79,69 @@
       },
       {
         "kind": "route",
-        "selector": "a.active",
+        "selector": "nav.ex-crumb a:nth-of-type(1)",
+        "label": "Projects"
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(2)",
+        "label": "Harness"
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(3)",
+        "label": "Parts"
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(4)",
         "label": "Factories"
       },
       {
+        "kind": "route",
+        "selector": "nav.ex-tabs a:nth-of-type(1)",
+        "label": "Pages"
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-tabs a:nth-of-type(2)",
+        "label": "Components"
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-tabs a:nth-of-type(3)",
+        "label": "Factories"
+      },
+      {
+        "kind": "route",
+        "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+        "label": "Open consumer"
+      },
+      {
         "kind": "field",
-        "selector": "main",
+        "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
         "label": "part"
       }
     ],
     "bindings": [
       {
         "kind": "route",
-        "selector": "a.active",
+        "selector": "nav.ex-tabs a:nth-of-type(2)",
+        "label": "Components",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "components",
+        "factory": "route",
+        "step": "/projects/:id/parts/components",
+        "port": "navigate",
+        "route": "/projects/:id/parts/components",
+        "apiRequest": "local only",
+        "module": "route /projects/:id/parts/components",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(4)",
         "label": "Factories",
         "component": "src/pages/ProjectFactoryDetail.svelte",
         "prop": "factories",
@@ -65,8 +155,98 @@
         "definitionSha256": null
       },
       {
+        "kind": "route",
+        "selector": "nav.ex-tabs a:nth-of-type(3)",
+        "label": "Factories",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "factories2",
+        "factory": "route",
+        "step": "/projects/:id/parts/factories",
+        "port": "navigate",
+        "route": "/projects/:id/parts/factories",
+        "apiRequest": "local only",
+        "module": "route /projects/:id/parts/factories",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(2)",
+        "label": "Harness",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "harness",
+        "factory": "route",
+        "step": "/projects/:id",
+        "port": "navigate",
+        "route": "/projects/:id",
+        "apiRequest": "local only",
+        "module": "route /projects/:id",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "route",
+        "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+        "label": "Open consumer",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "openConsumer",
+        "factory": "route",
+        "step": "/projects/:id/parts/pages/:partid",
+        "port": "navigate",
+        "route": "/projects/:id/parts/pages/:partid",
+        "apiRequest": "local only",
+        "module": "route /projects/:id/parts/pages/:partid",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-tabs a:nth-of-type(1)",
+        "label": "Pages",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "pages",
+        "factory": "route",
+        "step": "/projects/:id/parts/pages",
+        "port": "navigate",
+        "route": "/projects/:id/parts/pages",
+        "apiRequest": "local only",
+        "module": "route /projects/:id/parts/pages",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(3)",
+        "label": "Parts",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "parts",
+        "factory": "route",
+        "step": "/projects/:id/parts",
+        "port": "navigate",
+        "route": "/projects/:id/parts",
+        "apiRequest": "local only",
+        "module": "route /projects/:id/parts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "route",
+        "selector": "nav.ex-crumb a:nth-of-type(1)",
+        "label": "Projects",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "projects",
+        "factory": "route",
+        "step": "/projects",
+        "port": "navigate",
+        "route": "/projects",
+        "apiRequest": "local only",
+        "module": "route /projects",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
         "kind": "field",
-        "selector": "main",
+        "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
         "label": "part",
         "component": "src/pages/ProjectFactoryDetail.svelte",
         "prop": "part",
@@ -84,20 +264,27 @@
         "label": "PageHeading",
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
-        "factory": "ui-local",
-        "step": "title",
-        "port": "title",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/title/title.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "factory": "ReadPartDetail",
+        "step": "read-part-detail",
+        "port": "part",
+        "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
+        "module": "output/built-factories/ReadPartDetail/steps/read-part-detail/read-part-detail.ts",
+        "moduleSha256": "d668cb9ade124ef1e07fa0d7e24f2ff521626612e14329f477ce3327ce7619a5",
+        "definitionSha256": "fcb2e29a00a114fbc6edb13d0e2aadca290fd10003dc6131fd79c281efe65c8e"
       }
     ],
     "components": [
       {
         "component": "src/pages/ProjectFactoryDetail.svelte",
         "actions": [
-          "factories -> route /projects/:id/parts/factories"
+          "components -> route /projects/:id/parts/components",
+          "factories -> route /projects/:id/parts/factories",
+          "factories2 -> route /projects/:id/parts/factories",
+          "harness -> route /projects/:id",
+          "openConsumer -> route /projects/:id/parts/pages/:partid",
+          "pages -> route /projects/:id/parts/pages",
+          "parts -> route /projects/:id/parts",
+          "projects -> route /projects"
         ],
         "fields": [
           "part -> ReadPartDetail.read-part-detail"
@@ -108,7 +295,7 @@
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
-          "title -> ui-local.title"
+          "title -> ReadPartDetail.read-part-detail"
         ],
         "missingFactories": []
       }
@@ -126,8 +313,29 @@
           {
             "index": 1,
             "kind": "route",
+            "label": "Components",
+            "selector": "nav.ex-tabs a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "components",
+            "factory": "route",
+            "step": "/projects/:id/parts/components",
+            "port": "navigate",
+            "route": "/projects/:id/parts/components",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Components",
+            "box": {
+              "x": 239,
+              "y": 58,
+              "width": 90,
+              "height": 40
+            }
+          },
+          {
+            "index": 2,
+            "kind": "route",
             "label": "Factories",
-            "selector": "a.active",
+            "selector": "nav.ex-crumb a:nth-of-type(4)",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "factories",
             "factory": "route",
@@ -136,6 +344,28 @@
             "route": "/projects/:id/parts/factories",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Factories",
+            "box": {
+              "x": 356,
+              "y": 28,
+              "width": 56,
+              "height": 16
+            }
+          },
+          {
+            "index": 3,
+            "kind": "route",
+            "label": "Factories",
+            "selector": "nav.ex-tabs a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "factories2",
+            "factory": "route",
+            "step": "/projects/:id/parts/factories",
+            "port": "navigate",
+            "route": "/projects/:id/parts/factories",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Factories",
             "box": {
               "x": 357,
               "y": 58,
@@ -144,10 +374,115 @@
             }
           },
           {
-            "index": 2,
+            "index": 4,
+            "kind": "route",
+            "label": "Harness",
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "harness",
+            "factory": "route",
+            "step": "/projects/:id",
+            "port": "navigate",
+            "route": "/projects/:id",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Harness",
+            "box": {
+              "x": 235,
+              "y": 28,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 5,
+            "kind": "route",
+            "label": "Open consumer",
+            "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "openConsumer",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages/:partid",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages/:partid",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Project tasks page",
+            "box": {
+              "x": 207,
+              "y": 831,
+              "width": 121,
+              "height": 16
+            }
+          },
+          {
+            "index": 6,
+            "kind": "route",
+            "label": "Pages",
+            "selector": "nav.ex-tabs a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "pages",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Pages",
+            "box": {
+              "x": 166,
+              "y": 58,
+              "width": 45,
+              "height": 40
+            }
+          },
+          {
+            "index": 7,
+            "kind": "route",
+            "label": "Parts",
+            "selector": "nav.ex-crumb a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "parts",
+            "factory": "route",
+            "step": "/projects/:id/parts",
+            "port": "navigate",
+            "route": "/projects/:id/parts",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Parts",
+            "box": {
+              "x": 305,
+              "y": 28,
+              "width": 31,
+              "height": 16
+            }
+          },
+          {
+            "index": 8,
+            "kind": "route",
+            "label": "Projects",
+            "selector": "nav.ex-crumb a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projects",
+            "factory": "route",
+            "step": "/projects",
+            "port": "navigate",
+            "route": "/projects",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects",
+            "box": {
+              "x": 166,
+              "y": 28,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 9,
             "kind": "field",
             "label": "part",
-            "selector": "main",
+            "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "part",
             "factory": "ReadPartDetail",
@@ -155,6 +490,7 @@
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
             "box": {
               "x": 0,
               "y": 0,
@@ -163,17 +499,18 @@
             }
           },
           {
-            "index": 3,
+            "index": 10,
             "kind": "field",
             "label": "PageHeading",
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadPartDetail",
+            "step": "read-part-detail",
+            "port": "part",
+            "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "ReadTasks",
             "box": {
               "x": 166,
               "y": 126,
@@ -588,8 +925,29 @@
           {
             "index": 1,
             "kind": "route",
+            "label": "Components",
+            "selector": "nav.ex-tabs a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "components",
+            "factory": "route",
+            "step": "/projects/:id/parts/components",
+            "port": "navigate",
+            "route": "/projects/:id/parts/components",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Components",
+            "box": {
+              "x": 239,
+              "y": 58,
+              "width": 90,
+              "height": 40
+            }
+          },
+          {
+            "index": 2,
+            "kind": "route",
             "label": "Factories",
-            "selector": "a.active",
+            "selector": "nav.ex-crumb a:nth-of-type(4)",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "factories",
             "factory": "route",
@@ -598,6 +956,28 @@
             "route": "/projects/:id/parts/factories",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Factories",
+            "box": {
+              "x": 356,
+              "y": 28,
+              "width": 56,
+              "height": 16
+            }
+          },
+          {
+            "index": 3,
+            "kind": "route",
+            "label": "Factories",
+            "selector": "nav.ex-tabs a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "factories2",
+            "factory": "route",
+            "step": "/projects/:id/parts/factories",
+            "port": "navigate",
+            "route": "/projects/:id/parts/factories",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Factories",
             "box": {
               "x": 357,
               "y": 58,
@@ -606,10 +986,115 @@
             }
           },
           {
-            "index": 2,
+            "index": 4,
+            "kind": "route",
+            "label": "Harness",
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "harness",
+            "factory": "route",
+            "step": "/projects/:id",
+            "port": "navigate",
+            "route": "/projects/:id",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Harness",
+            "box": {
+              "x": 235,
+              "y": 28,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 5,
+            "kind": "route",
+            "label": "Open consumer",
+            "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "openConsumer",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages/:partid",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages/:partid",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Project tasks page",
+            "box": {
+              "x": 207,
+              "y": 831,
+              "width": 121,
+              "height": 16
+            }
+          },
+          {
+            "index": 6,
+            "kind": "route",
+            "label": "Pages",
+            "selector": "nav.ex-tabs a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "pages",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Pages",
+            "box": {
+              "x": 166,
+              "y": 58,
+              "width": 45,
+              "height": 40
+            }
+          },
+          {
+            "index": 7,
+            "kind": "route",
+            "label": "Parts",
+            "selector": "nav.ex-crumb a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "parts",
+            "factory": "route",
+            "step": "/projects/:id/parts",
+            "port": "navigate",
+            "route": "/projects/:id/parts",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Parts",
+            "box": {
+              "x": 305,
+              "y": 28,
+              "width": 31,
+              "height": 16
+            }
+          },
+          {
+            "index": 8,
+            "kind": "route",
+            "label": "Projects",
+            "selector": "nav.ex-crumb a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projects",
+            "factory": "route",
+            "step": "/projects",
+            "port": "navigate",
+            "route": "/projects",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects",
+            "box": {
+              "x": 166,
+              "y": 28,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 9,
             "kind": "field",
             "label": "part",
-            "selector": "main",
+            "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "part",
             "factory": "ReadPartDetail",
@@ -617,6 +1102,7 @@
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
             "box": {
               "x": 0,
               "y": 0,
@@ -1035,11 +1521,12 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadPartDetail",
+            "step": "read-part-detail",
+            "port": "part",
+            "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "ReadTasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -1075,8 +1562,29 @@
           {
             "index": 1,
             "kind": "route",
+            "label": "Components",
+            "selector": "nav.ex-tabs a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "components",
+            "factory": "route",
+            "step": "/projects/:id/parts/components",
+            "port": "navigate",
+            "route": "/projects/:id/parts/components",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Components",
+            "box": {
+              "x": 117,
+              "y": 52,
+              "width": 90,
+              "height": 40
+            }
+          },
+          {
+            "index": 2,
+            "kind": "route",
             "label": "Factories",
-            "selector": "a.active",
+            "selector": "nav.ex-crumb a:nth-of-type(4)",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "factories",
             "factory": "route",
@@ -1085,6 +1593,28 @@
             "route": "/projects/:id/parts/factories",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Factories",
+            "box": {
+              "x": 238,
+              "y": 24,
+              "width": 56,
+              "height": 16
+            }
+          },
+          {
+            "index": 3,
+            "kind": "route",
+            "label": "Factories",
+            "selector": "nav.ex-tabs a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "factories2",
+            "factory": "route",
+            "step": "/projects/:id/parts/factories",
+            "port": "navigate",
+            "route": "/projects/:id/parts/factories",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Factories",
             "box": {
               "x": 231,
               "y": 52,
@@ -1093,10 +1623,115 @@
             }
           },
           {
-            "index": 2,
+            "index": 4,
+            "kind": "route",
+            "label": "Harness",
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "harness",
+            "factory": "route",
+            "step": "/projects/:id",
+            "port": "navigate",
+            "route": "/projects/:id",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Harness",
+            "box": {
+              "x": 117,
+              "y": 24,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 5,
+            "kind": "route",
+            "label": "Open consumer",
+            "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "openConsumer",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages/:partid",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages/:partid",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Project tasks page",
+            "box": {
+              "x": 87,
+              "y": 862,
+              "width": 121,
+              "height": 16
+            }
+          },
+          {
+            "index": 6,
+            "kind": "route",
+            "label": "Pages",
+            "selector": "nav.ex-tabs a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "pages",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Pages",
+            "box": {
+              "x": 48,
+              "y": 52,
+              "width": 45,
+              "height": 40
+            }
+          },
+          {
+            "index": 7,
+            "kind": "route",
+            "label": "Parts",
+            "selector": "nav.ex-crumb a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "parts",
+            "factory": "route",
+            "step": "/projects/:id/parts",
+            "port": "navigate",
+            "route": "/projects/:id/parts",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Parts",
+            "box": {
+              "x": 187,
+              "y": 24,
+              "width": 31,
+              "height": 16
+            }
+          },
+          {
+            "index": 8,
+            "kind": "route",
+            "label": "Projects",
+            "selector": "nav.ex-crumb a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projects",
+            "factory": "route",
+            "step": "/projects",
+            "port": "navigate",
+            "route": "/projects",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects",
+            "box": {
+              "x": 48,
+              "y": 24,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 9,
             "kind": "field",
             "label": "part",
-            "selector": "main",
+            "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "part",
             "factory": "ReadPartDetail",
@@ -1104,6 +1739,7 @@
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
             "box": {
               "x": 0,
               "y": 0,
@@ -1112,17 +1748,18 @@
             }
           },
           {
-            "index": 3,
+            "index": 10,
             "kind": "field",
             "label": "PageHeading",
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadPartDetail",
+            "step": "read-part-detail",
+            "port": "part",
+            "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "ReadTasks",
             "box": {
               "x": 48,
               "y": 116,
@@ -1573,8 +2210,29 @@
           {
             "index": 1,
             "kind": "route",
+            "label": "Components",
+            "selector": "nav.ex-tabs a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "components",
+            "factory": "route",
+            "step": "/projects/:id/parts/components",
+            "port": "navigate",
+            "route": "/projects/:id/parts/components",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Components",
+            "box": {
+              "x": 117,
+              "y": 52,
+              "width": 90,
+              "height": 40
+            }
+          },
+          {
+            "index": 2,
+            "kind": "route",
             "label": "Factories",
-            "selector": "a.active",
+            "selector": "nav.ex-crumb a:nth-of-type(4)",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "factories",
             "factory": "route",
@@ -1583,6 +2241,28 @@
             "route": "/projects/:id/parts/factories",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Factories",
+            "box": {
+              "x": 238,
+              "y": 24,
+              "width": 56,
+              "height": 16
+            }
+          },
+          {
+            "index": 3,
+            "kind": "route",
+            "label": "Factories",
+            "selector": "nav.ex-tabs a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "factories2",
+            "factory": "route",
+            "step": "/projects/:id/parts/factories",
+            "port": "navigate",
+            "route": "/projects/:id/parts/factories",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Factories",
             "box": {
               "x": 231,
               "y": 52,
@@ -1591,10 +2271,115 @@
             }
           },
           {
-            "index": 2,
+            "index": 4,
+            "kind": "route",
+            "label": "Harness",
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "harness",
+            "factory": "route",
+            "step": "/projects/:id",
+            "port": "navigate",
+            "route": "/projects/:id",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Harness",
+            "box": {
+              "x": 117,
+              "y": 24,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 5,
+            "kind": "route",
+            "label": "Open consumer",
+            "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "openConsumer",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages/:partid",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages/:partid",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Project tasks page",
+            "box": {
+              "x": 87,
+              "y": 862,
+              "width": 121,
+              "height": 16
+            }
+          },
+          {
+            "index": 6,
+            "kind": "route",
+            "label": "Pages",
+            "selector": "nav.ex-tabs a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "pages",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Pages",
+            "box": {
+              "x": 48,
+              "y": 52,
+              "width": 45,
+              "height": 40
+            }
+          },
+          {
+            "index": 7,
+            "kind": "route",
+            "label": "Parts",
+            "selector": "nav.ex-crumb a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "parts",
+            "factory": "route",
+            "step": "/projects/:id/parts",
+            "port": "navigate",
+            "route": "/projects/:id/parts",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Parts",
+            "box": {
+              "x": 187,
+              "y": 24,
+              "width": 31,
+              "height": 16
+            }
+          },
+          {
+            "index": 8,
+            "kind": "route",
+            "label": "Projects",
+            "selector": "nav.ex-crumb a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projects",
+            "factory": "route",
+            "step": "/projects",
+            "port": "navigate",
+            "route": "/projects",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects",
+            "box": {
+              "x": 48,
+              "y": 24,
+              "width": 50,
+              "height": 16
+            }
+          },
+          {
+            "index": 9,
             "kind": "field",
             "label": "part",
-            "selector": "main",
+            "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "part",
             "factory": "ReadPartDetail",
@@ -1602,6 +2387,7 @@
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
             "box": {
               "x": 0,
               "y": 0,
@@ -2056,11 +2842,12 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadPartDetail",
+            "step": "read-part-detail",
+            "port": "part",
+            "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "ReadTasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -2096,8 +2883,29 @@
           {
             "index": 1,
             "kind": "route",
+            "label": "Components",
+            "selector": "nav.ex-tabs a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "components",
+            "factory": "route",
+            "step": "/projects/:id/parts/components",
+            "port": "navigate",
+            "route": "/projects/:id/parts/components",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Components",
+            "box": {
+              "x": 85,
+              "y": 64,
+              "width": 110,
+              "height": 44
+            }
+          },
+          {
+            "index": 2,
+            "kind": "route",
             "label": "Factories",
-            "selector": "a.active",
+            "selector": "nav.ex-crumb a:nth-of-type(4)",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "factories",
             "factory": "route",
@@ -2106,6 +2914,28 @@
             "route": "/projects/:id/parts/factories",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Factories",
+            "box": {
+              "x": 206,
+              "y": 14,
+              "width": 60,
+              "height": 44
+            }
+          },
+          {
+            "index": 3,
+            "kind": "route",
+            "label": "Factories",
+            "selector": "nav.ex-tabs a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "factories2",
+            "factory": "route",
+            "step": "/projects/:id/parts/factories",
+            "port": "navigate",
+            "route": "/projects/:id/parts/factories",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Factories",
             "box": {
               "x": 199,
               "y": 64,
@@ -2114,10 +2944,115 @@
             }
           },
           {
-            "index": 2,
+            "index": 4,
+            "kind": "route",
+            "label": "Harness",
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "harness",
+            "factory": "route",
+            "step": "/projects/:id",
+            "port": "navigate",
+            "route": "/projects/:id",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Harness",
+            "box": {
+              "x": 85,
+              "y": 14,
+              "width": 54,
+              "height": 44
+            }
+          },
+          {
+            "index": 5,
+            "kind": "route",
+            "label": "Open consumer",
+            "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "openConsumer",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages/:partid",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages/:partid",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Project tasks page",
+            "box": {
+              "x": 51,
+              "y": 1776,
+              "width": 121,
+              "height": 44
+            }
+          },
+          {
+            "index": 6,
+            "kind": "route",
+            "label": "Pages",
+            "selector": "nav.ex-tabs a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "pages",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Pages",
+            "box": {
+              "x": 16,
+              "y": 64,
+              "width": 65,
+              "height": 44
+            }
+          },
+          {
+            "index": 7,
+            "kind": "route",
+            "label": "Parts",
+            "selector": "nav.ex-crumb a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "parts",
+            "factory": "route",
+            "step": "/projects/:id/parts",
+            "port": "navigate",
+            "route": "/projects/:id/parts",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Parts",
+            "box": {
+              "x": 155,
+              "y": 14,
+              "width": 35,
+              "height": 44
+            }
+          },
+          {
+            "index": 8,
+            "kind": "route",
+            "label": "Projects",
+            "selector": "nav.ex-crumb a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projects",
+            "factory": "route",
+            "step": "/projects",
+            "port": "navigate",
+            "route": "/projects",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects",
+            "box": {
+              "x": 16,
+              "y": 14,
+              "width": 54,
+              "height": 44
+            }
+          },
+          {
+            "index": 9,
             "kind": "field",
             "label": "part",
-            "selector": "main",
+            "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "part",
             "factory": "ReadPartDetail",
@@ -2125,6 +3060,7 @@
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. Step Inputs ",
             "box": {
               "x": 0,
               "y": 0,
@@ -2133,17 +3069,18 @@
             }
           },
           {
-            "index": 3,
+            "index": 10,
             "kind": "field",
             "label": "PageHeading",
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadPartDetail",
+            "step": "read-part-detail",
+            "port": "part",
+            "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "ReadTasks",
             "box": {
               "x": 16,
               "y": 128,
@@ -2582,8 +3519,29 @@
           {
             "index": 1,
             "kind": "route",
+            "label": "Components",
+            "selector": "nav.ex-tabs a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "components",
+            "factory": "route",
+            "step": "/projects/:id/parts/components",
+            "port": "navigate",
+            "route": "/projects/:id/parts/components",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Components",
+            "box": {
+              "x": 85,
+              "y": 64,
+              "width": 110,
+              "height": 44
+            }
+          },
+          {
+            "index": 2,
+            "kind": "route",
             "label": "Factories",
-            "selector": "a.active",
+            "selector": "nav.ex-crumb a:nth-of-type(4)",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "factories",
             "factory": "route",
@@ -2592,6 +3550,28 @@
             "route": "/projects/:id/parts/factories",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Factories",
+            "box": {
+              "x": 206,
+              "y": 14,
+              "width": 60,
+              "height": 44
+            }
+          },
+          {
+            "index": 3,
+            "kind": "route",
+            "label": "Factories",
+            "selector": "nav.ex-tabs a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "factories2",
+            "factory": "route",
+            "step": "/projects/:id/parts/factories",
+            "port": "navigate",
+            "route": "/projects/:id/parts/factories",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Factories",
             "box": {
               "x": 199,
               "y": 64,
@@ -2600,10 +3580,115 @@
             }
           },
           {
-            "index": 2,
+            "index": 4,
+            "kind": "route",
+            "label": "Harness",
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "harness",
+            "factory": "route",
+            "step": "/projects/:id",
+            "port": "navigate",
+            "route": "/projects/:id",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Harness",
+            "box": {
+              "x": 85,
+              "y": 14,
+              "width": 54,
+              "height": 44
+            }
+          },
+          {
+            "index": 5,
+            "kind": "route",
+            "label": "Open consumer",
+            "selector": "section[aria-labelledby=\"consumers-h\"] li a",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "openConsumer",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages/:partid",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages/:partid",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Project tasks page",
+            "box": {
+              "x": 51,
+              "y": 1776,
+              "width": 121,
+              "height": 44
+            }
+          },
+          {
+            "index": 6,
+            "kind": "route",
+            "label": "Pages",
+            "selector": "nav.ex-tabs a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "pages",
+            "factory": "route",
+            "step": "/projects/:id/parts/pages",
+            "port": "navigate",
+            "route": "/projects/:id/parts/pages",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Pages",
+            "box": {
+              "x": 16,
+              "y": 64,
+              "width": 65,
+              "height": 44
+            }
+          },
+          {
+            "index": 7,
+            "kind": "route",
+            "label": "Parts",
+            "selector": "nav.ex-crumb a:nth-of-type(3)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "parts",
+            "factory": "route",
+            "step": "/projects/:id/parts",
+            "port": "navigate",
+            "route": "/projects/:id/parts",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Parts",
+            "box": {
+              "x": 155,
+              "y": 14,
+              "width": 35,
+              "height": 44
+            }
+          },
+          {
+            "index": 8,
+            "kind": "route",
+            "label": "Projects",
+            "selector": "nav.ex-crumb a:nth-of-type(1)",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projects",
+            "factory": "route",
+            "step": "/projects",
+            "port": "navigate",
+            "route": "/projects",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects",
+            "box": {
+              "x": 16,
+              "y": 14,
+              "width": 54,
+              "height": 44
+            }
+          },
+          {
+            "index": 9,
             "kind": "field",
             "label": "part",
-            "selector": "main",
+            "selector": "main, section[aria-labelledby=\"steps-h\"], section[aria-labelledby=\"mock-h\"], section[aria-labelledby=\"run-h\"], section[aria-labelledby=\"consumers-h\"], section[aria-labelledby=\"tests-h\"]",
             "component": "src/pages/ProjectFactoryDetail.svelte",
             "prop": "part",
             "factory": "ReadPartDetail",
@@ -2611,6 +3696,7 @@
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. Step Inputs ",
             "box": {
               "x": 0,
               "y": 0,
@@ -3053,11 +4139,12 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadPartDetail",
+            "step": "read-part-detail",
+            "port": "part",
+            "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
             "missing": false,
+            "matchedText": "ReadTasks",
             "box": {
               "x": 16,
               "y": 24,
@@ -3102,96 +4189,221 @@
     "states": [
       {
         "name": "populated",
-        "when": "ReadPartDetail returns a factory detail object for the selected project and part id.",
-        "shows": "PageHeading displays the page title; the detail view shows the factory name, summary, status pill, steps table, mock mode chips, last run summary, consumers list, and declared tests table.",
+        "when": "ReadPartDetail returns a part with steps, consumers, tests and a last run",
+        "shows": "PageHeading title and summary, steps table, mock chips, last run status, consumer links and tests populated from part",
         "fixtureProps": {
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Factory Detail"
-          },
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": {
-              "id": "factory-plan",
-              "name": "Plan Factory",
-              "summary": "Builds structured UI plans from approved designs.",
-              "status": "built",
-              "approved": true,
-              "built": true,
+              "id": "factory-parts-overview",
+              "name": "Parts Overview Factory",
+              "summary": "Reads parts for a project and shows pages, components and factories.",
               "stepCount": 2,
-              "consumerCount": 1,
               "steps": [
                 {
-                  "id": "check-inputs",
-                  "name": "Check Inputs",
-                  "summary": "Validate target name and budget."
+                  "id": "read-parts",
+                  "name": "Read parts",
+                  "inputs": [
+                    "projectId"
+                  ],
+                  "outputs": [
+                    "parts"
+                  ],
+                  "status": "completed"
                 },
                 {
-                  "id": "save-plan",
-                  "name": "Save Plan",
-                  "summary": "Write plan outputs for review."
+                  "id": "show-parts",
+                  "name": "Show parts",
+                  "inputs": [
+                    "parts"
+                  ],
+                  "outputs": [
+                    "overview"
+                  ],
+                  "status": "completed"
                 }
               ],
               "interface": {
                 "inputs": [
                   {
-                    "name": "targetName",
+                    "name": "projectId",
                     "type": "string"
                   }
                 ],
                 "outputs": [
                   {
-                    "name": "plan",
+                    "name": "overview",
                     "type": "object"
                   }
                 ],
-                "errors": [
-                  "invalid_target"
-                ]
+                "errors": []
               },
               "stepUnitIds": [
-                "unit-check-inputs",
-                "unit-save-plan"
+                "factory-parts-overview:read-parts",
+                "factory-parts-overview:show-parts"
               ],
-              "apiRequests": [
-                "GET /api/plans"
-              ],
-              "mockModes": [
-                "off",
-                "replay"
-              ],
-              "lastRun": {
-                "status": "pass",
-                "ranAt": "2026-12-13T09:00:00.000Z",
-                "durationMs": 1240
-              },
               "consumers": [
                 {
-                  "unitId": "page-parts",
-                  "title": "Parts Overview",
+                  "unitId": "page-parts-overview",
+                  "title": "Parts Overview Page",
                   "kind": "page"
                 }
               ],
               "tests": [
                 {
-                  "id": "test-plan-smoke",
-                  "name": "Plan smoke test",
-                  "status": "pass",
-                  "durationMs": 320
+                  "id": "test-parts-overview",
+                  "name": "Parts overview smoke test",
+                  "status": "pass"
                 }
-              ]
+              ],
+              "lastRun": {
+                "status": "pass",
+                "summary": "All checks passed"
+              },
+              "apiRequests": [
+                "GET /api/projects/:projectId/parts/factories/:partId"
+              ],
+              "mockModes": [
+                "live"
+              ],
+              "consumerCount": 1,
+              "approved": true,
+              "built": true,
+              "status": "built"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": {
+              "id": "factory-parts-overview",
+              "name": "Parts Overview Factory",
+              "summary": "Reads parts for a project and shows pages, components and factories.",
+              "stepCount": 2,
+              "steps": [
+                {
+                  "id": "read-parts",
+                  "name": "Read parts",
+                  "inputs": [
+                    "projectId"
+                  ],
+                  "outputs": [
+                    "parts"
+                  ],
+                  "status": "completed"
+                },
+                {
+                  "id": "show-parts",
+                  "name": "Show parts",
+                  "inputs": [
+                    "parts"
+                  ],
+                  "outputs": [
+                    "overview"
+                  ],
+                  "status": "completed"
+                }
+              ],
+              "interface": {
+                "inputs": [
+                  {
+                    "name": "projectId",
+                    "type": "string"
+                  }
+                ],
+                "outputs": [
+                  {
+                    "name": "overview",
+                    "type": "object"
+                  }
+                ],
+                "errors": []
+              },
+              "stepUnitIds": [
+                "factory-parts-overview:read-parts",
+                "factory-parts-overview:show-parts"
+              ],
+              "consumers": [
+                {
+                  "unitId": "page-parts-overview",
+                  "title": "Parts Overview Page",
+                  "kind": "page"
+                }
+              ],
+              "tests": [
+                {
+                  "id": "test-parts-overview",
+                  "name": "Parts overview smoke test",
+                  "status": "pass"
+                }
+              ],
+              "lastRun": {
+                "status": "pass",
+                "summary": "All checks passed"
+              },
+              "apiRequests": [
+                "GET /api/projects/:projectId/parts/factories/:partId"
+              ],
+              "mockModes": [
+                "live"
+              ],
+              "consumerCount": 1,
+              "approved": true,
+              "built": true,
+              "status": "built"
             }
           }
         }
       },
       {
         "name": "empty",
-        "when": "ReadPartDetail returns null or no matching factory detail record is found.",
-        "shows": "PageHeading retains the page title while the main detail sections render an empty state without sample cards or rows.",
+        "when": "ReadPartDetail returns a part with no steps, consumers, tests, mock modes or last run",
+        "shows": "Same PageHeading name with empty summary and count, and steps, mock, run, consumers and tests sections with no rows, chips or links",
         "fixtureProps": {
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Factory Detail"
-          },
           "src/pages/ProjectFactoryDetail.svelte": {
-            "part": null
+            "part": {
+              "id": "factory-parts-overview",
+              "name": "Parts Overview Factory",
+              "summary": "",
+              "stepCount": 0,
+              "steps": [],
+              "interface": {
+                "inputs": [],
+                "outputs": [],
+                "errors": []
+              },
+              "stepUnitIds": [],
+              "consumers": [],
+              "tests": [],
+              "lastRun": null,
+              "apiRequests": [],
+              "mockModes": [],
+              "consumerCount": 0,
+              "approved": false,
+              "built": false,
+              "status": "not built"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": {
+              "id": "factory-parts-overview",
+              "name": "Parts Overview Factory",
+              "summary": "",
+              "stepCount": 0,
+              "steps": [],
+              "interface": {
+                "inputs": [],
+                "outputs": [],
+                "errors": []
+              },
+              "stepUnitIds": [],
+              "consumers": [],
+              "tests": [],
+              "lastRun": null,
+              "apiRequests": [],
+              "mockModes": [],
+              "consumerCount": 0,
+              "approved": false,
+              "built": false,
+              "status": "not built"
+            }
           }
         }
       },
@@ -3204,16 +4416,16 @@
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "disabled",
-        "notApplicable": "Read-only factory detail page has no interactive form or action controls to disable."
-      },
-      {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
+        "name": "disabled",
+        "notApplicable": "no disabled control or status input prop in the pinned bindings; page content is read-only"
+      },
+      {
         "name": "pending approval",
-        "notApplicable": "Factory detail view is read-only and has no approval submission or review gate controls."
+        "notApplicable": "no separate pending-approval prop or control in the pinned bindings; approval and status are shown from populated part fields"
       }
     ],
     "issues": []
