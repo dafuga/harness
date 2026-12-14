@@ -129,6 +129,8 @@ export function resolveStepApiRequest(
 	if (binding.factory === 'SignOut') return 'POST /api/auth/logout';
 	if (binding.factory === 'ReadDevices') return 'GET /api/account/devices';
 	if (binding.factory === 'ReadComputers') return 'GET /api/remote/hosts';
+	if (binding.factory === 'ReadQuota') return 'GET /api/status/quota';
+	if (binding.factory === 'ReadOverviewStatus') return 'GET /api/status/overview';
 	if (binding.factory === 'ReadPartsOverview') return 'GET /api/projects/:projectId/parts/overview';
 	if (binding.factory === 'ReadPartsList' || binding.factory === 'ReadPartDetail') {
 		const ctx = `${binding.component ?? ''} ${binding.label}`;

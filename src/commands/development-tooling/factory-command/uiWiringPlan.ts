@@ -162,7 +162,7 @@ const FILTER_OR_TAB_SELECTOR_RE =
 const FILTER_OR_TAB_LABEL_RE =
 	/^(?:all(?:\s+\w+)?|reads|writes|pending|history|tracker|claude|change history)$/i;
 const ROW_PARAM_ROUTE_RE = /:(?:partid|itemid|taskid)\b/i;
-const ROW_CONTROL_SELECTOR_RE = /\b(?:li|tr|article|tile|card|row|grid)\b|open-?task/i;
+const ROW_CONTROL_SELECTOR_RE = /\b(?:li|tr|article|tile|card|row|grid)\b|(?:open|view)-?task/i;
 
 /** Reject parameterized row routes bound to non-row controls such as filters or tabs. */
 export function rowRouteIssues(

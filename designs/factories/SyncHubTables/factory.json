@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "name": "SyncHubTables",
+  "summary": "Owner-scoped server write operation for Harness Hub that reads a published home snapshot and atomically upserts D1 hub tables.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "publishedHome",
+      "verifiedSession",
+      "hub_tasks",
+      "hub_needs_you",
+      "hub_agents",
+      "hub_reminders",
+      "hub_plans",
+      "hub_scheduled",
+      "hub_quota"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "home:read",
+      "scope": "owner",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    },
+    {
+      "action": "d1:write",
+      "scope": "owner",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "verify-request",
+      "summary": "Enforce same-origin check on POST /api/sync/hub-tables and resolve owner from verified session.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "ownerId"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "read-published-home",
+      "summary": "Read owner snapshot via readPublishedHome in homeStore.ts without touching existing rows on failure.",
+      "kind": "code",
+      "inputs": [
+        "ownerId"
+      ],
+      "outputs": [
+        "snapshot"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "verify-request"
+      ],
+      "outsideActions": [
+        "home:read"
+      ]
+    },
+    {
+      "id": "sync-d1-tables",
+      "summary": "Enforce synced_at monotonicity and atomically upsert owner-scoped D1 tables in one batch, leaving hub_vault_requests untouched.",
+      "kind": "code",
+      "inputs": [
+        "ownerId",
+        "snapshot"
+      ],
+      "outputs": [
+        "syncResult"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-published-home"
+      ],
+      "outsideActions": [
+        "d1:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "POST /api/sync/hub-tables request with same-origin headers and verified session."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "syncResult",
+        "type": "object",
+        "description": "{ syncedAt: number, skipped: boolean, tables: { hub_tasks, hub_needs_you, hub_agents, hub_reminders, hub_plans, hub_scheduled, hub_quota } }"
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "401 when signed out or verified session is absent."
+      },
+      {
+        "code": "CROSS_ORIGIN_FORBIDDEN",
+        "when": "403 when same-origin check fails."
+      },
+      {
+        "code": "SYNC_SOURCE_FAILED",
+        "when": "502 when reading the owner snapshot via readPublishedHome fails."
+      },
+      {
+        "code": "D1_WRITE_FAILED",
+        "when": "500 when the atomic D1 batch write fails."
+      }
+    ]
+  },
+  "states": {
+    "initial": "unverified",
+    "terminal": [
+      "synced",
+      "skipped",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "unverified",
+        "description": "Request received, awaiting same-origin and verified session checks."
+      },
+      {
+        "id": "reading-snapshot",
+        "description": "Owner verified, reading published home snapshot."
+      },
+      {
+        "id": "writing-d1",
+        "description": "Snapshot loaded, checking synced_at monotonicity and running atomic D1 batch."
+      },
+      {
+        "id": "synced",
+        "description": "Owner-scoped D1 hub tables updated in one atomic batch."
+      },
+      {
+        "id": "skipped",
+        "description": "Snapshot older than stored synced_at; overwrite skipped with skipped: true."
+      },
+      {
+        "id": "failed",
+        "description": "Operation failed with UNAUTHENTICATED, CROSS_ORIGIN_FORBIDDEN, SYNC_SOURCE_FAILED, or D1_WRITE_FAILED."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "unverified",
+        "to": "reading-snapshot",
+        "on": "session-and-origin-verified"
+      },
+      {
+        "from": "unverified",
+        "to": "failed",
+        "on": "auth-or-origin-rejected"
+      },
+      {
+        "from": "reading-snapshot",
+        "to": "writing-d1",
+        "on": "snapshot-loaded"
+      },
+      {
+        "from": "reading-snapshot",
+        "to": "failed",
+        "on": "snapshot-read-failed"
+      },
+      {
+        "from": "writing-d1",
+        "to": "synced",
+        "on": "d1-batch-committed"
+      },
+      {
+        "from": "writing-d1",
+        "to": "skipped",
+        "on": "older-snapshot-ignored"
+      },
+      {
+        "from": "writing-d1",
+        "to": "failed",
+        "on": "d1-batch-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "sync-hub-tables",
+      "steps": [
+        "verify-request",
+        "read-published-home",
+        "sync-d1-tables"
+      ],
+      "description": "Verify same-origin and session owner, read the published home snapshot, and atomically upsert owner-scoped D1 tables when newer than stored synced_at."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-request",
+      "failure": "UNAUTHENTICATED",
+      "handling": "Return 401 without reading snapshot or modifying D1."
+    },
+    {
+      "action": "verify-request",
+      "failure": "CROSS_ORIGIN_FORBIDDEN",
+      "handling": "Return 403 without reading snapshot or modifying D1."
+    },
+    {
+      "action": "read-published-home",
+      "failure": "SYNC_SOURCE_FAILED",
+      "handling": "Preserve existing D1 rows and return 502 SYNC_SOURCE_FAILED."
+    },
+    {
+      "action": "home:read",
+      "failure": "SYNC_SOURCE_FAILED",
+      "handling": "Preserve existing D1 rows and return 502 SYNC_SOURCE_FAILED."
+    },
+    {
+      "action": "sync-d1-tables",
+      "failure": "D1_WRITE_FAILED",
+      "handling": "Roll back atomic D1 batch so no partial writes persist and return 500 D1_WRITE_FAILED."
+    },
+    {
+      "action": "d1:write",
+      "failure": "D1_WRITE_FAILED",
+      "handling": "Roll back atomic D1 batch so no partial writes persist and return 500 D1_WRITE_FAILED."
+    }
+  ],
+  "data": [
+    {
+      "name": "published_home_snapshot",
+      "owner": "owner",
+      "fields": [
+        "overview.tasks",
+        "agents[].tasks",
+        "openAsks",
+        "agents",
+        "reminders",
+        "plans",
+        "scheduled",
+        "overdue",
+        "routines",
+        "providers.quota",
+        "providers.quotaUsage",
+        "synced_at"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "hub_tasks",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "synced_at",
+        "tasks"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_needs_you",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "synced_at",
+        "openAsks"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_agents",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "synced_at",
+        "agents"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_reminders",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "synced_at",
+        "reminders"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_plans",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "synced_at",
+        "plans"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_scheduled",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "synced_at",
+        "scheduled",
+        "overdue",
+        "routines"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_quota",
+      "owner": "owner",
+      "fields": [
+        "owner_id",
+        "quota_json",
+        "quota_usage_json",
+        "updated_at",
+        "synced_at"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

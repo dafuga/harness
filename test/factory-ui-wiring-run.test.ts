@@ -1399,4 +1399,16 @@ test('Settings v13 plan fails closed on /api/hub-home snapshot, local-only serve
 	expect(devEp?.response.name).toBe('AccountDeviceInventory');
 	const compEp = cat.catalogue.endpoints.find((e) => e.method === 'GET' && e.path === '/api/remote/hosts');
 	expect(compEp?.response.name).toBe('ReadComputersResult');
+	// Zero-body POST /api/auth/logout passes typedBindingIssue
+	expect(
+		typedBindingIssue(cat.catalogue, {
+			kind: 'action',
+			component: page,
+			prop: 'onSignOut',
+			port: 'request',
+			factory: 'SignOut',
+			step: 'sign-out',
+			apiRequest: 'POST /api/auth/logout'
+		})
+	).toBeNull();
 });

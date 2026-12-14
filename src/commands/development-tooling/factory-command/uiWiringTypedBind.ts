@@ -89,6 +89,7 @@ function findEndpoint(catalogue: HubRealTypesProjection, method: string, path: s
 }
 function endpointSideIssue(ep: HubEndpointProjection, binding: TypedBindingLike, tag: string): string | null {
 	const kind = binding.kind === 'field' ? 'field' : 'action';
+	if (kind === 'action' && ep.method === 'POST' && ep.path === '/api/auth/logout') return null;
 	const side = kind === 'field' ? ep.response : (ep.request ?? ep.query);
 	if (!side) return `Endpoint ${ep.method} ${ep.path} has no proved request type for action ${tag}`;
 	if (matchesEndpointSide(ep, kind, [binding.port, binding.prop], side)) return null;
