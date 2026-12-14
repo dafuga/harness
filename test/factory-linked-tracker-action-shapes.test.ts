@@ -176,6 +176,83 @@ describe('linked Tracker action shapes (eye8jf regression)', () => {
 		).toMatch(/without itemId/);
 	});
 
+	it('supports ReadChiefMessagesLinked (hwv1hp) and SendChiefMessageLinked (c941c3) and HomeTasksBoardRead array columns', () => {
+		const chiefReadPart = makePart(
+			'ReadChiefMessagesLinked',
+			'read-chief-messages-linked',
+			'tracker:read',
+			[],
+			['status', 'messages', 'readAt', 'changedAt']
+		);
+		const chiefReadReply = deriveRowActionReplies(chiefReadPart, makeCallRow('chief-read:call', []), ['tracker:read']);
+		expect(Object.keys(chiefReadReply?.['tracker:read'] ?? {}).sort()).toEqual([
+			'changedAt',
+			'messages',
+			'readAt',
+			'status'
+		]);
+		expect(
+			actionShapeReason(
+				[{ action: 'tracker:read', request: { operation: 'ReadChiefMessagesLinked' } }],
+				{ 'tracker:read': { reply: chiefReadReply?.['tracker:read'] } },
+				'ReadChiefMessagesLinked'
+			)
+		).toBeUndefined();
+		expect(
+			actionShapeReason(
+				[{ action: 'tracker:read', request: { operation: 'ReadChiefMessagesLinked' } }],
+				{ 'tracker:read': { reply: { content: 'sample-content' } } },
+				'ReadChiefMessagesLinked'
+			)
+		).toMatch(/reply has content/);
+
+		const chiefSendPart = makePart(
+			'SendChiefMessageLinked',
+			'send-chief-message-linked',
+			'tracker:write',
+			['id', 'text'],
+			['id', 'status', 'messageId']
+		);
+		const chiefSendReply = deriveRowActionReplies(chiefSendPart, makeCallRow('chief-send:call', ['id', 'text']), ['tracker:write']);
+		expect(chiefSendReply?.['tracker:write']).toEqual({
+			id: '00000000-0000-4000-8000-000000000001',
+			status: 'sent',
+			messageId: 'sample0001-01234567'
+		});
+		const validChiefSendCall = {
+			action: 'tracker:write',
+			request: {
+				operation: 'SendChiefMessageLinked',
+				id: '00000000-0000-4000-8000-000000000001',
+				agentId: 'cos',
+				itemId: 'cos',
+				kind: 'message',
+				question: null,
+				text: 'Status check'
+			}
+		};
+		expect(
+			actionShapeReason([validChiefSendCall], { 'tracker:write': { reply: chiefSendReply?.['tracker:write'] } }, 'SendChiefMessageLinked')
+		).toBeUndefined();
+		expect(
+			actionShapeReason(
+				[{ action: 'tracker:write', request: { item: 'cos', body: 'Status check' } }],
+				{ 'tracker:write': { reply: chiefSendReply?.['tracker:write'] } },
+				'SendChiefMessageLinked'
+			)
+		).toMatch(/expected "SendChiefMessageLinked"/);
+
+		const boardPart = makePart(
+			'ReadTasksBoardLinked',
+			'read-tasks-board-linked',
+			'tracker:read',
+			[],
+			['status', 'columns', 'readAt', 'changedAt']
+		);
+		const boardReply = deriveRowActionReplies(boardPart, makeCallRow('board:call', []), ['tracker:read']);
+		expect(Array.isArray(boardReply?.['tracker:read']?.columns)).toBe(true);
+	});
+
 	it('preserves default non-linked tracker:read ({item}->{content}) and tracker:write ({item,body}->{ok,item})', () => {
 		expect(liveActionShape('tracker:read')).toEqual({ takes: ['item'], returns: ['content'] });
 		expect(liveActionShape('tracker:write')).toEqual({ takes: ['item', 'body'], returns: ['ok', 'item'] });

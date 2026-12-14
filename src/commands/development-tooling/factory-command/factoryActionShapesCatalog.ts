@@ -42,11 +42,22 @@ export const LINKED_TRACKER_SHAPES: Record<string, LinkedTrackerActionContract> 
 		action: 'tracker:read',
 		shape: shape(['operation'], ['status', 'reminders', 'total', 'readAt', 'changedAt'])
 	},
+	ReadChiefMessagesLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation'], ['status', 'messages', 'readAt', 'changedAt'])
+	},
 	SubmitAnswerLinked: {
 		action: 'tracker:write',
 		shape: shape(
 			['operation', 'id', 'agentId', 'itemId', 'question', 'text', 'option?', 'confirmed?'],
 			['id', 'status', 'outcome']
+		)
+	},
+	SendChiefMessageLinked: {
+		action: 'tracker:write',
+		shape: shape(
+			['operation', 'id', 'agentId', 'itemId', 'kind', 'question', 'text'],
+			['id', 'status', 'messageId']
 		)
 	}
 };

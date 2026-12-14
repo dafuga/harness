@@ -40,8 +40,13 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 	if (key === 'ok') return true;
 	if (key === 'item') return 'item-sample-1';
 	if (key === 'id') return '00000000-0000-4000-8000-000000000001';
-	if (key === 'status') return operation === 'SubmitAnswerLinked' ? 'sent' : 'ready';
+	if (key === 'status') {
+		return operation === 'SubmitAnswerLinked' || operation === 'SendChiefMessageLinked'
+			? 'sent'
+			: 'ready';
+	}
 	if (key === 'outcome') return 'stored';
+	if (key === 'messageId') return 'sample0001-01234567';
 	if (key === 'total') return 1;
 	if (key === 'readAt' || key === 'changedAt') return '2026-01-01T00:00:00.000Z';
 	if (key === 'asks') {
@@ -80,7 +85,17 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 			ask: null
 		};
 	}
-	if (key === 'columns') return { needs: [], todo: [], progress: [], waiting: [], done: [] };
+	if (key === 'columns') return [{ column: 'needs-you', cards: [], offset: 0, total: 0 }];
+	if (key === 'messages') {
+		return [
+			{
+				id: 'msg-sample-1',
+				text: 'Sample status update',
+				at: '2026-01-01T00:00:00.000Z',
+				from: 'agent'
+			}
+		];
+	}
 	if (key === 'plans') return [{ id: 'plan-sample-1', title: 'Sample plan' }];
 	if (key === 'reminders') return [{ id: 'rem-sample-1', title: 'Sample reminder' }];
 	if (key === 'content') {
