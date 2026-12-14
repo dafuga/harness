@@ -147,9 +147,19 @@ describe('v13LiveRecovery fault handling & generated page wrapper wiring', () =>
 			const wrapperSrc = readFileSync(wrapperPath, 'utf8');
 			expect(wrapperSrc).toContain('createLiveReadRecovery');
 			expect(wrapperSrc).toContain('applyLiveRecoverySnapshot');
+			expect(wrapperSrc).toContain('linked.readOpenAsks()');
+			expect(wrapperSrc).toContain('linked.sendAnswer(');
 			expect(wrapperSrc).not.toContain('const refreshTimer = setInterval(');
 			expect(wrapperSrc).not.toContain('let recoveryTimer:');
 		}
+
+		// Live mode with failed connection on initial load NEVER shows sample questions
+		const failedInit = applyLiveRecoverySnapshot<FakeAsksPageProps>(
+			{ loading: true, liveProps: null, loadError: null, staleNotice: null, notConnectedMessage: null },
+			{ loading: false, outcome: { status: 'error', value: null, staleNotice: null, error: { state: 'none-linked', message: 'Link your Mac to see these', retryable: false } }, consecutiveFailures: 1, nextDelayMs: 5_000 }
+		);
+		expect(failedInit.liveProps).toBeNull();
+		expect(failedInit.loadError).toBe('Link your Mac to see these');
 
 		let pageState: LivePageWrapperFields<FakeAsksPageProps> = {
 			loading: false,
