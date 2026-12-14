@@ -74,6 +74,7 @@ export function matchesFieldType(type: string, value: unknown): boolean {
 	if (type.includes('=>') || type === 'void' || type === 'undefined') return false;
 	const union = splitTopLevelUnion(type);
 	if (union.length > 1) return union.some((part) => matchesFieldType(part, value));
+	if (type === 'unknown' || type === 'any') return true;
 	if (type === 'string') return typeof value === 'string';
 	if (type === 'number') return typeof value === 'number' && Number.isFinite(value);
 	if (type === 'boolean') return typeof value === 'boolean';
