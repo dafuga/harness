@@ -18,6 +18,7 @@ export interface UiVisualRepairBrief {
 	priorFindings?: Array<{ round: number; findings: string }>;
 	previousCode: string;
 	effort: 'medium' | 'high';
+	preferFallbackModel?: boolean;
 }
 
 const CODE_OR_VISUAL_RE =
@@ -117,20 +118,22 @@ export async function runUiVisualRepairLoop(input: {
 	const firstClass = classifyVisualRepairFailure(currentError);
 
 	if (firstClass.kind === 'transport-retry') {
-		for (let attempt = 1; attempt <= MAX_TRANSPORT_RETRIES; attempt++) {
-			const retry = await input.runStep(input.triggerStep);
-			rounds.push({
-				round: attempt,
-				triggerStep: input.triggerStep,
-				kind: 'transport-retry',
-				failingPart: firstClass.failingPart,
-				reason: firstClass.findings.slice(0, 300),
-				outcome: retry.failed ? 'failed' : 'passed'
-			});
-			if (!retry.failed) return { recovered: true, rounds };
-			currentError = retry.error ?? currentError;
+		const retry = await input.runStep(input.triggerStep);
+		rounds.push({
+			round: 1,
+			triggerStep: input.triggerStep,
+			kind: 'transport-retry',
+			failingPart: firstClass.failingPart,
+			reason: firstClass.findings.slice(0, 300),
+			outcome: retry.failed ? 'failed' : 'passed'
+		});
+		if (!retry.failed) return { recovered: true, rounds };
+		currentError = retry.error ?? currentError;
+		const afterRetry = classifyVisualRepairFailure(currentError);
+		if (afterRetry.kind === 'transport-retry') {
+			return { recovered: false, rounds, lastError: currentError };
 		}
-		return { recovered: false, rounds, lastError: currentError };
+		// Repeat found a real page fault: proceed into the full 3-round visual repair loop!
 	}
 
 	const replaySteps =
@@ -141,7 +144,7 @@ export async function runUiVisualRepairLoop(input: {
 	const seenFindings: Array<{ round: number; findings: string; fingerprint: string }> = [];
 
 	for (let round = 1; round <= MAX_VISUAL_REPAIR_ROUNDS; round++) {
-		const classified = classifyVisualRepairFailure(currentError);
+		let classified = classifyVisualRepairFailure(currentError);
 		if (classified.kind === 'transport-retry') {
 			const retry = await input.runStep(input.triggerStep);
 			rounds.push({
@@ -157,14 +160,19 @@ export async function runUiVisualRepairLoop(input: {
 				return { recovered: true, rounds };
 			}
 			currentError = retry.error ?? currentError;
-			continue;
+			classified = classifyVisualRepairFailure(currentError);
+			if (classified.kind === 'transport-retry') {
+				delete input.bag._uiVisualRepair;
+				return { recovered: false, rounds, lastError: currentError };
+			}
 		}
 
 		const currentFp = findingFingerprint(classified.findings);
 		const priorFindings = seenFindings.map(({ round: r, findings }) => ({ round: r, findings }));
 		seenFindings.push({ round: round - 1, findings: classified.findings, fingerprint: currentFp });
 
-		const effort: 'medium' | 'high' = round === MAX_VISUAL_REPAIR_ROUNDS ? 'high' : 'medium';
+		const isLastRound = round === MAX_VISUAL_REPAIR_ROUNDS;
+		const effort: 'medium' | 'high' = isLastRound ? 'high' : 'medium';
 		const brief: UiVisualRepairBrief = {
 			round,
 			triggerStep: input.triggerStep,
@@ -172,7 +180,8 @@ export async function runUiVisualRepairLoop(input: {
 			findings: classified.findings,
 			...(priorFindings.length ? { priorFindings } : {}),
 			previousCode: typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '',
-			effort
+			effort,
+			...(isLastRound ? { preferFallbackModel: true } : {})
 		};
 		input.bag._uiVisualRepair = brief;
 

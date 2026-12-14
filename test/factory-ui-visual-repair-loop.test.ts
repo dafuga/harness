@@ -233,4 +233,52 @@ describe('UI visual/eye-review repair loop', () => {
 			).kind
 		).toBe('transport-retry');
 	});
+
+	test('Reminders 012519 sequence: tester fault repeats once without recoding; if repeat finds real page fault, full 3-round visual repair loop runs and round 3 requests Hydrogen fallback', async () => {
+		const { runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const executed: Array<{ stepId: string; round?: number; fallback?: boolean }> = [];
+		const bag: Record<string, unknown> = {
+			'ui-part-code': JSON.stringify({ files: [{ path: 'HubRemindersPage.svelte', content: '<main>v0</main>' }] })
+		};
+		let reviewCalls = 0;
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: "Cannot access 'partTesterProof' before initialization.",
+			bag,
+			runStep: async (stepId) => {
+				const rep = bag._uiVisualRepair as { round?: number; preferFallbackModel?: boolean } | undefined;
+				executed.push({ stepId, round: rep?.round, fallback: rep?.preferFallbackModel });
+				if (stepId === 'test-part-and-eye-review') {
+					reviewCalls++;
+					// Call 1 = transport repeat -> finds REAL page fault!
+					if (reviewCalls === 1) {
+						return {
+							failed: true,
+							error: 'Eye review hard check failed (state="populated", part="HubRemindersPage", viewport=1440x900): Title block touches content below at 1440x900 (gap=0px < 16px)'
+						};
+					}
+					// Calls 2 & 3 = visual rounds 1 & 2 still fail
+					if (reviewCalls <= 3) {
+						return {
+							failed: true,
+							error: 'Eye review hard check failed (state="populated", part="HubRemindersPage", viewport=1440x900): Title block touches content below at 1440x900 (gap=4px < 16px)'
+						};
+					}
+					// Call 4 = visual round 3 (Hydrogen high-effort) PASSES!
+					return { failed: false };
+				}
+				return { failed: false };
+			}
+		});
+
+		expect(res.recovered).toBe(true);
+		const codeCalls = executed.filter((e) => e.stepId === 'code-part');
+		// All 3 visual repair rounds were available (tester repeat did NOT consume a visual round!)
+		expect(codeCalls).toHaveLength(3);
+		expect(codeCalls[2]).toMatchObject({ stepId: 'code-part', round: 3, fallback: true });
+		expect(res.rounds[0].kind).toBe('transport-retry');
+		expect(res.rounds.filter((r) => r.kind === 'visual-repair')).toHaveLength(3);
+	});
 });

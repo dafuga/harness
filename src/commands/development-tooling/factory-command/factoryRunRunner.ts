@@ -263,7 +263,21 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 					runStep: async (stepId) => {
 						const targetStep = cfg.spec.steps.find((s) => s.id === stepId);
 						if (!targetStep) return { failed: true, error: `Unknown step ${stepId}` };
-						const stepFailed = await runFlowStep(cfg, ctx, targetStep, options);
+						const visualBrief = ctx.bag._uiVisualRepair as { preferFallbackModel?: boolean } | undefined;
+						const canTakeoverHydrogen =
+							stepId === 'code-part' &&
+							visualBrief?.preferFallbackModel === true &&
+							cfg.modelLadder?.[0]?.model === 'muse-ember-1.1' &&
+							(cfg.maxModel === 'gemini-4-hydrogen' ||
+								cfg.modelLadder.some((r) => r.model === 'gemini-4-hydrogen'));
+						const stepCfg = canTakeoverHydrogen
+							? {
+									...cfg,
+									modelLadder: [{ model: 'gemini-4-hydrogen' as const, effort: 'high' as const }],
+									pinnedModel: false
+								}
+							: cfg;
+						const stepFailed = await runFlowStep(stepCfg, ctx, targetStep, options);
 						const rec = ctx.receipts[ctx.receipts.length - 1];
 						return { failed: stepFailed, error: rec?.error };
 					}
