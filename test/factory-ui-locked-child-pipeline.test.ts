@@ -26,6 +26,7 @@ import {
 import { buildReconstructedBag } from '../src/commands/development-tooling/factory-command/factoryRunResumeBag';
 import { buildPreparedTargetsFromCode } from '../src/commands/development-tooling/factory-command/factoryRunResumeTargets';
 import { stageNonGitRemoteBuildInputs } from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
+import { parseWaveFiles } from '../src/commands/development-tooling/factory-command/factoryRunUiWaveCommit';
 import { mergeUiBundleFiles, resolveLockedBundleSeeds } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
 import {
 	computePreservedNonFailingFiles,
@@ -490,5 +491,31 @@ describe('locked child building blocks across module-tests, part-tester, registr
 				env: {}
 			})
 		).toThrow(/E_MISSING_LOCKED_CATALOG/);
+	});
+
+	it('(E) parseWaveFiles accepts locked/companion .css and .types.ts alongside their .svelte owner and rejects orphan .css', () => {
+		const cssPath = ACTION_BTN_PATH.replace('.svelte', '.css');
+		const okBundle = JSON.stringify({
+			files: [
+				{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+				{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+				{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES },
+				{ path: cssPath, content: '.ab-btn { width: 100%; }' }
+			]
+		});
+		expect(parseWaveFiles(okBundle).map((f) => f.path)).toEqual([
+			NOTICE_PATH,
+			ACTION_BTN_PATH,
+			ACTION_BTN_TYPES_PATH,
+			cssPath
+		]);
+
+		const orphanCss = JSON.stringify({
+			files: [
+				{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+				{ path: 'packages/reports/src/built/components/Orphan.css', content: '.x {}' }
+			]
+		});
+		expect(() => parseWaveFiles(orphanCss)).toThrow(/Invalid generated file path for wave commit/);
 	});
 });

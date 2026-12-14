@@ -43,9 +43,8 @@ export function redactGitDiagnostic(raw: string): string {
 }
 
 const sveltePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
-const companionTypesPath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.types\.ts$/;
 
-/** Parse and validate generated wave files: `.svelte` plus optional sibling `<Name>.types.ts` in the same folder. */
+/** Parse and validate generated wave files: `.svelte` plus optional sibling `.types.ts` / `.css` in the same folder. */
 export function parseWaveFiles(codeText: string): { path: string; content: string }[] {
 	const parsed = JSON.parse(codeText) as { files?: unknown };
 	if (!parsed || !Array.isArray(parsed.files) || !parsed.files.length)
@@ -59,10 +58,7 @@ export function parseWaveFiles(codeText: string): { path: string; content: strin
 	const sveltePaths = new Set(files.filter((f) => sveltePath.test(f.path)).map((f) => f.path));
 	for (const file of files) {
 		if (sveltePaths.has(file.path)) continue;
-		if (companionTypesPath.test(file.path)) {
-			const owner = file.path.slice(0, -'.types.ts'.length) + '.svelte';
-			if (sveltePaths.has(owner)) continue;
-		}
+		if (companionOwnerSveltePath(file.path, sveltePaths)) continue;
 		throw coded('E_GIT_PUSH_FAILED', 'Invalid generated file path for wave commit');
 	}
 	return files;
