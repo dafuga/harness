@@ -585,3 +585,46 @@ test('hard-fails clipped card buttons, overflowing commit text, placeholder card
 	expect(litIssues.some((m) => /Four tasks/i.test(m))).toBe(true);
 	expect(litIssues.some((m) => /Fri 11 Dec/i.test(m))).toBe(true);
 });
+
+test('TaskDetail error state: error notice with Retry passes, blank data card fails, and build prompt requires no blank data card on loading/empty/error', async () => {
+	const { buildInstructions } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRunPrompts'
+	);
+	// Proper error notice (no blank data card) passes hard DOM eye checks
+	const noticeOk = await auditHtml(
+		`<style>.ny{padding:24px}.ny-notice{padding:16px;border:1px solid #d5d0c0;background:#fff;border-radius:12px}</style>
+		<main class="ny" data-part="HubTaskDetailPage">
+			<h1>Task unavailable</h1>
+			<div class="ny-notice" role="alert"><p>Could not load task details.</p><button>Retry</button></div>
+		</main>`,
+		'HubTaskDetailPage'
+	);
+	expect(noticeOk).toEqual([]);
+
+	// Blank data card on error state fails hard DOM eye checks
+	const blankCardFail = await auditHtml(
+		`<style>.ny{padding:24px}.ny-task-card{padding:16px;border:1px solid #d5d0c0;background:#fff}</style>
+		<main class="ny" data-part="HubTaskDetailPage">
+			<h1>Task unavailable</h1>
+			<article class="hx-card ny-task-card"><span>Current work</span><h2></h2><button>Open chat</button></article>
+		</main>`,
+		'HubTaskDetailPage'
+	);
+	expect(blankCardFail.some((i) => /card without a title/i.test(i))).toBe(true);
+
+	const prompt = buildInstructions(
+		{
+			version: 1,
+			target: 'HubTaskDetailPage',
+			kind: 'page',
+			needs: 'TaskDetail',
+			inventory: [],
+			bindings: [],
+			states: [{ name: 'error', when: 'failed', shows: 'error notice' }],
+			components: [],
+			issues: []
+		},
+		false
+	);
+	expect(prompt).toContain('no blank data card');
+});
