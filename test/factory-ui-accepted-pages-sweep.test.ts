@@ -11,6 +11,7 @@ import {
 	auditRenderedDomIssues,
 	collectRenderedDomSnapshot
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { addReusedPlanModules } from '../src/commands/development-tooling/factory-command/factoryRunUiReusedModules';
 import { loadAcceptedBuilds } from '../packages/hub/scripts/collect-part-previews';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -19,11 +20,14 @@ const BUILDS_DIR = process.env.HARNESS_ACCEPTED_BUILDS_DIR
 	: join(ROOT, 'output/ember/opus/builds');
 const ACCEPTED_DIR = process.env.HARNESS_ACCEPTED_LISTS_DIR
 	? resolve(process.env.HARNESS_ACCEPTED_LISTS_DIR)
-	: join(ROOT, 'output/ember/opus/accepted');
+	: process.env.HARNESS_ACCEPTED_BUILDS_DIR
+		? join(dirname(BUILDS_DIR), 'accepted')
+		: join(ROOT, 'output/ember/opus/accepted');
 const DEPLOY_MD = process.env.HARNESS_ACCEPTED_DEPLOY_MD
 	? resolve(process.env.HARNESS_ACCEPTED_DEPLOY_MD)
 	: join(ROOT, 'output/v9-trial/DEPLOY.md');
-const ACCEPTED_LISTS = [join(ACCEPTED_DIR, 'v11.txt'), join(ACCEPTED_DIR, 'v12.txt')];
+const ACCEPTED_LISTS = [join(ACCEPTED_DIR, 'v13.txt')];
+const LEGACY_SHARED_LISTS = [join(ACCEPTED_DIR, 'v11.txt'), join(ACCEPTED_DIR, 'v12.txt')];
 const REQUIRE_SWEEP = process.env.HARNESS_REQUIRE_ACCEPTED_SWEEP === '1';
 const VIEWPORTS = [
 	{ name: 'desktop', width: 1440, height: 900 },
@@ -116,7 +120,8 @@ async function buildSvelteRuntime() {
 			'svelte-internal-flags-legacy': 'svelte/internal/flags/legacy',
 			'svelte-store': 'svelte/store',
 			clsx: 'clsx',
-			'reports-format-time': join(ROOT, 'packages/reports/src/helpers/strings/formatTime.ts')
+			'reports-format-time': join(ROOT, 'packages/reports/src/helpers/strings/formatTime.ts'),
+			'reports-humanize': join(ROOT, 'packages/reports/src/helpers/strings/humanize.ts')
 		},
 		bundle: true,
 		splitting: true,
@@ -129,7 +134,10 @@ async function buildSvelteRuntime() {
 	});
 	const files = new Map<string, string>();
 	for (const out of res.outputFiles) files.set(out.path.slice(out.path.indexOf('/rt/')), out.text);
-	files.set('/rt/svelte-i18n.js', 'export const _={subscribe(fn){fn((k)=>String(k));return()=>{}}};');
+	files.set(
+		'/rt/svelte-i18n.js',
+		'export const _={subscribe(fn){fn((k)=>String(k));return()=>{}}};export const locale={subscribe(fn){fn("en");return()=>{}},set(){}};export function addMessages(){}export function init(){}export function getLocaleFromNavigator(){return "en";}'
+	);
 	const imports = {
 		svelte: '/rt/svelte.js',
 		'svelte/internal/client': '/rt/svelte-internal-client.js',
@@ -138,23 +146,36 @@ async function buildSvelteRuntime() {
 		'svelte/store': '/rt/svelte-store.js',
 		clsx: '/rt/clsx.js',
 		'svelte-i18n': '/rt/svelte-i18n.js',
-		'$reports/helpers/strings/formatTime': '/rt/reports-format-time.js'
+		'$reports/helpers/strings/formatTime': '/rt/reports-format-time.js',
+		'$reports/helpers/strings/humanize': '/rt/reports-humanize.js',
+		'$reports/built/components/PageHeading.svelte': '/packages/reports/src/built/components/PageHeading.svelte'
 	};
 	return { files, importsJson: JSON.stringify({ imports }) };
+}
+
+function lowerHxTags(src: string): string {
+	return src.replace(/<(\/?)hx-([a-z][a-z0-9]*)(?=[\s/>])/g, '<$1$2');
 }
 
 function loadReusedModules(commit: string, modules: Map<string, string>) {
 	try {
 		const list = execFileSync(
 			'git',
-			['ls-tree', '-r', '--name-only', commit, 'packages/reports/src/built/components'],
+			[
+				'ls-tree',
+				'-r',
+				'--name-only',
+				commit,
+				'packages/reports/src/built/components',
+				'packages/reports/src/components/explorer-ui/explorer-gallery'
+			],
 			{ cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
 		).trim().split('\n').filter((p) => p.endsWith('.svelte'));
 		for (const rel of list) {
 			if (modules.has('/' + rel)) continue;
 			try {
-				const src = execFileSync('git', ['show', `${commit}:${rel}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-				modules.set('/' + rel, compile(src, { filename: rel, modernAst: true, css: 'injected' }).js.code);
+				const raw = execFileSync('git', ['show', `${commit}:${rel}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+				modules.set('/' + rel, compile(lowerHxTags(raw), { filename: rel, modernAst: true, css: 'injected' }).js.code);
 			} catch {}
 		}
 	} catch {}
@@ -194,9 +215,18 @@ describe.skipIf(SKIP_SWEEP)(
 			for (const listPath of ACCEPTED_LISTS) {
 				expect(existsSync(listPath), `Missing accepted list: ${listPath}`).toBe(true);
 			}
-			const accepted = loadAcceptedBuilds(ROOT, BUILDS_DIR, DEPLOY_MD, ACCEPTED_LISTS);
-			const pageBuilds = [...accepted.values()].filter((b) => !STANDALONE_PARTS.has(b.pageKey));
-			expect(pageBuilds.length).toBeGreaterThanOrEqual(15);
+			const v13Keys = new Set(
+				readFileSync(ACCEPTED_LISTS[0], 'utf8')
+					.split(/\r?\n/)
+					.map((l) => l.trim().split(/\s+/)[0])
+					.filter((k) => k && !k.startsWith('#'))
+			);
+			const accepted = loadAcceptedBuilds(ROOT, BUILDS_DIR, '__no_deploy_md__', ACCEPTED_LISTS);
+			const legacyShared = loadAcceptedBuilds(ROOT, BUILDS_DIR, DEPLOY_MD, LEGACY_SHARED_LISTS);
+			const pageBuilds = [...accepted.values()].filter(
+				(b) => v13Keys.has(b.pageKey) && !STANDALONE_PARTS.has(b.pageKey)
+			);
+			expect(pageBuilds.length).toBeGreaterThanOrEqual(8);
 
 			const unexpected: string[] = [];
 			let checkedPages = 0;
@@ -219,8 +249,10 @@ describe.skipIf(SKIP_SWEEP)(
 			}
 			const pageFile =
 				files.find((f) => f.path.includes('/pages/') && f.path.endsWith('.svelte')) ??
-				files.find((f) => /Page\.svelte$/.test(f.path));
+				files.find((f) => /Page\.svelte$/.test(f.path)) ??
+				files.find((f) => f.path.endsWith('.svelte'));
 			if (!pageFile) continue;
+			const isPage = pageFile.path.includes('/pages/') || /Page\.svelte$/.test(pageFile.path);
 
 			const partName = pageFile.path.split('/').pop()!.replace(/\.svelte$/, '');
 			const modules = new Map<string, string>(runtime.files);
@@ -234,11 +266,15 @@ describe.skipIf(SKIP_SWEEP)(
 				? (receipt.reusedComponents as Array<{ commit?: string }>)
 				: [];
 			const planCommit = reused[0]?.commit;
-			if (planCommit) loadReusedModules(planCommit, modules);
+			if (planCommit) {
+				loadReusedModules(planCommit, modules);
+				addReusedPlanModules(ROOT, planCommit, modules);
+			}
 			loadReusedModules(localHead, modules);
+			addReusedPlanModules(ROOT, localHead, modules);
 			const phRel = 'packages/reports/src/built/components/PageHeading.svelte';
 			if (!modules.has('/' + phRel)) {
-				const phBuild = accepted.get('PageHeading');
+				const phBuild = accepted.get('PageHeading') ?? legacyShared.get('PageHeading');
 				if (phBuild && existsSync(join(phBuild.pageDir, 'run-receipt.json'))) {
 					const phR = JSON.parse(readFileSync(join(phBuild.pageDir, 'run-receipt.json'), 'utf8'));
 					const phAct = [...(phR.actions ?? [])].reverse().find((a: { stepId?: string; request?: { part?: string } }) => a.stepId === 'run-module-unit-tests' && a.request?.part);
@@ -284,7 +320,10 @@ html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color
 								return route.fulfill({ contentType: 'image/webp', body: readFileSync(assetPath) });
 							}
 						}
-						const body = reqModules.get(u.pathname);
+						const body =
+							reqModules.get(u.pathname) ??
+							reqModules.get(u.pathname + '.ts') ??
+							reqModules.get(u.pathname + '.js');
 						return body !== undefined
 							? route.fulfill({ contentType: u.pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8', body })
 							: route.abort();
@@ -294,7 +333,7 @@ html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color
 						await page.goto(ORIGIN + '/', { waitUntil: 'load' });
 						await page.waitForTimeout(80);
 						const snap = await collectRenderedDomSnapshot(page, partName, false);
-						for (const issue of auditRenderedDomIssues(snap, { expectedSections: [], componentKind: 'page', state: stateName })) {
+						for (const issue of auditRenderedDomIssues(snap, { expectedSections: [], componentKind: isPage ? 'page' : 'card', state: stateName })) {
 							const entry = `[${stateName}/${vp.name}] ${issue}`;
 							pageHits.push(entry);
 							if (!allowed.some((re) => re.test(issue))) unexpected.push(`${label} ${entry}`);
@@ -307,7 +346,7 @@ html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color
 			checkedPages += 1;
 			console.log(`SWEEP ${label}: ${pageHits.length} hit(s)`);
 		}
-		expect(checkedPages).toBeGreaterThanOrEqual(15);
+		expect(checkedPages).toBeGreaterThanOrEqual(8);
 		expect(unexpected).toEqual([]);
 	}, 180_000);
 });
