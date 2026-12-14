@@ -2050,7 +2050,7 @@
               },
               {
                 "id": "agent-2",
-                "name": "S",
+                "name": "Sam Example",
                 "state": "working",
                 "machine": "NUC",
                 "model": "Example",
@@ -2122,7 +2122,7 @@
           "packages/reports/src/built/components/AgentCard.svelte": {
             "agent": {
               "id": "agent-pending",
-              "name": "S",
+              "name": "Sam Example",
               "state": "pending approval",
               "machine": "Mac",
               "model": "Example",
@@ -2138,7 +2138,7 @@
             "agents": [
               {
                 "id": "agent-pending",
-                "name": "S",
+                "name": "Sam Example",
                 "state": "pending approval",
                 "machine": "Mac",
                 "model": "Example",
