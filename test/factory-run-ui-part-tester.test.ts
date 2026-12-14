@@ -479,7 +479,12 @@ test('classifies transport failures into finite secret-safe stages without leaki
 	expect((pushPlanErr as Error).message).toContain('[stage=host]');
 	expect((pushPlanErr as Error).message).toContain('step=push-plan-commit');
 	expect((pushPlanErr as Error).message).toContain('exit=1');
-	expect(pushPlanRunner.mock.calls.some(([argv]) => argv.includes('git') && argv.includes('push') && argv.includes('--no-verify'))).toBe(true);
+	const pushCall = pushPlanRunner.mock.calls.find(
+		([argv]) => argv.includes('git') && argv.includes('push') && argv.includes('--no-verify')
+	);
+	expect(pushCall?.[0]).toEqual(
+		expect.arrayContaining(['git', '-C', root, 'push', '--no-verify'])
+	);
 
 	const stderrRunner = vi.fn(async (_argv: string[]) => ({
 		exitCode: 2,

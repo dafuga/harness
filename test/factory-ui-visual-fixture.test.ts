@@ -77,12 +77,19 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 			expect(path.startsWith(f.out + '/part-')).toBe(true);
 			const bytes = readFileSync(path);
 			expect(bytes).toEqual(syntheticPng(width, height));
-			expect(shots[i]).toMatchObject({
+			const fullPath = path.replace(/\.png$/, '-full.png');
+			const fullBytes = readFileSync(fullPath);
+			expect(fullBytes).toEqual(syntheticPng(width, height));
+			expect(shots[i]).toEqual({
 				width,
 				height,
 				path,
 				sha256: digest(bytes),
 				bytes: bytes.length,
+				fullPagePath: fullPath,
+				fullPageSha256: digest(fullBytes),
+				fullPageWidth: width,
+				fullPageHeight: height,
 				target: f.target,
 				targetId: 'panel',
 				targetKind: 'component',
