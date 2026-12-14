@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { captureUiPart } from './factoryRunUiPartCapture';
@@ -175,11 +176,39 @@ export function serializeWorkerShot(s: RawWorkerShot) {
 	};
 }
 
-async function main() {
+function parseIoDirArg(argv: string[]): string | undefined {
+	const idx = argv.indexOf('--io-dir');
+	return idx >= 0 && typeof argv[idx + 1] === 'string' && argv[idx + 1].length > 0
+		? argv[idx + 1]
+		: undefined;
+}
+
+function readWorkerRequestFromDir(ioDir: string): Record<string, unknown> {
+	const metaPath = join(ioDir, 'request.meta.json');
+	const reqPath = join(ioDir, 'request.json');
+	const meta = JSON.parse(readFileSync(metaPath, 'utf8')) as { bytes?: unknown; sha256?: unknown };
+	const raw = readFileSync(reqPath);
+	if (typeof meta.bytes !== 'number' || raw.byteLength !== meta.bytes) {
+		throw Object.assign(
+			new Error(`Worker request truncated: expected ${String(meta.bytes)} bytes, got ${raw.byteLength}`),
+			{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+		);
+	}
+	const actualSha = createHash('sha256').update(raw).digest('hex');
+	if (typeof meta.sha256 !== 'string' || actualSha !== meta.sha256) {
+		throw Object.assign(
+			new Error(`Worker request sha256 mismatch: expected ${String(meta.sha256)}, got ${actualSha}`),
+			{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+		);
+	}
+	return JSON.parse(raw.toString('utf8')) as Record<string, unknown>;
+}
+
+async function main(ioDir?: string) {
 	try {
 		if (!isUiPartTesterHost()) throw Error();
-		const payload = await Bun.stdin.json();
-		const { root, modules, part, mounted, state, stateMounts, designSpecs } = payload;
+		const payload = ioDir ? readWorkerRequestFromDir(ioDir) : await Bun.stdin.json();
+		const { root, modules, part, mounted, state, stateMounts, designSpecs } = payload as Record<string, any>;
 		if (Array.isArray(stateMounts)) {
 			const results = await renderPartStates(root, new Map(modules), part, stateMounts, designSpecs);
 			return {
@@ -216,6 +245,19 @@ async function main() {
 	}
 }
 if (import.meta.main) {
-	await Bun.write(Bun.stdout, JSON.stringify(await main()));
+	const ioDir = parseIoDirArg(process.argv.slice(2));
+	const out = JSON.stringify(await main(ioDir));
+	if (ioDir) {
+		const buf = Buffer.from(out, 'utf8');
+		const sha = createHash('sha256').update(buf).digest('hex');
+		writeFileSync(join(ioDir, 'response.json'), buf, { mode: 0o600 });
+		writeFileSync(
+			join(ioDir, 'response.meta.json'),
+			JSON.stringify({ bytes: buf.byteLength, sha256: sha }),
+			{ mode: 0o600 }
+		);
+	} else {
+		await Bun.write(Bun.stdout, out);
+	}
 	process.exit(0);
 }

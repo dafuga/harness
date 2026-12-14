@@ -108,6 +108,7 @@ export function buildUiPartTransportPlan(
 				join(stageDir, 'bundle.json'),
 				join(stageDir, 'manifest.json'),
 				join(stageDir, 'request.json'),
+				join(stageDir, 'transfer.json'),
 				`${UI_PART_TRANSPORT_HOST}:${stage}/`
 			])
 		},
@@ -128,12 +129,16 @@ export function buildUiPartTransportPlan(
 	return { manifest, stageDir, localRepoRoot, remoteRepoDir, steps };
 }
 
-function writeStaged(stageDir: string, name: string, text: string) {
-	writeFileSync(join(stageDir, name), text, { flag: 'wx', mode: 0o600 });
+function writeStaged(stageDir: string, name: string, text: string): { bytes: number; sha256: string } {
+	const buf = Buffer.from(text, 'utf8');
+	const digest = sha256(buf);
+	writeFileSync(join(stageDir, name), buf, { flag: 'wx', mode: 0o600 });
+	const actual = readFileSync(join(stageDir, name));
 	requireTransport(
-		sha256(readFileSync(join(stageDir, name))) === sha256(text),
+		actual.byteLength === buf.byteLength && sha256(actual) === digest,
 		'Staged digest mismatch'
 	);
+	return { bytes: buf.byteLength, sha256: digest };
 }
 
 /** Stage bundle+manifest+request under an isolated local temp root. */
@@ -157,8 +162,8 @@ export function stageUiPartBundle(
 	}
 	const stats = lstatSync(stageDir);
 	requireTransport(stats.isDirectory() && !stats.isSymbolicLink(), 'Stage dir is unsafe');
-	writeStaged(stageDir, 'bundle.json', input['ui-part-code']);
-	writeStaged(stageDir, 'manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+	const bundleMeta = writeStaged(stageDir, 'bundle.json', input['ui-part-code']);
+	const manifestMeta = writeStaged(stageDir, 'manifest.json', JSON.stringify(manifest, null, 2) + '\n');
 	const request: Record<string, unknown> = {
 		part: input.part,
 		target: input.target,
@@ -175,7 +180,23 @@ export function stageUiPartBundle(
 		...(input.stateBatch !== undefined ? { stateBatch: input.stateBatch } : {}),
 		...(input.projectId !== undefined ? { projectId: input.projectId } : {})
 	};
-	writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');
+	const requestMeta = writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');
+	writeStaged(
+		stageDir,
+		'transfer.json',
+		JSON.stringify(
+			{
+				version: 1,
+				files: {
+					'bundle.json': bundleMeta,
+					'manifest.json': manifestMeta,
+					'request.json': requestMeta
+				}
+			},
+			null,
+			2
+		) + '\n'
+	);
 	mkdirSync(join(stageDir, 'returned'));
 	const plan = buildUiPartTransportPlan(input, {
 		stageDir,

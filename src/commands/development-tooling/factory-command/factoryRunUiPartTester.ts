@@ -84,7 +84,8 @@ function normalizeDirectError(error: unknown, fallback: UiPartFailureStage, stat
 	}
 	if (error instanceof SyntaxError) {
 		const detail = redactUiPartTransportText(error.message);
-		return stageError('bundle', false, detail ? { text: `invalid JSON: ${detail}` } : undefined);
+		const targetStage = fallback === 'input' || fallback === 'bundle' ? 'bundle' : fallback;
+		return stageError(targetStage, false, detail ? { text: `invalid JSON: ${detail}` } : undefined);
 	}
 	const reason = error instanceof Error ? redactUiPartTransportText(error.message) : '';
 	if (fallback === 'render') {

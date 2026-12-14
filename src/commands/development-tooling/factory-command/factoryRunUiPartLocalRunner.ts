@@ -16,12 +16,13 @@ import {
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
-import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
+import { isTrackerTransientError, runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import {
 	isUiPartTransportRecord,
 	requireUiPartTransport,
 	uiPartTransportDigest,
 	uiPartTransportSha256,
+	UI_PART_REMOTE_RUNNER,
 	UI_PART_TRANSPORT_HOST
 } from './factoryRunUiPartTransport';
 import { disposeUiPartStage, stageUiPartBundle } from './factoryRunUiPartTransportPlan';
@@ -96,16 +97,20 @@ export function createTrackerUiPartRunner(
 	const runner: UiPartTransportRunner = async (argv) => {
 		checkArgv(argv);
 		const runId = requireTrackerRunId(options.env ?? process.env);
-		const result = await runTrackerHostWorkWithRetry(
-			() =>
-				command('tracker', argv.slice(1), {
-					cwd: options.cwd ?? process.cwd(),
-					timeoutMs: 600_000,
-					maxBuffer: 8 * 1024 * 1024,
-					env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
-				}),
-			{ delaysMs: options.retryDelaysMs, sleep: options.sleep }
-		);
+		const runOnce = () =>
+			command('tracker', argv.slice(1), {
+				cwd: options.cwd ?? process.cwd(),
+				timeoutMs: 600_000,
+				maxBuffer: 8 * 1024 * 1024,
+				env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
+			});
+		const isRemoteRun = argv.some((arg) => arg.includes(UI_PART_REMOTE_RUNNER));
+		const result = isRemoteRun
+			? await runOnce()
+			: await runTrackerHostWorkWithRetry(runOnce, {
+					delaysMs: options.retryDelaysMs,
+					sleep: options.sleep
+				});
 		return {
 			exitCode: result.code,
 			stdout: result.stdout.toString('utf8'),
@@ -288,6 +293,8 @@ function copyFailedShots(stageDir: string, outDir: string) {
 	}
 }
 
+const REMOTE_TRANSIENT_MAX_ATTEMPTS = 3;
+
 /** Stage, execute over MB2 and copy verified screenshots home. Stage always disposed. */
 export async function runUiPartOverTransport(
 	input: UiPartTransportInput,
@@ -300,35 +307,43 @@ export async function runUiPartOverTransport(
 		env?: Record<string, string | undefined>;
 	}
 ): Promise<Record<string, unknown>> {
-	const staged = stageUiPartBundle(input, {
-		localRepoRoot: options.localRepoRoot,
-		remoteRepoDir: options.remoteRepoDir,
-		commandCommit: options.commandCommit
-	});
 	const runner = options.runner ?? createTrackerUiPartRunner({ env: options.env });
-	try {
-		const outcome = await executeUiPartTransport(
-			staged.plan,
-			runner,
-			{ env: options.env ?? process.env }
-		);
-		return copyReturned(staged.plan, outcome.proof, options.outDir);
-	} catch (error) {
-		const pullOut = staged.plan.steps.find((s) => s.id === 'fetch-result');
-		if (
-			pullOut &&
-			error instanceof Error &&
-			(error as { transportStep?: string }).transportStep === 'run-remote'
-		) {
-			try {
-				await runner([...pullOut.argv]);
-				copyFailedShots(staged.stageDir, options.outDir);
-			} catch {
-				/* best-effort failed screenshot retrieval */
+	for (let attempt = 1; attempt <= REMOTE_TRANSIENT_MAX_ATTEMPTS; attempt += 1) {
+		const staged = stageUiPartBundle(input, {
+			localRepoRoot: options.localRepoRoot,
+			remoteRepoDir: options.remoteRepoDir,
+			commandCommit: options.commandCommit
+		});
+		try {
+			const outcome = await executeUiPartTransport(
+				staged.plan,
+				runner,
+				{ env: options.env ?? process.env }
+			);
+			return copyReturned(staged.plan, outcome.proof, options.outDir);
+		} catch (error) {
+			const transportStep = error instanceof Error ? (error as { transportStep?: string }).transportStep : undefined;
+			const stderr = error instanceof Error ? String((error as { stderr?: unknown }).stderr ?? '') : '';
+			if (
+				attempt < REMOTE_TRANSIENT_MAX_ATTEMPTS &&
+				transportStep === 'run-remote' &&
+				isTrackerTransientError(stderr)
+			) {
+				continue;
 			}
+			const pullOut = staged.plan.steps.find((s) => s.id === 'fetch-result');
+			if (pullOut && transportStep === 'run-remote') {
+				try {
+					await runner([...pullOut.argv]);
+					copyFailedShots(staged.stageDir, options.outDir);
+				} catch {
+					/* best-effort failed screenshot retrieval */
+				}
+			}
+			throw error;
+		} finally {
+			if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
 		}
-		throw error;
-	} finally {
-		if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
 	}
+	throw new Error('Transport exhausted attempts');
 }

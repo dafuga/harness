@@ -1,6 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { UI_SCREENSHOT_VIEWPORTS } from './factoryRunUiScreenshotProofCollect';
 import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -67,16 +70,60 @@ function checked(shots: z.infer<typeof shot>[]) {
 	});
 }
 
+function readVerifiedJsonFile(filePath: string, metaPath: string, label: string): unknown {
+	if (!existsSync(metaPath) || !existsSync(filePath)) {
+		throw Error(`${label} transfer missing (${filePath})`);
+	}
+	const meta = JSON.parse(readFileSync(metaPath, 'utf8')) as { bytes?: unknown; sha256?: unknown };
+	const raw = readFileSync(filePath);
+	if (typeof meta.bytes !== 'number' || raw.byteLength !== meta.bytes) {
+		throw Error(`${label} truncated: expected ${String(meta.bytes)} bytes, got ${raw.byteLength}`);
+	}
+	const actualSha = createHash('sha256').update(raw).digest('hex');
+	if (typeof meta.sha256 !== 'string' || actualSha !== meta.sha256) {
+		throw Error(`${label} sha256 mismatch: expected ${String(meta.sha256)}, got ${actualSha}`);
+	}
+	return JSON.parse(raw.toString('utf8'));
+}
+
 async function attemptRaw(input: string, timeoutMs = 150000, maxBuffer = 24 * 1024 * 1024) {
 	const worker = fileURLToPath(new URL('./factoryRunUiRender.ts', import.meta.url));
-	const result = await new BoundedCommandAdapter().run(process.execPath, ['--no-install', worker], {
-		input,
-		timeoutMs,
-		maxBuffer,
-		env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined }
-	});
-	if (result.code !== 0) throw Error('Browser worker failed');
-	return JSON.parse(result.stdout.toString('utf8'));
+	const ioDir = mkdtempSync(join(tmpdir(), 'harness-ui-render-io-'));
+	try {
+		const reqBuf = Buffer.from(input, 'utf8');
+		const reqSha = createHash('sha256').update(reqBuf).digest('hex');
+		writeFileSync(join(ioDir, 'request.json'), reqBuf, { mode: 0o600 });
+		writeFileSync(
+			join(ioDir, 'request.meta.json'),
+			JSON.stringify({ bytes: reqBuf.byteLength, sha256: reqSha }),
+			{ mode: 0o600 }
+		);
+		const result = await new BoundedCommandAdapter().run(
+			process.execPath,
+			['--no-install', worker, '--io-dir', ioDir],
+			{
+				timeoutMs,
+				maxBuffer,
+				env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined }
+			}
+		);
+		if (result.code !== 0) throw Error('Browser worker failed');
+		const respPath = join(ioDir, 'response.json');
+		const respMetaPath = join(ioDir, 'response.meta.json');
+		if (existsSync(respPath) || existsSync(respMetaPath)) {
+			return readVerifiedJsonFile(respPath, respMetaPath, 'Browser worker response');
+		}
+		if (result.stdout.byteLength > 0) {
+			return JSON.parse(result.stdout.toString('utf8'));
+		}
+		throw Error(`Browser worker response transfer missing (${respPath})`);
+	} finally {
+		try {
+			rmSync(ioDir, { recursive: true, force: true });
+		} catch {
+			/* ignore temp cleanup error */
+		}
+	}
 }
 
 async function attempt(input: string) {

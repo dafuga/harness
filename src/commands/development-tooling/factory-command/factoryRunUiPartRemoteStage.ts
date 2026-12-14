@@ -130,12 +130,42 @@ function transportInput(request: Record<string, unknown>): UiPartTransportInput 
 	};
 }
 
+function verifyTransferChecksums(resolved: string): void {
+	const transferPath = join(resolved, 'transfer.json');
+	const stats = lstatSync(transferPath, { throwIfNoEntry: false });
+	if (!stats) return;
+	requireRemote(stats.isFile() && !stats.isSymbolicLink(), 'transfer.json is unsafe');
+	const transfer = readJson(transferPath, 'Transfer');
+	const files = transfer['files'];
+	requireRemote(transfer['version'] === 1 && isRecord(files), 'Transfer metadata refused');
+	for (const name of ['bundle.json', 'manifest.json', 'request.json'] as const) {
+		const meta = files[name];
+		requireRemote(
+			isRecord(meta) && typeof meta['bytes'] === 'number' && typeof meta['sha256'] === 'string',
+			`Transfer metadata missing for ${name}`
+		);
+		const filePath = join(resolved, name);
+		checkPlainFile(filePath, name);
+		const buf = readFileSync(filePath);
+		requireRemote(
+			buf.byteLength === meta['bytes'],
+			`${name} transfer truncated: expected ${meta['bytes']} bytes, got ${buf.byteLength}`
+		);
+		const actualSha = sha256(buf);
+		requireRemote(
+			actualSha === meta['sha256'],
+			`${name} transfer sha256 mismatch: expected ${meta['sha256']}, got ${actualSha}`
+		);
+	}
+}
+
 /** Load and hash-verify bundle+manifest+request from the isolated stage. */
 export function loadUiPartRemoteStage(
 	stageDir: string,
 	pins: { planCommit: string; part: string; target: string; attemptId?: string }
 ) {
 	const resolved = resolve(stageDir);
+	verifyTransferChecksums(resolved);
 	const manifestRaw = readJson(join(resolved, 'manifest.json'), 'Manifest');
 	const runId = String(manifestRaw['runId'] ?? '');
 	requireRemote(/^part-[a-f0-9]{12}$/.test(runId), 'Manifest run id refused');
