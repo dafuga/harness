@@ -123,7 +123,7 @@ function requiredStatesFor(expected: UiScreenshotExpected, mine: UiScreenshotRec
 		const declared = [...new Set(expected.states.map((s) => s.trim()).filter(Boolean))];
 		if (!declared.length)
 			fail('Missing screenshot proof for ' + expected.targetId + ' (no applicable plan states)');
-		return [...new Set([...declared, ...captured])].sort();
+		return declared.sort();
 	}
 	if (!mine.length)
 		fail(
@@ -201,15 +201,18 @@ export function gateUiScreenshotProofs(input: UiScreenshotGateInput) {
 		codeSha256: input.codeSha256
 	});
 	const projectId = uiScreenshotProjectId(input.root, input.projectId);
-	const expected: UiScreenshotExpected[] = input.targets.map((row) => ({
-		targetId: row.part,
-		target: row.path,
-		codeSha256: input.codeSha256,
-		planSha256: input.planSha256,
-		buildId,
-		projectId,
-		...(input.planStates !== undefined ? { states: input.planStates } : {})
-	}));
+	const expected: UiScreenshotExpected[] = input.targets.map((row) => {
+		const states = row.states ?? input.planStates;
+		return {
+			targetId: row.part,
+			target: row.path,
+			codeSha256: input.codeSha256,
+			planSha256: input.planSha256,
+			buildId,
+			projectId,
+			...(states !== undefined ? { states } : {})
+		};
+	});
 	const records = verifyUiScreenshotProofs({
 		outDir: input.outDir,
 		expected,

@@ -52,14 +52,23 @@ export type UiScreenshotPublishInput = {
 	now?: Date;
 };
 
+export type UiSkippedStateRecord = {
+	targetId: string;
+	target: string;
+	state: string;
+	reason: 'not rendered in this state';
+};
+
 export type UiScreenshotPublishedIndex = {
 	indexPath: string;
 	entries: UiScreenshotRecord[];
+	skippedStates?: UiSkippedStateRecord[];
 };
 
 export type UiScreenshotGateTarget = {
 	part: string;
 	path: string;
+	states?: string[];
 };
 
 export type UiScreenshotGateInput = {

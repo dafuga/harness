@@ -263,3 +263,111 @@ test('executeTestPartAndEyeReview caches passing judge verdict for identical scr
 	await executeTestPartAndEyeReview(baseInput, { 'part-tester': tester2, model });
 	expect(model).toHaveBeenCalledTimes(2);
 });
+
+test('skips child component not rendered in empty state (null props) while still testing page empty state and ignoring pre-existing stale populated captures', async () => {
+	await withTempDir('ui-child-skip-stale-', async (outDir) => {
+		const planSha256 = 'a'.repeat(64);
+		const planCommit = 'b'.repeat(40);
+		const codeSha256 = 'c'.repeat(64);
+		const pagePath = 'packages/reports/src/built/pages/HubRemindersPage.svelte';
+		const cardPath = 'packages/reports/src/built/components/ReminderCard.svelte';
+		const targets = [
+			{ part: 'HubRemindersPage', path: pagePath },
+			{ part: 'ReminderCard', path: cardPath }
+		];
+		const plan = {
+			uiWiring: {
+				states: [
+					{
+						name: 'empty',
+						when: 'no reminders',
+						shows: 'empty notice',
+						fixtureProps: {
+							[pagePath]: { liveReminders: [] },
+							[cardPath]: { reminder: null }
+						}
+					},
+					{
+						name: 'populated',
+						when: 'reminders loaded',
+						shows: 'reminder cards',
+						fixtureProps: {
+							[pagePath]: { liveReminders: [{ id: '1', title: 'Check build' }] },
+							[cardPath]: { reminder: { id: '1', title: 'Check build' } }
+						}
+					}
+				]
+			}
+		};
+
+		// Simulate an earlier test-part-and-eye-review populated capture BEFORE run-test-factory notBefore
+		const staleCapturedAt = new Date(Date.now() - 180_000).toISOString();
+		const staleShots = UI_SCREENSHOT_VIEWPORTS.map((vp) => {
+			const bytes = syntheticPng(vp.width, vp.height);
+			return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+		});
+		saveUiPart(outDir, staleShots, {
+			part: 'HubRemindersPage',
+			target: pagePath,
+			planSha256,
+			codeSha256,
+			state: 'populated',
+			buildId: 'stale-build',
+			projectId: 'harness-test',
+			capturedAt: staleCapturedAt,
+			capturedHost: UI_SCREENSHOT_HOST
+		});
+
+		const calls: Array<[string, string[]]> = [];
+		const index = await captureAndVerifyUiPlanStates(
+			{
+				root: outDir,
+				outDir,
+				targets,
+				codeSha256,
+				planSha256,
+				planCommit,
+				projectId: 'harness-test',
+				plan,
+				notBefore: new Date()
+			},
+			{
+				async renderStates(req) {
+					calls.push([req.target.part, req.states.map((s) => s.state)]);
+					for (const { state } of req.states) {
+						const shots = UI_SCREENSHOT_VIEWPORTS.map((vp) => {
+							const bytes = syntheticPng(vp.width, vp.height);
+							return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+						});
+						saveUiPart(req.outDir, shots, {
+							part: req.target.part,
+							target: req.target.path,
+							planSha256: req.planSha256,
+							codeSha256: req.codeSha256,
+							state,
+							buildId: req.buildId,
+							projectId: req.projectId,
+							capturedAt: new Date().toISOString(),
+							capturedHost: UI_SCREENSHOT_HOST
+						});
+					}
+				}
+			}
+		);
+
+		expect(calls.sort((a, b) => a[0].localeCompare(b[0]))).toEqual([
+			['HubRemindersPage', ['empty', 'populated']],
+			['ReminderCard', ['populated']]
+		]);
+		expect(index.skippedStates).toEqual([
+			{
+				targetId: 'ReminderCard',
+				target: cardPath,
+				state: 'empty',
+				reason: 'not rendered in this state'
+			}
+		]);
+		// 2 page states (6 PNGs) + 1 card state (3 PNGs) = 9 PNGs
+		expect(index.entries).toHaveLength(9);
+	});
+});

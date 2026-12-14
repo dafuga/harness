@@ -7,12 +7,14 @@ import {
 	uiScreenshotBuildId,
 	uiScreenshotPlanStates,
 	uiScreenshotProjectId,
+	uiScreenshotTargetKind,
 	verifyUiScreenshotProofs
 } from './factoryRunUiScreenshotProof';
 import type {
 	UiScreenshotGateTarget,
 	UiScreenshotPublishedIndex,
-	UiScreenshotViewport
+	UiScreenshotViewport,
+	UiSkippedStateRecord
 } from './factoryRunUiScreenshotProof.types';
 
 export type UiStateRenderRequest = {
@@ -115,6 +117,18 @@ function planStateEntries(plan: unknown): Map<string, Record<string, unknown>> {
 	return entries;
 }
 
+function isChildNotRenderedInState(
+	target: UiScreenshotGateTarget,
+	entry: Record<string, unknown> | undefined
+): boolean {
+	if (uiScreenshotTargetKind(target.path) !== 'component') return false;
+	if (!entry || !isRecord(entry['fixtureProps'])) return false;
+	const props = entry['fixtureProps'][target.path];
+	if (!isRecord(props)) return false;
+	const values = Object.values(props);
+	return values.length > 0 && values.every((v) => v === null || v === undefined);
+}
+
 function buildStateFixture(
 	input: UiStateCaptureInput,
 	target: UiScreenshotGateTarget,
@@ -193,11 +207,31 @@ export async function captureAndVerifyUiPlanStates(
 	const seenPaths = new Set<string>();
 	const ctx: VerifyCtx = { outDir, codeSha256, planSha256, buildId, projectId, now, notBefore };
 	const failures: Array<{ error: unknown; message: string }> = [];
+	const skippedStates: UiSkippedStateRecord[] = [];
+	const applicableByTarget = new Map<string, string[]>();
+	for (const target of input.targets) {
+		const targetStates: string[] = [];
+		for (const state of states) {
+			if (isChildNotRenderedInState(target, entries.get(state))) {
+				skippedStates.push({
+					targetId: target.part,
+					target: target.path,
+					state,
+					reason: 'not rendered in this state'
+				});
+			} else {
+				targetStates.push(state);
+			}
+		}
+		applicableByTarget.set(target.part, targetStates);
+	}
 	if (typeof deps.renderStates === 'function') {
 		const renderBatch = deps.renderStates;
 		await Promise.all(
 			input.targets.map(async (target) => {
-				const batch = states.map((state) => ({
+				const targetStates = applicableByTarget.get(target.part) ?? [];
+				if (!targetStates.length) return;
+				const batch = targetStates.map((state) => ({
 					state,
 					visualFixture: buildStateFixture(input, target, state, entries)
 				}));
@@ -215,7 +249,7 @@ export async function captureAndVerifyUiPlanStates(
 						viewports: UI_SCREENSHOT_VIEWPORTS,
 						inputs: input.testerInputs
 					});
-					for (const state of states) {
+					for (const state of targetStates) {
 						verifyStateCapture(ctx, target, state, seenPaths);
 					}
 				} catch (error) {
@@ -227,7 +261,8 @@ export async function captureAndVerifyUiPlanStates(
 	} else {
 		const renderSingle = deps.renderState!;
 		for (const target of input.targets) {
-			for (const state of states) {
+			const targetStates = applicableByTarget.get(target.part) ?? [];
+			for (const state of targetStates) {
 				const visualFixture = buildStateFixture(input, target, state, entries);
 				try {
 					await renderSingle({
@@ -260,10 +295,13 @@ export async function captureAndVerifyUiPlanStates(
 				: 'TEST_FACTORY_FAILED';
 		throw Object.assign(new Error(failures.map((f) => f.message).join(' ; ')), { code: firstCode });
 	}
-	return gateUiScreenshotProofs({
+	const published = gateUiScreenshotProofs({
 		root,
 		outDir,
-		targets: input.targets,
+		targets: input.targets.map((target) => ({
+			...target,
+			states: applicableByTarget.get(target.part) ?? states
+		})),
 		codeSha256,
 		planSha256,
 		planCommit,
@@ -272,4 +310,5 @@ export async function captureAndVerifyUiPlanStates(
 		now,
 		notBefore
 	});
+	return skippedStates.length ? { ...published, skippedStates } : published;
 }
