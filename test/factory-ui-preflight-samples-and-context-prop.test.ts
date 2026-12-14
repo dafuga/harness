@@ -8,12 +8,13 @@ import { PIN_MINIMAL_SAMPLES } from './support/pinMinimalSamples';
 
 const REPO_ROOT = process.cwd();
 const PINS_DIR = path.join(REPO_ROOT, 'output/ember/opus/pins');
+const HAS_PINS = fs.existsSync(path.join(PINS_DIR, 'HubPagesShell.input.json')) && fs.existsSync(path.join(PINS_DIR, 'ChiefOfStaffWidget.input.json'));
 
 function loadPin(name: string) {
 	return JSON.parse(fs.readFileSync(path.join(PINS_DIR, `${name}.input.json`), 'utf8'));
 }
 
-describe('runPinPreflight minimal-sample gate and demanded contextProps', () => {
+describe.skipIf(!HAS_PINS)('runPinPreflight minimal-sample gate and demanded contextProps', () => {
 	it('refuses a pin when requireMinimalSample is set and no sample is provided', async () => {
 		const pin = loadPin('HubPagesShell');
 		const res = await runPinPreflight({

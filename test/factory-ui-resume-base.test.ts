@@ -16,7 +16,8 @@ const PIN_PATH = path.join(REPO_ROOT, 'output/ember/opus/pins/Scheduled.input.js
 const BUILD_103505 = path.join(REPO_ROOT, 'output/ember/opus/builds/103505/Scheduled');
 const REJECTED_5 = path.join(BUILD_103505, 'rejected/5');
 const REJECTED_4 = path.join(BUILD_103505, 'rejected/4');
-const REUSED = JSON.parse(fs.readFileSync(path.join(BUILD_103505, 'run-receipt.json'), 'utf8')).reusedComponents;
+const HAS_REAL_FOLDERS = fs.existsSync(PIN_PATH) && fs.existsSync(path.join(BUILD_103505, 'run-receipt.json')) && fs.existsSync(REJECTED_5);
+const REUSED = HAS_REAL_FOLDERS ? JSON.parse(fs.readFileSync(path.join(BUILD_103505, 'run-receipt.json'), 'utf8')).reusedComponents : [];
 
 function loadPin() {
 	return JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));
@@ -41,7 +42,7 @@ function makeCfg(mock = true): FactoryRunConfig {
 	return { mock, outDir, root: os.tmpdir() } as unknown as FactoryRunConfig;
 }
 
-describe('build --resume --from code-part --base and auto best rejected', () => {
+describe.skipIf(!HAS_REAL_FOLDERS)('build --resume --from code-part --base and auto best rejected', () => {
 	it('explicit --base rejected/5 passes with 0 findings and 0 model calls, recording base, hash and origin', async () => {
 		const pin = loadPin();
 		const ctx = makeCtx({ _resumeBaseDir: REJECTED_5 });
