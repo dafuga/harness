@@ -32,7 +32,7 @@ function reading(ts: string, weekly: number, fiveHour: number) {
 	);
 }
 
-it('enforces fail-closed Gemini quota check: weekly >87, 5h >=40, no stale/unverified/missing quota', () => {
+it('enforces fail-closed Gemini quota check: weekly used <87, 5h remaining >=40, no stale/unverified/missing quota', () => {
 	const now = Date.now();
 	const fresh = new Date(now - 5 * 60_000).toISOString();
 	const stale = new Date(now - 2 * 60 * 60_000).toISOString();
@@ -49,11 +49,12 @@ it('enforces fail-closed Gemini quota check: weekly >87, 5h >=40, no stale/unver
 	};
 
 	expect(checkLine('')).toMatchObject({ allowed: false });
-	expect(checkLine(reading(fresh, 87, 90)).allowed).toBe(false);
+	expect(checkLine(reading(fresh, 13, 90)).allowed).toBe(false);
 	expect(checkLine(reading(fresh, 95, 39)).allowed).toBe(false);
 	expect(checkLine(reading(stale, 95, 90)).allowed).toBe(false);
-	expect(checkLine(reading(fresh, 95, 90) + '\n' + reading(fresh, 87, 95)).allowed).toBe(false);
-	expect(checkLine(reading(fresh, 88, 40) + '\nTOKENS').allowed).toBe(true);
+	expect(checkLine(reading(fresh, 95, 90) + '\n' + reading(fresh, 13, 95)).allowed).toBe(false);
+	expect(checkLine(reading(fresh, 14, 40) + '\nTOKENS').allowed).toBe(true);
+	expect(checkLine(reading(fresh, 66, 95)).allowed).toBe(true);
 	expect(checkLine(reading(fresh, 101, 50)).allowed).toBe(false);
 	expect(checkLine(reading(fresh, 95, 95) + ' unverified').allowed).toBe(false);
 });
@@ -94,7 +95,7 @@ it('refreshes stale quota reading before fallback decision: fresh ok allows fall
 		env: envLow,
 		nowMs: now,
 		refresh: () => {
-			writeQuotaLog(dirLow, reading(fresh, 78, 82));
+			writeQuotaLog(dirLow, reading(fresh, 9, 82));
 		}
 	});
 	expect(resLow).toMatchObject({ allowed: false, reason: 'quota-weekly-stop' });

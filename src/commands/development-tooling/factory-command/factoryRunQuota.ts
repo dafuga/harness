@@ -13,6 +13,8 @@ const format =
 	/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) (WET|WEST|UTC) Gemini Models\tWeekly Limit Remaining\t(\d{1,3})%\t[^\t]+ Gemini Models\tFive Hour Limit Remaining\t(\d{1,3})%(?:\t|$)/;
 
 const MAX_QUOTA_AGE_MS = 10 * 60_000;
+/** The weekly stop counts quota used; the log reports quota remaining. */
+const WEEKLY_USED_STOP_PERCENT = 87;
 
 function readQuotaLog(env?: Record<string, string | undefined>): string | null {
 	const dir = env?.HOME ?? homedir();
@@ -64,7 +66,7 @@ export function checkGeminiQuota(options?: {
 	if (isQuotaStale(reading.timestamp, options?.nowMs, options?.maxAgeMs)) {
 		return stop('quota-stale');
 	}
-	if (reading.weeklyPercent <= 87) return stop('quota-weekly-stop');
+	if (100 - reading.weeklyPercent >= WEEKLY_USED_STOP_PERCENT) return stop('quota-weekly-stop');
 	if (reading.fiveHourPercent < 40) return stop('quota-five-hour-stop');
 	return { allowed: true, ...reading, reason: 'ok' };
 }
