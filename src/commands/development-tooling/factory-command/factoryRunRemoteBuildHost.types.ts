@@ -56,6 +56,7 @@ export interface RemoteBuildHostRunOptions {
 	resume?: boolean;
 	resumeFrom?: string;
 	budgetUsd?: number;
+	prepareUiBuildBranch?: boolean;
 	inputs?: Record<string, unknown>;
 	remoteRepoDir?: string;
 	expectedCommit?: string;

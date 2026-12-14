@@ -39,6 +39,11 @@ export interface BuildOptions {
 	video?: boolean;
 	budgetUsd?: string;
 	findingsFile?: string;
+	buildHost?: string;
+	commit?: string;
+	modelReason?: string;
+	smoke?: boolean;
+	base?: string;
 }
 
 export interface BuildRequest {

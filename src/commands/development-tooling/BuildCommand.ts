@@ -100,7 +100,12 @@ export class BuildCommand {
 			.option('--parts <part...>', 'Named parts to build.')
 			.option('--target <target>', 'Build target.')
 			.option('--mode <mode>', 'Build mode.')
-			.option('--findings-file <path>', 'Coordinator requirements/findings file injected into round 1 code-part and review/judge.');
+			.option('--findings-file <path>', 'Coordinator requirements/findings file injected into round 1 code-part and review/judge.')
+			.option('--build-host <host>', 'Run the UI build on a remote build host via tracker host-work ssh.')
+			.option('--commit <full-hash>', 'Explicit full 40/64-char commit hash for --build-host.')
+			.option('--model-reason <reason>', 'Reason for choosing a non-Ember model.')
+			.option('--base <dir>', 'Base attempt folder (e.g. rejected/5) for --build-host.')
+			.option('--smoke', 'With --build-host: run the real flow up to right before the first model call (0 model calls).');
 	}
 	private print(result: object | string) {
 		if (typeof result === 'string') console.log(result);

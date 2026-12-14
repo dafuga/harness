@@ -371,5 +371,6 @@ export interface FactoryRunCliOptions extends Pick<
 	dryRun?: boolean;
 	probe?: boolean;
 	smoke?: boolean;
+	prepareUiBranch?: boolean;
 	json?: boolean;
 }

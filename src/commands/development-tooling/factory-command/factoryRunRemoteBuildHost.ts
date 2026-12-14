@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import {
 	existsSync,
@@ -156,6 +157,7 @@ function buildRemoteRunFactoryCmd(
 		'--json'
 	];
 	if (options.smoke) args.push('--smoke');
+	if (options.prepareUiBuildBranch) args.push('--prepare-ui-branch');
 	if (options.modelReason) args.push('--model-reason', quoted(options.modelReason));
 	if (options.flow) args.push('--flow', quoted(options.flow));
 	if (options.planPath) args.push('--plan', quoted(options.planPath));
@@ -205,6 +207,7 @@ function buildRemoteRunFactoryCmd(
 		`[ -f "$WORK_REPO/${REMOTE_BUILD_CLI_ENTRY}" ] || { echo "E_CLI_ENTRY_MISSING: $WORK_REPO/${REMOTE_BUILD_CLI_ENTRY} not found" >&2; exit 5; }`,
 		`printf "%s\\n" "$actual_host" > "$HOME/${remoteRunDir}/out/.ran-on"`,
 		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
+		'export HARNESS_REMOTE_BUILD_NO_PUSH=1',
 		...buildStagedInputEnvExports(remoteRunDir, staged),
 		'cd "$WORK_REPO"',
 		...translatePriorLines,
@@ -219,6 +222,13 @@ function buildRemoteRunFactoryCmd(
 					`for d in "$HOME/${remoteRunDir}/prior-work"/resume-*; do [ -d "$d" ] && cp -R "$d/." "$HOME/${remoteRunDir}/out/"; done`
 				]
 			: []),
+		...(options.prepareUiBuildBranch && !options.smoke && trackerItemId
+			? [
+					`if git -C "$WORK_REPO" show-ref --verify --quiet ${quoted('refs/heads/build/' + trackerItemId)}; then`,
+					`  git -C "$WORK_REPO" bundle create "$HOME/${remoteRunDir}/out/build-branch.bundle" ${quoted('refs/heads/build/' + trackerItemId)} ${quoted('^' + expectedCommit)} 2>/dev/null || git -C "$WORK_REPO" bundle create "$HOME/${remoteRunDir}/out/build-branch.bundle" ${quoted('refs/heads/build/' + trackerItemId)}`,
+					'fi'
+				]
+			: []),
 		'exit $rc'
 	];
 	return `/bin/bash -c ${quoted(lines.join('\n'))}`;
@@ -228,6 +238,73 @@ function last40Lines(stdout: Buffer, stderr: string): string[] {
 	const combined = `${stdout.toString('utf8')}\n${stderr}`.replace(/\r\n/g, '\n').trimEnd();
 	if (!combined) return [];
 	return combined.split('\n').slice(-40);
+}
+
+/**
+ * Import `refs/heads/build/<item>` from a fetched remote `build-branch.bundle` into the local repo.
+ * Creates if absent, fast-forwards if ancestor, and refuses with E_BUILD_BRANCH_DIVERGED if diverged.
+ */
+export function importRemoteBuildBranch(
+	localRepoDir: string,
+	bundlePath: string,
+	item: string
+): { branch: string; commit: string; action: 'created' | 'fast-forwarded' | 'unchanged' } {
+	if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item)) {
+		throw Object.assign(new Error(`E_INVALID_BUILD_ITEM: invalid build item "${item}"`), {
+			code: 'E_INVALID_BUILD_ITEM'
+		});
+	}
+	const branch = `build/${item}`;
+	const ref = `refs/heads/${branch}`;
+	const heads = execFileSync('git', ['bundle', 'list-heads', bundlePath], {
+		cwd: localRepoDir,
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
+	if (!heads.split('\n').some((line) => line.trim().endsWith(` ${ref}`) || line.trim().endsWith(`\t${ref}`))) {
+		throw Object.assign(new Error(`E_BUILD_BRANCH_MISSING: ${bundlePath} does not contain ${ref}`), {
+			code: 'E_BUILD_BRANCH_MISSING'
+		});
+	}
+	execFileSync('git', ['-C', localRepoDir, 'fetch', '--no-tags', bundlePath, ref], {
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
+	const fetchedSha = execFileSync('git', ['-C', localRepoDir, 'rev-parse', '--verify', 'FETCH_HEAD^{commit}'], {
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe']
+	}).trim();
+	let localSha = '';
+	try {
+		localSha = execFileSync('git', ['-C', localRepoDir, 'show-ref', '--verify', '--hash', ref], {
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'pipe']
+		}).trim();
+	} catch {
+		localSha = '';
+	}
+	if (!localSha) {
+		execFileSync('git', ['-C', localRepoDir, 'update-ref', ref, fetchedSha], {
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
+		return { branch, commit: fetchedSha, action: 'created' };
+	}
+	if (localSha === fetchedSha) return { branch, commit: fetchedSha, action: 'unchanged' };
+	try {
+		execFileSync('git', ['-C', localRepoDir, 'merge-base', '--is-ancestor', localSha, fetchedSha], {
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
+	} catch {
+		throw Object.assign(
+			new Error(
+				`E_BUILD_BRANCH_DIVERGED: local ${ref} (${localSha.slice(0, 12)}) is not an ancestor of fetched ${fetchedSha.slice(0, 12)}; refusing to overwrite`
+			),
+			{ code: 'E_BUILD_BRANCH_DIVERGED' }
+		);
+	}
+	execFileSync('git', ['-C', localRepoDir, 'update-ref', ref, fetchedSha, localSha], {
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
+	return { branch, commit: fetchedSha, action: 'fast-forwarded' };
 }
 
 function findFreshReceipt(targetOutDir: string): string | undefined {
@@ -469,6 +546,13 @@ export async function runFactoryOnBuildHost(
 							),
 							{ code: 'E_WRONG_REMOTE_HOST', exitCode: 97 }
 						);
+					}
+					const branchBundlePath = join(targetOutDir, 'build-branch.bundle');
+					const itemForBranch =
+						options.trackerItem?.trim() ||
+						(typeof options.inputs?.item === 'string' ? options.inputs.item.trim() : '');
+					if (options.prepareUiBuildBranch && itemForBranch && existsSync(branchBundlePath)) {
+						importRemoteBuildBranch(cwd, branchBundlePath, itemForBranch);
 					}
 					const raw = JSON.parse(readFileSync(receiptPath, 'utf8')) as RemoteBuildHostReceipt;
 					const stamped: RemoteBuildHostReceipt = {

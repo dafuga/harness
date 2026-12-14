@@ -19,10 +19,14 @@ import {
 	resolveResumeCodeBase
 } from '../src/commands/development-tooling/factory-command/uiWiringResumeBase';
 import {
+	importRemoteBuildBranch,
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
 	smokeRemoteBuildHost
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost';
+import { gitPushAction } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
+import { readBuildReceipt } from '../src/commands/development-tooling/factory-command/factoryRunEffects';
+import { ensureInitialLiveBuildReceipt } from '../src/commands/development-tooling/factory-command/uiInitialBuildReceipt';
 import { deriveReusablePartsRegistry } from '../src/commands/development-tooling/factory-command/uiWiringReusableParts';
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
@@ -1279,6 +1283,163 @@ describe('remote --build-host and --probe', () => {
 			for (const field of ['name', 'from', 'parts', 'target', 'mode', 'item']) {
 				expect(missingErr?.message).toContain(field);
 			}
+		});
+	});
+
+	test('build ui --build-host two-repo flow: prepares build/<item> on remote repo, blocks remote push, imports branch back to local repo, and supports --smoke', async () => {
+		await withTempDir('two-repo-build-ui-', async (dir) => {
+			const localRepo = join(dir, 'local-mac');
+			const remoteRepo = join(dir, 'remote-mb2');
+			mkdirSync(localRepo, { recursive: true });
+			const gitEnv = {
+				...process.env,
+				GIT_AUTHOR_NAME: 'Test',
+				GIT_AUTHOR_EMAIL: 'test@example.com',
+				GIT_COMMITTER_NAME: 'Test',
+				GIT_COMMITTER_EMAIL: 'test@example.com'
+			};
+			execFileSync('git', ['-C', localRepo, 'init', '--quiet'], { env: gitEnv });
+			writeFileSync(join(localRepo, 'README.md'), 'base\n');
+			execFileSync('git', ['-C', localRepo, 'add', 'README.md'], { env: gitEnv });
+			execFileSync('git', ['-C', localRepo, 'commit', '-m', 'base', '--quiet'], { env: gitEnv });
+			const baseCommit = execFileSync('git', ['-C', localRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+			const approvedPlan = {
+				schemaVersion: 1,
+				name: 'ActionButton',
+				kind: 'component',
+				parts: ['ActionButton']
+			};
+			const planRel = 'output/build-plans/ActionButton/run-1/plan.json';
+			const planBytes = Buffer.from(JSON.stringify(approvedPlan, null, 2) + '\n', 'utf8');
+			const planSha = createHash('sha256').update(planBytes).digest('hex');
+			mkdirSync(join(localRepo, 'output', 'build-plans', 'ActionButton', 'run-1'), { recursive: true });
+			writeFileSync(join(localRepo, planRel), planBytes);
+			execFileSync('git', ['-C', localRepo, 'add', planRel], { env: gitEnv });
+			execFileSync('git', ['-C', localRepo, 'commit', '-m', 'pin plan', '--quiet'], { env: gitEnv });
+			const planCommit = execFileSync('git', ['-C', localRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+			// Clone localRepo -> remoteRepo (MB2 side)
+			execFileSync('git', ['clone', '--quiet', localRepo, remoteRepo], { env: gitEnv });
+			const item = 'item-fresh-1';
+			const inputs: Record<string, unknown> = {
+				item,
+				trackerItem: item,
+				name: 'ActionButton',
+				from: planCommit,
+				planCommit,
+				planPath: planRel,
+				planSha256: planSha,
+				approvedPlan,
+				parts: ['ActionButton'],
+				target: 'component',
+				mode: 'create',
+				concurrency: 1,
+				mock: false
+			};
+
+			// 1. Prepare initial live build/<item> receipt on remoteRepo using the SAME shared function
+			await ensureInitialLiveBuildReceipt(remoteRepo, 'ActionButton', inputs);
+			const remoteTip1 = execFileSync(
+				'git',
+				['-C', remoteRepo, 'show-ref', '--verify', '--hash', `refs/heads/build/${item}`],
+				{ encoding: 'utf8' }
+			).trim();
+			expect(readBuildReceipt(remoteRepo, { item }).ok).toBe(true);
+
+			// Calling again when build/<item> already exists leaves it untouched (never deletes silently)
+			await ensureInitialLiveBuildReceipt(remoteRepo, 'ActionButton', inputs);
+			const remoteTip2 = execFileSync(
+				'git',
+				['-C', remoteRepo, 'show-ref', '--verify', '--hash', `refs/heads/build/${item}`],
+				{ encoding: 'utf8' }
+			).trim();
+			expect(remoteTip2).toBe(remoteTip1);
+
+			// 2. With HARNESS_REMOTE_BUILD_NO_PUSH=1, gitPushAction verifies local ref and NEVER pushes to origin/localRepo
+			const prevNoPush = process.env.HARNESS_REMOTE_BUILD_NO_PUSH;
+			process.env.HARNESS_REMOTE_BUILD_NO_PUSH = '1';
+			try {
+				const pushRes = gitPushAction(remoteRepo, { branch: `build/${item}` });
+				expect(pushRes.ok).toBe(true);
+			} finally {
+				if (prevNoPush === undefined) delete process.env.HARNESS_REMOTE_BUILD_NO_PUSH;
+				else process.env.HARNESS_REMOTE_BUILD_NO_PUSH = prevNoPush;
+			}
+			// localRepo still does NOT have refs/heads/build/<item> (nothing was pushed)
+			expect(() =>
+				execFileSync('git', ['-C', localRepo, 'show-ref', '--verify', '--quiet', `refs/heads/build/${item}`])
+			).toThrow();
+
+			// 3. Export build-branch.bundle from remoteRepo and import back into localRepo
+			const bundlePath = join(dir, 'build-branch.bundle');
+			execFileSync('git', ['-C', remoteRepo, 'bundle', 'create', bundlePath, `refs/heads/build/${item}`, `^${baseCommit}`]);
+			const imported = importRemoteBuildBranch(localRepo, bundlePath, item);
+			expect(imported).toEqual({ branch: `build/${item}`, commit: remoteTip1, action: 'created' });
+			expect(readBuildReceipt(localRepo, { item }).ok).toBe(true);
+
+			// Re-importing same tip is a clean no-op
+			expect(importRemoteBuildBranch(localRepo, bundlePath, item).action).toBe('unchanged');
+
+			// Diverged local branch is refused with E_BUILD_BRANCH_DIVERGED (never overwritten)
+			execFileSync('git', ['-C', localRepo, 'update-ref', `refs/heads/build/${item}`, baseCommit]);
+			// baseCommit is an ancestor of remoteTip1 -> fast-forwards cleanly
+			expect(importRemoteBuildBranch(localRepo, bundlePath, item).action).toBe('fast-forwarded');
+			// Make an unrelated commit on localRepo's build/<item> -> diverged -> refused
+			execFileSync('git', ['-C', localRepo, 'checkout', '--quiet', '-b', 'diverge-tmp', baseCommit], { env: gitEnv });
+			writeFileSync(join(localRepo, 'diverge.txt'), 'conflict\n');
+			execFileSync('git', ['-C', localRepo, 'add', 'diverge.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', localRepo, 'commit', '-m', 'diverge', '--quiet'], { env: gitEnv });
+			const divergedSha = execFileSync('git', ['-C', localRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+			execFileSync('git', ['-C', localRepo, 'update-ref', `refs/heads/build/${item}`, divergedSha]);
+			expect(() => importRemoteBuildBranch(localRepo, bundlePath, item)).toThrow(/E_BUILD_BRANCH_DIVERGED/);
+
+			// 4. --smoke with prepareUiBuildBranch forwards --prepare-ui-branch and HARNESS_REMOTE_BUILD_NO_PUSH=1
+			const pinsDir = makeFakePinsDir(dir);
+			const seen: string[] = [];
+			const smokeRes = await smokeRemoteBuildHost({
+				host: 'harbor-mbp-2',
+				factoryName: 'UIBuildFactory',
+				outDir: join(dir, 'builds', 'ActionButton'),
+				expectedCommit: EXPECTED_COMMIT,
+				trackerItem: item,
+				prepareUiBuildBranch: true,
+				inputs: { page: 'ActionButton', item },
+				env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
+				exec: async (_p, args) => {
+					const joined = args.join(' ');
+					seen.push(joined);
+					if (joined.includes('AGY_SIGNED_IN=')) {
+						return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
+					}
+					if (joined.includes('--smoke')) {
+						return {
+							code: 0,
+							stdout: Buffer.from(
+								JSON.stringify({
+									status: 'smoke',
+									steps: [{ stepId: 'validate-build-request', status: 'passed' }],
+									smokeStop: {
+										reason: 'would-call-model',
+										nextStep: 'code-part',
+										message: 'would now call the model for code-part',
+										passedSteps: ['validate-build-request']
+									}
+								})
+							),
+							stderr: ''
+						};
+					}
+					return { code: 0, stdout: Buffer.from(''), stderr: '' };
+				}
+			});
+			expect(smokeRes.ok).toBe(true);
+			expect(smokeRes.status).toBe('smoke');
+			expect(
+				seen.some(
+					(s) => s.includes('--prepare-ui-branch') && s.includes('HARNESS_REMOTE_BUILD_NO_PUSH=1')
+				)
+			).toBe(true);
 		});
 	});
 });

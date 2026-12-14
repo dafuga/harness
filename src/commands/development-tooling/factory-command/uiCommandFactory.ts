@@ -11,21 +11,11 @@ import { runInputs, readJsonFile } from './registerFactoryRun';
 import type { FactoryRunOptions } from './factoryRun.types';
 import { hostOutsideAdapter } from './factoryRunAdapters';
 import { designInputs } from './uiDesignRun';
-import { writeBuildReceipt } from './factoryBuildReceipt';
-import { hasLocalBuildBranch } from './factoryRunEffects';
-import { prepareUiTargets } from './factoryRunUiTargets';
+import { runFactoryOnBuildHost, smokeRemoteBuildHost } from './factoryRunRemoteBuildHost';
+import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
 const root = builtinFactoryRoot();
-const initialBuildModes = new Set([
-	'create',
-	'fresh',
-	'build',
-	'new',
-	'initial',
-	'fresh_build',
-	'new_build'
-]);
 
 const ALLOWED_UI_CLI_INPUT_KEYS = new Set([
 	'approvedPlan', 'planPath', 'planCommit', 'planSha256', 'uiTheme', 'projectId',
@@ -126,78 +116,10 @@ function buildInputs(
 	};
 }
 
-function normalizeBuildMode(value: unknown) {
-	return typeof value === 'string'
-		? value
-				.toLowerCase()
-				.trim()
-				.replace(/[\s-]+/g, '_')
-		: '';
-}
-
-function hasPlanPin(inputs: Record<string, unknown>) {
-	return (
-		inputs.planCommit !== undefined ||
-		inputs.planPath !== undefined ||
-		inputs.planSha256 !== undefined ||
-		inputs.approvedPlan !== undefined
-	);
-}
-
-function parseBuildConcurrency(value: unknown) {
-	const concurrency = Number(value ?? 1);
-	if (Number.isInteger(concurrency) && concurrency >= 1 && concurrency <= 128) return concurrency;
-	throw Object.assign(new Error('Invalid build concurrency.'), { code: 'INVALID_BUILD_REQUEST' });
-}
-
 function parseBudgetUsd(value: unknown) {
 	const budgetUsd = Number(value ?? 5);
 	if (Number.isFinite(budgetUsd) && budgetUsd > 0) return budgetUsd;
 	throw new ExpectedCliError('Budget must be a positive finite number.');
-}
-
-async function ensureInitialLiveBuildReceipt(
-	projectRoot: string,
-	buildName: string,
-	inputs: Record<string, unknown>
-) {
-	if (!hasPlanPin(inputs)) return;
-	const buildMode = normalizeBuildMode(inputs.mode);
-	if (!initialBuildModes.has(buildMode)) return;
-	const item = typeof inputs.item === 'string' ? inputs.item : '';
-	if (item && hasLocalBuildBranch(projectRoot, item)) return;
-	const branch = 'build/' + item;
-	const target = typeof inputs.target === 'string' ? inputs.target : '';
-	const concurrency = parseBuildConcurrency(inputs.concurrency);
-	const pin = {
-		item,
-		buildName,
-		planPath: inputs.planPath,
-		planSha256: inputs.planSha256,
-		planCommit: inputs.planCommit,
-		approvedPlan: inputs.approvedPlan
-	};
-	prepareUiTargets(projectRoot, {
-		...pin,
-		targets: [target],
-		plan: { item, name: buildName, branch, from: inputs.from, target, parts: inputs.parts }
-	});
-	const receipt = {
-		item,
-		branch,
-		requestedBranch: branch,
-		name: buildName,
-		file: 'build.json',
-		status: 'initial',
-		mock: false,
-		from: inputs.from,
-		target,
-		mode: buildMode,
-		parts: inputs.parts,
-		concurrency,
-		resumable: true
-	};
-	await writeBuildReceipt(projectRoot, { ...pin, branch, receipt });
 }
 
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {
@@ -208,6 +130,42 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
+	if (options.buildHost) {
+		if (mode !== 'build') {
+			throw new ExpectedCliError('--build-host is only supported for live UI builds (not --design or --plan).');
+		}
+		if (mock) {
+			throw new ExpectedCliError('--build-host cannot be combined with --mock.');
+		}
+		const remoteModel =
+			factoryCommandModel({ ...options, model: options.model ?? 'gemini-4-hydrogen:medium' }) ??
+			'gemini-4-hydrogen:medium';
+		const trackerItem = typeof inputs.item === 'string' ? inputs.item : undefined;
+		const remoteOpts = {
+			host: options.buildHost,
+			factoryName: factory,
+			outDir,
+			model: remoteModel,
+			modelReason: options.modelReason,
+			expectedCommit: options.commit,
+			flow,
+			findingsFile: options.findingsFile,
+			baseDir: options.base,
+			trackerItem,
+			budgetUsd,
+			prepareUiBuildBranch: true,
+			inputs,
+			cwd: process.cwd()
+		};
+		if (options.smoke) {
+			const smokeResult = await smokeRemoteBuildHost(remoteOpts);
+			if (!smokeResult.ok) process.exitCode = 1;
+			return smokeResult;
+		}
+		const receipt = await runFactoryOnBuildHost(remoteOpts);
+		if (receipt.status === 'failed') process.exitCode = 1;
+		return recordBuild(String(inputs.item ?? randomUUID()), mock, receipt);
+	}
 	const model = factoryCommandModel(options);
 	const fixture = readJsonFile(options.fixture) as FactoryRunOptions['fixture'];
 	if (mode === 'build' && !mock) await ensureInitialLiveBuildReceipt(process.cwd(), name, inputs);
@@ -220,6 +178,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		mock,
 		budgetUsd,
 		model,
+		modelReason: options.modelReason,
 		maxModel: options.maxModel,
 		findingsFile: options.findingsFile,
 		fixture,

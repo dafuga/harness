@@ -20,6 +20,7 @@ import {
 } from './factoryRunRemoteReleaseChecks';
 import { runFactory } from './factoryRunRunner';
 import { prepareUiBuildRunInputs } from './factoryRunUiInputs';
+import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 
 export function collect(value: string, previous: string[] = []) {
 	return [...previous, value];
@@ -121,6 +122,7 @@ export function registerFactoryRun(build: Command): void {
 		.option('--dry-run', 'With --prepare-host: list what would be written without touching the remote host.')
 		.option('--probe', 'Read-only check of --build-host under one lease (status only, no account data).')
 		.option('--smoke', 'With --build-host: verify remote CLI, commit, tester host, staged files, and tracker item with 0 model calls.')
+		.option('--prepare-ui-branch', 'Create initial live build/<item> receipt before UIBuildFactory if absent.')
 		.option('--flow <name>', 'Flow to run (default: the first flow).')
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
 		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
@@ -188,13 +190,22 @@ export function registerFactoryRun(build: Command): void {
 			}
 			const isResume = options.resume === true;
 			const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
+			const isMock = options.mock === true || process.env.HARNESS_BUILD_MOCK === '1';
+			const preparedInputs = prepareUiBuildRunInputs(name, inputOptions);
+			if (options.prepareUiBranch && name === 'UIBuildFactory' && !isMock) {
+				await ensureInitialLiveBuildReceipt(
+					process.cwd(),
+					String(preparedInputs.name ?? ''),
+					preparedInputs
+				);
+			}
 			const receipt = await runFactory(name, {
 				root: process.cwd(),
 				planPath: options.plan,
 				stepsDir: options.steps,
 				flow: options.flow,
 				outDir: options.out,
-				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
+				mock: isMock,
 				stopBeforeModel: options.smoke === true,
 				resume: isResume,
 				resumeFrom: isResume ? options.from : undefined,
@@ -204,7 +215,7 @@ export function registerFactoryRun(build: Command): void {
 				model: factoryCommandModel(options),
 				modelReason: options.modelReason,
 				maxModel: options.maxModel,
-				inputs: prepareUiBuildRunInputs(name, inputOptions),
+				inputs: preparedInputs,
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;

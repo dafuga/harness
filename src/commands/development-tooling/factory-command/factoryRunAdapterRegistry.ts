@@ -110,6 +110,9 @@ export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
 	const { dest, sha: initialSha, pinned } = pushTarget(root, ref);
+	if (process.env.HARNESS_REMOTE_BUILD_NO_PUSH === '1') {
+		return { ok: true, ref };
+	}
 	checkRemote(root, remote);
 	if (pinned) checkPinnedAncestorsOnRemote(root, remote, ref, initialSha);
 	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
