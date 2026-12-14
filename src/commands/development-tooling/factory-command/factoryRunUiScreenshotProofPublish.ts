@@ -81,7 +81,7 @@ function archiveReplacedProofDir(outDir: string, now: Date): string {
 function handleExistingIndex(
 	indexPath: string,
 	outDir: string,
-	expected: { buildId: string; projectId: string; entries: UiScreenshotRecord[] },
+	expected: { buildId: string; projectId: string; runId?: string; entries: UiScreenshotRecord[] },
 	replaceSameRun: boolean,
 	now: Date
 ): { identical: boolean; replacedProofs: string[] } {
@@ -99,7 +99,14 @@ function handleExistingIndex(
 	) {
 		return { identical: true, replacedProofs: [] };
 	}
-	if (!replaceSameRun || existing['projectId'] !== expected.projectId || !isSameRunBuild(existing['buildId'], expected.buildId)) {
+	const existingRunId = typeof existing['runId'] === 'string' && existing['runId'] ? existing['runId'] : undefined;
+	const sameRunId = existingRunId === expected.runId;
+	if (
+		!replaceSameRun ||
+		!sameRunId ||
+		existing['projectId'] !== expected.projectId ||
+		!isSameRunBuild(existing['buildId'], expected.buildId)
+	) {
 		fail('mismatched screenshot proof: artifact index already published differently');
 	}
 	const prev = Array.isArray(existing['replacedProofs'])
@@ -122,12 +129,13 @@ export function publishUiScreenshotIndex(
 	const entries = planEntries(input.records);
 	const originals = new Map(entries.map((entry, i) => [entry, input.records[i].path]));
 	const indexPath = join(input.outDir, UI_SCREENSHOT_INDEX_PATH);
+	const runId = typeof input.runId === 'string' && input.runId.trim() ? input.runId.trim() : undefined;
 	let replacedProofs: string[] = [];
 	if (lstatSync(indexPath, { throwIfNoEntry: false }) !== undefined) {
 		const res = handleExistingIndex(
 			indexPath,
 			input.outDir,
-			{ buildId: input.buildId, projectId: input.projectId, entries },
+			{ buildId: input.buildId, projectId: input.projectId, runId, entries },
 			input.replaceSameRun === true,
 			now
 		);
@@ -138,6 +146,7 @@ export function publishUiScreenshotIndex(
 		schemaVersion: 1,
 		buildId: input.buildId,
 		projectId: input.projectId,
+		...(runId ? { runId } : {}),
 		publishedAt: now.toISOString(),
 		...(replacedProofs.length ? { replacedProofs } : {}),
 		entries

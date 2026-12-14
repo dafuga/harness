@@ -159,6 +159,7 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 			outDir,
 			buildId: attempt1BuildId,
 			projectId: 'hub',
+			runId: 'run-vault-1',
 			now: new Date('2026-12-14T09:27:00.000Z'),
 			records: [
 				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: oldSha, buildId: attempt1BuildId }),
@@ -168,10 +169,25 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 		});
 
 		const newSha = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'attempt-2-repaired-png');
+		// Second independent run of the SAME pin + planSha into the SAME folder MUST be refused
+		expect(() => publishUiScreenshotIndex({
+			outDir,
+			buildId: repairedBuildId,
+			projectId: 'hub',
+			runId: 'run-vault-2',
+			now: new Date('2026-12-14T09:50:00.000Z'),
+			records: [
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: repairedBuildId })
+			],
+			replaceSameRun: true
+		})).toThrow(/artifact index already published differently/);
+
+		// Resume/repair of the FIRST run (same runId) archives the old set intact and publishes the new set
 		const second = publishUiScreenshotIndex({
 			outDir,
 			buildId: repairedBuildId,
 			projectId: 'hub',
+			runId: 'run-vault-1',
 			now: new Date('2026-12-14T09:51:00.000Z'),
 			records: [
 				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: repairedBuildId })

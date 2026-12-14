@@ -222,12 +222,15 @@ export function gateUiScreenshotProofs(input: UiScreenshotGateInput) {
 		notBefore: input.notBefore,
 		reusedStateKeys: input.reusedStateKeys
 	});
+	const envRunId = process.env.TRACKER_RUN_ID?.trim();
+	const runId = input.runId ?? (envRunId || undefined);
 	return publishUiScreenshotIndex({
 		outDir: input.outDir,
 		records,
 		buildId,
 		projectId,
 		now: input.now,
-		replaceSameRun: true
+		replaceSameRun: true,
+		...(runId ? { runId } : {})
 	});
 }

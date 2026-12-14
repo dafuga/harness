@@ -43,6 +43,7 @@ export type UiScreenshotVerifyInput = {
 	now?: Date;
 	notBefore?: Date;
 	reusedStateKeys?: ReadonlySet<string>;
+	runId?: string;
 };
 
 export type UiScreenshotPublishInput = {
@@ -52,6 +53,7 @@ export type UiScreenshotPublishInput = {
 	projectId: string;
 	now?: Date;
 	replaceSameRun?: boolean;
+	runId?: string;
 };
 
 export type UiSkippedStateRecord = {
@@ -95,4 +97,5 @@ export type UiScreenshotGateInput = {
 	now?: Date;
 	notBefore?: Date;
 	reusedStateKeys?: ReadonlySet<string>;
+	runId?: string;
 };

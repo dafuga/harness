@@ -131,7 +131,15 @@ async function observe(page: Page, part: string, [width, height]: number[], opti
 		if (reach) {
 			await uiStage('reach-' + width, () => executeStateReach(page, part, state, reach));
 			await page.mouse?.move(0, 0).catch(() => {});
-			await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {});
+			await page
+				.evaluate(
+					() =>
+						new Promise<void>((resolve) => {
+							(document.activeElement as HTMLElement | null)?.blur?.();
+							requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+						})
+				)
+				.catch(() => {});
 		} else if (state === 'populated' && part === 'HubNeedsYouAnswerPage') {
 			await uiStage('reach-populated-' + width, () =>
 				executeStateReach(page, part, state, { clicks: [], expectedActionCalls: 0, expectDisabledBefore: ['button#pg-submit-answer'] })
