@@ -1,0 +1,192 @@
+import {
+	UI_SCREENSHOT_VIEWPORTS,
+	verifyUiScreenshotProofs
+} from './factoryRunUiScreenshotProof';
+import type {
+	UiReusedStateRecord,
+	UiScreenshotGateTarget,
+	UiScreenshotPublishedIndex,
+	UiSkippedStateRecord
+} from './factoryRunUiScreenshotProof.types';
+import {
+	failStateCapture,
+	isChildNotRenderedInState,
+	reachRawClicks,
+	resolveReachForTarget
+} from './factoryRunUiStateCapturePlan';
+import type { UiStateCaptureInput, VerifyCtx } from './factoryRunUiStateCapture.types';
+
+export function verifyStateCapture(
+	ctx: VerifyCtx,
+	target: UiScreenshotGateTarget,
+	state: string,
+	seenPaths: Set<string>
+): void {
+	const records = verifyUiScreenshotProofs({
+		outDir: ctx.outDir,
+		expected: [
+			{
+				targetId: target.part,
+				target: target.path,
+				codeSha256: ctx.codeSha256,
+				planSha256: ctx.planSha256,
+				buildId: ctx.buildId,
+				projectId: ctx.projectId,
+				states: [state]
+			}
+		],
+		now: ctx.now,
+		notBefore: ctx.notBefore
+	});
+	const mine = records.filter(
+		(r) => r.targetId === target.part && r.target === target.path && r.state === state
+	);
+	for (const viewport of UI_SCREENSHOT_VIEWPORTS) {
+		const match = mine.find((r) => r.viewport === viewport.name);
+		if (!match)
+			failStateCapture(
+				'Missing screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name
+			);
+		if (seenPaths.has(match.path))
+			failStateCapture(
+				'Reused screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name
+			);
+		seenPaths.add(match.path);
+	}
+}
+
+export function tryReusePopulatedState(
+	ctx: VerifyCtx,
+	target: UiScreenshotGateTarget,
+	state: string,
+	seenPaths: Set<string>
+): boolean {
+	const key = `${target.part}:${state}`;
+	try {
+		const existing = verifyUiScreenshotProofs({
+			outDir: ctx.outDir,
+			expected: [
+				{
+					targetId: target.part,
+					target: target.path,
+					codeSha256: ctx.codeSha256,
+					planSha256: ctx.planSha256,
+					buildId: ctx.buildId,
+					projectId: ctx.projectId,
+					states: [state]
+				}
+			],
+			now: ctx.now,
+			notBefore: ctx.notBefore,
+			reusedStateKeys: new Set([key])
+		});
+		const mine = existing.filter(
+			(r) => r.targetId === target.part && r.target === target.path && r.state === state
+		);
+		if (!UI_SCREENSHOT_VIEWPORTS.every((vp) => mine.some((r) => r.viewport === vp.name))) {
+			return false;
+		}
+		for (const rec of mine) seenPaths.add(rec.path);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+export function selectTargetStates(
+	input: UiStateCaptureInput,
+	ctx: VerifyCtx,
+	states: string[],
+	entries: Map<string, Record<string, unknown>>,
+	seenPaths: Set<string>
+) {
+	const skippedStates: UiSkippedStateRecord[] = [];
+	const reusedStates: UiReusedStateRecord[] = [];
+	const reusedStateKeys = new Set<string>();
+	const applicableByTarget = new Map<string, string[]>();
+	const toRenderByTarget = new Map<string, string[]>();
+	for (const target of input.targets) {
+		const targetStates: string[] = [];
+		const renderStatesList: string[] = [];
+		for (const state of states) {
+			if (isChildNotRenderedInState(target, entries.get(state))) {
+				skippedStates.push({
+					targetId: target.part,
+					target: target.path,
+					state,
+					reason: 'not rendered in this state'
+				});
+				continue;
+			}
+			targetStates.push(state);
+			if (
+				input.reuseVerifiedPopulated &&
+				state === 'populated' &&
+				tryReusePopulatedState(ctx, target, state, seenPaths)
+			) {
+				reusedStateKeys.add(`${target.part}:${state}`);
+				reusedStates.push({
+					targetId: target.part,
+					target: target.path,
+					state,
+					reason: 'reused verified capture from test-part-and-eye-review'
+				});
+				continue;
+			}
+			renderStatesList.push(state);
+		}
+		applicableByTarget.set(target.part, targetStates);
+		toRenderByTarget.set(target.part, renderStatesList);
+	}
+	return { skippedStates, reusedStates, reusedStateKeys, applicableByTarget, toRenderByTarget };
+}
+
+export function verifyReachPixelDiff(
+	input: UiStateCaptureInput,
+	published: UiScreenshotPublishedIndex,
+	applicableByTarget: Map<string, string[]>,
+	entries: Map<string, Record<string, unknown>>
+): void {
+	for (const target of input.targets) {
+		const popEntries = published.entries.filter(
+			(r) => r.targetId === target.part && r.target === target.path && r.state === 'populated'
+		);
+		if (popEntries.length !== UI_SCREENSHOT_VIEWPORTS.length) continue;
+		const popByVp = new Map(popEntries.map((r) => [r.viewport, r.sha256]));
+		assertTargetReachDiffs(
+			input.plan,
+			target,
+			applicableByTarget.get(target.part) ?? [],
+			entries,
+			published,
+			popByVp
+		);
+	}
+}
+
+function assertTargetReachDiffs(
+	plan: unknown,
+	target: UiScreenshotGateTarget,
+	states: string[],
+	entries: Map<string, Record<string, unknown>>,
+	published: UiScreenshotPublishedIndex,
+	popByVp: Map<string, string>
+): void {
+	for (const state of states) {
+		if (state === 'populated') continue;
+		const entry = entries.get(state);
+		if (!resolveReachForTarget(plan, target, state, entry)) continue;
+		if (!reachRawClicks(entry).length) continue;
+		const stateEntries = published.entries.filter(
+			(r) => r.targetId === target.part && r.target === target.path && r.state === state
+		);
+		const identical =
+			stateEntries.length === UI_SCREENSHOT_VIEWPORTS.length &&
+			stateEntries.every((r) => popByVp.get(r.viewport) === r.sha256);
+		if (identical) {
+			failStateCapture(
+				`State "${state}" for ${target.part} has a reach sequence but rendered identical screenshots to "populated"`
+			);
+		}
+	}
+}
