@@ -4,6 +4,7 @@ import {
 	buildSignedVisualFixture,
 	uiVisualFixtureProps
 } from '../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture';
+import { uiPartMount } from '../src/commands/development-tooling/factory-command/factoryRunUiFixtureMount';
 import { runUiVisualRepairLoop } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
 
 test('buildSignedVisualFixture + uiVisualFixtureProps accept ChiefOfStaffWidget 024053 reach states and report state+path on malformed fixtures', () => {
@@ -89,4 +90,58 @@ test('deterministic Malformed visual fixture stops immediately without burning 3
 	expect(res.recovered).toBe(false);
 	expect(stepCalls).toBe(0);
 	expect(res.rounds).toEqual([]);
+});
+
+test('imported .types props with = null default accept null in empty state while non-null defaults still reject null', async () => {
+	const planSha256 = 'a'.repeat(64);
+	const target = 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
+	const source = `<script lang="ts">
+import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';
+let { ask = null, label = '' }: HubNeedsYouAnswerPageProps = $props();
+</script>
+<main>{#if ask}{ask.title}{:else}{label}{/if}</main>`;
+
+	const okFixture = buildSignedVisualFixture({
+		part: 'HubNeedsYouAnswerPage',
+		target,
+		state: 'empty',
+		planSha256,
+		props: { ask: null, label: '' },
+		entry: { name: 'empty' }
+	});
+	await expect(
+		uiPartMount(
+			{
+				part: 'HubNeedsYouAnswerPage',
+				target,
+				planSha256,
+				state: 'empty',
+				visualFixture: okFixture
+			},
+			target,
+			source
+		)
+	).resolves.toMatchObject({ fixture: true });
+
+	const badFixture = buildSignedVisualFixture({
+		part: 'HubNeedsYouAnswerPage',
+		target,
+		state: 'empty',
+		planSha256,
+		props: { ask: null, label: null },
+		entry: { name: 'empty' }
+	});
+	await expect(
+		uiPartMount(
+			{
+				part: 'HubNeedsYouAnswerPage',
+				target,
+				planSha256,
+				state: 'empty',
+				visualFixture: badFixture
+			},
+			target,
+			source
+		)
+	).rejects.toThrow(/Visual fixture prop type mismatch.*prop="label".*received="null"/);
 });

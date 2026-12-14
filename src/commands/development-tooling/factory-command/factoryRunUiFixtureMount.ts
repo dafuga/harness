@@ -116,7 +116,8 @@ function importedTypePropNames(source: string): ReturnType<typeof uiProps> | und
 		if (entry.dotDotDotToken) return undefined;
 		const keyNode = entry.propertyName ?? entry.name;
 		if (!ts.isIdentifier(keyNode)) return undefined;
-		result.push({ name: keyNode.text, type: 'unknown', optional: true });
+		const allowsNull = entry.initializer?.kind === ts.SyntaxKind.NullKeyword;
+		result.push({ name: keyNode.text, type: allowsNull ? 'unknown | null' : 'unknown', optional: true });
 	}
 	return result.length ? result : undefined;
 }
