@@ -559,9 +559,9 @@ export async function collectPartPreviews(
 		}
 	}
 
-	// 4. Remove unused WebP files in outAssetsDir
+	// 4. Remove unused WebP files in outAssetsDir (preserve committed sample-*.webp fixtures)
 	for (const file of readdirSync(outAssetsDir)) {
-		if (file.endsWith('.webp') && !usedFiles.has(file)) {
+		if (file.endsWith('.webp') && !file.startsWith('sample-') && !usedFiles.has(file)) {
 			rmSync(join(outAssetsDir, file), { force: true });
 		}
 	}
