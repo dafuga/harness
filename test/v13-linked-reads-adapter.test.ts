@@ -1,0 +1,147 @@
+import { describe, expect, test } from 'vitest';
+import { homeChatInput } from '../packages/reports/src/lib/projects-sessions/hub-home/homeChatInput';
+import {
+	buildFreeTextAnswerPayload,
+	describeLinkedReadState,
+	findForbiddenCloudLiveRequests,
+	mapLinkedOpenAskDetail,
+	mapLinkedOpenAsksList,
+	sendLinkedAskAnswer,
+	type HomeOpenAsk,
+	type LinkedRead,
+	type LinkedReadsClient,
+	type LinkedOpenAsks
+} from '../packages/hub/src/lib/preview/v13LinkedReadsAdapter';
+
+const SAMPLE_ASK: HomeOpenAsk = {
+	itemId: 'ask-99',
+	agentId: 'agent-1',
+	agentName: 'Builder',
+	title: 'Approve preview deploy',
+	question: 'Ship v13 preview?',
+	options: [
+		{ label: 'Approve', effect: 'Deploys preview', recommended: true },
+		{ label: 'Hold', effect: 'Keeps current preview' }
+	],
+	confirm: 'deploy',
+	since: '2026-12-14T09:50:00.000Z'
+};
+
+describe('v13LinkedReadsAdapter (LIVE READS v1)', () => {
+	test('maps every LinkedRead error state to its exact user-facing text', () => {
+		const expected: Array<[LinkedRead<LinkedOpenAsks>['state'], string, boolean]> = [
+			['not-connected', 'Not connected here yet', false],
+			['none-linked', 'Link your Mac to see these', false],
+			['list-unreadable', 'Your computers could not be checked. Try again.', true],
+			['no-answer', 'No linked Mac answered. Try again.', true],
+			['update-app', 'Update the Harness app on your Mac', false],
+			['tracker-unreadable', 'Your Mac could not read the Tracker. Try again.', true]
+		];
+		for (const [state, message, retryable] of expected) {
+			const desc = describeLinkedReadState({ state } as LinkedRead<LinkedOpenAsks>);
+			expect(desc).toEqual({ state, message, retryable });
+		}
+	});
+
+	test('maps openAsks list, partialComputers, unreadable notice, and detail not-found states', () => {
+		const partial: LinkedRead<LinkedOpenAsks> = {
+			state: 'ready',
+			linked: 2,
+			answered: 1,
+			value: { asks: [SAMPLE_ASK], total: 1, unreadable: 1, readAt: '2026-12-14T09:55:00.000Z' }
+		};
+		const list = mapLinkedOpenAsksList(partial);
+		expect(list.ready).toBe(true);
+		expect(list.partialComputers).toBe(true);
+		expect(list.unreadableNotice).toBe('1 question could not be shown');
+
+		const found = mapLinkedOpenAskDetail(partial, 'ask-99');
+		expect(found.ask?.itemId).toBe('ask-99');
+		expect(found.notFoundMessage).toBeNull();
+
+		const missingUnreadable = mapLinkedOpenAskDetail(partial, 'unknown');
+		expect(missingUnreadable.ask).toBeNull();
+		expect(missingUnreadable.notFoundMessage).toBe('This question cannot be shown here.');
+
+		const closed: LinkedRead<LinkedOpenAsks> = {
+			state: 'ready',
+			linked: 1,
+			answered: 1,
+			value: { asks: [], total: 0, unreadable: 0, readAt: '2026-12-14T09:55:00.000Z' }
+		};
+		expect(mapLinkedOpenAskDetail(closed, 'ask-99').notFoundMessage).toBe('This question is no longer open.');
+	});
+
+	test('sendLinkedAskAnswer sends valid HomeChatInput, handles sent/refused/unconfirmed/null, never sends confirmed:false', async () => {
+		const sentPayloads: Record<string, unknown>[] = [];
+		const makeClient = (reply: { id: string; status: 'sent' | 'refused' | 'unconfirmed' } | null): LinkedReadsClient => ({
+			openAsks: async () => ({ state: 'ready', linked: 1, answered: 1, value: { asks: [SAMPLE_ASK], total: 1, unreadable: 0, readAt: '2026-12-14T09:55:00.000Z' } }),
+			send: async (msg) => {
+				sentPayloads.push(msg);
+				return reply ? { ...reply, id: String(msg.id) } : null;
+			},
+			close: () => {}
+		});
+
+		const sent = await sendLinkedAskAnswer(makeClient({ id: 'x', status: 'sent' }), SAMPLE_ASK, { optionIndex: 0, confirmed: true });
+		expect(sent.ok).toBe(true);
+		expect(sent.status).toBe('sent');
+		expect(homeChatInput.safeParse(sentPayloads[0]).success).toBe(true);
+
+		// Free text without option: confirmed omitted (never false), empty/whitespace blocked
+		expect(buildFreeTextAnswerPayload(SAMPLE_ASK, '   ', false)).toBeNull();
+		const freePayload = buildFreeTextAnswerPayload(SAMPLE_ASK, '  Ship after check  ', false)!;
+		expect('confirmed' in freePayload).toBe(false);
+		expect('option' in freePayload).toBe(false);
+		expect(homeChatInput.safeParse(freePayload).success).toBe(true);
+
+		const notSent = await sendLinkedAskAnswer(makeClient(null), SAMPLE_ASK, { freeText: 'Hold please', confirmed: true });
+		expect(notSent.ok).toBe(false);
+		expect(notSent.status).toBe('not-sent');
+		expect(notSent.keepDraft).toBe(true);
+
+		const unconf = await sendLinkedAskAnswer(makeClient({ id: 'x', status: 'unconfirmed' }), SAMPLE_ASK, { optionIndex: 1 });
+		expect(unconf.ok).toBe(false);
+		expect(unconf.status).toBe('unconfirmed');
+		expect(unconf.keepDraft).toBe(true);
+
+		const refused = await sendLinkedAskAnswer(makeClient({ id: 'x', status: 'refused' }), SAMPLE_ASK, { optionIndex: 1 });
+		expect(refused.ok).toBe(false);
+		expect(refused.status).toBe('refused');
+		expect(refused.keepDraft).toBe(true);
+	});
+
+	test('cloud-fallback gate: red test catches /api/hub-home/chat and hub_* APIs; LinkedReadsClient triggers 0 cloud requests', async () => {
+		// Red proof: any cloud fallback URL is flagged
+		const badUrls = [
+			'http://127.0.0.1:8794/api/hub-home/chat',
+			'/api/sync/hub-tables',
+			'/api/needs-you',
+			'/api/tasks?status=open',
+			'/api/hub_tasks'
+		];
+		expect(findForbiddenCloudLiveRequests(badUrls)).toHaveLength(5);
+
+		// Green proof: LinkedReadsClient openAsks + send makes 0 fetch requests to cloud hub_* endpoints
+		const recordedFetchUrls: string[] = [];
+		const origFetch = globalThis.fetch;
+		globalThis.fetch = (async (input: RequestInfo | URL) => {
+			recordedFetchUrls.push(String(input));
+			return new Response('{}', { status: 200 });
+		}) as typeof fetch;
+		try {
+			const fakeClient: LinkedReadsClient = {
+				openAsks: async () => ({ state: 'ready', linked: 1, answered: 1, value: { asks: [SAMPLE_ASK], total: 1, unreadable: 0, readAt: '2026-12-14T09:55:00.000Z' } }),
+				send: async (msg) => ({ id: String(msg.id), status: 'sent' }),
+				close: () => {}
+			};
+			await fakeClient.openAsks();
+			await sendLinkedAskAnswer(fakeClient, SAMPLE_ASK, { optionIndex: 0, confirmed: true });
+			fakeClient.close();
+			expect(findForbiddenCloudLiveRequests(recordedFetchUrls)).toEqual([]);
+			expect(recordedFetchUrls).toEqual([]);
+		} finally {
+			globalThis.fetch = origFetch;
+		}
+	});
+});

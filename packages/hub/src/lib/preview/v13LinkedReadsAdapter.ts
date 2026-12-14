@@ -1,0 +1,170 @@
+// Live Reads v1 adapter for encrypted-device operations (NeedsYouList, NeedsYouAnswer, TasksBoard).
+// Never falls back to POST /api/hub-home/chat or any cloud hub_* table API.
+import { buildAnswerChatPayload, makeUuid } from './v12LiveContract';
+
+export type LinkedReadErrorState =
+	| 'not-connected'
+	| 'none-linked'
+	| 'list-unreadable'
+	| 'no-answer'
+	| 'update-app'
+	| 'tracker-unreadable';
+
+export type LinkedRead<T> =
+	| { state: 'ready'; value: T; linked: number; answered: number }
+	| { state: LinkedReadErrorState };
+
+export interface HomeOpenAskOption {
+	label: string;
+	effect: string;
+	recommended?: true;
+}
+
+export interface HomeOpenAsk {
+	itemId: string;
+	agentId: string;
+	agentName: string;
+	title: string;
+	question: string;
+	options: HomeOpenAskOption[];
+	confirm?: 'deploy' | 'money' | 'secret';
+	attachments?: unknown[];
+	since: string;
+}
+
+export interface LinkedOpenAsks {
+	asks: HomeOpenAsk[];
+	total: number;
+	unreadable: number;
+	readAt: string;
+}
+
+export interface LinkedSendReceipt {
+	id: string;
+	status: 'sent' | 'refused' | 'unconfirmed';
+}
+
+export interface LinkedReadsClient {
+	openAsks(): Promise<LinkedRead<LinkedOpenAsks>>;
+	send(message: Record<string, unknown>): Promise<LinkedSendReceipt | null>;
+	close(): void;
+}
+
+export const LINKED_READ_MESSAGES: Record<LinkedReadErrorState, { message: string; retryable: boolean }> = {
+	'not-connected': { message: 'Not connected here yet', retryable: false },
+	'none-linked': { message: 'Link your Mac to see these', retryable: false },
+	'list-unreadable': { message: 'Your computers could not be checked. Try again.', retryable: true },
+	'no-answer': { message: 'No linked Mac answered. Try again.', retryable: true },
+	'update-app': { message: 'Update the Harness app on your Mac', retryable: false },
+	'tracker-unreadable': { message: 'Your Mac could not read the Tracker. Try again.', retryable: true }
+};
+
+export function describeLinkedReadState(result: LinkedRead<unknown>): { state: LinkedReadErrorState; message: string; retryable: boolean } | null {
+	if (result.state === 'ready') return null;
+	return { state: result.state, ...LINKED_READ_MESSAGES[result.state] };
+}
+
+export function formatLinkedUnreadable(unreadable: number, isDetail = false): string | null {
+	const count = Number.isFinite(unreadable) ? Math.max(0, Math.floor(unreadable)) : 0;
+	if (count <= 0) return null;
+	if (isDetail) return 'This question cannot be shown here.';
+	return count === 1 ? '1 question could not be shown' : `${count} questions could not be shown`;
+}
+
+export function mapLinkedOpenAsksList(result: LinkedRead<LinkedOpenAsks>) {
+	if (result.state !== 'ready') {
+		return { ready: false as const, error: describeLinkedReadState(result)!, asks: [] as HomeOpenAsk[], total: 0, unreadable: 0, partialComputers: false, unreadableNotice: null as string | null };
+	}
+	const { asks, total, unreadable, readAt } = result.value;
+	return {
+		ready: true as const,
+		error: null,
+		asks,
+		total,
+		unreadable,
+		readAt,
+		partialComputers: result.answered < result.linked,
+		unreadableNotice: formatLinkedUnreadable(unreadable, false)
+	};
+}
+
+export function mapLinkedOpenAskDetail(result: LinkedRead<LinkedOpenAsks>, itemId: string) {
+	if (result.state !== 'ready') {
+		return { ready: false as const, error: describeLinkedReadState(result)!, ask: null as HomeOpenAsk | null, notFoundMessage: null as string | null, partialComputers: false };
+	}
+	const want = itemId.trim();
+	const ask = result.value.asks.find((a) => a.itemId === want) ?? null;
+	const notFoundMessage = ask
+		? null
+		: result.value.unreadable > 0
+			? formatLinkedUnreadable(result.value.unreadable, true)
+			: 'This question is no longer open.';
+	return {
+		ready: true as const,
+		error: null,
+		ask,
+		notFoundMessage,
+		partialComputers: result.answered < result.linked
+	};
+}
+
+export function buildFreeTextAnswerPayload(
+	ask: Pick<HomeOpenAsk, 'agentId' | 'itemId' | 'question' | 'confirm'> | null | undefined,
+	rawText: string,
+	confirmed?: boolean,
+	id = makeUuid()
+) {
+	if (!ask?.agentId || !ask?.itemId || !ask?.question) return null;
+	const text = rawText.trim();
+	if (!text) return null;
+	return {
+		id,
+		agentId: ask.agentId,
+		itemId: ask.itemId,
+		kind: 'answer' as const,
+		question: ask.question,
+		text,
+		...(ask.confirm && confirmed ? { confirmed: true as const } : {})
+	};
+}
+
+export type LinkedSendResult =
+	| { ok: true; status: 'sent'; id: string; message: string; keepDraft: false }
+	| { ok: false; status: 'refused' | 'unconfirmed' | 'not-sent' | 'invalid'; id?: string; message: string; keepDraft: true };
+
+export async function sendLinkedAskAnswer(
+	client: Pick<LinkedReadsClient, 'send'>,
+	ask: HomeOpenAsk | null | undefined,
+	input: { optionIndex?: number; freeText?: string; confirmed?: boolean; id?: string }
+): Promise<LinkedSendResult> {
+	const payload =
+		typeof input.optionIndex === 'number'
+			? buildAnswerChatPayload(ask, input.optionIndex, input.confirmed, input.id)
+			: buildFreeTextAnswerPayload(ask, input.freeText ?? '', input.confirmed, input.id);
+	if (!payload) return { ok: false, status: 'invalid', message: 'Missing question or answer text.', keepDraft: true };
+	const receipt = await client.send(payload);
+	if (!receipt) {
+		return { ok: false, status: 'not-sent', id: payload.id, message: 'Not sent — no connected computer showed this question.', keepDraft: true };
+	}
+	if (receipt.status === 'sent') {
+		return { ok: true, status: 'sent', id: receipt.id, message: 'Sent.', keepDraft: false };
+	}
+	if (receipt.status === 'unconfirmed') {
+		return { ok: false, status: 'unconfirmed', id: receipt.id, message: 'Could not confirm delivery — check Needs you before sending again.', keepDraft: true };
+	}
+	return { ok: false, status: 'refused', id: receipt.id, message: 'Not delivered.', keepDraft: true };
+}
+
+const FORBIDDEN_CLOUD_LIVE_PATHS = [
+	/^\/api\/hub-home\/chat(?:$|\?)/,
+	/^\/api\/sync\/hub-tables(?:$|\?)/,
+	/^\/api\/hub_/,
+	/^\/api\/(?:needs-you|tasks|reminders|agents|scheduled|plans)(?:$|\/|\?)/
+];
+
+export function findForbiddenCloudLiveRequests(urls: string[]): string[] {
+	return urls.filter((raw) => {
+		const path = raw.startsWith('http') ? new URL(raw).pathname + new URL(raw).search : raw;
+		return FORBIDDEN_CLOUD_LIVE_PATHS.some((re) => re.test(path));
+	});
+}
