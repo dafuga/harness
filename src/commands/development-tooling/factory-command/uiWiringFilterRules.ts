@@ -1,12 +1,11 @@
 // @harness-uid u_kw7hf3onif
-import type {
-	FilterablePlanLike,
-	PlanBindingLike,
-	UiFilterAllowedValues,
-	UiFilterRule
-} from './uiWiringFilterRules.types';
+import type { UiFilterAllowedValues, UiFilterRule } from './uiWiringFilterRules.types';
 
 export type { UiFilterAllowedValues, UiFilterRule };
+
+type PlanBindingLike = { kind?: string; selector?: string; component?: string; prop?: string; factory?: string; step?: string };
+type PlanStateLike = { name?: string; shows?: string; notApplicable?: string; fixtureProps?: Record<string, Record<string, unknown>> };
+type FilterablePlanLike = { target?: string; bindings?: readonly PlanBindingLike[]; states?: readonly PlanStateLike[]; filterRules?: readonly UiFilterRule[] };
 
 const KNOWN_FILTER_PROPS = new Set([
 	'all', 'pending', 'history', 'tracker', 'claude',
@@ -25,22 +24,18 @@ function isLocalFilterBinding(b: PlanBindingLike): boolean {
 	return KNOWN_FILTER_PROPS.has(b.prop.toLowerCase());
 }
 
-function findFixtureCollection(pageProps: Record<string, unknown> | undefined): { collectionProp: string; matchField: string } | undefined {
-	if (!pageProps || typeof pageProps !== 'object') return undefined;
-	for (const [key, val] of Object.entries(pageProps)) {
-		if (!Array.isArray(val) || !val.length) continue;
-		const first = val[0] as Record<string, unknown> | undefined;
-		if (!first || typeof first !== 'object') continue;
-		const matchField = 'status' in first ? 'status' : 'source' in first ? 'source' : undefined;
-		if (matchField) return { collectionProp: key, matchField };
-	}
-	return undefined;
-}
-
 function findPageCollection(plan: FilterablePlanLike, pageComp: string): { collectionProp: string; matchField: string } | undefined {
 	const pop = (plan.states ?? []).find((s) => s.name === 'populated' && !s.notApplicable);
-	const fromFixture = findFixtureCollection(pop?.fixtureProps?.[pageComp]);
-	if (fromFixture) return fromFixture;
+	const pageProps = pop?.fixtureProps?.[pageComp];
+	if (pageProps && typeof pageProps === 'object') {
+		for (const [key, val] of Object.entries(pageProps)) {
+			if (!Array.isArray(val) || !val.length) continue;
+			const first = val[0] as Record<string, unknown> | undefined;
+			if (!first || typeof first !== 'object') continue;
+			const matchField = 'status' in first ? 'status' : 'source' in first ? 'source' : undefined;
+			if (matchField) return { collectionProp: key, matchField };
+		}
+	}
 	const field = (plan.bindings ?? []).find(
 		(b) => b.kind === 'field' && b.component === pageComp && b.prop && /^(?:tasks|requests|scheduled|items|rows|plans)$/i.test(b.prop)
 	);
@@ -134,8 +129,10 @@ export function orderFilterRulesForSweep(rules: readonly UiFilterRule[]): UiFilt
 function rowMatchesRule(row: Record<string, unknown>, rule: UiFilterRule): boolean {
 	if (rule.allowedValues === '*') return true;
 	const raw = String(row[rule.matchField] ?? '').trim().toLowerCase();
-	if (Array.isArray(rule.allowedValues)) return rule.allowedValues.some((v) => v.toLowerCase() === raw);
-	return !rule.allowedValues.notIn.some((v) => v.toLowerCase() === raw);
+	if (typeof rule.allowedValues === 'object' && 'notIn' in rule.allowedValues) {
+		return !rule.allowedValues.notIn.some((v) => v.toLowerCase() === raw);
+	}
+	return rule.allowedValues.some((v) => v.toLowerCase() === raw);
 }
 
 /** Partition sample fixture rows into matching vs excluded for a single filter rule. */
@@ -159,8 +156,10 @@ function rowVisibleLabel(row: Record<string, unknown>): string | undefined {
 
 function formatAllowedValues(allowed: UiFilterAllowedValues): string {
 	if (allowed === '*') return 'all rows';
-	if (Array.isArray(allowed)) return `in [${allowed.map((v) => `"${v}"`).join(', ')}]`;
-	return `not in [${allowed.notIn.map((v) => `"${v}"`).join(', ')}]`;
+	if (typeof allowed === 'object' && 'notIn' in allowed) {
+		return `not in [${allowed.notIn.map((v) => `"${v}"`).join(', ')}]`;
+	}
+	return `in [${allowed.map((v) => `"${v}"`).join(', ')}]`;
 }
 
 /** Prompt section stating the exact filter -> allowed field values mapping to the builder. */

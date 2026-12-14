@@ -22,7 +22,6 @@ function baseSnap(statusLabelLeaves: Array<{ el: string; text: string }>): Rende
 		cards: [],
 		countLabels: [],
 		visibleItemCount: 1,
-		emptyCircles: [],
 		cardCount: 1,
 		cardsWithoutTitle: 0,
 		overflowingCards: [],

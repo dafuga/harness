@@ -134,15 +134,16 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const { plan: withRouteParams } = ensureRouteParamBindings(normalized);
 	withRouteParams.components = componentMappings({ bindings: withRouteParams.bindings });
 	const resolvedFilterRules = resolvePlanFilterRules(withRouteParams);
-	if (resolvedFilterRules.length && !withRouteParams.filterRules?.length) {
-		withRouteParams.filterRules = resolvedFilterRules;
-	}
-	withRouteParams.issues.push(
-		...missingRouteParamIssues(withRouteParams),
-		...explorerPlanIssues(withRouteParams),
-		...planFilterRuleIssues(withRouteParams)
+	const withFilters = {
+		...withRouteParams,
+		...(resolvedFilterRules.length ? { filterRules: resolvedFilterRules } : {})
+	};
+	withFilters.issues.push(
+		...missingRouteParamIssues(withFilters),
+		...explorerPlanIssues(withFilters),
+		...planFilterRuleIssues(withFilters)
 	);
-	return wiring.parse(withRouteParams);
+	return wiring.parse(withFilters);
 }
 
 const isNonFactoryBinding = (b: { factory: string; apiRequest?: string }) =>
