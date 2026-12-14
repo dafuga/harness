@@ -78,6 +78,59 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
  });
  if (!spec) return [...rows];
 	const comp = hubComponentPath(root, target) ?? spec.component;
+	if (spec.name === 'ChiefOfStaffWidget') {
+		const mapped = rows
+			.filter((row) => !(row.kind === 'action' && row.selector.includes('cos-composer-input')))
+			.map((row) => {
+				if (spec.isAction(row, rows.length))
+					return { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest };
+				if (row.selector.includes('cos-close-btn'))
+					return { ...row, component: comp, prop: 'close', factory: 'ui-local', step: 'close', port: 'close', apiRequest: 'local only' };
+				if (row.selector.includes('cos-composer-input'))
+					return { ...row, kind: 'field', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft', apiRequest: 'local only' };
+				return { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' };
+			}) as T[];
+		if (!mapped.some((r) => r.prop === 'messages')) {
+			mapped.unshift({
+				kind: 'field',
+				selector: 'div.cos-messages',
+				label: 'Chief of Staff messages',
+				component: comp,
+				prop: 'messages',
+				factory: 'ReadChiefMessages',
+				step: 'read-chief-messages',
+				port: 'messages',
+				apiRequest: 'GET /api/chief/messages'
+			} as T);
+		}
+		if (!mapped.some((r) => r.prop === 'session')) {
+			mapped.push({
+				kind: 'field',
+				selector: 'span.cos-widget-status',
+				label: 'Owner session',
+				component: comp,
+				prop: 'session',
+				factory: 'ReadSession',
+				step: 'read-session',
+				port: 'request',
+				apiRequest: 'GET /api/auth/status'
+			} as T);
+		}
+		if (!mapped.some((r) => r.prop === 'computers')) {
+			mapped.push({
+				kind: 'field',
+				selector: 'span.cos-widget-status',
+				label: 'Linked Macs',
+				component: comp,
+				prop: 'computers',
+				factory: 'ReadComputers',
+				step: 'read-computers',
+				port: 'request',
+				apiRequest: 'GET /api/remote/hosts'
+			} as T);
+		}
+		return mapped;
+	}
 	const actionCount = rows.filter((r) => r.kind === 'action').length;
 	return rows.map((row) => {
 		const nextComp = spec.re.test(row.component) ? comp : row.component;
