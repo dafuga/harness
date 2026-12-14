@@ -117,12 +117,26 @@ test('MOCK drops late results after close, actor replacement and unlink', async 
 	expect(client.send).not.toHaveBeenCalled();
 });
 
-test('MOCK rejects unavailable, partial and empty results without filling gaps', async () => {
+test('MOCK accepts complete zero counts without inventing missing rows', async () => {
+	const { wrapper, client } = setup();
+	client.openAsks.mockResolvedValueOnce(ready({ asks: [], total: 0 }));
+	expect(await wrapper.readPage('Home')).toMatchObject({
+		status: 'ready', value: { overview: { needsYouCount: 0, activeAgentsCount: 1 } }
+	});
+	client.agents.mockResolvedValueOnce(ready({ agents: [], total: 0 }));
+	expect(await wrapper.readPage('Agents')).toMatchObject({ status: 'ready', value: { agents: [] } });
+	client.chiefMessages.mockResolvedValueOnce(ready({ messages: [] }));
+	await wrapper.toggleChief();
+	expect(wrapper.chat?.messages).toEqual([]);
+	expect(client.send).not.toHaveBeenCalled();
+});
+
+test('MOCK rejects unavailable, partial and inconsistent results without filling gaps', async () => {
 	const { wrapper, client } = setup();
 	await wrapper.readPage('Agents');
 	client.agents.mockRejectedValueOnce(Error('MOCK offline'));
 	expect((await wrapper.readPage('Agents')).value).toBeNull();
-	client.agents.mockResolvedValueOnce(ready({ agents: [], total: 0 }));
+	client.agents.mockResolvedValueOnce(ready({ agents: [], total: 1 }));
 	expect((await wrapper.readPage('Agents')).value).toBeNull();
 	client.plans.mockResolvedValueOnce(ready({ plans: [], unreadable: 1 }));
 	expect((await wrapper.readPage('Plans')).value).toBeNull();
