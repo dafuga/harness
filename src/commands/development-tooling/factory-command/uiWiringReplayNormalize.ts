@@ -401,6 +401,22 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		};
 	}
 
+	if (plan.kind !== 'component' && Array.isArray(plan.design)) {
+		plan = {
+			...plan,
+			design: plan.design.map((vp) => {
+				const stripAuto = (s: string) =>
+					s
+						.replace(/margin\s*:\s*0\s+auto\s*;?/gi, 'margin:0;')
+						.replace(/margin-inline\s*:\s*auto\s*;?/gi, 'margin-inline:0;');
+				const nextHtml = stripAuto(vp.html);
+				const nextCss = stripAuto(vp.css);
+				if (nextHtml !== vp.html || nextCss !== vp.css) changed = true;
+				return { ...vp, html: nextHtml, css: nextCss };
+			})
+		};
+	}
+
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (plan.target === 'HubPageStateFrame') {

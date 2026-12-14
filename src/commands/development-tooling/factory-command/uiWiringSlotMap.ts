@@ -417,7 +417,7 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 	if (target === 'HubSettingsPage' && pageComp) {
 		out.push({
 			component: pageComp,
-			containerSelector: 'section.card (width:100%; max-width:880px)',
+			containerSelector: 'section.card (width:100%; fills HubPagesShell content slot, no own margin:auto)',
 			slots: [
 				{ selector: '.row-account .row-value', kind: 'body', label: 'Account', source: 'session.actor.name' },
 				{ selector: 'button#pg-sign-out', kind: 'button', label: 'Sign out', source: 'fixed:Sign out' },
