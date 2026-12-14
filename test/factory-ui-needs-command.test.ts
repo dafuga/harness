@@ -395,3 +395,17 @@ test('componentPropTypes parses inline $props() type literals on existing catalo
 	expect(headingProps).not.toBeNull();
 	expect([...(headingProps?.keys() ?? [])].sort()).toEqual(['groups', 'title']);
 });
+
+test('inline choices expose only a named confirmation action and an Other reply link', () => {
+	const rows = needsListBindings();
+	expect(rows.filter(row => row.kind === 'action')).toMatchObject([
+		{ prop: 'submitAnswer', factory: 'SubmitAnswer', label: 'Confirm' }
+	]);
+	expect(rows.filter(row => row.kind === 'route')).toMatchObject([
+		{ label: 'Other reply', route: '/needs-you/:itemId' }
+	]);
+	expect(needsCommandIssues('HubNeedsYouListPage', rows.filter(row => row.kind !== 'action'))).not.toEqual([]);
+	expect(needsListStates()).toContainEqual(expect.objectContaining({
+		name: 'pending approval', shows: expect.stringContaining('Cancel')
+	}));
+});
