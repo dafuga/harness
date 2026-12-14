@@ -225,3 +225,41 @@ test('MOCK rejects cached Needs you results after unlink', async () => {
 	expect((await wrapper.readPage('NeedsYouList')).value).toBeNull();
 	expect(client.close).toHaveBeenCalledOnce();
 });
+
+test('MOCK first visit without a Mac gives the link prompt and closes the client', async () => {
+	const { client, wrapper } = setup();
+	client.openAsks.mockResolvedValueOnce({ state: 'none-linked' } as never);
+	const outcome = await wrapper.readPage('NeedsYouList');
+	expect(outcome.error?.message).toContain('Link your Mac');
+	expect(client.close).toHaveBeenCalledOnce();
+});
+
+test('MOCK integrated pages preserve unavailable values and honest delivery', async () => {
+	const read = (path: string) => readFileSync('packages/reports/src/built/' + path + '.svelte', 'utf8');
+	const home = read('pages/HubHomePage');
+	const chief = read('components/ChiefOfStaffWidget');
+	const reminders = read('pages/HubRemindersPage');
+	for (const view of [home, chief, reminders]) compile(view, { filename: 'Page.svelte' });
+	expect(home).toContain('{#if quota && computers}');
+	expect(reminders).toContain("Personal reminders aren't shown here yet.");
+	expect(chief).not.toContain('oninput={onDraftChange}');
+	expect(chief).toContain('onDraftChange(event.currentTarget.value)');
+	expect(chief).not.toContain('No computer linked');
+	const script = chief.split('<script lang="ts">')[1].split('</script>')[0];
+	const handler = script.slice(script.indexOf('async function handleSend'));
+	for (const status of [false, true]) {
+		const send = vi.fn(async () => status);
+		const chat = evaluate('let sending = false, errorMsg = null, draftText = "MOCK";' +
+			handler + '\nreturn { handleSend, get draft() { return draftText; }};', { sendChiefMessage: send, onDraftChange: vi.fn() });
+		await chat.handleSend();
+		expect(send).toHaveBeenCalledOnce();
+		expect(chat.draft).toBe(status ? '' : 'MOCK');
+	}
+});
+
+test('MOCK Tasks uses its scoped adapter with a trusted confirm button', () => {
+	const tasks = readFileSync('output/HubTasksPage/HubTasksPage.svelte', 'utf8');
+	expect(tasks).toContain('event.isTrusted');
+	expect(source).toContain('createTasksLive(');
+	expect(source).toContain('<LiveTasks');
+});
