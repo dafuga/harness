@@ -103,6 +103,16 @@ for (const width of [390, 768, 1440]) {
 			if (kind !== 'factories') {
 				await expect(page.locator('a.part-row').first()).toBeVisible();
 				await expect(page.getByText('No screenshot yet')).toHaveCount(0);
+				const start = (selector: string) =>
+					page
+						.locator(selector)
+						.first()
+						.locator('strong')
+						.evaluate((el) => el.getBoundingClientRect().left);
+				expect(await start('a.part-row:has(img)')).toBeCloseTo(
+					await start('a.part-row:has(.placeholder)'),
+					0
+				);
 			}
 			await capture(kind);
 			await item.click();
@@ -145,6 +155,27 @@ for (const width of [390, 768, 1440]) {
 				const large = page.locator('.ex-gallery-lightbox img').first();
 				await expect(large).toBeVisible();
 				await large.evaluate((i: HTMLImageElement) => i.decode());
+				await expect(page.locator('.zoom-bar button').last()).toHaveAttribute(
+					'aria-pressed',
+					'true'
+				);
+				const geometry = await large.evaluate((img) => {
+					const rect = img.getBoundingClientRect(),
+						stage = img.closest('.stage')!.getBoundingClientRect();
+					const style = getComputedStyle(document.querySelector('.zoom-bar button:last-of-type')!);
+					return {
+						dx: Math.abs(rect.x + rect.width / 2 - stage.x - stage.width / 2),
+						dy: Math.abs(rect.y + rect.height / 2 - stage.y - stage.height / 2),
+						inside: rect.bottom <= innerHeight && rect.right <= innerWidth,
+						ink: style.color,
+						bg: style.backgroundColor
+					};
+				});
+				expect(geometry.dx).toBeLessThan(2);
+				expect(geometry.dy).toBeLessThan(2);
+				expect(geometry.inside).toBe(true);
+				expect(geometry.ink).not.toEqual(geometry.bg);
+				console.log('zoom inks', geometry.ink, geometry.bg);
 				await capture(kind + '-picture');
 				await page.keyboard.press('Escape');
 				await expect(large).toHaveCount(0);
@@ -152,6 +183,25 @@ for (const width of [390, 768, 1440]) {
 			const code = page.getByRole('region', { name: 'Source code' }).locator('code').first();
 			await expect(code).toBeVisible();
 			expect((await code.textContent())!.length).toBeGreaterThan(24);
+			await code.evaluate((el) => el.closest('details')!.scrollIntoView({ block: 'start' }));
+			expect(await code.evaluate((el) => getComputedStyle(el).tabSize)).toBe('2');
+			const link = page.getByText('Open on GitHub', { exact: true }).first();
+			await expect(link).toHaveCSS('text-decoration-line', 'underline');
+			expect(
+				await code.evaluate(
+					(el) =>
+						el.getBoundingClientRect().top -
+						el.closest('details')!.querySelector('a')!.getBoundingClientRect().bottom
+				)
+			).toBeGreaterThan(8);
+			await page.locator('main.content').evaluate((el) => (el.scrollTop = el.scrollHeight));
+			expect(
+				await page.evaluate(
+					() =>
+						document.querySelector('main.content')!.getBoundingClientRect().bottom <=
+						document.querySelector('.corner-actions')!.getBoundingClientRect().top
+				)
+			).toBe(true);
 			await code.evaluate((el) => el.closest('details')!.scrollIntoView({ block: 'start' }));
 			await capture(kind + '-code');
 			await page.evaluate(() => window.scrollTo(0, 0));
