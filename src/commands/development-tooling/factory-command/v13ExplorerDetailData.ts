@@ -12,14 +12,23 @@ import { buildRealOperationFactoryCatalog, toPlainWords } from './v12ExplorerCat
 
 const HTTP_REQ_RE = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[A-Za-z0-9_/:.-]+)/;
 
+export interface V13ContractRow {
+	name: string;
+	type: string;
+	description: string;
+}
+
 export interface V13FactoryStepDetail {
 	id: string;
+	name: string;
+	step: string;
 	summary: string;
 	kind: string | null;
 	inputs: string[];
 	outputs: string[];
-	placement: string | null;
-	request: string | null;
+	placement: string;
+	request: string;
+	apiRequest: string;
 	mockMode: string | null;
 	outsideActions: string[];
 }
@@ -41,6 +50,7 @@ export interface V13FactoryDetailPart {
 	approved: boolean;
 	built: boolean;
 	status: string;
+	latestRunAt: string | null;
 	stepUnitIds: string[];
 	interface: { inputs: unknown[]; outputs: unknown[]; errors: unknown[] };
 	steps: V13FactoryStepDetail[];
@@ -48,6 +58,16 @@ export interface V13FactoryDetailPart {
 	tests: string[];
 	preview: Record<string, unknown> | null;
 	missingInSource: string[];
+}
+
+function formatBuildLabel(iso: string): string {
+	const ms = Date.parse(iso);
+	if (!Number.isFinite(ms)) return 'Recorded build';
+	const formatted = new Date(ms).toLocaleString('en-US', {
+		dateStyle: 'medium',
+		timeStyle: 'short'
+	});
+	return `Build of ${formatted}`;
 }
 
 function findProofDirUpResumeChain(receiptPath: string): string | null {
@@ -66,7 +86,7 @@ function findProofDirUpResumeChain(receiptPath: string): string | null {
 /**
  * Build a real `ExplorerGalleryItem[]` via `buildExplorerGallery` from an accepted
  * receipt's actual `proof-artifacts/<partName>/<state>/{desktop,tablet,phone}.png` files.
- * Missing state/device slots stay explicit honest `missing: true` entries.
+ * Uses a human-readable `build` label and keeps `rawBuildId` as a separate field.
  */
 export async function buildV13PartGallery(options: {
 	receiptPath: string;
@@ -75,7 +95,11 @@ export async function buildV13PartGallery(options: {
 	declaredStates: ExplorerGalleryState[];
 	outGalleryDir?: string;
 	publicPrefix?: string;
-}): Promise<{ gallery: ExplorerGalleryItem[]; bytesWritten: number; filesWritten: number }> {
+}): Promise<{
+	gallery: Array<ExplorerGalleryItem & { rawBuildId?: string }>;
+	bytesWritten: number;
+	filesWritten: number;
+}> {
 	const proofDir = findProofDirUpResumeChain(options.receiptPath);
 	const partDir = proofDir ? join(proofDir, options.partName) : null;
 	const captures: ExplorerProofCapture[] = [];
@@ -117,7 +141,7 @@ export async function buildV13PartGallery(options: {
 					state: stateId,
 					viewport: vp,
 					url: `${prefix}/${webpName}`,
-					build: options.buildId,
+					build: formatBuildLabel(mtimeIso),
 					capturedAt: mtimeIso
 				});
 			}
@@ -126,38 +150,140 @@ export async function buildV13PartGallery(options: {
 
 	const states = [...discoveredStates.values()];
 	if (states.length === 0) states.push({ id: 'populated', title: 'Populated' });
-	return {
-		gallery: buildExplorerGallery({ states, captures }),
-		bytesWritten,
-		filesWritten
-	};
+	const gallery = buildExplorerGallery({ states, captures }).map((item) => ({
+		...item,
+		...(item.missing ? {} : { rawBuildId: options.buildId })
+	}));
+	return { gallery, bytesWritten, filesWritten };
+}
+
+/**
+ * Parse the REAL props (`inputs` + callback `outputs`) from a component's committed
+ * `*.types.ts` file inside its accepted receipt. Missing JSDoc descriptions are
+ * explicitly delivered as `"not described"`.
+ */
+export function parseComponentContractFromReceipt(
+	files: Array<{ path: string; content: string }>,
+	componentName: string,
+	root?: string
+): { inputs: V13ContractRow[]; outputs: V13ContractRow[]; undescribedCount: number } {
+	let typesContent = files.find((f) => f.path.endsWith(`/${componentName}.types.ts`))?.content ?? '';
+	if (!typesContent && root) {
+		const diskPath = join(root, 'packages/reports/src/built/components', `${componentName}.types.ts`);
+		if (existsSync(diskPath)) typesContent = readFileSync(diskPath, 'utf8');
+	}
+	const inputs: V13ContractRow[] = [];
+	const outputs: V13ContractRow[] = [];
+	let undescribedCount = 0;
+
+	if (typesContent) {
+		const ifaceRe = new RegExp(`(?:export\\s+)?(?:interface|type)\\s+${componentName}Props\\s*(?:=\\s*)?\\{([\\s\\S]*?)\\}`, 'm');
+		const m = ifaceRe.exec(typesContent);
+		if (m) {
+			let pendingDoc = '';
+			for (const rawLine of m[1]!.split(/\r?\n/)) {
+				const line = rawLine.trim();
+				if (!line) {
+					pendingDoc = '';
+					continue;
+				}
+				if (line.startsWith('/**') || line.startsWith('*') || line.startsWith('//')) {
+					const cleaned = line.replace(/^\/\*\*?|\*\/$|\*|^\/\//g, '').trim();
+					if (cleaned) pendingDoc = pendingDoc ? `${pendingDoc} ${cleaned}` : cleaned;
+					continue;
+				}
+				const propMatch = /^([A-Za-z_$][A-Za-z0-9_$]*)\??\s*:\s*(.+?);?$/.exec(line);
+				if (!propMatch) continue;
+				const name = propMatch[1]!;
+				const type = propMatch[2]!.replace(/;\s*$/, '').trim() || 'unknown';
+				const description = pendingDoc || 'not described';
+				if (!pendingDoc) undescribedCount += 1;
+				pendingDoc = '';
+				const row: V13ContractRow = { name, type, description };
+				if (type.includes('=>') || name.startsWith('on')) outputs.push(row);
+				else inputs.push(row);
+			}
+		}
+	}
+
+	if (inputs.length === 0 && outputs.length === 0) {
+		const svelteContent = files.find((f) => f.path.endsWith(`/${componentName}.svelte`))?.content ?? '';
+		const propsMatch = /let\s*\{([\s\S]*?)\}\s*(?::[^=]+)?=\s*\$props\(\)/.exec(svelteContent);
+		if (propsMatch) {
+			for (const part of propsMatch[1]!.split(',')) {
+				const cleaned = part.trim().split('=')[0]?.trim().split(':')[0]?.trim() ?? '';
+				if (!cleaned || cleaned.startsWith('...')) continue;
+				undescribedCount += 1;
+				const isHandler = /^on[A-Z]|Scope$|Chat$|Phone$|OfStaff$|^account$|^close$/.test(cleaned);
+				const row: V13ContractRow = {
+					name: cleaned,
+					type: isHandler ? '() => void' : 'unknown',
+					description: 'not described'
+				};
+				if (isHandler) outputs.push(row);
+				else inputs.push(row);
+			}
+		}
+	}
+
+	return { inputs, outputs, undescribedCount };
 }
 
 /** Extract real outputs, errors, inputs, states, and composition from a page/component pin. */
 export function readV13PartContractFromPin(root: string, pageKey: string): {
-	inputs: unknown[];
-	outputs: unknown[];
+	inputs: V13ContractRow[];
+	outputs: V13ContractRow[];
 	errors: unknown[];
-	states: ExplorerGalleryState[];
+	states: Array<ExplorerGalleryState & { name: string; type: string; description: string }>;
 	composition: { level: string; uses: string[] };
 } {
 	const pinPath = join(root, 'output/ember/opus/pins', `${pageKey}.input.json`);
 	if (!existsSync(pinPath)) {
-		return { inputs: [], outputs: [], errors: [], states: [{ id: 'populated', title: 'Populated' }], composition: { level: 'page', uses: [] } };
+		return {
+			inputs: [],
+			outputs: [],
+			errors: [],
+			states: [{ id: 'populated', name: 'populated', title: 'Populated', type: 'state', description: 'Populated state' }],
+			composition: { level: 'page', uses: [] }
+		};
 	}
 	const raw = JSON.parse(readFileSync(pinPath, 'utf8'));
 	const plan = raw.approvedPlan ?? raw;
 	const uw = plan.uiWiring ?? {};
-	const states: Array<ExplorerGalleryState & { name: string }> = (uw.states ?? [])
+	const states = (uw.states ?? [])
 		.filter((s: any) => s?.name && !s.notApplicable)
-		.map((s: any) => ({ id: String(s.name), name: String(s.name), title: toPlainWords(String(s.name)) }));
+		.map((s: any) => ({
+			id: String(s.name),
+			name: String(s.name),
+			title: toPlainWords(String(s.name)),
+			type: 'state',
+			description: String(s.shows ?? s.description ?? `${toPlainWords(String(s.name))} state`).trim() || 'not described'
+		}));
 	const bindings: any[] = uw.bindings ?? [];
-	const inputs = bindings.filter((b) => b.kind === 'field').map((b) => ({ name: b.prop, source: b.factory ?? 'prop' }));
-	const outputs = bindings.filter((b) => b.kind === 'action' || b.kind === 'route').map((b) => ({ name: b.prop, kind: b.kind, target: b.route ?? b.factory ?? null }));
+	const inputs: V13ContractRow[] = bindings
+		.filter((b) => b.kind === 'field' && b.prop)
+		.map((b) => ({
+			name: String(b.prop),
+			type: String(b.type ?? (b.factory === 'route' ? 'string' : 'object')),
+			description: String(b.description ?? (b.factory ? `Bound from ${b.factory}` : 'not described'))
+		}));
+	const outputs: V13ContractRow[] = bindings
+		.filter((b) => (b.kind === 'action' || b.kind === 'route') && b.prop)
+		.map((b) => ({
+			name: String(b.prop),
+			type: b.kind === 'route' ? 'route' : 'action',
+			description: String(b.route ? `Navigates to ${b.route}` : b.factory ? `Invokes ${b.factory}` : 'not described')
+		}));
 	const errors = (plan.errors ?? uw.errors ?? []) as unknown[];
 	const uses = [...new Set((plan.parts ?? raw.parts ?? []).map((p: any) => String(p.name ?? p)).filter((n: string) => n && n !== pageKey))];
 	const level = pageKey.endsWith('Page') || !pageKey.endsWith('Card') ? 'page' : 'component';
-	return { inputs, outputs, errors, states: states.length ? states : [{ id: 'populated', title: 'Populated' }], composition: { level, uses } };
+	return {
+		inputs,
+		outputs,
+		errors,
+		states: states.length ? states : [{ id: 'populated', name: 'populated', title: 'Populated', type: 'state', description: 'Populated state' }],
+		composition: { level, uses }
+	};
 }
 
 function scanFactoryConsumers(root: string): Map<string, Array<{ id: string; title: string }>> {
@@ -230,28 +356,43 @@ export function buildV13FactoryDetails(
 		const steps: V13FactoryStepDetail[] = rawSteps.map((s) => {
 			const summary = String(s.summary ?? '');
 			const reqMatch = HTTP_REQ_RE.exec(summary);
+			const explicitReq =
+				typeof s.apiRequest === 'string'
+					? s.apiRequest
+					: typeof s.request === 'string'
+						? s.request
+						: reqMatch
+							? `${reqMatch[1]} ${reqMatch[2]}`
+							: null;
+			const stepLabel = toPlainWords(String(s.name ?? s.id ?? 'step').replace(/[-_]+/g, ' '));
 			return {
 				id: String(s.id ?? ''),
+				name: stepLabel,
+				step: stepLabel,
 				summary,
 				kind: typeof s.kind === 'string' ? s.kind : null,
 				inputs: Array.isArray(s.inputs) ? s.inputs.map(String) : [],
 				outputs: Array.isArray(s.outputs) ? s.outputs.map(String) : [],
-				placement: typeof s.placement === 'string' ? s.placement : null,
-				request: typeof s.request === 'string' ? s.request : reqMatch ? `${reqMatch[1]} ${reqMatch[2]}` : null,
+				placement: typeof s.placement === 'string' && s.placement.trim() ? s.placement.trim() : 'server',
+				request: explicitReq ?? 'None',
+				apiRequest: explicitReq ?? 'None',
 				mockMode: typeof s.mock?.mode === 'string' ? s.mock.mode : null,
 				outsideActions: Array.isArray(s.outsideActions) ? s.outsideActions.map(String) : []
 			};
 		});
-		const apiRequests = [...new Set(steps.map((s) => s.request).filter((r): r is string => Boolean(r)))];
+		const apiRequests = [...new Set(steps.map((s) => s.apiRequest).filter((r) => r && r !== 'None'))];
 		const mockModes = [...new Set(steps.map((s) => s.mockMode).filter((m): m is string => Boolean(m)))];
 		const consumers = consumersByFactory.get(item.id) ?? [];
 		const tests = testFiles.filter((tf) => tf.content.includes(item.id)).map((tf) => tf.rel);
 		const ownPreview = manifest[item.id] ?? null;
+		const builtDir = join(root, 'output/built-factories', item.id);
+		const isBuilt = existsSync(builtDir);
+		const latestRunAt = isBuilt ? statSync(builtDir).mtime.toISOString() : null;
 
 		const missingInSource: string[] = [];
 		if (!ownPreview) { missingInSource.push('preview'); missingSummary.preview += 1; }
 		if (apiRequests.length === 0) { missingInSource.push('request'); missingSummary.request += 1; }
-		if (steps.some((s) => !s.placement)) { missingInSource.push('placement'); missingSummary.placement += 1; }
+		if (rawSteps.some((s) => !s.placement)) { missingInSource.push('placement'); missingSummary.placement += 1; }
 		if (consumers.length === 0) { missingInSource.push('consumers'); missingSummary.consumers += 1; }
 		if (tests.length === 0) { missingInSource.push('tests'); missingSummary.tests += 1; }
 
@@ -265,13 +406,14 @@ export function buildV13FactoryDetails(
 			group: item.group,
 			mode: typeof raw.context?.environment === 'string' ? raw.context.environment : null,
 			stepCount: steps.length,
-			stepNames: steps.map((s) => toPlainWords(s.id)),
+			stepNames: steps.map((s) => s.name),
 			apiRequests,
 			mockModes,
 			consumerCount: consumers.length,
 			approved: true,
-			built: existsSync(join(root, 'output/built-factories', item.id)),
-			status: existsSync(join(root, 'output/built-factories', item.id)) ? 'built' : 'planned',
+			built: isBuilt,
+			status: isBuilt ? 'built' : 'planned',
+			latestRunAt,
 			stepUnitIds: steps.map((s) => s.id),
 			interface: {
 				inputs: Array.isArray(raw.interface?.inputs) ? raw.interface.inputs : [],
@@ -287,4 +429,43 @@ export function buildV13FactoryDetails(
 	});
 
 	return { details, missingSummary };
+}
+
+/**
+ * Hard data gate: no empty `name`, `type`, `step`, or `label` field in any
+ * ProjectPageDetail, ProjectComponentDetail, or ProjectFactoryDetail record.
+ */
+export function validateV13DetailData(input: {
+	pages?: Array<Record<string, any>>;
+	components?: Array<Record<string, any>>;
+	factories?: Array<Record<string, any>>;
+}): string[] {
+	const errors: string[] = [];
+	const checkRows = (scope: string, rows: any[] | undefined, reqFields: string[]) => {
+		for (const row of rows ?? []) {
+			for (const field of reqFields) {
+				const v = row?.[field];
+				if (typeof v !== 'string' || !v.trim()) {
+					errors.push(`${scope}: empty "${field}" in ${JSON.stringify(row)}`);
+				}
+			}
+		}
+	};
+	for (const p of input.pages ?? []) {
+		if (!String(p.title ?? p.name ?? '').trim()) errors.push(`page ${p.id}: empty title/name`);
+		checkRows(`page:${p.id}.inputs`, p.inputs, ['name', 'type', 'description']);
+		checkRows(`page:${p.id}.outputs`, p.outputs, ['name', 'type', 'description']);
+		checkRows(`page:${p.id}.states`, p.states, ['name', 'title']);
+	}
+	for (const c of input.components ?? []) {
+		if (!String(c.title ?? c.name ?? '').trim()) errors.push(`component ${c.id}: empty title/name`);
+		checkRows(`component:${c.id}.inputs`, c.inputs, ['name', 'type', 'description']);
+		checkRows(`component:${c.id}.outputs`, c.outputs, ['name', 'type', 'description']);
+		checkRows(`component:${c.id}.states`, c.states, ['name', 'title']);
+	}
+	for (const f of input.factories ?? []) {
+		if (!String(f.name ?? '').trim()) errors.push(`factory ${f.id}: empty name`);
+		checkRows(`factory:${f.id}.steps`, f.steps, ['name', 'step', 'apiRequest', 'placement']);
+	}
+	return errors;
 }

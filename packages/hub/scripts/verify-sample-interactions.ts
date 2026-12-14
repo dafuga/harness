@@ -128,38 +128,88 @@ async function runChiefChatFlow(page: Page, baseUrl: string): Promise<SampleFlow
 
 async function runFeedbackFlow(page: Page, baseUrl: string): Promise<SampleFlowResult> {
 	const writes = trackWrites(page);
-	await page.goto(`${baseUrl.replace(/\/+$/, '')}/preview/home`, { waitUntil: 'networkidle', timeout: 15_000 });
+	const problems: string[] = [];
+	let sampleNoticeFound = false;
 
-	const trigger = page.locator('button.trigger, button:has-text("Feedback")').first();
-	if ((await trigger.count()) > 0 && (await trigger.isVisible())) {
-		await trigger.click();
-		await page.waitForTimeout(250);
-	}
+	for (const vp of [
+		{ name: 'desktop', width: 1440, height: 900 },
+		{ name: 'phone-390', width: 390, height: 844 },
+		{ name: 'phone-320', width: 320, height: 640 }
+	]) {
+		await page.setViewportSize({ width: vp.width, height: vp.height });
+		await page.goto(`${baseUrl.replace(/\/+$/, '')}/preview/home`, { waitUntil: 'domcontentloaded', timeout: 15_000 });
+		await page.waitForTimeout(300);
 
-	const note = page.locator('textarea#feedback-note, textarea').first();
-	if ((await note.count()) > 0 && (await note.isVisible()) && (await note.isEnabled())) {
-		await note.fill('Sample feedback note');
+		const trigger = page.locator('.v7-topbar-feedback button, button.trigger, button:has-text("Feedback")').first();
+		if ((await trigger.count()) === 0 || !(await trigger.isVisible())) {
+			problems.push(`${vp.name}: Feedback trigger not mounted`);
+			continue;
+		}
+		await trigger.click({ force: true });
+		await page.waitForTimeout(350);
+
+		const sheetMetrics = await page.evaluate(() => {
+			const sheet = document.querySelector('.v7-topbar-feedback .sheet, [role="dialog"]') as HTMLElement | null;
+			const sr = sheet?.getBoundingClientRect();
+			return {
+				found: Boolean(sheet && sr && sr.width > 0),
+				width: sr ? Math.round(sr.width) : 0,
+				bottom: sr ? Math.round(sr.bottom) : 0,
+				vpW: window.innerWidth,
+				vpH: window.innerHeight
+			};
+		});
+		if (!sheetMetrics.found) {
+			problems.push(`${vp.name}: Feedback sheet did not open`);
+			continue;
+		}
+		if (vp.width <= 640 && sheetMetrics.width < vp.width - 32) {
+			problems.push(`${vp.name}: Feedback sheet too narrow (${sheetMetrics.width}px < ${vp.width - 32}px)`);
+		}
+
+		const note = page.locator('textarea#feedback-note, textarea').first();
+		if ((await note.count()) > 0 && (await note.isVisible())) {
+			await note.fill('Sample feedback note');
+			await page.waitForTimeout(100);
+		}
+
+		const send = page.locator('button.btn-send, button:has-text("Send feedback")').first();
+		if ((await send.count()) === 0) {
+			problems.push(`${vp.name}: Send feedback button not found`);
+			continue;
+		}
+		await send.scrollIntoViewIfNeeded().catch(() => {});
 		await page.waitForTimeout(100);
-	}
-
-	const send = page.locator('button.btn-send, button:has-text("Send feedback")').first();
-	if ((await send.count()) > 0 && (await send.isVisible()) && (await send.isEnabled())) {
+		const sendBox = await send.boundingBox();
+		if (!sendBox || sendBox.y < 0 || sendBox.y + sendBox.height > vp.height || sendBox.x < 0 || sendBox.x + sendBox.width > vp.width) {
+			problems.push(`${vp.name}: Send feedback button outside viewport (${JSON.stringify(sendBox)})`);
+			continue;
+		}
+		if (!(await send.isEnabled())) {
+			problems.push(`${vp.name}: Send feedback stayed disabled after typing a note in Sample mode`);
+			continue;
+		}
 		await send.click();
-		await page.waitForTimeout(200);
+		await page.waitForTimeout(250);
+		const noticed = await hasSampleNotice(page);
+		if (!noticed) {
+			problems.push(`${vp.name}: Missing "Sample mode / nothing sent" notice after clicking Send feedback`);
+		} else {
+			sampleNoticeFound = true;
+		}
 	}
 
-	const sampleNoticeFound = await hasSampleNotice(page);
-	const ok = writes.length === 0 && sampleNoticeFound;
+	const ok = writes.length === 0 && problems.length === 0 && sampleNoticeFound;
 	return {
 		flow: 'feedback',
 		ok,
 		writeRequests: writes,
 		sampleNoticeFound,
 		detail: ok
-			? 'Opened Feedback in Sample mode with clear notice and 0 network writes'
+			? 'Opened Feedback at 1440/390/320, typed note, clicked Send feedback without force, saw Sample mode notice and 0 network writes'
 			: writes.length > 0
 				? `Unexpected network write(s): ${writes.join(', ')}`
-				: 'Missing clear "Sample mode / nothing sent" notice in Feedback widget'
+				: problems.join('; ') || 'Feedback Sample-mode interaction failed'
 	};
 }
 
