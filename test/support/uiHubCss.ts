@@ -135,6 +135,7 @@ export function browser(html: string[]) {
 	const page = {
 		on: () => {},
 		off: () => {},
+		viewportSize: () => ({ width, height }),
 		setViewportSize: (s: { width: number; height: number }) => {
 			height = s.height;
 			width = s.width;

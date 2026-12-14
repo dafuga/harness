@@ -116,8 +116,8 @@ export async function collectFixedOverlayAndTopbarMetrics(page: Page, part: stri
 	topbarControlOverlaps: TopbarControlOverlapRecord[];
 }> {
 	const first = await measureAtCurrentViewport(page, part);
-	const vp = page.viewportSize();
-	if (!vp || vp.width > 420 || vp.width === 320) return first;
+	const vp = typeof page.viewportSize === 'function' ? page.viewportSize() : null;
+	if (!vp || vp.width > 420 || vp.width === 320 || typeof page.setViewportSize !== 'function') return first;
 	try {
 		await page.setViewportSize({ width: 320, height: vp.height });
 		const narrow = await measureAtCurrentViewport(page, part);
