@@ -1,32 +1,25 @@
 // @harness-uid u_gkqforuxtp
-import { Buffer } from 'node:buffer';
-import { snapshotRepositoryDocument } from '../../../../../../../src/services/projects-sessions/tracker-ask-attachments/snapshotRepositoryDocument';
-import { trackerAttachmentLimits as attachmentLimits } from '../../../../../../../src/utils/projects-sessions/trackerAttachmentLimits';
-import { hubRaw } from '../../../../utils/development-tooling/hubRaw';
 import type { Dependencies, MessageQuery } from './HubProjectionService.types';
 import type { DesignCanvasQuery } from './hubDesignCanvases.types';
 import { HubEvidenceService } from './hub-evidence-service/HubEvidenceService';
 import type {
 	EntityEvidenceQuery,
-	EvidenceArtifactQuery
+	EntityEvidenceResult,
+	EvidenceArtifactQuery,
+	EvidenceArtifactResult
 } from '../../../../../../desktop/src/models/verification-evidence/DesktopEvidence.types';
 import { hubHistory } from '../../../../utils/git-source-history/hubHistory';
 import type { Actor } from 'collaboration';
-import type { ThreadMessage } from '../../../../../../desktop/src/models/development-tooling/Desktop.types';
+import type {
+	ProjectSnapshot,
+	ThreadMessage
+} from '../../../../../../desktop/src/models/development-tooling/Desktop.types';
 import type { RevisionQuery } from '../../../../../../desktop/src/models/development-tooling/DesktopBridge.types';
+import type { HistoryEvent } from '../../../../../../desktop/src/models/development-tooling/DesktopEntity.types';
 import { hubSource, hubRead } from '../../../../utils/development-tooling/hubSource';
-import type { HubSourceContext } from '../../../../utils/development-tooling/hubSource';
-import {
-	hubCatalog,
-	hubOwnedPaths,
-	hubAttestPlan
-} from '../../../../utils/networking-security/hub-catalog/hubCatalog';
-import { hubRecords } from '../../../../utils/development-tooling/hubRecords';
+import { hubCatalog, hubOwnedPaths } from '../../../../utils/networking-security/hub-catalog/hubCatalog';
 import { hubFail } from '../../../../utils/development-tooling/hubJson';
-import { hubMessages } from './hubThreads';
 import { hubThreads } from '../../../../utils/networking-security/hubThreads';
-import { hubPlans } from '../../../../utils/networking-security/hubPlans';
-import { hubDesignImage } from './hubDesigns';
 import { hubSnapshot } from './hubSnapshot';
 import { hubAttachedCanvas, hubDesignCanvases } from './hubDesignCanvases';
 import { hubEntity } from './hubEntity';
@@ -40,12 +33,13 @@ import type {
 } from './hub-proof-service/hubProof.types';
 import { hubProjectionCache } from '../../../../utils/development-tooling/hubProjectionCache';
 import { RemoteProjectResponseValidator } from '../../../../../../desktop/src/validators/RemoteProjectResponseValidator';
-import type {
-	EntityEvidenceResult,
-	EvidenceArtifactResult
-} from '../../../../../../desktop/src/models/verification-evidence/DesktopEvidence.types';
-import type { ProjectSnapshot } from '../../../../../../desktop/src/models/development-tooling/Desktop.types';
-import type { HistoryEvent } from '../../../../../../desktop/src/models/development-tooling/DesktopEntity.types';
+import {
+	attachedProject,
+	pinnedDocument,
+	readDesignImage,
+	readMessages,
+	readRegistry
+} from './hubProjectionReads';
 export class HubProjectionService {
 	private readonly recorded: HubEvidenceService;
 	private readonly proofs: HubProofService;
@@ -193,64 +187,4 @@ export class HubProjectionService {
 	messages(actor: Actor, projectId: string, query: MessageQuery): Promise<ThreadMessage[]> {
 		return readMessages(this.context.api, { actor, projectId, query });
 	}
-}
-/** An ask identifies a repository by name, but project membership identifies its installation. */
-async function attachedProject(context: Dependencies, actor: Actor, repo: string) {
-	const matches = ({ owner, name }: { owner: string; name: string }) =>
-		`${owner}/${name}`.toLowerCase() === repo.toLowerCase();
-	const projects = await context.api.listProjects(actor);
-	const listed = projects.find(({ sourceRepository }) => matches(sourceRepository));
-	if (!listed) return hubFail('not-found');
-	const project = await context.api.getProject(actor, listed.id);
-	if (!matches(project.sourceRepository)) return hubFail('not-found');
-	return project;
-}
-
-async function pinnedDocument(context: HubSourceContext, repo: string, ref: string, path: string) {
-	if (context.commit !== ref) return hubFail('ref-mismatch');
-	return snapshotRepositoryDocument(
-		{ repo, ref, path },
-		{
-			async file(_repo, name) {
-				const entry = context.entries.find(
-					(candidate) =>
-						candidate.path === name &&
-						candidate.type === 'blob' &&
-						['100644', '100755'].includes(candidate.mode)
-				);
-				if (!entry) return hubFail('not-found');
-				const limit = name === path ? attachmentLimits.markdownBytes : attachmentLimits.imageChars;
-				if ((entry.size ?? Infinity) > limit) return hubFail('metadata-too-large');
-				const bytes = await hubRaw(context, entry);
-				if (bytes.length > limit) return hubFail('metadata-too-large');
-				return Buffer.from(bytes);
-			}
-		}
-	);
-}
-async function readDesignImage(
-	context: HubSourceContext,
-	query: Parameters<typeof hubDesignImage>[2] & { entityId: string }
-) {
-	const plan = (await hubPlans(context)).find((item) => item.unitId === query.entityId);
-	if (!plan) return hubFail('not-found');
-	hubAttestPlan(
-		plan,
-		(await hubRecords(context)).find((unit) => unit.id === plan.unitId)
-	);
-	return hubDesignImage(context, plan, query);
-}
-
-async function readMessages(
-	api: Dependencies['api'],
-	{ actor, projectId, query }: { actor: Actor; projectId: string; query: MessageQuery }
-): Promise<ThreadMessage[]> {
-	const { entityId, commit, threadId } = query;
-	const threads = await api.listThreads(actor, { projectId, entityId, commit });
-	const thread = threads.find((t) => t.id === threadId);
-	if (!thread) return hubFail('not-found');
-	return hubMessages(thread);
-}
-async function readRegistry(context: HubSourceContext) {
-	return { commit: context.commit, units: await hubRecords(context) };
 }
