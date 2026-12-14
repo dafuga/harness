@@ -59,6 +59,7 @@ export function chatBlockDefaultBindings(name: ChatBlockName): BindingLike[] {
 	if (name === 'InlineNotice') return [
 		loc(c, 'field', 'div.in-notice', 'Notice message text', 'message', 'notice-msg'),
 		loc(c, 'field', 'div.in-notice[data-tone]', 'Tone (error/warning/info/success)', 'tone', 'notice-tone'),
+		loc(c, 'field', 'div.in-notice[aria-busy]', 'Loading/busy flag (sets aria-busy="true" when reading live data)', 'busy', 'notice-busy'),
 		loc(c, 'field', 'div.in-actions', 'Zero, one, or two ActionButton definitions', 'actions', 'notice-actions'),
 		loc(c, 'action', 'button.in-act', 'Invoke notice action via ActionButton', 'onAction', 'notice-action'),
 		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
@@ -146,11 +147,12 @@ export function chatBlockStates(name: ChatBlockName): StateLike[] {
 		...na
 	];
 	if (name === 'InlineNotice') return [
-		{ name: 'populated', when: 'Warning notice with 2 ActionButtons (built on Notice + ActionButton)', shows: 'Amber notice with Show latest and Keep my text buttons', fixtureProps: fp(name, { message: 'This draft was changed elsewhere.', tone: 'warning', actions: [{ id: 'latest', label: 'Show latest', variant: 'secondary' }, { id: 'keep', label: 'Keep my text', variant: 'primary' }] }) },
-		{ name: 'errorOneAction', when: 'Error notice with 1 ActionButton', shows: 'Red error notice with Retry send button', fixtureProps: fp(name, { message: 'The provider rejected this request. Nothing was sent.', tone: 'error', actions: [{ id: 'retry', label: 'Retry send', variant: 'secondary' }] }) },
-		{ name: 'infoNoAction', when: 'Info notice without actions', shows: 'Calm blue info notice', fixtureProps: fp(name, { message: 'Sample mode: nothing was sent.', tone: 'info', actions: [] }) },
-		{ name: 'successNoAction', when: 'Success notice without actions', shows: 'Green success notice', fixtureProps: fp(name, { message: 'Sent via Gmail.', tone: 'success', actions: [] }) },
-		...na
+		{ name: 'populated', when: 'Warning notice with 2 ActionButtons (built on Notice + ActionButton)', shows: 'Amber notice with Show latest and Keep my text buttons', fixtureProps: fp(name, { message: 'This draft was changed elsewhere.', tone: 'warning', busy: false, actions: [{ id: 'latest', label: 'Show latest', variant: 'secondary' }, { id: 'keep', label: 'Keep my text', variant: 'primary' }] }) },
+		{ name: 'errorOneAction', when: 'Error notice with 1 ActionButton', shows: 'Red error notice with Retry send button', fixtureProps: fp(name, { message: 'The provider rejected this request. Nothing was sent.', tone: 'error', busy: false, actions: [{ id: 'retry', label: 'Retry send', variant: 'secondary' }] }) },
+		{ name: 'infoNoAction', when: 'Info notice without actions', shows: 'Calm blue info notice', fixtureProps: fp(name, { message: 'Sample mode: nothing was sent.', tone: 'info', busy: false, actions: [] }) },
+		{ name: 'successNoAction', when: 'Success notice without actions', shows: 'Green success notice', fixtureProps: fp(name, { message: 'Sent via Gmail.', tone: 'success', busy: false, actions: [] }) },
+		{ name: 'loading', when: 'Reading live data from linked Mac (aria-busy="true", tone="info", actions=[])', shows: 'Calm blue info notice with aria-busy="true" and no action buttons', fixtureProps: fp(name, { message: 'Checking your Mac…', tone: 'info', busy: true, actions: [] }) },
+		...na.filter((s) => s.name !== 'loading')
 	];
 	if (name === 'UndoBar') return [
 		{ name: 'populated', when: 'Wrapper clock running during 6s discard window', shows: '"Discarding." with Undo ActionButton (zero timers inside)', fixtureProps: fp(name, { message: 'Discarding.', state: 'running' }) },
