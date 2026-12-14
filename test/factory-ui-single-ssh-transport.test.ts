@@ -22,6 +22,10 @@ import {
 	extractVerifiedOutTar,
 	type SingleSshRunner
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartSingleSsh';
+import {
+	isSingleSshFallbackableTransportError,
+	runUiPartOverTransport
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartLocalRunner';
 import { uiPartTransportSha256 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
 import type { UiPartTransportInput } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport.types';
 
@@ -349,6 +353,85 @@ setInterval(() => {}, 1000);
 			disposeUiPartStage(staged.stageDir);
 			rmSync(envHome.fakeHome, { recursive: true, force: true });
 			rmSync(scratch, { recursive: true, force: true });
+		}
+	});
+
+	it('defaults to single-ssh with transportRoute in proof, falls back ONLY on transport errors (never failed checks), and clears CHILD_PID after wait', async () => {
+		const envHome = setupFakeHome(OK_REMOTE_STUB);
+		const outDir = mkdtempSync(join(tmpdir(), 'harness-single-default-out-'));
+		const input = makeInput(envHome.headCommit);
+		try {
+			// Verify CHILD_PID="" immediately follows wait "$CHILD_PID"
+			const probe = stageUiPartBundle(input, {
+				localRepoRoot: process.cwd(),
+				remoteRepoDir: 'projects/harness-test'
+			});
+			try {
+				const spec = buildSingleSshSpec(probe.plan, { commandCommit: envHome.headCommit });
+				expect(spec.remoteScript).toMatch(/wait "\$CHILD_PID" \|\| rc=\$\?\nCHILD_PID=""/);
+			} finally {
+				disposeUiPartStage(probe.stageDir);
+			}
+
+			// 1. Default single-ssh success records transportRoute: 'single-ssh'
+			let legacyCalls = 0;
+			const okRes = await runUiPartOverTransport(input, {
+				outDir: join(outDir, 'ok'),
+				localRepoRoot: process.cwd(),
+				remoteRepoDir: 'projects/harness-test',
+				commandCommit: envHome.headCommit,
+				singleSshRunner: async (argv, stdin) => runBash(argv.at(-1)!, stdin, envHome.fakeHome),
+				runner: async () => {
+					legacyCalls += 1;
+					return { exitCode: 0, stdout: '', stderr: '' };
+				},
+				env: { TRACKER_RUN_ID: '1' }
+			});
+			expect(okRes.transportRoute).toBe('single-ssh');
+			expect(legacyCalls).toBe(0);
+
+			// 2. Failed UI check does NOT fall back to legacy route
+			const failHome = setupFakeHome(FAIL_REMOTE_STUB);
+			try {
+				await expect(
+					runUiPartOverTransport(makeInput(failHome.headCommit), {
+						outDir: join(outDir, 'fail-check'),
+						localRepoRoot: process.cwd(),
+						remoteRepoDir: 'projects/harness-test',
+						commandCommit: failHome.headCommit,
+						singleSshRunner: async (argv, stdin) => runBash(argv.at(-1)!, stdin, failHome.fakeHome),
+						runner: async () => {
+							legacyCalls += 1;
+							return { exitCode: 0, stdout: '', stderr: '' };
+						},
+						env: { TRACKER_RUN_ID: '1' }
+					})
+				).rejects.toMatchObject({ stderr: expect.stringContaining('Missing h1 on PageHeading') });
+				expect(legacyCalls).toBe(0);
+			} finally {
+				rmSync(failHome.fakeHome, { recursive: true, force: true });
+			}
+
+			// 3. Transport error (exit 255 ssh drop) DOES trigger fallback classification
+			expect(
+				isSingleSshFallbackableTransportError(
+					Object.assign(new Error('Transport step failed: run-remote'), {
+						exitCode: 255,
+						stderr: 'ssh: connection reset by peer'
+					})
+				)
+			).toBe(true);
+			expect(
+				isSingleSshFallbackableTransportError(
+					Object.assign(new Error('Transport step failed: run-remote'), {
+						exitCode: 1,
+						stderr: 'UI part remote failed [stage=render]: Eye review hard check failed'
+					})
+				)
+			).toBe(false);
+		} finally {
+			rmSync(envHome.fakeHome, { recursive: true, force: true });
+			rmSync(outDir, { recursive: true, force: true });
 		}
 	});
 });

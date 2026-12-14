@@ -31,6 +31,11 @@ import {
 	checkShotBoundMeta,
 	verifyUiPartReturnedProof
 } from './factoryRunUiPartTransportExecute';
+import {
+	createSingleSshTrackerRunner,
+	executeUiPartSingleSshTransport,
+	type SingleSshRunner
+} from './factoryRunUiPartSingleSsh';
 import type {
 	UiPartTransportInput,
 	UiPartTransportPlan,
@@ -295,6 +300,22 @@ function copyFailedShots(stageDir: string, outDir: string) {
 
 const REMOTE_TRANSIENT_MAX_ATTEMPTS = 3;
 
+const SINGLE_SSH_NON_FALLBACK_RE =
+	/UI part remote failed|Command commit mismatch|Remote stage dir already exists|Returned tar (?:entry|absolute path|traversal path) refused/i;
+const SINGLE_SSH_TRANSPORT_ERR_RE =
+	/in\.tar (?:truncated|sha256 mismatch)|Returned tar (?:truncated|sha256 mismatch|header)|Missing returned result|Transport step failed: push-plan-commit|\bssh\b|broken pipe|connection closed|connection reset/i;
+
+/** True only for single-SSH transport/wire errors — never for failed UI/eye/contract checks. */
+export function isSingleSshFallbackableTransportError(error: unknown): boolean {
+	if (!(error instanceof Error)) return false;
+	const rec = error as Error & { stderr?: unknown; exitCode?: unknown; transportStep?: unknown };
+	const text = `${error.message} ${typeof rec.stderr === 'string' ? rec.stderr : ''}`;
+	if (SINGLE_SSH_NON_FALLBACK_RE.test(text)) return false;
+	if (rec.exitCode === 2 || rec.exitCode === 5) return false;
+	if (rec.exitCode === 255 || rec.transportStep === 'push-plan-commit') return true;
+	return SINGLE_SSH_TRANSPORT_ERR_RE.test(text) || isTrackerTransientError(text);
+}
+
 /** Stage, execute over MB2 and copy verified screenshots home. Stage always disposed. */
 export async function runUiPartOverTransport(
 	input: UiPartTransportInput,
@@ -302,12 +323,62 @@ export async function runUiPartOverTransport(
 		outDir: string;
 		localRepoRoot?: string;
 		runner?: UiPartTransportRunner;
+		singleSshRunner?: SingleSshRunner;
 		remoteRepoDir?: string;
 		commandCommit?: string;
 		env?: Record<string, string | undefined>;
 	}
 ): Promise<Record<string, unknown>> {
-	const runner = options.runner ?? createTrackerUiPartRunner({ env: options.env });
+	const env = options.env ?? process.env;
+	const legacyRunner = options.runner ?? createTrackerUiPartRunner({ env });
+	const useSingleSshDefault =
+		Boolean(options.commandCommit) && (Boolean(options.singleSshRunner) || !options.runner);
+
+	if (useSingleSshDefault && options.commandCommit) {
+		const singleRunner = options.singleSshRunner ?? createSingleSshTrackerRunner({ env });
+		const staged = stageUiPartBundle(input, {
+			localRepoRoot: options.localRepoRoot,
+			remoteRepoDir: options.remoteRepoDir,
+			commandCommit: options.commandCommit
+		});
+		let shouldFallback = false;
+		try {
+			const singleOut = await executeUiPartSingleSshTransport(staged.plan, singleRunner, {
+				commandCommit: options.commandCommit,
+				env
+			});
+			return {
+				...copyReturned(staged.plan, singleOut.proof, options.outDir),
+				transportRoute: 'single-ssh'
+			};
+		} catch (singleErr) {
+			copyFailedShots(staged.stageDir, options.outDir);
+			if (!isSingleSshFallbackableTransportError(singleErr)) {
+				throw singleErr;
+			}
+			shouldFallback = true;
+		} finally {
+			if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
+		}
+		if (shouldFallback) {
+			return runLegacyMultiSshLoop(input, options, legacyRunner, env, 'legacy-multi-ssh-fallback');
+		}
+	}
+	return runLegacyMultiSshLoop(input, options, legacyRunner, env, 'legacy-multi-ssh');
+}
+
+async function runLegacyMultiSshLoop(
+	input: UiPartTransportInput,
+	options: {
+		outDir: string;
+		localRepoRoot?: string;
+		remoteRepoDir?: string;
+		commandCommit?: string;
+	},
+	runner: UiPartTransportRunner,
+	env: Record<string, string | undefined>,
+	transportRoute: 'legacy-multi-ssh' | 'legacy-multi-ssh-fallback'
+): Promise<Record<string, unknown>> {
 	for (let attempt = 1; attempt <= REMOTE_TRANSIENT_MAX_ATTEMPTS; attempt += 1) {
 		const staged = stageUiPartBundle(input, {
 			localRepoRoot: options.localRepoRoot,
@@ -315,12 +386,11 @@ export async function runUiPartOverTransport(
 			commandCommit: options.commandCommit
 		});
 		try {
-			const outcome = await executeUiPartTransport(
-				staged.plan,
-				runner,
-				{ env: options.env ?? process.env }
-			);
-			return copyReturned(staged.plan, outcome.proof, options.outDir);
+			const outcome = await executeUiPartTransport(staged.plan, runner, { env });
+			return {
+				...copyReturned(staged.plan, outcome.proof, options.outDir),
+				transportRoute
+			};
 		} catch (error) {
 			const transportStep = error instanceof Error ? (error as { transportStep?: string }).transportStep : undefined;
 			const stderr = error instanceof Error ? String((error as { stderr?: unknown }).stderr ?? '') : '';
