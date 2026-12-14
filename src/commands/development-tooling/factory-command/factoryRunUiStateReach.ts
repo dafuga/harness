@@ -30,7 +30,10 @@ export const uiStateReachActionSchema = z.strictObject({
 	prop: nonEmpty,
 	outcome: z.enum(['pending', 'resolves', 'rejects']),
 	resolveValue: z.json().optional(),
-	rejectMessage: nonEmpty.optional()
+	rejectMessage: nonEmpty.optional(),
+	expectedCalls: z.number().int().min(0).max(20).optional(),
+	expectedPayloadKeys: z.array(nonEmpty).max(20).optional(),
+	expectedPayloadValues: z.record(nonEmpty, z.json()).optional()
 });
 
 export const plannerStateReachSchema = z.strictObject({
@@ -49,9 +52,11 @@ export const uiStateReachSchema = z.union([
 	z.strictObject({
 		clicks: z.array(uiStateReachClickSchema).max(12),
 		action: uiStateReachActionSchema.optional(),
+		actions: z.array(uiStateReachActionSchema).max(10).optional(),
 		expectedActionCalls: z.number().int().min(0).max(10).optional(),
 		expectedPayloadKeys: z.array(nonEmpty).max(10).optional(),
 		expectDisabledBefore: z.array(nonEmpty).max(10).optional(),
+		expectDisabledAfter: z.array(nonEmpty).max(10).optional(),
 		expectValuesAfter: z.array(uiStateReachValueCheckSchema).max(10).optional()
 	})
 ]);
@@ -63,9 +68,11 @@ export type UiStateReach = z.infer<typeof uiStateReachSchema>;
 export type NormalizedStateReach = {
 	clicks: UiStateReachClick[];
 	action?: UiStateReachAction;
-	expectedActionCalls: number;
+	actions: UiStateReachAction[];
+	expectedActionCalls?: number;
 	expectedPayloadKeys?: string[];
 	expectDisabledBefore?: string[];
+	expectDisabledAfter?: string[];
 	expectValuesAfter?: Array<{ selector: string; value: string }>;
 };
 
@@ -93,16 +100,28 @@ export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
 		return {
 			clicks,
 			...(action ? { action } : {}),
+			actions: action ? [action] : [],
 			expectedActionCalls: hasStub ? 1 : 0,
 			...(expectedPayloadKeys ? { expectedPayloadKeys } : {})
 		};
 	}
+	const actions: UiStateReachAction[] = reach.actions?.length
+		? [...reach.actions]
+		: reach.action
+			? [reach.action]
+			: [];
 	return {
 		clicks: reach.clicks,
 		...(reach.action ? { action: reach.action } : {}),
-		expectedActionCalls: reach.expectedActionCalls ?? (reach.action ? 1 : 0),
+		actions,
+		...(reach.expectedActionCalls !== undefined
+			? { expectedActionCalls: reach.expectedActionCalls }
+			: !reach.actions?.length && reach.action
+				? { expectedActionCalls: 1 }
+				: {}),
 		...(reach.expectedPayloadKeys ? { expectedPayloadKeys: reach.expectedPayloadKeys } : {}),
 		...(reach.expectDisabledBefore ? { expectDisabledBefore: reach.expectDisabledBefore } : {}),
+		...(reach.expectDisabledAfter ? { expectDisabledAfter: reach.expectDisabledAfter } : {}),
 		...(reach.expectValuesAfter ? { expectValuesAfter: reach.expectValuesAfter } : {})
 	};
 }
@@ -270,6 +289,37 @@ export async function executeStateReach(
 
 	for (let stepIdx = 0; stepIdx < reach.clicks.length; stepIdx += 1) {
 		const click = reach.clicks[stepIdx];
+		if (click.drag) {
+			const dragBox = await page.evaluate(
+				({ rSel, selector, nth }) => {
+					const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+					const matches = Array.from(root.querySelectorAll(selector));
+					const target = matches[nth ?? 0] as HTMLElement | undefined;
+					if (!target) return null;
+					const r = target.getBoundingClientRect();
+					if (r.width <= 0 || r.height <= 0) return null;
+					return { x: r.left, y: r.top, width: r.width, height: r.height };
+				},
+				{ rSel: rootSel, selector: click.selector, nth: click.nth }
+			);
+			if (!dragBox) {
+				failReach(
+					`${state}: step=drag[${stepIdx}] selector="${click.selector}" nth=${click.nth ?? 0} expected visible drag target, found none`
+				);
+			}
+			const [fx, fy] = click.drag.from;
+			const [tx, ty] = click.drag.to;
+			const startX = dragBox.x + dragBox.width * fx;
+			const startY = dragBox.y + dragBox.height * fy;
+			const endX = dragBox.x + dragBox.width * tx;
+			const endY = dragBox.y + dragBox.height * ty;
+			await page.mouse.move(startX, startY);
+			await page.mouse.down();
+			await page.mouse.move(endX, endY, { steps: 8 });
+			await page.mouse.up();
+			await page.waitForTimeout(60);
+			continue;
+		}
 		if (click.fill !== undefined) {
 			const fillRes = await page.evaluate(
 				({ rSel, selector, nth, fillValue }) =>
@@ -396,12 +446,66 @@ export async function executeStateReach(
 		}
 	}
 
-	const log = await page.evaluate(() => {
+	const { log, unstubbed } = await page.evaluate(() => {
 		const win = window as unknown as {
 			__harnessActionLog?: Array<{ prop: string; args: unknown[]; argTypes?: string[] }>;
+			__harnessUnstubbedActionCalls?: string[];
 		};
-		return Array.isArray(win.__harnessActionLog) ? win.__harnessActionLog : [];
+		return {
+			log: Array.isArray(win.__harnessActionLog) ? win.__harnessActionLog : [],
+			unstubbed: Array.isArray(win.__harnessUnstubbedActionCalls)
+				? win.__harnessUnstubbedActionCalls
+				: []
+		};
 	});
+	if (unstubbed.length) {
+		failReach(
+			`${state}: step=action-stub unstubbed declared action(s) called: ${[...new Set(unstubbed)].join(', ')}`
+		);
+	}
+	const findPayloadValue = (args: unknown[], key: string): { found: boolean; value: unknown } => {
+		for (const arg of args) {
+			if (arg && typeof arg === 'object' && !Array.isArray(arg) && key in (arg as Record<string, unknown>)) {
+				return { found: true, value: (arg as Record<string, unknown>)[key] };
+			}
+		}
+		return { found: false, value: undefined };
+	};
+	for (const act of reach.actions) {
+		const propCalls = log.filter((entry) => entry.prop === act.prop);
+		if (act.expectedCalls !== undefined && propCalls.length !== act.expectedCalls) {
+			failReach(
+				`${state}: step=action-count prop="${act.prop}" expected ${act.expectedCalls} call(s), found ${propCalls.length}`
+			);
+		}
+		if (act.expectedPayloadKeys?.length && propCalls.length > 0) {
+			const firstCall = propCalls[0];
+			const missing = act.expectedPayloadKeys.filter((key) => !hasPayloadKey(firstCall.args, key));
+			if (missing.length) {
+				const firstType = firstCall.argTypes?.[0];
+				const receivedDesc =
+					firstType && /Event$/.test(firstType)
+						? firstType
+						: firstCall.args.length === 0
+							? 'no arguments'
+							: JSON.stringify(firstCall.args).slice(0, 160);
+				failReach(
+					`${state}: step=payload prop="${act.prop}" payload is ${receivedDesc}, expected {${act.expectedPayloadKeys.join(', ')}} (missing: ${missing.join(', ')})`
+				);
+			}
+		}
+		if (act.expectedPayloadValues && propCalls.length > 0) {
+			const firstCall = propCalls[0];
+			for (const [k, expectedVal] of Object.entries(act.expectedPayloadValues)) {
+				const actual = findPayloadValue(firstCall.args, k);
+				if (!actual.found || canonical(actual.value) !== canonical(expectedVal)) {
+					failReach(
+						`${state}: step=payload prop="${act.prop}" field "${k}" expected ${JSON.stringify(expectedVal)}, found ${actual.found ? JSON.stringify(actual.value) : 'missing'}`
+					);
+				}
+			}
+		}
+	}
 	const relevantCalls = reach.action
 		? log.filter((entry) => entry.prop === reach.action!.prop)
 		: log;
@@ -429,6 +533,31 @@ export async function executeStateReach(
 			failReach(
 				`${state}: step=payload payload is ${receivedDesc}, expected {${reach.expectedPayloadKeys.join(', ')}} (missing: ${missing.join(', ')})`
 			);
+		}
+	}
+	if (reach.expectDisabledAfter?.length) {
+		const notDisabledAfter = await page.evaluate(
+			({ rSel, selectors }) => {
+				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+				const bad: Array<{ selector: string; found: string }> = [];
+				for (const sel of selectors) {
+					const el = root.querySelector(sel) as HTMLButtonElement | null;
+					if (!el) {
+						bad.push({ selector: sel, found: 'not found' });
+						continue;
+					}
+					const disabled = Boolean(el.disabled) || el.getAttribute('aria-disabled') === 'true';
+					if (!disabled) bad.push({ selector: sel, found: 'enabled' });
+				}
+				return bad;
+			},
+			{ rSel: rootSel, selectors: reach.expectDisabledAfter }
+		);
+		if (notDisabledAfter.length) {
+			const details = notDisabledAfter
+				.map((b) => `${state}: step=post-disabled ${b.selector} must be disabled after interaction, is ${b.found}`)
+				.join('; ');
+			failReach(details);
 		}
 	}
 	if (reach.expectValuesAfter?.length) {

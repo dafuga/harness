@@ -57,8 +57,10 @@ export function feedbackWidgetStates() {
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, dragCrop],
-				action: { prop: 'cropScreenshot', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW },
-				expectedActionCalls: 1
+				actions: [
+					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{ prop: 'cropScreenshot', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 }
+				]
 			}
 		},
 		{
@@ -68,7 +70,10 @@ export function feedbackWidgetStates() {
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, dragCrop, resetBtn],
-				expectedActionCalls: 0
+				actions: [
+					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{ prop: 'cropScreenshot', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 }
+				]
 			}
 		},
 		{
@@ -78,9 +83,8 @@ export function feedbackWidgetStates() {
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger],
-				action: { prop: 'capturePage', outcome: 'resolves', resolveValue: null },
-				expectedActionCalls: 1,
-				expectDisabledBefore: ['button.btn.btn-send']
+				actions: [{ prop: 'capturePage', outcome: 'resolves', resolveValue: null, expectedCalls: 1 }],
+				expectDisabledAfter: ['button.btn.btn-send']
 			}
 		},
 		{
@@ -90,9 +94,17 @@ export function feedbackWidgetStates() {
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, noteInput('Header spacing is tight on phone.'), { ...sendBtn, doubleClick: true }],
-				action: { prop: 'submitFeedback', outcome: 'pending' },
-				expectedActionCalls: 1,
-				expectedPayloadKeys: ['screenshot', 'note', 'path']
+				actions: [
+					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{
+						prop: 'submitFeedback',
+						outcome: 'pending',
+						expectedCalls: 1,
+						expectedPayloadKeys: ['screenshot', 'note', 'path'],
+						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW }
+					}
+				],
+				expectDisabledAfter: ['button.btn.btn-send']
 			}
 		},
 		{
@@ -102,9 +114,16 @@ export function feedbackWidgetStates() {
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, noteInput('Header spacing is tight on phone.'), sendBtn],
-				action: { prop: 'submitFeedback', outcome: 'resolves' },
-				expectedActionCalls: 1,
-				expectedPayloadKeys: ['screenshot', 'note', 'path']
+				actions: [
+					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{
+						prop: 'submitFeedback',
+						outcome: 'resolves',
+						expectedCalls: 1,
+						expectedPayloadKeys: ['screenshot', 'note', 'path'],
+						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW }
+					}
+				]
 			}
 		},
 		{
@@ -114,13 +133,17 @@ export function feedbackWidgetStates() {
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, noteInput('Retain this note and crop on failure.'), sendBtn],
-				action: {
-					prop: 'submitFeedback',
-					outcome: 'rejects',
-					rejectMessage: 'Could not send feedback. Check your connection and try a smaller area.'
-				},
-				expectedActionCalls: 1,
-				expectedPayloadKeys: ['screenshot', 'note', 'path']
+				actions: [
+					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{
+						prop: 'submitFeedback',
+						outcome: 'rejects',
+						rejectMessage: 'Could not send feedback. Check your connection and try a smaller area.',
+						expectedCalls: 1,
+						expectedPayloadKeys: ['screenshot', 'note', 'path'],
+						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW }
+					}
+				]
 			}
 		},
 		{
@@ -131,7 +154,7 @@ export function feedbackWidgetStates() {
 			reach: {
 				clicks: [trigger],
 				expectedActionCalls: 0,
-				expectDisabledBefore: ['button.btn.btn-send']
+				expectDisabledAfter: ['button.btn.btn-send']
 			}
 		},
 		{ name: 'loading', notApplicable: 'Capture and submission phases are inner widget state (capturing and sending)' },

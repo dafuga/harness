@@ -40,7 +40,16 @@ const binding = z.object({
 	kind: z.enum(['action', 'field', 'route']), selector: label, label, component, prop: identifier,
 	factory: label, step: label, port: label, route: label.optional(), apiRequest: label.optional()
 });
-export const stateReach = z.strictObject({
+export const stateReachAction = z.strictObject({
+	prop: identifier,
+	outcome: z.enum(['pending', 'resolves', 'rejects']),
+	resolveValue: z.json().optional(),
+	rejectMessage: label.optional(),
+	expectedCalls: z.number().int().min(0).max(20).optional(),
+	expectedPayloadKeys: z.array(identifier).max(20).optional(),
+	expectedPayloadValues: z.record(identifier, z.json()).optional()
+});
+const stateReach = z.strictObject({
 	clicks: z
 		.array(
 			z.strictObject({
@@ -58,17 +67,12 @@ export const stateReach = z.strictObject({
 		)
 		.min(1)
 		.max(12),
-	action: z
-		.strictObject({
-			prop: identifier,
-			outcome: z.enum(['pending', 'resolves', 'rejects']),
-			resolveValue: z.json().optional(),
-			rejectMessage: label.optional()
-		})
-		.optional(),
+	action: stateReachAction.optional(),
+	actions: z.array(stateReachAction).max(10).optional(),
 	expectedActionCalls: z.number().int().min(0).max(20).optional(),
 	expectedPayloadKeys: z.array(identifier).max(20).optional(),
 	expectDisabledBefore: z.array(label).max(12).optional(),
+	expectDisabledAfter: z.array(label).max(12).optional(),
 	expectValuesAfter: z.array(z.strictObject({ selector: label, value: z.string().max(400) })).max(12).optional()
 });
 const state = z.union([

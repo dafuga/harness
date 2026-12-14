@@ -259,31 +259,38 @@ export async function uiPartMount(
 	const actionSpies = boundOperationActionProps(request, target, fields).filter(
 		(name) => !Object.hasOwn(props, name)
 	);
-	if (
-		normalizedReach?.action &&
-		!actionSpies.includes(normalizedReach.action.prop) &&
-		!Object.hasOwn(props, normalizedReach.action.prop)
-	) {
-		actionSpies.push(normalizedReach.action.prop);
+	if (normalizedReach) {
+		for (const act of normalizedReach.actions) {
+			if (!actionSpies.includes(act.prop) && !Object.hasOwn(props, act.prop)) {
+				actionSpies.push(act.prop);
+			}
+		}
 	}
-	const reachActionSpec = normalizedReach?.action ?? null;
+	const reachActionsSpec = normalizedReach ? normalizedReach.actions : null;
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
  window.__harnessActionCalls=0;
  window.__harnessActionLog=[];
+ window.__harnessUnstubbedActionCalls=[];
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){
  const text=props[name];
  props[name]=createRawSnippet(()=>({render:()=>"<span>"+text+"</span>"}));
  }
- const reachAction=JSON.parse(${literal(reachActionSpec)});
+ const reachActions=JSON.parse(${literal(reachActionsSpec)});
+ const reachActionMap=Array.isArray(reachActions)?Object.fromEntries(reachActions.map(a=>[a.prop,a])):null;
  for(const name of JSON.parse(${literal(actionSpies)})){
  props[name]=(...args)=>{
  window.__harnessActionCalls=(window.__harnessActionCalls||0)+1;
  window.__harnessActionLog.push({prop:name,args,argTypes:args.map(a=>a===null?'null':typeof a==='object'&&a?.constructor?.name?a.constructor.name:typeof a)});
- if(reachAction && reachAction.prop===name){
- if(reachAction.outcome==="pending") return new Promise(()=>{});
- if(reachAction.outcome==="rejects") return Promise.reject(new Error(reachAction.rejectMessage||"Action rejected"));
- return Promise.resolve(reachAction.resolveValue!==undefined?reachAction.resolveValue:{ok:true});
+ if(reachActionMap){
+ const spec=reachActionMap[name];
+ if(!spec){
+ window.__harnessUnstubbedActionCalls.push(name);
+ throw new Error("Unstubbed declared action called: "+name);
+ }
+ if(spec.outcome==="pending") return new Promise(()=>{});
+ if(spec.outcome==="rejects") return Promise.reject(new Error(spec.rejectMessage||"Action rejected"));
+ return Promise.resolve(spec.resolveValue!==undefined?spec.resolveValue:{ok:true});
  }
  return Promise.resolve({ok:true});
  };
