@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadScheduledLinked",
+  "summary": "Reads Hub Scheduled entries on the Mac via the existing readScheduled(fetcher) service through tracker:read, strictly validates homeScheduled input, re-guards after reminders are read with guardHidden, and returns the result encrypted from Mac to browser only with no plaintext storage, logs, or fallback reads.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "device",
+    "readableData": [
+      "scheduled-entries",
+      "reminders",
+      "privacy-rules"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "mac-scheduled",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-scheduled-linked",
+      "summary": "Call the existing readScheduled(fetcher) Mac service on host:mac, check the current device grant before and after, keep service order by at, guard again after reminders are read, and apply guardHidden to every read and answer with counts taken after the guard.",
+      "kind": "code",
+      "inputs": [
+        "version"
+      ],
+      "outputs": [
+        "response"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "fixture",
+        "fixture": "synthetic-scheduled-entries"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "version",
+        "type": "string",
+        "description": "The homeReadVersion, as the only field accepted by homeScheduled."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "version",
+        "type": "string",
+        "description": "The echoed homeReadVersion."
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "description": "ready when entries are returned, or unavailable."
+      },
+      {
+        "name": "entries",
+        "type": "array",
+        "description": "HubCalendarEntry values in service order by at, present only when status is ready and after the full hidden-item guard."
+      },
+      {
+        "name": "readAt",
+        "type": "string",
+        "description": "The read timestamp, present only when status is ready."
+      },
+      {
+        "name": "changedAt",
+        "type": "string",
+        "description": "The change timestamp, present only when status is ready."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNSUPPORTED_VERSION",
+        "when": "The version is unsupported, which maps to update-app."
+      },
+      {
+        "code": "EXTRA_FIELDS",
+        "when": "The input contains any field other than version."
+      },
+      {
+        "code": "WRONG_VERSION",
+        "when": "The version does not match the expected homeReadVersion."
+      },
+      {
+        "code": "STALE_GRANT",
+        "when": "The current device grant is stale or missing before or after the read."
+      },
+      {
+        "code": "MISSING_PRIVACY_RULES",
+        "when": "Privacy rules are missing, so the guard fails closed and returns no entries."
+      },
+      {
+        "code": "UNKNOWN_OR_HIDDEN",
+        "when": "An item is unknown or hidden; a hidden item receives the same reply as an unknown one."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "The scheduled read is unavailable and the response is {version, status: 'unavailable'} with no fallback read."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "update-app",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a homeScheduled call with only {version: homeReadVersion}."
+      },
+      {
+        "id": "reading",
+        "description": "Reading Scheduled entries on the Mac via readScheduled(fetcher), with grant checks before and after."
+      },
+      {
+        "id": "ready",
+        "description": "Returning {version, status: 'ready', entries, readAt, changedAt} encrypted from Mac to browser only."
+      },
+      {
+        "id": "unavailable",
+        "description": "Returning {version, status: 'unavailable'} with no homeSnapshot and no fallback reads."
+      },
+      {
+        "id": "update-app",
+        "description": "The requested version is unsupported, so the caller is directed to update the app."
+      },
+      {
+        "id": "failed",
+        "description": "Validation, grant, or privacy-guard failure; no entries are returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "homeScheduled called with a valid version and a current device grant"
+      },
+      {
+        "from": "waiting",
+        "to": "update-app",
+        "on": "Unsupported version"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "Extra fields, wrong version, stale grant, or missing privacy rules"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "Ready result passes strict validation, the post-reminders guard, and guardHidden"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "The Mac service reports unavailable"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "Stale grant after the read, missing privacy rules, or guard failure"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-scheduled",
+      "steps": [
+        "read-scheduled-linked"
+      ],
+      "description": "The single host:mac step calls the existing readScheduled(fetcher) service, never reimplements it, keeps service order by at, guards again after reminders are read, hides personal agents and projects with descendants, quotes, and counts, and sends the result encrypted from Mac to browser only with zero plaintext on the web server, Relay Worker, or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-scheduled-linked",
+      "failure": "Unsupported version",
+      "handling": "Map the error to update-app and return no entries."
+    },
+    {
+      "action": "read-scheduled-linked",
+      "failure": "Extra input fields or wrong version",
+      "handling": "Reject the request under strict input validation and return no entries."
+    },
+    {
+      "action": "read-scheduled-linked",
+      "failure": "Stale device grant before or after the read",
+      "handling": "Fail closed, return no entries, and perform no fallback read."
+    },
+    {
+      "action": "read-scheduled-linked",
+      "failure": "Missing privacy rules",
+      "handling": "Fail closed and return no entries."
+    },
+    {
+      "action": "read-scheduled-linked",
+      "failure": "Hidden personal agent or project, including descendants, quotes, and counts",
+      "handling": "Apply guardHidden to every read and answer, count the total only after the guard, and give a hidden item the same reply as an unknown one."
+    },
+    {
+      "action": "read-scheduled-linked",
+      "failure": "Scheduled data unavailable",
+      "handling": "Return {version, status: 'unavailable'} with no homeSnapshot, no fallback reads, no invented defaults, and no extra fields."
+    },
+    {
+      "action": "tracker:read",
+      "failure": "Stale device grant, missing privacy rules, or scheduled data unavailable during the tracker:read on the Mac",
+      "handling": "Fail closed with no entries and no fallback read; when the Mac service reports unavailable, return {version, status: 'unavailable'} with no homeSnapshot, no invented defaults, and no extra fields."
+    }
+  ],
+  "data": [
+    {
+      "name": "response",
+      "owner": "host:mac",
+      "fields": [
+        "version",
+        "status",
+        "entries",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
