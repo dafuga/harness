@@ -95,14 +95,14 @@ export async function renderPartStates(
 								page,
 								part,
 								mounted.fixture,
-								mounted.mount,
+								'mount' in mounted ? mounted.mount : undefined,
 								state,
 								(vp) => {
 									currentViewport = vp;
 								},
-								Boolean(mounted.allowEmpty),
+								'allowEmpty' in mounted ? Boolean(mounted.allowEmpty) : false,
 								designSpecs,
-								mounted.reach
+								'reach' in mounted ? mounted.reach : undefined
 							);
 							if (errors.size) {
 								const summary = details.join('; ');

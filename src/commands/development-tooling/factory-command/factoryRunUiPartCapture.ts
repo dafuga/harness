@@ -219,17 +219,18 @@ async function observe(
 		);
 		const fullFacts = mediaFacts(fullBytes, 'image/png');
 		requireProof(
-			fullFacts?.kind === 'image' && fullFacts.width > 0 && fullFacts.height > 0,
+			'kind' in fullFacts && fullFacts.kind === 'image' && fullFacts.width > 0 && fullFacts.height > 0,
 			'Invalid full-page capture'
 		);
+		const fullImageFacts = fullFacts as { kind: 'image'; width: number; height: number };
 		const shot = {
 			width,
 			height,
 			bytes,
 			sha256: hash(bytes),
 			fullPage: {
-				width: fullFacts.width,
-				height: fullFacts.height,
+				width: fullImageFacts.width,
+				height: fullImageFacts.height,
 				bytes: fullBytes,
 				sha256: hash(fullBytes)
 			}
@@ -306,6 +307,14 @@ async function observe(
 	}
 }
 
+export type CapturedUiPartShot = {
+	width: number;
+	height: number;
+	bytes: Buffer;
+	sha256: string;
+	fullPage?: { width: number; height: number; bytes: Buffer; sha256: string };
+};
+
 export async function captureUiPart(
 	page: Page,
 	part: string,
@@ -318,7 +327,7 @@ export async function captureUiPart(
 	reach?: UiStateReach
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
-	const shots: Array<{ width: number; height: number; bytes: Buffer; sha256: string }> = [];
+	const shots: CapturedUiPartShot[] = [];
 	const failures: Array<{ error: unknown; message: string }> = [];
 	for (const size of sizes) {
 		try {

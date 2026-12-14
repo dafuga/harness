@@ -158,9 +158,9 @@ export async function renderWorker(
 		part,
 		mounted: {
 			fixture: mounted.fixture,
-			mount: mounted.mount,
-			allowEmpty: mounted.allowEmpty,
-			...(mounted.reach ? { reach: mounted.reach } : {})
+			mount: 'mount' in mounted ? mounted.mount : undefined,
+			allowEmpty: 'allowEmpty' in mounted ? mounted.allowEmpty : false,
+			...('reach' in mounted && mounted.reach ? { reach: mounted.reach } : {})
 		},
 		state,
 		...(designSpecs ? { designSpecs } : {})
@@ -188,9 +188,9 @@ export async function renderWorkerBatch(
 			mounted: {
 				entry: mounted.entry,
 				fixture: mounted.fixture,
-				mount: mounted.mount,
-				allowEmpty: mounted.allowEmpty,
-				...(mounted.reach ? { reach: mounted.reach } : {})
+				mount: 'mount' in mounted ? mounted.mount : undefined,
+				allowEmpty: 'allowEmpty' in mounted ? mounted.allowEmpty : false,
+				...('reach' in mounted && mounted.reach ? { reach: mounted.reach } : {})
 			}
 		})),
 		...(designSpecs ? { designSpecs } : {})
