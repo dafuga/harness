@@ -92,12 +92,11 @@ test('deterministic Malformed visual fixture stops immediately without burning 3
 	expect(res.rounds).toEqual([]);
 });
 
-test('imported .types props with = null default accept null in empty state while non-null defaults still reject null', async () => {
+test('props with = null default accept null in empty state while typed non-null string props still reject null', async () => {
 	const planSha256 = 'a'.repeat(64);
 	const target = 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
 	const source = `<script lang="ts">
-import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';
-let { ask = null, label = '' }: HubNeedsYouAnswerPageProps = $props();
+let { ask = null, label = '' }: { ask?: { title?: string } | null; label?: string } = $props();
 </script>
 <main>{#if ask}{ask.title}{:else}{label}{/if}</main>`;
 

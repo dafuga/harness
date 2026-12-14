@@ -715,7 +715,7 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 		);
 		const headingSrc = `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types';let {title}: PageHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
 		const cardSrc = `<script lang="ts">import type { ScheduledCardProps } from './ScheduledCard.types';let {title,openChat}: ScheduledCardProps = $props();</script><section data-field="title"><h2>{title}</h2><button type="button" data-action="openChat" onclick={openChat}>Open chat</button></section>`;
-		const goodPageSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types';import PageHeading from '../components/PageHeading.svelte';import ScheduledCard from '../components/ScheduledCard.svelte';let {scheduled,all,tracker,claude,openChat}: HubScheduledPageProps = $props();</script><PageHeading title="Scheduled" /><button type="button" data-action="all" onclick={all}>All</button><button type="button" data-action="tracker" onclick={tracker}>Tracker</button><button type="button" data-action="claude" onclick={claude}>Claude</button><ScheduledCard title={scheduled} openChat={openChat} />`;
+		const goodPageSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types';import PageHeading from '../components/PageHeading.svelte';import ScheduledCard from '../components/ScheduledCard.svelte';let {scheduled,all,tracker,claude,openChat}: HubScheduledPageProps = $props();let activeFilter = $state('all');</script><PageHeading title="Scheduled" /><button type="button" data-action="all" aria-pressed={activeFilter === 'all'} onclick={() => { activeFilter = 'all'; all(); }}>All</button><button type="button" data-action="tracker" aria-pressed={activeFilter === 'tracker'} onclick={() => { activeFilter = 'tracker'; tracker(); }}>Tracker</button><button type="button" data-action="claude" aria-pressed={activeFilter === 'claude'} onclick={() => { activeFilter = 'claude'; claude(); }}>Claude</button><ScheduledCard title={scheduled.filter((r) => activeFilter === 'all' || r.source === activeFilter)} openChat={openChat} />`;
 		expect(
 			verifyUi(
 				{ ...plan, issues: [] },
@@ -730,7 +730,7 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 		).toEqual([]);
 
 		// Undeclared identifier passed to child (e.g., submitAnswer not in $props()) -> ReferenceError caught at code-part
-		const undeclaredChildProp = goodPageSrc.replace('<ScheduledCard title={scheduled} openChat={openChat} />', '<ScheduledCard title={scheduled} openChat={openChat} extra={submitAnswer} />');
+		const undeclaredChildProp = goodPageSrc.replace('openChat={openChat} />', 'openChat={openChat} extra={submitAnswer} />');
 		expect(
 			verifyUi(
 				{ ...plan, issues: [] },
