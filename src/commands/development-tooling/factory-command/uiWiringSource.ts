@@ -934,7 +934,7 @@ function sourceBindings(
 	);
 	checkDesignStyling(source, doc, context, issues);
 	checkBoundFieldLiterals(doc.fragment, context.plan.bindings, context.path, issues);
-	collectSafeRowActions(doc.fragment, expected, { calls: safeCalls, arrows: safeArrows, events: safeEvents });
+	collectSafeRowActions(doc.fragment, expected, { calls: safeCalls, arrows: safeArrows, events: safeEvents }, expectedFields);
 	collectSafeShellNodes(doc.fragment, localStates, expected, {
 		calls: safeCalls,
 		arrows: safeArrows,

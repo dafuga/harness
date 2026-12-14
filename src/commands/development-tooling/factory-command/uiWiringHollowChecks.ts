@@ -43,6 +43,14 @@ function hasDynamicReference(expr: unknown): boolean {
 	return false;
 }
 
+function isEmptyCallback(expr: unknown): boolean {
+	if (!expr || typeof expr !== 'object') return false;
+	const rec = expr as Record<string, unknown>;
+	if (rec.type !== 'ArrowFunctionExpression' && rec.type !== 'FunctionExpression') return false;
+	const body = rec.body as Record<string, unknown> | undefined;
+	return body?.type === 'BlockStatement' && Array.isArray(body.body) && body.body.length === 0;
+}
+
 function isStaticOrEmptyAttr(attr: Record<string, unknown>): boolean {
 	const val = attr.value;
 	if (val === true) return false;
@@ -51,7 +59,8 @@ function isStaticOrEmptyAttr(attr: Record<string, unknown>): boolean {
 		return val.every((part) => (part as { type?: string }).type === 'Text');
 	}
 	if (val && typeof val === 'object' && (val as { type?: string }).type === 'ExpressionTag') {
-		return !hasDynamicReference((val as { expression?: unknown }).expression);
+		const expr = (val as { expression?: unknown }).expression;
+		return isEmptyCallback(expr) || !hasDynamicReference(expr);
 	}
 	return false;
 }
@@ -106,7 +115,7 @@ export function checkHollowUiSource(params: {
 		);
 	}
 
-	// Build map of child component name -> remote-bound field prop names
+	// Build map of child component name -> remote-bound field prop names & action prop names
 	const remoteChildProps = new Map<string, Set<string>>();
 	for (const b of remoteReadBindings) {
 		if (b.component === path) continue;
@@ -115,20 +124,44 @@ export function checkHollowUiSource(params: {
 		set.add(b.prop);
 		remoteChildProps.set(compName, set);
 	}
+	const childActionProps = new Map<string, Set<string>>();
+	for (const b of bindings) {
+		if (b.kind !== 'action' || b.component === path) continue;
+		const compName = (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
+		const set = childActionProps.get(compName) ?? new Set<string>();
+		set.add(b.prop);
+		childActionProps.set(compName, set);
+	}
 
 	walkNodes(fragment, (node) => {
-		// (b) Child component bound prop receiving only a static/empty literal
+		// (b) Child component bound field prop or bound action prop
 		if (node.type === 'Component') {
 			const compName = String(node.name ?? '');
+			const attrs = (node.attributes as Array<Record<string, unknown>> | undefined) ?? [];
 			const boundProps = remoteChildProps.get(compName);
 			if (boundProps) {
-				const attrs = (node.attributes as Array<Record<string, unknown>> | undefined) ?? [];
 				for (const attr of attrs) {
 					if (attr.type !== 'Attribute' || typeof attr.name !== 'string') continue;
 					if (!boundProps.has(attr.name)) continue;
 					if (isStaticOrEmptyAttr(attr)) {
 						issues.push(
 							`Child <${compName}> bound prop "${attr.name}" receives a static/empty literal instead of dynamic data; pass the page's data prop (e.g. ${attr.name}={...}).`
+						);
+					}
+				}
+			}
+			const actionProps = isPage ? childActionProps.get(compName) : undefined;
+			if (actionProps) {
+				for (const act of actionProps) {
+					if (!declaredProps.has(act)) {
+						issues.push(
+							`Page renders <${compName}> with planned action "${act}" but does not declare "${act}" in $props(); declare ${act} in $props() and pass ${act}={${act}} to <${compName}>.`
+						);
+					}
+					const passed = attrs.find((a) => a.type === 'Attribute' && a.name === act);
+					if (!passed || isStaticOrEmptyAttr(passed)) {
+						issues.push(
+							`Child <${compName}> planned action "${act}" is omitted or empty; pass the page's "${act}" prop (e.g. <${compName} ${act}={${act}} />).`
 						);
 					}
 				}

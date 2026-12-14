@@ -155,3 +155,55 @@ test('good cases (Reminders 011430, Tasks, Vault, Agents, Plans): zero false ala
 		expect(issues, p.path).toEqual([]);
 	}
 });
+
+test('bad case Agents 013210: refuses page that omits planned child action openChat or passes empty () => {}', () => {
+	const bindings: HollowBinding[] = [
+		{ kind: 'field', component: 'packages/reports/src/built/pages/HubAgentsPage.svelte', prop: 'agents', factory: 'ReadAgents' },
+		{ kind: 'field', component: 'packages/reports/src/built/components/AgentCard.svelte', prop: 'agent', factory: 'ReadAgents' },
+		{ kind: 'action', component: 'packages/reports/src/built/components/AgentCard.svelte', prop: 'openChat', factory: 'OpenAgentChat' },
+		{ kind: 'field', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'title', factory: 'ui-local' }
+	];
+	// Exact hollow pattern from Agents 013210 (build/0x8kn4): declares only agents, omits openChat on AgentCard
+	const badOmitted = `<script lang="ts">
+import PageHeading from '../components/PageHeading.svelte';
+import AgentCard from '../components/AgentCard.svelte';
+let { agents = [] } = $props();
+</script>
+<main><PageHeading title="Agents" /><ul>{#each agents as row (row.id)}<li><AgentCard agent={row} /></li>{/each}</ul></main>`;
+	const omittedIssues: string[] = [];
+	checkHollowUiSource({
+		path: 'packages/reports/src/built/pages/HubAgentsPage.svelte',
+		fragment: parse(badOmitted, { modern: true }).fragment,
+		declaredProps: new Set(['agents']),
+		bindings,
+		issues: omittedIssues
+	});
+	expect(omittedIssues.some((i) => i.includes('does not declare "openChat" in $props()'))).toBe(true);
+	expect(omittedIssues.some((i) => i.includes('planned action "openChat" is omitted or empty'))).toBe(true);
+
+	// Empty () => {} passed to child action
+	const badEmptyFn = `<script lang="ts">let { agents = [], openChat = () => {} } = $props();</script>
+<main><ul>{#each agents as row (row.id)}<li><AgentCard agent={row} openChat={() => {}} /></li>{/each}</ul></main>`;
+	const emptyFnIssues: string[] = [];
+	checkHollowUiSource({
+		path: 'packages/reports/src/built/pages/HubAgentsPage.svelte',
+		fragment: parse(badEmptyFn, { modern: true }).fragment,
+		declaredProps: new Set(['agents', 'openChat']),
+		bindings,
+		issues: emptyFnIssues
+	});
+	expect(emptyFnIssues.some((i) => i.includes('planned action "openChat" is omitted or empty'))).toBe(true);
+
+	// Good: declares openChat and passes it to AgentCard
+	const good = `<script lang="ts">let { agents = [], openChat = () => {} } = $props();</script>
+<main><ul>{#each agents as row (row.id)}<li><AgentCard agent={row} openChat={openChat} /></li>{/each}</ul></main>`;
+	const goodIssues: string[] = [];
+	checkHollowUiSource({
+		path: 'packages/reports/src/built/pages/HubAgentsPage.svelte',
+		fragment: parse(good, { modern: true }).fragment,
+		declaredProps: new Set(['agents', 'openChat']),
+		bindings,
+		issues: goodIssues
+	});
+	expect(goodIssues).toEqual([]);
+});
