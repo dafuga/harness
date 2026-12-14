@@ -92,6 +92,12 @@ function auditTextOverflowIssues(snap: RenderedDomSnapshot, vp: string): string[
 			`Text overflows rounded/circle box ${b.el} at ${vp} ("${b.text.slice(0, 24)}", text=${b.textW}px > box=${b.boxW}px); keep avatar/pill text within its box`
 		);
 	}
+	if (snap.flexColumnBlankSpaces?.length) {
+		const f = snap.flexColumnBlankSpaces[0];
+		issues.push(
+			`Unexplained blank space inside flex-column item ${f.el} at ${vp} ("${f.text.slice(0, 32)}", box=${f.boxH}px vs content=${f.contentH}px, flex-basis=${f.flexBasis}); set flex: 0 0 auto at the column breakpoint so horizontal flex-basis does not become vertical height`
+		);
+	}
 	return issues;
 }
 

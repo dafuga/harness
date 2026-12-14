@@ -6,7 +6,11 @@ import {
 	auditStressOverflowIssues,
 	buildCardStressProps
 } from './factoryRunUiEyeStress';
-import { auditMediaAndStyleIssues, auditTextAndDataIssues, extractDesignSections } from './factoryRunUiEyeText';
+import {
+	auditMediaAndStyleIssues,
+	auditTextAndDataIssues,
+	extractDesignSections
+} from './factoryRunUiEyeText';
 import {
 	cardAndControlIssues,
 	countAndGapIssues,
@@ -29,13 +33,14 @@ import {
 } from './factoryRunUiEyeDomMedia';
 import { collectTableAndStatusMetrics } from './factoryRunUiEyeDomTables';
 import { collectPunctAndWrapSepMetrics } from './factoryRunUiEyeDomPunct';
+import { collectFlexBlankAndDialogHintMetrics, judgeLayoutHints } from './factoryRunUiEyeDomFlex';
 import {
 	collectBusyAndSiblingGapMetrics,
 	collectGluedAndLeakMetrics
 } from './factoryRunUiEyeDomText';
 
 export type { EyeBox, EyeReviewExpectation, RenderedDomSnapshot } from './factoryRunUiEyeChecks.types';
-export { auditStressOverflowIssues, buildCardStressProps, extractDesignSections };
+export { auditStressOverflowIssues, buildCardStressProps, extractDesignSections, judgeLayoutHints };
 
 /** Deterministic hard DOM eye-review checks for pages and shell. */
 export function auditRenderedDomIssues(
@@ -62,7 +67,7 @@ export async function collectRenderedDomSnapshot(
 	part: string,
 	isShell: boolean
 ): Promise<RenderedDomSnapshot> {
-	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap] =
+	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog] =
 		await Promise.all([
 			collectBaseDomMetrics(page, part, isShell),
 			collectCardMetrics(page, part),
@@ -75,7 +80,8 @@ export async function collectRenderedDomSnapshot(
 			collectGluedAndLeakMetrics(page, part),
 			collectBusyAndSiblingGapMetrics(page, part),
 			collectTableAndStatusMetrics(page, part),
-			collectPunctAndWrapSepMetrics(page, part)
+			collectPunctAndWrapSepMetrics(page, part),
+			collectFlexBlankAndDialogHintMetrics(page, part)
 		]);
 	return {
 		isShell,
@@ -92,7 +98,8 @@ export async function collectRenderedDomSnapshot(
 		...gluedLeaks,
 		...busyGaps,
 		...tableStatus,
-		...punctWrap
+		...punctWrap,
+		...flexDialog
 	};
 }
 

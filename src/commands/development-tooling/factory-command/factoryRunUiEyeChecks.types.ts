@@ -9,6 +9,18 @@ export type EyeBox = {
 
 export type GluedEntry = { el: string; text: string };
 export type BoxEdge = { top: number; bottom: number; left: number; right: number; height: number };
+export type FlexItemSample = {
+	el: string;
+	text: string;
+	boxH: number;
+	contentH: number;
+	flexBasis: string;
+	flexGrow: number;
+	minHeightPx: number;
+	hasJustifyOrAspect: boolean;
+	isScrollable: boolean;
+	isLeafText: boolean;
+};
 
 export type RenderedDomSnapshot = {
 	isShell: boolean;
@@ -51,6 +63,8 @@ export type RenderedDomSnapshot = {
 	commaGluedTexts?: Array<{ el: string; text: string }>;
 	spaceBeforePunctTexts?: Array<{ el: string; text: string }>;
 	leadingSeparatorLines?: Array<{ el: string; text: string }>;
+	flexColumnBlankSpaces?: Array<{ el: string; text: string; boxH: number; contentH: number; flexBasis: string }>;
+	phoneDialogOffscreenInputs?: Array<{ el: string; label: string; bottom: number; visibleBottom: number }>;
 	busyIndicators?: Array<{ el: string; text: string }>;
 	hasSuccessNotice?: boolean;
 	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;
