@@ -23,6 +23,7 @@ import {
 	parseShellLocalToggleState
 } from './uiWiringShellRules';
 import { checkHollowUiSource } from './uiWiringHollowChecks';
+import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
 
 const wave = z.strictObject({
 	files: z
@@ -501,6 +502,7 @@ function controls(
 		plannedRouteHrefs,
 		shell,
 		taskLink,
+		dynamicRoute,
 		safeEvents,
 		expectedFields
 	}: {
@@ -508,6 +510,7 @@ function controls(
 		plannedRouteHrefs: ReadonlySet<string>;
 		shell: boolean;
 		taskLink: boolean;
+		dynamicRoute?: string;
 		safeEvents: Set<object>;
 		expectedFields: ReadonlySet<string>;
 	}
@@ -518,7 +521,7 @@ function controls(
 	const action = literal(attr('data-action'));
 	const hrefAttr = attr('href');
 	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
-		const href = taskLink ? '/tasks/:id' : literal(hrefAttr);
+		const href = taskLink ? '/tasks/:id' : (dynamicRoute ?? literal(hrefAttr));
 		if (!taskLink && href === '/tasks/:id') issues.push('Task link requires the current row id');
 		if (!isSafePlainRoute(href)) issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
 		else if (routes.get(href)?.length) mark(seen, routes.get(href)!.shift()!, issues);
@@ -941,6 +944,9 @@ function sourceBindings(
 	});
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
+	const dynamicRoutes = context.path.endsWith('/HubTasksPage.svelte')
+		? new Map<object, string>()
+		: plannedDynamicRouteLinks(doc.fragment, plannedRouteHrefs, props, safeCalls);
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let rawH1Count = 0;
@@ -1000,6 +1006,7 @@ function sourceBindings(
 				plannedRouteHrefs,
 				shell,
 				taskLink: taskLinks.has(n),
+				dynamicRoute: dynamicRoutes.get(n),
 				safeEvents,
 				expectedFields
 			});
