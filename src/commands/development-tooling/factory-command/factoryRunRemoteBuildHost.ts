@@ -46,7 +46,8 @@ import type {
 } from './factoryRunRemoteBuildHost.types';
 import {
 	ensureRemotePlanCommit,
-	extractRemotePlanPin
+	extractRemotePlanPin,
+	MAX_REMOTE_BUNDLE_BYTES
 } from './factoryRunRemotePlanSync';
 import { acquireTestHostSlot } from './factoryRunTestHostPool';
 import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
@@ -129,6 +130,39 @@ export async function probeRemoteBuildHost(
 		);
 	}
 	return parseRemoteBuildProbeOutput(safeHost, res.stdout.toString('utf8'));
+}
+
+/**
+ * Export `refs/heads/build/<item>` as a delta bundle above `expectedCommit` only.
+ * Never falls back to full history; on failure or size > maxBytes writes build-branch.export-error.txt.
+ */
+export function buildRemoteBranchExportLines(
+	remoteRunDir: string,
+	item: string,
+	expectedCommit: string,
+	maxBytes = MAX_REMOTE_BUNDLE_BYTES
+): string[] {
+	const ref = `refs/heads/build/${item}`;
+	const outBundle = `"$HOME/${remoteRunDir}/out/build-branch.bundle"`;
+	const tmpBundle = `"$HOME/${remoteRunDir}/out/build-branch.bundle.tmp"`;
+	const errFile = `"$HOME/${remoteRunDir}/out/build-branch.export-error.txt"`;
+	return [
+		`if git -C "$WORK_REPO" show-ref --verify --quiet ${quoted(ref)}; then`,
+		`  rm -f ${tmpBundle} ${outBundle} ${errFile}`,
+		`  if ! err_msg=$(git -C "$WORK_REPO" bundle create ${tmpBundle} ${quoted(ref)} ${quoted('^' + expectedCommit)} 2>&1); then`,
+		`    rm -f ${tmpBundle}`,
+		`    printf "E_BUILD_BRANCH_EXPORT: delta bundle failed for %s above %s (%s)\\n" ${quoted(ref)} ${quoted(expectedCommit)} "$err_msg" > ${errFile}`,
+		'  else',
+		`    bundle_bytes=$(wc -c < ${tmpBundle} | tr -d '[:space:]')`,
+		`    if [ "$bundle_bytes" -gt ${maxBytes} ]; then`,
+		`      rm -f ${tmpBundle}`,
+		`      printf "E_BUILD_BRANCH_EXPORT: bundle size %s exceeds limit %s for %s\\n" "$bundle_bytes" ${maxBytes} ${quoted(ref)} > ${errFile}`,
+		'    else',
+		`      mv ${tmpBundle} ${outBundle}`,
+		'    fi',
+		'  fi',
+		'fi'
+	];
 }
 
 function buildRemoteRunFactoryCmd(
@@ -223,11 +257,7 @@ function buildRemoteRunFactoryCmd(
 				]
 			: []),
 		...(options.prepareUiBuildBranch && !options.smoke && trackerItemId
-			? [
-					`if git -C "$WORK_REPO" show-ref --verify --quiet ${quoted('refs/heads/build/' + trackerItemId)}; then`,
-					`  git -C "$WORK_REPO" bundle create "$HOME/${remoteRunDir}/out/build-branch.bundle" ${quoted('refs/heads/build/' + trackerItemId)} ${quoted('^' + expectedCommit)} 2>/dev/null || git -C "$WORK_REPO" bundle create "$HOME/${remoteRunDir}/out/build-branch.bundle" ${quoted('refs/heads/build/' + trackerItemId)}`,
-					'fi'
-				]
+			? buildRemoteBranchExportLines(remoteRunDir, trackerItemId, expectedCommit)
 			: []),
 		'exit $rc'
 	];
@@ -379,6 +409,7 @@ export async function runFactoryOnBuildHost(
 				mkdirSync(targetOutDir, { recursive: true });
 				let staged: StagedRemoteBuildInputs | undefined;
 				let createdRemote = false;
+				let preserveRemoteOnError = false;
 				try {
 					staged = stageNonGitBuildInputs({
 						factoryName: options.factoryName,
@@ -547,6 +578,15 @@ export async function runFactoryOnBuildHost(
 							{ code: 'E_WRONG_REMOTE_HOST', exitCode: 97 }
 						);
 					}
+					const branchExportErrPath = join(targetOutDir, 'build-branch.export-error.txt');
+					if (existsSync(branchExportErrPath)) {
+						preserveRemoteOnError = true;
+						const reason = readFileSync(branchExportErrPath, 'utf8').trim();
+						throw Object.assign(
+							new Error(`${reason} (remote result preserved at ${host}:~/${remoteRunFolder})`),
+							{ code: 'E_BUILD_BRANCH_EXPORT' }
+						);
+					}
 					const branchBundlePath = join(targetOutDir, 'build-branch.bundle');
 					const itemForBranch =
 						options.trackerItem?.trim() ||
@@ -589,7 +629,7 @@ export async function runFactoryOnBuildHost(
 					}
 					throw error;
 				} finally {
-					if (createdRemote) {
+					if (createdRemote && !preserveRemoteOnError) {
 						const cleanupArgv = buildHostWorkSshArgv(
 							host,
 							`/bin/bash -c ${quoted(

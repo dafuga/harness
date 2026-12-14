@@ -19,6 +19,7 @@ import {
 	resolveResumeCodeBase
 } from '../src/commands/development-tooling/factory-command/uiWiringResumeBase';
 import {
+	buildRemoteBranchExportLines,
 	importRemoteBuildBranch,
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
@@ -1440,6 +1441,54 @@ describe('remote --build-host and --probe', () => {
 					(s) => s.includes('--prepare-ui-branch') && s.includes('HARNESS_REMOTE_BUILD_NO_PUSH=1')
 				)
 			).toBe(true);
+		});
+	});
+
+	test('buildRemoteBranchExportLines never falls back to full history and reports E_BUILD_BRANCH_EXPORT on delta failure or >60MB', async () => {
+		await withTempDir('branch-export-no-fallback-', async (dir) => {
+			const fakeHome = join(dir, 'home');
+			const workRepo = join(fakeHome, 'repo');
+			const remoteRunDir = '.cache/harness-remote-builds/build-111111111111-222222222222';
+			const outDir = join(fakeHome, remoteRunDir, 'out');
+			mkdirSync(workRepo, { recursive: true });
+			mkdirSync(outDir, { recursive: true });
+			const gitEnv = {
+				...process.env,
+				HOME: fakeHome,
+				WORK_REPO: workRepo,
+				GIT_AUTHOR_NAME: 'Test',
+				GIT_AUTHOR_EMAIL: 'test@example.com',
+				GIT_COMMITTER_NAME: 'Test',
+				GIT_COMMITTER_EMAIL: 'test@example.com'
+			};
+			execFileSync('git', ['-C', workRepo, 'init', '--quiet'], { env: gitEnv });
+			writeFileSync(join(workRepo, 'a.txt'), 'v1\n');
+			execFileSync('git', ['-C', workRepo, 'add', 'a.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', workRepo, 'commit', '-m', 'v1', '--quiet'], { env: gitEnv });
+			const c1 = execFileSync('git', ['-C', workRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+			execFileSync('git', ['-C', workRepo, 'update-ref', 'refs/heads/build/it-1', c1]);
+
+			// 1. Delta fails (empty delta: build/it-1 == expectedCommit) -> E_BUILD_BRANCH_EXPORT, NO bundle created
+			const emptyLines = buildRemoteBranchExportLines(remoteRunDir, 'it-1', c1);
+			expect(emptyLines.join('\n')).not.toContain('||');
+			execFileSync('/bin/bash', ['-c', emptyLines.join('\n')], { env: gitEnv });
+			expect(existsSync(join(outDir, 'build-branch.bundle'))).toBe(false);
+			expect(readFileSync(join(outDir, 'build-branch.export-error.txt'), 'utf8')).toContain(
+				'E_BUILD_BRANCH_EXPORT: delta bundle failed'
+			);
+
+			// 2. Bundle above maxBytes limit -> E_BUILD_BRANCH_EXPORT, NO bundle created
+			writeFileSync(join(workRepo, 'b.txt'), 'v2\n');
+			execFileSync('git', ['-C', workRepo, 'add', 'b.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', workRepo, 'commit', '-m', 'v2', '--quiet'], { env: gitEnv });
+			const c2 = execFileSync('git', ['-C', workRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+			execFileSync('git', ['-C', workRepo, 'update-ref', 'refs/heads/build/it-1', c2]);
+			const oversizeLines = buildRemoteBranchExportLines(remoteRunDir, 'it-1', c1, 10);
+			execFileSync('/bin/bash', ['-c', oversizeLines.join('\n')], { env: gitEnv });
+			expect(existsSync(join(outDir, 'build-branch.bundle'))).toBe(false);
+			expect(readFileSync(join(outDir, 'build-branch.export-error.txt'), 'utf8')).toContain(
+				'E_BUILD_BRANCH_EXPORT: bundle size'
+			);
 		});
 	});
 });
