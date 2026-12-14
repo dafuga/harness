@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse, type AST } from 'svelte/compiler';
 import { literal, readsIdentifier, reference, walk } from './uiWiringSourceAst';
+import type { EachAliasBinding } from './uiWiringSource.types';
 
 const BINDABLE_ATTR_RE =
 	/^(?:class|href|disabled|title|type|value|src|alt|id|name|placeholder|target|rel|data-[a-z0-9_-]+|aria-[a-z0-9_-]+)$/i;
@@ -12,8 +13,85 @@ export function formatSafeComponentHrefRule(prop: string): string {
 	return (
 		`for a component with planned prop "${prop}", either guard the link with: ` +
 		`{#if typeof ${prop} === 'string' && (${prop}.startsWith('https://') || (${prop}.startsWith('/') && !${prop}.startsWith('//') && !${prop}.startsWith('/\\\\')))}<a href={${prop}} target="_blank" rel="noopener noreferrer">...</a>{/if} ` +
-		`(javascript:, data:, http:, "//" and "/\\" are refused), or pass "${prop}" unchanged (href={${prop}}) to a locked child component whose source proves that safe guard`
+		`(javascript:, data:, http:, "//" and "/\\" are refused), or pass "${prop}" unchanged (href={${prop}}), an #each loop item's .href (href={action.href}), or an indexed planned array item (href={actions[0]?.href}) to a locked child component whose source proves that safe guard`
 	);
+}
+
+/** True when an `href` attribute is literally empty (`""`, `null`, or `undefined`) — no link. */
+export function isHarmlessEmptyHrefAttr(attr: AST.Attribute): boolean {
+	if (Array.isArray(attr.value) && attr.value.length === 0) return true;
+	if (Array.isArray(attr.value) && attr.value.length === 1 && attr.value[0]?.type === 'Text') {
+		return attr.value[0].data === '';
+	}
+	if (Array.isArray(attr.value) && attr.value.length !== 1) return false;
+	const val = Array.isArray(attr.value) ? attr.value[0] : attr.value;
+	if (!val || val === true || val.type !== 'ExpressionTag') return false;
+	const expr = val.expression as unknown as Record<string, unknown> | undefined;
+	if (!expr) return false;
+	if (expr.type === 'Literal') return expr.value === null || expr.value === '';
+	if (expr.type === 'Identifier') return expr.name === 'undefined';
+	if (expr.type === 'TemplateLiteral') {
+		const exprs = Array.isArray(expr.expressions) ? expr.expressions : [];
+		const quasis = Array.isArray(expr.quasis) ? (expr.quasis as Array<{ value?: { raw?: string } }>) : [];
+		return exprs.length === 0 && quasis.every((q) => (q.value?.raw ?? '') === '');
+	}
+	return false;
+}
+
+/**
+ * Return the planned root field name when `attr` passes a planned href unchanged to a child:
+ * - `href={prop}` where `prop` is in `expectedFields` (or destructured `{ href }` from an `#each` over a planned field)
+ * - `href={row.href}` / `href={row?.href}` where `row` is an `#each` loop variable over a planned field (incl. `.slice(...)` & keyed)
+ * - `href={list[0].href}` / `href={list[0]?.href}` / `href={list?.[0]?.href}` where `list` is in `expectedFields`.
+ * Returns `undefined` for any modified/concatenated expression or non-planned root.
+ */
+export function extractUnchangedPlannedHrefField(
+	attr: AST.Attribute,
+	expectedFields: ReadonlySet<string>,
+	eachAliases?: ReadonlyMap<string, EachAliasBinding>
+): string | undefined {
+	if (Array.isArray(attr.value) && attr.value.length !== 1) return undefined;
+	const val = Array.isArray(attr.value) ? attr.value[0] : attr.value;
+	if (!val || val === true || val.type !== 'ExpressionTag') return undefined;
+	const unwrapChain = (n: unknown): Record<string, unknown> | undefined => {
+		let cur = n as Record<string, unknown> | undefined;
+		while (cur?.type === 'ChainExpression') cur = cur.expression as Record<string, unknown> | undefined;
+		return cur;
+	};
+	const expr = unwrapChain(val.expression);
+	if (!expr) return undefined;
+	if (expr.type === 'Identifier' && typeof expr.name === 'string') {
+		if (expectedFields.has(expr.name)) return expr.name;
+		const aliased = eachAliases?.get(expr.name);
+		if (aliased && expectedFields.has(aliased.root) && aliased.path[aliased.path.length - 1] === 'href') {
+			return aliased.root;
+		}
+		return undefined;
+	}
+	const prop = expr.property as Record<string, unknown> | undefined;
+	if (expr.type === 'MemberExpression' && expr.computed === false && prop?.type === 'Identifier' && prop.name === 'href') {
+		const obj = unwrapChain(expr.object);
+		if (obj?.type === 'Identifier' && typeof obj.name === 'string') {
+			const aliased = eachAliases?.get(obj.name);
+			return aliased && expectedFields.has(aliased.root) ? aliased.root : undefined;
+		}
+		if (obj?.type === 'MemberExpression' && obj.computed === true) {
+			const idx = obj.property as Record<string, unknown> | undefined;
+			const arr = unwrapChain(obj.object);
+			if (
+				idx?.type === 'Literal' &&
+				typeof idx.value === 'number' &&
+				Number.isInteger(idx.value) &&
+				idx.value >= 0 &&
+				arr?.type === 'Identifier' &&
+				typeof arr.name === 'string' &&
+				expectedFields.has(arr.name)
+			) {
+				return arr.name;
+			}
+		}
+	}
+	return undefined;
 }
 
 function isStartsWithCall(node: unknown, prop: string): string | null {

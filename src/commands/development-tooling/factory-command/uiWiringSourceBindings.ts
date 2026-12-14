@@ -133,7 +133,7 @@ function walkSourceTemplate(
 	forwardedByChild: Map<string, Map<string, Set<string>>>,
 	issues: string[]
 ) {
-	const elementEachAliases = collectEachAliases(fragment, expectedFields);
+	const elementEachAliases = collectEachAliases(fragment, expectedFields, safe.calls);
 	const allPlanRouteHrefs = new Set(context.plan.bindings.filter((b) => b.kind === 'route').map((b) => b.route ?? b.step));
 	const dynamicExamples = dynamicRouteExamplesForComponent(context.plan, context.path);
 	const dynamicRouteHint = dynamicExamples.length
@@ -162,6 +162,7 @@ function walkSourceTemplate(
 					childPath,
 					planKind: context.plan.kind,
 					expectedFields,
+					eachAliases: elementEachAliases.get(n),
 					lockedChildSources: context.lockedChildSources
 				});
 			}

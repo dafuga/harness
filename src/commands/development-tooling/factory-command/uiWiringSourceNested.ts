@@ -12,6 +12,13 @@ export function resolveBoundExprPath(
 	if (!value || typeof value !== 'object') return undefined;
 	const node = value as Record<string, unknown>;
 	if (node.type === 'ChainExpression') return resolveBoundExprPath(node.expression, expectedFields, scope);
+	if (node.type === 'CallExpression') {
+		const callee = node.callee as Record<string, unknown> | undefined;
+		const cProp = callee?.property as Record<string, unknown> | undefined;
+		if (callee?.type === 'MemberExpression' && callee.computed === false && cProp?.type === 'Identifier' && cProp.name === 'slice') {
+			return resolveBoundExprPath(callee.object, expectedFields, scope);
+		}
+	}
 	if (node.type === 'LogicalExpression') {
 		return resolveBoundExprPath(node.left, expectedFields, scope) ?? resolveBoundExprPath(node.right, expectedFields, scope);
 	}
@@ -67,7 +74,8 @@ export function bindEachPattern(pattern: unknown, binding: EachAliasBinding, out
 
 export function collectEachAliases(
 	fragment: AST.Fragment,
-	expectedFields: ReadonlySet<string>
+	expectedFields: ReadonlySet<string>,
+	safeCalls?: Set<object>
 ): WeakMap<object, Map<string, EachAliasBinding>> {
 	const elementAliases = new WeakMap<object, Map<string, EachAliasBinding>>();
 	const visit = (value: unknown, scope: Map<string, EachAliasBinding>) => {
@@ -77,12 +85,21 @@ export function collectEachAliases(
 			return;
 		}
 		const node = value as Record<string, unknown>;
-		if (node.type === 'RegularElement' && scope.size > 0) elementAliases.set(node, scope);
+		if ((node.type === 'RegularElement' || node.type === 'Component') && scope.size > 0) elementAliases.set(node, scope);
 		if (node.type === 'EachBlock') {
 			visit(node.expression, scope);
 			const next = new Map(scope);
 			const resolved = resolveBoundExprPath(node.expression, expectedFields, scope);
-			if (resolved) bindEachPattern(node.context, resolved, next);
+			if (resolved) {
+				bindEachPattern(node.context, resolved, next);
+				const expr = node.expression as Record<string, unknown> | undefined;
+				const call = expr?.type === 'ChainExpression' ? (expr.expression as Record<string, unknown> | undefined) : expr;
+				const callee = call?.callee as Record<string, unknown> | undefined;
+				const cProp = callee?.property as Record<string, unknown> | undefined;
+				if (safeCalls && call?.type === 'CallExpression' && callee?.type === 'MemberExpression' && callee.computed === false && cProp?.type === 'Identifier' && cProp.name === 'slice') {
+					safeCalls.add(call);
+				}
+			}
 			visit(node.body, next);
 			visit(node.fallback, scope);
 			return;

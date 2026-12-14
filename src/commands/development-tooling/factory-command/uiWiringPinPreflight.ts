@@ -11,7 +11,7 @@ import { uiModuleCheckIssues } from './moduleUnitTestUiCheck';
 import { uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
 import { resolveBuildFileContract } from './uiWiringBuildFiles';
 import { checkPlanReusesExistingParts } from './uiWiringReusableParts';
-import { uiProps } from './factoryUiProps';
+import { createUiTypeResolver, uiProps } from './factoryUiProps';
 import { siblingPath, typeResolver } from './factoryRunUiTargetApiGit';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
@@ -63,7 +63,11 @@ function registerReusedComponent(
 	if (!existingSrc) return;
 	reusedPaths.add(cp);
 	try {
-		pinnedCatalogProps.set(cp, new Set(uiProps(existingSrc, false, undefined, cp).map((f) => f.name)));
+		const res = createUiTypeResolver({
+			roots: [catalogRoot, params.root].filter((r): r is string => Boolean(r)),
+			fallback: params.planCommit ? typeResolver(params.root, params.planCommit) : undefined
+		});
+		pinnedCatalogProps.set(cp, new Set(uiProps(existingSrc, false, res, cp).map((f) => f.name)));
 	} catch {
 		/* ignore */
 	}
@@ -115,7 +119,8 @@ async function verifyFileCompileAndMount(
 	plan: PlanShape,
 	params: PinPreflightParams,
 	planSha: string,
-	issues: string[]
+	issues: string[],
+	resolveType?: ReturnType<typeof createUiTypeResolver>
 ): Promise<void> {
 	const partName = basename(file.path, '.svelte');
 	try {
@@ -124,7 +129,7 @@ async function verifyFileCompileAndMount(
 		issues.push(`Svelte compile failed (${file.path}): ${e instanceof Error ? e.message : String(e)}`);
 	}
 	try {
-		uiProps(file.content, false, undefined, file.path);
+		uiProps(file.content, false, resolveType, file.path);
 	} catch (e) {
 		issues.push(`Prop contract failed (${file.path}): ${e instanceof Error ? e.message : String(e)}`);
 	}
@@ -218,7 +223,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 		...collectCountParityIssues(plan),
 		...collectWiringConsistencyIssues(plan),
 		...checkDemandedFixtureProps(plan),
-		...checkMinimalSamplePreflight(plan, params, pinnedCatalogProps, reusedPaths),
+		...checkMinimalSamplePreflight(plan, params, pinnedCatalogProps, reusedPaths, lockedSourceMap.size ? lockedSourceMap : undefined),
 		...verifyUi(
 			plan as Parameters<typeof verifyUi>[0],
 			bundleJson,
@@ -236,9 +241,14 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 		...uiLocalToggleAndFontIssues(plan as Parameters<typeof uiLocalToggleAndFontIssues>[0], bundleJson, params.root)
 	];
 	const planSha = params.planSha256 ?? '0'.repeat(64);
+	const bundleTypeResolver = createUiTypeResolver({
+		files: new Map(bundle.files.map((f) => [f.path, f.content])),
+		roots: [params.workDir, params.root].filter((r): r is string => Boolean(r)),
+		fallback: params.planCommit ? typeResolver(params.root, params.planCommit) : undefined
+	});
 	for (const file of bundle.files) {
 		if (!file.path.endsWith('.svelte')) continue;
-		await verifyFileCompileAndMount(file, plan, params, planSha, issues);
+		await verifyFileCompileAndMount(file, plan, params, planSha, issues, bundleTypeResolver);
 	}
 	const deduped = [...new Set(issues)];
 	return { page: params.page, ok: deduped.length === 0, issues: deduped, files: bundle.files.map((f) => f.path) };

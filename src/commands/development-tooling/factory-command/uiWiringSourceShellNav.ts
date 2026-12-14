@@ -1,9 +1,13 @@
 import type { AST } from 'svelte/compiler';
 import { isSafePlainRoute } from './uiWiringDraft';
-import { literal, reference } from './uiWiringSourceAst';
+import { literal } from './uiWiringSourceAst';
 import { mark } from './uiWiringSourceActions';
-import { childSourceSafelyGuardsHrefProp } from './uiWiringSafeComponentHref';
-import type { ShellNavConstInfo } from './uiWiringSource.types';
+import {
+	childSourceSafelyGuardsHrefProp,
+	extractUnchangedPlannedHrefField,
+	isHarmlessEmptyHrefAttr
+} from './uiWiringSafeComponentHref';
+import type { EachAliasBinding, ShellNavConstInfo } from './uiWiringSource.types';
 
 const BROKEN_TEXT_RE = /\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*\=\>|\bfunction\s*[A-Za-z_$]*\s*\(/;
 const SKIP_KEYS = new Set(['loc', 'metadata', 'parent']);
@@ -152,29 +156,27 @@ export function checkComponentHrefAttr(
 		childPath?: string;
 		planKind?: string;
 		expectedFields?: ReadonlySet<string>;
+		eachAliases?: ReadonlyMap<string, EachAliasBinding>;
 		lockedChildSources?: ReadonlyMap<string, string>;
 	}
 ): void {
 	const compHrefAttr = attrs.find((a) => a.type === 'Attribute' && a.name === 'href');
-	if (!compHrefAttr) return;
+	if (!compHrefAttr || isHarmlessEmptyHrefAttr(compHrefAttr)) return;
 	const compHref = literal(compHrefAttr);
 	if (!compHref) {
-		const passedProp = reference(compHrefAttr);
+		const plannedRoot =
+			options?.planKind === 'component' && options.expectedFields
+				? extractUnchangedPlannedHrefField(compHrefAttr, options.expectedFields, options.eachAliases)
+				: undefined;
 		const childSource = options?.childPath ? options.lockedChildSources?.get(options.childPath) : undefined;
-		if (
-			options?.planKind === 'component' &&
-			passedProp &&
-			options.expectedFields?.has(passedProp) &&
-			childSource &&
-			childSourceSafelyGuardsHrefProp(childSource, 'href')
-		) {
-			seen.add('field ' + passedProp);
+		if (plannedRoot && childSource && childSourceSafelyGuardsHrefProp(childSource, 'href')) {
+			seen.add('field ' + plannedRoot);
 			return;
 		}
 		const hint =
 			options?.planKind === 'component'
-				? 'pass a literal planned route string (e.g. href="/tasks"), a recognized row link, or pass a planned field prop unchanged (href={href}) to a locked child component whose source guards href with the safe allow-list'
-				: 'pass a literal planned route string (e.g. href="/tasks") or a recognized row link';
+				? 'pass a literal planned route string (e.g. href="/tasks"), null/undefined/"", a recognized row link, or pass a planned field prop unchanged (href={href}, href={action.href} inside #each over a planned field, or href={actions[0]?.href}) to a locked child component whose source guards href with the safe allow-list'
+				: 'pass a literal planned route string (e.g. href="/tasks"), null/undefined/"", or a recognized row link';
 		issues.push(`Unsafe dynamic href prop passed to ${name}; ${hint}`);
 	} else if (isSafePlainRoute(compHref, plannedRouteHrefs) && routes.get(compHref)?.length) {
 		mark(seen, routes.get(compHref)!.shift()!, issues);

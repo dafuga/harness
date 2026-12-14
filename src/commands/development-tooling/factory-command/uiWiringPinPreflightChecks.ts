@@ -42,7 +42,8 @@ export function checkMinimalSamplePreflight(
 	plan: PlanShape,
 	params: PinPreflightParams,
 	pinnedCatalogProps: ReadonlyMap<string, ReadonlySet<string>>,
-	reusedPaths: ReadonlySet<string>
+	reusedPaths: ReadonlySet<string>,
+	lockedSources?: ReadonlyMap<string, string>
 ): string[] {
 	if (!params.minimalSample) {
 		return params.requireMinimalSample
@@ -51,7 +52,7 @@ export function checkMinimalSamplePreflight(
 	}
 	const mergedReused = new Set<string>([...reusedPaths, ...(params.minimalSample.reused ?? [])]);
 	const roots = [params.workDir, params.root].filter((r): r is string => Boolean(r));
-	const lockedChildSources = resolveLockedChildSources(mergedReused, undefined, roots);
+	const lockedChildSources = resolveLockedChildSources(mergedReused, lockedSources, roots);
 	return verifyUi(
 		{ ...plan, issues: [] } as unknown as Parameters<typeof verifyUi>[0],
 		JSON.stringify({ files: params.minimalSample.files }),

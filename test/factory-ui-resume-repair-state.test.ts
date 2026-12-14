@@ -33,10 +33,11 @@ function stepReceipt(stepId: string, status: 'passed' | 'failed' = 'passed'): Fa
 	return {
 		stepId,
 		status,
-		startedAt: 1,
-		finishedAt: 2,
-		costUsd: 0,
 		attempts: 1,
+		costUsd: 0,
+		outputs: [],
+		startedAt: '2026-12-14T00:00:00.000Z',
+		finishedAt: '2026-12-14T00:00:01.000Z',
 		...(status === 'failed' ? { error: 'eye review failed' } : {})
 	};
 }
