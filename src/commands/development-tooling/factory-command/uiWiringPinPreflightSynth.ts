@@ -1,4 +1,5 @@
 import { basename } from 'node:path';
+import { resolvePlanFilterRules } from './uiWiringFilterRules';
 import type { PlanBinding, PlanShape, PlanState } from './uiWiringPinPreflight.types';
 import {
 	designClasses,
@@ -120,7 +121,8 @@ function buildBodyLines(params: {
 	if (isPage) bodyLines.push(renderPageHeadingLine(plan.target, childPaths, byComponent, firstObjProp, firstObjRec));
 	if (crumbRoutes.length) bodyLines.push(renderCrumbNav(crumbRoutes, collected.propTypes, projectIdExpr, itemIdSource));
 	if (firstArrayProp) {
-		bodyLines.push(renderFirstArraySection(firstArrayProp, firstArrayRecord(fixtureValuesFor(compPath, firstArrayProp)), cardChildren, byComponent, collected.propTypes, projectIdExpr, nonCrumbRoutes, usesTimeLabel));
+		const filterField = resolvePlanFilterRules(plan).find((r) => r.collectionProp === firstArrayProp)?.matchField;
+		bodyLines.push(renderFirstArraySection(firstArrayProp, firstArrayRecord(fixtureValuesFor(compPath, firstArrayProp)), cardChildren, byComponent, collected.propTypes, projectIdExpr, nonCrumbRoutes, usesTimeLabel, filterField));
 	} else {
 		bodyLines.push(...cardChildren.map((cp) => renderChildTag(cp, firstObjProp, byComponent, collected.propTypes)));
 	}

@@ -68,7 +68,8 @@ export function renderFirstArraySection(
 	propTypes: ReadonlyMap<string, string>,
 	projectIdExpr: string,
 	nonCrumbRoutes: readonly PlanBinding[],
-	usesTimeLabel: { value: boolean }
+	usesTimeLabel: { value: boolean },
+	filterMatchField?: string
 ): string {
 	const rowIdExpr = sampleRow && 'id' in sampleRow ? 'row.id' : 'row.projectId';
 	const rowProjExpr = rowProjectExpr(propTypes, sampleRow, projectIdExpr);
@@ -78,7 +79,10 @@ export function renderFirstArraySection(
 	for (const r of nonCrumbRoutes.filter((x) => /:[A-Za-z]\w*/.test(x.route ?? x.step))) {
 		inner.push(`<a href=${expandRouteHref(r.route ?? r.step, rowProjExpr, rowIdExpr)}>${r.label || 'Open'}</a>`);
 	}
-	return `<div data-field="${firstArrayProp}">{#each ${firstArrayProp} as row}${inner.join('\n')}{/each}</div>`;
+	const body = filterMatchField
+		? `{#if !localState || row.${filterMatchField} === localState}${inner.join('\n')}{/if}`
+		: inner.join('\n');
+	return `<div data-field="${firstArrayProp}">{#each ${firstArrayProp} as row}${body}{/each}</div>`;
 }
 
 export function renderRemainingField(fp: string, vals: unknown[], usesTimeLabel: { value: boolean }): string {
