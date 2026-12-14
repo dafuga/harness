@@ -264,14 +264,14 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 				{
 					selector: '.status-line .status-computers',
 					kind: 'meta',
-					label: 'Separate item with spacing or middot separator (e.g. 1 linked computer: Example Mac)',
+					label: 'Separate item with · separator (e.g. 1 linked computer: Mac)',
 					source: 'computers[0].name',
 					emptyText: 'No linked computers'
 				},
 				{
 					selector: '.status-line .status-quota',
 					kind: 'meta',
-					label: 'Separate item with provider + remaining % (e.g. Claude: 71% left; never raw subscription.id)',
+					label: 'Provider + % left (e.g. Claude: 71% left; never raw id)',
 					source: 'quota[0].provider + quota[0].limits[0].left',
 					formatter: 'capitalizeProviderPercentLeft',
 					emptyText: 'No quota data'
@@ -282,14 +282,14 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 	if (target === 'HubSettingsPage' && pageComp) {
 		out.push({
 			component: pageComp,
-			containerSelector: 'section.card (width:100%; max-width:880px; never shrink-to-content)',
+			containerSelector: 'section.card (width:100%; max-width:880px)',
 			slots: [
 				{ selector: '.row-account .row-value', kind: 'body', label: 'Account', source: 'session.actor.name' },
 				{ selector: 'button#pg-sign-out', kind: 'button', label: 'Sign out', source: 'fixed:Sign out' },
 				{
 					selector: '.row-devices .row-value',
 					kind: 'date',
-					label: 'Devices (one empty sentence only when empty)',
+					label: 'Devices (one empty sentence only)',
 					source: 'devices[0].lastSeenAt',
 					formatter: 'timeLabel',
 					emptyText: 'No linked devices yet.'
@@ -297,14 +297,14 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 				{
 					selector: '.row-computers .row-value',
 					kind: 'meta',
-					label: 'Computers (one empty sentence only when empty)',
+					label: 'Computers (one empty sentence only)',
 					source: 'computers[0].name',
 					emptyText: 'No linked computers yet.'
 				},
 				{
 					selector: '.row-usage .row-value',
 					kind: 'meta',
-					label: 'Usage (provider + remaining %, e.g. Claude: 71% left; never raw subscription-1; one empty sentence only)',
+					label: 'Usage: Provider + % left (never subscription-1; 1 empty line)',
 					source: 'quota[0].provider + quota[0].limits[0].left',
 					formatter: 'capitalizeProviderPercentLeft',
 					emptyText: 'No usage data yet.'
@@ -312,7 +312,7 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 				{
 					selector: '.row-projects .row-value',
 					kind: 'date',
-					label: 'Projects (one empty sentence only when empty)',
+					label: 'Projects (one empty sentence only)',
 					source: 'projects[0].updatedAt',
 					formatter: 'timeLabel',
 					emptyText: 'No projects yet.'
