@@ -21,6 +21,8 @@ export interface TrackerRecoveryFailure {
 export interface TrackerRecoveryState {
 	failures: number;
 	restarted_at?: number;
+	/** Restarts since the service last answered a status call. */
+	unanswered_restarts: number;
 	/** Restart records still waiting for an answering service. */
 	notes: string[];
 }

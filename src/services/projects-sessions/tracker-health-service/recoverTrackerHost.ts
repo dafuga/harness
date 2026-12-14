@@ -18,12 +18,15 @@ const failuresBeforeRestart = 2;
 const statusDeadline = 45_000;
 /** The shortest time between restarts. A restart rarely fixes a stall at once, so it waits longer. */
 const restartGap = { unanswered: 120_000, dispatch: 900_000 };
+/** A cold start on a starved computer can outlast the gap, so repeated restarts wait longer. */
+const longestUnansweredGap = 1_800_000;
 /** The standing item that collects every self-recovery restart. */
 const incidentNotes = '/items/thxahbtr5k/note';
 
 const stateSchema = z.object({
 	failures: z.number().default(0),
 	restarted_at: z.number().optional(),
+	unanswered_restarts: z.number().default(0),
 	notes: z.array(z.string()).default([])
 });
 
@@ -36,7 +39,10 @@ export async function recoverTrackerHost(
 	const path = join(dirname(config.database), 'tracker-recovery.json');
 	const state = readState(path);
 	const failure = await probe(config, now);
-	if (failure?.kind !== 'unanswered') await sendNotes(config, state);
+	if (failure?.kind !== 'unanswered') {
+		state.unanswered_restarts = 0;
+		await sendNotes(config, state);
+	}
 	state.failures = failure ? state.failures + 1 : 0;
 	const check = { node: config.node, now, restart: () => ports.restart() };
 	const restarted = failure ? await restartIfDue(check, state, failure) : false;
@@ -63,7 +69,8 @@ async function restartIfDue(
 ): Promise<boolean> {
 	const { node, now } = check;
 	if (state.failures < failuresBeforeRestart) return false;
-	if (state.restarted_at !== undefined && now - state.restarted_at < restartGap[kind]) return false;
+	if (state.restarted_at !== undefined && now - state.restarted_at < gapFor(kind, state))
+		return false;
 	const restarted = await check.restart();
 	const action = restarted
 		? 'restarted the Tracker service'
@@ -72,9 +79,16 @@ async function restartIfDue(
 	state.notes = [...state.notes, note].slice(-20);
 	if (restarted) {
 		state.restarted_at = now;
+		if (kind === 'unanswered') state.unanswered_restarts += 1;
 		state.failures = 0;
 	}
 	return restarted;
+}
+
+/** Each restart since the service last answered doubles the wait before the next one. */
+function gapFor(kind: TrackerRecoveryFailure['kind'], state: TrackerRecoveryState): number {
+	if (kind === 'dispatch') return restartGap.dispatch;
+	return Math.min(restartGap.unanswered * 2 ** state.unanswered_restarts, longestUnansweredGap);
 }
 
 /** A note the service does not accept stays queued for a later check. */
@@ -94,7 +108,7 @@ function readState(path: string): TrackerRecoveryState {
 	try {
 		return stateSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
 	} catch {
-		return { failures: 0, notes: [] };
+		return { failures: 0, unanswered_restarts: 0, notes: [] };
 	}
 }
 
