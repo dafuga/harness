@@ -11,6 +11,7 @@ import {
 	DEFAULT_TEST_FACTORY_MAX_MODEL,
 	testFactoryChecks
 } from '../scripts/shared-checks/checkTestFactory';
+import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import type {
 	FactoryRunOptions,
 	FactoryRunReceipt
@@ -200,7 +201,9 @@ test('runTestFactoryGate enforces Ember maxModel, budget cap, and fail-closed gu
 		root: process.cwd(),
 		factories: ['UIDesignFactory'],
 		modes: ['mock'],
-		runFactoryFn: async (_, { outsideAdapter, inputs }) => {
+		runFactoryFn: async (name, opts) => {
+			if (name !== 'TestFactory') return runFactory(name, opts);
+			const { outsideAdapter, inputs } = opts;
 			const target = await outsideAdapter!('run-target-factory', 'run', {
 				name: 'UIDesignFactory',
 				inputs: inputs?.sampleInput
@@ -223,7 +226,9 @@ test('mock gate merges shared HomeFactory trackerOverview samples across consume
 		root: process.cwd(),
 		factories: ['HomeFactory'],
 		modes: ['mock'],
-		runFactoryFn: async (_, { outsideAdapter, inputs }) => {
+		runFactoryFn: async (name, opts) => {
+			if (name !== 'TestFactory') return runFactory(name, opts);
+			const { outsideAdapter, inputs } = opts;
 			const sample = inputs?.sampleInput as Record<string, Record<string, unknown>> | undefined;
 			const overview = sample?.trackerOverview;
 			const sections = Array.isArray(overview?.sections) ? overview.sections : [];

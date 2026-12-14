@@ -121,19 +121,41 @@ describe('NeedsYouAnswer 024407 regression: rejected/0 passes, rejected/2 refuse
 		}
 	});
 
-	it('repairUiCode keeps the strictly best round instead of replacing it on a tie', async () => {
+	it('repairUiCode keeps the older round on an equal-count tie when prior faults were not all fixed', async () => {
 		const prompts: string[] = [];
 		await repairUiCode(
 			'BASE',
 			async (prompt, attempt) => {
 				prompts.push(prompt);
 				if (attempt === 0) return { output: { 'ui-part-code': 'ROUND0_GOOD' }, issues: ['err1'] };
-				if (attempt === 1) return { output: { 'ui-part-code': 'ROUND1_REGRESSED' }, issues: ['err2'] };
+				if (attempt === 1) return { output: { 'ui-part-code': 'ROUND1_REGRESSED' }, issues: ['err1'] };
 				return { output: { 'ui-part-code': 'ROUND2_PASS' }, issues: [] };
 			},
 			2
 		);
 		expect(prompts[2]).toContain('ROUND0_GOOD');
 		expect(prompts[2]).not.toContain('ROUND1_REGRESSED');
+	});
+
+	it('repairUiCode advances to the newest code when each single-fault attempt fixes the prior fault', async () => {
+		const prompts: string[] = [];
+		const res = await repairUiCode(
+			'BASE',
+			async (prompt, attempt) => {
+				prompts.push(prompt);
+				if (attempt === 0) return { output: { 'ui-part-code': 'CODE_ROUND0' }, issues: ['fault-A'] };
+				if (attempt === 1) return { output: { 'ui-part-code': 'CODE_ROUND1' }, issues: ['fault-B'] };
+				if (attempt === 2) return { output: { 'ui-part-code': 'CODE_ROUND2' }, issues: ['fault-C'] };
+				return { output: { 'ui-part-code': 'CODE_CLEAN' }, issues: [] };
+			},
+			2
+		);
+		expect(res.issues).toEqual([]);
+		expect(res.output).toEqual({ 'ui-part-code': 'CODE_CLEAN' });
+		expect(prompts[1]).toContain('CODE_ROUND0');
+		expect(prompts[2]).toContain('CODE_ROUND1');
+		expect(prompts[2]).not.toContain('CODE_ROUND0');
+		expect(prompts[3]).toContain('CODE_ROUND2');
+		expect(prompts[3]).not.toContain('CODE_ROUND1');
 	});
 });
