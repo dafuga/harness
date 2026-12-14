@@ -131,6 +131,39 @@ test('trackerLandingGit rejects routed remote receipt when tree or base does not
 	}
 });
 
+test('direct TestFactory evidence must be complete and match the Git candidate', async () => {
+	const fx = routingFixture(() => ({}));
+	const previousPath = process.env.PATH ?? '';
+	process.env.PATH = `${fx.bin}:${previousPath}`;
+	try {
+		const landing = trackerLandingGit(fx.repo, new AbortController().signal);
+		const revision = { base: fx.base, head: fx.head, tree: fx.tree };
+		const result = { factory: 'DesignFactory', mode: 'mock', passed: true, paidCalls: 0 };
+		const receipt = { revision, passed: true, results: [result] };
+		for (const response of [
+			{ ...receipt, results: [] },
+			{ ...receipt, results: [{ ...result, passed: false }] },
+			{ ...receipt, results: [{ ...result, paidCalls: 1 }] },
+			{ ...receipt, revision: { ...revision, tree: 'f'.repeat(40) } },
+			{ ...receipt, revision: { ...revision, head: fx.base } },
+			{ ...receipt, revision: { ...revision, base: fx.head } }
+		]) {
+			writeExecutable(
+				join(fx.bin, 'bun'),
+				`#!/bin/sh\nprintf '%s\n' '${JSON.stringify(response)}'\n`
+			);
+			await expect(landing.checkFactories(fx.base, fx.head)).rejects.toThrow(/TestFactory receipt/);
+		}
+		writeExecutable(join(fx.bin, 'bun'), `#!/bin/sh\nprintf '%s\n' '${JSON.stringify(receipt)}'\n`);
+		await expect(landing.checkFactories(fx.base, fx.head)).resolves.toEqual([
+			'test-factory:DesignFactory:mock'
+		]);
+	} finally {
+		process.env.PATH = previousPath;
+		rmSync(fx.folder, { recursive: true, force: true });
+	}
+});
+
 function remoteWorktreeFixture() {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-land-remote-deps-'));
 	const depDir = join(folder, 'local-dep');
