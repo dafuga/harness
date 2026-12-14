@@ -34,6 +34,8 @@ export type RenderedDomSnapshot = {
 	lowContrastControls?: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }>;
 	narrowWrappedTexts?: Array<{ el: string; text: string; width: number; lines: number; fontSize: number }>;
 	invalidHrefs?: Array<{ text: string; href: string }>;
+	bodyFontFamily?: string;
+	unresolvedHxTokens?: string[];
 };
 
 export type EyeReviewExpectation = {
@@ -337,6 +339,16 @@ export function auditRenderedDomIssues(
 			`Unresolved template or invalid href on link "${bad.text.slice(0, 30)}" (href="${bad.href}"); bind real record IDs instead of literal :param, undefined, or null`
 		);
 	}
+	if (snap.bodyFontFamily && /\btimes(?:\s+new\s+roman)?\b|^serif$/i.test(snap.bodyFontFamily.trim())) {
+		issues.push(
+			`Missing Hub app stylesheet: body text rendered with browser default serif font ("${snap.bodyFontFamily}") instead of the shared app sans-serif font`
+		);
+	}
+	if (snap.unresolvedHxTokens?.length) {
+		issues.push(
+			`Missing Hub app stylesheet or unresolved design tokens (${snap.unresolvedHxTokens.slice(0, 4).join(', ')})`
+		);
+	}
 	issues.push(...countAndGapIssues(snap, spec));
 	issues.push(...sectionIssues(snap, spec));
 	issues.push(...headingAlignmentIssues(snap, spec));
@@ -503,7 +515,7 @@ export async function collectRenderedDomSnapshot(
 				const headingBottom = Math.max(h1r.bottom, hbr.bottom);
 				const belowCandidates = Array.from(
 					root.querySelectorAll(
-						'article,.hx-card,.ny-tile,.card,[data-card],ul,ol,.grid,.ny-grid,.hx-notice,[role="status"],[role="alert"],section,form,dl,table,p'
+						'article,.hx-card,.ny-tile,.card,[data-card],ul,ol,.grid,.ny-grid,.hx-notice,.empty,.empty-state,[data-empty],[role="status"],[role="alert"],section,form,dl,table,p'
 					)
 				)
 					.filter((el) => {
@@ -788,6 +800,22 @@ export async function collectRenderedDomSnapshot(
 					if (invalidHrefs.length >= 4) break;
 				}
 			}
+			const bodyFontFamily = getComputedStyle(root).fontFamily || getComputedStyle(document.body).fontFamily || '';
+			const usedHxTokens = new Set<string>();
+			for (const styleEl of Array.from(document.querySelectorAll('style'))) {
+				if (styleEl.hasAttribute('data-hub-theme')) continue;
+				const cssText = styleEl.textContent ?? '';
+				for (const m of cssText.matchAll(/var\(\s*(--hx-[a-z0-9-]+)\b/gi)) {
+					usedHxTokens.add(m[1]);
+				}
+			}
+			const rootStyleForTokens = getComputedStyle(root);
+			const docStyleForTokens = getComputedStyle(document.documentElement);
+			const unresolvedHxTokens = [...usedHxTokens].filter(
+				(tok) =>
+					!rootStyleForTokens.getPropertyValue(tok).trim() &&
+					!docStyleForTokens.getPropertyValue(tok).trim()
+			);
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -818,7 +846,9 @@ export async function collectRenderedDomSnapshot(
 				rootBoxStyle: { paddingTop, marginTop, verticallyCentered },
 				lowContrastControls,
 				narrowWrappedTexts,
-				invalidHrefs
+				invalidHrefs,
+				bodyFontFamily,
+				unresolvedHxTokens
 			};
 		},
 		{ partName: part, shell: isShell }

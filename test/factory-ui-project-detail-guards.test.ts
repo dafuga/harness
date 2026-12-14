@@ -7,6 +7,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { uiPartMount } from '../src/commands/development-tooling/factory-command/factoryRunUiFixtureMount';
 import { computeVisualFixtureSha256 } from '../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture';
+import { pageRoot } from '../src/commands/development-tooling/factory-command/factoryUiPageSlot';
 import { propShapesPromptSection } from '../src/commands/development-tooling/factory-command/uiWiringPropShapes';
 import { checkStateFixturePropTypes } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 
@@ -222,6 +223,46 @@ test('Scheduled 014319 phone bad case: Range.getClientRects catches text painted
 			state: 'populated'
 		});
 		expect(issues.some((i) => i.includes('overflow/clip outside card'))).toBe(true);
+	} finally {
+		await context.close();
+	}
+});
+
+test('Explorer and src/pages Hub pages get pageRoot/Hub stylesheet and missing stylesheet fails hard check (ProjectPages, ProjectParts, ProjectComponents, NeedsYouList)', async () => {
+	expect(pageRoot('ProjectPages', 'src/pages/ProjectPages.svelte')).toBe('ProjectPages');
+	expect(pageRoot('ProjectParts', 'src/pages/ProjectParts.svelte')).toBe('ProjectParts');
+	expect(pageRoot('ProjectComponents', 'src/pages/ProjectComponents.svelte')).toBe('ProjectComponents');
+	expect(pageRoot('HubNeedsYouListPage', 'src/pages/HubNeedsYouListPage.svelte')).toBe('NeedsYouList');
+
+	const unstyledHtml = `<!doctype html><html><head><style>
+		main { background: var(--hx-color-background); color: var(--hx-color-text); font-family: Times; }
+		.card { background: var(--hx-color-surface-card); }
+	</style></head><body>
+		<main data-part="HubNeedsYouListPage">
+			<h1>Needs you</h1>
+			<article class="card"><h2>Approve deploy</h2></article>
+		</main>
+	</body></html>`;
+	const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+	await context.route('**/*', (route) => {
+		const url = new URL(route.request().url());
+		if (url.origin === ORIGIN && url.pathname === '/') {
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: unstyledHtml });
+		}
+		return route.abort();
+	});
+	const page = await context.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+		const snap = await collectRenderedDomSnapshot(page, 'HubNeedsYouListPage', false);
+		const issues = auditRenderedDomIssues(snap, {
+			expectedSections: [],
+			componentKind: 'page',
+			state: 'populated'
+		});
+		expect(issues.some((i) => i.includes('Missing Hub app stylesheet'))).toBe(true);
+		expect(issues.some((i) => i.includes('unresolved design tokens'))).toBe(true);
 	} finally {
 		await context.close();
 	}

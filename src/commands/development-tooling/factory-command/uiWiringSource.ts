@@ -223,7 +223,25 @@ function matchFormatTimeImport(s: ts.ImportDeclaration): string[] | undefined {
 	return out;
 }
 
-function declared(source: string, path: string, target: string, allowDefaults = false, shell = false) {
+function planNeedsLocalUiState(plan: z.infer<typeof wiring>, path: string): boolean {
+	return plan.bindings.some(
+		(b) =>
+			b.component === path &&
+			((b.kind === 'action' &&
+				(b.factory === 'ui-local' ||
+					/^(?:toggle|expand|collapse|all|tracker|claude|pending|history|submitAnswer)/i.test(b.prop))) ||
+				(b.kind === 'field' && /^(?:options|confirm)$/i.test(b.prop)))
+	);
+}
+
+function declared(
+	source: string,
+	path: string,
+	target: string,
+	allowDefaults = false,
+	shell = false,
+	allowPlannedLocalState = false
+) {
 	const file = uiInstance(source);
 	const allowed = approvedCatalogComponents(target);
 	const imported = new Map<string, string>();
@@ -404,13 +422,14 @@ function safeRowActionCall(
 		(arg.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
 		eachVars.has(String((arg.object as Record<string, unknown>).name ?? '')) &&
 		(arg.property as Record<string, unknown> | undefined)?.type === 'Identifier' &&
-		(arg.property as Record<string, unknown>).name === 'id';
+		/^(?:id|[a-z]+Id)$/i.test(String((arg.property as Record<string, unknown>).name ?? ''));
 	return isRow || isRowId ? { arrow, call } : undefined;
 }
 function collectSafeRowActions(
 	fragment: AST.Fragment,
 	expected: Set<string>,
-	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object> }
+	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object> },
+	seedVars: ReadonlySet<string> = new Set()
 ) {
 	const visit = (value: unknown, eachVars: Set<string>) => {
 		if (!value || typeof value !== 'object') return;
@@ -450,7 +469,7 @@ function collectSafeRowActions(
 		for (const [k, item] of Object.entries(node))
 			if (!['loc', 'metadata', 'parent'].includes(k)) visit(item, eachVars);
 	};
-	visit(fragment, new Set());
+	visit(fragment, new Set(seedVars));
 }
 function wiredEvent(
 	action: string,
@@ -694,6 +713,18 @@ function checkDesignStyling(
 	const isPageComponent = !isShellPath(context.path) && context.path.includes('/pages/');
 	if (isPageComponent && doc.css?.content.styles.trim()) {
 		checkPageRootStaticCss(doc.css.content.styles, source, issues);
+	}
+	if (!isShellPath(context.path) && doc.css?.content.styles.trim()) {
+		const redefined = [
+			...new Set(
+				[...doc.css.content.styles.matchAll(/(--hx-[a-z0-9-]+)\s*:/gi)].map((m) => m[1])
+			)
+		];
+		if (redefined.length) {
+			issues.push(
+				`Component redefines shared app tokens (${redefined.slice(0, 4).join(', ')}) in <style>; never redefine --hx-* tokens or literal colors for them — inherit them from the shared Hub stylesheet`
+			);
+		}
 	}
 	const classes = designClasses(context.plan);
 	if (classes.length && !classes.some((cls) => new RegExp(`\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source))) {

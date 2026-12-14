@@ -195,7 +195,12 @@ async function observe(
 			if (mount && !part.endsWith('Shell') && !isVaultClearance(part, mount.target))
 				await verifyPageContent(page, part, width, mount);
 			const isHeading = part.endsWith('Heading');
-			const isPage = !isHeading && (part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target)));
+			const isPage =
+				!isHeading &&
+				(part.endsWith('Page') ||
+					/^Project[A-Z]/.test(part) ||
+					Boolean(mount?.target?.includes('/pages/')) ||
+					(Boolean(mount) && !isVaultClearance(part, mount!.target)));
 			const isChildComponent =
 				!isHeading && !isPage && !part.endsWith('Shell') && !isVaultClearance(part, mount?.target ?? '');
 			if ((isHeading || isPage || isChildComponent || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {

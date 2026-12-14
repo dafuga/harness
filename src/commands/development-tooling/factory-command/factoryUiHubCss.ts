@@ -6,9 +6,10 @@ import { hubCascade, sharedHub, styleFiles } from './factoryUiStylesheet';
 
 const hub = 'packages/hub/src/';
 const hubPath = /^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
-const builtHubPage = /^packages\/reports\/src\/built\/pages\/Hub[A-Z]\w*Page\.svelte$/;
+const builtHubPage =
+	/^(?:packages\/(?:reports|hub)\/src\/built\/pages\/|src\/pages\/)(?:Hub|Project)[A-Z]\w*\.svelte$/;
 const builtHubPart =
-	/^packages\/reports\/src\/built\/components\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+	/^(?:packages\/reports\/src\/built\/components\/|src\/components\/)(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
 
 function isBuiltHub(path: string) {
 	return builtHubPage.test(path) || builtHubPart.test(path);

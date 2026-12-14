@@ -17,16 +17,22 @@ function requireSlot(valid: unknown): asserts valid {
 
 // The plan may list a tile first. Only the exact committed page entry can opt in.
 export function pageRoot(name: string | undefined, path: string) {
-	const built = /^packages\/(?:hub|reports)\/src\/built\/pages\/Hub([A-Z]\w*)Page\.svelte$/.exec(
-		path
-	);
+	const built =
+		/^(?:packages\/(?:hub|reports)\/src\/built\/pages\/|src\/pages\/)Hub([A-Z]\w*)Page\.svelte$/.exec(
+			path
+		);
+	const explorer =
+		/^(?:packages\/(?:hub|reports)\/src\/built\/pages\/|src\/pages\/)(Project[A-Z]\w*)\.svelte$/.exec(
+			path
+		);
 	if (
 		!built &&
+		!explorer &&
 		path !== shared + 'HubHomeDashboard.svelte' &&
 		path !== hub + 'components/projects-sessions/VaultView.svelte'
 	)
 		return undefined;
-	const expected = built?.[1] ?? (path.startsWith(shared) ? 'Home' : 'Vault');
+	const expected = built?.[1] ?? explorer?.[1] ?? (path.startsWith(shared) ? 'Home' : 'Vault');
 	const allowed = built ? [expected, 'Hub' + expected + 'Page'] : [expected];
 	requireSlot(typeof name === 'string' && allowed.includes(name));
 	return expected;
