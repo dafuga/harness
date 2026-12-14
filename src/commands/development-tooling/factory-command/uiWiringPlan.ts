@@ -38,14 +38,27 @@ const binding = z.object({
 	factory: label, step: label, port: label, route: label.optional(), apiRequest: label.optional()
 });
 const stateReach = z.strictObject({
-	steps: z.array(z.strictObject({ click: label })).min(1).max(12),
-	stub: z
+	clicks: z
+		.array(
+			z.strictObject({
+				selector: label,
+				nth: z.number().int().min(0).max(50).optional(),
+				doubleClick: z.boolean().optional()
+			})
+		)
+		.min(1)
+		.max(12),
+	action: z
 		.strictObject({
-			action: identifier,
-			outcome: z.enum(['pending', 'resolve', 'reject']),
-			error: label.optional()
+			prop: identifier,
+			outcome: z.enum(['pending', 'resolves', 'rejects']),
+			resolveValue: z.json().optional(),
+			rejectMessage: label.optional()
 		})
-		.optional()
+		.optional(),
+	expectedActionCalls: z.number().int().min(0).max(20).optional(),
+	expectedPayloadKeys: z.array(identifier).max(20).optional(),
+	expectDisabledBefore: z.array(label).max(12).optional()
 });
 const state = z.union([
 	z.strictObject({
