@@ -17,12 +17,13 @@ import {
 	statSync,
 	writeFileSync
 } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, basename } from 'node:path';
 import sharp from 'sharp';
 import { compile } from 'svelte/compiler';
 import { loadChromium } from '../../../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import { uiRuntime } from '../../../src/commands/development-tooling/factory-command/factoryRunUiRuntime';
 import { addReusedPlanModules } from '../../../src/commands/development-tooling/factory-command/factoryRunUiReusedModules';
+import { collectReceiptPathsUnder, parseVerifiedReceipt } from '../../../src/commands/development-tooling/factory-command/v7PreviewReceipt';
 
 export type PartPreviewManifestEntry = {
 	scenario: string;
@@ -244,13 +245,33 @@ async function renderComponentClipsFromAcceptedPages(
 		for (const { build, receiptSha256, components } of byPageDir.values()) {
 			const stdoutPath = join(build.pageDir, 'stdout.json');
 			const wiringPath = join(build.pageDir, 'ui-wiring.json');
-			if (!existsSync(stdoutPath) || !existsSync(wiringPath)) continue;
-			const out = JSON.parse(readFileSync(stdoutPath, 'utf8'));
-			const modAct = [...(out.actions ?? [])]
-				.reverse()
-				.find((a: { stepId?: string; request?: { part?: string } }) => a.stepId === 'run-module-unit-tests' && a.request?.part);
-			if (!modAct) continue;
-			const files: Array<{ path: string; content: string }> = JSON.parse(modAct.request.part).files ?? [];
+			if (!existsSync(wiringPath)) continue;
+			const out = existsSync(stdoutPath) ? JSON.parse(readFileSync(stdoutPath, 'utf8')) : {};
+			let files: Array<{ path: string; content: string }> = [];
+			const candidatePaths = collectReceiptPathsUnder(build.pageDir);
+			const passedReceipts = candidatePaths
+				.map((p) => {
+					try {
+						return parseVerifiedReceipt(build.pageKey, p, build.runId, true);
+					} catch {
+						return null;
+					}
+				})
+				.filter((r): r is NonNullable<typeof r> => Boolean(r))
+				.sort((a, b) => b.mtimeMs - a.mtimeMs);
+			const chosen =
+				(build.commit
+					? passedReceipts.find((r) => r.codeSha256.toLowerCase().startsWith(build.commit!.toLowerCase()))
+					: null) ?? passedReceipts[0];
+			if (chosen?.files?.length) {
+				files = chosen.files;
+			} else {
+				const modAct = [...(out.actions ?? [])]
+					.reverse()
+					.find((a: { stepId?: string; request?: { part?: string } }) => a.stepId === 'run-module-unit-tests' && a.request?.part);
+				if (!modAct) continue;
+				files = JSON.parse(modAct.request.part).files ?? [];
+			}
 			const pageFile =
 				files.find((f) => f.path.includes('/pages/')) ??
 				files.find((f) => /Page\.svelte$/.test(f.path)) ??
@@ -467,15 +488,42 @@ export async function collectPartPreviews(
 
 	// 1. Accepted pages (cropped to content block + 32px air; HubPagesShell keeps whole page)
 	for (const build of accepted.values()) {
-		const recPath = join(build.pageDir, 'run-receipt.json');
-		if (!existsSync(recPath)) continue;
-		const recRaw = readFileSync(recPath);
-		const rec = JSON.parse(recRaw.toString('utf8')) as { status?: string; commit?: string; landedCommit?: string };
-		if (rec.status !== 'passed') continue;
-		const receiptSha256 = sha256(recRaw);
-		const commit = build.commit ?? rec.landedCommit ?? rec.commit;
-		const proofDir = join(build.pageDir, 'proof-artifacts');
-		if (!existsSync(proofDir)) continue;
+		const candidatePaths = collectReceiptPathsUnder(build.pageDir);
+		const passedCandidates = candidatePaths
+			.map((p) => {
+				try {
+					const rawBytes = readFileSync(p);
+					const parsed = JSON.parse(rawBytes.toString('utf8')) as { status?: string; commit?: string; landedCommit?: string };
+					if (parsed.status !== 'passed') return null;
+					const verified = parseVerifiedReceipt(build.pageKey, p, build.runId, true);
+					return { path: p, rawBytes, parsed, verified, mtimeMs: statSync(p).mtimeMs };
+				} catch {
+					return null;
+				}
+			})
+			.filter((x): x is NonNullable<typeof x> => Boolean(x))
+			.sort((a, b) => b.mtimeMs - a.mtimeMs);
+		const chosen =
+			(build.commit
+				? passedCandidates.find((c) => c.verified?.codeSha256.toLowerCase().startsWith(build.commit!.toLowerCase()))
+				: null) ?? passedCandidates[0];
+		if (!chosen) continue;
+		const receiptSha256 = sha256(chosen.rawBytes);
+		const commit = build.commit ?? chosen.parsed.landedCommit ?? chosen.parsed.commit;
+		let proofDir = '';
+		let curDir = dirname(chosen.path);
+		while (true) {
+			const candidate = join(curDir, 'proof-artifacts');
+			if (existsSync(candidate)) {
+				proofDir = candidate;
+				break;
+			}
+			if (!basename(curDir).startsWith('resume-')) break;
+			const parent = dirname(curDir);
+			if (parent === curDir) break;
+			curDir = parent;
+		}
+		if (!proofDir || !existsSync(proofDir)) continue;
 
 		for (const part of readdirSync(proofDir).sort()) {
 			if (/Factory$/i.test(part)) continue;

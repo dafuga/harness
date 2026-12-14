@@ -719,6 +719,25 @@ async function runAcceptance(args: CliArgs) {
 				for (const vp of VIEWPORTS) {
 					failures.push(...(await checkViewportLayoutAndButtons(page, concreteRoute, vp)));
 					failures.push(...(await checkOverlayClearance(page, concreteRoute, vp)));
+					await page.evaluate(async () => {
+						const imgs = Array.from(document.querySelectorAll('img'));
+						for (const img of imgs) {
+							if (img.loading === 'lazy') img.loading = 'eager';
+						}
+						await Promise.all(
+							imgs.map(
+								(img) =>
+									img.complete
+										? img.decode?.().catch(() => undefined)
+										: new Promise<void>((resolve) => {
+												const done = () => resolve();
+												img.addEventListener('load', done, { once: true });
+												img.addEventListener('error', done, { once: true });
+												setTimeout(done, 2500);
+											})
+							)
+						);
+					});
 					if (picturesDir) {
 						const file = join(picturesDir, `${spec.page}-${vp.width}.png`);
 						await page.screenshot({ path: file, animations: 'disabled' });
