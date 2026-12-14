@@ -8,13 +8,14 @@ import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { uiModuleCheckIssues } from './moduleUnitTestUiCheck';
 import { uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
 import { resolveBuildFileContract } from './uiWiringBuildFiles';
+import { checkPlanReusesExistingParts } from './uiWiringReusableParts';
 import { uiProps } from './factoryUiProps';
 import { siblingPath, typeResolver } from './factoryRunUiTargetApiGit';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { validateUiBuildRequestShape } from './factoryRunUiTargets';
 import { privacyIssuesInPlan } from './uiWiringPrivacyCheck';
-import { collectCountParityIssues } from './uiWiringCountParity';
+import { collectCountParityIssues, collectWiringConsistencyIssues } from './uiWiringCountParity';
 import type { PinPreflightParams, PinPreflightResult, PlanShape } from './uiWiringPinPreflight.types';
 import { synthesizeCanonicalSvelteBundle } from './uiWiringPinPreflightSynth';
 import { checkDemandedFixtureProps, checkMinimalSamplePreflight } from './uiWiringPinPreflightChecks';
@@ -195,8 +196,10 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 	const issues: string[] = [
 		...validateApprovedPlanShape(plan, params),
 		...checkExistingTargetContracts(plan, params, reusedPaths),
+		...checkPlanReusesExistingParts(params.root, plan, reusedPaths, params.approvedPlan),
 		...privacyIssuesInPlan(plan, { root: params.root }),
 		...collectCountParityIssues(plan),
+		...collectWiringConsistencyIssues(plan),
 		...checkDemandedFixtureProps(plan),
 		...checkMinimalSamplePreflight(plan, params, pinnedCatalogProps, reusedPaths),
 		...verifyUi(plan as Parameters<typeof verifyUi>[0], bundleJson, undefined, pinnedCatalogProps, reusedPaths),

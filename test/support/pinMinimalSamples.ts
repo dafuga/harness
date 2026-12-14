@@ -308,7 +308,7 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 		{/if}
 		{@render children?.()}
 	</main>
-	<button id="chief-btn" class="chief-btn" type="button" data-action="openDock" onclick={openDock}>
+	<button id="chief-btn" class="chief-btn" type="button" data-action="openDock" aria-label={"Open chat with " + agentName} onclick={openDock}>
 		<span class="dock-label" data-field="agentName">{agentName}</span>
 		{#if unread > 0}<span class="dock-unread" data-field="unread">{unread}</span>{/if}
 	</button>

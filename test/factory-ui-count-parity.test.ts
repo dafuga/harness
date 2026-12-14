@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { collectCountParityIssues } from '../src/commands/development-tooling/factory-command/uiWiringCountParity';
+import { collectCountParityIssues, collectWiringConsistencyIssues } from '../src/commands/development-tooling/factory-command/uiWiringCountParity';
 
 describe('uiWiringCountParity preflight rule', () => {
 	test('rejects "3 options" when fixtureProps only has 2 options', () => {
@@ -71,5 +71,30 @@ describe('uiWiringCountParity preflight rule', () => {
 			]
 		});
 		expect(issues).toEqual([]);
+	});
+
+	test('collectWiringConsistencyIssues rejects duplicate actions on one selector, missing inventory actions, and fixed agent names in labels/steps/ports', () => {
+		const badPlan = {
+			target: 'HubPagesShell',
+			bindings: [
+				{ kind: 'action', selector: 'button#chief-btn.chief-btn', label: 'Open chat dock', component: 'HubPagesShell.svelte', prop: 'openDock', factory: 'ui-local', step: 'openDock', port: 'openDock' }
+			],
+			inventory: [
+				{ kind: 'action', selector: 'button#chief-btn.chief-btn', label: 'Chief of Staff' },
+				{ kind: 'action', selector: 'button#ghost', label: 'Ghost action' }
+			],
+			views: [
+				{
+					viewport: 'desktop',
+					callouts: [{ kind: 'action', selector: 'button#chief-btn.chief-btn', label: 'Chief of Staff', prop: 'chiefOfStaff', step: 'chiefOfStaff', port: 'chiefOfStaff' }]
+				}
+			],
+			states: []
+		};
+		const issues = collectWiringConsistencyIssues(badPlan as never);
+		expect(issues.some((i) => /multiple actions: chiefOfStaff, openDock/.test(i))).toBe(true);
+		expect(issues.some((i) => /Inventory action "button#ghost"/.test(i))).toBe(true);
+		expect(issues.some((i) => /Fixed agent name "Chief of Staff"/.test(i))).toBe(true);
+		expect(issues.some((i) => /Fixed agent name "chiefOfStaff"/.test(i))).toBe(true);
 	});
 });

@@ -25,6 +25,7 @@ import { draftEditorDefaultBindings, draftEditorStates, isDraftEditorTarget } fr
 import { agentChatDefaultBindings, agentChatStates, isAgentChatTarget } from './uiWiringAgentChatStates';
 import { isSessionCardTarget, sessionCardDefaultBindings, sessionCardName, sessionCardStates } from './uiWiringSessionCardStates';
 import { chatBlockDefaultBindings, chatBlockName, chatBlockStates } from './uiWiringChatSharedStates';
+import { syncInventoryAndCalloutsFromBindings } from './uiWiringCountParity';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -161,7 +162,8 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			};
 		});
 	}
-	const changed = bindRes.changed || designRes.changed || stateRes.changed || cleaned.changed || withParams.changed || filterChanged;
+	const synced = syncInventoryAndCalloutsFromBindings(finalPlan);
+	const changed = bindRes.changed || designRes.changed || stateRes.changed || cleaned.changed || withParams.changed || filterChanged || synced;
 	return { plan: finalPlan, changed };
 }
 

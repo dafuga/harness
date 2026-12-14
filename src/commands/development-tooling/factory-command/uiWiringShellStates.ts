@@ -159,6 +159,8 @@ export function hubPagesShellStates(): StateLike[] {
 				[SHELL_COMP]: { ...SAMPLE_BASE, sampleMode: false, staleNotice: 'Shown as of 10:15. Your Mac did not answer just now.' }
 			}
 		},
+		{ name: 'agentChiefName', when: 'Selected dock agent happens to be named Chief of Staff (ordinary data value)', shows: 'Dark chat dock button renders "Chief of Staff" from agentName with aria-label="Open chat with Chief of Staff".', fixtureProps: { [SHELL_COMP]: { ...SAMPLE_BASE, agentName: 'Chief of Staff', unread: 1 } } },
+		{ name: 'longAgentName', when: 'Long agent name on 320px/390px narrow viewport', shows: 'Dock button truncates long agentName cleanly without overflowing; topbar Personal and Feedback have zero overlap at 320px.', fixtureProps: { [SHELL_COMP]: { ...SAMPLE_BASE, agentName: 'Release Engineering Coordinator', unread: 12 } } },
 		{ name: 'loading', notApplicable: NOT_APPLICABLE_REASON },
 		{ name: 'empty', notApplicable: NOT_APPLICABLE_REASON },
 		{ name: 'error', notApplicable: NOT_APPLICABLE_REASON },
