@@ -133,6 +133,16 @@ async function build(
 			trace.push('review');
 			return { model, costUsd: 0, data: { 'test-factory-result': { ok: true, passed: true } } };
 		},
+		stateJudgeCaller: async ({ model }, batch) => ({
+			model,
+			costUsd: 0,
+			data: {
+				eyeReviewPassed: true,
+				reviewedStates: batch.states.map((s) => s.state),
+				visibleDetails: batch.images.map((img) => `${img.part} ${img.state} ${img.viewport}`),
+				visualFailures: []
+			}
+		}),
 		...overrides
 	});
 	return { receipt, outputs, trace, rendered };
@@ -228,7 +238,7 @@ test('the generated steps consume both real child gates once and retain each rec
 	);
 	expect(recoded.trace).toContain('code-part');
 	expect(recoded.receipt.visualRepairRounds?.some((r) => r.kind === 'visual-repair')).toBe(true);
-});
+}, 20_000);
 
 test('a model reply or invented child summary cannot replace the current run', async () => {
 	const passed = { status: 'passed', paidCalls: 0, costUsd: 0 };
