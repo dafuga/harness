@@ -186,3 +186,43 @@ test('ProjectDetail 013932 round 2 bad case: Range.getClientRects catches 0-widt
 		await context.close();
 	}
 });
+
+test('Scheduled 014319 phone bad case: Range.getClientRects catches text painted past card right edge', async () => {
+	const html = `<!doctype html><html><head><style>
+		body { margin: 0; font-family: system-ui, sans-serif; font-size: 16px; }
+		main { display: flex; flex-direction: column; gap: 24px; padding: 0; margin: 0; }
+		h1 { margin: 0; font-size: 32px; }
+		article.hx-card { width: 150px; padding: 12px; border: 1px solid #ccc; box-sizing: border-box; }
+		.meta { white-space: nowrap; }
+	</style></head><body>
+		<main data-part="HubScheduledPage">
+			<h1>Scheduled</h1>
+			<article class="hx-card">
+				<h2>Morning check</h2>
+				<div class="meta">Today 09:00 · Example Mac</div>
+			</article>
+		</main>
+	</body></html>`;
+	const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+	await context.route('**/*', (route) => {
+		const url = new URL(route.request().url());
+		if (url.origin === ORIGIN && url.pathname === '/') {
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+		}
+		return route.abort();
+	});
+	const page = await context.newPage();
+	try {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+		const snap = await collectRenderedDomSnapshot(page, 'HubScheduledPage', false);
+		const issues = auditRenderedDomIssues(snap, {
+			expectedSections: [],
+			componentKind: 'page',
+			state: 'populated'
+		});
+		expect(issues.some((i) => i.includes('overflow/clip outside card'))).toBe(true);
+	} finally {
+		await context.close();
+	}
+});

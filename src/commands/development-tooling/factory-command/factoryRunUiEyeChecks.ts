@@ -394,10 +394,40 @@ export async function collectRenderedDomSnapshot(
 				) {
 					outsideControls.push('card-clipped-x');
 				}
-				for (const ctrl of Array.from(card.querySelectorAll('button,a,svg,p,span,h1,h2,h3,h4')).filter(vis)) {
+				for (const ctrl of Array.from(
+					card.querySelectorAll('button,a,svg,p,span,h1,h2,h3,h4,div,time,dd,dt,small,strong,li')
+				)) {
+					const cs = getComputedStyle(ctrl);
+					if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) continue;
+					const clippedSr =
+						cs.position === 'absolute' &&
+						ctrl.clientWidth <= 1 &&
+						ctrl.clientHeight <= 1 &&
+						(cs.overflowX === 'hidden' || cs.overflowX === 'clip');
+					if (clippedSr) continue;
 					const br = ctrl.getBoundingClientRect();
-					if (br.left < cr.left - 4 || br.right > cr.right + 4 || br.top < cr.top - 4 || br.bottom > cr.bottom + 4) {
+					if (
+						br.width > 0 &&
+						br.height > 0 &&
+						(br.left < cr.left - 4 || br.right > cr.right + 4 || br.top < cr.top - 4 || br.bottom > cr.bottom + 4)
+					) {
 						outsideControls.push(ctrl.tagName.toLowerCase());
+						continue;
+					}
+					for (const node of Array.from(ctrl.childNodes)) {
+						if (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? '').trim()) continue;
+						const range = document.createRange();
+						range.selectNodeContents(node);
+						for (const gr of Array.from(range.getClientRects())) {
+							if (
+								gr.width > 0 &&
+								gr.height > 0 &&
+								(gr.left < cr.left - 4 || gr.right > cr.right + 4 || gr.top < cr.top - 4 || gr.bottom > cr.bottom + 4)
+							) {
+								outsideControls.push(`text("${(node.textContent ?? '').trim().slice(0, 24)}")`);
+								break;
+							}
+						}
 					}
 				}
 				return { titleText, bodyText: txt(card), outsideControls };
