@@ -7,7 +7,7 @@ import { createHomeLive } from '../packages/hub/src/lib/preview/home-live';
 import { createChatLive } from '../packages/hub/src/lib/preview/chat-live';
 import { createLinkedReadsSession } from '../packages/hub/src/lib/preview/v13LinkedSession';
 import { describeLinkedReadState } from '../packages/hub/src/lib/preview/v13LinkedReadsAdapter';
-import { readFirstRealPageLive } from '../packages/hub/src/lib/preview/v13FirstRealPageRuntime';
+import { issueConfirmToken, submitFirstRealPageAnswer, readFirstRealPageLive } from '../packages/hub/src/lib/preview/v13FirstRealPageRuntime';
 
 const network = vi.fn(() => { throw Error('MOCK forbids network'); });
 beforeEach(() => {
@@ -262,4 +262,46 @@ test('MOCK Tasks uses its scoped adapter with a trusted confirm button', () => {
 	expect(tasks).toContain('event.isTrusted');
 	expect(source).toContain('createTasksLive(');
 	expect(source).toContain('<LiveTasks');
+});
+
+
+test('MOCK inline confirm matches a visible current selection and consumes it once', async () => {
+	const ask = { itemId: 'q1', question: 'Publish fixture?', since: stamp, confirm: 'deploy', options: [{ label: 'Publish' }] };
+	const sendAnswer = vi.fn(async () => ({ ok: true, status: 'sent', message: 'Sent' }));
+	const liveProps = { asks: [ask] };
+	let visible = true;
+	class Control {
+		constructor(readonly dataset: { action: string }) {}
+		closest(name: string) { return name === 'button' ? this : card; }
+		getClientRects() { return [{}]; }
+		checkVisibility() { return visible; }
+	}
+	const option = new Control({ action: 'selectOption' });
+	const button = new Control({ action: 'submitAnswer' });
+	const card = { querySelectorAll: () => [option], querySelector: () => ({ innerText: 'Send “Publish”?' }) };
+	const block = source.slice(source.indexOf('// Inline answers share'), source.indexOf('onMount(() => {', source.indexOf('// Inline answers share')));
+	const api = evaluate(block + '\nreturn { rememberChoice, submitInline };', {
+		issueConfirmToken, submitFirstRealPageAnswer, Element: Control, liveProps,
+		hostEl: { querySelectorAll: () => [card], contains: (value: unknown) => value === card },
+		hubSync: { getLinkedSession: () => ({ sendAnswer }) }, effectiveMode: 'live',
+		staleNotice: null, loadError: null, setTimeout: vi.fn()
+	});
+	const click = { isTrusted: true, eventPhase: 2, target: button };
+	const submit = (event = click) => api.submitInline(ask, 0, event);
+	await expect(submit()).rejects.toThrow();
+	api.rememberChoice(click, option);
+	await expect(submit({ ...click, isTrusted: false })).rejects.toThrow();
+	await expect(submit({ ...click, eventPhase: 0 })).rejects.toThrow();
+	visible = false;
+	await expect(submit()).rejects.toThrow();
+	visible = true;
+	liveProps.asks = [{ ...ask, since: 'later' }];
+	await expect(submit()).rejects.toThrow();
+	expect(sendAnswer).not.toHaveBeenCalled();
+	liveProps.asks = [ask];
+	api.rememberChoice(click, option);
+	await submit();
+	await expect(submit()).rejects.toThrow();
+	expect(sendAnswer).toHaveBeenCalledOnce();
+	expect(sendAnswer).toHaveBeenCalledWith(ask, expect.objectContaining({ optionIndex: 0, confirmed: true }));
 });

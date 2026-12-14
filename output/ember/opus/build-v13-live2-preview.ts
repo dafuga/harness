@@ -1373,7 +1373,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		{/if}
 		<HubPagesShell
 			pathname={shellPathname}
-			accountIdentityNameAvatar={session.actor.name || session.actor.email || 'Account'}
+			accountIdentityNameAvatar={Array.from((session.actor.name || session.actor.email || '').trim())[0]?.toLocaleUpperCase() || 'A'}
 			activeScopeWorkPersonal={forcedDataMode === 'live' ? 'work' : activeScope}
 			account={toggleAccountMenu}
 			chiefOfStaff={${shellModules?.chiefWidgetImport ? 'toggleChief' : '() => {}'}}
@@ -1938,6 +1938,62 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		throw new Error(\`\${label} is not connected for live writes yet.\`);
 	}
 
+	// Inline answers share the detail writer. Bind a real choice click to one current card.
+	const choices = new WeakMap<Element, { ask: any; index: number; at: number }>();
+	const inFlight = new Set<string>();
+	const pendingByAsk = new Map<string, PendingAnswerState>();
+	const sent = new Set<string>();
+	function rememberChoice(event: MouseEvent, target: Element) {
+		const card = target.closest('[data-part="AskCard"]');
+		if (!card || !hostEl) return;
+		const button = target.closest('button');
+		if (!button || button.disabled || button.dataset.action === 'submitAnswer') return;
+		choices.delete(card);
+		if (!event.isTrusted || button.dataset.action !== 'selectOption') return;
+		const row = Array.from(hostEl.querySelectorAll('[data-part="AskCard"]')).indexOf(card);
+		const index = Array.from(card.querySelectorAll('button[data-action="selectOption"]')).indexOf(button);
+		const ask = liveProps?.asks?.[row];
+		if (ask?.options?.[index] && !staleNotice && !loadError)
+			choices.set(card, { ask, index, at: Date.now() });
+	}
+
+	async function submitInline(ask: any, index: number, event: MouseEvent) {
+		if (effectiveMode !== 'live') throw Error('Sample mode: nothing was sent.');
+		const button = event?.target instanceof Element ? event.target.closest('button') : null;
+		const card = button?.closest('[data-part="AskCard"]');
+		const pick = card && choices.get(card);
+		const label = ask?.options?.[index]?.label;
+		const id = ask?.itemId;
+		if (!card || !button || !pick || pick.ask !== ask || pick.index !== index ||
+			!id || !label || !ask.since || !ask.question || !liveProps?.asks?.includes(ask) ||
+			!event.isTrusted || !event.eventPhase || !hostEl?.contains(card) || button.disabled ||
+			button.dataset.action !== 'submitAnswer' || !button.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
+			!button.getClientRects().length || !card.querySelector<HTMLElement>('.confirm-text')?.innerText.includes(label) ||
+			Date.now() - pick.at > 60000 || staleNotice || loadError || inFlight.has(id) || sent.has(id))
+			throw Error('Choose an option again before confirming.');
+		choices.delete(card);
+		inFlight.add(id);
+		try {
+			const token = ask.confirm ? issueConfirmToken({
+				itemId: id, question: ask.question, version: String(ask.since), confirm: ask.confirm,
+				optionIndex: index, optionLabel: label.trim(), event
+			}) : null;
+			const result = await submitFirstRealPageAnswer({
+				ask, payload: { optionIndex: index, confirmed: Boolean(token) }, confirmToken: token,
+				linked: hubSync?.getLinkedSession?.(), pending: pendingByAsk.get(id) ?? { key: '', id: null }
+			});
+			pendingByAsk.set(id, result.pending);
+			if (!result.ok) throw Error(result.message);
+			sent.add(id);
+			setTimeout(() => {
+				if (!liveProps?.asks) return;
+				liveProps = { ...liveProps, asks: liveProps.asks.filter((row: any) =>
+					row.itemId !== id || row.since !== ask.since || row.question !== ask.question) };
+				sent.delete(id);
+			}, 3500);
+		} finally { inFlight.delete(id); }
+	}
+
 	onMount(() => {
 		const recovery = createLiveReadRecovery<Record<string, any>>({
 			read: loadLive,
@@ -1966,6 +2022,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		liveRecovery = recovery;
 		const onCaptureClick = (event: MouseEvent) => {
 			if (!hostEl || !event.target || !(event.target instanceof Element) || !hostEl.contains(event.target)) return;
+			if (PAGE_NAME === 'NeedsYouList') return rememberChoice(event, event.target);
 			const formEl = hostEl.querySelector('[data-part="AskAnswerForm"]');
 			if (!formEl || !formEl.contains(event.target)) return;
 			if (event.target.closest('[data-action="selectOption"], [data-action="selectOther"], [data-action="cancelConfirm"]')) {
@@ -2110,6 +2167,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			)
 		].join(',\n\t\t')}
 	};
+	if (PAGE_NAME === 'NeedsYouList') actionHandlers.submitAnswer = submitInline;
 	for (const act of Object.keys(DISABLED_ACTIONS)) {
 		if (!(act in actionHandlers)) {
 			actionHandlers[act] = () => {};
