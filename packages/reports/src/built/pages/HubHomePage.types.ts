@@ -1,9 +1,5 @@
-/** Props accepted by HubHomePage. */
 export interface HubHomePageProps {
-	needsYou4?: number;
-	blocked1?: number;
-	inProgress2?: number;
-	agents4?: number;
-	value?: string;
-	blockedTaskId?: string;
+	overview?: Partial<Record<'activeAgentsCount' | 'needsYouCount' | 'blockedTasksCount' | 'activeTasksCount', number | null>>;
+	computers?: { hostId: string; name: string }[] | null;
+	quota?: { id: string; provider: string; limits: { remainingPercent: number }[] }[] | null;
 }

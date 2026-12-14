@@ -206,7 +206,7 @@
 								{ask.confirm ? 'Confirm this ' + ask.confirm + ' decision?' : 'Send this answer?'}
 							</p>
 							<div class="choices">
-								<button class="primary" disabled={locked} on:click={() => page.confirm(ask!)}
+								<button class="primary" disabled={locked} on:click={(event) => { if (event.isTrusted && event.currentTarget.closest("dialog")?.open && event.currentTarget.getClientRects().length) void page.confirm(ask!); }}
 									>Confirm</button
 								>
 								<button on:click={() => page.cancel(ask!)}>Cancel</button>
@@ -256,11 +256,11 @@
 
 <style>
 	main {
-		--ink: var(--hx-color-text, #0d1a26);
-		--muted: var(--hx-color-text-secondary, #526173);
-		--line: var(--hx-color-border, #d2d6dc);
-		--gold: var(--hx-color-primary, #f3c33b);
-		--paper: var(--hx-color-surface, #fafcfe);
+		--ink: var(--hx-color-text);
+		--muted: var(--hx-color-text-muted);
+		--line: var(--hx-color-border);
+		--gold: var(--hx-color-primary);
+		--paper: var(--hx-color-surface-card);
 		color: var(--ink);
 		padding: var(--hx-space-6, 24px) var(--hx-space-6, 24px) 96px;
 		font:
@@ -297,16 +297,16 @@
 		--accent: var(--gold);
 	}
 	[data-column='blocked'] {
-		--accent: var(--hx-color-error, #ad434b);
+		--accent: var(--hx-color-error);
 	}
 	[data-column='progress'] {
-		--accent: var(--hx-color-info, #4875a4);
+		--accent: var(--hx-color-info);
 	}
 	[data-column='todo'] {
-		--accent: #828b97;
+		--accent: var(--hx-color-text-muted);
 	}
 	[data-column='done'] {
-		--accent: var(--hx-color-success, #228065);
+		--accent: var(--hx-color-success);
 	}
 	h2,
 	p {
@@ -340,7 +340,7 @@
 		margin-left: auto;
 		border-radius: 16px;
 		padding: 2px 8px;
-		background: #0d1a260d;
+		background: var(--hx-color-surface-raised);
 	}
 	article,
 	aside,
@@ -352,13 +352,13 @@
 	}
 	article {
 		gap: 8px;
-		box-shadow: 0 2px 4px #0d1a2606;
+		box-shadow: 0 2px 4px var(--hx-color-shadow);
 	}
 	[data-column='needs-you'] article,
 	.review,
 	aside {
-		background: linear-gradient(140deg, #f3c33b24, transparent 70%), var(--paper);
-		border-color: var(--hx-color-primary-line, #dfc277);
+		background: linear-gradient(140deg, var(--hx-color-primary-soft), transparent 70%), var(--paper);
+		border-color: var(--hx-color-primary-line);
 	}
 	small,
 	section > p,
@@ -392,11 +392,11 @@
 		transition: background 0.15s;
 	}
 	button:hover:not(:disabled) {
-		background: #f9edc3;
+		background: var(--hx-color-primary-soft);
 	}
 	button:focus-visible,
 	textarea:focus-visible {
-		outline: 3px solid #4875a4;
+		outline: 3px solid var(--hx-color-info);
 		outline-offset: 2px;
 	}
 	button:disabled {
@@ -417,7 +417,7 @@
 	}
 	.link {
 		text-align: center;
-		color: #674900;
+		color: var(--hx-color-primary-ink);
 	}
 	.choices {
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
@@ -437,15 +437,16 @@
 	}
 	em {
 		font: 600 11px/1.4 system-ui;
-		background: #f9e6a5;
-		color: #574000;
+		background: var(--hx-color-primary-soft);
+		color: var(--hx-color-primary-ink);
 		border-radius: 6px;
 		padding: 2px 4px;
 	}
 	.primary,
 	[aria-pressed='true'] {
-		background: var(--gold);
-		border-color: #bb9322;
+		background: var(--hx-color-primary-soft);
+		color: var(--hx-color-primary-ink);
+		border-color: var(--hx-color-primary-line);
 	}
 	header,
 	aside {
@@ -470,7 +471,7 @@
 		background: var(--paper);
 	}
 	dialog::backdrop {
-		background: #0d1a2659;
+		background: var(--hx-color-shadow);
 	}
 	dialog h2 {
 		font-size: 22px;

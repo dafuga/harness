@@ -1,12 +1,31 @@
 <script lang="ts">
 import type { ChiefOfStaffWidgetProps } from './ChiefOfStaffWidget.types';
-let { computers = [], draft, messages = [], session, close, onDraftChange, sendChiefMessage }: ChiefOfStaffWidgetProps = $props();
+let { computers = [], draft = "", messages = [], close, onDraftChange, sendChiefMessage }: ChiefOfStaffWidgetProps = $props();
 let draftText = $state(draft);
 let sending = $state(false);
-let sent = $state(false);
+
 let errorMsg = $state<string | null>(null);
-let pendingId = $state("");
-async function handleSend() { if (sending || !draftText.trim()) return; sending = true; errorMsg = null; pendingId = pendingId || "msg-" + String(messages.length + 1); try { await sendChiefMessage({ id: pendingId, text: draftText.trim() }); sent = true; draftText = ""; pendingId = ""; } catch (e) { errorMsg = e instanceof Error ? e.message : "Send failed"; } finally { sending = false; } }
+async function handleSend() {
+	if (sending || !draftText.trim()) return;
+	const original = draftText;
+	sending = true;
+	errorMsg = null;
+	try {
+		const reply = await sendChiefMessage({ text: original.trim() });
+		if (reply !== true && (!reply || !reply.ok)) {
+			errorMsg = "Delivery not confirmed. Check messages before sending again.";
+			return;
+		}
+		if (draftText === original) {
+			draftText = "";
+			onDraftChange("");
+		}
+	} catch {
+		errorMsg = "Could not confirm delivery.";
+	} finally {
+		sending = false;
+	}
+}
 </script>
 
 <section class="cos-widget" data-part="ChiefOfStaffWidget" aria-label="Chief of Staff chat">
@@ -15,18 +34,17 @@ async function handleSend() { if (sending || !draftText.trim()) return; sending 
       <span class="cos-mark" aria-hidden="true"><svg data-brand-mark="modular-h" aria-hidden="true" fill="currentColor" width="22" height="22" viewBox="0 0 32 32"><rect x="0" y="0" width="10" height="10"/><rect x="22" y="0" width="10" height="10"/><rect x="11" y="11" width="10" height="10"/><rect x="0" y="22" width="10" height="10"/><rect x="22" y="22" width="10" height="10"/></svg></span>
       <div class="cos-widget-title-wrap">
         <h2 class="cos-widget-title">Chief of Staff</h2>
-        <span class="cos-widget-status" data-field="computers"><span class="cos-status-dot" aria-hidden="true"></span>{#if computers.length}{computers[0].name} {" · "} {computers[0].online ? 'linked' : 'offline'}{:else}No computer linked{/if}</span>
+        {#if computers.length}<span class="cos-widget-status" data-field="computers">{computers[0].name} · {computers[0].online ? 'linked' : 'offline'}</span>{/if}
       </div>
     </div>
-    {#if session}<span data-field="session" hidden>{session.clientId}</span>{/if}
     <button type="button" class="cos-close-btn" aria-label="Close Chief of Staff" data-action="close" onclick={close}>&times;</button>
   </header>
   <div class="cos-messages" data-field="messages">
     {#if messages.length}
       <span class="cos-day-divider">{messages[0].time.slice(11, 16)}</span>
       {#each messages as row (row.id)}
-        <div class={row.author === 'Chief of Staff' ? 'cos-msg cos-msg--assistant' : 'cos-msg cos-msg--user'}>
-          <div class="cos-msg-meta"><span class="cos-msg-author">{row.author}</span><span>{row.time.slice(11, 16)}</span></div>
+        <div class={row.author === 'Chief of Staff' || row.author === 'agent' ? 'cos-msg cos-msg--assistant' : 'cos-msg cos-msg--user'}>
+          <div class="cos-msg-meta"><span class="cos-msg-author">{row.author === 'agent' ? 'Chief of Staff' : row.author === 'you' ? 'You' : row.author}</span><span>{row.time.slice(11, 16)}</span></div>
           <div class="cos-bubble">{row.text}</div>
         </div>
       {/each}
@@ -36,7 +54,7 @@ async function handleSend() { if (sending || !draftText.trim()) return; sending 
   </div>
   {#if errorMsg}<div class="cos-notice cos-notice--error" role="alert">{errorMsg}</div>{/if}
   <div class="cos-composer">
-    <textarea class="cos-composer-input" data-field="draft" data-action="onDraftChange" rows="1" placeholder="Message Chief of Staff…" aria-label="Message Chief of Staff" bind:value={draftText} oninput={onDraftChange}></textarea>
+    <textarea class="cos-composer-input" data-field="draft" data-action="onDraftChange" rows="1" placeholder="Message Chief of Staff…" aria-label="Message Chief of Staff" bind:value={draftText} oninput={(event) => onDraftChange(event.currentTarget.value)}></textarea>
     <button type="button" class="cos-send-btn" data-action="sendChiefMessage" onclick={handleSend} disabled={sending || !draftText.trim()}>Send</button>
   </div>
 </section>
@@ -51,7 +69,7 @@ section.cos-widget .cos-widget-title-wrap{display:flex;flex-direction:column;min
 section.cos-widget .cos-widget-title{margin:0;font-size:15px;font-weight:700;color:#f2f5fa;line-height:1.2}
 section.cos-widget .cos-widget-status{font-size:11px;color:#8fa1b8;display:inline-flex;align-items:center;gap:5px;margin-top:2px;min-width:0;overflow-wrap:anywhere;flex-wrap:wrap}
 section.cos-widget .cos-status-dot{width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;flex-shrink:0}
-section.cos-widget button.cos-close-btn{appearance:none;width:30px;height:30px;border-radius:999px;border:1px solid #1f3144;background:#14273a;color:#f2f5fa;font-family:var(--hx-font-family-body);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+section.cos-widget button.cos-close-btn{appearance:none;width:44px;height:44px;border-radius:999px;border:1px solid #1f3144;background:#14273a;color:#f2f5fa;font-family:var(--hx-font-family-body);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 section.cos-widget button.cos-close-btn:focus-visible,section.cos-widget button.cos-send-btn:focus-visible,section.cos-widget textarea.cos-composer-input:focus-visible{outline:2px solid var(--hx-color-primary-line);outline-offset:2px}
 section.cos-widget .cos-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;background:#faf8f2;min-width:0}
 section.cos-widget .cos-day-divider{align-self:center;font-size:11px;font-weight:600;color:var(--hx-color-text-muted);background:var(--hx-color-surface-card);border:1px solid var(--hx-color-border);border-radius:999px;padding:2px 10px}

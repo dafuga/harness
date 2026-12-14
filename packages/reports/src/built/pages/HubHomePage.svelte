@@ -13,8 +13,10 @@ let { overview = {}, quota = [], computers = [] }: HubHomePageProps = $props();
       <li class="status-card"><StatusCard title="In progress" /><p class="status-card-count">{overview.activeTasksCount}</p><p class="status-card-action"><a id="pg-view-tasks" href="/tasks">View tasks</a></p></li>
       <li class="status-card"><StatusCard title="Agents" /><p class="status-card-count">{overview.activeAgentsCount}</p><p class="status-card-action"><a id="pg-view-agents" href="/agents">View agents</a></p></li>
     </ul>
+    {#if quota && computers}
     {#if quota.length === 0 && computers.length === 0}<p class="empty-status">Nothing yet. There is nothing here yet.</p>{/if}
     {#if computers.length > 0 || quota.length > 0}<p class="quiet-status">{#if computers.length > 0}<span data-status="computers" data-field="computers">{computers.length} linked computers{#each computers as row (row.hostId)}{" · "}{row.name}{/each}</span>{/if}{#if computers.length > 0 && quota.length > 0}{" · "}{/if}{#if quota.length > 0}<span data-status="quota" data-field="quota">{#each quota as row (row.id)}{row.provider}: {#each row.limits as limit}{limit.remainingPercent}% left{/each}{/each}</span>{/if}</p>{/if}
+    {/if}
   </div>
 </main>
 <style>

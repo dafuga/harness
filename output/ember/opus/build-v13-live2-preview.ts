@@ -122,7 +122,7 @@ const PIN_WORK_DIR = '/private/tmp/hub-build-pins/pin-work';
 // A build is only a candidate until its own immutable package passes browser and privacy proof.
 const LIVE2_INSTALLED = true;
 const LIVE2_GREEN: readonly string[] = [
-	'NeedsYouList', 'NeedsYouAnswer', 'Agents', 'Plans', 'Reminders', 'Home', 'ChiefOfStaffWidget'
+	'NeedsYouList', 'NeedsYouAnswer', 'Agents', 'Plans', 'Reminders', 'Home', 'ChiefOfStaffWidget', 'Tasks'
 ];
 const IS_REAL = process.argv.includes('--real');
 const IS_TRIAL = process.argv.includes('--trial') || !IS_REAL;
@@ -936,6 +936,8 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	import { buildChiefChatPayload } from '$lib/preview/v12LiveContract';
 	import { createLiveLists } from '$lib/preview/lists-live';
 	import { createHomeLive } from '$lib/preview/home-live';
+	import LiveTasks from '../../../../../output/HubTasksPage/HubTasksPage.svelte';
+	import { createTasksLive } from '$lib/preview/tasks-live';
 	import { createChatLive } from '$lib/preview/chat-live';
 	import { readFirstRealPageLive } from '$lib/preview/v13FirstRealPageRuntime';
 	import { createLinkedReadsClient, describeLinkedReadState } from '$lib/preview/v13LinkedReadsAdapter';
@@ -994,6 +996,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	let liveChat = $state<ReturnType<ReturnType<typeof createChatLive>['bindings']> | null>(null);
 	let chatVersion = 0;
 	let current: ReturnType<typeof openLinked> | null = null;
+	let seenLinked = false;
 
 	function allowed(name: string) {
 		return installed && green.has(name) && forcedDataMode === 'live' &&
@@ -1037,7 +1040,10 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 				return read;
 			}
 		}, closeChat);
+		let tasks: ReturnType<typeof createTasksLive> | undefined;
 		return {
+			taskSession: () => tasks ??= createTasksLive(client, (status) => String(status).replaceAll('_', ' ')),
+			clearTasks: () => tasks?.signOut(),
 			actor, session: answers, lists: createLiveLists(client), home, coverage: () => coverage, chat
 		};
 	}
@@ -1049,6 +1055,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		shellNotice = null;
 		old?.lists.forget();
 		old?.home.close();
+		old?.clearTasks();
 		old?.session.signOut();
 	}
 
@@ -1078,7 +1085,12 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		const link = linked();
 		const result = await projectPage(link, name, itemId);
 		if (current !== link || link.actor !== session.actor?.id || !allowed(name)) return unavailable();
+		if (result.status === 'ready') seenLinked = true;
 		if (result.error?.state === 'none-linked' || result.error?.state === 'not-connected') {
+			if (!seenLinked && result.error.state === 'none-linked') {
+				closeLinked();
+				return { ...result, value: null, status: 'error' as const, staleNotice: null };
+			}
 			disconnect();
 			return unavailable();
 		}
@@ -1122,6 +1134,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		if (!active()) return;
 		if (state === 'none-linked' || state === 'not-connected') return disconnect();
 		if (state !== 'ready') { shellNotice = 'Could not load chat. Try again.'; return; }
+		seenLinked = true;
 		const bindings = link.chat.bindings();
 		liveChat = {
 			...bindings,
@@ -1374,12 +1387,18 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 					</div>
 				{/if}
 				{#key session.actor.id + ':' + forcedDataMode}
-					{#if !disconnected}{@render children()}{:else}<p role="status">Reload to reconnect.</p>{/if}
+					{#if disconnected}
+						<p role="status">Reload to reconnect.</p>
+					{:else if logicalPath === '/tasks' && allowed('Tasks')}
+						<LiveTasks live={linked().taskSession()} />
+					{:else}
+						{@render children()}
+					{/if}
 				{/key}
 			</div>
 		</HubPagesShell>
 
-		${shellModules?.chiefWidgetImport ? '{#if showChiefWidget && forcedDataMode === "live" && liveChat && current?.actor === session.actor.id}<div class="v7-chief-drawer" data-v7-chief-drawer="true"><ChiefOfStaffWidget {...liveChat} session={session} /></div>{:else if showChiefWidget && forcedDataMode === "sample"}<div class="v7-chief-drawer" data-v7-chief-drawer="true"><ChiefOfStaffWidget computers={[{ id: "comp-1", name: "Example Mac", online: true, status: "online" }]} draft={chiefDraft} messages={chiefMessages} session={session} close={() => { showChiefWidget = false; }} onDraftChange={(v?: string) => { if (typeof v === "string") chiefDraft = v; }} sendChiefMessage={handleChiefSend} /></div>{/if}' : ''}
+		${shellModules?.chiefWidgetImport ? '{#if showChiefWidget && forcedDataMode === "live" && liveChat && current?.actor === session.actor.id}<div class="v7-chief-drawer" data-v7-chief-drawer="true"><ChiefOfStaffWidget {...liveChat} /></div>{:else if showChiefWidget && forcedDataMode === "sample"}<div class="v7-chief-drawer" data-v7-chief-drawer="true"><ChiefOfStaffWidget computers={[{ id: "comp-1", name: "Example Mac", online: true, status: "online" }]} draft={chiefDraft} messages={chiefMessages} close={() => { showChiefWidget = false; }} onDraftChange={(v?: string) => { if (typeof v === "string") chiefDraft = v; }} sendChiefMessage={handleChiefSend} /></div>{/if}' : ''}
 	</div>
 {/if}
 
@@ -1526,7 +1545,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	}
 	@media (max-width: 640px) {
 		.v7-page-frame {
-			padding-bottom: 120px;
+			padding-bottom: var(--hx-space-12);
 		}
 	}
 	.v7-sample-pill {
@@ -2042,6 +2061,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		${isProjectRoute ? "if (page.params.id) out.projectId = page.params.id;" : ''}
 		${isTaskRoute ? "if (page.params.id) out.taskId = page.params.id;" : ''}
 		${isTasksListRoute ? "const st = page.url.searchParams.get('status')?.trim().toLowerCase(); if (st) out.initialStatus = st;" : ''}
+		${p.spec.page === 'Reminders' ? "out.linked = effectiveMode === 'live';" : ''}
 		${p.spec.page === 'Scheduled' ? "out.timeZone = 'Europe/Lisbon';" : ''}
 		${p.spec.page === 'NeedsYouAnswer' ? "out.sampleMode = effectiveMode === 'sample';" : ''}
 		${hasPartIdParam ? "if (page.params.partId) out.partId = page.params.partId;" : ''}
@@ -3037,7 +3057,10 @@ function stageLive2Source(head: string) {
 		'components/HubPagesShell.svelte', 'components/HubPagesShell.types.ts',
 		'components/HubPagesShell.css', 'components/HubPagesShell.layout.css',
 		'components/AskAnswerForm.svelte', 'pages/HubNeedsYouAnswerPage.svelte',
-		'pages/HubNeedsYouAnswerPage.types.ts'
+		'pages/HubNeedsYouAnswerPage.types.ts',
+		'pages/HubHomePage.svelte', 'pages/HubHomePage.types.ts',
+		'pages/HubRemindersPage.svelte', 'pages/HubRemindersPage.types.ts',
+		'components/ChiefOfStaffWidget.svelte', 'components/ChiefOfStaffWidget.types.ts'
 	].map((file) => {
 		const path = 'packages/reports/src/built/' + file;
 		const bytes = execFileSync('git', ['-C', ROOT, 'show', head + ':' + path]);
@@ -3045,6 +3068,10 @@ function stageLive2Source(head: string) {
 		writeFileSync(destination, bytes);
 		return { path, sha256: createHash('sha256').update(readFileSync(destination)).digest('hex') };
 	});
+	for (const file of ['HubTasksPage.svelte', 'HubTasksPage.ts', 'HubTasksPage.types.ts']) {
+		const path = 'output/HubTasksPage/' + file;
+		files.push({ path, sha256: createHash('sha256').update(readFileSync(join(WORKTREE_DIR, path))).digest('hex') });
+	}
 	return { head, files, live: LIVE2_GREEN, mac: '11d4d0b7ec8', source: 'Astra direct edits over verified inputs' };
 }
 
