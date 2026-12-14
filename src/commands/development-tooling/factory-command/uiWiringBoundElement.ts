@@ -150,3 +150,35 @@ export function writeOnSelectionControlIssues(
 	}
 	return [...new Set(issues)];
 }
+
+function isPageComponentPath(target: string, component: string): boolean {
+	const stem = target.trim().replace(/\.svelte$/, '').toLowerCase();
+	const compStem = (component.trim().split('/').pop() ?? '').replace(/\.svelte$/, '').toLowerCase();
+	return compStem === stem || /\/pages\/[^/]+\.svelte$/i.test(component);
+}
+
+/** Refuse page plans that read data operations only on child components with no data prop on the page itself. */
+export function pageOwnDataPropIssues(
+	target: string,
+	kind: 'page' | 'component',
+	bindings: readonly { kind: string; component: string; prop: string; factory: string }[]
+): string[] {
+	if (kind !== 'page' || target.trim().endsWith('Shell')) return [];
+	const dataReads = bindings.filter(
+		(b) => b.kind === 'field' && b.factory !== 'ui-local' && b.factory !== 'route'
+	);
+	if (!dataReads.length) return [];
+	const pageFactories = new Set(
+		dataReads.filter((b) => isPageComponentPath(target, b.component)).map((b) => b.factory)
+	);
+	const allFactories = [...new Set(dataReads.map((b) => b.factory))];
+	const issues: string[] = [];
+	for (const factory of allFactories) {
+		if (!pageFactories.has(factory)) {
+			issues.push(
+				`Page ${target} reads ${factory} on child components but owns no data prop for ${factory} on the page component itself`
+			);
+		}
+	}
+	return issues;
+}

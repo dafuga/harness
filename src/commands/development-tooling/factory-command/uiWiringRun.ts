@@ -27,7 +27,7 @@ import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiChec
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
-import { boundElementDataIssues } from './uiWiringBoundElement';
+import { boundElementDataIssues, pageOwnDataPropIssues } from './uiWiringBoundElement';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { fixtureRowShapeIssues } from './uiWiringPropShapes';
@@ -124,7 +124,8 @@ async function resolvePlan(
 	const framingIssues = designFramingIssues(target, kind, design);
 	const coverageIssues = designCoverageIssues(target, kind, design, base.bindings);
 	const boundIssues = boundElementDataIssues(captured.views);
-	const extraIssues = [...framingIssues, ...coverageIssues, ...boundIssues];
+	const pageDataIssues = pageOwnDataPropIssues(target, kind, base.bindings);
+	const extraIssues = [...framingIssues, ...coverageIssues, ...boundIssues, ...pageDataIssues];
 	return wiring.parse({
 		...base,
 		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),

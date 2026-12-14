@@ -26,12 +26,21 @@ export const HOME_COUNT_SPECS: readonly (HomeFieldSpec & { component?: string })
 	{
 		selector: 'main .status-grid',
 		label: 'Overview status',
-		component: STATUS_CARD_COMPONENT,
 		prop: 'overview',
 		factory: 'ReadOverviewStatus',
 		step: 'read-overview-status',
 		port: 'overview',
 		apiRequest: 'GET /api/status/overview'
+	},
+	{
+		selector: 'main .status-grid > li:first-child',
+		label: 'Status card',
+		component: STATUS_CARD_COMPONENT,
+		prop: 'title',
+		factory: 'ui-local',
+		step: 'title',
+		port: 'title',
+		apiRequest: 'local only'
 	}
 ];
 

@@ -139,7 +139,7 @@ test('correction collapses per-sample actions into ReadOpenAsks fields and one S
 		port: NEEDS_SUBMIT_PORT,
 		apiRequest: 'POST ' + NEEDS_ANSWER_PATH
 	});
-	expect(fields.map((b) => b.prop).sort()).toEqual(['confirm', 'options', 'question', 'title']);
+	expect(fields.map((b) => b.prop).sort()).toEqual(['ask', 'confirm', 'options', 'question', 'title']);
 	for (const field of fields)
 		expect(field).toMatchObject({
 			factory: NEEDS_READ_FACTORY,

@@ -98,7 +98,7 @@ test('maps four counts and three quiet-status reads for HubHomePage and Home wit
 		const bySelector = new Map(bound.map((r) => [r.selector, r]));
 		expect(bySelector.get('main .status-grid')).toMatchObject({
 			kind: 'field',
-			component: 'packages/reports/src/built/components/StatusCard.svelte',
+			component: homeComponent,
 			prop: 'overview',
 			factory: 'ReadOverviewStatus',
 			step: 'read-overview-status',
@@ -220,5 +220,5 @@ test('reconciles Home counts, quiet status and route inventory', () => {
 
 	expect(issues).toEqual([]);
 	expect(bound.some((r) => r.factory === 'HubHomePageFactory')).toBe(false);
-	expect(bound.filter((r) => r.kind === 'field')).toHaveLength(3);
+	expect(bound.filter((r) => r.kind === 'field')).toHaveLength(4);
 });

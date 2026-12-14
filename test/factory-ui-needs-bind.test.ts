@@ -158,7 +158,7 @@ test('planUi corrects per-sample actions to verified ReadOpenAsks and SubmitAnsw
 		});
 		expect(actions[0].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		const fields = plan.bindings.filter((b) => b.kind === 'field');
-		expect(fields.map((b) => b.prop).sort()).toEqual(['confirm', 'options', 'question', 'title']);
+		expect(fields.map((b) => b.prop).sort()).toEqual(['ask', 'confirm', 'options', 'question', 'title']);
 		for (const field of fields) {
 			expect(field).toMatchObject({
 				factory: NEEDS_READ_FACTORY,
@@ -300,17 +300,17 @@ test('planUi corrects the list plan: asks field only, pick action removed with a
 			states: needsListStates()
 		});
 		expect(plan.bindings.filter((b) => b.kind === 'action')).toEqual([]);
-		expect(plan.bindings).toHaveLength(3);
+		expect(plan.bindings).toHaveLength(4);
 		expect(plan.bindings[0]).toMatchObject({ kind: 'route', route: '/needs-you/:itemId' });
-		expect(plan.bindings[1]).toMatchObject({
+		expect(plan.bindings.find((b) => b.prop === 'asks')).toMatchObject({
 			kind: 'field',
-			prop: 'ask',
+			prop: 'asks',
 			factory: NEEDS_READ_FACTORY,
 			step: NEEDS_READ_STEP,
 			port: NEEDS_READ_PORT,
 			apiRequest: 'GET /api/needs-you'
 		});
-		expect(plan.bindings[1].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(plan.bindings.find((b) => b.prop === 'asks')?.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		expect(plan.issues.join('\n')).toMatch(/list tiles[\s\S]*must not bind actions/);
 	});
 });

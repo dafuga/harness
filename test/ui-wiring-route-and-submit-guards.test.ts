@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { normalizePlainRoute } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { inferRoutePath } from '../src/commands/development-tooling/factory-command/uiWiringGuard';
 import {
+	pageOwnDataPropIssues,
 	validHubRouteIssues,
 	writeOnSelectionControlIssues
 } from '../src/commands/development-tooling/factory-command/uiWiringBoundElement';
-import { needsAnswerBindings } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
+import {
+	needsAnswerBindings,
+	needsListBindings
+} from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
 
 describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
 	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
@@ -129,5 +133,36 @@ describe('route query preservation, real route pattern check, and write-on-selec
 		resolveInFlight?.();
 		await Promise.all([first, second]);
 		expect(requests).toBe(1);
+	});
+
+	it('refuses a page whose plan reads data operations only on child components with no data prop on the page itself', () => {
+		const childOnly = pageOwnDataPropIssues('HubNeedsYouListPage', 'page', [
+			{
+				kind: 'field',
+				component: 'packages/reports/src/built/components/AskCard.svelte',
+				prop: 'ask',
+				factory: 'ReadOpenAsks'
+			}
+		]);
+		expect(childOnly.some((i) => i.includes('HubNeedsYouListPage') && i.includes('ReadOpenAsks'))).toBe(true);
+
+		const homeChildOnly = pageOwnDataPropIssues('HubHomePage', 'page', [
+			{
+				kind: 'field',
+				component: 'packages/reports/src/built/components/StatusCard.svelte',
+				prop: 'overview',
+				factory: 'ReadOverviewStatus'
+			},
+			{
+				kind: 'field',
+				component: 'packages/reports/src/built/pages/HubHomePage.svelte',
+				prop: 'computers',
+				factory: 'ReadComputers'
+			}
+		]);
+		expect(homeChildOnly.some((i) => i.includes('HubHomePage') && i.includes('ReadOverviewStatus'))).toBe(true);
+
+		expect(pageOwnDataPropIssues('HubNeedsYouListPage', 'page', needsListBindings())).toEqual([]);
+		expect(pageOwnDataPropIssues('HubNeedsYouAnswerPage', 'page', needsAnswerBindings())).toEqual([]);
 	});
 });

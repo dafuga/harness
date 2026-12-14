@@ -77,19 +77,20 @@ const routeRow = (component: string): NeedsBindingRow => ({
 	apiRequest: 'local only'
 });
 
-/** Answer page: composed across PageHeading, AskAnswerForm and the back link to /needs-you. */
+/** Answer page: page owns ask + submitAnswer and passes fields to PageHeading and AskAnswerForm. */
 export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT): NeedsBindingRow[] {
 	return [
 		routeRow(component),
+		readField(component, 'main', 'Open ask', 'ask'),
 		readField(PAGE_HEADING_COMPONENT, 'main h1, h1#ny-title, h1', 'Question title', 'title'),
 		readField(ASK_ANSWER_FORM_COMPONENT, 'p.ask-question, p.ny-summary', 'Question', 'question'),
 		readField(ASK_ANSWER_FORM_COMPONENT, 'ul.ask-options, ul.ny-answer-grid', 'Answer options', 'options'),
 		readField(ASK_ANSWER_FORM_COMPONENT, 'div#ny-confirm, .ask-confirm', 'Confirm warning', 'confirm'),
-		submitAction(ASK_ANSWER_FORM_COMPONENT)
+		submitAction(component)
 	];
 }
 
-/** List page: composed across PageHeading and AskCard (one OpenAskSummary per card, linking to answer page; never a form). */
+/** List page: page owns asks[] and passes each ask to AskCard (linking to /needs-you/:itemId; never a form). */
 export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
 	return [
 		{
@@ -103,7 +104,8 @@ export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): Nee
 			port: 'title',
 			apiRequest: 'local only'
 		},
-		readField(ASK_CARD_COMPONENT, 'main ul.asks-list, section#ny-list', 'Open asks', 'ask'),
+		readField(component, 'main ul.asks-list, section#ny-list', 'Open asks', 'asks'),
+		readField(ASK_CARD_COMPONENT, 'main ul.asks-list > li:first-child', 'Open ask card', 'ask'),
 		{
 			kind: 'route',
 			selector: 'main ul.asks-list a.ask-card-link',
