@@ -126,7 +126,8 @@
 					{busy}
 					compact
 					onpick={(number) => void deliver(row, optionWrite(review, reviewed(review), number))}
-					onother={(text) => void deliver(row, writtenAnswer(review, reviewed(review), text))}
+					onother={(text, confirmed) =>
+						void deliver(row, writtenAnswer(review, reviewed(review), text, confirmed))}
 				/>
 			{/if}
 		</hx-li>

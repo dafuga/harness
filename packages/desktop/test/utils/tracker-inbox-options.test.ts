@@ -2,8 +2,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	optionWrite,
-	orderedOptions
+	orderedOptions,
+	writtenAnswer
 } from '../../src/lib/development-tooling/tracker-inbox/trackerInbox';
+import { MacTrackerInboxService } from '../../src/lib/development-tooling/desktop-initialization/MacTrackerInboxService';
 import { parseDetail } from '../../src/lib/development-tooling/tracker-inbox/phoneTrackerInboxParse';
 import { phoneTrackerInboxSource } from '../../src/lib/development-tooling/tracker-inbox/phoneTrackerInboxSource';
 import type { PhoneTrackerTools } from '../../src/models/development-tooling/PhoneTracker.types';
@@ -107,5 +109,26 @@ describe('phone replica reads and writes', () => {
 			revision: 'rev-1',
 			option: 2
 		});
+	});
+
+	it('says a written answer was confirmed only when its confirm step was done', async () => {
+		const reviewed = { itemId: 'abc123', revision: 'rev-1' };
+		expect(writtenAnswer(detail(), reviewed, 'Friday')).not.toHaveProperty('confirmed');
+		const write = writtenAnswer(detail(), reviewed, 'Friday', true)!;
+		expect(write).toMatchObject({ text: 'Friday', confirmed: true });
+		const bodies: unknown[] = [];
+		vi.stubGlobal('fetch', async (_url: unknown, init?: RequestInit) => {
+			bodies.push(JSON.parse(String(init?.body)));
+			return Response.json({ status: 'accepted' });
+		});
+		try {
+			const mac = new MacTrackerInboxService();
+			for (const sent of [write, writtenAnswer(detail(), reviewed, 'Friday')!])
+				expect((await mac.write(sent)).value).toEqual({ status: 'accepted' });
+		} finally {
+			vi.unstubAllGlobals();
+		}
+		expect(bodies[0]).toMatchObject({ text: 'Friday', confirmed: true });
+		expect(bodies[1]).not.toHaveProperty('confirmed');
 	});
 });

@@ -19,7 +19,7 @@
 		flag: InboxFlag;
 		busy: boolean;
 		onpick: (number: number) => void;
-		onother: (text: string) => void;
+		onother: (text: string, confirmed: boolean) => void;
 		load: LoadSpecDocument;
 	} = $props();
 
@@ -56,9 +56,9 @@
 							close();
 							onpick(number);
 						}}
-						onother={(text) => {
+						onother={(text, confirmed) => {
 							close();
-							onother(text);
+							onother(text, confirmed);
 						}}
 					/>
 				{/snippet}

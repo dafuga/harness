@@ -112,8 +112,8 @@
 	}
 
 	/** A written answer from the Other modal is sent against the reviewed revision. */
-	async function other(answer: string) {
-		await deliver(detail && reviewed ? writtenAnswer(detail, reviewed, answer) : null);
+	async function other(answer: string, confirmed: boolean) {
+		await deliver(detail && reviewed ? writtenAnswer(detail, reviewed, answer, confirmed) : null);
 	}
 
 	/** A tapped option is the answer. Any confirm step has already happened in the choices. */

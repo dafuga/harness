@@ -59,9 +59,9 @@
 			},
 			{
 				"name": "TrackerInboxChoices.onother",
-				"type": "(text: string) => void",
+				"type": "(text: string, confirmed: boolean) => void",
 				"required": true,
-				"description": "Receives the answer written in the Other modal."
+				"description": "Receives the answer written in the Other modal and whether its confirm step was completed."
 			}
 		],
 		"outputs": [
