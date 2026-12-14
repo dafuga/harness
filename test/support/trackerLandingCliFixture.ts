@@ -48,7 +48,9 @@ import {writeFileSync} from 'node:fs';
 const git=(...args)=>execFileSync('/usr/bin/git',args,{encoding:'utf8'}).trim();
 const [itemFlag,item,commitFlag,sha,exact,json]=process.argv.slice(2);
 if (itemFlag!=='--item'||!item||commitFlag!=='--commit'||sha!==git('rev-parse','HEAD')||exact!=='--exact'||json!=='--json') process.exit(3);
-const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixture'}],commit:sha,testedCommit:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
+const checks=[{id:'fixture'}];
+if(process.env.FIXTURE_GATE==='passed') checks.push({id:'test-factory:FixtureFactory:mock'});
+const result={schemaVersion:1,status:'passed',mode:'focused',checks,commit:sha,testedCommit:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
 writeFileSync(process.env.FIXTURE_REPO+'/check.json',JSON.stringify(result));
 console.log(JSON.stringify(result));`;
 
@@ -83,7 +85,9 @@ function prepare(root: string) {
 	const main = git(cwd, 'rev-parse', 'HEAD');
 	git(publisher, 'pull', 'origin', 'dev');
 	git(cwd, 'switch', '-qc', stackBranch);
-	writeFileSync(join(cwd, 'feature.txt'), 'change');
+	const factory = join(cwd, 'designs/factories/FixtureFactory');
+	mkdirSync(factory, { recursive: true });
+	writeFileSync(join(factory, 'factory.json'), '{"name":"FixtureFactory"}');
 	git(cwd, 'add', '.');
 	git(cwd, 'commit', '-qm', 'feature');
 	git(cwd, 'push', '-u', 'origin', stackBranch);
@@ -128,17 +132,9 @@ export async function proveTrackerLandingCli() {
 				'--later'
 			]);
 			remote = await startTrackerFixture(spoke);
-			await expect
-				.poll(
-					async () =>
-						(await fixtureTrackerJson(spoke, ['list'])).some(
-							(item: { id: string }) => item.id === id
-						),
-					{ timeout: 8000 }
-				)
-				.toBe(true);
-			const land = (extra?: string[], isDraft = false, base = 'dev') =>
-				runLanding(spoke, { root, checkout, id, isDraft, base }, extra);
+			await waitForItem(spoke, id);
+			const land = (extra?: string[], isDraft = false, base = 'dev', gate = 'missing') =>
+				runLanding(spoke, { root, checkout, id, isDraft, base, gate }, extra);
 			expect(land(['--reconcile']).stderr).toContain(
 				'No pending merge for this item on this computer'
 			);
@@ -147,15 +143,33 @@ export async function proveTrackerLandingCli() {
 				'PR must target the repository default branch dev'
 			);
 			expect(existsSync(join(root, 'check.json'))).toBe(false);
-			const output = land();
+			const refused = land();
+			expect(refused.status).toBe(1);
+			expect(refused.stderr).toContain('Passing TestFactory receipt required for FixtureFactory');
+			expect(existsSync(join(root, 'merged'))).toBe(false);
+			const output = land([], false, 'dev', 'passed');
 			expect(output.stderr).toBe('');
 			expect(output.status).toBe(0);
-			assertLandingResult(root, checkout, output.stdout);
+			const check = assertLandingResult(root, checkout, output.stdout);
+			const item = await fixtureTrackerJson(spoke, ['show', id]);
+			expect(JSON.stringify(item)).toContain(
+				`PR #7 passed TestFactory at head ${check.commit} (base ${check.base}, tree ${check.tree}). Checks: test-factory:FixtureFactory:mock`
+			);
 		} finally {
 			await remote?.stop();
 			await server.stop();
 		}
 	});
+}
+
+async function waitForItem(spoke: Parameters<typeof fixtureTrackerJson>[0], id: string) {
+	await expect
+		.poll(
+			async () =>
+				(await fixtureTrackerJson(spoke, ['list'])).some((item: { id: string }) => item.id === id),
+			{ timeout: 8000 }
+		)
+		.toBe(true);
 }
 
 function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>, stdout: string) {
@@ -168,6 +182,7 @@ function assertLandingResult(root: string, checkout: ReturnType<typeof prepare>,
 	expect(check.base).toBe(checkout.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
+	return check;
 }
 
 function runLanding(
@@ -177,13 +192,15 @@ function runLanding(
 		checkout,
 		id,
 		isDraft,
-		base
+		base,
+		gate
 	}: {
 		root: string;
 		checkout: ReturnType<typeof prepare>;
 		id: string;
 		isDraft: boolean;
 		base: string;
+		gate: string;
 	},
 	extra: string[] = []
 ) {
@@ -195,7 +212,8 @@ function runLanding(
 			PATH: checkout.bin + ':' + env.PATH,
 			FIXTURE_REPO: root,
 			FIXTURE_BASE: base,
-			FIXTURE_DRAFT: String(isDraft)
+			FIXTURE_DRAFT: String(isDraft),
+			FIXTURE_GATE: gate
 		},
 		encoding: 'utf8',
 		timeout: 30000,

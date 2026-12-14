@@ -56,7 +56,7 @@ export async function ensureLandingChecked(
 	target: { id: string; head: string; base: string; tree: string; factories: string[] },
 	queue: LandingPort,
 	git: LandingGit
-) {
+): Promise<string[]> {
 	const { tree, factories } = target;
 	if (!factories.length) {
 		const existing = await queue({ ...common, action: 'lookup-receipt', base: target.base, tree });
