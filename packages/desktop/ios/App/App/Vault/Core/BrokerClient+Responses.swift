@@ -15,7 +15,7 @@ extension BrokerClient {
 
     struct Acknowledgment: Decodable { let ok: Bool }
     struct PrivateSubmitReply: Decodable {
-        enum Status: String, Decodable { case completed, unavailable }
+        enum Status: String, Decodable { case completed, refused, unavailable }
         let status: Status
     }
     struct ViewerGrantReply: Decodable {

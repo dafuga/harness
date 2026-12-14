@@ -4,22 +4,23 @@ import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import type { VaultChallenge } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
-import {
-	VaultWireValidator,
-	binary,
-	vaultMaxPlaintext,
-	vaultSealed
-} from '../../validators/accounts-access/VaultWireValidator';
+import { VaultWireValidator } from '../../validators/accounts-access/VaultWireValidator';
 import type {
 	VaultProof,
 	VaultSealed
 } from '../../validators/accounts-access/VaultWireValidator.types';
 import type {
 	PendingPhoneOffer,
+	PrivateBrowserDelivery,
 	PrivateBrowserFieldScope,
 	PrivateBrowserPhoneConfig,
 	PrivateBrowserPhoneOffer
 } from './PrivateBrowserPhoneService.types';
+import {
+	approvedSeal,
+	fieldScope,
+	refusesOffer
+} from './private-browser-phone-service/offerAnswer';
 
 export const privateBrowserPhonePaths = {
 	challenge: '/v1/private-browser/challenge',
@@ -28,35 +29,6 @@ export const privateBrowserPhonePaths = {
 	viewerGrant: '/v1/private-browser/viewer-grant'
 } as const;
 const deliveryMs = 60_000;
-const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/u);
-const digest = z.string().regex(/^[a-f0-9]{64}$/u);
-const fieldScope = {
-	executor: identifier,
-	origin: z
-		.string()
-		.max(255)
-		.refine(
-			(value) =>
-				value.startsWith('https://') && URL.canParse(value) && new URL(value).origin === value
-		),
-	tabId: identifier,
-	field: identifier,
-	fields: z
-		.array(identifier)
-		.min(2)
-		.max(8)
-		.refine((names) => new Set(names).size === names.length)
-		.optional(),
-	recipeDigest: digest,
-	action: identifier
-};
-const submission = z.strictObject({
-	...fieldScope,
-	requestId: z.uuid(),
-	runnerFingerprint: digest,
-	expiresAt: z.number().int(),
-	sealed: vaultSealed.extend({ ciphertext: binary(17, vaultMaxPlaintext + 16) })
-});
 const reviewedScope = z.strictObject(fieldScope);
 const offerQuery = z.strictObject({});
 const viewerGrantRequest = z.strictObject({ code: z.string().regex(/^\d{6}$/u) });
@@ -105,7 +77,7 @@ export class PrivateBrowserPhoneService {
 	challenge(proof: VaultProof): VaultChallenge {
 		const { path, expiresAt } = this.wire.json(
 			challengeRequest,
-			Buffer.from(proof.payload, 'base64url'),
+			payloadOf(proof),
 			'challenge request'
 		);
 		if (path === privateBrowserPhonePaths.viewerGrant) viewerGranter(this.config, proof.deviceId);
@@ -120,18 +92,14 @@ export class PrivateBrowserPhoneService {
 	grantViewer(proof: VaultProof): boolean {
 		const { approve } = viewerGranter(this.config, proof.deviceId);
 		this.config.devices.authenticate(privateBrowserPhonePaths.viewerGrant, proof, 'required');
-		const { code } = this.wire.json(
-			viewerGrantRequest,
-			Buffer.from(proof.payload, 'base64url'),
-			'viewer grant'
-		);
+		const { code } = this.wire.json(viewerGrantRequest, payloadOf(proof), 'viewer grant');
 		return approve(code);
 	}
 
 	/** An enrolled device can discover only its own currently usable offer. */
 	activeOffer(proof: VaultProof): PrivateBrowserPhoneOffer | undefined {
 		this.config.devices.authenticate(privateBrowserPhonePaths.offer, proof);
-		this.wire.json(offerQuery, Buffer.from(proof.payload, 'base64url'), 'offer query');
+		this.wire.json(offerQuery, payloadOf(proof), 'offer query');
 		const pending = this.pending;
 		if (pending?.deviceId !== proof.deviceId) return undefined;
 		const { offer } = pending;
@@ -151,24 +119,28 @@ export class PrivateBrowserPhoneService {
 		return { offer: offer ?? null, signature };
 	}
 
-	async submit(proof: VaultProof): Promise<boolean> {
+	async submit(proof: VaultProof): Promise<PrivateBrowserDelivery> {
 		const pending = this.pending;
-		if (pending?.deviceId !== proof.deviceId || this.now() >= pending.offer.expiresAt) return false;
+		const { deviceId } = proof;
+		if (pending?.deviceId !== deviceId || this.now() >= pending.offer.expiresAt)
+			return 'unavailable';
+		const { requestId } = pending.offer;
 		try {
 			this.config.devices.authenticate(privateBrowserPhonePaths.submit, proof);
-			const signed = this.wire.json(
-				submission,
-				Buffer.from(proof.payload, 'base64url'),
-				'delivery'
-			);
-			const { sealed, ...scope } = signed;
-			if (!matchesOffer(pending.offer, scope)) return false;
+			const refused = refusesOffer(proof, requestId);
+			const sealed = refused ? undefined : approvedSeal(this.wire, pending.offer, proof);
+			if (!refused && !sealed) return 'unavailable';
 			this.pending = undefined;
-			return await this.config.gate.nativeInput(scope.requestId, proof.deviceId, (signal) =>
+			if (!sealed) {
+				await this.config.gate.cancel(requestId);
+				return 'refused';
+			}
+			const completed = await this.config.gate.nativeInput(requestId, deviceId, (signal) =>
 				this.write(pending, sealed, signal)
 			);
+			return completed ? 'completed' : 'unavailable';
 		} catch {
-			return false;
+			return 'unavailable';
 		}
 	}
 
@@ -191,22 +163,14 @@ export class PrivateBrowserPhoneService {
 	}
 }
 
+function payloadOf({ payload }: VaultProof): Buffer {
+	return Buffer.from(payload, 'base64url');
+}
+
 function viewerGranter({ viewerGrant }: PrivateBrowserPhoneConfig, deviceId: string) {
 	if (!viewerGrant) throw new VaultBrokerError(404, 'Viewer enrollment is unavailable.');
 	if (viewerGrant.deviceId !== deviceId) throw new VaultBrokerError(403, 'Viewer grant refused.');
 	return viewerGrant;
-}
-
-function matchesOffer(
-	{ runnerPublicKey: _key, fields, ...expected }: PrivateBrowserPhoneOffer,
-	actual: Omit<PrivateBrowserPhoneOffer, 'runnerPublicKey'>
-): boolean {
-	return (
-		JSON.stringify(fields) === JSON.stringify(actual.fields) &&
-		Object.entries(expected).every(
-			([field, value]) => actual[field as keyof typeof expected] === value
-		)
-	);
 }
 
 function copyOffer(offer: PrivateBrowserPhoneOffer): PrivateBrowserPhoneOffer {

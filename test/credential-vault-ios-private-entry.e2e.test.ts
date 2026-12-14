@@ -45,7 +45,8 @@ test.skipIf(process.platform !== 'darwin')(
 		const device = { id: deviceId, signingKey };
 		const executor = await privateBrowserExecutorFixture(state, device, undefined, ingress);
 		const pinned = new VaultExecutorKeyRepository(state).create();
-		const unlock = () => unlockProfile(executor.phonePort!, phone, pinned);
+		const unlock = (decision?: 'deny') =>
+			unlockProfile(executor.phonePort!, phone, pinned, decision);
 		try {
 			expect((await executor.agent('/open'))[0]).toBe(202);
 			expect(await unlock()).toEqual({ status: 'completed' });
@@ -55,6 +56,14 @@ test.skipIf(process.platform !== 'darwin')(
 			expect((await executor.agent('/open'))[0]).toBe(202);
 			expect(await unlock()).toEqual({ status: 'completed' });
 			expect(readFileSync(join(browser.home(), 'marker'), 'utf8')).toBe('kept between sessions');
+			await executor.agent('/close');
+			const saved = readFileSync(browser.archive);
+			await executor.agent('/open');
+			expect(await unlock('deny')).toEqual({ status: 'refused' });
+			expect((await executor.agent('/status', 'GET'))[1]).toMatchObject({
+				profile: { phase: 'locked', reason: 'refused' }
+			});
+			expect(readFileSync(browser.archive).equals(saved)).toBe(true);
 		} finally {
 			await executor.close();
 			await phone.close();
@@ -63,8 +72,13 @@ test.skipIf(process.platform !== 'darwin')(
 	240_000
 );
 
-/** What the app does for "Unlock with Face ID", over the real phone listener. */
-async function unlockProfile(port: number, phone: ReturnType<typeof nativePhone>, pinned: string) {
+/** What the app does for "Unlock with Face ID" or "Refuse", over the real phone listener. */
+async function unlockProfile(
+	port: number,
+	phone: ReturnType<typeof nativePhone>,
+	pinned: string,
+	decision?: 'deny'
+) {
 	const { challenge, offer, submit } = privateBrowserPhonePaths;
 	const issue = async (path: string) => {
 		const proof = await sign(phone, challenge, path);
@@ -78,7 +92,8 @@ async function unlockProfile(port: number, phone: ReturnType<typeof nativePhone>
 			deviceId,
 			...(await issue(submit)),
 			offerReply,
-			executorKey
+			executorKey,
+			decision
 		});
 	const unrelated = new VaultExecutorKeyRepository(vaultBroker().state).create();
 	expect(await seal(unrelated)).toHaveProperty('error');

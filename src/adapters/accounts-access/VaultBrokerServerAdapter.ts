@@ -207,7 +207,7 @@ function privateRoutes(delivery: PrivateBrowserPhoneRoutes): Record<string, Rout
 		[privateBrowserPhonePaths.challenge]: route(vaultProof, (proof) => delivery.challenge(proof)),
 		[privateBrowserPhonePaths.offer]: route(vaultProof, (proof) => delivery.signedOffer(proof)),
 		[privateBrowserPhonePaths.submit]: route(vaultProof, async (proof) => ({
-			status: (await delivery.submit(proof)) ? 'completed' : 'unavailable'
+			status: await delivery.submit(proof)
 		})),
 		[privateBrowserPhonePaths.viewerGrant]: route(vaultProof, (proof) => ({
 			status: delivery.grantViewer(proof) ? 'approved' : 'unavailable'

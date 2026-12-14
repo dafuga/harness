@@ -40,11 +40,14 @@ export interface PrivateBrowserPhoneConfig {
 	): Promise<void>;
 }
 
+/** What the phone is told: its approval was used, its refusal was taken, or neither. */
+export type PrivateBrowserDelivery = 'completed' | 'refused' | 'unavailable';
+
 /** What the phone listener serves. The unlock relay answers first while a profile is locked. */
 export interface PrivateBrowserPhoneRoutes {
 	challenge(proof: VaultProof): object | Promise<object>;
 	signedOffer(proof: VaultProof): object | Promise<object>;
-	submit(proof: VaultProof): Promise<boolean>;
+	submit(proof: VaultProof): Promise<PrivateBrowserDelivery>;
 	grantViewer(proof: VaultProof): boolean;
 }
 

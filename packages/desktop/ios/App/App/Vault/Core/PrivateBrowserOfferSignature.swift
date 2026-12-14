@@ -34,6 +34,11 @@ extension BrokerClient {
 }
 
 extension PrivateBrowserOffer {
+    /// Names the one request being refused, so it can never end a later one.
+    func refusal() throws -> Data {
+        try JSONEncoder().encode(["requestId": requestId, "decision": "deny"])
+    }
+
     /// CB-OFFER-V1, byte for byte what the executor signs.
     func signedBytes(origin brokerOrigin: String, deviceID: String) -> Data {
         let lines = [

@@ -93,6 +93,7 @@ struct PrivateBrowserReviewView: View {
                         if offer.profileRequest { profileApproval }
                         else if offer.action == "fill-card" { cardApproval }
                         else { entry.onDisappear { values = [:] } }
+                        refuseButton
                     } else {
                         Text("This private entry is no longer available.").foregroundStyle(.secondary)
                     }
@@ -109,6 +110,19 @@ struct PrivateBrowserReviewView: View {
         .onDisappear {
             values = [:]
             submission?.cancel()
+        }
+    }
+
+    private var refuseButton: some View {
+        Section {
+            Button("Refuse", role: .destructive) {
+                values = [:]
+                Task { if await model.refuse(offer, at: connection) { dismiss() } }
+            }
+            .accessibilityIdentifier("refuse-private-browser")
+            .disabled(model.workInProgress || submission != nil)
+        } footer: {
+            Text("Ends this request now. Nothing is shared.")
         }
     }
 

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import { privateBrowserPhonePaths as paths } from './PrivateBrowserPhoneService';
+import type { PrivateBrowserDelivery } from './PrivateBrowserPhoneService.types';
 import type {
 	PrivateBrowserLockReason,
 	PrivateBrowserProfilePhase,
@@ -71,8 +72,7 @@ export class PrivateBrowserUnlockService {
 		}
 		this.requests = new UnlockRequests(devices, deviceId);
 		this.expiresAt = this.now() + windowMs;
-		this.expiry = setTimeout(() => void this.expire(), windowMs);
-		this.expiry.unref();
+		this.expiry = setTimeout(() => void this.expire(), windowMs).unref();
 		this.phase = 'waiting';
 		return true;
 	}
@@ -100,19 +100,22 @@ export class PrivateBrowserUnlockService {
 		const reply = await this.ask(paths.offer, proof);
 		const offer = profileOffer(this.config.container.name, reply, this.now());
 		if (!offer) return this.fail();
+		this.waiting()?.offered(offer.requestId);
 		return { offer, signature: this.config.signOffer(proof.deviceId, offer) };
 	}
 
-	async submit(proof: VaultProof): Promise<boolean | undefined> {
+	/** A refusal ends the attempt here. The container has no key yet, so it is only stopped. */
+	async submit(proof: VaultProof): Promise<PrivateBrowserDelivery | undefined> {
 		if (!this.waiting()?.claim(paths.submit, proof)) return undefined;
-		const done = submitReply.safeParse(await this.ask(paths.submit, proof)).success;
+		const refused = this.waiting()?.refuses(proof) === true;
+		const done = !refused && submitReply.safeParse(await this.ask(paths.submit, proof)).success;
 		if (!done || !this.waiting()) {
-			await this.lock('refused');
-			return false;
+			await this.lock(refused ? 'refused' : 'failed');
+			return refused ? 'refused' : 'unavailable';
 		}
 		clearTimeout(this.expiry);
 		this.phase = 'unlocked';
-		return true;
+		return 'completed';
 	}
 
 	private waiting(): UnlockRequests | undefined {

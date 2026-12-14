@@ -204,7 +204,9 @@ remains for a manual check.
 The agent socket gains `POST /open` (202 once the phone has been asked),
 `POST /close` (reports whether the state was saved) and a `profile` field in
 `GET /status`. Reads and private entry answer 409 while the profile is locked. Every
-open needs a new approval. The broker locks a leftover browser when it starts, and
+open needs a new approval. **Refuse** on the iPhone sends a signed refusal naming that
+one request. The broker ends it at once and shares nothing. Close sends nothing, so
+the request stays until it expires. The broker locks a leftover browser when it starts, and
 saves and locks an open one when it stops.
 
 The unlock socket closes after one submission.

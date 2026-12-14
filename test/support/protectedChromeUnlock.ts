@@ -47,7 +47,8 @@ export function syntheticPhone() {
 			const value = mode === 'wrong-key' ? randomBytes(32).toString('base64url') : key;
 			const sealed = vault.seal(runnerPublicKey, scope.requestId, Buffer.from(value));
 			if (mode === 'scope') scope.tabId = 'different';
-			const data = mode === 'deny' ? { decision: 'deny' } : { ...scope, sealed };
+			const data =
+				mode === 'deny' ? { requestId: scope.requestId, decision: 'deny' } : { ...scope, sealed };
 			const signed = proof(paths.submit, data, next.nonce);
 			if (mode === 'forged') signed.signature = randomBytes(64).toString('base64url');
 			return (channel = connect) => post(channel, paths.submit, signed);

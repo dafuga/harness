@@ -10,7 +10,8 @@
 	"owns": {
 		"source": [
 			"src/services/execution-runtimes/PrivateBrowserPhoneService.ts",
-			"src/services/execution-runtimes/PrivateBrowserPhoneService.types.ts"
+			"src/services/execution-runtimes/PrivateBrowserPhoneService.types.ts",
+			"src/services/execution-runtimes/private-browser-phone-service/offerAnswer.ts"
 		],
 		"symbols": [
 			"privateBrowserPhonePaths",
@@ -25,8 +26,12 @@
 			"PrivateBrowserFieldScope",
 			"PrivateBrowserPhoneOffer",
 			"PrivateBrowserPhoneConfig",
+			"PrivateBrowserDelivery",
 			"PrivateBrowserPhoneRoutes",
-			"PendingPhoneOffer"
+			"PendingPhoneOffer",
+			"fieldScope",
+			"approvedSeal",
+			"refusesOffer"
 		]
 	},
 	"contract": {
@@ -84,6 +89,31 @@
 				"type": "VaultProof",
 				"required": true,
 				"description": "An enrolled device proof signed for submission with the sealed values and every field and action bound by the offer."
+			},
+			{
+				"name": "approvedSeal.wire",
+				"type": "VaultWireValidator",
+				"required": true
+			},
+			{
+				"name": "approvedSeal.offer",
+				"type": "PrivateBrowserPhoneOffer",
+				"required": true
+			},
+			{
+				"name": "approvedSeal.payload",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "refusesOffer.payload",
+				"type": "unknown",
+				"required": true
+			},
+			{
+				"name": "refusesOffer.requestId",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -263,8 +293,59 @@
 				"outputs": [
 					{
 						"name": "PrivateBrowserPhoneService.submit",
-						"type": "Promise<boolean>",
+						"type": "Promise<PrivateBrowserDelivery>",
 						"description": "True after reviewed submission, private tab disposal and independent result verification. False for refusal or incomplete verification."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "approvedSeal",
+				"inputs": [
+					{
+						"name": "approvedSeal.wire",
+						"type": "VaultWireValidator",
+						"required": true
+					},
+					{
+						"name": "approvedSeal.offer",
+						"type": "PrivateBrowserPhoneOffer",
+						"required": true
+					},
+					{
+						"name": "approvedSeal.payload",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "approvedSeal",
+						"type": "VaultSealed | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "refusesOffer",
+				"inputs": [
+					{
+						"name": "refusesOffer.payload",
+						"type": "unknown",
+						"required": true
+					},
+					{
+						"name": "refusesOffer.requestId",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "refusesOffer",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

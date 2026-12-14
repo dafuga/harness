@@ -12,6 +12,7 @@ protocol DeviceBroker {
     func privateBrowserOffer(sign: BrokerClient.Sign) async throws -> PrivateBrowserOffer?
     func approveBrowserViewer(code: String, sign: BrokerClient.Sign) async throws -> Bool
     func submitSealedFields(_ payload: Data, sign: BrokerClient.Sign) async throws -> Bool
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, sign: BrokerClient.Sign) async throws -> Bool
     func submitPrivateBrowserFields(
         _ values: [String], for offer: PrivateBrowserOffer, sign: BrokerClient.Sign
     ) async throws -> Bool
