@@ -1,4 +1,13 @@
-# Hub v13-live1 · Opus preview only (CANDIDATE — NOT RELEASED)
+# Hub v13-live1 · Opus preview only (verified preview package, deployment pending)
+
+## Verification on the isolated app on harbor-mbp-2
+
+- The same `build.tgz` passed all 10 browser cases with invented linked data. They include the blocked typed answer followed by an option tap without a reload, fresh confirmation after failure, and refusal of synthetic confirmation.
+- The headless checks passed for 60 smoke routes and 179 direct links, including 102 factory tiles. Sample interactions made zero writes. The smoke run made zero relay requests. The worker check passed and 437 files had no retired paths.
+- The visual acceptance report has 17 failures, all for the same 320 px Personal and Feedback overlap accepted for live1 in HANDOVER-ASTRA.md. Keep the original `verify-report.json`. On the 390 px initial screen the floating Chief button also overlaps the right edge of the last answer control. The label and center remain visible.
+- All 1,470 files in the three deploy directories matched the tested tree. The sorted relative path and content digest is `54c5ae23d33f80820898a0da77185b182021bf3beeb23123b0727e4b714e2e62`.
+- At 17:01 Chief of Staff recorded the installed Mac revision and two matching hidden-list checks on `ztnjj1`. The coordinator has not tested live data. Keep the installed-app check in force if the revision changes.
+- The web runtime blocks typed sensitive answers. The installed Mac writer alone does not enforce that refusal. Keep the web restrictions in place.
 
 ## What's new / how to test
 
