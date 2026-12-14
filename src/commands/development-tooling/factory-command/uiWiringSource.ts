@@ -348,12 +348,21 @@ function readsNestedField(
 	field: string,
 	expectedFields: ReadonlySet<string>
 ): string | undefined {
+	let targetField = field;
+	let targetParents = expectedFields;
+	if (field.includes('.')) {
+		const parts = field.split('.').filter(Boolean);
+		if (parts.length >= 2 && expectedFields.has(parts[0])) {
+			targetField = parts[parts.length - 1];
+			targetParents = new Set([parts[0]]);
+		}
+	}
 	let found: string | undefined;
 	walk(node.fragment, (n) => {
 		if (found) return;
-		if (n.type === 'ExpressionTag') found = readsNestedExpr(n.expression, field, expectedFields);
-		else if (n.type === 'EachBlock') found = readsNestedExpr(n.expression, field, expectedFields);
-		else if (n.type === 'IfBlock') found = readsNestedExpr(n.test, field, expectedFields);
+		if (n.type === 'ExpressionTag') found = readsNestedExpr(n.expression, targetField, targetParents);
+		else if (n.type === 'EachBlock') found = readsNestedExpr(n.expression, targetField, targetParents);
+		else if (n.type === 'IfBlock') found = readsNestedExpr(n.test, targetField, targetParents);
 	});
 	return found;
 }
@@ -677,9 +686,94 @@ function checkDesignStyling(
 			);
 		}
 	}
+	const isPageComponent = !isShellPath(context.path) && context.path.includes('/pages/');
+	if (isPageComponent && doc.css?.content.styles.trim()) {
+		checkPageRootStaticCss(doc.css.content.styles, source, issues);
+	}
 	const classes = designClasses(context.plan);
 	if (classes.length && !classes.some((cls) => new RegExp(`\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source))) {
 		issues.push(`Unstyled component: template uses none of the approved design classes (${classes.slice(0, 6).join(', ')}); reproduce the approved design HTML structure and classes`);
+	}
+}
+
+function parseCssPx(raw: string): number | null {
+	const token = raw.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+	if (!token || token === '0') return 0;
+	const px = /^(-?[\d.]+)px$/.exec(token);
+	if (px) return Number(px[1]);
+	const rem = /^(-?[\d.]+)(?:rem|em)$/.exec(token);
+	if (rem) return Number(rem[1]) * 16;
+	return null;
+}
+
+const PAGE_ROOT_SELECTOR_RE =
+	/^(?:main(?:\.[\w-]+|\[data-part=[^\]]+\])?|\.ny|\.page|\.ny-wrap|\.page-wrap)$/i;
+
+/** Static code-part CSS check for page root flush spacing and spacing below <PageHeading>. */
+export function checkPageRootStaticCss(css: string, source: string, issues: string[]): void {
+	const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+	let hasRootPaddingErr = false;
+	let hasRootMarginErr = false;
+	let hasCenterErr = false;
+	let hasHeadingGap = false;
+	for (const m of clean.matchAll(/([^{}@]+)\{([^{}]+)\}/g)) {
+		const selectors = m[1]
+			.split(',')
+			.map((s) => s.trim())
+			.filter(Boolean);
+		const body = m[2];
+		const isRootRule = selectors.some((s) => PAGE_ROOT_SELECTOR_RE.test(s));
+		if (isRootRule) {
+			if (!hasRootPaddingErr) {
+				for (const pm of body.matchAll(/\bpadding(?:-top)?\s*:\s*([^;]+)/gi)) {
+					const top = parseCssPx(pm[1]);
+					if (top !== null && top > 4) {
+						hasRootPaddingErr = true;
+						issues.push(
+							`Page root CSS adds outer top padding (${Math.round(top)}px > 4px in "${selectors[0]}"); set padding: 0; margin: 0; on the page root and all @media blocks so the shell owns outer spacing`
+						);
+						break;
+					}
+				}
+			}
+			if (!hasRootMarginErr) {
+				for (const mm of body.matchAll(/\bmargin(?:-top)?\s*:\s*([^;]+)/gi)) {
+					const first = mm[1].trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+					const top = parseCssPx(first);
+					if (first === 'auto' || (top !== null && top > 4)) {
+						hasRootMarginErr = true;
+						issues.push(
+							`Page root CSS adds outer top margin (${first} in "${selectors[0]}"); set margin: 0; on the page root so the shell owns outer spacing`
+						);
+						break;
+					}
+				}
+			}
+			if (!hasCenterErr && /\b(?:justify-content|align-content)\s*:\s*center\b/i.test(body)) {
+				hasCenterErr = true;
+				issues.push(
+					`Page root CSS vertically centers content ("${selectors[0]}"); use justify-content: flex-start so the title starts at the top`
+				);
+			}
+			if (/\b(?:row-)?gap\s*:\s*([^;]+)/i.test(body)) {
+				const gm = /\b(?:row-)?gap\s*:\s*([^;]+)/i.exec(body);
+				const g = gm ? parseCssPx(gm[1]) : null;
+				if (g !== null && g >= 16) hasHeadingGap = true;
+			}
+		} else if (!hasHeadingGap) {
+			for (const mm of body.matchAll(/\bmargin(?:-top)?\s*:\s*([^;]+)/gi)) {
+				const top = parseCssPx(mm[1]);
+				if (top !== null && top >= 16) {
+					hasHeadingGap = true;
+					break;
+				}
+			}
+		}
+	}
+	if (source.includes('<PageHeading') && !hasHeadingGap) {
+		issues.push(
+			'Page composes <PageHeading> (which has margin: 0) with no >=16px vertical spacing below it; set display: flex; flex-direction: column; gap: 24px; on the page root (or margin-top: 24px on the first content block)'
+		);
 	}
 }
 const ISO_PROP_NAME_RE = /^(?:created|updated|due|armed|synced|nextRun|lastRun)At$/;
@@ -1029,7 +1123,13 @@ export function verifyUi(
 		}
 		try {
 			if (plan.kind === 'page' || /Page$/.test(plan.target))
-				issues.push(...checkPageBoundary(content, walk));
+				issues.push(
+					...checkPageBoundary(
+						content,
+						walk,
+						plan.bindings.map((b) => b.selector)
+					)
+				);
 			const findings = approved
 				? draftBindings(content, path, plan, { approved, walk, literal })
 				: sourceBindings(content, expected, routes, {

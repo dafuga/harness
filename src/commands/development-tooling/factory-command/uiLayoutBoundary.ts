@@ -4,12 +4,51 @@ type Visit = (value: unknown, visit: (node: Record<string, unknown>) => void) =>
 const chrome =
 	/(?:^|[\s_-])(?:sidebar|top-?bar|chief-btn|chief-widget|nav-item|nav-more|nav-home|account-btn)(?:$|[\s_-])/i;
 
-function shellElement(node: Record<string, unknown>, source: string) {
+function attrText(
+	attributes: Array<{ name: string; start: number; end: number }>,
+	name: string,
+	source: string
+): string {
+	const a = attributes.find((attr) => attr.name === name);
+	if (!a) return '';
+	return source
+		.slice(a.start, a.end)
+		.replace(/^[^=]*=/, '')
+		.replace(/['"{}:]/g, ' ')
+		.trim();
+}
+
+function isPlannedPageNav(
+	attributes: Array<{ name: string; start: number; end: number }>,
+	source: string,
+	allowedSelectors?: readonly string[]
+): boolean {
+	if (!allowedSelectors?.length) return false;
+	const ariaLabel = attrText(attributes, 'aria-label', source);
+	if (!ariaLabel) return false;
+	const classes = attrText(attributes, 'class', source).split(/\s+/).filter(Boolean);
+	const id = attrText(attributes, 'id', source);
+	if (classes.some((c) => chrome.test(c)) || (id && chrome.test(id))) return false;
+	return allowedSelectors.some((sel) => {
+		if (id && new RegExp(`\\bnav#${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s.:#[\\],>~+])`, 'i').test(sel)) {
+			return true;
+		}
+		return classes.some((cls) =>
+			new RegExp(`\\bnav\\.${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s.:#[\\],>~+])`, 'i').test(sel)
+		);
+	});
+}
+
+function shellElement(
+	node: Record<string, unknown>,
+	source: string,
+	allowedSelectors?: readonly string[]
+) {
 	if (node.type === 'Component')
 		return /(?:PagesShell|Sidebar|TopBar|ChiefOfStaff|ChiefWidget)$/.test(String(node.name));
 	if (node.type !== 'RegularElement') return false;
-	if (node.name === 'nav') return true;
 	const attributes = node.attributes as Array<{ name: string; start: number; end: number }>;
+	if (node.name === 'nav') return !isPlannedPageNav(attributes, source, allowedSelectors);
 	return attributes.some((a) => {
 		if (!['class', 'role', 'id', 'data-testid'].includes(a.name)) return false;
 		const value = source
@@ -19,10 +58,14 @@ function shellElement(node: Record<string, unknown>, source: string) {
 		return a.name === 'role' ? /\b(?:navigation|banner)\b/.test(value) : chrome.test(value);
 	});
 }
-export function checkPageBoundary(source: string, walk: Visit) {
+export function checkPageBoundary(
+	source: string,
+	walk: Visit,
+	allowedSelectors?: readonly string[]
+) {
 	const issues: string[] = [];
 	walk(parse(source, { modern: true }).fragment, (node) => {
-		if (shellElement(node, source))
+		if (shellElement(node, source, allowedSelectors))
 			issues.push(String(node.name) + ' belongs to HubPagesShell. Render only page content.');
 	});
 	return issues;
