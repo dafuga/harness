@@ -1,0 +1,350 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 4,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "VerifyRequest",
+			"stepId": "verify-request",
+			"unitId": "service.synchubtables-verify-request",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797208057125,
+			"finishedAt": 1797208078547,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "verify-request:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [ownerId] for success.",
+					"sample": {
+						"request": {
+							"method": "POST",
+							"url": "https://app.example.com/api/sync/hub-tables",
+							"headers": {
+								"host": "app.example.com",
+								"origin": "https://app.example.com",
+								"sec-fetch-site": "same-origin"
+							},
+							"session": {
+								"verified": true,
+								"ownerId": "owner_01J9XK2M7Q8V3P"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-request:failure-unauthenticated",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHENTICATED.",
+					"sample": {
+						"request": {
+							"method": "POST",
+							"url": "https://app.example.com/api/sync/hub-tables",
+							"headers": {
+								"host": "app.example.com",
+								"origin": "https://app.example.com",
+								"sec-fetch-site": "same-origin"
+							},
+							"session": null
+						}
+					}
+				},
+				{
+					"rowId": "verify-request:failure-cross-origin",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with CROSS_ORIGIN_FORBIDDEN.",
+					"sample": {
+						"request": {
+							"method": "POST",
+							"url": "https://app.example.com/api/sync/hub-tables",
+							"headers": {
+								"host": "app.example.com",
+								"origin": "https://evil.example.net",
+								"sec-fetch-site": "cross-site"
+							},
+							"session": {
+								"verified": true,
+								"ownerId": "owner_01J9XK2M7Q8V3P"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 16.884,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/verify-request/verify-request.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/verify-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/verify-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReadPublishedHome",
+			"stepId": "read-published-home",
+			"unitId": "adapter.synchubtables-read-published-home",
+			"attempts": 2,
+			"costUsd": 0,
+			"startedAt": 1797208078547,
+			"finishedAt": 1797208107841,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-published-home:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [snapshot] for success.",
+					"sample": {
+						"ownerId": "owner_01J9XK2M7Q8V3P"
+					}
+				},
+				{
+					"rowId": "read-published-home:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHENTICATED.",
+					"sample": {
+						"ownerId": ""
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.739,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/read-published-home/read-published-home.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/read-published-home/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/read-published-home/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "SyncD1Tables",
+			"stepId": "sync-d1-tables",
+			"unitId": "adapter.synchubtables-sync-d1-tables",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797208107841,
+			"finishedAt": 1797208133634,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "sync-d1-tables:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [syncResult] for success.",
+					"sample": {
+						"ownerId": "owner_01J9XK2M7Q8V3P",
+						"snapshot": {
+							"ownerId": "owner_01J9XK2M7Q8V3P",
+							"rows": [],
+							"version": 1
+						},
+						"$actions": {
+							"d1:write": {
+								"reply": {
+									"syncResult": "syncResult-sample"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "sync-d1-tables:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with D1_WRITE_FAILED.",
+					"sample": {
+						"ownerId": "owner_01J9XK2M7Q8V3P",
+						"snapshot": {
+							"ownerId": "owner_01J9XK2M7Q8V3P",
+							"rows": [],
+							"version": 1
+						},
+						"$actions": {
+							"d1:write": {
+								"error": "D1_WRITE_FAILED"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "sync-d1-tables:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [syncResult] for transition.",
+					"sample": {
+						"ownerId": "owner_01J9XK2M7Q8V3P",
+						"snapshot": {
+							"ownerId": "owner_01J9XK2M7Q8V3P",
+							"rows": [
+								{
+									"id": "row_1",
+									"synced_at": "2026-12-14T00:00:00Z"
+								}
+							],
+							"version": 2,
+							"synced_at": "2026-12-14T00:00:00Z",
+							"previous_synced_at": "2026-12-13T23:59:00Z"
+						},
+						"$actions": {
+							"d1:write": {
+								"reply": {
+									"syncResult": "syncResult-sample"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "sync-d1-tables:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [syncResult] for success.",
+					"sample": {
+						"ownerId": "owner_01J9XK2M7Q8V3P",
+						"snapshot": {
+							"ownerId": "owner_01J9XK2M7Q8V3P",
+							"rows": [],
+							"version": 1
+						},
+						"$actions": {
+							"d1:write": {
+								"reply": {
+									"syncResult": "syncResult-sample"
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 6.4,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/sync-d1-tables/sync-d1-tables.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/sync-d1-tables/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/steps/sync-d1-tables/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "SyncHubTables",
+	"model": "gemini-4-hydrogen",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.synchubtables-verify-request",
+			"model": "gemini-4-hydrogen",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.synchubtables-read-published-home",
+			"model": "gemini-4-hydrogen",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "retry",
+			"unitId": "adapter.synchubtables-read-published-home",
+			"model": "gemini-4-hydrogen",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.synchubtables-sync-d1-tables",
+			"model": "gemini-4-hydrogen",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "2a6b44af960a177268bdfcc5f7791d839f3cd7dc534076f29bf04da82c9b9a99",
+	"waves": [
+		[
+			"verify-request"
+		],
+		[
+			"read-published-home"
+		],
+		[
+			"sync-d1-tables"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 3,
+	"run": {
+		"factory": "SyncHubTables",
+		"runId": "build-mxmjbj0l",
+		"mode": "live",
+		"commit": "35306b0fd120c0a85375d7c7fad6d00144dcae52",
+		"recordedAt": "2026-12-14T00:28:53.646Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "verify-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 21422
+			},
+			{
+				"stepId": "read-published-home",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 2,
+				"costUsd": 0,
+				"durationMs": 29294
+			},
+			{
+				"stepId": "sync-d1-tables",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 25793
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-hub-sync-wt/output/sync-hub-tables/build2/receipt.json"
+}

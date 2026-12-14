@@ -1,0 +1,35 @@
+[
+	{
+		"id": "verify-request:call",
+		"lane": "call",
+		"description": "Verify verify-request passes same-origin check and resolves ownerId from a verified session request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		],
+		"expectedOutputFields": [
+			"ownerId"
+		]
+	},
+	{
+		"id": "verify-request:failure-unauthenticated",
+		"lane": "failure",
+		"description": "Verify verify-request fails with UNAUTHENTICATED when the request lacks a verified session.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		]
+	},
+	{
+		"id": "verify-request:failure-cross-origin",
+		"lane": "failure",
+		"description": "Verify verify-request fails with CROSS_ORIGIN_FORBIDDEN when the request fails the same-origin check.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request"
+		]
+	}
+]

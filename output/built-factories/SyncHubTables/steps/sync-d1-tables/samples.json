@@ -1,0 +1,67 @@
+{
+	"sync-d1-tables:call": {
+		"ownerId": "owner_01J9XK2M7Q8V3P",
+		"snapshot": {
+			"ownerId": "owner_01J9XK2M7Q8V3P",
+			"rows": [],
+			"version": 1
+		},
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"syncResult": "syncResult-sample"
+				}
+			}
+		}
+	},
+	"sync-d1-tables:failure": {
+		"ownerId": "owner_01J9XK2M7Q8V3P",
+		"snapshot": {
+			"ownerId": "owner_01J9XK2M7Q8V3P",
+			"rows": [],
+			"version": 1
+		},
+		"$actions": {
+			"d1:write": {
+				"error": "D1_WRITE_FAILED"
+			}
+		}
+	},
+	"sync-d1-tables:transition": {
+		"ownerId": "owner_01J9XK2M7Q8V3P",
+		"snapshot": {
+			"ownerId": "owner_01J9XK2M7Q8V3P",
+			"rows": [
+				{
+					"id": "row_1",
+					"synced_at": "2026-12-14T00:00:00Z"
+				}
+			],
+			"version": 2,
+			"synced_at": "2026-12-14T00:00:00Z",
+			"previous_synced_at": "2026-12-13T23:59:00Z"
+		},
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"syncResult": "syncResult-sample"
+				}
+			}
+		}
+	},
+	"sync-d1-tables:flow-replay": {
+		"ownerId": "owner_01J9XK2M7Q8V3P",
+		"snapshot": {
+			"ownerId": "owner_01J9XK2M7Q8V3P",
+			"rows": [],
+			"version": 1
+		},
+		"$actions": {
+			"d1:write": {
+				"reply": {
+					"syncResult": "syncResult-sample"
+				}
+			}
+		}
+	}
+}

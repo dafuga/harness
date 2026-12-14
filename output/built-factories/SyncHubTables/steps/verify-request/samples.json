@@ -1,0 +1,44 @@
+{
+	"verify-request:call": {
+		"request": {
+			"method": "POST",
+			"url": "https://app.example.com/api/sync/hub-tables",
+			"headers": {
+				"host": "app.example.com",
+				"origin": "https://app.example.com",
+				"sec-fetch-site": "same-origin"
+			},
+			"session": {
+				"verified": true,
+				"ownerId": "owner_01J9XK2M7Q8V3P"
+			}
+		}
+	},
+	"verify-request:failure-unauthenticated": {
+		"request": {
+			"method": "POST",
+			"url": "https://app.example.com/api/sync/hub-tables",
+			"headers": {
+				"host": "app.example.com",
+				"origin": "https://app.example.com",
+				"sec-fetch-site": "same-origin"
+			},
+			"session": null
+		}
+	},
+	"verify-request:failure-cross-origin": {
+		"request": {
+			"method": "POST",
+			"url": "https://app.example.com/api/sync/hub-tables",
+			"headers": {
+				"host": "app.example.com",
+				"origin": "https://evil.example.net",
+				"sec-fetch-site": "cross-site"
+			},
+			"session": {
+				"verified": true,
+				"ownerId": "owner_01J9XK2M7Q8V3P"
+			}
+		}
+	}
+}
