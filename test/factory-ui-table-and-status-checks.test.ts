@@ -46,11 +46,28 @@ test('catches empty table columns, empty table cells, and duplicate status words
 		expect(issues2.some((i) => i.includes('Empty table cell in column "STEP" (row 1)'))).toBe(true);
 		expect(issues2.some((i) => i.includes('Duplicate status word') && i.includes('active active'))).toBe(true);
 
-		// Good case: populated table & single status word
+		// Bad case 3: "Passed" badge AND separate "Passed" text element inside the same card
 		await page.setContent(`<!doctype html><html><body style="font-family:-apple-system,sans-serif">
 			<main data-part="ProjectFactoryDetail">
 				<h1 style="margin:0 0 24px">ReadTasks</h1>
-				<span class="status">active</span>
+				<article class="summary-card">
+					<h2>Verification</h2>
+					<span class="badge">Passed</span>
+					<p class="detail">Last run</p>
+					<span class="status-value">Passed</span>
+				</article>
+			</main>
+		</body></html>`);
+		const snapDupCard = await collectRenderedDomSnapshot(page, 'ProjectFactoryDetail', false);
+		const issuesDupCard = auditRenderedDomIssues(snapDupCard, { expectedSections: [], componentKind: 'page', state: 'populated' });
+		expect(issuesDupCard.some((i) => i.includes('Duplicate status word') && i.includes('Passed (x2 in card)'))).toBe(true);
+
+		// Good case: populated table, single status word per card, and two separate cards each showing "Passed"
+		await page.setContent(`<!doctype html><html><body style="font-family:-apple-system,sans-serif">
+			<main data-part="ProjectFactoryDetail">
+				<h1 style="margin:0 0 24px">ReadTasks</h1>
+				<article class="card"><h2>Card 1</h2><span class="badge">Passed</span></article>
+				<article class="card"><h2>Card 2</h2><span class="badge">Passed</span></article>
 				<table><thead><tr><th>STEP</th><th>DETAIL</th></tr></thead>
 				<tbody><tr><td>read-tasks</td><td>Reads tasks from snapshot</td></tr></tbody></table>
 			</main>

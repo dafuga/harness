@@ -60,7 +60,26 @@ export type EyeReviewExpectation = {
 	componentKind?: 'page' | 'heading' | 'card' | 'shell';
 	expectedTitle?: string;
 	state?: string;
+	fixtureProps?: Record<string, unknown>;
 };
+
+function collectFixtureStringValues(value: unknown, out: Set<string>, depth = 0): void {
+	if (depth > 8 || value === null || value === undefined) return;
+	if (typeof value === 'string') {
+		const trimmed = value.replace(/\s+/g, ' ').trim();
+		if (trimmed) out.add(trimmed);
+		return;
+	}
+	if (Array.isArray(value)) {
+		for (const item of value) collectFixtureStringValues(item, out, depth + 1);
+		return;
+	}
+	if (typeof value === 'object') {
+		for (const v of Object.values(value as Record<string, unknown>)) {
+			collectFixtureStringValues(v, out, depth + 1);
+		}
+	}
+}
 
 const ISO_DATE_RE = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\b/;
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
@@ -451,11 +470,17 @@ export function auditRenderedDomIssues(
 		);
 	}
 	if (snap.leakedLiterals?.length) {
-		const l = snap.leakedLiterals[0];
-		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
-		issues.push(
-			`Leaked literal "${l.token}" rendered in ${l.el} at ${vp} ("${l.text.slice(0, 48)}"); never render raw booleans, undefined, null, or [object Object] as visible text`
+		const fixtureStrings = new Set<string>();
+		if (spec?.fixtureProps) collectFixtureStringValues(spec.fixtureProps, fixtureStrings);
+		const bad = snap.leakedLiterals.find(
+			(l) => l.token === '[object Object]' || !fixtureStrings.has(norm(l.text))
 		);
+		if (bad) {
+			const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+			issues.push(
+				`Leaked literal "${bad.token}" rendered in ${bad.el} at ${vp} ("${bad.text.slice(0, 48)}"); never render raw booleans, undefined, null, or [object Object] as visible text`
+			);
+		}
 	}
 	if (snap.gluedTexts?.length) {
 		const g = snap.gluedTexts[0];
@@ -1158,7 +1183,8 @@ export async function collectRenderedDomSnapshot(
 					const m = LEAKED_LIT_RE.exec(txt);
 					if (m) {
 						const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
-						leakedLiterals.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, token: m[0], text: txt.slice(0, 48) });
+						const fullText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+						leakedLiterals.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, token: m[0], text: fullText.slice(0, 160) });
 						break;
 					}
 				}
@@ -1355,6 +1381,7 @@ export async function collectRenderedDomSnapshot(
 				}
 			}
 			const DUP_STATUS_RE = /\b(active|idle|blocked|open|closed|pending|passed|failed|queued|sent|running|done|ready|sample|offline|online)\s+\1\b/i;
+			const SINGLE_STATUS_RE = /^(active|idle|blocked|open|closed|pending|passed|failed|queued|sent|running|done|ready|sample|offline|online)$/i;
 			const duplicateStatusWords: Array<{ el: string; text: string }> = [];
 			for (const el of Array.from(root.querySelectorAll('span,p,td,dd,div,h1,h2,h3,li,button,a')).filter(vis)) {
 				if (duplicateStatusWords.length >= 4) break;
@@ -1364,6 +1391,29 @@ export async function collectRenderedDomSnapshot(
 				if (m) {
 					const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
 					duplicateStatusWords.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, text: m[0] });
+				}
+			}
+			// Also catch the same status word rendered twice as separate leaf elements inside one card (e.g. badge "Passed" + text "Passed")
+			for (const card of Array.from(root.querySelectorAll('article, .card, .ny-card, .tile, section.ny-card, .grid > div, dl')).filter(vis)) {
+				if (duplicateStatusWords.length >= 4) break;
+				if (card.querySelector('article, tr')) continue;
+				const counts = new Map<string, { raw: string; n: number }>();
+				for (const leaf of Array.from(card.querySelectorAll('span,p,dd,div,strong,small')).filter(vis)) {
+					if (leaf.children.length > 0 || leaf.closest('button, a')) continue;
+					const t = txt(leaf);
+					if (!SINGLE_STATUS_RE.test(t)) continue;
+					const key = t.toLowerCase();
+					const cur = counts.get(key);
+					counts.set(key, { raw: cur?.raw ?? t, n: (cur?.n ?? 0) + 1 });
+				}
+				for (const entry of counts.values()) {
+					if (entry.n >= 2 && duplicateStatusWords.length < 4) {
+						const cls = typeof (card as HTMLElement).className === 'string' ? (card as HTMLElement).className.trim().split(/\s+/)[0] : '';
+						duplicateStatusWords.push({
+							el: `<${card.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`,
+							text: `${entry.raw} (x${entry.n} in card)`
+						});
+					}
 				}
 			}
 			return {
