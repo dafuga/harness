@@ -18,6 +18,8 @@ type ParsedElement = {
 	ariaLabelledBy: string;
 	label: string;
 	index: number;
+	start: number;
+	end: number;
 };
 
 const STATIC_ATTR_RE = /\bdata-(?:static|harness-static)\b|\bdata-wiring\s*=\s*["']static["']/i;
@@ -64,7 +66,18 @@ function extractElements(html: string, tag: 'a' | 'button' | 'section'): ParsedE
 			stripTags(inner).slice(0, 60) ||
 			id;
 		index += 1;
-		out.push({ tag, attrs, id, classes, href, ariaLabelledBy, label, index });
+		out.push({
+			tag,
+			attrs,
+			id,
+			classes,
+			href,
+			ariaLabelledBy,
+			label,
+			index,
+			start: m.index,
+			end: m.index + m[0].length
+		});
 	}
 	return out;
 }
@@ -75,9 +88,14 @@ function selectorMatchesClass(selector: string, cls: string): boolean {
 	return new RegExp(`\\.${escaped}(?=$|[\\s.:#[\\],>~+])`).test(selector);
 }
 
-function isInteractiveCovered(el: ParsedElement, bindings: readonly CoverageBinding[]): boolean {
+function isInteractiveCovered(
+	el: ParsedElement,
+	sections: readonly ParsedElement[],
+	bindings: readonly CoverageBinding[]
+): boolean {
 	const elLabel = normWord(el.label);
 	const isActiveOnly = el.classes.includes('active');
+	const parentSection = sections.find((s) => el.start >= s.start && el.end <= s.end);
 	for (const b of bindings) {
 		if (b.kind !== 'route' && b.kind !== 'action') continue;
 		const sel = b.selector.trim();
@@ -87,6 +105,14 @@ function isInteractiveCovered(el: ParsedElement, bindings: readonly CoverageBind
 		if (el.href && el.href !== '#' && sel.includes(el.href)) return true;
 		if (el.classes.some((c) => selectorMatchesClass(sel, c))) return true;
 		if (isActiveOnly && /\.active(?=$|[\s.:#[\],>~+])/.test(sel)) return true;
+		if (
+			parentSection &&
+			new RegExp(`\\b${el.tag}$`).test(sel) &&
+			((parentSection.id && sel.includes(`#${parentSection.id}`)) ||
+				(parentSection.ariaLabelledBy && sel.includes(parentSection.ariaLabelledBy)))
+		) {
+			return true;
+		}
 		const bLabel = normWord(b.label);
 		const bProp = normWord(b.prop.replace(/([a-z])([A-Z])/g, '$1 $2'));
 		if (elLabel && (bLabel === elLabel || bProp === elLabel)) return true;
@@ -145,9 +171,10 @@ export function designCoverageIssues(
 		}
 	};
 
+	const sections = extractElements(vp.html, 'section');
 	for (const tag of ['a', 'button'] as const) {
 		for (const el of extractElements(vp.html, tag)) {
-			if (!isInteractiveCovered(el, bindings)) {
+			if (!isInteractiveCovered(el, sections, bindings)) {
 				const desc = el.label || el.id || el.href || tag;
 				pushUnique(
 					`Unbound design <${tag}> "${desc}" (add a route/action binding or mark data-static)`
@@ -156,7 +183,6 @@ export function designCoverageIssues(
 		}
 	}
 
-	const sections = extractElements(vp.html, 'section');
 	for (const sec of sections) {
 		if (!isSectionCovered(sec, sections.length, bindings)) {
 			const desc = sec.label || sec.id || `section #${sec.index}`;
