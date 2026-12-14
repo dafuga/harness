@@ -1,95 +1,49 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { LinkedReadsService } from '../../src/services/networking-security/LinkedReadsService';
 import type { BrowserApi } from '../../src/utils/browserApi';
+import {
+	findDesignBoundaryViolations,
+	findPlaintextLeaks,
+	findServerLinkedReachability
+} from '../support/linkedFactoryGuard';
 
-const FORBIDDEN_LINKED_IMPORT = /built-factories\/[A-Za-z0-9]+Linked\b/;
-const IMPORT_SPECIFIER = /(?:from|import)\s+['"]([^'"]+)['"]/g;
+const LINKED_STEP_IMPORT =
+	'../../../../../../output/built-factories/ReadOpenAsksLinked/steps/read-open-asks/read-open-asks';
 
-function walkFiles(dir: string, predicate: (path: string) => boolean): string[] {
-	if (!existsSync(dir)) return [];
-	const out: string[] = [];
-	for (const entry of readdirSync(dir)) {
-		const full = join(dir, entry);
-		const stat = statSync(full);
-		if (stat.isDirectory()) out.push(...walkFiles(full, predicate));
-		else if (predicate(full)) out.push(full);
-	}
-	return out;
-}
-
-function resolveLocalModule(fromFile: string, specifier: string): string | null {
-	if (!specifier.startsWith('.')) return null;
-	const base = resolve(dirname(fromFile), specifier);
-	for (const candidate of [base, `${base}.ts`, `${base}.js`, join(base, 'index.ts')]) {
-		if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
-	}
-	return null;
-}
-
-/** Walks server entrypoints and their transitive local imports to catch any *Linked factory import. */
-function findServerLinkedReachability(repoRoot: string): string[] {
-	const entrypoints = [
-		...walkFiles(join(repoRoot, 'packages/hub/src/routes'), (p) => p.endsWith('+server.ts')),
-		...walkFiles(join(repoRoot, 'packages/hub/src'), (p) => /hooks(\.server)?\.ts$/.test(p)),
-		...walkFiles(join(repoRoot, 'packages/relay/src'), (p) => p.endsWith('.ts'))
-	];
-	const offenders: string[] = [];
-	const seen = new Set<string>();
-	const visit = (file: string, chain: string[]) => {
-		if (seen.has(file)) return;
-		seen.add(file);
-		const source = readFileSync(file, 'utf8');
-		if (FORBIDDEN_LINKED_IMPORT.test(source)) offenders.push(chain.join(' -> '));
-		for (const match of source.matchAll(IMPORT_SPECIFIER)) {
-			const next = resolveLocalModule(file, match[1]);
-			if (next) visit(next, [...chain, next]);
-		}
-	};
-	for (const entry of entrypoints) visit(entry, [entry]);
-	return offenders;
-}
-
-function findDesignBoundaryViolations(factoriesDir: string): string[] {
-	const violations: string[] = [];
-	const linked = readdirSync(factoriesDir).filter((name) => name.endsWith('Linked'));
-	for (const name of linked) {
-		const raw = readFileSync(join(factoriesDir, name, 'factory.json'), 'utf8');
-		const parsed = JSON.parse(raw) as { steps?: Array<{ id?: string; placement?: string }> };
-		for (const step of parsed.steps ?? []) {
-			if (step.placement !== 'host:mac') {
-				violations.push(`${name}.${step.id}: placement must be "host:mac", got "${step.placement}"`);
-			}
-		}
-		if (!/NEVER see plaintext/i.test(raw)) violations.push(`${name}: missing zero-plaintext server rule`);
-	}
-	return violations;
-}
-
-function findPlaintextLeaks(httpPayloads: string[], secrets: string[]): string[] {
-	const combined = httpPayloads.join('\n');
-	return secrets.filter((secret) => combined.includes(secret));
-}
-
-test('guard 1: no *Linked factory is reachable from server code (+server.ts, hooks, Relay) and planted 1-hop import is caught', () => {
+test('guard 1: no *Linked factory is reachable from server/Relay; planted 1-hop, $lib alias, unresolvable alias, dynamic import and multi-line re-export are all caught', () => {
 	const repoRoot = join(process.cwd(), '../..');
 	expect(findServerLinkedReachability(repoRoot)).toEqual([]);
 
 	const tmp = mkdtempSync(join(tmpdir(), 'linked-guard-server-'));
 	try {
 		const routeDir = join(tmp, 'packages/hub/src/routes/api/bad');
+		const libDir = join(tmp, 'packages/hub/src/lib');
 		mkdirSync(routeDir, { recursive: true });
-		writeFileSync(join(routeDir, '+server.ts'), "import { run } from './bridge';\nexport const GET = run;\n");
+		mkdirSync(libDir, { recursive: true });
+		writeFileSync(join(tmp, 'packages/hub/svelte.config.js'), "export default { kit: { alias: { $reports: '../reports/src' } } };\n");
+
+		// 1-hop relative, $lib alias, unresolvable alias, dynamic import(), and multi-line export ... from
 		writeFileSync(
-			join(routeDir, 'bridge.ts'),
-			"import { executeReadOpenAsksLinked } from '../../../../../../output/built-factories/ReadOpenAsksLinked/steps/read-open-asks/read-open-asks';\nexport const run = executeReadOpenAsksLinked;\n"
+			join(routeDir, '+server.ts'),
+			[
+				"import { fromAlias } from '$lib/badBridge';",
+				"import { nope } from '$unknown/nope';",
+				"export const GET = async () => (await import('./dynBridge')).run(fromAlias, nope);",
+				'export {\n\treexported\n} from "./reexportBridge";'
+			].join('\n')
 		);
+		writeFileSync(join(libDir, 'badBridge.ts'), `import { executeReadOpenAsksLinked } from '${LINKED_STEP_IMPORT}';\nexport const fromAlias = executeReadOpenAsksLinked;\n`);
+		writeFileSync(join(routeDir, 'dynBridge.ts'), `import { executeReadOpenAsksLinked } from '${LINKED_STEP_IMPORT}';\nexport const run = executeReadOpenAsksLinked;\n`);
+		writeFileSync(join(routeDir, 'reexportBridge.ts'), `export {\n\texecuteReadOpenAsksLinked as reexported\n} from '${LINKED_STEP_IMPORT}';\n`);
+
 		const caught = findServerLinkedReachability(tmp);
-		expect(caught.length).toBeGreaterThan(0);
-		expect(caught[0]).toContain('+server.ts');
-		expect(caught[0]).toContain('bridge.ts');
+		expect(caught.some((c) => c.includes('badBridge.ts'))).toBe(true);
+		expect(caught.some((c) => c.includes('unresolved-alias $unknown/nope'))).toBe(true);
+		expect(caught.some((c) => c.includes('dynBridge.ts'))).toBe(true);
+		expect(caught.some((c) => c.includes('reexportBridge.ts'))).toBe(true);
 	} finally {
 		rmSync(tmp, { recursive: true, force: true });
 	}
@@ -104,11 +58,7 @@ test('guard 2: every *Linked design uses placement host:mac + zero-plaintext rul
 		mkdirSync(join(tmp, 'BadLinked'), { recursive: true });
 		writeFileSync(
 			join(tmp, 'BadLinked/factory.json'),
-			JSON.stringify({
-				name: 'BadLinked',
-				summary: 'Runs on web server',
-				steps: [{ id: 'bad', placement: 'server' }]
-			})
+			JSON.stringify({ name: 'BadLinked', summary: 'Runs on web server', steps: [{ id: 'bad', placement: 'server' }] })
 		);
 		const caught = findDesignBoundaryViolations(tmp);
 		expect(caught).toEqual(
@@ -182,12 +132,6 @@ test('guard 3: LinkedReadsService leaks zero plaintext to BrowserApi and planted
 	service.close();
 
 	expect(findPlaintextLeaks(httpPayloads, [secretQuestion, secretTitle, secretAnswer])).toEqual([]);
-
-	const plantedPayloads = [
-		...httpPayloads,
-		JSON.stringify({ method: 'POST', path: '/api/hub-home/chat', body: { question: secretQuestion } })
-	];
-	expect(findPlaintextLeaks(plantedPayloads, [secretQuestion, secretTitle, secretAnswer])).toEqual([
-		secretQuestion
-	]);
+	const planted = [...httpPayloads, JSON.stringify({ method: 'POST', path: '/api/hub-home/chat', body: { question: secretQuestion } })];
+	expect(findPlaintextLeaks(planted, [secretQuestion, secretTitle, secretAnswer])).toEqual([secretQuestion]);
 });
