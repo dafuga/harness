@@ -8,6 +8,10 @@ import type {
 	FactoryRunReceipt
 } from './factoryRun.types';
 import { probeRemoteBuildHost, runFactoryOnBuildHost } from './factoryRunRemoteBuildHost';
+import {
+	parseRemoteReleaseCheckNames,
+	runReleaseChecksOnBuildHost
+} from './factoryRunRemoteReleaseChecks';
 import { runFactory } from './factoryRunRunner';
 
 export function collect(value: string, previous: string[] = []) {
@@ -108,7 +112,9 @@ export function registerFactoryRun(build: Command): void {
 			const isResume = options.resume === true;
 			const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
 			if (options.buildHost) {
-				const model = factoryCommandModel(options) ?? 'gemini-4-hydrogen:medium';
+				const model =
+					factoryCommandModel({ ...options, model: options.model ?? 'gemini-4-hydrogen:medium' }) ??
+					'gemini-4-hydrogen:medium';
 				const receipt = await runFactoryOnBuildHost({
 					host: options.buildHost,
 					factoryName: name,
@@ -149,6 +155,22 @@ export function registerFactoryRun(build: Command): void {
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;
 			console.log(options.json ? JSON.stringify(receipt, null, 2) : summary(receipt));
+		});
+
+	build
+		.command('remote-checks')
+		.description('Run release checks (tsc, sweep, preflight) on a remote build host under tracker host-work lease.')
+		.requiredOption('--build-host <host>', 'Remote build host (e.g. harbor-mbp-2).')
+		.option('--checks <list>', 'Comma-separated checks: tsc,sweep,preflight (default: all).')
+		.option('--json', 'Print check report as JSON.')
+		.action(async (options: { buildHost: string; checks?: string; json?: boolean }) => {
+			const report = await runReleaseChecksOnBuildHost({
+				host: options.buildHost,
+				checks: parseRemoteReleaseCheckNames(options.checks),
+				cwd: process.cwd()
+			});
+			if (!report.ok) process.exitCode = 1;
+			console.log(JSON.stringify(report, null, 2));
 		});
 }
 
