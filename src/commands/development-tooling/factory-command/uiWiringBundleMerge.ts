@@ -45,17 +45,21 @@ export function parseUiBundleFiles(raw: unknown): UiBundleFile[] | null {
 	}
 }
 
-/** Merge a partial or full repair output onto previously delivered files; locked building blocks cannot be overwritten. */
+/** Merge a partial or full repair output onto previously delivered files; locked building blocks and preserved visual-repair siblings cannot be overwritten. */
 export function mergeUiBundleFiles(
 	previousFiles: ReadonlyMap<string, string>,
 	rawCurrent: unknown,
-	lockedFiles?: ReadonlyMap<string, AcceptedCatalogSeed>
+	lockedFiles?: ReadonlyMap<string, AcceptedCatalogSeed>,
+	preserveUnchanged?: ReadonlyMap<string, string>
 ): MergedUiBundle | null {
 	const current = parseUiBundleFiles(rawCurrent);
 	if (!current) return null;
 	const files = new Map<string, string>(previousFiles);
 	if (lockedFiles) {
 		for (const [p, seed] of lockedFiles) files.set(p, seed.content);
+	}
+	if (preserveUnchanged) {
+		for (const [p, content] of preserveUnchanged) files.set(p, content);
 	}
 	const returnedSet = new Set<string>();
 	const ignoredLockedPaths: string[] = [];
@@ -68,6 +72,11 @@ export function mergeUiBundleFiles(
 			lockedViolations.push(
 				`${f.path} — Locked accepted building block (sha256 ${locked.sha256.slice(0, 12)}) must not be returned or modified; model version ignored`
 			);
+			continue;
+		}
+		const preserved = preserveUnchanged?.get(f.path);
+		if (preserved !== undefined) {
+			files.set(f.path, preserved);
 			continue;
 		}
 		files.set(f.path, f.content);

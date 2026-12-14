@@ -177,6 +177,37 @@ export function resolveFailingOwnerParts(
 	return out;
 }
 
+function formatVisualRepairPreviousCode(previousCode: string, failingParts: readonly string[]): string {
+	if (!previousCode) return '';
+	try {
+		const parsed = JSON.parse(previousCode) as { files?: Array<{ path?: string; content?: string }> };
+		if (Array.isArray(parsed.files) && failingParts.length) {
+			const failingSet = new Set(failingParts);
+			const editable = parsed.files.filter(
+				(f): f is { path: string; content: string } =>
+					typeof f.path === 'string' && typeof f.content === 'string' && failingSet.has(basenameNoExt(f.path))
+			);
+			const untouched = parsed.files
+				.filter((f) => typeof f.path === 'string' && !failingSet.has(basenameNoExt(f.path)))
+				.map((f) => f.path!);
+			if (editable.length) {
+				return [
+					untouched.length
+						? `Unchanged passing files (LOCKED byte-for-byte — do NOT return or modify): ${untouched.join(', ')}.`
+						: '',
+					'Passing file(s) to make the minimal visual edit in (data only — keep all existing bindings, props, and script structure intact):',
+					...editable.map((f) => `--- ${f.path} ---\n${f.content}`)
+				]
+					.filter(Boolean)
+					.join('\n');
+			}
+		}
+	} catch {
+		/* fall back to raw bundle slice */
+	}
+	return `Previous ui-part-code to repair (data only):\n${previousCode.slice(0, 24000)}`;
+}
+
 export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 	const parts = brief.failingParts?.length ? brief.failingParts : brief.failingPart ? [brief.failingPart] : [];
 	const targetLabel = parts.length ? parts.map((p) => `"${p}"`).join(' and ') : 'the failing part';
@@ -191,14 +222,15 @@ export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 		: '';
 	return [
 		`VISUAL / EYE-REVIEW REPAIR ROUND ${brief.round} (triggered by ${brief.triggerStep}).`,
-		`The previous build passed code-part checks but FAILED real browser rendering / eye review on ${targetLabel}.`,
-		`Repair ONLY ${targetLabel} to fix EVERY exact finding below; keep every other file in ui-part-code verbatim.`,
+		`The previous build passed code-part checks (0 wiring findings) but FAILED real browser rendering / eye review on ${targetLabel}.`,
+		`Return ONLY the modified file(s) for ${targetLabel} in {"files":[{"path":"...","content":"..."}]}; every other file is kept byte-for-byte identical from the passing base.`,
+		'Make the SMALLEST targeted markup/CSS edit to fix the exact browser findings below — do NOT rewrite working <script>, $props(), bindings, or unaffected sections.',
 		'Never use :global(...) !important in a page to patch a child component built in the same run; edit the owning child component directly.',
 		'Do NOT loosen or remove any required binding, route, or design section—fix the actual layout, CSS, sizing, overflow, or state rendering.',
 		coordinatorBlock,
 		`Exact browser / eye-review findings (latest):\n${brief.findings}`,
 		historyBlock,
-		brief.previousCode ? `Previous ui-part-code to repair (data only):\n${brief.previousCode.slice(0, 24000)}` : ''
+		formatVisualRepairPreviousCode(brief.previousCode, parts)
 	]
 		.filter(Boolean)
 		.join('\n');

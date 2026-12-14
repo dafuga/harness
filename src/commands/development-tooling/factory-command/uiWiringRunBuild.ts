@@ -241,7 +241,27 @@ export function buildStep(
 		for (const [path, seed] of seededAccepted) {
 			if (!latestKnownFiles.has(path) || seed.locked) latestKnownFiles.set(path, seed.content);
 		}
-		for (const f of parseUiBundleFiles(visualRepair?.previousCode) ?? []) latestKnownFiles.set(f.path, f.content);
+		const preserveNonFailingFiles = new Map<string, string>();
+		if (visualRepair?.previousCode) {
+			const failingParts = new Set(
+				visualRepair.failingParts?.length
+					? visualRepair.failingParts
+					: visualRepair.failingPart
+						? [visualRepair.failingPart]
+						: []
+			);
+			const prevFiles = parseUiBundleFiles(visualRepair.previousCode) ?? [];
+			// Always start visual repair from the exact passing base bundle (not a broken earlier repair).
+			repairState.latestKnownFiles.clear();
+			repairState.bestFiles = undefined;
+			repairState.bestIssues = undefined;
+			for (const f of prevFiles) {
+				latestKnownFiles.set(f.path, f.content);
+				if (failingParts.size > 0 && !failingParts.has(basename(f.path, '.svelte'))) {
+					preserveNonFailingFiles.set(f.path, f.content);
+				}
+			}
+		}
 		const validateCandidate = async (rawCode: string, lockedViolations: string[] = []): Promise<string[]> => {
 			const apiIssues =
 				!cfg.mock && !draft && input.planCommit && input['prepared-targets']
@@ -363,7 +383,7 @@ export function buildStep(
 						? (bestOutput as Record<string, unknown>)['ui-part-code']
 						: undefined;
 				for (const f of parseUiBundleFiles(bestCode) ?? []) mergeBase.set(f.path, f.content);
-				const merged = mergeUiBundleFiles(mergeBase, out['ui-part-code'], lockedSeeds);
+				const merged = mergeUiBundleFiles(mergeBase, out['ui-part-code'], lockedSeeds, preserveNonFailingFiles);
 				if (merged) {
 					for (const p of merged.returnedPaths) latestKnownFiles.set(p, merged.files.get(p) ?? '');
 					out['ui-part-code'] = merged.mergedJson;

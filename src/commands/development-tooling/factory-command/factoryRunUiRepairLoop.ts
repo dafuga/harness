@@ -106,6 +106,8 @@ export async function runUiVisualRepairLoop(input: {
 			: ['code-part', 'run-module-unit-tests', 'test-part-and-eye-review'];
 
 	const seenFindings: Array<{ round: number; findings: string; fingerprint: string }> = [];
+	let lastBrowserError = currentError;
+	let lastPassingCode = typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '';
 
 	for (let round = 1; round <= MAX_VISUAL_REPAIR_ROUNDS; round++) {
 		const classified = classifyVisualRepairFailure(currentError);
@@ -115,7 +117,7 @@ export async function runUiVisualRepairLoop(input: {
 
 		const isLastRound = round === MAX_VISUAL_REPAIR_ROUNDS;
 		const effort: 'medium' | 'high' = isLastRound ? 'high' : 'medium';
-		const previousCode = typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '';
+		const previousCode = lastPassingCode;
 		const ownerParts = resolveFailingOwnerParts(classified.findings, classified.failingPart, previousCode);
 		const failingPart = ownerParts[0] ?? classified.failingPart;
 		const brief: UiVisualRepairBrief = {
@@ -133,11 +135,13 @@ export async function runUiVisualRepairLoop(input: {
 		input.bag._uiVisualRepair = brief;
 
 		let roundFailed = false;
+		let failedStepId: string | undefined;
 		let roundError: string | undefined;
 		for (const stepId of replaySteps) {
 			const stepRes = await input.runStep(stepId);
 			if (stepRes.failed) {
 				roundFailed = true;
+				failedStepId = stepId;
 				roundError = stepRes.error ?? `${stepId} failed`;
 				break;
 			}
@@ -146,9 +150,13 @@ export async function runUiVisualRepairLoop(input: {
 				const literalIssues = checkCoordinatorForbiddenLiterals(input.coordinatorFindings, newCode);
 				if (literalIssues.length) {
 					roundFailed = true;
+					failedStepId = 'code-part';
 					roundError = literalIssues.join(' ; ');
 					break;
 				}
+			}
+			if (stepId === 'run-module-unit-tests' && typeof input.bag['ui-part-code'] === 'string') {
+				lastPassingCode = input.bag['ui-part-code'];
 			}
 		}
 
@@ -167,7 +175,16 @@ export async function runUiVisualRepairLoop(input: {
 			delete input.bag._uiVisualRepair;
 			return { recovered: true, rounds };
 		}
+		if (failedStepId === 'code-part' || failedStepId === 'run-module-unit-tests') {
+			// Repair introduced wiring/compile faults (worse than the 0-finding passing base):
+			// revert to the passing base and resend ONLY the browser findings on the next round.
+			input.bag['ui-part-code'] = lastPassingCode;
+			delete input.bag._uiCodeRepairState;
+			currentError = lastBrowserError;
+			continue;
+		}
 		currentError = roundError ?? currentError;
+		lastBrowserError = currentError;
 		const midTransport = await retryTransportIfNeeded({
 			err: currentError,
 			roundNum: round,
