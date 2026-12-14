@@ -72,11 +72,16 @@ export function buildUiPartTransportPlan(
 	const attemptId =
 		options.attemptId !== undefined ? checkUiPartAttemptId(options.attemptId) : undefined;
 	const stage = remoteStage(manifest, attemptId);
+	requireTransport(
+		/^\.cache\/harness-ui-part-transport\/part-[a-f0-9]{12}(?:-[a-f0-9]{8,32})?$/.test(stage),
+		'Remote stage path refused'
+	);
 	const homeStage = `"$HOME/${stage}"`;
 	const planRef = `refs/harness/ui-plans/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
+	const planCheck = `(git -C "$HOME/${remoteRepoDir}" cat-file -e ${quoted(manifest.planCommit)}^{commit} 2>/dev/null && echo HARNESS_PLAN_COMMIT_PRESENT=1 || echo HARNESS_PLAN_COMMIT_PRESENT=0)`;
 	const mkdirCmd = commandCommit
-		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage}`
-		: `mkdir -p ${homeStage}`;
+		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage} && ${planCheck}`
+		: `mkdir -p ${homeStage} && ${planCheck}`;
 	const pushPlan = [
 		'git',
 		'-C',
@@ -97,7 +102,7 @@ export function buildUiPartTransportPlan(
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}` +
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
-	const cleanup = `git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} && rm -rf -- ${homeStage}`;
+	const cleanup = `(git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null show-ref --verify --quiet ${quoted(planRef)} && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} || true) && rm -rf -- ${homeStage}`;
 	const steps: UiPartTransportStep[] = [
 		{ id: 'mkdir-remote', argv: hostWork([...ssh, mkdirCmd]) },
 		{ id: 'push-plan-commit', argv: hostWork(pushPlan) },

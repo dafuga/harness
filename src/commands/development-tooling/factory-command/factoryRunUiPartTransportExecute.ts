@@ -227,7 +227,17 @@ export async function executeUiPartTransport(
 	const lockRoot = options.pushLockRoot ?? tmpdir();
 	const retryDelayMs = options.pushRetryDelayMs ?? PUSH_RETRY_DELAY_MS;
 	const maxPushAttempts = Math.max(1, options.pushMaxAttempts ?? PUSH_MAX_ATTEMPTS);
+	let planCommitPresentOnRemote = false;
 	for (const step of plan.steps) {
+		if (step.id === 'push-plan-commit' && planCommitPresentOnRemote) {
+			steps.push({
+				id: step.id,
+				exitCode: 0,
+				stdout: 'skipped: planCommit already present on remote',
+				stderr: ''
+			});
+			continue;
+		}
 		const execStep = async () => {
 			if (step.id !== 'push-plan-commit') return run([...step.argv]);
 			return withHostPushLock(plan.manifest.host, lockRoot, async () => {
@@ -241,6 +251,9 @@ export async function executeUiPartTransport(
 		};
 		const result = await execStep();
 		steps.push({ id: step.id, ...result });
+		if (step.id === 'mkdir-remote' && result.exitCode === 0) {
+			planCommitPresentOnRemote = /\bHARNESS_PLAN_COMMIT_PRESENT=1\b/.test(result.stdout);
+		}
 		if (result.exitCode !== 0) {
 			const stderr = redactUiPartTransportText(result.stderr || result.stdout);
 			throw Object.assign(new Error('Transport step failed: ' + step.id), {
