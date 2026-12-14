@@ -1,24 +1,33 @@
 {
   "schemaVersion": 1,
   "name": "ReadPartDetail",
-  "summary": "Read one part detail matched against the derived index for the signed-in Harness Hub.",
+  "summary": "Reads one typed part detail from the derived registry index at a pinned commit for a project member.",
   "context": {
-    "app": "harness-hub",
-    "environment": "live",
-    "actsFor": "signed-in user",
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "project-member",
     "readableData": [
-      "part"
+      "derived-registry-index"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "read:part-detail",
+      "scope": "project",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-part-detail",
-      "summary": "Read one part detail matched against the derived index via GET /api/projects/:projectId/parts/:kind/:partId and return the typed request descriptor for the Hub adapter.",
+      "summary": "Read one part detail matched against the derived registry index at the pinned commit.",
       "kind": "code",
       "inputs": [
         "projectId",
@@ -29,9 +38,10 @@
       "outputs": [
         "part"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop"
+        "mode": "fixture",
+        "fixture": "part-detail-fixtures"
       }
     }
   ],
@@ -40,35 +50,43 @@
       {
         "name": "projectId",
         "type": "string",
-        "description": "Project identifier for the requested part."
+        "description": "The project identifier."
       },
       {
         "name": "kind",
         "type": "string",
-        "description": "Part kind for the requested part."
+        "description": "The part kind: pages, components, factories, or modules."
       },
       {
         "name": "partId",
         "type": "string",
-        "description": "Part identifier for the requested part."
+        "description": "The part identifier within the project."
       },
       {
         "name": "commit",
         "type": "string",
-        "description": "Commit for the requested part."
+        "description": "The pinned commit as a 40-hex SHA."
       }
     ],
     "outputs": [
       {
         "name": "part",
         "type": "object",
-        "description": "The part detail matched against the derived index, returned as the typed request descriptor {method, path, body} for the Hub adapter to execute."
+        "description": "Typed part detail per kind: Page adds linked componentsUsed plus factoryCallouts with id; Component splits usage by used-by and uses direction with kind and category plus factories with id; Factory adds modules with id plus consumers with kind and category; Module adds responsibility, inputs and outputs, usedByFactories, dataSources, and sourceFiles. Every linked item carries id and kind or category for routing."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request is malformed."
+        "when": "Invalid kind, commit SHA, or malformed partId (400)."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The caller is not signed in (401)."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "The project or part id is not found in the derived index (404)."
       }
     ]
   },
@@ -84,24 +102,33 @@
         "description": "Waiting for a part detail request."
       },
       {
+        "id": "reading",
+        "description": "Reading the part detail from the derived registry index at the pinned commit."
+      },
+      {
         "id": "completed",
-        "description": "Part detail request descriptor returned."
+        "description": "The typed part detail was returned."
       },
       {
         "id": "failed",
-        "description": "Malformed request rejected without side effects."
+        "description": "The request failed validation, authorization, or lookup."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "completed",
+        "to": "reading",
         "on": "read-part-detail"
       },
       {
-        "from": "waiting",
+        "from": "reading",
+        "to": "completed",
+        "on": "part-found"
+      },
+      {
+        "from": "reading",
         "to": "failed",
-        "on": "malformed-request"
+        "on": "error"
       }
     ]
   },
@@ -111,27 +138,38 @@
       "steps": [
         "read-part-detail"
       ],
-      "description": "Read one part detail matched against the derived index."
+      "description": "Read one part detail by project, kind, part id, and pinned commit, covering page, component, factory, module, and not-found cases."
     }
   ],
   "failures": [
     {
       "action": "read-part-detail",
-      "failure": "Malformed request.",
-      "handling": "Reject the request without side effects and never fabricate a response."
+      "failure": "MALFORMED_REQUEST",
+      "handling": "Return HTTP 400 for an invalid kind, commit SHA, or malformed partId without reading data."
+    },
+    {
+      "action": "read-part-detail",
+      "failure": "UNAUTHORIZED",
+      "handling": "Return HTTP 401 when the caller is not signed in."
+    },
+    {
+      "action": "read-part-detail",
+      "failure": "NOT_FOUND",
+      "handling": "Return HTTP 404 when the project or part id is not found in the derived index."
     }
   ],
   "data": [
     {
-      "name": "part",
-      "owner": "harness-hub",
+      "name": "part-detail",
+      "owner": "Harness Hub",
       "fields": [
         "projectId",
         "kind",
         "partId",
-        "commit"
+        "commit",
+        "part"
       ],
-      "persistence": "database"
+      "persistence": "git"
     }
   ]
 }
