@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { archiveRejectedProofArtifacts } from '../src/commands/development-tooling/factory-command/factoryRunRunnerStateJudge';
 import { planStateEntries, resolveCaptureStates } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCapturePlan';
+import { verifyPageOwnedSkipsCaptured } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCapture';
 import { selectTargetStates } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCaptureReuse';
 import { classifyVisualRepairFailure } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairClassify';
 import { runPostTestFactoryStateJudge } from '../src/commands/development-tooling/factory-command/factoryRunUiStateJudge';
@@ -307,5 +308,64 @@ describe('post-run-test-factory multi-state eye judge', () => {
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
+
+		// Safeguard: skipping a child state as page-owned fails loudly if the page target did not capture all 3 viewports for that state
+		const pagePath = 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
+		const childPath = 'packages/reports/src/built/components/AskAnswerForm.svelte';
+		const skipInput = {
+			targets: [
+				{ part: 'HubNeedsYouAnswerPage', path: pagePath },
+				{ part: 'AskAnswerForm', path: childPath }
+			]
+		} as Parameters<typeof verifyPageOwnedSkipsCaptured>[0];
+		const skipped = [
+			{
+				targetId: 'AskAnswerForm',
+				target: childPath,
+				state: 'sentDirect',
+				reason: 'state owned by page (no child-distinct reach or fixtureProps)' as const
+			}
+		];
+		const makeEntry = (viewport: string) => ({
+			targetKind: 'page' as const,
+			targetId: 'HubNeedsYouAnswerPage',
+			target: pagePath,
+			state: 'sentDirect',
+			viewport,
+			width: 1440,
+			height: 900,
+			path: `proof-artifacts/HubNeedsYouAnswerPage/sentDirect/${viewport}.png`,
+			sha256: 'a'.repeat(64),
+			bytes: 100,
+			capturedAt: new Date().toISOString(),
+			capturedHost: 'test-host',
+			buildId: 'b1',
+			projectId: 'p1',
+			codeSha256: 'c'.repeat(64),
+			planSha256: 'd'.repeat(64)
+		});
+		// Missing state on page -> fails loudly
+		expect(() =>
+			verifyPageOwnedSkipsCaptured(skipInput, { indexPath: 'proof-artifacts/index.json', entries: [] }, skipped)
+		).toThrow(/Child AskAnswerForm skipped state "sentDirect" as page-owned, but no page target captured all 3 viewports/);
+		// Partial viewports (2 of 3) on page -> fails loudly
+		expect(() =>
+			verifyPageOwnedSkipsCaptured(
+				skipInput,
+				{ indexPath: 'proof-artifacts/index.json', entries: [makeEntry('desktop'), makeEntry('tablet')] },
+				skipped
+			)
+		).toThrow(/Child AskAnswerForm skipped state "sentDirect" as page-owned, but no page target captured all 3 viewports/);
+		// All 3 viewports on page -> passes
+		expect(() =>
+			verifyPageOwnedSkipsCaptured(
+				skipInput,
+				{
+					indexPath: 'proof-artifacts/index.json',
+					entries: [makeEntry('desktop'), makeEntry('tablet'), makeEntry('phone')]
+				},
+				skipped
+			)
+		).not.toThrow();
 	});
 });

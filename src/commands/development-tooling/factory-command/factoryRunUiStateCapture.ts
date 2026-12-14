@@ -5,9 +5,13 @@ import {
 	UI_SCREENSHOT_VIEWPORTS,
 	gateUiScreenshotProofs,
 	uiScreenshotBuildId,
-	uiScreenshotProjectId
+	uiScreenshotProjectId,
+	uiScreenshotTargetKind
 } from './factoryRunUiScreenshotProof';
-import type { UiScreenshotPublishedIndex } from './factoryRunUiScreenshotProof.types';
+import type {
+	UiScreenshotPublishedIndex,
+	UiSkippedStateRecord
+} from './factoryRunUiScreenshotProof.types';
 import {
 	buildStateFixture,
 	failStateCapture,
@@ -124,6 +128,30 @@ function throwCaptureFailures(failures: CaptureFailure[]): void {
 	}
 }
 
+const PAGE_OWNED_SKIP_REASON = 'state owned by page (no child-distinct reach or fixtureProps)';
+
+export function verifyPageOwnedSkipsCaptured(
+	input: UiStateCaptureInput,
+	published: UiScreenshotPublishedIndex,
+	skippedStates: UiSkippedStateRecord[]
+): void {
+	const pageTargets = input.targets.filter((t) => uiScreenshotTargetKind(t.path) === 'page');
+	for (const skip of skippedStates) {
+		if (skip.reason !== PAGE_OWNED_SKIP_REASON) continue;
+		const covered = pageTargets.some((page) => {
+			const entries = published.entries.filter(
+				(r) => r.targetId === page.part && r.target === page.path && r.state === skip.state
+			);
+			return UI_SCREENSHOT_VIEWPORTS.every((vp) => entries.some((r) => r.viewport === vp.name));
+		});
+		if (!covered) {
+			failStateCapture(
+				`Child ${skip.targetId} skipped state "${skip.state}" as page-owned, but no page target captured all ${UI_SCREENSHOT_VIEWPORTS.length} viewports for "${skip.state}"`
+			);
+		}
+	}
+}
+
 /**
  * Render and verify every prepared module across all applicable plan states
  * at desktop/tablet/phone using a distinct plan fixture per state.
@@ -168,6 +196,7 @@ export async function captureAndVerifyUiPlanStates(
 		notBefore,
 		...(reusedStateKeys.size ? { reusedStateKeys } : {})
 	});
+	verifyPageOwnedSkipsCaptured(input, published, skippedStates);
 	verifyReachPixelDiff(input, published, applicableByTarget, entries);
 	return {
 		...published,

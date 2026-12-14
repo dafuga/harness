@@ -284,6 +284,14 @@ test('Vault 025618 regression: child VaultRequestCard skips page-owned history r
 		);
 		expect(seenReach.get('VaultRequestCard:history')).toBeUndefined();
 		expect(seenReach.get('HubVaultPage:history')).toEqual({ clicks: [{ selector: 'button#pg-history' }] });
-		expect(published.entries.length).toBe(12);
+		expect(published.skippedStates).toEqual([
+			{
+				targetId: 'VaultRequestCard',
+				target: cardPath,
+				state: 'history',
+				reason: 'state owned by page (no child-distinct reach or fixtureProps)'
+			}
+		]);
+		expect(published.entries.length).toBe(9);
 	});
 });

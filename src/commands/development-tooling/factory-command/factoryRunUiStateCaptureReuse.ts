@@ -131,6 +131,7 @@ export function selectTargetStates(
 		const targetStates: string[] = [];
 		const renderStatesList: string[] = [];
 		for (const state of states) {
+			if (target.states && !target.states.includes(state)) continue;
 			if (isChildNotRenderedInState(target, entries.get(state))) {
 				skippedStates.push({ targetId: target.part, target: target.path, state, reason: 'not rendered in this state' });
 				continue;

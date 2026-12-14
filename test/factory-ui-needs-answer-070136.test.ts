@@ -148,15 +148,21 @@ test('070136 NeedsYouAnswer: AskAnswerForm skipped in empty and skips page-owned
 			}
 		);
 
-		// AskAnswerForm skipped in empty (not rendered), while HubNeedsYouAnswerPage IS proven in empty.
+		// AskAnswerForm skipped in empty (not rendered) and selected (page-owned reach, identical props to populated), while HubNeedsYouAnswerPage IS proven in both.
 		expect(published.skippedStates).toEqual([
-			{ targetId: 'AskAnswerForm', target: formPath, state: 'empty', reason: 'not rendered in this state' }
+			{ targetId: 'AskAnswerForm', target: formPath, state: 'empty', reason: 'not rendered in this state' },
+			{
+				targetId: 'AskAnswerForm',
+				target: formPath,
+				state: 'selected',
+				reason: 'state owned by page (no child-distinct reach or fixtureProps)'
+			}
 		]);
 		expect(rendered.find((r) => r.part === 'AskAnswerForm' && r.state === 'empty')).toBeUndefined();
 		expect(rendered.find((r) => r.part === 'HubNeedsYouAnswerPage' && r.state === 'empty')).toBeDefined();
 
-		// selected: AskAnswerForm gets no reach; HubNeedsYouAnswerPage gets reach (including expectDisabledBefore).
-		expect(rendered.find((r) => r.part === 'AskAnswerForm' && r.state === 'selected')?.hasReach).toBe(false);
+		// selected: AskAnswerForm is skipped as page-owned; HubNeedsYouAnswerPage gets reach (including expectDisabledBefore).
+		expect(rendered.find((r) => r.part === 'AskAnswerForm' && r.state === 'selected')).toBeUndefined();
 		expect(rendered.find((r) => r.part === 'HubNeedsYouAnswerPage' && r.state === 'selected')?.hasReach).toBe(true);
 	});
 });
