@@ -31,8 +31,13 @@ function reminder(item: TrackerItemRecord, now: number): HomeReminder[] {
  * be displayed; sensitive, deleted and ignored items are never passed.
  */
 export function listHomeReminders(items: TrackerItemRecord[], now: number): HomeReminder[] {
-	return items
+	return homeReminderList(items, now).reminders;
+}
+
+/** @pure The same list, with how many there are in all. */
+export function homeReminderList(items: TrackerItemRecord[], now: number) {
+	const all = items
 		.flatMap((item) => reminder(item, now))
-		.sort((a, b) => a.at.localeCompare(b.at) || a.itemId.localeCompare(b.itemId))
-		.slice(0, listed);
+		.sort((a, b) => a.at.localeCompare(b.at) || a.itemId.localeCompare(b.itemId));
+	return { reminders: all.slice(0, listed), total: all.length };
 }

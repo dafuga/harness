@@ -1,0 +1,355 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.service.networking-security-linked-computers",
+	"uid": "u_qzwl26rv7d",
+	"kind": "service",
+	"title": "LinkedComputersService",
+	"responsibility": "Keeps the encrypted connections to the account’s online computers, asks them all one request and says why when none answers.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/services/networking-security/LinkedComputersService.ts"],
+		"symbols": [
+			"within",
+			"failureCode",
+			"unsupported",
+			"LinkedComputersService",
+			"LinkedComputersService.constructor",
+			"LinkedComputersService.read",
+			"LinkedComputersService.connected",
+			"LinkedComputersService.drop",
+			"LinkedComputersService.close"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "within.work",
+				"type": "Promise<T>",
+				"required": true,
+				"description": "The work to wait for."
+			},
+			{
+				"name": "within.ms",
+				"type": "number",
+				"required": true,
+				"description": "How long to wait, in milliseconds."
+			},
+			{
+				"name": "failureCode.cause",
+				"type": "Error",
+				"required": true,
+				"description": "What was thrown."
+			},
+			{
+				"name": "unsupported.cause",
+				"type": "Error",
+				"required": true,
+				"description": "What was thrown."
+			},
+			{
+				"name": "LinkedComputersService.constructor.api",
+				"type": "BrowserApi",
+				"required": true,
+				"description": "Same-origin Hub API used to list the account’s linked computers."
+			},
+			{
+				"name": "LinkedComputersService.constructor.actor",
+				"type": "string",
+				"required": true,
+				"description": "Verified account id; keys the stored device identity for each computer."
+			},
+			{
+				"name": "LinkedComputersService.constructor.create",
+				"type": "Connect",
+				"required": false,
+				"description": "Makes the connection to one computer."
+			},
+			{
+				"name": "LinkedComputersService.read.request",
+				"type": "LinkedRequest<T>",
+				"required": true,
+				"description": "The operation to ask for, its input and how its answer is checked."
+			},
+			{
+				"name": "LinkedComputersService.drop.hostId",
+				"type": "string",
+				"required": true,
+				"description": "The computer whose connection ended."
+			},
+			{
+				"name": "LinkedComputersService.drop.link",
+				"type": "BrowserComputerService",
+				"required": true,
+				"description": "The connection to forget; a newer one to the same computer stays."
+			}
+		],
+		"outputs": [
+			{
+				"name": "within",
+				"type": "Promise<T>",
+				"description": "The result of the work. Rejects when it takes too long."
+			},
+			{
+				"name": "failureCode",
+				"type": "unknown",
+				"description": "The code of a remote failure, or null for any other error."
+			},
+			{
+				"name": "unsupported",
+				"type": "unknown",
+				"description": "True when the computer’s app does not know the request yet."
+			},
+			{
+				"name": "LinkedComputersService.read",
+				"type": "Promise<ComputerAnswers<T>>",
+				"description": "The checked answers, or the one state that says why there are none."
+			},
+			{
+				"name": "LinkedComputersService.connected",
+				"type": "[string, BrowserComputerService][]",
+				"description": "The computers connected now, by host id."
+			},
+			{
+				"name": "LinkedComputersService.drop",
+				"type": "void",
+				"description": "Nothing. The next read connects again."
+			},
+			{
+				"name": "LinkedComputersService.close",
+				"type": "void",
+				"description": "Nothing. Closes every connection."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "within",
+				"inputs": [
+					{
+						"name": "within.work",
+						"type": "Promise<T>",
+						"required": true,
+						"description": "The work to wait for."
+					},
+					{
+						"name": "within.ms",
+						"type": "number",
+						"required": true,
+						"description": "How long to wait, in milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "within",
+						"type": "Promise<T>",
+						"description": "The result of the work. Rejects when it takes too long."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "failureCode",
+				"inputs": [
+					{
+						"name": "failureCode.cause",
+						"type": "Error",
+						"required": true,
+						"description": "What was thrown."
+					}
+				],
+				"outputs": [
+					{
+						"name": "failureCode",
+						"type": "string | null",
+						"description": "The code of a remote failure, or null for any other error."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "unsupported",
+				"inputs": [
+					{
+						"name": "unsupported.cause",
+						"type": "Error",
+						"required": true,
+						"description": "What was thrown."
+					}
+				],
+				"outputs": [
+					{
+						"name": "unsupported",
+						"type": "boolean",
+						"description": "True when the computer’s app does not know the request yet."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "LinkedComputersService.read",
+				"inputs": [
+					{
+						"name": "LinkedComputersService.read.request",
+						"type": "LinkedRequest<T>",
+						"required": true,
+						"description": "The operation to ask for, its input and how its answer is checked."
+					}
+				],
+				"outputs": [
+					{
+						"name": "LinkedComputersService.read",
+						"type": "Promise<ComputerAnswers<T>>",
+						"description": "The checked answers, or the one state that says why there are none."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "LinkedComputersService.connected",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "LinkedComputersService.connected",
+						"type": "[string, BrowserComputerService][]",
+						"description": "The computers connected now, by host id."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "LinkedComputersService.drop",
+				"inputs": [
+					{
+						"name": "LinkedComputersService.drop.hostId",
+						"type": "string",
+						"required": true,
+						"description": "The computer whose connection ended."
+					},
+					{
+						"name": "LinkedComputersService.drop.link",
+						"type": "BrowserComputerService",
+						"required": true,
+						"description": "The connection to forget; a newer one to the same computer stays."
+					}
+				],
+				"outputs": [
+					{
+						"name": "LinkedComputersService.drop",
+						"type": "void",
+						"description": "Nothing. The next read connects again."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "LinkedComputersService.close",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "LinkedComputersService.close",
+						"type": "void",
+						"description": "Nothing. Closes every connection."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "LinkedComputersService.constructor",
+				"inputs": [
+					{
+						"name": "LinkedComputersService.constructor.api",
+						"type": "BrowserApi",
+						"required": true,
+						"description": "Same-origin Hub API used to list the account’s linked computers."
+					},
+					{
+						"name": "LinkedComputersService.constructor.actor",
+						"type": "string",
+						"required": true,
+						"description": "Verified account id; keys the stored device identity for each computer."
+					},
+					{
+						"name": "LinkedComputersService.constructor.create",
+						"type": "Connect",
+						"required": false,
+						"description": "Makes the connection to one computer."
+					}
+				],
+				"outputs": [
+					{
+						"name": "LinkedComputersService.constructor",
+						"type": "unknown",
+						"description": "Connections that are opened by the first read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.browser-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.networking-security-browser-device-keys",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.networking-security-browser-computer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.networking-security-linked-reads",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.remote-control-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.remote-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/services/networking-security/LinkedComputersService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/services/networking-security/LinkedComputersService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

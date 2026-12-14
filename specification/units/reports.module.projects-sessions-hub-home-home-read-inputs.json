@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-home-read-inputs",
+	"uid": "u_fsicib5c46",
+	"kind": "module",
+	"title": "homeReadInputs",
+	"responsibility": "Checks the input of the single Home operations: the version alone, one exact task id, or one part of one board column.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeReadInputs.ts"],
+		"symbols": ["plainReadInput", "taskReadInput", "boardReadInput"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "plainReadInput",
+				"type": "unknown",
+				"description": "Accepts a version and nothing else."
+			},
+			{
+				"name": "taskReadInput",
+				"type": "unknown",
+				"description": "Accepts a version and one exact item id."
+			},
+			{
+				"name": "boardReadInput",
+				"type": "unknown",
+				"description": "Accepts a version, alone or with a column, an offset and a limit of at most 50."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/homeReadInputs.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/homeReadInputs.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

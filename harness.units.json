@@ -4137,6 +4137,84 @@
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		},
 		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReadInputs",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReadInputs.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readAgents",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readAgents.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readChiefMessages",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readChiefMessages.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readPlans",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readPlans.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readReminders",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readReminders.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readShownChat",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readShownChat.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readShownPlans",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readShownPlans.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readShownTask",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readShownTask.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readTaskDetail",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readTaskDetail.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readTasksBoard",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readTasksBoard.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/shareSources",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/shareSources.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/shareSources.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/shareSources.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewTracker",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
 			"from": "packages/hub/src/routes/api/hub-home/linkedReadPayload.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
@@ -4161,9 +4239,15 @@
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		},
 		{
-			"from": "packages/hub/src/services/networking-security/LinkedReadsService.types.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"from": "packages/hub/src/services/networking-security/freshestRead.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/services/networking-security/BrowserComputerService.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		},
 		{
@@ -5149,6 +5233,24 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
 			"reason": "The test builds Home values of the shared Reports type through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hiddenGuard",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hiddenGuard.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		}
 	]
 }

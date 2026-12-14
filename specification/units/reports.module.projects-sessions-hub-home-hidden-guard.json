@@ -1,0 +1,110 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-hidden-guard",
+	"uid": "u_p4n4j72hbz",
+	"kind": "module",
+	"title": "hiddenGuard",
+	"responsibility": "Takes deleted, sensitive, ignored, personal and family items, their steps and sessions, and text that names one by title or id, out of a Tracker read. Text that describes one in other words is not recognised.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.types.ts"
+		],
+		"symbols": ["guardHidden", "GuardedSources", "HiddenNames", "QuoteTest"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "guardHidden.all",
+				"type": "TrackerSources",
+				"required": true,
+				"description": "One full Tracker read, with the hidden items that say what must not leave."
+			},
+			{
+				"name": "guardHidden.now",
+				"type": "number",
+				"required": true,
+				"description": "The current time in milliseconds, which decides whose notes are too old for any list."
+			}
+		],
+		"outputs": [
+			{
+				"name": "guardHidden",
+				"type": "GuardedSources",
+				"description": "The read without hidden items, and checks for items and runs that are read on their own."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "guardHidden",
+				"inputs": [
+					{
+						"name": "guardHidden.all",
+						"type": "TrackerSources",
+						"required": true,
+						"description": "One full Tracker read, with the hidden items that say what must not leave."
+					},
+					{
+						"name": "guardHidden.now",
+						"type": "number",
+						"required": true,
+						"description": "The current time in milliseconds, which decides whose notes are too old for any list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "guardHidden",
+						"type": "GuardedSources",
+						"description": "The read without hidden items, and checks for items and runs that are read on their own."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hidden-names",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-shown-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

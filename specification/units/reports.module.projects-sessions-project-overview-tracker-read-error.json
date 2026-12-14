@@ -9,16 +9,51 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/project-overview/TrackerReadError.ts"],
-		"symbols": ["TrackerReadError"]
+		"symbols": ["TrackerReadError", "TrackerReadError.constructor"]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
+		"inputs": [
+			{
+				"name": "TrackerReadError.constructor.message",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerReadError.constructor.status",
+				"type": "number",
+				"required": false
+			}
+		],
 		"outputs": [],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "unknown",
 		"operations": [],
-		"initialization": []
+		"initialization": [
+			{
+				"name": "TrackerReadError.constructor",
+				"inputs": [
+					{
+						"name": "TrackerReadError.constructor.message",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerReadError.constructor.status",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerReadError.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
 	},
 	"dependencies": [],
 	"runtime": {

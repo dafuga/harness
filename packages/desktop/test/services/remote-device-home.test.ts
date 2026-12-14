@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { remoteIdentity, remoteKeys } from '../../../remote/src/index';
+import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
 import { setup } from '../remote-device-fixture';
 
 const snapshot = { overview: { status: 'unavailable' }, agents: [], plans: [] };
@@ -82,19 +83,37 @@ test('one Home read is its own request, offered without the whole Home view', as
 	expect(homeOpenAsks).toHaveBeenCalledTimes(1);
 }, 30000);
 
+test('a read that names a task gets that task over the encrypted connection', async () => {
+	const homeTaskDetail = vi.fn(async () => ({ version: 1, status: 'ready', task: null }));
+	const s = await setup(false, false, undefined, { homeReads: { homeTaskDetail } });
+	const phone = s.phone();
+	expect((await phone.attach()).methods).not.toContain('homeOpenAsks');
+	const input = { version: 1, itemId: 'one' };
+	expect(await phone.client.request('homeTaskDetail', input)).toMatchObject({ task: null });
+	expect(homeTaskDetail).toHaveBeenCalledExactlyOnceWith(input);
+	await expect(phone.client.request('homeOpenAsks', { version: 1 })).rejects.toMatchObject({
+		code: 'method-denied'
+	});
+}, 30000);
+
 test('a browser this Mac never approved, as of another account, reads nothing', async () => {
-	const homeOpenAsks = vi.fn(async () => ({ version: 1, status: 'ready', asks: [] }));
+	const read = vi.fn(async () => ({ version: 1, status: 'ready' }));
+	const homeReads = Object.fromEntries(homeReadMethods.map((method) => [method, read]));
 	const homeChat = vi.fn();
-	const s = await setup(false, false, undefined, { homeChat, homeReads: { homeOpenAsks } });
+	const s = await setup(false, false, undefined, { homeChat, homeReads });
 	const keys = await remoteKeys();
 	const stranger = s.phone(keys, await remoteIdentity(keys.publicKey));
 	await stranger.handshake();
-	await stranger.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
+	const askAll = (client: typeof stranger.client) =>
+		Promise.all(
+			homeReadMethods.map((method) => client.request(method, { version: 1 }).catch(() => undefined))
+		);
+	await askAll(stranger.client);
 	// Claiming an approved device's id gets only the handshake reply, which carries no data.
 	const impostor = s.phone(keys, s.deviceId);
 	await expect(impostor.attach()).rejects.toMatchObject({ code: 'deadline' });
-	await impostor.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
+	await askAll(impostor.client);
 	expect(s.sent.map(({ packet }) => packet.type)).toEqual(['reject', 'accept']);
-	expect(homeOpenAsks).not.toHaveBeenCalled();
+	expect(read).not.toHaveBeenCalled();
 	expect(homeChat).not.toHaveBeenCalled();
 }, 30000);

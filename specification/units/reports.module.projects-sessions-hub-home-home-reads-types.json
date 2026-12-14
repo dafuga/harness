@@ -9,7 +9,23 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts"],
-		"symbols": ["HomeOpenAsksRead", "LinkedOpenAsks", "LinkedRead", "HomeReadResult"]
+		"symbols": [
+			"HomeOpenAsksRead",
+			"LinkedOpenAsks",
+			"LinkedRead",
+			"HomeReadResult",
+			"HomeReadStamp",
+			"HomeTasksColumn",
+			"HomeTasksPage",
+			"HomeTasksBoardRead",
+			"HomeTaskDetail",
+			"HomeTaskDetailRead",
+			"HomeChiefMessagesRead",
+			"HomeRemindersRead",
+			"HomeAgentsRead",
+			"HomePlansRead",
+			"Checked"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -21,6 +37,16 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-board-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-task-cards",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
 			"via": "import",
