@@ -101,7 +101,8 @@ it('builds the exact-step design goal and the pinned Ember stage sequence', () =
 	for (const step of tasks.steps)
 		expect(goal).toContain(`${step.id} port ${step.port} ${step.apiRequest}`);
 	expect(goal).toContain('Plan client and server together');
-	const stages = domainFactoryStages(tasks, { designCommit: 'abc123', planCommit: 'def456' });
+	const stages = domainFactoryStages(tasks, { item: 'item-123', designCommit: 'abc123', planCommit: 'def456' });
+	expect(() => domainFactoryStages(tasks)).toThrow('Missing tracker item');
 	expect(stages.map((s) => s.stage)).toEqual([
 		'design',
 		'approve-design',
@@ -120,12 +121,13 @@ it('builds the exact-step design goal and the pinned Ember stage sequence', () =
 });
 
 it('runs dry by default and reports plan PNG paths before build when executing', async () => {
-	const dry = await runDomainFactory('Vault', { root, onProgress: () => undefined });
+	const dry = await runDomainFactory('Vault', { root, item: 'item-123', onProgress: () => undefined });
 	expect(dry.steps.every((s) => s.status === 'dry-run')).toBe(true);
 	const seen: string[] = [];
 	const calls: string[][] = [];
 	const receipt = await runDomainFactory('ReadTasks', {
 		root,
+		item: 'item-123',
 		execute: true,
 		onProgress: (line) => seen.push(line),
 		exec: async (argv) => {

@@ -7,10 +7,15 @@ import { runDomainFactory } from '../src/commands/development-tooling/factory-co
  */
 async function main(): Promise<void> {
 	const args = process.argv.slice(2);
-	const domain = args.find((arg) => !arg.startsWith('--')) ?? 'Tasks';
+	const itemIdx = args.indexOf('--item');
+	const itemEq = args.find((a) => a.startsWith('--item='));
+	const item = itemEq ? itemEq.slice('--item='.length) : itemIdx >= 0 ? args[itemIdx + 1] : undefined;
+	const domain =
+		args.find((arg, i) => !arg.startsWith('--') && !(itemIdx >= 0 && i === itemIdx + 1)) ?? 'Tasks';
 	const execute = args.includes('--execute');
 	const receipt = await runDomainFactory(domain, {
 		root: process.cwd(),
+		item,
 		execute,
 		onProgress: (line) => console.log(line)
 	});
