@@ -86,3 +86,59 @@ test('plan check rejects bare generic font-family: sans-serif in design CSS and 
 		})
 	).toEqual([]);
 });
+
+test('bad case Agents 014319 & Scheduled 014319: refuses bare onclick={openChat} on id-requiring OpenAgentChat and static aria-pressed filters', () => {
+	const agentsPagePath = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
+	const agentCardPath = 'packages/reports/src/built/components/AgentCard.svelte';
+	const agentsPlan: TogglePlanLike = {
+		bindings: [
+			{ kind: 'field', component: agentsPagePath, prop: 'agents', factory: 'ReadAgents' },
+			{ kind: 'field', component: agentCardPath, prop: 'agent', factory: 'ReadAgents' },
+			{ kind: 'action', component: agentCardPath, prop: 'openChat', factory: 'OpenAgentChat', step: 'open-agent-chat' }
+		]
+	};
+	const badAgentsPage = `<script lang="ts">let { agents = [], openChat = () => {} } = $props();</script>
+<main>{#each agents as row (row.id)}<AgentCard agent={row} openChat={openChat} />{/each}</main>`;
+	const badAgentCard = `<script lang="ts">let { agent = {}, openChat = () => {} } = $props();</script>
+<article><button type="button" data-action="openChat" onclick={openChat}>Open chat</button></article>`;
+
+	const badAgentsIssues = uiLocalToggleAndFontIssues(
+		agentsPlan,
+		JSON.stringify({ files: [{ path: agentsPagePath, content: badAgentsPage }, { path: agentCardPath, content: badAgentCard }] }),
+		process.cwd()
+	);
+	expect(badAgentsIssues.some((i) => i.includes('Action "openChat" (OpenAgentChat) requires an id input'))).toBe(true);
+
+	// Good: card passes record onclick={() => openChat(agent)}
+	const goodAgentCard = `<script lang="ts">let { agent = {}, openChat = () => {} } = $props();</script>
+<article><button type="button" data-action="openChat" onclick={() => openChat(agent)}>Open chat</button></article>`;
+	expect(
+		uiLocalToggleAndFontIssues(
+			agentsPlan,
+			JSON.stringify({ files: [{ path: agentsPagePath, content: badAgentsPage }, { path: agentCardPath, content: goodAgentCard }] }),
+			process.cwd()
+		)
+	).toEqual([]);
+
+	// Bad Scheduled 014319: static aria-pressed="true"/"false"
+	const schedPagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+	const badSchedPage = `<script lang="ts">let { scheduled = [], all = () => {}, tracker = () => {}, claude = () => {} } = $props();</script>
+<main><button aria-pressed="true" onclick={all}>All</button><button aria-pressed="false" onclick={tracker}>Tracker</button><button aria-pressed="false" onclick={claude}>Claude</button></main>`;
+	const schedIssues = uiLocalToggleAndFontIssues(
+		{ bindings: [] },
+		JSON.stringify({ files: [{ path: schedPagePath, content: badSchedPage }] }),
+		process.cwd()
+	);
+	expect(schedIssues.some((i) => i.includes('hardcode static aria-pressed'))).toBe(true);
+
+	// Good Scheduled: dynamic aria-pressed={activeFilter === '...'}
+	const goodSchedPage = `<script lang="ts">let { scheduled = [], activeFilter = 'all', all = () => {}, tracker = () => {}, claude = () => {} } = $props();</script>
+<main><button aria-pressed={activeFilter === 'all'} onclick={all}>All</button><button aria-pressed={activeFilter === 'tracker'} onclick={tracker}>Tracker</button><button aria-pressed={activeFilter === 'claude'} onclick={claude}>Claude</button></main>`;
+	expect(
+		uiLocalToggleAndFontIssues(
+			{ bindings: [] },
+			JSON.stringify({ files: [{ path: schedPagePath, content: goodSchedPage }] }),
+			process.cwd()
+		)
+	).toEqual([]);
+});
