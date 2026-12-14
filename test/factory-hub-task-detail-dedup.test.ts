@@ -90,12 +90,14 @@ test('TaskDetail migrates legacy bindings to operations with distinct current-wo
 	const errors = operations.map((row) => typedBindingIssue(typed.catalogue, row)).filter(Boolean);
 	expect(plan.issues).toEqual(errors);
 	expect(missingFactories(plan)).toEqual([]);
-	expect(plan.bindings).toHaveLength(5);
-	expect(new Set(plan.bindings.map((b) => b.prop)).size).toBe(5);
-	expect(plan.bindings.map((b) => b.prop)).toContain('currentWork');
-	expect(plan.bindings.map((b) => b.prop)).toContain('latestNote');
-	expect(plan.bindings.map((b) => b.prop)).not.toContain(bareProp);
-	for (const binding of plan.bindings) {
+	const pageBindings = plan.bindings.filter((b) => b.component === page);
+	expect(pageBindings).toHaveLength(6);
+	expect(new Set(pageBindings.map((b) => b.prop)).size).toBe(6);
+	expect(pageBindings.map((b) => b.prop)).toContain('title');
+	expect(pageBindings.map((b) => b.prop)).toContain('currentWork');
+	expect(pageBindings.map((b) => b.prop)).toContain('latestNote');
+	expect(pageBindings.map((b) => b.prop)).not.toContain(bareProp);
+	for (const binding of pageBindings) {
 		expect(binding.component).toBe(page);
 		if (binding.factory === 'route') continue;
 		expect(binding.moduleSha256).toMatch(/^[a-f0-9]{64}$/);

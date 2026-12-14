@@ -12,9 +12,10 @@ function binding(component: string, prop: string, kind: string) {
 		kind,
 		selector: component + '.' + prop,
 		label: prop,
-		factory: 'RemindersFactory',
-		step: kind === 'action' ? 'open-detail' : 'present-row',
-		port: prop
+		factory: kind === 'field' && component === page ? 'ReadReminders' : 'ui-local',
+		step: kind === 'field' && component === page ? 'read-reminders' : prop,
+		port: kind === 'field' && component === page ? 'liveReminders' : prop,
+		apiRequest: kind === 'field' && component === page ? 'GET /api/reminders' : 'local only'
 	};
 }
 const states = uiStates.map((name) => ({ name, when: name, shows: name }));
@@ -27,6 +28,11 @@ test('standalone reminder Open delegates by literal action, while the page can b
 		];
 		const plan = planUi(root, 'Reminders', [], { bindings, states });
 		expect(plan.issues).toEqual([]);
+		const legacyPlan = planUi(root, 'Reminders', [], {
+			bindings: bindings.map((b) => ({ ...b, factory: 'RemindersFactory', step: 'present-row' })),
+			states
+		});
+		expect(legacyPlan.issues.some((i) => /Umbrella factory RemindersFactory/i.test(i))).toBe(true);
 		const prompt = buildInstructions(plan, true);
 		expect(prompt).toContain('Render both work and personal groups');
 		expect(prompt).toContain(tile);

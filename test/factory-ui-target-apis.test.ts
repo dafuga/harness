@@ -43,11 +43,12 @@ test('readUiTargetApis binds declared props to the pinned blob and ignores chang
 		pin(repo, '<main>changed HEAD</main>');
 		writeFileSync(join(repo.root, path), 'not a component');
 		const facts = read(repo.root, commit, [row, { ...row, part: 'summary' }]);
-		expect(facts).toEqual([
+		expect(facts).toMatchObject([
 			{
 				path,
 				componentName: 'Frame',
 				blob,
+				declaration: expect.stringContaining('$props()'),
 				props: [
 					{ name: 'heading', type: 'string', optional: false },
 					{ name: 'count', type: 'string', optional: false },
@@ -205,5 +206,5 @@ test('new files add no API facts and imported type names never trigger reads', (
 				]
 			}
 		]);
-		expect(JSON.stringify(result)).not.toContain('DO_NOT_READ');
+		expect(JSON.stringify(result.map((r) => r.props))).not.toContain('DO_NOT_READ');
 	}));

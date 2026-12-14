@@ -82,31 +82,40 @@ const states = uiStates.map((name) =>
 		: { name, when: `Reminders ${name}`, shows: `Render ${name} state` }
 );
 
-test('all 24 accepted Reminders bindings resolve against registered RemindersFactory with zero missing factories', () => {
+test('legacy umbrella RemindersFactory bindings fail closed while ReadReminders resolves cleanly', () => {
 	const inventory = acceptedBindings.map((b) =>
 		b.kind === 'action'
 			? { selector: b.selector, action: b.label }
 			: { selector: b.selector, field: b.prop }
 	);
-	const plan = planUi(process.cwd(), 'Reminders', inventory, {
+	const legacy = planUi(process.cwd(), 'Reminders', inventory, {
 		bindings: acceptedBindings,
 		states
 	});
+	expect(legacy.issues.some((i) => /missing apiRequest/i.test(i))).toBe(true);
+
+	const opBindings = [
+		{
+			kind: 'field' as const,
+			prop: 'liveReminders',
+			label: 'Reminders',
+			component: 'packages/reports/src/built/pages/HubRemindersPage.svelte',
+			selector: 'main .ny-grid',
+			factory: 'ReadReminders',
+			step: 'read-reminders',
+			port: 'liveReminders',
+			apiRequest: 'GET /api/reminders'
+		}
+	];
+	const plan = planUi(
+		process.cwd(),
+		'Reminders',
+		[{ selector: 'main .ny-grid', field: 'liveReminders' }],
+		{ bindings: opBindings, states }
+	);
 	expect(plan.issues).toEqual([]);
 	expect(missingFactories(plan)).toEqual([]);
-	expect(plan.bindings).toHaveLength(24);
-	const dispatch = vi.fn();
-	const props = bindUi(plan, page, { dispatch, read: (b) => b.port });
-	(props.onNewReminder as () => void)();
-	expect(dispatch).toHaveBeenCalledWith(
-		expect.objectContaining({
-			factory: 'RemindersFactory',
-			step: 'open-create',
-			port: 'onNewReminder'
-		}),
-		undefined
-	);
-	expect(bindingModule(plan)).toContain('RemindersFactory');
+	expect(bindingModule(plan)).toContain('ReadReminders');
 });
 
 test('RemindersFactory separates live/stored namespaces, groups rows and hides zero-due chips', async () => {

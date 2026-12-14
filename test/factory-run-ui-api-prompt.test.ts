@@ -356,7 +356,7 @@ test('Tasks regression: assertUiTargetApis accepts replaced page with planned AP
 			]
 		});
 		expect(() => assertUiTargetApis(repo.root, commit, prepared, badHeadingBundle)).toThrow(
-			'Generated target does not preserve its pinned component API.'
+			/Generated target does not preserve its pinned component API.*SectionHeading\.svelte/
 		);
 		expect(uiTargetApiIssues(repo.root, commit, prepared, badHeadingBundle)[0]).toContain(headingPath);
 
@@ -370,7 +370,7 @@ test('Tasks regression: assertUiTargetApis accepts replaced page with planned AP
 			]
 		});
 		expect(() => assertUiTargetApis(repo.root, commit, prepared, badBoardBundle)).toThrow(
-			'Generated target does not preserve its pinned component API.'
+			/Generated target does not preserve its pinned component API.*HubHomeBoardCards\.svelte/
 		);
 		expect(uiTargetApiIssues(repo.root, commit, prepared, badBoardBundle)[0]).toContain(boardPath);
 	});
@@ -653,7 +653,7 @@ test('NeedsYouAnswer: allows forwarding reused catalog props (agent, onpick, ono
 	);
 	const pagePath = 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
 	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
-	const choicesPath = 'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+	const choicesPath = 'packages/reports/src/built/components/AskAnswerForm.svelte';
 	const plan = {
 		version: 1 as const,
 		target: 'HubNeedsYouAnswerPage',
@@ -682,7 +682,7 @@ test('NeedsYouAnswer: allows forwarding reused catalog props (agent, onpick, ono
 	};
 	const reusedSet = new Set([headingPath, choicesPath]);
 	const pinnedMap = new Map([[choicesPath, new Set(['agent', 'onpick', 'onother'])]]);
-	const goodPage = `<script lang="ts">import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types'; import PageHeading from '../components/PageHeading.svelte'; import HubHomeChoices from '../../components/projects-sessions/hub-home/HubHomeChoices.svelte'; let { question = '', agent, onpick = () => {}, onother = () => {} }: HubNeedsYouAnswerPageProps = $props();</script><PageHeading title="Needs you" /><p class="ny-summary" data-field="question">{question}</p><HubHomeChoices {agent} {onpick} {onother} />`;
+	const goodPage = `<script lang="ts">import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types'; import PageHeading from '../components/PageHeading.svelte'; import AskAnswerForm from '../components/AskAnswerForm.svelte'; let { question = '', agent, onpick = () => {}, onother = () => {} }: HubNeedsYouAnswerPageProps = $props();</script><PageHeading title="Needs you" /><p class="ny-summary" data-field="question">{question}</p><AskAnswerForm {agent} {onpick} {onother} />`;
 	expect(
 		verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: goodPage }] }), undefined, pinnedMap, reusedSet)
 	).toEqual([]);
@@ -707,7 +707,7 @@ test('NeedsYouAnswer: allows forwarding reused catalog props (agent, onpick, ono
 		repo.git('commit', '-qm', 'choices with $reports import');
 		const commit = repo.git('rev-parse', 'HEAD');
 		const modules = new Map<string, string>([
-			['/' + pagePath, `import HubHomeChoices from '../../components/projects-sessions/hub-home/HubHomeChoices.svelte'; export default {};`]
+			['/' + pagePath, `import AskAnswerForm from '../components/AskAnswerForm.svelte'; export default {};`]
 		]);
 		addReusedPlanModules(repo.root, commit, modules);
 		const choicesCompiled = modules.get('/' + choicesPath) ?? '';

@@ -64,28 +64,70 @@ const states = uiStates.map((name) => ({
 	shows: `Render ${name} state`
 }));
 
-test('all 17 accepted Vault bindings resolve against registered VaultRequestsFactory with zero missing factories', () => {
+test('legacy umbrella VaultRequestsFactory bindings fail closed while ReadRequests resolves cleanly', () => {
 	const inventory = acceptedBindings.map((b) =>
 		b.kind === 'action'
 			? { selector: b.selector, action: b.label }
 			: { selector: b.selector, field: b.prop }
 	);
-	const plan = planUi(process.cwd(), 'Vault', inventory, { bindings: acceptedBindings, states });
+	const legacy = planUi(process.cwd(), 'Vault', inventory, { bindings: acceptedBindings, states });
+	expect(legacy.issues.some((i) => /missing apiRequest/i.test(i))).toBe(true);
+
+	const vaultPage = 'packages/reports/src/built/pages/HubVaultPage.svelte';
+	const opBindings = [
+		{
+			kind: 'field' as const,
+			prop: 'requests',
+			label: 'Vault requests',
+			component: vaultPage,
+			selector: 'main .ny-grid',
+			factory: 'ReadRequests',
+			step: 'read-requests',
+			port: 'requests',
+			apiRequest: 'GET /api/vault/requests'
+		},
+		{
+			kind: 'action' as const,
+			prop: 'pending',
+			label: 'Pending',
+			component: vaultPage,
+			selector: 'button#pg-pending',
+			factory: 'ui-local',
+			step: 'filter-requests',
+			port: 'pending',
+			apiRequest: 'local only'
+		},
+		{
+			kind: 'action' as const,
+			prop: 'history',
+			label: 'History',
+			component: vaultPage,
+			selector: 'button#pg-history',
+			factory: 'ui-local',
+			step: 'filter-requests',
+			port: 'history',
+			apiRequest: 'local only'
+		}
+	];
+	const plan = planUi(
+		process.cwd(),
+		'Vault',
+		[
+			{ selector: 'main .ny-grid', field: 'requests' },
+			{ selector: 'button#pg-pending', action: 'Pending' },
+			{ selector: 'button#pg-history', action: 'History' }
+		],
+		{ bindings: opBindings, states }
+	);
 	expect(plan.issues).toEqual([]);
 	expect(missingFactories(plan)).toEqual([]);
-	expect(plan.bindings).toHaveLength(17);
 	const dispatch = vi.fn();
-	const props = bindUi(plan, view, { dispatch, read: (b) => b.port });
-	(props.onReview as () => void)();
-	expect(dispatch).toHaveBeenCalledWith(
-		expect.objectContaining({
-			factory: 'VaultRequestsFactory',
-			step: 'open-native',
-			port: 'onReview'
-		}),
-		undefined
-	);
-	expect(bindingModule(plan)).toContain('VaultRequestsFactory');
+	const props = bindUi(plan, 'packages/reports/src/built/pages/HubVaultPage.svelte', {
+		dispatch,
+		read: (b) => b.port
+	});
+	expect(props.requests).toBe('requests');
+	expect(bindingModule(plan)).toContain('ReadRequests');
 });
 
 test('VaultRequestsFactory redacts secrets, drops credentials/bodies, and enforces authorization', async () => {

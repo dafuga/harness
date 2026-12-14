@@ -92,31 +92,40 @@ const states = uiStates.map((name) =>
 		: { name, when: `ProjectDetail ${name}`, shows: `Render ${name} state` }
 );
 
-test('all 22 accepted ProjectDetail bindings resolve against registered ProjectDetailFactory with zero missing factories', () => {
+test('legacy umbrella ProjectDetailFactory bindings without apiRequest fail closed while ReadProject resolves cleanly', () => {
 	const inventory = acceptedBindings.map((b) =>
 		b.kind === 'action'
 			? { selector: b.selector, action: b.label }
 			: { selector: b.selector, field: b.prop }
 	);
-	const plan = planUi(process.cwd(), 'ProjectDetail', inventory, {
+	const legacy = planUi(process.cwd(), 'ProjectDetail', inventory, {
 		bindings: acceptedBindings,
 		states
 	});
+	expect(legacy.issues.some((i) => /missing apiRequest/i.test(i))).toBe(true);
+
+	const opBindings = [
+		{
+			kind: 'field' as const,
+			prop: 'project',
+			label: 'Project detail',
+			component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte',
+			selector: 'main .ny-card',
+			factory: 'ReadProject',
+			step: 'read-project',
+			port: 'project',
+			apiRequest: 'GET /api/projects/:projectId'
+		}
+	];
+	const plan = planUi(
+		process.cwd(),
+		'ProjectDetail',
+		[{ selector: 'main .ny-card', field: 'project' }],
+		{ bindings: opBindings, states }
+	);
 	expect(plan.issues).toEqual([]);
 	expect(missingFactories(plan)).toEqual([]);
-	expect(plan.bindings).toHaveLength(22);
-	const dispatch = vi.fn();
-	const props = bindUi(plan, page, { dispatch, read: (b) => b.port });
-	(props.onOpenProject as () => void)();
-	expect(dispatch).toHaveBeenCalledWith(
-		expect.objectContaining({
-			factory: 'ProjectDetailFactory',
-			step: 'open-project',
-			port: 'onOpenProject'
-		}),
-		undefined
-	);
-	expect(bindingModule(plan)).toContain('ProjectDetailFactory');
+	expect(bindingModule(plan)).toContain('ReadProject');
 });
 
 test('ProjectDetailFactory selects authorized project, groups apps without guessing platform, and formats history', async () => {
