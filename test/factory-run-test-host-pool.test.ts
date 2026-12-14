@@ -110,7 +110,7 @@ describe('test host pool distribution', () => {
 
 	test('picks host by free places, enforces per-host caps, and waits until a place frees', async () => {
 		await withTempDir('host-pool-slots-', async (stateDir) => {
-			const leases = [];
+			const leases: Array<Awaited<ReturnType<typeof acquireTestHostSlot>>> = [];
 			for (let i = 0; i < 5; i++) {
 				leases.push(
 					await acquireTestHostSlot({
@@ -492,6 +492,9 @@ describe('test host pool distribution', () => {
 				outputs: ['part-review-result'],
 				codeSha256: '1'.repeat(64),
 				judgeImageProof: {
+					model: 'gemini-4-hydrogen',
+					imageCount: 1,
+					visibleDetails: ['ok'],
 					images: [
 						{
 							part: 'Vault',

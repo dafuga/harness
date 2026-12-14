@@ -50,7 +50,7 @@ export function checkMinimalSamplePreflight(
 	}
 	const mergedReused = new Set<string>([...reusedPaths, ...(params.minimalSample.reused ?? [])]);
 	return verifyUi(
-		{ ...plan, issues: [] } as Parameters<typeof verifyUi>[0],
+		{ ...plan, issues: [] } as unknown as Parameters<typeof verifyUi>[0],
 		JSON.stringify({ files: params.minimalSample.files }),
 		undefined,
 		pinnedCatalogProps,
