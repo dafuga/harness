@@ -120,6 +120,111 @@ async function checkViewportLayoutAndButtons(
 		const txt = (el: Element) => ((el as HTMLElement).innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
 		const scrollOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
 		const clipped: string[] = [];
+		const narrowText: string[] = [];
+		const overlappingText: string[] = [];
+		const rawIso: string[] = [];
+		const pageRoot = document.querySelector('[data-v7-page]');
+		const isPaintedNotSrOnly = (el: Element) => {
+			const cs = getComputedStyle(el);
+			if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) return false;
+			const isClip = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+			if (cs.position === 'absolute' && el.clientWidth <= 1 && el.clientHeight <= 1 && isClip) return false;
+			return true;
+		};
+		const paintedGlyphRects = (el: Element): DOMRect[] => {
+			const rects: DOMRect[] = [];
+			for (const node of Array.from(el.childNodes)) {
+				if (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? '').trim()) continue;
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				for (const r of Array.from(range.getClientRects())) {
+					if (r.width > 0 && r.height > 0) rects.push(r);
+				}
+			}
+			return rects;
+		};
+		if (pageRoot) {
+			const isoMatches = (txt(pageRoot).match(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g) ?? []);
+			for (const iso of isoMatches.slice(0, 3)) rawIso.push(iso);
+			// Range glyph overlap check (from 97274e52dd9)
+			const paintedEntries: Array<{ el: Element; text: string; rects: DOMRect[] }> = [];
+			for (const el of Array.from(
+				pageRoot.querySelectorAll('h1,h2,h3,h4,p,span,a,button,strong,small,label,time,li,dt,dd,td,th,code,em')
+			)) {
+				if (!isPaintedNotSrOnly(el)) continue;
+				const t = txt(el);
+				if (!t) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
+				paintedEntries.push({ el, text: t, rects });
+			}
+			for (let i = 0; i < paintedEntries.length && overlappingText.length < 3; i += 1) {
+				const a = paintedEntries[i];
+				for (let j = i + 1; j < paintedEntries.length && overlappingText.length < 3; j += 1) {
+					const b = paintedEntries[j];
+					if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+					let hit = false;
+					for (const ar of a.rects) {
+						for (const br of b.rects) {
+							const ow = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
+							const oh = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+							if (ow > 2 && oh > 2) {
+								hit = true;
+								break;
+							}
+						}
+						if (hit) break;
+					}
+					if (hit) overlappingText.push(`"${a.text.slice(0, 24)}" overlaps "${b.text.slice(0, 24)}"`);
+				}
+			}
+			// Range glyph narrow vertical text + clipping check (from 97274e52dd9)
+			for (const el of Array.from(
+				pageRoot.querySelectorAll('p,span,dd,dt,td,strong,em,code,small,time,a,div,li')
+			)) {
+				if (el.children.length > 0 || !isPaintedNotSrOnly(el)) continue;
+				const t = txt(el);
+				if (t.length < 4) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
+				const cs = getComputedStyle(el);
+				const r = el.getBoundingClientRect();
+				const fontSize = parseFloat(cs.fontSize) || 14;
+				const lineTops: number[] = [];
+				let maxLineW = 0;
+				let minLeft = Infinity;
+				let maxRight = -Infinity;
+				for (const gr of rects) {
+					if (gr.width > maxLineW) maxLineW = gr.width;
+					if (gr.left < minLeft) minLeft = gr.left;
+					if (gr.right > maxRight) maxRight = gr.right;
+					if (!lineTops.some((top) => Math.abs(top - gr.top) < fontSize * 0.5)) lineTops.push(gr.top);
+				}
+				const lines = Math.max(1, lineTops.length);
+				const effectiveWidth = r.width > 2 ? Math.min(r.width, Math.max(maxLineW, maxRight - minLeft)) : maxLineW;
+				const longestWord = t.split(/\s+/).reduce((m, w) => Math.max(m, w.length), 0);
+				const zeroWidthBox = r.width <= 2 && lines >= 2;
+				const tooNarrowForFourChars = effectiveWidth < fontSize * 2.4 && lines >= 2;
+				const wordBrokenOverThreeLines =
+					lines >= 3 && longestWord >= 6 && effectiveWidth < Math.min(longestWord, 8) * fontSize * 0.55;
+				if (zeroWidthBox || tooNarrowForFourChars || wordBrokenOverThreeLines) {
+					narrowText.push(`"${t.slice(0, 20)}" (${Math.round(r.width <= 2 ? r.width : effectiveWidth)}px, ${lines}L)`);
+				}
+				if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && maxRight > r.right + 2) {
+					clipped.push(`${t.slice(0, 32)} (${Math.round(maxRight - minLeft)}>${Math.round(r.width)})`);
+				}
+			}
+		}
+		let titleGapPx: number | null = null;
+		if (pageRoot) {
+			const head = pageRoot.querySelector('[data-part="PageHeading"], header, h1');
+			const content = pageRoot.querySelector('ul, ol, article, [data-part$="Card"], .grid, .list, .cards, .card');
+			if (head && content && vis(head) && vis(content) && !head.contains(content)) {
+				const hr = head.getBoundingClientRect();
+				const cr = content.getBoundingClientRect();
+				if (cr.top >= hr.bottom - 4) titleGapPx = Math.round(cr.top - hr.bottom);
+			}
+		}
 		for (const el of Array.from(document.querySelectorAll('span,p,h1,h2,h3,h4,a,button,div,li')).filter(vis)) {
 			const cs = getComputedStyle(el);
 			const t = txt(el);
@@ -142,6 +247,10 @@ async function checkViewportLayoutAndButtons(
 			scrollWidth: document.documentElement.scrollWidth,
 			innerWidth: window.innerWidth,
 			clipped: clipped.slice(0, 4),
+			narrowText: narrowText.slice(0, 4),
+			overlappingText: overlappingText.slice(0, 3),
+			rawIso,
+			titleGapPx,
 			buttons
 		};
 	});
@@ -162,6 +271,42 @@ async function checkViewportLayoutAndButtons(
 			viewport: label,
 			owner: 'hub-neon-code',
 			detail: `Cut-off text: ${audit.clipped.join(', ')}`
+		});
+	}
+	if (audit.narrowText.length) {
+		failures.push({
+			check: 'no-narrow-vertical-text',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Narrow vertical text wrap: ${audit.narrowText.join(', ')}`
+		});
+	}
+	if (audit.overlappingText.length) {
+		failures.push({
+			check: 'no-overlapping-text',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Overlapping painted text: ${audit.overlappingText.join(', ')}`
+		});
+	}
+	if (audit.rawIso.length) {
+		failures.push({
+			check: 'no-raw-iso-timestamp',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Raw ISO timestamp rendered: ${audit.rawIso.join(', ')}`
+		});
+	}
+	if (audit.titleGapPx !== null && audit.titleGapPx < 8) {
+		failures.push({
+			check: 'title-content-gap',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Title touches content below (gap=${audit.titleGapPx}px < 8px)`
 		});
 	}
 	failures.push(...checkDisabledButtonsHaveReason(route, label, audit.buttons));
@@ -306,7 +451,8 @@ async function checkClientNavAndHistory(page: Page, baseUrl: string): Promise<Ac
 async function renderContactSheets(
 	context: BrowserContext,
 	picturesDir: string,
-	shotsByWidth: Map<number, Array<{ label: string; file: string }>>
+	shotsByWidth: Map<number, Array<{ label: string; file: string }>>,
+	releaseTitle = 'Hub v8'
 ): Promise<string[]> {
 	const sheets: string[] = [];
 	const page = await context.newPage();
@@ -324,7 +470,7 @@ async function renderContactSheets(
 			const sheetW = cols * tileW + (cols + 1) * 16;
 			await page.setViewportSize({ width: sheetW, height: 900 });
 			await page.setContent(
-				`<!doctype html><html><body style="margin:0;padding:16px;background:#ece7d8;font-family:system-ui,sans-serif"><h1 style="margin:0 0 12px;font-size:18px;color:#162432">Hub v7 Assembled Contact Sheet — ${width}px (${items.length} views)</h1><div style="display:grid;grid-template-columns:repeat(${cols},${tileW}px);gap:16px;align-items:start">${tilesHtml}</div></body></html>`,
+				`<!doctype html><html><body style="margin:0;padding:16px;background:#ece7d8;font-family:system-ui,sans-serif"><h1 style="margin:0 0 12px;font-size:18px;color:#162432">${releaseTitle} Assembled Contact Sheet — ${width}px (${items.length} views)</h1><div style="display:grid;grid-template-columns:repeat(${cols},${tileW}px);gap:16px;align-items:start">${tilesHtml}</div></body></html>`,
 				{ waitUntil: 'load' }
 			);
 			const outPath = join(picturesDir, `contact-sheet-${width}.png`);
@@ -444,8 +590,64 @@ async function checkLiveApi500(
 	return failures;
 }
 
+async function checkNoNoopButtons(page: Page, baseUrl: string, route: string): Promise<AcceptanceFailure[]> {
+	const failures: AcceptanceFailure[] = [];
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+	await page.waitForTimeout(350);
+	const targets = await page.locator('[data-v7-page] button').evaluateAll((els) =>
+		els
+			.map((el, idx) => {
+				const btn = el as HTMLButtonElement;
+				const r = btn.getBoundingClientRect();
+				const visible = btn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && r.width > 0 && r.height > 0;
+				const disabled = btn.disabled || btn.getAttribute('aria-disabled') === 'true';
+				return { idx, visible, disabled, label: (btn.textContent ?? '').trim() };
+			})
+			.filter((b) => b.visible && !b.disabled)
+	);
+	for (const target of targets) {
+		const btn = page.locator('[data-v7-page] button').nth(target.idx);
+		if (!(await btn.isVisible().catch(() => false))) continue;
+		const beforeUrl = page.url();
+		const beforeMain = await page.locator('main').first().innerText().catch(() => '');
+		const beforeHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		let reqCount = 0;
+		const onReq = () => {
+			reqCount += 1;
+		};
+		page.on('request', onReq);
+		try {
+			await btn.click({ timeout: 3000 });
+			await page.waitForTimeout(250);
+		} finally {
+			page.off('request', onReq);
+		}
+		const afterUrl = page.url();
+		const afterMain = await page.locator('main').first().innerText().catch(() => '');
+		const afterHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		if (afterUrl === beforeUrl && reqCount === 0 && afterMain === beforeMain && afterHtml === beforeHtml) {
+			failures.push({
+				check: 'no-noop-button',
+				route,
+				viewport: 'desktop(1440x900)',
+				owner: 'hub-neon-builder',
+				detail: `Enabled button "${target.label || `#${target.idx}`}" had no effect on click (no navigation, request, or visible change)`
+			});
+		}
+		if (afterUrl !== beforeUrl) {
+			await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+			await page.waitForTimeout(300);
+		}
+	}
+	return failures;
+}
+
 async function runAcceptance(args: CliArgs) {
-	const deploySpecs = existsSync(args.deployDoc) ? parseDeployDoc(readFileSync(args.deployDoc, 'utf8')) : [];
+	const deployRaw = existsSync(args.deployDoc) ? readFileSync(args.deployDoc, 'utf8') : '';
+	const deploySpecs = deployRaw ? parseDeployDoc(deployRaw) : [];
+	const releaseTitleMatch = /^#\s+(Hub\s+v\d+)/m.exec(deployRaw);
+	const releaseTitle = releaseTitleMatch ? releaseTitleMatch[1] : 'Hub v8';
 	const failures: AcceptanceFailure[] = [];
 	failures.push(...(await checkSignedOut401(args.baseUrl)));
 
@@ -516,13 +718,16 @@ async function runAcceptance(args: CliArgs) {
 						shotsByWidth.get(vp.width)!.push({ label: `${spec.page} (${spec.dataMode}) ${vp.width}px`, file });
 					}
 				}
+				if (spec.dataMode !== 'coming-soon') {
+					failures.push(...(await checkNoNoopButtons(page, args.baseUrl, spec.route)));
+				}
 			}
 			const liveSpecs = deploySpecs.filter((s) => s.dataMode === 'live');
 			if (liveSpecs.length) {
 				failures.push(...(await checkLiveApi500(context, args.baseUrl, liveSpecs, picturesDir, shotsByWidth)));
 			}
 			if (picturesDir) {
-				contactSheets = await renderContactSheets(context, picturesDir, shotsByWidth);
+				contactSheets = await renderContactSheets(context, picturesDir, shotsByWidth, releaseTitle);
 			}
 		}
 		await context.close();

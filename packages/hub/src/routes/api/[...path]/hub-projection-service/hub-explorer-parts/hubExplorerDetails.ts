@@ -6,8 +6,28 @@ import type {
 	ExplorerFactoryDetail,
 	ExplorerFactorySource,
 	ExplorerInventory,
-	ExplorerPageDetail
+	ExplorerPageDetail,
+	ExplorerRecordedPreview
 } from './hubExplorerParts.types';
+import partPreviewManifestJson from '../../../../../lib/generated/partPreviewManifest.json';
+
+const partPreviewManifest = partPreviewManifestJson as Record<string, ExplorerRecordedPreview>;
+
+function resolveDetailPreview(
+	item: Pick<CatalogEntity, 'id' | 'title'>,
+	existing: ExplorerRecordedPreview | null
+): ExplorerRecordedPreview | null {
+	const keys = [
+		item.title,
+		item.id,
+		item.id.split('/').at(-1)?.replace(/\.svelte$/, '') ?? ''
+	].filter(Boolean);
+	for (const key of keys) {
+		const hit = partPreviewManifest[key];
+		if (hit) return { ...existing, ...hit };
+	}
+	return existing;
+}
 import {
 	baseFields,
 	calloutsOf,
@@ -41,7 +61,10 @@ export function pageDetailOf(
 		componentsUsed,
 		contract: contractOf(unit, record),
 		states: statesOf(inventory, item.id),
-		previews: { design: designImagesOf(record), recorded: unit?.preview ?? null },
+		previews: {
+			design: designImagesOf(record),
+			recorded: resolveDetailPreview(item, unit?.preview ?? null)
+		},
 		plan: planSheetOf(record),
 		factoryCallouts: calloutsOf(unit, ix),
 		declaredTests: testsOf(inventory, [item.id])
@@ -71,16 +94,17 @@ export function componentDetailOf(
 			byFactory.set(name, current);
 		}
 	}
+	const resolvedPreview = resolveDetailPreview(item, unit?.preview ?? null);
 	return {
 		...baseFields(item),
-		preview: unit?.preview ?? null,
+		preview: resolvedPreview,
 		responsibility: unit?.responsibility ?? item.summary,
 		inputs: contract.inputs,
 		outputs: contract.outputs,
 		errors: contract.errors,
 		states: statesOf(inventory, item.id),
 		usage: usageOf(unit, ix),
-		screenshots: { design: designImagesOf(record), recorded: unit?.preview ?? null },
+		screenshots: { design: designImagesOf(record), recorded: resolvedPreview },
 		factories: [...byFactory.values()],
 		declaredTests: testsOf(inventory, [item.id])
 	};
