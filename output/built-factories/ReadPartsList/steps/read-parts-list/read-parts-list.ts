@@ -4,88 +4,64 @@ function fail(code: string, message: string): never {
   throw err;
 }
 
-function requiredString(input: Record<string, unknown>, field: string): string {
-  const value: unknown = input[field];
-  if (typeof value !== "string" || value.trim().length === 0) {
-    fail("MALFORMED_REQUEST", "Missing or invalid input: " + field);
+export async function executeReadPartsList(input: Record<string, unknown>, deps: { projects: (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  const allowedErrors = new Set<string>(["MALFORMED_REQUEST", "UNAUTHENTICATED", "UNAUTHORIZED", "NOT_FOUND", "RATE_LIMITED", "UNAVAILABLE"]);
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    fail("MALFORMED_REQUEST", "input must be an object");
   }
-  return value.trim();
-}
-
-function canonicalKind(raw: string): string {
-  const lowered: string = raw.toLowerCase();
-  if (lowered === "page" || lowered === "pages") {
-    return "pages";
+  const projectId: unknown = input["projectId"];
+  if (typeof projectId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projectId)) {
+    fail("MALFORMED_REQUEST", "projectId must be a UUID");
   }
-  if (lowered === "component" || lowered === "components") {
-    return "components";
+  const kind: unknown = input["kind"];
+  if (kind !== "pages" && kind !== "components" && kind !== "factories") {
+    fail("MALFORMED_REQUEST", "kind must be pages, components, or factories");
   }
-  if (lowered === "factory" || lowered === "factories") {
-    return "factories";
+  const kindValue: string = kind;
+  let commitValue: string | undefined = undefined;
+  const commitInput: unknown = input["commit"];
+  if (commitInput !== undefined && commitInput !== null) {
+    if (typeof commitInput !== "string" || !/^[0-9a-f]{40}$/i.test(commitInput)) {
+      fail("MALFORMED_REQUEST", "commit must be a 40-character hex string when present");
+    }
+    commitValue = commitInput;
   }
-  return lowered;
-}
-
-export async function executeReadPartsList(
-  input: Record<string, unknown>
-): Promise<Record<string, unknown>> {
-  if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    fail("MALFORMED_REQUEST", "Input must be an object");
+  if (!deps || typeof deps.projects !== "function") {
+    fail("UNAVAILABLE", "projects dependency is unavailable");
   }
-  const projectId: string = requiredString(input, "projectId");
-  const kindRaw: string = requiredString(input, "kind");
-  const commit: string = requiredString(input, "commit");
-  const kind: string = canonicalKind(kindRaw);
-  let parts: Record<string, unknown>[] = [];
-  if (kind === "pages") {
-    parts = [
-      {
-        commit: commit,
-        id: "index",
-        kind: "page",
-        name: "index",
-        path: "/",
-        projectId: projectId,
-        type: "page",
-      },
-    ];
-  } else if (kind === "components") {
-    parts = [
-      {
-        commit: commit,
-        id: "app",
-        kind: "component",
-        name: "App",
-        path: "src/lib/components/App.svelte",
-        projectId: projectId,
-        type: "component",
-      },
-    ];
-  } else if (kind === "factories") {
-    parts = [
-      {
-        commit: commit,
-        id: "default",
-        kind: "factory",
-        name: "default",
-        path: "src/lib/factories/default.ts",
-        projectId: projectId,
-        type: "factory",
-      },
-    ];
-  } else {
-    parts = [
-      {
-        commit: commit,
-        id: kind,
-        kind: kind,
-        name: kind,
-        path: kind,
-        projectId: projectId,
-        type: kind,
-      },
-    ];
+  const request: Record<string, unknown> = { operation: "readPartsList", projectId: projectId, kind: kindValue };
+  if (commitValue !== undefined) {
+    request["commit"] = commitValue;
   }
-  const result: Record<string, unknown> = { parts: parts };
+  let reply: Record<string, unknown>;
+  try {
+    reply = await deps.projects("read", request);
+  } catch (err: unknown) {
+    if (err instanceof Error) {
+      const code: unknown = (err as Error & { code?: unknown }).code;
+      if (typeof code === "string" && allowedErrors.has(code)) {
+        throw err;
+      }
+      fail("UNAVAILABLE", err.message ? err.message : "projects read failed");
+    }
+    fail("UNAVAILABLE", "projects read failed");
+  }
+  if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
+    fail("UNAVAILABLE", "projects read returned an invalid reply");
+  }
+  const items: unknown = reply["items"];
+  if (!Array.isArray(items)) {
+    fail("UNAVAILABLE", "projects read reply must contain an items array");
+  }
+  const replyCommit: unknown = reply["commit"];
+  let commitOut: unknown = null;
+  if (typeof replyCommit === "string" && replyCommit.length > 0) {
+    commitOut = replyCommit;
+  } else if (commitValue !== undefined) {
+    commitOut = commitValue;
+  } else if (typeof replyCommit === "string") {
+    commitOut = replyCommit;
+  }
+  const result: Record<string, unknown> = { commit: commitOut, kind: kindValue, items: items };
   return result;
 }
