@@ -13,7 +13,7 @@ async function handleSend() {
 	try {
 		const reply = await sendChiefMessage({ text: original.trim() });
 		if (reply !== true && (!reply || !reply.ok)) {
-			errorMsg = "Delivery not confirmed. Check messages before sending again.";
+			errorMsg = "Could not confirm delivery. Check messages before sending again.";
 			return;
 		}
 		if (draftText === original) {

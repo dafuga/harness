@@ -1086,6 +1086,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		const result = await projectPage(link, name, itemId);
 		if (current !== link || link.actor !== session.actor?.id || !allowed(name)) return unavailable();
 		if (result.status === 'ready') seenLinked = true;
+		if (name === 'Home' && result.error?.state === 'no-answer') closeLinked();
 		if (result.error?.state === 'none-linked' || result.error?.state === 'not-connected') {
 			if (!seenLinked && result.error.state === 'none-linked') {
 				closeLinked();
@@ -1105,8 +1106,12 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			const value = await link.home.refresh();
 			// The adapter does not distinguish an unlink from incomplete counts.
 			const coverage = link.coverage();
-			if (!coverage || !value?.overview.syncedAt) return unavailable();
-			if (Object.values(value.overview).includes(null)) return unavailable('no-answer');
+			if (!coverage || !value) return unavailable();
+			if (!value.overview.syncedAt || Object.values(value.overview).includes(null)) {
+				const failure = unavailable('no-answer');
+				failure.error.message = 'Home totals are unavailable. Try again.';
+				return failure;
+			}
 			return { status: 'ready', value, ...coverage, staleNotice: null, error: null };
 		}
 		const result = await (name === 'Agents' ? link.lists.agents() :
@@ -1194,12 +1199,21 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		}
 	});
 
+	function previewHref(raw: string) {
+		const href = rewritePreviewHref(raw, '/preview');
+		if (!href.startsWith('/preview/') || page.url.searchParams.get('data') !== forcedDataMode) return href;
+		const target = new URL(href, page.url);
+		if (target.searchParams.has('data')) return href;
+		target.searchParams.set('data', forcedDataMode);
+		return target.pathname + target.search + target.hash;
+	}
+
 	function handleNavClick(event: MouseEvent): void {
 		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
 		const anchor = (event.target as Element | null)?.closest?.('a[href]');
 		const href = anchor?.getAttribute('href');
 		if (!href) return;
-		const rewritten = rewritePreviewHref(href, '/preview');
+		const rewritten = previewHref(href);
 		if (rewritten === href) return;
 		anchor?.setAttribute('href', rewritten);
 		event.preventDefault();
@@ -1290,7 +1304,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		for (const node of root.querySelectorAll('a[href]')) {
 			const raw = node.getAttribute('href');
 			if (!raw) continue;
-			const next = rewritePreviewHref(raw, '/preview');
+			const next = previewHref(raw);
 			if (next !== raw) node.setAttribute('href', next);
 		}
 	}
@@ -2121,11 +2135,11 @@ ${
 		? `{#if loading && !liveProps}
 	<InlineNotice message=${JSON.stringify(`Loading ${p.spec.label}...`)} tone="info" busy={true} actions={[]} onAction={() => {}} />
 {:else if notConnectedMessage}
-	<div data-not-connected="true">
+	<div data-not-connected="true" data-field={PAGE_NAME === 'Home' ? 'overview' : undefined}>
 		<InlineNotice message={notConnectedMessage} tone="info" busy={false} actions={[]} onAction={() => {}} />
 	</div>
 {:else if loadError && !liveProps}
-	<div data-load-error="true">
+	<div data-load-error="true" data-field={PAGE_NAME === 'Home' ? 'overview' : undefined}>
 		<InlineNotice
 			message={loadError}
 			tone={/Update the Harness app|Reload this page/i.test(loadError) ? 'warning' : 'error'}
