@@ -125,12 +125,14 @@ describe('written answers', () => {
 		});
 		try {
 			const mac = new MacTrackerInboxService();
-			for (const sent of [write, writtenAnswer(detail(), reviewed, 'Friday')!])
+			const malformed = { ...write, confirmed: 'false' as unknown as boolean };
+			for (const sent of [write, writtenAnswer(detail(), reviewed, 'Friday')!, malformed])
 				expect((await mac.write(sent)).value).toEqual({ status: 'accepted' });
 		} finally {
 			vi.unstubAllGlobals();
 		}
 		expect(bodies[0]).toMatchObject({ text: 'Friday', confirmed: true });
 		expect(bodies[1]).not.toHaveProperty('confirmed');
+		expect(bodies[2], 'malformed confirmation').not.toHaveProperty('confirmed');
 	});
 });
