@@ -702,16 +702,23 @@ async function runAcceptance(args: CliArgs) {
 				await page.screenshot({ path: moreFile, animations: 'disabled' });
 				shotsByWidth.get(390)!.push({ label: 'Phone More open (390px)', file: moreFile });
 			}
+			const crawledLinks = new Set<string>();
 			for (const spec of deploySpecs) {
-				if (spec.route.includes(':')) continue;
-				await page.goto(`${args.baseUrl}${spec.route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+				const concreteRoute = spec.route.includes(':partId')
+					? null
+					: spec.route.includes(':itemId')
+						? null
+						: spec.route.replace(':id', 'reports-portal');
+				if (!concreteRoute) continue;
+				if (spec.route.includes(':id') && spec.dataMode === 'coming-soon') continue;
+				await page.goto(`${args.baseUrl}${concreteRoute}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
 				await page.waitForTimeout(400);
 				const bodyText = await page.locator('body').innerText();
 				const bannerIssue = checkSampleDataBanner(spec, bodyText);
 				if (bannerIssue) failures.push(bannerIssue);
 				for (const vp of VIEWPORTS) {
-					failures.push(...(await checkViewportLayoutAndButtons(page, spec.route, vp)));
-					failures.push(...(await checkOverlayClearance(page, spec.route, vp)));
+					failures.push(...(await checkViewportLayoutAndButtons(page, concreteRoute, vp)));
+					failures.push(...(await checkOverlayClearance(page, concreteRoute, vp)));
 					if (picturesDir) {
 						const file = join(picturesDir, `${spec.page}-${vp.width}.png`);
 						await page.screenshot({ path: file, animations: 'disabled' });
@@ -719,7 +726,34 @@ async function runAcceptance(args: CliArgs) {
 					}
 				}
 				if (spec.dataMode !== 'coming-soon') {
-					failures.push(...(await checkNoNoopButtons(page, args.baseUrl, spec.route)));
+					failures.push(...(await checkNoNoopButtons(page, args.baseUrl, concreteRoute)));
+					// Collect every link on this page for dynamic link crawl
+					const hrefs = await page.locator('main a[href]').evaluateAll((els) =>
+						els.map((el) => el.getAttribute('href') ?? '').filter((h) => h.startsWith('/'))
+					);
+					for (const h of hrefs) {
+						const targetPath = h.startsWith('/preview') ? h : `/preview${h}`;
+						if (!crawledLinks.has(targetPath)) crawledLinks.add(targetPath);
+					}
+				}
+			}
+			// Crawl every discovered link (including dynamic detail & explorer links): Coming soon is fine, error/crash is a failure
+			const linkErrors: string[] = [];
+			page.on('pageerror', (e) => linkErrors.push(String(e)));
+			for (const targetPath of crawledLinks) {
+				linkErrors.length = 0;
+				const resp = await page.goto(`${args.baseUrl}${targetPath}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+				await page.waitForTimeout(250);
+				const status = resp?.status() ?? 0;
+				const hasValidSurface =
+					(await page.locator('[data-v7-page], [data-coming-soon="true"]').count()) > 0;
+				if (status >= 400 || linkErrors.length > 0 || !hasValidSurface) {
+					failures.push({
+						check: 'link-crawl',
+						route: targetPath,
+						owner: 'hub-neon-builder',
+						detail: `Crawled link ${targetPath} failed (status=${status}, validSurface=${hasValidSurface}, pageErrors=${linkErrors.join('; ')})`
+					});
 				}
 			}
 			const liveSpecs = deploySpecs.filter((s) => s.dataMode === 'live');
