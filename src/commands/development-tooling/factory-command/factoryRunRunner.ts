@@ -16,6 +16,7 @@ import {
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { maybeRunVisualRepair } from './factoryRunRunnerRepair';
 import {
+	buildModelHistory,
 	factoryStepInput,
 	loadCoordinatorFindings,
 	mergeStepOutputs,
@@ -133,8 +134,14 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 					coordinatorFindings
 				})
 			: undefined;
-	const cfg = saved ? { ...baseCfg, outDir: resumeOutputDir(baseCfg.outDir) } : baseCfg;
+	const modelHistory = buildModelHistory(baseCfg, saved?.bag, Boolean(saved));
+	const cfg: FactoryRunConfig = {
+		...baseCfg,
+		...(saved ? { outDir: resumeOutputDir(baseCfg.outDir) } : {}),
+		...(modelHistory.length ? { modelHistory } : {})
+	};
 	const ctx = runContext(cfg, options);
+	if (modelHistory.length) ctx.bag.__modelHistory = modelHistory;
 	let startIndex = 0;
 	if (saved) {
 		startIndex = flow.steps.indexOf(saved.stoppedAt);

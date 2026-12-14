@@ -80,6 +80,10 @@ export function registerFactoryRun(build: Command): void {
 		.option('--fixture <file>', 'Mock model replies by step id: { "<step>": { "reply": {...} } }.')
 		.option('--model <model>', 'Pin a single AI model rung (`model` or `model:effort`).')
 		.option(
+			'--model-reason <reason>',
+			'Reason for selecting a non-Ember model (defaults to HARNESS_MODEL_REASON).'
+		)
+		.option(
 			'--max-model <model>',
 			'Cap the AI model ladder at <model> (or set HARNESS_FACTORY_MAX_MODEL).'
 		)
@@ -99,6 +103,7 @@ export function registerFactoryRun(build: Command): void {
 				findingsFile: options.findingsFile,
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				model: factoryCommandModel(options),
+				modelReason: options.modelReason,
 				maxModel: options.maxModel,
 				inputs: runInputs(inputOptions),
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']

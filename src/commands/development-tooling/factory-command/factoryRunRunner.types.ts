@@ -2,6 +2,7 @@
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import type {
 	FactoryOutsideAdapter,
+	FactoryRunModelHistoryEntry,
 	FactoryRunSpec,
 	FactoryRunStepReceipt,
 	FactoryRunTally
@@ -14,6 +15,9 @@ export interface FactoryRunConfig {
 	spec: FactoryRunSpec;
 	stepsDir: string;
 	outDir: string;
+	model?: string;
+	modelReason?: string;
+	modelHistory?: FactoryRunModelHistoryEntry[];
 	modelLadder?: FactoryAiLadderRung[];
 	pinnedModel?: boolean;
 	maxModel?: string;

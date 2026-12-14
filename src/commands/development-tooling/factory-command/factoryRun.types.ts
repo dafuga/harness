@@ -127,6 +127,8 @@ export interface FactoryRunOptions {
 	museAdapter?: MuseMetaAdapter;
 	/** Pin a single AI model rung (`model` or `model:effort`). */
 	model?: string;
+	/** Reason for selecting a non-Ember model (defaults to HARNESS_MODEL_REASON). */
+	modelReason?: string;
 	/** Cap the AI model ladder at this model (or set HARNESS_FACTORY_MAX_MODEL). */
 	maxModel?: string;
 	/** Providers disabled for this run (e.g. 'gemini', 'claude', 'muse'). */
@@ -179,12 +181,21 @@ export interface FactoryRunStepReceipt {
 	errorCode?: string;
 }
 
+export interface FactoryRunModelHistoryEntry {
+	model: string;
+	reason?: string;
+	resumed?: boolean;
+}
+
 export interface FactoryRunReceipt {
 	name: string;
 	flow: string;
 	mode: 'mock' | 'live';
 	status: 'passed' | 'failed';
 	stoppedAt?: string;
+	model?: string;
+	modelReason?: string;
+	modelHistory?: FactoryRunModelHistoryEntry[];
 	steps: FactoryRunStepReceipt[];
 	costUsd: number;
 	paidCalls: number;
@@ -273,7 +284,7 @@ export interface FactoryStepDepsContext extends Pick<
 
 export interface FactoryRunCliOptions extends Pick<
 	FactoryRunOptions,
-	'flow' | 'mock' | 'resume' | 'findingsFile' | 'model' | 'maxModel'
+	'flow' | 'mock' | 'resume' | 'findingsFile' | 'model' | 'modelReason' | 'maxModel'
 > {
 	steps?: string;
 	plan?: string;

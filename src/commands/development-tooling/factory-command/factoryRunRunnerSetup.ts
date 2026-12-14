@@ -6,12 +6,14 @@ import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import type {
+	FactoryRunModelHistoryEntry,
 	FactoryRunOptions,
 	FactoryRunReceipt,
 	FactoryRunStepReceipt,
 	FactoryRunStepSpec,
 	FactoryRunTally
 } from './factoryRun.types';
+import { isMuseModel } from './factoryRunMuse';
 import { hostOutsideAdapter, mockHostGuard } from './factoryRunAdapters';
 import { parseDisabledProviders, summarizeTargetCounts } from './factoryRunFallback';
 import { readRunSpec } from './factoryRunLoad';
@@ -78,17 +80,26 @@ export function parseRunConfig(name: string, options: FactoryRunOptions): Factor
 	const env = options.env ?? process.env;
 	if (mock) assertOfflineEnvironment(env);
 	const maxModel = nonEmpty((options.maxModel ?? env.HARNESS_FACTORY_MAX_MODEL)?.trim());
+	const modelReason = nonEmpty((options.modelReason ?? env.HARNESS_MODEL_REASON)?.trim());
 	const disabledProviders = parseDisabledProviders(options.disabledProviders, env);
 	const modelLadder =
 		!options.model && !maxModel
 			? undefined
 			: resolvePlanModelLadder({ model: options.model, maxModel: options.maxModel, env, disabledProviders });
+	const selectedModel = nonEmpty(options.model?.trim()) ?? modelLadder?.[0]?.model;
+	if (name === 'UIBuildFactory' && !mock && options.model && !isMuseModel(options.model.trim().split(':')[0]) && !modelReason) {
+		throw new ExpectedCliError(
+			`Non-Ember model "${options.model}" for UIBuildFactory requires --model-reason <reason> (or HARNESS_MODEL_REASON).`
+		);
+	}
 	return {
 		root,
 		mock,
 		spec: readRunSpec(root, name, options.planPath),
 		stepsDir: resolveFactoryStepsDir(root, name, options.stepsDir),
 		outDir: resolve(root, options.outDir),
+		...(selectedModel ? { model: selectedModel } : {}),
+		...(modelReason ? { modelReason } : {}),
 		modelLadder,
 		pinnedModel: Boolean(options.model),
 		maxModel,
@@ -153,6 +164,27 @@ export function loadCoordinatorFindings(findingsFile?: string): string | undefin
 	return text;
 }
 
+export function buildModelHistory(
+	baseCfg: FactoryRunConfig,
+	savedBag?: Record<string, unknown>,
+	resumed = false
+): FactoryRunModelHistoryEntry[] {
+	let prior: FactoryRunModelHistoryEntry[] = [];
+	if (resumed && Array.isArray(savedBag?.__modelHistory)) {
+		prior = (savedBag.__modelHistory as FactoryRunModelHistoryEntry[]).filter((e) => e && typeof e.model === 'string' && e.model.length > 0);
+	} else if (resumed && existsSync(join(baseCfg.outDir, 'run-receipt.json'))) {
+		try {
+			const rec = JSON.parse(readFileSync(join(baseCfg.outDir, 'run-receipt.json'), 'utf8')) as Partial<FactoryRunReceipt>;
+			if (Array.isArray(rec.modelHistory) && rec.modelHistory.length > 0) prior = rec.modelHistory;
+			else if (typeof rec.model === 'string' && rec.model) prior = [{ model: rec.model, ...(rec.modelReason ? { reason: rec.modelReason } : {}) }];
+		} catch { /* ignore */ }
+	}
+	const current: FactoryRunModelHistoryEntry | undefined = baseCfg.model
+		? { model: baseCfg.model, ...(baseCfg.modelReason ? { reason: baseCfg.modelReason } : {}), ...(resumed ? { resumed: true } : {}) }
+		: undefined;
+	return current ? [...prior, current] : prior;
+}
+
 export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts): FactoryRunReceipt {
 	mkdirSync(cfg.outDir, { recursive: true });
 	const receiptPath = join(cfg.outDir, 'run-receipt.json');
@@ -165,6 +197,9 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 		mode: cfg.mock ? 'mock' : 'live',
 		status: failed ? 'failed' : 'passed',
 		stoppedAt: parts.stoppedAt,
+		...(cfg.model ? { model: cfg.model } : {}),
+		...(cfg.modelReason ? { modelReason: cfg.modelReason } : {}),
+		...(cfg.modelHistory?.length ? { modelHistory: cfg.modelHistory } : {}),
 		steps: parts.receipts,
 		costUsd: parts.tally.costUsd,
 		paidCalls: parts.tally.paidCalls,
