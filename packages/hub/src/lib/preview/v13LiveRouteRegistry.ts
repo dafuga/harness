@@ -34,10 +34,10 @@ export const V13_LIVE_ROUTE_REGISTRY: Record<string, LiveRouteBinding> = {
 	// Wave 2 — encrypted device connection (LinkedReadsService)
 	NeedsYouList: { mode: 'device-read', operation: 'openAsks', refreshMs: LIVE_REFRESH_INTERVAL_MS.openAsks },
 	NeedsYouAnswer: { mode: 'device-read', operation: 'openAsks', refreshMs: LIVE_REFRESH_INTERVAL_MS.openAsks, requiresOpenAsksBeforeSend: true },
-	Tasks: { mode: 'device-read', operation: 'tasksBoard', refreshMs: LIVE_REFRESH_INTERVAL_MS.tasksBoard, requiresOpenAsksBeforeSend: true },
+	Tasks: { mode: 'unconnected', wave: 'wave-4', unconnectedMessage: 'Not connected here yet' },
 	TasksBoard: { mode: 'device-read', operation: 'tasksBoard', refreshMs: LIVE_REFRESH_INTERVAL_MS.tasksBoard, requiresOpenAsksBeforeSend: true },
 	TaskDetail: { mode: 'device-read', operation: 'taskDetail', refreshMs: LIVE_REFRESH_INTERVAL_MS.taskDetail, requiresOpenAsksBeforeSend: true },
-	Reminders: { mode: 'device-read', operation: 'reminders', refreshMs: LIVE_REFRESH_INTERVAL_MS.reminders, requiresRemindersBeforeSend: true },
+	Reminders: { mode: 'unconnected', wave: 'undecided', unconnectedMessage: 'Not connected here yet' },
 	Agents: { mode: 'device-read', operation: 'agents', refreshMs: LIVE_REFRESH_INTERVAL_MS.agents },
 	Plans: { mode: 'device-read', operation: 'plans', refreshMs: LIVE_REFRESH_INTERVAL_MS.plans },
 	ChiefOfStaffWidget: { mode: 'device-read', operation: 'chiefMessages', refreshMs: LIVE_REFRESH_INTERVAL_MS.chiefMessages },

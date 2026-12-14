@@ -5,7 +5,7 @@ const identity = <T>(v: T) => v;
 
 describe('v13LiveWrapperState (live states, zero sample fallback, zero fake empty/0)', () => {
 	test('every page without a Wave 2 live read renders ONLY "Not connected here yet" (no samples, no empty list, no 0)', () => {
-		for (const pageName of ['Home', 'Scheduled', 'Settings', 'Vault', 'AgentChat']) {
+		for (const pageName of ['Tasks', 'Reminders', 'Home', 'Scheduled', 'Settings', 'Vault', 'AgentChat']) {
 			const state = computeLiveWrapperState({
 				pageName,
 				pageLabel: pageName,
@@ -38,13 +38,13 @@ describe('v13LiveWrapperState (live states, zero sample fallback, zero fake empt
 		expect(loading).toEqual({ view: 'loading', showPage: false, banner: 'Loading Needs you...', retryable: false, props: null });
 
 		const stale = computeLiveWrapperState({
-			pageName: 'Reminders',
-			pageLabel: 'Reminders',
+			pageName: 'NeedsYouList',
+			pageLabel: 'Needs you',
 			isLiveMode: true,
 			loading: false,
 			outcome: {
 				status: 'stale',
-				value: { reminders: [{ id: 'r1', title: 'Real reminder' }] },
+				value: { asks: [{ id: 'a1', title: 'Real ask' }] },
 				staleNotice: 'Shown as of 10:15. Your Mac did not answer just now.',
 				error: { state: 'no-answer', message: 'No linked Mac answered. Try again.', retryable: true }
 			},
@@ -53,7 +53,7 @@ describe('v13LiveWrapperState (live states, zero sample fallback, zero fake empt
 		expect(stale.view).toBe('stale');
 		expect(stale.showPage).toBe(true);
 		expect(stale.banner).toBe('Shown as of 10:15. Your Mac did not answer just now.');
-		expect(stale.props).toEqual({ reminders: [{ id: 'r1', title: 'Real reminder' }] });
+		expect(stale.props).toEqual({ asks: [{ id: 'a1', title: 'Real ask' }] });
 
 		const unreachable = computeLiveWrapperState({
 			pageName: 'Agents',

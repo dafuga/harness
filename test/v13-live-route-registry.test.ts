@@ -11,18 +11,16 @@ describe('v13LiveRouteRegistry (Wave 2 per-page live bindings)', () => {
 	test('maps all Wave 2 pages + TasksBoard + ChiefOfStaffWidget using LIVE_REFRESH_INTERVAL_MS', () => {
 		expect(getLiveRouteBinding('NeedsYouList')).toMatchObject({ mode: 'device-read', operation: 'openAsks', refreshMs: LIVE_REFRESH_INTERVAL_MS.openAsks });
 		expect(getLiveRouteBinding('NeedsYouAnswer')).toMatchObject({ mode: 'device-read', operation: 'openAsks', requiresOpenAsksBeforeSend: true });
-		expect(getLiveRouteBinding('Tasks')).toMatchObject({ mode: 'device-read', operation: 'tasksBoard', refreshMs: LIVE_REFRESH_INTERVAL_MS.tasksBoard });
 		expect(getLiveRouteBinding('TasksBoard')).toMatchObject({ mode: 'device-read', operation: 'tasksBoard', refreshMs: LIVE_REFRESH_INTERVAL_MS.tasksBoard });
 		expect(getLiveRouteBinding('TaskDetail')).toMatchObject({ mode: 'device-read', operation: 'taskDetail', requiresOpenAsksBeforeSend: true });
-		expect(getLiveRouteBinding('Reminders')).toMatchObject({ mode: 'device-read', operation: 'reminders', requiresRemindersBeforeSend: true });
 		expect(getLiveRouteBinding('Agents')).toMatchObject({ mode: 'device-read', operation: 'agents', refreshMs: LIVE_REFRESH_INTERVAL_MS.agents });
 		expect(getLiveRouteBinding('Plans')).toMatchObject({ mode: 'device-read', operation: 'plans', refreshMs: LIVE_REFRESH_INTERVAL_MS.plans });
 		expect(getLiveRouteBinding('ChiefOfStaffWidget')).toMatchObject({ mode: 'device-read', operation: 'chiefMessages', refreshMs: LIVE_REFRESH_INTERVAL_MS.chiefMessages });
 	});
 
-	test('unconnected pages (including AgentChat/dock) render ONLY "Not connected here yet" in live mode (no samples, no empty lists, no zeros)', () => {
-		expect(listUnconnectedLivePages()).toEqual(['AgentChat', 'Home', 'Scheduled', 'Settings', 'Vault']);
-		for (const page of ['AgentChat', 'Home', 'Scheduled', 'Settings', 'Vault', 'UnknownPage']) {
+	test('unconnected pages (including Tasks, Reminders, AgentChat/dock) render ONLY "Not connected here yet" in live mode (no samples, no empty lists, no zeros)', () => {
+		expect(listUnconnectedLivePages()).toEqual(['Tasks', 'Reminders', 'AgentChat', 'Home', 'Scheduled', 'Settings', 'Vault']);
+		for (const page of ['Tasks', 'Reminders', 'AgentChat', 'Home', 'Scheduled', 'Settings', 'Vault', 'UnknownPage']) {
 			const view = resolveLiveWrapperView(page, true);
 			expect(view).toEqual({
 				kind: 'unconnected',
