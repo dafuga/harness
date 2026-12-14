@@ -8,6 +8,7 @@ import type {
 	FactoryTaskPromptOptions
 } from './factoryBuild.types';
 import { actionShapeLines } from './factoryActionShapes';
+import { codeSizePromptLine } from './factoryBuildCodeAudit';
 import { sharedDocShapeLines } from './factoryBuildDocShapes';
 import { upstreamOutputLines } from './factoryBuildSeam';
 import { sharedInputLines } from './factorySharedInputs';
@@ -186,6 +187,7 @@ export function buildFactoryTaskPrompt(
 		NO_PROVIDER_LINE,
 		NO_HOST_LINE,
 		MOCK_MODE_LINE,
+		codeSizePromptLine(process.cwd()),
 		'Write fresh module code from the contract alone and import nothing; shared modules arrive through deps. Reply with { code, samples }.'
 	].join('\n');
 }

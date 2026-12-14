@@ -4,7 +4,7 @@ import type { ModuleCatalog } from '../../services/module-system/moduleDefinitio
 import { moduleOutputPath } from '../../services/module-system/moduleWrites';
 import type { AuditCollectedFileInput, AuditFileInput } from './audit.types';
 import { readFile } from 'node:fs/promises';
-import { relative } from 'node:path';
+import { extname, isAbsolute, join, relative } from 'node:path';
 import { collectAuditedFiles } from './collect';
 import { maskTemplateLiterals, splitLines } from './commonRules';
 import { filterIgnoredFindings, readAuditConfig } from './config';
@@ -30,6 +30,25 @@ export type { AuditOptions, AuditResult } from './adapters/types';
 
 export async function auditPath(root: string, options: AuditOptions = {}): Promise<AuditFinding[]> {
 	return (await auditProject(root, options)).findings;
+}
+
+/** Audit a single in-memory source file using the project's harness.audit.json limits and adapters. */
+export function auditSourceText(root: string, filePath: string, contents: string): AuditFinding[] {
+	const extension = extname(filePath).toLowerCase();
+	const profile = resolveAuditProfile(root);
+	const adapter = adapterForExtension(extension, profile);
+	if (!adapter) return [];
+	const config = readAuditConfig(root);
+	const absolutePath = isAbsolute(filePath) ? filePath : join(root, filePath);
+	return adapter.audit(
+		auditFile({
+			root,
+			path: absolutePath,
+			extension,
+			contents,
+			limits: config.limits
+		})
+	);
 }
 
 export async function auditProject(root: string, options: AuditOptions = {}): Promise<AuditResult> {

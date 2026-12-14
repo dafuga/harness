@@ -14,6 +14,7 @@ import type {
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode } from './factoryBuildCode';
+import { auditGeneratedSourceIssues } from './factoryBuildCodeAudit';
 import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
 import { judgeFactoryStep } from './factoryBuildRows';
 import { rowSamples, tryReusePassedStep, writeStepFiles } from './factoryBuildStatus';
@@ -107,9 +108,11 @@ async function produceStepCode(
 	const samples = parsed.success ? parsed.data.samples : undefined;
 	if (code.trim() === '') return { code, call, problem: 'no-code: the model reply held no code' };
 	const compiled = compileStepCode(code);
-	return compiled.ok
+	if (!compiled.ok) return { code, samples, call, problem: `does-not-compile: ${compiled.error}` };
+	const auditIssues = auditGeneratedSourceIssues(process.cwd(), `${ctx.part.stepId}.ts`, code);
+	return auditIssues.length === 0
 		? { code, samples, call }
-		: { code, samples, call, problem: `does-not-compile: ${compiled.error}` };
+		: { code, samples, call, problem: `code-size-audit: ${auditIssues.join(' ; ')}` };
 }
 
 function failAll(part: FactoryPlannedPart, reason: string): FactoryStepJudgement {

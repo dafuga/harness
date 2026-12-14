@@ -3,6 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import { dependentsOfChatBuildingBlock, isChatSharedBuildingBlock } from '../../../configs/agents-providers/chatSharedPartsConfig';
 import type { FactoryStepFn } from './factoryBuild.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
+import { auditUiBundleCodeSizeIssues, codeSizePromptLine } from './factoryBuildCodeAudit';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { repairUiCode } from './factoryRunUiPrompt';
 import { buildVisualRepairPrompt, type UiVisualRepairBrief } from './factoryRunUiRepairLoop';
@@ -260,6 +261,7 @@ export function buildStep(
 				...moduleIssues,
 				...(!draft ? uiColorTokenIssues(root, rawCode) : []),
 				...(!draft ? uiLocalToggleAndFontIssues(promptPlan, rawCode, root) : []),
+				...(!draft ? auditUiBundleCodeSizeIssues(root, rawCode) : []),
 				...apiIssues,
 				...fieldIssues,
 				...(reusedList.length ? verifyReusedUnchanged(root, reusedList) : [])
@@ -340,6 +342,7 @@ export function buildStep(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
+				codeSizePromptLine(root),
 				requiredFilesPrompt,
 				acceptedBaselinePrompt,
 				priorBestPrompt,
