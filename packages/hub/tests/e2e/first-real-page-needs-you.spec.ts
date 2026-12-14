@@ -212,7 +212,7 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 		agentId: 'syn-agent-1',
 		title: 'Approve synthetic production deploy',
 		question: 'Deploy synthetic build to production?',
-		confirm: 'This deploys to production right away.',
+		confirm: 'deploy' as const,
 		owner: 'Sample Builder',
 		updatedAt: '2026-12-14T10:12:00.000Z',
 		options: [

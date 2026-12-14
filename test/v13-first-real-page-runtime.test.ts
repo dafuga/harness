@@ -17,7 +17,7 @@ const ASK_CONFIRM: HomeOpenAsk = {
 	agentName: 'Builder',
 	title: 'Deploy production',
 	question: 'Deploy release to production?',
-	confirm: 'This deploys to production right away.',
+	confirm: 'deploy',
 	options: [{ label: 'Deploy now', effect: 'Publishes release', recommended: true }],
 	since: '2026-12-14T15:00:00.000Z'
 };
@@ -89,37 +89,41 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 		expect(sentPayloads[0]?.confirmed).toBe(true);
 	});
 
-	test('typedAnswersForConfirm is false: notice shown before typing, typed answer sends NOTHING, option tap still works', async () => {
+	test('typedAnswersForConfirm is false: all three confirm kinds (deploy, money, secret) show notice before typing and block typed text', async () => {
 		expect(typedAnswersForConfirm).toBe(false);
-		expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', true, ASK_CONFIRM)).toBe('Please answer this one on your Mac or phone');
 		expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', true, ASK_NORMAL)).toBeNull();
 		expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', false, ASK_CONFIRM)).toBeNull();
-		const { client, sentPayloads } = makeFakeClient([ASK_CONFIRM], ['sent']);
-		const session = createLinkedReadsSession(client);
-		const pending: PendingAnswerState = { key: '', id: null };
 
-		const blocked = await submitFirstRealPageAnswer({
-			ask: ASK_CONFIRM,
-			payload: { text: 'Deploy with custom flag', confirmed: true },
-			linked: session,
-			pending
-		});
-		expect(blocked.ok).toBe(false);
-		expect(blocked.status).toBe('confirm-required');
-		expect(blocked.message).toBe(CONFIRM_TYPED_BLOCKED_MESSAGE);
-		expect(blocked.keepDraft).toBe(true);
-		expect(sentPayloads).toHaveLength(0);
+		for (const confirmKind of ['deploy', 'money', 'secret'] as const) {
+			const ask: HomeOpenAsk = { ...ASK_CONFIRM, itemId: `ask-${confirmKind}`, confirm: confirmKind };
+			expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', true, ask)).toBe('Please answer this one on your Mac or phone');
+			const { client, sentPayloads } = makeFakeClient([ask], ['sent']);
+			const session = createLinkedReadsSession(client);
+			const pending: PendingAnswerState = { key: '', id: null };
 
-		const allowedLater = await submitFirstRealPageAnswer({
-			ask: ASK_CONFIRM,
-			payload: { text: 'Deploy with custom flag', confirmed: true },
-			linked: session,
-			pending,
-			allowTypedForConfirm: true
-		});
-		expect(allowedLater.ok).toBe(true);
-		expect(sentPayloads).toHaveLength(1);
-		expect(sentPayloads[0]?.confirmed).toBe(true);
+			const blocked = await submitFirstRealPageAnswer({
+				ask,
+				payload: { text: `Typed answer for ${confirmKind}`, confirmed: true },
+				linked: session,
+				pending
+			});
+			expect(blocked.ok).toBe(false);
+			expect(blocked.status).toBe('confirm-required');
+			expect(blocked.message).toBe(CONFIRM_TYPED_BLOCKED_MESSAGE);
+			expect(blocked.keepDraft).toBe(true);
+			expect(sentPayloads).toHaveLength(0);
+
+			const allowedLater = await submitFirstRealPageAnswer({
+				ask,
+				payload: { text: `Typed answer for ${confirmKind}`, confirmed: true },
+				linked: session,
+				pending,
+				allowTypedForConfirm: true
+			});
+			expect(allowedLater.ok).toBe(true);
+			expect(sentPayloads).toHaveLength(1);
+			expect(sentPayloads[0]?.confirmed).toBe(true);
+		}
 	});
 
 	test('question WITHOUT confirm: sends with NO confirmed field even if caller passes anything else', async () => {
