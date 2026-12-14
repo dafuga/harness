@@ -33,52 +33,81 @@ export function mapLiveOpenAskAnswerProps(value: LinkedOpenAsks, itemId: string)
 	return { ask, sampleMode: false, unreadable: value.unreadable, readAt: value.readAt };
 }
 
+function str(v: string | null | undefined): string {
+	return v ?? '';
+}
+
+function mapTaskCardSummary(card: NonNullable<LiveTaskDetailValue['task']>['card'], status: string) {
+	return {
+		id: card.id,
+		title: card.title,
+		project: str(card.project),
+		status,
+		currentWork: str(card.now),
+		agent: str(card.owner),
+		computer: str(card.computer),
+		model: str(card.model),
+		dueAt: str(card.due),
+		pr: str(card.pr),
+		startedAt: str(card.updatedAt)
+	};
+}
+
+function mapLatestNote(
+	notes: NonNullable<LiveTaskDetailValue['task']>['notes'],
+	fallbackOwner: string
+) {
+	const latest = notes?.[0];
+	if (!latest) return null;
+	return { text: latest.text, author: latest.author ?? fallbackOwner, time: str(latest.time) };
+}
+
 export function mapLiveTaskDetailProps(value: LiveTaskDetailValue) {
 	if (!value.task) {
 		return { task: null, title: '', currentWork: '', agent: '', project: '', status: '', startedAt: '', latestNote: null, ask: null, readAt: value.readAt };
 	}
 	const { card, notes = [], ask = null } = value.task;
-	const latest = notes[0] ?? null;
-	const status = formatLiveStatus(card.state ?? '');
+	const status = formatLiveStatus(str(card.state));
+	const task = mapTaskCardSummary(card, status);
 	return {
-		task: {
-			id: card.id,
-			title: card.title,
-			project: card.project ?? '',
-			status,
-			currentWork: card.now ?? '',
-			agent: card.owner ?? '',
-			computer: card.computer ?? '',
-			model: card.model ?? '',
-			dueAt: card.due ?? '',
-			pr: card.pr ?? '',
-			startedAt: card.updatedAt ?? ''
-		},
-		title: card.title,
-		currentWork: card.now ?? '',
-		agent: card.owner ?? '',
-		project: card.project ?? '',
+		task,
+		title: task.title,
+		currentWork: task.currentWork,
+		agent: task.agent,
+		project: task.project,
 		status,
-		startedAt: card.updatedAt ?? '',
-		latestNote: latest ? { text: latest.text, author: latest.author ?? card.owner ?? '', time: latest.time ?? '' } : null,
+		startedAt: task.startedAt,
+		latestNote: mapLatestNote(notes, task.agent),
 		notes,
 		ask,
 		readAt: value.readAt
 	};
 }
 
+function chiefRole(m: LiveChiefMessagesValue['messages'][number]): 'user' | 'assistant' {
+	if (m.role) return m.role;
+	return m.replyTo ? 'assistant' : 'user';
+}
+
+function mapChiefMessageItem(m: LiveChiefMessagesValue['messages'][number]) {
+	const role = chiefRole(m);
+	const timestamp = str(m.time) || str(m.createdAt);
+	const deliveryState = m.status ? formatLiveStatus(m.status).toLowerCase() : 'delivered';
+	return {
+		id: m.id,
+		role,
+		author: m.author ?? (role === 'assistant' ? 'Chief of Staff' : 'You'),
+		text: m.text,
+		time: timestamp,
+		createdAt: str(m.createdAt) || timestamp,
+		replyTo: m.replyTo ?? null,
+		deliveryState
+	};
+}
+
 export function mapLiveChiefMessagesProps(value: LiveChiefMessagesValue) {
 	return {
-		messages: value.messages.map((m) => ({
-			id: m.id,
-			role: m.role ?? (m.replyTo ? 'assistant' : 'user'),
-			author: m.author ?? (m.role === 'assistant' || m.replyTo ? 'Chief of Staff' : 'You'),
-			text: m.text,
-			time: m.time ?? m.createdAt ?? '',
-			createdAt: m.createdAt ?? m.time ?? '',
-			replyTo: m.replyTo ?? null,
-			deliveryState: m.status ? formatLiveStatus(m.status).toLowerCase() : 'delivered'
-		})),
+		messages: value.messages.map(mapChiefMessageItem),
 		unreadable: value.unreadable,
 		readAt: value.readAt
 	};
