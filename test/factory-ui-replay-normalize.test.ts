@@ -234,4 +234,47 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		expect(vp?.html).not.toMatch(/class="page"[^>]*auto/);
 		expect(vp?.html).toContain('class="empty" style="margin:0 auto;max-width:420px;padding:12px 20px"');
 	});
+
+	test('strips Card-specific sentences in ProjectComponentDetail and task-specific sentences in ProjectFactoryDetail', () => {
+		const pcdPlan: NormalizablePlan = {
+			target: 'ProjectComponentDetail',
+			kind: 'page',
+			design: [
+				{
+					viewport: 'desktop',
+					width: 1440,
+					height: 900,
+					html: '<main><p>The card destination, present only when a destination is supplied.</p><p class="note">The card still renders when optional content is missing.</p></main>',
+					css: ''
+				}
+			],
+			bindings: [],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Detail', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan: pcdNext } = normalizeProposalPlan(pcdPlan);
+		expect(pcdNext.design?.[0]?.html).not.toMatch(/The card destination|The card still renders/i);
+
+		const pfdPlan: NormalizablePlan = {
+			target: 'ProjectFactoryDetail',
+			kind: 'page',
+			design: [
+				{
+					viewport: 'desktop',
+					width: 1440,
+					height: 900,
+					html: '<main><p>Reads the tasks for a project and prepares them.</p><p class="sub">How this factory behaves when sample data is used for preview.</p><p class="body">In mock mode the same steps run on sample data, so the result can be checked without live data. Switch to live data to read the project tasks.</p></main>',
+					css: ''
+				}
+			],
+			bindings: [],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Detail', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan: pfdNext } = normalizeProposalPlan(pfdPlan);
+		const pfdHtml = pfdNext.design?.[0]?.html ?? '';
+		expect(pfdHtml).not.toMatch(/Reads the tasks|project tasks|when sample data is used for preview/i);
+		expect(pfdHtml).toContain('How this factory behaves with sample data.');
+		expect(pfdHtml).toContain('In mock mode the same steps run on sample data, so the result can be checked without live data.');
+	});
 });

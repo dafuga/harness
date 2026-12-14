@@ -393,9 +393,34 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		plan = {
 			...plan,
 			design: plan.design.map((vp) => {
-				let html = vp.html
+				const html = vp.html
+					.replace(
+						/Reads the tasks for a project[^<]*/gi,
+						'Builds a planned part from its approved design and wiring plan, checks every rule, and records the verification result.'
+					)
 					.replace(/[^.<>]*to produce the task list[^.<>]*\.?/gi, 'What runs, in order.')
-					.replace(/[^.<>]*sample tasks[^.<>]*\.?/gi, 'In mock mode the same steps run on sample data, so the result can be checked without live data.');
+					.replace(
+						/How this factory behaves when sample data is used for preview\.?/gi,
+						'How this factory behaves with sample data.'
+					)
+					.replace(
+						/[^.<>]*sample tasks[^.<>]*\.?/gi,
+						'In mock mode the same steps run on sample data, so the result can be checked without live data.'
+					)
+					.replace(/\s*Switch to live data to read the project tasks\.?/gi, '');
+				if (html !== vp.html) changed = true;
+				return { ...vp, html };
+			})
+		};
+	}
+
+	if (plan.target === 'ProjectComponentDetail' && Array.isArray(plan.design)) {
+		plan = {
+			...plan,
+			design: plan.design.map((vp) => {
+				const html = vp.html
+					.replace(/The card destination[^<]*/gi, 'Output description from part.outputs.')
+					.replace(/The card still renders[^<]*/gi, 'Declared error handling from part.errors.');
 				if (html !== vp.html) changed = true;
 				return { ...vp, html };
 			})

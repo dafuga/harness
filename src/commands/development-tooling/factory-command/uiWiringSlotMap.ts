@@ -263,6 +263,24 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 					label: 'Own factory flow preview only; if null render no box & no No screenshot yet',
 					source: 'part.preview.thumbUrl',
 					optional: true
+				},
+				{
+					selector: 'section[aria-labelledby="steps-h"] p.sub',
+					kind: 'body',
+					label: 'Steps intro (neutral, never task-specific)',
+					source: 'fixed:What runs, in order.'
+				},
+				{
+					selector: 'section[aria-labelledby="mock-h"] p.sub',
+					kind: 'body',
+					label: 'Mock mode intro (neutral, never task-specific)',
+					source: 'fixed:How this factory behaves with sample data.'
+				},
+				{
+					selector: 'section[aria-labelledby="mock-h"] p.body',
+					kind: 'body',
+					label: 'Mock mode body (neutral, never task-specific)',
+					source: 'fixed:In mock mode the same steps run on sample data, so the result can be checked without live data.'
 				}
 			);
 		} else {
@@ -279,6 +297,25 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 					source: 'part.gallery[0].url'
 				}
 			);
+			if (/ProjectComponentDetail/i.test(target)) {
+				slots.push(
+					{
+						selector: 'section[aria-labelledby="outputs-heading"] tbody',
+						kind: 'body',
+						label: 'Outputs rows from part.outputs only (never hardcoded Card copy)',
+						source: 'part.outputs',
+						optional: true
+					},
+					{
+						selector: 'section[aria-labelledby="errors-heading"] .note',
+						kind: 'body',
+						label: 'Declared errors from part.errors only (never hardcoded Card copy)',
+						source: 'part.errors',
+						optional: true,
+						emptyText: 'No declared errors'
+					}
+				);
+			}
 			if (/ProjectPageDetail/i.test(target)) {
 				slots.push(
 					{
