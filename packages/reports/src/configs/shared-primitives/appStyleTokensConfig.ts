@@ -48,9 +48,9 @@ export const appStyleTokensConfig = {
 		Colors: [
 			{
 				name: 'Primary',
-				use: 'the main action of a view, the current selection and checked controls. A quieter action is a -soft fill with a -line border and -ink text.',
+				use: 'the main action of a view, the current selection and checked controls. A quieter action is a -soft fill with a -line border and -ink text. Option B gold action buttons use -gold fill with -gold-ink dark text, -gold-line border and -gold-hover hover.',
 				where:
-					'Primary actions, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
+					'Primary actions, Option B gold action buttons, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
 				base: '--hx-color-primary',
 				tokens: [
 					'--hx-color-primary-soft',
@@ -60,6 +60,10 @@ export const appStyleTokensConfig = {
 					'--hx-color-primary-wash',
 					'--hx-color-primary-light',
 					'--hx-color-primary-contrast',
+					'--hx-color-primary-gold',
+					'--hx-color-primary-gold-ink',
+					'--hx-color-primary-gold-line',
+					'--hx-color-primary-gold-hover',
 					'--hx-color-direct'
 				]
 			},
