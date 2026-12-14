@@ -784,7 +784,13 @@ export function checkPageRootStaticCss(css: string, source: string, issues: stri
 }
 const ISO_PROP_NAME_RE = /^(?:created|updated|due|armed|synced|nextRun|lastRun)At$/;
 
-function checkStateFixturePropTypes(
+function valueTypeName(value: unknown): string {
+	if (value === null) return 'null';
+	if (Array.isArray(value)) return 'array';
+	return typeof value;
+}
+
+export function checkStateFixturePropTypes(
 	source: string,
 	path: string,
 	plan: z.infer<typeof wiring>,
@@ -797,23 +803,31 @@ function checkStateFixturePropTypes(
 	} catch {
 		fields = undefined;
 	}
+	const usesImportedPropsType = /import\s+type\s+\{[^}]*Props\b[^}]*\}\s+from\s+['"]\.\/[\w.-]+\.types(?:\.ts)?['"]/.test(
+		source
+	);
 	for (const st of plan.states ?? []) {
 		if ('notApplicable' in st || !st.fixtureProps) continue;
 		const stateProps = st.fixtureProps[path];
 		if (!stateProps || typeof stateProps !== 'object') continue;
 		for (const [propName, value] of Object.entries(stateProps)) {
+			const received = valueTypeName(value);
 			if (fields) {
 				const field = fields.find((f) => f.name === propName);
 				if (field && field.type !== 'unknown' && !matchesFieldType(field.type, value)) {
 					issues.push(
-						`State "${st.name}" fixture prop "${propName}" (${JSON.stringify(value)}) does not match declared type "${field.type}"; widen its $props() type (e.g. ${field.type} | null)`
+						`Visual fixture prop type mismatch (state="${st.name}", prop="${propName}", expected="${field.type}", received="${received}"); widen its $props() type (e.g. ${field.type} | null)`
 					);
 				}
 			} else if (value === null) {
 				const objDefault = new RegExp(`\\b${propName}\\s*=\\s*\\{\\s*\\}`).test(source);
 				if (objDefault) {
 					issues.push(
-						`State "${st.name}" passes ${propName}=null, but $props() defaults ${propName} = {}; type ${propName} as nullable (| null) and default ${propName} = null`
+						`Visual fixture prop type mismatch (state="${st.name}", prop="${propName}", expected="non-null object", received="null"); type ${propName} as "| null" and default ${propName} = null`
+					);
+				} else if (usesImportedPropsType) {
+					issues.push(
+						`Visual fixture prop type mismatch (state="${st.name}", prop="${propName}", expected="imported non-nullable Props type", received="null"); declare an inline $props() type with "${propName}?: ... | null" instead of importing a fixed non-nullable .types interface`
 					);
 				}
 			}

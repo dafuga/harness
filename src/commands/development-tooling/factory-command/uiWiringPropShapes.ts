@@ -334,14 +334,32 @@ export function nonScalarFieldKinds(plan: WiringPlan, component: string): Map<st
 	return out;
 }
 
+function hasNullFixture(plan: WiringPlan, component: string, prop: string): boolean {
+	for (const st of plan.states ?? []) {
+		if ('notApplicable' in st || !st.fixtureProps) continue;
+		const propsObj = st.fixtureProps[component];
+		if (propsObj && typeof propsObj === 'object' && (propsObj as Record<string, unknown>)[prop] === null) {
+			return true;
+		}
+	}
+	return false;
+}
+
 export function propShapesPromptSection(plan: WiringPlan, root?: string): string {
 	const shapes = plan.bindings
 		.filter((b) => b.kind === 'field')
-		.map((b) => fieldPropShape(plan, b, root))
+		.map((b) => {
+			const s = fieldPropShape(plan, b, root);
+			if (s.kind === 'scalar') return s;
+			if (!hasNullFixture(plan, s.component, s.prop)) return s;
+			const baseType = s.typeName ?? (s.kind === 'array' ? 'unknown[]' : 'Record<string, unknown>');
+			const typeName = /\|\s*null\b/.test(baseType) ? baseType : `${baseType} | null`;
+			return { ...s, typeName, nullable: true };
+		})
 		.filter((s) => s.kind !== 'scalar');
 	if (!shapes.length) return '';
 	return (
-		'Non-scalar field shapes (use these exact row/object field names from the typed operation result and state fixtures; never render an array or object prop directly as {propName}): ' +
+		'Non-scalar field shapes (use these exact row/object field names from the typed operation result and state fixtures; when typeName includes "| null" or nullable is true, declare "| null" in $props() and render a visible empty-state sentence when null; never render an array or object prop directly as {propName}): ' +
 		JSON.stringify(shapes)
 	);
 }

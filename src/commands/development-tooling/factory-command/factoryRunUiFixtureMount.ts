@@ -141,7 +141,8 @@ function mountData(
 	target: string,
 	source: string,
 	selected: unknown,
-	resolvedFields?: ReturnType<typeof uiProps>
+	resolvedFields?: ReturnType<typeof uiProps>,
+	stateLabel = 'default'
 ) {
 	assertNoForbiddenKeys(selected);
 	const parsed = z.record(z.string(), z.json()).safeParse(selected);
@@ -159,7 +160,10 @@ function mountData(
 			props[name] = escapeText(parsedSnippet.data.snippetText);
 			snippets.push(name);
 		} else if (isSnippet(value) || !matchesFieldType(field.type, value)) {
-			failMount('Visual fixture prop type mismatch');
+			const received = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+			failMount(
+				`Visual fixture prop type mismatch (state="${stateLabel}", prop="${name}", expected="${field.type}", received="${received}")`
+			);
 		}
 	}
 	for (const field of fields) {
@@ -228,7 +232,8 @@ export async function uiPartMount(
 		};
 	}
 	const selected: unknown = uiVisualFixtureProps(request);
-	const { props, snippets } = mountData(target, source, selected, resolvedFields);
+	const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
+	const { props, snippets } = mountData(target, source, selected, resolvedFields, state);
 	const fields = resolveMountFields(target, source, resolvedFields);
 	const actionSpies = boundOperationActionProps(request, target, fields).filter(
 		(name) => !Object.hasOwn(props, name)
@@ -243,10 +248,10 @@ export async function uiPartMount(
  props[name]=()=>{window.__harnessActionCalls=(window.__harnessActionCalls||0)+1;};
  }
  mount(App,{target:${mountTarget},props});`;
-	const state = typeof request.state === 'string' ? request.state.trim() : '';
+	const stateRaw = typeof request.state === 'string' ? request.state.trim() : '';
 	const propValues = Object.values(props);
 	const allowEmpty =
-		!pageSlot && state === 'empty' && propValues.length > 0 && propValues.every(isEmptyFixtureValue);
+		!pageSlot && stateRaw === 'empty' && propValues.length > 0 && propValues.every(isEmptyFixtureValue);
 	return {
 		fixture: true,
 		allowEmpty,

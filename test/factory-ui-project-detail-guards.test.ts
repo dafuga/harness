@@ -1,0 +1,188 @@
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import type { Browser } from '@playwright/test';
+import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
+import {
+	auditRenderedDomIssues,
+	collectRenderedDomSnapshot
+} from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { uiPartMount } from '../src/commands/development-tooling/factory-command/factoryRunUiFixtureMount';
+import { computeVisualFixtureSha256 } from '../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture';
+import { propShapesPromptSection } from '../src/commands/development-tooling/factory-command/uiWiringPropShapes';
+import { checkStateFixturePropTypes } from '../src/commands/development-tooling/factory-command/uiWiringSource';
+
+const ORIGIN = 'https://candidate.invalid';
+let browser: Browser;
+
+beforeAll(async () => {
+	const chromium = await loadChromium(process.cwd());
+	browser = await chromium.launch({ chromiumSandbox: true });
+}, 30_000);
+
+afterAll(async () => {
+	await browser?.close();
+});
+
+const pagePath = 'packages/reports/src/built/pages/HubProjectDetailPage.svelte';
+const projectDetailPlan = {
+	version: 1 as const,
+	target: 'HubProjectDetailPage',
+	kind: 'page' as const,
+	model: 'muse-ember-1.1:medium',
+	inventory: [],
+	bindings: [
+		{
+			kind: 'field' as const,
+			selector: '.hx-detail-card',
+			label: 'Project',
+			component: pagePath,
+			prop: 'project',
+			factory: 'ReadProject',
+			step: 'read-project',
+			port: 'project',
+			apiRequest: 'GET /api/projects/:projectId',
+			module: 'output/built-factories/ReadProject/steps/read-project/read-project.ts',
+			moduleSha256: null,
+			definitionSha256: null
+		}
+	],
+	states: [
+		{
+			name: 'populated',
+			when: 'loaded',
+			shows: 'project details',
+			fixtureProps: {
+				[pagePath]: {
+					project: {
+						id: 'proj-1',
+						name: 'Harness',
+						sourceRepository: 'https://github.com/acme/harness-reports',
+						collaborationCommit: 'abc1234567890'
+					}
+				}
+			}
+		},
+		{
+			name: 'empty',
+			when: 'missing',
+			shows: 'empty notice',
+			fixtureProps: {
+				[pagePath]: { project: null }
+			}
+		}
+	],
+	components: [],
+	issues: []
+};
+
+test('ProjectDetail 013932 null prop: prompt contract emits | null, code-part and mount check reject non-nullable with state/prop/expected/received', async () => {
+	const shapes = propShapesPromptSection(projectDetailPlan as never);
+	expect(shapes).toContain('| null');
+
+	// Bad case 1: inline non-nullable type in code-part
+	const inlineBad = `<script lang="ts">let { project }: { project: { name: string } } = $props();</script><main data-part="HubProjectDetailPage">{project?.name}</main>`;
+	const issues1: string[] = [];
+	checkStateFixturePropTypes(inlineBad, pagePath, projectDetailPlan as never, issues1);
+	expect(issues1).toHaveLength(1);
+	expect(issues1[0]).toContain('state="empty"');
+	expect(issues1[0]).toContain('prop="project"');
+	expect(issues1[0]).toContain('expected="{ name: string }"');
+	expect(issues1[0]).toContain('received="null"');
+
+	// Bad case 2: ProjectDetail 013932 imported non-nullable .types interface
+	const importedBad = `<script lang="ts">import type { HubProjectDetailPageProps } from './HubProjectDetailPage.types'; let { project = null }: HubProjectDetailPageProps = $props();</script><main data-part="HubProjectDetailPage"></main>`;
+	const issues2: string[] = [];
+	checkStateFixturePropTypes(importedBad, pagePath, projectDetailPlan as never, issues2);
+	expect(issues2).toHaveLength(1);
+	expect(issues2[0]).toContain('state="empty"');
+	expect(issues2[0]).toContain('prop="project"');
+	expect(issues2[0]).toContain('received="null"');
+
+	// Good case: inline nullable type passes
+	const inlineGood = `<script lang="ts">let { project = null }: { project?: { name: string } | null } = $props();</script><main data-part="HubProjectDetailPage">{project?.name}</main>`;
+	const issues3: string[] = [];
+	checkStateFixturePropTypes(inlineGood, pagePath, projectDetailPlan as never, issues3);
+	expect(issues3).toEqual([]);
+
+	// Runtime uiPartMount also names state, prop, expected, received
+	const planSha256 = 'a'.repeat(64);
+	const bound = {
+		part: 'HubProjectDetailPage',
+		target: pagePath,
+		state: 'empty',
+		planSha256,
+		props: { project: null },
+		designBindingSha256: 'b'.repeat(64)
+	};
+	await expect(
+		uiPartMount(
+			{
+				part: 'HubProjectDetailPage',
+				target: pagePath,
+				planSha256,
+				state: 'empty',
+				visualFixture: { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) }
+			},
+			pagePath,
+			inlineBad,
+			true,
+			[{ name: 'project', type: '{ name: string }', optional: false }]
+		)
+	).rejects.toThrow(/state="empty".*prop="project".*expected="\{ name: string \}".*received="null"/);
+});
+
+test('ProjectDetail 013932 round 2 bad case: Range.getClientRects catches 0-width dd (margin-left:40px) wrapping 1 letter/line and overlapping Commit at all 3 viewports', async () => {
+	const badHtml = `<!doctype html><html><head><style>
+		body { margin: 0; font-family: system-ui, sans-serif; font-size: 16px; }
+		main { display: flex; flex-direction: column; gap: 24px; padding: 0; margin: 0; }
+		h1 { margin: 0; font-size: 36px; }
+		.hx-detail-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 320px; }
+		.hx-detail-row { display: grid; grid-template-columns: 1fr; }
+		/* Browser default dd margin-left: 40px collapses dd box width to <= 0 in narrow column */
+		dd { overflow-wrap: anywhere; width: 0; margin-left: 40px; }
+	</style></head><body>
+		<main data-part="HubProjectDetailPage">
+			<h1>Harness</h1>
+			<dl class="hx-detail-list">
+				<div class="hx-detail-row">
+					<dt>Repository</dt>
+					<dd>https://github.com/acme/harness-reports</dd>
+				</div>
+				<div class="hx-detail-row">
+					<dt>Commit</dt>
+					<dd>abc1234567890</dd>
+				</div>
+			</dl>
+		</main>
+	</body></html>`;
+
+	const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+	await context.route('**/*', (route) => {
+		const url = new URL(route.request().url());
+		if (url.origin === ORIGIN && url.pathname === '/') {
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: badHtml });
+		}
+		return route.abort();
+	});
+	const page = await context.newPage();
+	try {
+		for (const [width, height] of [
+			[1440, 900],
+			[768, 1024],
+			[390, 844]
+		] as const) {
+			await page.setViewportSize({ width, height });
+			await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+			const snap = await collectRenderedDomSnapshot(page, 'HubProjectDetailPage', false);
+			const issues = auditRenderedDomIssues(snap, {
+				expectedSections: [],
+				componentKind: 'page',
+				state: 'populated'
+			});
+			expect(
+				issues.some((i) => i.includes('Text wrapped in too-narrow box') || i.includes('Overlapping text'))
+			).toBe(true);
+		}
+	} finally {
+		await context.close();
+	}
+});

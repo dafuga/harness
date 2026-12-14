@@ -92,7 +92,7 @@ export function extractDesignSections(
 }
 
 function headingIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
-	if (snap.isShell || spec?.componentKind === 'shell') return [];
+	if (snap.isShell || spec?.componentKind === 'shell' || spec?.componentKind === 'card') return [];
 	const issues: string[] = [];
 	const visibleH1s = snap.h1s.filter((h) => h.visible && norm(h.text).length > 0);
 	if (!visibleH1s.length) {
@@ -180,7 +180,13 @@ function sectionIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): 
 }
 
 function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
-	if (snap.isShell || spec?.componentKind === 'shell' || spec?.componentKind === 'heading') return [];
+	if (
+		snap.isShell ||
+		spec?.componentKind === 'shell' ||
+		spec?.componentKind === 'heading' ||
+		spec?.componentKind === 'card'
+	)
+		return [];
 	const issues: string[] = [];
 	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 	if (snap.h1Rect && snap.firstContentRect) {
@@ -310,7 +316,7 @@ export function auditRenderedDomIssues(
 		const sample = snap.overlappingTexts[0];
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 		issues.push(
-			`Overlapping text inside card at ${vp}: "${sample.a.slice(0, 30)}" overlaps "${sample.b.slice(0, 30)}" (cards must grow with content via min-height, never fixed height/aspect-ratio)`
+			`Overlapping text at ${vp}: "${sample.a.slice(0, 30)}" overlaps "${sample.b.slice(0, 30)}" (fix layout/grid/dd margin:0 and card min-height so painted text never overlaps)`
 		);
 	}
 	if (snap.lowContrastControls?.length) {
@@ -537,28 +543,55 @@ export async function collectRenderedDomSnapshot(
 					maxPreH1Gap = Math.max(maxPreH1Gap, Math.round(h1Top - preEls[preEls.length - 1].bottom));
 				}
 			}
-			const overlappingTexts: Array<{ a: string; b: string }> = [];
-			for (const card of cardEls) {
-				const textEls = Array.from(
-					card.querySelectorAll('h1,h2,h3,h4,p,span,a,button,strong,small,label,time,li')
-				).filter((el) => {
-					if (!vis(el)) return false;
-					const hasDirectText = Array.from(el.childNodes).some(
-						(n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim().length > 0
-					);
-					return hasDirectText && txt(el).length > 0;
-				});
-				for (let i = 0; i < textEls.length && overlappingTexts.length < 3; i += 1) {
-					const aEl = textEls[i];
-					const ar = aEl.getBoundingClientRect();
-					for (let j = i + 1; j < textEls.length && overlappingTexts.length < 3; j += 1) {
-						const bEl = textEls[j];
-						if (aEl.contains(bEl) || bEl.contains(aEl)) continue;
-						const br = bEl.getBoundingClientRect();
-						const ow = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
-						const oh = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
-						if (ow > 2 && oh > 2) overlappingTexts.push({ a: txt(aEl), b: txt(bEl) });
+			const isPaintedNotSrOnly = (el: Element) => {
+				const cs = getComputedStyle(el);
+				if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) return false;
+				const clipped = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+				if (cs.position === 'absolute' && el.clientWidth <= 1 && el.clientHeight <= 1 && clipped) return false;
+				return true;
+			};
+			const paintedGlyphRects = (el: Element): DOMRect[] => {
+				const rects: DOMRect[] = [];
+				for (const node of Array.from(el.childNodes)) {
+					if (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? '').trim()) continue;
+					const range = document.createRange();
+					range.selectNodeContents(node);
+					for (const r of Array.from(range.getClientRects())) {
+						if (r.width > 0 && r.height > 0) rects.push(r);
 					}
+				}
+				return rects;
+			};
+			const overlappingTexts: Array<{ a: string; b: string }> = [];
+			const paintedTextEntries: Array<{ el: Element; text: string; rects: DOMRect[] }> = [];
+			for (const el of Array.from(
+				root.querySelectorAll('h1,h2,h3,h4,p,span,a,button,strong,small,label,time,li,dt,dd,td,th,code,em')
+			)) {
+				if (!isPaintedNotSrOnly(el)) continue;
+				const t = txt(el);
+				if (!t) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
+				paintedTextEntries.push({ el, text: t, rects });
+			}
+			for (let i = 0; i < paintedTextEntries.length && overlappingTexts.length < 3; i += 1) {
+				const a = paintedTextEntries[i];
+				for (let j = i + 1; j < paintedTextEntries.length && overlappingTexts.length < 3; j += 1) {
+					const b = paintedTextEntries[j];
+					if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+					let hit = false;
+					for (const ar of a.rects) {
+						for (const br of b.rects) {
+							const ow = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
+							const oh = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+							if (ow > 2 && oh > 2) {
+								hit = true;
+								break;
+							}
+						}
+						if (hit) break;
+					}
+					if (hit) overlappingTexts.push({ a: a.text, b: b.text });
 				}
 			}
 			const rootCs = getComputedStyle(root);
@@ -632,31 +665,56 @@ export async function collectRenderedDomSnapshot(
 			const narrowWrappedTexts: Array<{ el: string; text: string; width: number; lines: number; fontSize: number }> = [];
 			for (const el of Array.from(
 				root.querySelectorAll('p, span, dd, dt, td, strong, em, code, small, time, a, div, li')
-			).filter(vis)) {
-				if (el.children.length > 0) continue;
+			)) {
+				if (el.children.length > 0 || !isPaintedNotSrOnly(el)) continue;
 				const t = txt(el);
 				if (t.length < 4) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
 				const cs = getComputedStyle(el);
-				if (cs.position === 'absolute' && (el.clientWidth <= 1 || el.clientHeight <= 1)) continue;
 				const r = el.getBoundingClientRect();
-				if (r.width <= 0 || r.height <= 0) continue;
 				const fontSize = parseFloat(cs.fontSize) || 14;
-				const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.3;
-				const lines = Math.max(1, Math.round(r.height / Math.max(10, lineHeight)));
+				const lineTops: number[] = [];
+				let maxLineW = 0;
+				let minLeft = Infinity;
+				let maxRight = -Infinity;
+				for (const gr of rects) {
+					if (gr.width > maxLineW) maxLineW = gr.width;
+					if (gr.left < minLeft) minLeft = gr.left;
+					if (gr.right > maxRight) maxRight = gr.right;
+					if (!lineTops.some((top) => Math.abs(top - gr.top) < fontSize * 0.5)) {
+						lineTops.push(gr.top);
+					}
+				}
+				const lines = Math.max(1, lineTops.length);
+				const effectiveWidth = r.width > 2 ? Math.min(r.width, Math.max(maxLineW, maxRight - minLeft)) : maxLineW;
 				const longestWord = t.split(/\s+/).reduce((m, w) => Math.max(m, w.length), 0);
-				const tooNarrowForFourChars = r.width < fontSize * 2.4 && lines >= 2;
+				const zeroWidthBox = r.width <= 2 && lines >= 2;
+				const tooNarrowForFourChars = effectiveWidth < fontSize * 2.4 && lines >= 2;
 				const wordBrokenOverThreeLines =
-					lines >= 3 && longestWord >= 6 && r.width < Math.min(longestWord, 8) * fontSize * 0.55;
-				if (tooNarrowForFourChars || wordBrokenOverThreeLines) {
+					lines >= 3 && longestWord >= 6 && effectiveWidth < Math.min(longestWord, 8) * fontSize * 0.55;
+				if (zeroWidthBox || tooNarrowForFourChars || wordBrokenOverThreeLines) {
 					const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
 					narrowWrappedTexts.push({
 						el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`,
 						text: t,
-						width: Math.round(r.width),
+						width: Math.round(r.width <= 2 ? r.width : effectiveWidth),
 						lines,
 						fontSize: Math.round(fontSize)
 					});
 					if (narrowWrappedTexts.length >= 4) break;
+				}
+				// Also check if painted Range glyphs are clipped by an overflow:hidden/clip container.
+				if (
+					(cs.overflowX === 'hidden' || cs.overflowX === 'clip') &&
+					maxRight > r.right + 2 &&
+					clippedTexts.length < 4
+				) {
+					clippedTexts.push({
+						text: t,
+						scrollW: Math.round(maxRight - minLeft),
+						clientW: Math.round(r.width)
+					});
 				}
 			}
 			let headingRowLeft: number | null = null;

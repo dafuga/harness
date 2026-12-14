@@ -196,7 +196,9 @@ async function observe(
 				await verifyPageContent(page, part, width, mount);
 			const isHeading = part.endsWith('Heading');
 			const isPage = !isHeading && (part.endsWith('Page') || (Boolean(mount) && !isVaultClearance(part, mount!.target)));
-			if ((isHeading || isPage || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {
+			const isChildComponent =
+				!isHeading && !isPage && !part.endsWith('Shell') && !isVaultClearance(part, mount?.target ?? '');
+			if ((isHeading || isPage || isChildComponent || part.endsWith('Shell')) && !(allowEmpty && state === 'empty')) {
 				const snap = await collectRenderedDomSnapshot(page, part, part.endsWith('Shell'));
 				const expectedTitle =
 					isHeading && typeof mount?.props?.title === 'string' && mount.props.title.trim()
@@ -212,7 +214,9 @@ async function observe(
 						: shellSpec ??
 							(isPage
 								? { expectedSections: [], requireFlushRoot: true, componentKind: 'page', state }
-								: undefined)
+								: isChildComponent
+									? { expectedSections: [], componentKind: 'card', state }
+									: undefined)
 				);
 				const isSharedComp =
 					!part.endsWith('Shell') &&
