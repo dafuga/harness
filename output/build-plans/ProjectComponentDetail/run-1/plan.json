@@ -4584,7 +4584,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the projectId, kind component and partId",
-        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (no duplicate page h2); real sample WebP preview with width/height",
+        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); no duplicate page h2",
         "fixtureProps": {
           "src/pages/ProjectComponentDetail.svelte": {
             "projectId": "example-project",
@@ -4630,10 +4630,16 @@
               ],
               "states": [
                 {
-                  "name": "populated"
+                  "scenarioId": "sc-1",
+                  "id": "populated",
+                  "title": "Populated",
+                  "coverage": "verified"
                 },
                 {
-                  "name": "empty"
+                  "scenarioId": "sc-1",
+                  "id": "empty",
+                  "title": "Empty",
+                  "coverage": "declared"
                 }
               ],
               "usage": [
@@ -4678,7 +4684,69 @@
                 "viewport": "desktop",
                 "thumbUrl": "/part-previews/sample-card-thumb.webp",
                 "fullUrl": "/part-previews/sample-card-full.webp"
-              }
+              },
+              "gallery": [
+                {
+                  "id": "populated|desktop",
+                  "state": "populated",
+                  "stateTitle": "Populated",
+                  "device": "desktop",
+                  "missing": false,
+                  "url": "/part-previews/sample-card-full.webp",
+                  "build": "v12",
+                  "capturedAt": "2026-12-13T09:00:00.000Z",
+                  "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
+                  "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                },
+                {
+                  "id": "populated|tablet",
+                  "state": "populated",
+                  "stateTitle": "Populated",
+                  "device": "tablet",
+                  "missing": false,
+                  "url": "/part-previews/sample-card-full.webp",
+                  "build": "v12",
+                  "capturedAt": "2026-12-13T09:00:00.000Z",
+                  "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
+                  "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                },
+                {
+                  "id": "populated|phone",
+                  "state": "populated",
+                  "stateTitle": "Populated",
+                  "device": "phone",
+                  "missing": false,
+                  "url": "/part-previews/sample-card-full.webp",
+                  "build": "v12",
+                  "capturedAt": "2026-12-13T09:00:00.000Z",
+                  "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
+                  "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                },
+                {
+                  "id": "empty|desktop",
+                  "state": "empty",
+                  "stateTitle": "Empty",
+                  "device": "desktop",
+                  "missing": true,
+                  "note": "No TestFactory capture recorded for Empty at desktop."
+                },
+                {
+                  "id": "empty|tablet",
+                  "state": "empty",
+                  "stateTitle": "Empty",
+                  "device": "tablet",
+                  "missing": true,
+                  "note": "No TestFactory capture recorded for Empty at tablet."
+                },
+                {
+                  "id": "empty|phone",
+                  "state": "empty",
+                  "stateTitle": "Empty",
+                  "device": "phone",
+                  "missing": true,
+                  "note": "No TestFactory capture recorded for Empty at phone."
+                }
+              ]
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
@@ -4687,14 +4755,64 @@
           "packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte": {
             "items": [
               {
-                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "url": "/part-previews/sample-card-full.webp",
-                "scenario": "populated",
+                "id": "populated|desktop",
                 "state": "populated",
-                "viewport": "desktop",
-                "caption": "Captured from build",
-                "width": 770,
-                "height": 770
+                "stateTitle": "Populated",
+                "device": "desktop",
+                "missing": false,
+                "url": "/part-previews/sample-card-full.webp",
+                "build": "v12",
+                "capturedAt": "2026-12-13T09:00:00.000Z",
+                "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
+                "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+              },
+              {
+                "id": "populated|tablet",
+                "state": "populated",
+                "stateTitle": "Populated",
+                "device": "tablet",
+                "missing": false,
+                "url": "/part-previews/sample-card-full.webp",
+                "build": "v12",
+                "capturedAt": "2026-12-13T09:00:00.000Z",
+                "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
+                "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+              },
+              {
+                "id": "populated|phone",
+                "state": "populated",
+                "stateTitle": "Populated",
+                "device": "phone",
+                "missing": false,
+                "url": "/part-previews/sample-card-full.webp",
+                "build": "v12",
+                "capturedAt": "2026-12-13T09:00:00.000Z",
+                "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
+                "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+              },
+              {
+                "id": "empty|desktop",
+                "state": "empty",
+                "stateTitle": "Empty",
+                "device": "desktop",
+                "missing": true,
+                "note": "No TestFactory capture recorded for Empty at desktop."
+              },
+              {
+                "id": "empty|tablet",
+                "state": "empty",
+                "stateTitle": "Empty",
+                "device": "tablet",
+                "missing": true,
+                "note": "No TestFactory capture recorded for Empty at tablet."
+              },
+              {
+                "id": "empty|phone",
+                "state": "empty",
+                "stateTitle": "Empty",
+                "device": "phone",
+                "missing": true,
+                "note": "No TestFactory capture recorded for Empty at phone."
               }
             ]
           }
@@ -4863,6 +4981,12 @@
             "selector": "section[aria-labelledby=\"screenshots-heading\"] > h2#screenshots-heading",
             "kind": "label",
             "droppedReason": "ExplorerCaptureGallery owns the Screenshots heading; do not render a second page h2"
+          },
+          {
+            "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-gallery-grid",
+            "kind": "preview",
+            "label": "Pass part.gallery (built by buildExplorerGallery, ExplorerGalleryItem[])",
+            "source": "part.gallery[0].url"
           }
         ]
       }
