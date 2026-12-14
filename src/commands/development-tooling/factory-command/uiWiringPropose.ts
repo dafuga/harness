@@ -36,6 +36,42 @@ function tokens(text: string): string[] {
 		.filter((t) => t.length > 1);
 }
 
+const SELECTOR_TAG_RE = /^(?:button|textarea|input|select|a|div|span|section|form)(?=[.#[\s]|$)/i;
+const UTILITY_TOKENS = new Set(['btn', 'pg', 'ny', 'hx', 'ex', 'el', 'ctl', 'ctrl']);
+
+export function semanticPropBase(raw: string, kind: 'action' | 'field' | 'route'): string {
+	const fallback = PROP_FALLBACK[kind];
+	const trimmed = raw.trim();
+	const isSelectorLike = /[.#[]/.test(trimmed) && SELECTOR_TAG_RE.test(trimmed);
+	if (!isSelectorLike) {
+		const cleaned = toCamelCase(trimmed.replace(/[^A-Za-z0-9]+/g, ' ').trim());
+		return /^[A-Za-z_$]/.test(cleaned) ? cleaned : fallback;
+	}
+	const isInputTag = /^(?:textarea|input|select)(?=[.#[\s]|$)/i.test(trimmed);
+	const stripped = trimmed.replace(SELECTOR_TAG_RE, ' ').replace(/[^A-Za-z0-9]+/g, ' ').trim();
+	const parts = stripped.split(/\s+/).filter(Boolean);
+	const deduped: string[] = [];
+	for (const part of parts) {
+		const lower = part.toLowerCase();
+		if (UTILITY_TOKENS.has(lower)) continue;
+		if (deduped.length && deduped[deduped.length - 1].toLowerCase() === lower) continue;
+		deduped.push(part);
+	}
+	const stemParts =
+		deduped.length >= 2 && deduped[0].toLowerCase() === 'feedback' && deduped[1].toLowerCase() === 'note'
+			? deduped.slice(1)
+			: deduped;
+	const stem = toCamelCase(stemParts.join(' '));
+	if (!stem || !/^[A-Za-z_$]/.test(stem)) return fallback;
+	if (kind === 'action') {
+		const pascal = toPascalCase(stemParts.join(' '));
+		if (isInputTag) return `on${pascal}Change`;
+		if (/^(?:on[A-Z]|submit|open|send|toggle|select|filter|confirm|review|retry|sign)/i.test(stem)) return stem;
+		return `on${pascal}`;
+	}
+	return stem;
+}
+
 function uniqueProp(
 	used: Set<string>,
 	component: string,
@@ -43,8 +79,7 @@ function uniqueProp(
 	kind: 'action' | 'field' | 'route'
 ) {
 	const fallback = PROP_FALLBACK[kind];
-	const cleaned = toCamelCase(raw.replace(/[^A-Za-z0-9]+/g, ' ').trim());
-	const rawBase = /^[A-Za-z_$]/.test(cleaned) ? cleaned : fallback;
+	const rawBase = semanticPropBase(raw, kind);
 	const limited = rawBase.length > maxPropLength ? rawBase.substring(0, maxPropLength) : rawBase;
 	const base = forbiddenProps.has(limited) ? fallback : limited;
 	let candidate = base;

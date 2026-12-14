@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { compile } from 'svelte/compiler';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 import { uiLocalToggleAndFontIssues } from '../src/commands/development-tooling/factory-command/uiWiringLocalToggleFont';
+import { semanticPropBase } from '../src/commands/development-tooling/factory-command/uiWiringPropose';
 import type { z } from 'zod';
 import type { wiring } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 
@@ -318,4 +319,13 @@ let stepsOpen = $state(false);
 <main><ul data-field="liveReminders">{#each liveReminders as r (r.id)}<li>{r.title}</li>{/each}</ul></main>`;
 	const issues = runWholeLocalChain(plan, [{ path: pagePath, content: badSrc }]);
 	expect(issues.some((i) => i.includes('unsupported variable declaration'))).toBe(true);
+});
+
+test('semanticPropBase turns selector-like labels into semantic prop names', () => {
+	expect(semanticPropBase('button.btn.btn-cancel', 'action')).toBe('onCancel');
+	expect(semanticPropBase('button.close', 'action')).toBe('onClose');
+	expect(semanticPropBase('button.reset', 'action')).toBe('onReset');
+	expect(semanticPropBase('button.trigger', 'action')).toBe('onTrigger');
+	expect(semanticPropBase('textarea#feedback-note', 'action')).toBe('onNoteChange');
+	expect(semanticPropBase('textarea#feedback-note', 'field')).toBe('note');
 });
