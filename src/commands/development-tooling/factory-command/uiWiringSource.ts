@@ -26,6 +26,7 @@ import { checkHollowUiSource } from './uiWiringHollowChecks';
 import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
 import { checkExplorerSource } from './uiWiringExplorerChecks';
 import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './uiBaseStylesheetRules';
+import { checkComponentStaticCss } from './uiComponentCssChecks';
 
 const wave = z.strictObject({
 	files: z
@@ -469,11 +470,55 @@ function safeRowActionCall(
 		/^(?:id|[a-z]+Id)$/i.test(String((arg.property as Record<string, unknown>).name ?? ''));
 	return isRow || isRowId ? { arrow, call } : undefined;
 }
+function safeChildActionArrow(
+	attr: AST.Attribute,
+	allowedActions: ReadonlySet<string>,
+	eachVars: ReadonlySet<string>
+): { arrow: object; call: object; action: string } | undefined {
+	if (Array.isArray(attr.value) || attr.value === true) return undefined;
+	const arrow = attr.value.expression as unknown as Record<string, unknown>;
+	if (arrow?.type !== 'ArrowFunctionExpression' || arrow.async === true) return undefined;
+	const params = arrow.params as Array<Record<string, unknown>> | undefined;
+	if (!Array.isArray(params)) return undefined;
+	const paramNames = new Set<string>();
+	for (const p of params) {
+		if (p?.type !== 'Identifier' || typeof p.name !== 'string') return undefined;
+		paramNames.add(p.name);
+	}
+	const call = arrow.body as Record<string, unknown> | undefined;
+	if (call?.type !== 'CallExpression' || call.optional === true) return undefined;
+	const callee = call.callee as Record<string, unknown> | undefined;
+	if (callee?.type !== 'Identifier' || typeof callee.name !== 'string' || !allowedActions.has(callee.name)) {
+		return undefined;
+	}
+	const args = call.arguments as Array<Record<string, unknown>> | undefined;
+	if (!Array.isArray(args)) return undefined;
+	const validArg = (arg: Record<string, unknown> | undefined): boolean => {
+		if (!arg) return false;
+		if (arg.type === 'Identifier' && typeof arg.name === 'string') {
+			return paramNames.has(arg.name) || eachVars.has(arg.name);
+		}
+		if (arg.type === 'MemberExpression' && arg.computed === false && arg.optional !== true) {
+			const obj = arg.object as Record<string, unknown> | undefined;
+			const prop = arg.property as Record<string, unknown> | undefined;
+			return (
+				obj?.type === 'Identifier' &&
+				typeof obj.name === 'string' &&
+				(paramNames.has(obj.name) || eachVars.has(obj.name)) &&
+				prop?.type === 'Identifier'
+			);
+		}
+		return false;
+	};
+	if (!args.every(validArg)) return undefined;
+	return { arrow, call, action: callee.name };
+}
 function collectSafeRowActions(
 	fragment: AST.Fragment,
 	expected: Set<string>,
-	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object> },
-	seedVars: ReadonlySet<string> = new Set()
+	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object>; forwardedActions?: Set<string> },
+	seedVars: ReadonlySet<string> = new Set(),
+	allowedChildActions: ReadonlySet<string> = new Set()
 ) {
 	const visit = (value: unknown, eachVars: Set<string>) => {
 		if (!value || typeof value !== 'object') return;
@@ -490,6 +535,19 @@ function collectSafeRowActions(
 			visit(node.body, next);
 			visit(node.fallback, eachVars);
 			return;
+		}
+		if (node.type === 'Component' && allowedChildActions.size > 0) {
+			const attrs = (Array.isArray(node.attributes) ? node.attributes : []).filter(
+				(a): a is AST.Attribute => Boolean(a && typeof a === 'object' && (a as { type?: string }).type === 'Attribute')
+			);
+			for (const attr of attrs) {
+				const match = safeChildActionArrow(attr, allowedChildActions, eachVars);
+				if (match) {
+					safe.arrows.add(match.arrow);
+					safe.calls.add(match.call);
+					safe.forwardedActions?.add(match.action);
+				}
+			}
 		}
 		if (node.type === 'RegularElement' && eachVars.size > 0) {
 			const el = node as unknown as AST.RegularElement;
@@ -726,48 +784,18 @@ function checkDesignStyling(
 	if (!isPrimary) return;
 	if (!doc.css || !doc.css.content.styles.trim()) {
 		issues.push('Unstyled component: missing <style> block from approved design; copy the approved design CSS into <style> with responsive @media queries');
-	} else if (
-		context.plan.kind === 'component' &&
-		!isShellPath(context.path) &&
-		/(?:min-)?height\s*:\s*100(?:vh|dvh)\b/i.test(doc.css.content.styles)
-	) {
-		issues.push(
-			'Component sets 100vh/100dvh viewport height on a non-shell component; size the component to its own content height instead'
+	} else {
+		const isShell = isShellPath(context.path);
+		const isSharedComponent = !isShell && !context.path.includes('/pages/');
+		checkComponentStaticCss(
+			doc.css.content.styles,
+			doc,
+			{ isComponentKind: context.plan.kind === 'component', isSharedComponent, isShell },
+			issues
 		);
-	}
-	const isSharedComponent = !isShellPath(context.path) && !context.path.includes('/pages/');
-	if (isSharedComponent && doc.css?.content.styles.trim()) {
-		const css = doc.css.content.styles;
-		if (/\bmargin(?:-inline|-left|-right)?\s*:[^;}]*\bauto\b/i.test(css)) {
-			issues.push(
-				'Shared component sets auto margins (e.g. margin: 0 auto); remove auto margins so the owning page controls alignment and width'
-			);
-		}
-		if (/\bmax-width\s*:\s*(?:[6-9]\d{2}|[1-9]\d{3,})px\b/i.test(css)) {
-			issues.push(
-				'Shared component sets a page-level max-width (>=600px); remove page max-width and use width: 100% so the component fills its parent container'
-			);
-		}
-		if (!/\bwidth\s*:\s*100%/i.test(css)) {
-			issues.push(
-				'Shared component root CSS must set width: 100% so it fills its parent in block, flex-center, and grid-center containers'
-			);
-		}
-	}
-	const isPageComponent = !isShellPath(context.path) && context.path.includes('/pages/');
-	if (isPageComponent && doc.css?.content.styles.trim()) {
-		checkPageRootStaticCss(doc.css.content.styles, source, issues);
-	}
-	if (!isShellPath(context.path) && doc.css?.content.styles.trim()) {
-		const redefined = [
-			...new Set(
-				[...doc.css.content.styles.matchAll(/(--hx-[a-z0-9-]+)\s*:/gi)].map((m) => m[1])
-			)
-		];
-		if (redefined.length) {
-			issues.push(
-				`Component redefines shared app tokens (${redefined.slice(0, 4).join(', ')}) in <style>; never redefine --hx-* tokens or literal colors for them — inherit them from the shared Hub stylesheet`
-			);
+		const isPageComponent = !isShell && context.path.includes('/pages/');
+		if (isPageComponent) {
+			checkPageRootStaticCss(doc.css.content.styles, source, issues);
 		}
 	}
 	const classes = designClasses(context.plan);
@@ -1024,9 +1052,21 @@ function sourceBindings(
 	const actionProps = new Set(
 		context.plan.bindings.filter((b) => b.component === context.path && b.kind === 'action').map((b) => b.prop)
 	);
+	const allDeclaredActionProps = new Set(
+		context.plan.bindings
+			.filter((b) => b.kind === 'action' && props.has(b.prop))
+			.map((b) => b.prop)
+	);
+	const forwardedSafeActions = new Set<string>();
 	checkDesignStyling(source, doc, context, issues);
 	checkBoundFieldLiterals(doc.fragment, context.plan.bindings, context.path, issues);
-	collectSafeRowActions(doc.fragment, expected, { calls: safeCalls, arrows: safeArrows, events: safeEvents }, expectedFields);
+	collectSafeRowActions(
+		doc.fragment,
+		expected,
+		{ calls: safeCalls, arrows: safeArrows, events: safeEvents, forwardedActions: forwardedSafeActions },
+		expectedFields,
+		allDeclaredActionProps
+	);
 	collectSafeShellNodes(doc.fragment, localStates, expected, {
 		calls: safeCalls,
 		arrows: safeArrows,
@@ -1174,6 +1214,9 @@ function sourceBindings(
 		if (!seen.has(key) && kind === 'field' && imported.size > 0 && forwarded.has(prop)) {
 			seen.add(key);
 		}
+		if (!seen.has(key) && kind === 'action' && imported.size > 0 && (forwarded.has(prop) || forwardedSafeActions.has(prop))) {
+			seen.add(key);
+		}
 		if (!seen.has(key)) issues.push('Missing ' + key);
 		else if (key.startsWith('route ')) props.delete(prop);
 		else if (!props.delete(prop)) issues.push('Missing ' + key);
@@ -1191,6 +1234,7 @@ function sourceBindings(
 	for (const prop of props)
 		if (
 			!context.pinnedProps?.has(prop) &&
+			!forwardedSafeActions.has(prop) &&
 			!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps)
 		)
 			issues.push('Unmapped prop ' + prop);

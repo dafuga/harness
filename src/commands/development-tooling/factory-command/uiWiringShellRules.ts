@@ -211,16 +211,19 @@ export function formatGlueIssue(node: Record<string, unknown>): string {
 	if (node.type === 'CallExpression') {
 		const callee = node.callee as Record<string, unknown> | undefined;
 		if (callee?.type === 'Identifier' && typeof callee.name === 'string') {
-			return `Hand-written glue: CallExpression (${callee.name})`;
+			return `Hand-written glue: CallExpression (${callee.name}) — pass a declared action prop directly (e.g. ${callee.name}={${callee.name}}) or call it with only the loop record/id (e.g. () => ${callee.name}(row)) without extra logic`;
 		}
 		if (
 			callee?.type === 'MemberExpression' &&
 			(callee.property as Record<string, unknown> | undefined)?.type === 'Identifier'
 		) {
-			return `Hand-written glue: CallExpression (.${String((callee.property as Record<string, unknown>).name)})`;
+			return `Hand-written glue: CallExpression (.${String((callee.property as Record<string, unknown>).name)}) — avoid inline method calls in templates; format dates with timeLabel(...) or render bound fields directly`;
 		}
 	}
-	return 'Hand-written glue: ' + String(node.type);
+	if (node.type === 'ArrowFunctionExpression') {
+		return 'Hand-written glue: ArrowFunctionExpression — pass a declared action prop directly (e.g. onclick={actionProp} or openChat={openChat}) or use a simple arrow calling only a declared action prop with the loop record or its own parameters';
+	}
+	return `Hand-written glue: ${String(node.type)} — keep templates declarative using only bound props, {#each}/{#if}, and declared action props`;
 }
 
 function isSimpleValueExpr(expr: Record<string, unknown> | undefined): boolean {
