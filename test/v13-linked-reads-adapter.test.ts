@@ -2,11 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { homeChatInput } from '../packages/reports/src/lib/projects-sessions/hub-home/homeChatInput';
 import {
 	buildFreeTextAnswerPayload,
+	buildLinkedChiefMessagePayload,
 	describeLinkedReadState,
 	findForbiddenCloudLiveRequests,
 	mapLinkedOpenAskDetail,
 	mapLinkedOpenAsksList,
 	sendLinkedAskAnswer,
+	sendLinkedChiefMessage,
 	type HomeOpenAsk,
 	type LinkedRead,
 	type LinkedReadsClient,
@@ -109,6 +111,52 @@ describe('v13LinkedReadsAdapter (LIVE READS v1)', () => {
 		expect(refused.ok).toBe(false);
 		expect(refused.status).toBe('refused');
 		expect(refused.keepDraft).toBe(true);
+	});
+
+	test('sendLinkedChiefMessage sends question: null AND itemId: "cos" over device connection and handles all outcomes', async () => {
+		expect(buildLinkedChiefMessagePayload('   ')).toBeNull();
+		const payload = buildLinkedChiefMessagePayload('  Check release queue  ', '11111111-1111-4111-8111-111111111111')!;
+		expect(payload).toEqual({
+			id: '11111111-1111-4111-8111-111111111111',
+			agentId: 'cos',
+			itemId: 'cos',
+			kind: 'message',
+			question: null,
+			text: 'Check release queue'
+		});
+		expect(Object.prototype.hasOwnProperty.call(payload, 'question')).toBe(true);
+		expect(homeChatInput.safeParse(payload).success).toBe(true);
+
+		// Red check: omitting question fails strict HomeChatInput schema (Mac refuses without question: null)
+		const { question: _omitted, ...withoutQuestion } = payload;
+		expect(homeChatInput.safeParse(withoutQuestion).success).toBe(false);
+
+		const sentPayloads: Record<string, unknown>[] = [];
+		const makeClient = (reply: { id: string; status: 'sent' | 'refused' | 'unconfirmed' } | null): Pick<LinkedReadsClient, 'send'> => ({
+			send: async (msg) => {
+				sentPayloads.push(msg);
+				return reply ? { ...reply, id: String(msg.id) } : null;
+			}
+		});
+
+		const sent = await sendLinkedChiefMessage(makeClient({ id: 'x', status: 'sent' }), {
+			text: 'Status check',
+			id: '22222222-2222-4222-8222-222222222222'
+		});
+		expect(sent).toMatchObject({ ok: true, status: 'sent', id: '22222222-2222-4222-8222-222222222222', keepDraft: false });
+		expect(sentPayloads[0]).toMatchObject({ agentId: 'cos', itemId: 'cos', kind: 'message', question: null, text: 'Status check' });
+
+		const unconf = await sendLinkedChiefMessage(makeClient({ id: 'x', status: 'unconfirmed' }), {
+			text: 'Retry me',
+			id: '33333333-3333-4333-8333-333333333333'
+		});
+		expect(unconf).toMatchObject({ ok: false, status: 'unconfirmed', id: '33333333-3333-4333-8333-333333333333', keepDraft: true });
+
+		const refused = await sendLinkedChiefMessage(makeClient({ id: 'x', status: 'refused' }), { text: 'Refused test' });
+		expect(refused).toMatchObject({ ok: false, status: 'refused', keepDraft: true });
+
+		const notSent = await sendLinkedChiefMessage(makeClient(null), { text: 'Offline test' });
+		expect(notSent).toMatchObject({ ok: false, status: 'not-sent', keepDraft: true });
 	});
 
 	test('cloud-fallback gate: red test catches /api/hub-home/chat and hub_* APIs; LinkedReadsClient triggers 0 cloud requests', async () => {

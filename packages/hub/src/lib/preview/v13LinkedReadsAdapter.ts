@@ -155,6 +155,38 @@ export async function sendLinkedAskAnswer(
 	return { ok: false, status: 'refused', id: receipt.id, message: 'Not delivered.', keepDraft: true };
 }
 
+export function buildLinkedChiefMessagePayload(rawText: string, id = makeUuid()) {
+	const text = rawText.trim();
+	if (!text || text.length > 2000) return null;
+	return {
+		id,
+		agentId: 'cos' as const,
+		itemId: 'cos' as const,
+		kind: 'message' as const,
+		question: null,
+		text
+	};
+}
+
+export async function sendLinkedChiefMessage(
+	client: Pick<LinkedReadsClient, 'send'>,
+	input: { text: string; id?: string }
+): Promise<LinkedSendResult> {
+	const payload = buildLinkedChiefMessagePayload(input.text, input.id);
+	if (!payload) return { ok: false, status: 'invalid', message: 'Message cannot be empty.', keepDraft: true };
+	const receipt = await client.send(payload);
+	if (!receipt) {
+		return { ok: false, status: 'not-sent', id: payload.id, message: 'Not sent: no connection. Your message is kept.', keepDraft: true };
+	}
+	if (receipt.status === 'sent') {
+		return { ok: true, status: 'sent', id: receipt.id, message: 'Sent.', keepDraft: false };
+	}
+	if (receipt.status === 'unconfirmed') {
+		return { ok: false, status: 'unconfirmed', id: receipt.id, message: 'Could not confirm delivery. Your message is kept.', keepDraft: true };
+	}
+	return { ok: false, status: 'refused', id: receipt.id, message: 'Not sent: your Mac has not answered recently. Your message is kept.', keepDraft: true };
+}
+
 const FORBIDDEN_CLOUD_LIVE_PATHS = [
 	/^\/api\/hub-home\/chat(?:$|\?)/,
 	/^\/api\/sync\/hub-tables(?:$|\?)/,
