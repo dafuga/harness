@@ -1311,7 +1311,16 @@ describe('remote --build-host and --probe', () => {
 				schemaVersion: 1,
 				name: 'ActionButton',
 				kind: 'component',
-				parts: ['ActionButton']
+				parts: ['ActionButton'],
+				sections: [
+					{
+						id: 'ActionButton',
+						path: 'packages/reports/src/built/components/ActionButton.svelte',
+						componentName: 'ActionButton',
+						sharedDependencies: []
+					}
+				],
+				shared: []
 			};
 			const planRel = 'output/build-plans/ActionButton/run-1/plan.json';
 			const planBytes = Buffer.from(JSON.stringify(approvedPlan, null, 2) + '\n', 'utf8');
