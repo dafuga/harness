@@ -9,7 +9,7 @@ import type {
 } from './factoryRun.types';
 import { isGeminiModel } from './factoryRunGemini';
 import { isMuseModel } from './factoryRunMuse';
-import { checkGeminiQuota } from './factoryRunQuota';
+import { checkFreshGeminiQuota } from './factoryRunQuota';
 import type { FactoryStepRun } from './factoryRunStep.types';
 
 export const GEMINI_FALLBACK_MODEL = 'gemini-4-hydrogen';
@@ -129,7 +129,7 @@ export async function geminiFallbackGate(
 	if (isProviderDisabled(GEMINI_FALLBACK_MODEL, parseDisabledProviders(disabledProviders, env))) {
 		return block('provider-disabled: gemini');
 	}
-	const quota = geminiQuotaCheck ? await geminiQuotaCheck() : checkGeminiQuota({ env });
+	const quota = geminiQuotaCheck ? await geminiQuotaCheck() : await checkFreshGeminiQuota({ env });
 	return quota.allowed ? undefined : block(quota.reason);
 }
 

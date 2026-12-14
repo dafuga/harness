@@ -1,7 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import type { GeminiQuotaCheckResult } from './factoryRun.types';
+
+const execFileAsync = promisify(execFile);
+const REFRESH_TIMEOUT_MS = 30_000;
 
 const stop = (reason: string) => ({ allowed: false, reason });
 const format =
@@ -62,4 +67,45 @@ export function checkGeminiQuota(options?: {
 	if (reading.weeklyPercent <= 87) return stop('quota-weekly-stop');
 	if (reading.fiveHourPercent < 40) return stop('quota-five-hour-stop');
 	return { allowed: true, ...reading, reason: 'ok' };
+}
+
+async function runDefaultQuotaRefresh(env?: Record<string, string | undefined>): Promise<void> {
+	const dir = env?.HOME ?? homedir();
+	const script = join(dir, 'chief-of-staff', 'bin', 'quota-log');
+	if (!existsSync(script)) {
+		throw new Error(`quota-log script not found at ${script}`);
+	}
+	await execFileAsync(script, [], {
+		env: { ...process.env, ...env },
+		timeout: REFRESH_TIMEOUT_MS
+	});
+}
+
+/** Check Gemini quota, refreshing ~/chief-of-staff/state/quota-log.txt first when stale or missing. */
+export async function checkFreshGeminiQuota(options?: {
+	env?: Record<string, string | undefined>;
+	nowMs?: number;
+	maxAgeMs?: number;
+	refresh?: () => Promise<void> | void;
+}): Promise<GeminiQuotaCheckResult> {
+	const initial = checkGeminiQuota(options);
+	if (initial.reason !== 'quota-stale' && initial.reason !== 'quota-log-missing') {
+		return initial;
+	}
+	try {
+		if (options?.refresh) await options.refresh();
+		else await runDefaultQuotaRefresh(options?.env);
+	} catch (error) {
+		const msg = error instanceof Error ? error.message.split(/\r?\n/)[0] : String(error);
+		return stop(`quota-refresh-failed: ${msg.slice(0, 140)}`);
+	}
+	const refreshed = checkGeminiQuota({
+		env: options?.env,
+		nowMs: options?.nowMs ?? Date.now(),
+		maxAgeMs: options?.maxAgeMs
+	});
+	if (refreshed.reason === 'quota-stale' || refreshed.reason === 'quota-log-missing') {
+		return stop(`quota-refresh-failed: log remained ${refreshed.reason}`);
+	}
+	return refreshed;
 }
