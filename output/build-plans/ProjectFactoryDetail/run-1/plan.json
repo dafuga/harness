@@ -4189,37 +4189,21 @@
     "states": [
       {
         "name": "populated",
-        "when": "ReadPartDetail returns a part with steps, consumers, tests and a last run",
-        "shows": "PageHeading title and summary, steps table, mock chips, last run status, consumer links and tests populated from part",
+        "when": "the part record loads with steps, consumers, tests and a last run",
+        "shows": "heading, summary, status, steps table, mock modes, last run result, consumer links and declared tests",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": {
-              "id": "factory-parts-overview",
-              "name": "Parts Overview Factory",
-              "summary": "Reads parts for a project and shows pages, components and factories.",
-              "stepCount": 2,
               "steps": [
                 {
-                  "id": "read-parts",
-                  "name": "Read parts",
-                  "inputs": [
-                    "projectId"
-                  ],
-                  "outputs": [
-                    "parts"
-                  ],
-                  "status": "completed"
+                  "id": "read-part-detail",
+                  "name": "Read part detail",
+                  "status": "built"
                 },
                 {
-                  "id": "show-parts",
-                  "name": "Show parts",
-                  "inputs": [
-                    "parts"
-                  ],
-                  "outputs": [
-                    "overview"
-                  ],
-                  "status": "completed"
+                  "id": "read-parts-overview",
+                  "name": "Read parts overview",
+                  "status": "built"
                 }
               ],
               "interface": {
@@ -4227,43 +4211,51 @@
                   {
                     "name": "projectId",
                     "type": "string"
+                  },
+                  {
+                    "name": "partId",
+                    "type": "string"
                   }
                 ],
                 "outputs": [
                   {
-                    "name": "overview",
-                    "type": "object"
+                    "name": "part",
+                    "type": "ExplorerFactoryDetail"
                   }
                 ],
                 "errors": []
               },
               "stepUnitIds": [
-                "factory-parts-overview:read-parts",
-                "factory-parts-overview:show-parts"
+                "read-part-detail",
+                "read-parts-overview"
               ],
               "consumers": [
                 {
-                  "unitId": "page-parts-overview",
-                  "title": "Parts Overview Page",
+                  "unitId": "example-page",
+                  "title": "Example Page",
                   "kind": "page"
                 }
               ],
               "tests": [
                 {
-                  "id": "test-parts-overview",
-                  "name": "Parts overview smoke test",
-                  "status": "pass"
+                  "name": "Shows factory steps",
+                  "status": "passed"
                 }
               ],
               "lastRun": {
-                "status": "pass",
-                "summary": "All checks passed"
+                "status": "passed",
+                "finishedAt": "2026-12-13T09:00:00.000Z"
               },
+              "id": "example-factory",
+              "name": "Example Factory",
+              "summary": "Shows the steps, mock modes, consumers and tests for one factory.",
+              "stepCount": 2,
               "apiRequests": [
                 "GET /api/projects/:projectId/parts/factories/:partId"
               ],
               "mockModes": [
-                "live"
+                "live",
+                "mock"
               ],
               "consumerCount": 1,
               "approved": true,
@@ -4272,97 +4264,17 @@
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": {
-              "id": "factory-parts-overview",
-              "name": "Parts Overview Factory",
-              "summary": "Reads parts for a project and shows pages, components and factories.",
-              "stepCount": 2,
-              "steps": [
-                {
-                  "id": "read-parts",
-                  "name": "Read parts",
-                  "inputs": [
-                    "projectId"
-                  ],
-                  "outputs": [
-                    "parts"
-                  ],
-                  "status": "completed"
-                },
-                {
-                  "id": "show-parts",
-                  "name": "Show parts",
-                  "inputs": [
-                    "parts"
-                  ],
-                  "outputs": [
-                    "overview"
-                  ],
-                  "status": "completed"
-                }
-              ],
-              "interface": {
-                "inputs": [
-                  {
-                    "name": "projectId",
-                    "type": "string"
-                  }
-                ],
-                "outputs": [
-                  {
-                    "name": "overview",
-                    "type": "object"
-                  }
-                ],
-                "errors": []
-              },
-              "stepUnitIds": [
-                "factory-parts-overview:read-parts",
-                "factory-parts-overview:show-parts"
-              ],
-              "consumers": [
-                {
-                  "unitId": "page-parts-overview",
-                  "title": "Parts Overview Page",
-                  "kind": "page"
-                }
-              ],
-              "tests": [
-                {
-                  "id": "test-parts-overview",
-                  "name": "Parts overview smoke test",
-                  "status": "pass"
-                }
-              ],
-              "lastRun": {
-                "status": "pass",
-                "summary": "All checks passed"
-              },
-              "apiRequests": [
-                "GET /api/projects/:projectId/parts/factories/:partId"
-              ],
-              "mockModes": [
-                "live"
-              ],
-              "consumerCount": 1,
-              "approved": true,
-              "built": true,
-              "status": "built"
-            }
+            "title": "Example Factory"
           }
         }
       },
       {
         "name": "empty",
-        "when": "ReadPartDetail returns a part with no steps, consumers, tests, mock modes or last run",
-        "shows": "Same PageHeading name with empty summary and count, and steps, mock, run, consumers and tests sections with no rows, chips or links",
+        "when": "the part record loads with no steps, consumers, tests or last run",
+        "shows": "heading with empty step, consumer and test lists and no sample rows",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": {
-              "id": "factory-parts-overview",
-              "name": "Parts Overview Factory",
-              "summary": "",
-              "stepCount": 0,
               "steps": [],
               "interface": {
                 "inputs": [],
@@ -4373,6 +4285,10 @@
               "consumers": [],
               "tests": [],
               "lastRun": null,
+              "id": "example-factory",
+              "name": "Example Factory",
+              "summary": "",
+              "stepCount": 0,
               "apiRequests": [],
               "mockModes": [],
               "consumerCount": 0,
@@ -4382,28 +4298,7 @@
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": {
-              "id": "factory-parts-overview",
-              "name": "Parts Overview Factory",
-              "summary": "",
-              "stepCount": 0,
-              "steps": [],
-              "interface": {
-                "inputs": [],
-                "outputs": [],
-                "errors": []
-              },
-              "stepUnitIds": [],
-              "consumers": [],
-              "tests": [],
-              "lastRun": null,
-              "apiRequests": [],
-              "mockModes": [],
-              "consumerCount": 0,
-              "approved": false,
-              "built": false,
-              "status": "not built"
-            }
+            "title": "Example Factory"
           }
         }
       },
@@ -4421,11 +4316,11 @@
       },
       {
         "name": "disabled",
-        "notApplicable": "no disabled control or status input prop in the pinned bindings; page content is read-only"
+        "notApplicable": "no disabled control is shown on this read-only detail page"
       },
       {
         "name": "pending approval",
-        "notApplicable": "no separate pending-approval prop or control in the pinned bindings; approval and status are shown from populated part fields"
+        "notApplicable": "no approval action or pending-approval control is shown on this read-only detail page"
       }
     ],
     "issues": []
