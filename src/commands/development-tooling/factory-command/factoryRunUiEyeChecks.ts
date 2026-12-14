@@ -24,6 +24,10 @@ import {
 	collectScrollAndBlockClipMetrics
 } from './factoryRunUiEyeScrollClip';
 import {
+	auditFixedOverlayAndTopbarIssues,
+	collectFixedOverlayAndTopbarMetrics
+} from './factoryRunUiEyeFixedOverlap';
+import {
 	auditPlaceholderTextIssues,
 	auditRawStatusLabelIssues
 } from './factoryRunUiEyeRawStatus';
@@ -82,7 +86,8 @@ export function auditRenderedDomIssues(
 		...navigationAndButtonIssues(snap, spec),
 		...rowAndListAlignmentIssues(snap),
 		...auditCalendarGeometryIssues(snap, spec, vp),
-		...auditScrollAndBlockClipIssues(snap, spec, vp)
+		...auditScrollAndBlockClipIssues(snap, spec, vp),
+		...auditFixedOverlayAndTopbarIssues(snap, spec, vp)
 	];
 }
 
@@ -113,6 +118,8 @@ export async function collectRenderedDomSnapshot(
 			collectCalendarGeometryMetrics(page, part),
 			collectScrollAndBlockClipMetrics(page, part)
 		]);
+	// Run sequentially after Promise.all because this scrolls to bottom and probes 320px on phone viewports.
+	const fixedOverlap = await collectFixedOverlayAndTopbarMetrics(page, part);
 	return {
 		isShell,
 		...base,
@@ -134,7 +141,8 @@ export async function collectRenderedDomSnapshot(
 		...extraHints,
 		...rowAlign,
 		...calGeom,
-		...scrollClip
+		...scrollClip,
+		...fixedOverlap
 	};
 }
 

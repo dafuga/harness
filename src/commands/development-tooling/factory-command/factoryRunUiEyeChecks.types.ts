@@ -49,6 +49,20 @@ export type VerticallyClippedBlockRecord = {
 	clientH: number;
 };
 
+export type FixedOverlayCoverRecord = {
+	overlay: string;
+	control: string;
+	overlapPx: number;
+	viewportWidth: number;
+};
+
+export type TopbarControlOverlapRecord = {
+	a: string;
+	b: string;
+	overlapPx: number;
+	viewportWidth: number;
+};
+
 export type UndersizedPhoneButtonRecord = {
 	el: string;
 	label: string;
@@ -94,6 +108,8 @@ export type RenderedDomSnapshot = {
 	croppedImages?: CroppedImageRecord[];
 	hiddenScrollAreas?: HiddenScrollAreaRecord[];
 	verticallyClippedBlocks?: VerticallyClippedBlockRecord[];
+	fixedOverlayCovers?: FixedOverlayCoverRecord[];
+	topbarControlOverlaps?: TopbarControlOverlapRecord[];
 	undersizedPhoneButtons?: UndersizedPhoneButtonRecord[];
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
