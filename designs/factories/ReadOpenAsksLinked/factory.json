@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadOpenAsksLinked",
+  "summary": "Reads open structured asks from the linked computer's Tracker via readShownItems(fetcher), returning oldest-first asks (max 100), total count, and ISO readAt, or { status: 'unavailable' } when Tracker cannot be read. Never reads cloud hub_* tables and never adds version (handler adds version; Hub parseLinkedOpenAsks computes unreadable).",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readShownItems(fetcher)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readShownItems",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-open-asks",
+      "summary": "Invoke data.items() (backed by readShownItems(fetcher), which filters out deleted, sensitive, ignored, and personal items and returns null on read failure). When null, return { status: 'unavailable' }. Otherwise project via homeOpenAsksRead(items, data.now()) and return { status: 'ready', asks, total, readAt } (oldest first, at most 100 asks, total count of all open structured asks, ISO readAt). Do not add version (createHomeReads handler adds version) and do not add unreadable (Hub parseLinkedOpenAsks computes unreadable).",
+      "kind": "code",
+      "inputs": [
+        "items",
+        "now"
+      ],
+      "outputs": [
+        "status",
+        "asks",
+        "total",
+        "readAt"
+      ],
+      "placement": "device",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "items",
+        "type": "() => Promise<TrackerItemRecord[] | null>",
+        "description": "Async reader backed by readShownItems(fetcher) returning visible non-personal Tracker items, or null if Tracker cannot be read."
+      },
+      {
+        "name": "now",
+        "type": "() => number",
+        "description": "Clock callback returning epoch ms for readAt ISO timestamp."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when items loaded, 'unavailable' when items() returned null."
+      },
+      {
+        "name": "asks",
+        "type": "HomeOpenAsk[]",
+        "description": "Present when status === 'ready'. Open structured asks sorted oldest first, capped at 100."
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "description": "Present when status === 'ready'. Total count of open structured asks (including beyond the 100 cap)."
+      },
+      {
+        "name": "readAt",
+        "type": "string",
+        "description": "Present when status === 'ready'. ISO-8601 timestamp from new Date(now()).toISOString()."
+      }
+    ],
+    "errors": []
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a device-connection homeOpenAsks call."
+      },
+      {
+        "id": "reading",
+        "description": "Reading visible Tracker items through readShownItems(fetcher)."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', asks, total, readAt } without version."
+      },
+      {
+        "id": "unavailable",
+        "description": "Tracker read returned null; returned { status: 'unavailable' } without fabricating rows."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-open-asks"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "items-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "items-null"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-open-asks",
+      "steps": [
+        "read-open-asks"
+      ],
+      "description": "Device handler createHomeReads calls ReadOpenAsks({ items: () => readShownItems(fetcher), now: () => Date.now() }) and wraps the result with { version: homeReadVersion, ...result }."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "readShownItems(fetcher) returns null because Tracker is unreachable or unreadable.",
+      "handling": "Return { status: 'unavailable' } without throwing or fabricating sample asks."
+    }
+  ],
+  "data": [
+    {
+      "name": "readShownItems",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readShownItems.ts",
+      "fields": [
+        "id",
+        "agent",
+        "title",
+        "question",
+        "options",
+        "confirm",
+        "attachments",
+        "askedAt",
+        "updated_at"
+      ],
+      "persistence": "device-tracker"
+    }
+  ]
+}
