@@ -1,0 +1,157 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 1,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ListProjects",
+			"stepId": "list-projects",
+			"unitId": "adapter.listprojects-list-projects",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797247097610,
+			"finishedAt": 1797247124032,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "list-projects:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [projects] for success.",
+					"sample": {
+						"$actions": {
+							"projects:read": {
+								"reply": {
+									"projects": [
+										{
+											"id": "project-1",
+											"name": "Demo Project"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "list-projects:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAVAILABLE.",
+					"sample": {
+						"$actions": {
+							"projects:read": {
+								"error": "UNAVAILABLE"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "list-projects:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [projects] for transition.",
+					"sample": {
+						"$actions": {
+							"projects:read": {
+								"reply": {
+									"projects": [
+										{
+											"id": "project-1",
+											"name": "Demo Project"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "list-projects:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [projects] for success.",
+					"sample": {
+						"$actions": {
+							"projects:read": {
+								"reply": {
+									"projects": [
+										{
+											"id": "project-1",
+											"name": "Demo Project"
+										}
+									]
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 22.491,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/steps/list-projects/list-projects.ts",
+			"codeSha256": "9cfb5dee6dd75ed41df297c3073a12242fa961f7d7c99609a832b0ce34df68b4",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/steps/list-projects/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/steps/list-projects/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "ListProjects",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.listprojects-list-projects",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "f12b7926ca9023c4e429626ed558ddf7c7f1352a0942934391307617d6adaa37",
+	"waves": [
+		[
+			"list-projects"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "ListProjects",
+		"runId": "build-mxn6j87h",
+		"mode": "live",
+		"commit": "10f9a24eebb1181c3bdb38487041107b9d3813ed",
+		"recordedAt": "2026-12-14T11:18:44.064Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "list-projects",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 26422
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ListProjects/receipt.json"
+}

@@ -1,8 +1,51 @@
 {
-	"list-projects:call": {},
-	"list-projects:failure": {
-		"unexpected": true
+	"list-projects:call": {
+		"$actions": {
+			"projects:read": {
+				"reply": {
+					"projects": [
+						{
+							"id": "project-1",
+							"name": "Demo Project"
+						}
+					]
+				}
+			}
+		}
 	},
-	"list-projects:transition": {},
-	"list-projects:flow-replay": {}
+	"list-projects:failure": {
+		"$actions": {
+			"projects:read": {
+				"error": "UNAVAILABLE"
+			}
+		}
+	},
+	"list-projects:transition": {
+		"$actions": {
+			"projects:read": {
+				"reply": {
+					"projects": [
+						{
+							"id": "project-1",
+							"name": "Demo Project"
+						}
+					]
+				}
+			}
+		}
+	},
+	"list-projects:flow-replay": {
+		"$actions": {
+			"projects:read": {
+				"reply": {
+					"projects": [
+						{
+							"id": "project-1",
+							"name": "Demo Project"
+						}
+					]
+				}
+			}
+		}
+	}
 }

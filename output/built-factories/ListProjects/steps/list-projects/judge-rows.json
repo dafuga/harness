@@ -2,12 +2,12 @@
 	{
 		"id": "list-projects:call",
 		"lane": "call",
-		"description": "Verify list-projects returns declared outputs [request] for valid inputs.",
+		"description": "Verify list-projects returns declared outputs [projects] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [],
 		"expectedOutputFields": [
-			"request"
+			"projects"
 		]
 	},
 	{
