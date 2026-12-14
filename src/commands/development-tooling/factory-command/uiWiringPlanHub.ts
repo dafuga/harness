@@ -9,6 +9,7 @@ import type { HubSpec } from './uiWiringPlan.types';
 import type { stateSchema } from './uiWiringPlanSchema';
 import { tasksBoardDefaultBindings } from './uiWiringTasksBoardStates';
 import { draftReplyCardDefaultBindings, isDraftReplyCardTarget } from './uiWiringDraftReplyStates';
+import { draftEditorDefaultBindings, isDraftEditorTarget } from './uiWiringDraftEditorStates';
 
 const BROWSER_AUTH_CLIENT = 'packages/hub/src/utils/accounts-access/browserAuth.ts';
 const PAGE_HEADING_BUILT = 'packages/reports/src/built/components/PageHeading.svelte';
@@ -24,12 +25,11 @@ const HUB_SPECS: readonly HubSpec[] = [
 
 const hubSpecFor = (target: string) => HUB_SPECS.find((s) => s.re.test(target.trim()));
 const isPageHeadingTarget = (target: string) => /(?:^|\/)PageHeading(?:\.svelte)?$/.test(target.trim());
-
-export const isHubComponentTarget = (target: string): boolean => Boolean(hubSpecFor(target)) || isPageHeadingTarget(target) || isDraftReplyCardTarget(target);
-
+export const isHubComponentTarget = (target: string): boolean => Boolean(hubSpecFor(target)) || isPageHeadingTarget(target) || isDraftReplyCardTarget(target) || isDraftEditorTarget(target);
 export function hubComponentPath(root: string, target: string): string | undefined {
 	if (isPageHeadingTarget(target)) return PAGE_HEADING_BUILT;
 	if (isDraftReplyCardTarget(target)) return 'packages/reports/src/built/components/DraftReplyCard.svelte';
+	if (isDraftEditorTarget(target)) return 'packages/reports/src/built/components/DraftEditor.svelte';
 	const spec = hubSpecFor(target);
 	if (!spec) return undefined;
 	const found = rebindComponentPath(root, `src/components/${spec.name}.svelte`, false);
@@ -48,7 +48,6 @@ function correctShellRow<T extends PlanRow>(row: T): T {
 	}
 	return row;
 }
-
 function ensureRows<T extends PlanRow>(mapped: T[], defaults: readonly PlanRow[]): T[] {
 	for (const row of defaults) {
 		if (!mapped.some((r) => r.prop === row.prop)) mapped.push(row as T);
@@ -131,6 +130,7 @@ function correctGenericHubBindings<T extends PlanRow>(spec: HubSpec, comp: strin
 export function correctHubComponentBindings<T extends PlanRow>(root: string, target: string, rows: readonly T[]): T[] {
 	if (isPageHeadingTarget(target)) return correctPageHeadingBindings(rows);
 	if (isDraftReplyCardTarget(target)) return draftReplyCardDefaultBindings() as unknown as T[];
+	if (isDraftEditorTarget(target)) return draftEditorDefaultBindings() as unknown as T[];
 	if (target === 'HubPagesShell') return rows.map(correctShellRow);
 	const spec = hubSpecFor(target);
 	if (!spec) return [...rows];

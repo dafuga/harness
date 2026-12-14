@@ -3,6 +3,7 @@ import type { BindingLike, ComponentSlot, ComponentSlotMap } from './uiWiringSlo
 import { hubPagesShellSlotMap, isHubPagesShellTarget } from './uiWiringShellStates';
 import { isTasksBoardTarget, tasksBoardSlotMap } from './uiWiringTasksBoardStates';
 import { draftReplyCardSlotMap, isDraftReplyCardTarget } from './uiWiringDraftReplyStates';
+import { draftEditorSlotMap, isDraftEditorTarget } from './uiWiringDraftEditorStates';
 
 function groupUncoveredFieldBindings(bindings: readonly BindingLike[], covered: ReadonlySet<string>): Map<string, BindingLike[]> {
 	const byComp = new Map<string, BindingLike[]>();
@@ -166,6 +167,11 @@ export function deriveSpecialComponentSlotMaps(
 	}
 	if (isDraftReplyCardTarget(target)) {
 		const m = draftReplyCardSlotMap();
+		covered.add(m.component);
+		out.push(m);
+	}
+	if (isDraftEditorTarget(target)) {
+		const m = draftEditorSlotMap();
 		covered.add(m.component);
 		out.push(m);
 	}

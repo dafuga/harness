@@ -18,7 +18,7 @@ describe('DraftReplyCard minimal sample verifyUi proof', () => {
 		const svelte = `<script lang="ts">
 import type { DraftReplyCardProps } from './DraftReplyCard.types';
 import { linkSegments } from '$reports/utils/strings/linkSegments';
-let { draft = null, incomingSummary = null, changedNotice = null, loading = false, loadError = null, sendDraft, editDraft, discardDraft }: DraftReplyCardProps = $props();
+let { draft = null, incomingSummary = null, changedNotice = null, pendingDiscard = false, loading = false, loadError = null, sendDraft, editDraft, discardDraft, undoDiscard }: DraftReplyCardProps = $props();
 let pending = $state(false);
 const editable = $derived(draft !== null && draft.status === 'draft' && (draft.delivery === 'idle' || draft.delivery === 'failed'));
 async function handleSend() {
@@ -43,7 +43,7 @@ function handleEdit() {
 {:else if !draft}
   <div class="outgoing-status" data-part="DraftReplyCard">No draft to review.</div>
 {:else}
-  <article class="outgoing-card" data-part="DraftReplyCard" data-field="draft" data-delivery={draft.status === 'draft' ? draft.delivery : draft.status}>
+  <article class="outgoing-card" data-part="DraftReplyCard" data-field="draft" data-discarding={pendingDiscard} data-delivery={draft.status === 'draft' ? draft.delivery : draft.status}>
     <header class="outgoing-header">
       <div class="outgoing-account">
         <span class="outgoing-channel">{draft.message.channel}</span>
@@ -66,6 +66,9 @@ function handleEdit() {
     <p class="outgoing-body">{draft.message.body}</p>
     {#if changedNotice}
       <p class="outgoing-notice" data-kind="changed" data-field="changedNotice" role="status">{changedNotice}</p>
+    {/if}
+    {#if pendingDiscard}
+      <p class="outgoing-notice" role="status">Discarding. <button type="button" class="po-action outgoing-undo" data-action="undoDiscard" onclick={undoDiscard}>Undo</button></p>
     {/if}
     {#if draft.delivery === 'unconfirmed'}
       <p class="outgoing-notice" role="status">Check the sending service for its delivery status.</p>

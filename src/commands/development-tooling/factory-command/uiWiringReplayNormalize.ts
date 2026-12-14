@@ -20,11 +20,8 @@ import {
 	tasksBoardDefaultBindings,
 	tasksBoardStates
 } from './uiWiringTasksBoardStates';
-import {
-	draftReplyCardDefaultBindings,
-	draftReplyCardStates,
-	isDraftReplyCardTarget
-} from './uiWiringDraftReplyStates';
+import { draftReplyCardDefaultBindings, draftReplyCardStates, isDraftReplyCardTarget } from './uiWiringDraftReplyStates';
+import { draftEditorDefaultBindings, draftEditorStates, isDraftEditorTarget } from './uiWiringDraftEditorStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -71,6 +68,10 @@ function normalizePlanStates(
 	}
 	if (isDraftReplyCardTarget(plan.target)) {
 		const canonical = draftReplyCardStates();
+		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
+	}
+	if (isDraftEditorTarget(plan.target)) {
+		const canonical = draftEditorStates();
 		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
 	}
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
@@ -122,7 +123,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 						const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
 						return { bindings: canon, changed: bindRes0.changed || changed };
 					})()
-				: bindRes0;
+				: isDraftEditorTarget(plan.target)
+					? (() => {
+							const canon = draftEditorDefaultBindings();
+							const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
+							return { bindings: canon, changed: bindRes0.changed || changed };
+						})()
+					: bindRes0;
 	const designRes = normalizePlanDesign(plan, pageComp);
 	const stateRes = normalizePlanStates(designRes.plan, pageComp, isTaskDetail, hasPageHeadingTitle);
 
@@ -130,7 +137,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const withParams = ensureRouteParamBindings(cleaned.plan);
 	const finalPlan = withParams.plan as T;
 	let filterChanged = normalizeScheduledPlan(finalPlan, pageComp);
-	if ((isTasksBoardTarget(finalPlan.target) || isDraftReplyCardTarget(finalPlan.target)) && Array.isArray(finalPlan.inventory)) {
+	if ((isTasksBoardTarget(finalPlan.target) || isDraftReplyCardTarget(finalPlan.target) || isDraftEditorTarget(finalPlan.target)) && Array.isArray(finalPlan.inventory)) {
 		const allowed = new Set(finalPlan.bindings.map((b) => b.selector));
 		const filtered = finalPlan.inventory.filter((i) => allowed.has(i.selector));
 		if (filtered.length !== finalPlan.inventory.length) {

@@ -2,7 +2,7 @@
 import type { AST } from 'svelte/compiler';
 import { walk } from './uiWiringSourceAst';
 
-const TECHNICAL_PROP_RE = /^(?:now|view|referenceDate|blocks|timeZone|pendingAnswer|cardPhases|unreadable|sampleMode|focusFreeText|selected|disabled|phase)$/;
+const TECHNICAL_PROP_RE = /^(?:now|view|referenceDate|blocks|timeZone|pendingAnswer|cardPhases|unreadable|sampleMode|focusFreeText|selected|disabled|phase|unsavedChanges|pendingDiscard)$/;
 const TECHNICAL_SR_ONLY_EXPR_RE =
 	/^(?:[A-Za-z_$][\w$]*\.(?:topPct|heightPct|length|dayIndex|lane|lanes|id|key)|referenceDate|view|timeZone|now|blocks|[A-Za-z_$][\w$]*At)$/;
 const RAW_NUM_OR_ISO_RE = /^(?:\d+(?:\.\d+)?%?|\d{4}-\d{2}-\d{2}(?:T[\d:.+-]+Z?)?)$/;
