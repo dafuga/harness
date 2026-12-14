@@ -130,7 +130,13 @@ for (const vp of VIEWPORTS) {
 		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 
 		// 2. Answer with one tap (option) + verify Undo / choice change before final submit
-		await page.getByText('Approve synthetic cache window').click();
+		const first = page.getByRole('listitem').filter({ hasText: 'Approve synthetic cache window' });
+		await expect(first.getByText('Recommended', { exact: true })).toBeVisible();
+		await expect(first.getByText('Sample Builder')).toBeVisible();
+		await expect(first.locator('[data-field="createdAt"]')).not.toBeEmpty();
+		await expect(first.locator('textarea')).toHaveCount(0);
+		await expect(first.getByRole('button', { name: /Keep 15 minutes.*Faster refresh/ })).toBeVisible();
+		await first.getByRole('link', { name: 'Other reply' }).click();
 		await expect(page.getByText('Which synthetic cache window should the test runner use?')).toBeVisible({ timeout: 15_000 });
 		await page.getByRole('radio', { name: /Keep 15 minutes/i }).click();
 		await page.getByRole('button', { name: /Submit/i }).click();
@@ -447,3 +453,45 @@ test('extra confirm (synthetic .click()): same-page synthetic JS .click() is rej
 	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-synth', kind: 'answer', option: 1, text: 'Rotate now', confirmed: true });
 	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 });
+
+
+for (const kind of ['deploy', 'money', 'secret'] as const) {
+	test('inline ' + kind + ' requires a fresh visible confirmation for the exact option', async ({ page }) => {
+		const chats: Array<Record<string, unknown>> = [];
+		const errors: string[] = [];
+		const cloud: string[] = [];
+		page.on('pageerror', (error) => errors.push(error.message));
+		await stubSignedInAuth(page, cloud);
+		const asks = [{ ...INVENTED_ASKS[0], confirm: kind }, INVENTED_ASKS[1]];
+		await linkedComputersFixture(page, undefined, chats, ({ id }) => ({ id, status: 'sent' }), {
+			reads: { homeOpenAsks: () => ({
+				version: homeReadVersion, status: 'ready', asks, total: asks.length, readAt: asks[0].since
+			}) }
+		});
+		await page.goto(livePath('/preview/needs-you'), { waitUntil: 'domcontentloaded' });
+		const card = page.getByRole('listitem').filter({ hasText: asks[0].title });
+		const choose = card.getByRole('button', { name: /Use 60 minutes/ });
+		await expect(choose).toBeVisible({ timeout: 20_000 });
+		await expect(card.getByText('Other reply')).toHaveCount(0);
+		await choose.click();
+		const confirm = card.getByRole('button', { name: 'Confirm', exact: true });
+		await expect(confirm).toBeVisible();
+		await expect(card).toContainText('Use 60 minutes');
+		await expect(card).toContainText('Fewer reads during long runs');
+		await confirm.evaluate((button: HTMLButtonElement) => button.click());
+		await card.getByRole('button', { name: 'Cancel' }).click();
+		await expect(confirm).toHaveCount(0);
+		expect(chats).toHaveLength(0);
+		await card.getByRole('button', { name: /Keep 15 minutes/ }).click();
+		await expect(card).toContainText('Keep 15 minutes');
+		await expect(card).not.toContainText('Use 60 minutes');
+		expect(chats).toHaveLength(0);
+		await confirm.click();
+		await expect(card).toContainText(/Answer sent|Sent/i);
+		expect(chats).toHaveLength(1);
+		expect(chats[0]).toMatchObject({ itemId: asks[0].itemId, kind: 'answer', option: 1, text: 'Keep 15 minutes', confirmed: true });
+		await expect(card).toBeHidden({ timeout: 8000 });
+		await expect(page.getByText(asks[1].title)).toBeVisible();
+		await assertCleanLiveSurface(page, errors, cloud);
+	});
+}
