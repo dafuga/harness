@@ -3566,7 +3566,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the project and page identifiers",
-        "shows": "Pictured states first (object-position:top, 1-line caption, Desktop/Tablet/Phone), then one line \"No pictures yet: Empty, Loading, Error\" from part.missingStates",
+        "shows": "Single Screenshots heading (ExplorerCaptureGallery: object-position:top, full width visible, one-line caption, capitalized Desktop/Tablet/Phone); real part.composition.level; Declared states once",
         "fixtureProps": {
           "src/pages/ProjectPageDetail.svelte": {
             "part": {
@@ -3656,9 +3656,10 @@
                   "missing": false,
                   "url": "/part-previews/sample-page-full.webp",
                   "build": "v12",
-                  "capturedAt": "2026-12-13T09:00:00.000Z",
-                  "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
-                  "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                  "capturedAt": "Dec 13, 09:00",
+                  "caption": "Captured from build v12 at time Dec 13, 09:00",
+                  "note": "Captured from build v12 at time Dec 13, 09:00",
+                  "rawCapturedAt": "2026-12-13T09:00:00.000Z"
                 },
                 {
                   "id": "populated|tablet",
@@ -3668,9 +3669,10 @@
                   "missing": false,
                   "url": "/part-previews/sample-page-full.webp",
                   "build": "v12",
-                  "capturedAt": "2026-12-13T09:00:00.000Z",
-                  "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
-                  "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                  "capturedAt": "Dec 13, 09:00",
+                  "caption": "Captured from build v12 at time Dec 13, 09:00",
+                  "note": "Captured from build v12 at time Dec 13, 09:00",
+                  "rawCapturedAt": "2026-12-13T09:00:00.000Z"
                 },
                 {
                   "id": "populated|phone",
@@ -3680,9 +3682,34 @@
                   "missing": false,
                   "url": "/part-previews/sample-page-full.webp",
                   "build": "v12",
-                  "capturedAt": "2026-12-13T09:00:00.000Z",
-                  "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
-                  "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                  "capturedAt": "Dec 13, 09:00",
+                  "caption": "Captured from build v12 at time Dec 13, 09:00",
+                  "note": "Captured from build v12 at time Dec 13, 09:00",
+                  "rawCapturedAt": "2026-12-13T09:00:00.000Z"
+                },
+                {
+                  "id": "empty|desktop",
+                  "state": "empty",
+                  "stateTitle": "Empty",
+                  "device": "desktop",
+                  "missing": true,
+                  "note": "No TestFactory capture recorded for Empty at desktop."
+                },
+                {
+                  "id": "empty|tablet",
+                  "state": "empty",
+                  "stateTitle": "Empty",
+                  "device": "tablet",
+                  "missing": true,
+                  "note": "No TestFactory capture recorded for Empty at tablet."
+                },
+                {
+                  "id": "empty|phone",
+                  "state": "empty",
+                  "stateTitle": "Empty",
+                  "device": "phone",
+                  "missing": true,
+                  "note": "No TestFactory capture recorded for Empty at phone."
                 }
               ],
               "composition": {
@@ -3726,9 +3753,10 @@
                 "missing": false,
                 "url": "/part-previews/sample-page-full.webp",
                 "build": "v12",
-                "capturedAt": "2026-12-13T09:00:00.000Z",
-                "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
-                "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                "capturedAt": "Dec 13, 09:00",
+                "caption": "Captured from build v12 at time Dec 13, 09:00",
+                "note": "Captured from build v12 at time Dec 13, 09:00",
+                "rawCapturedAt": "2026-12-13T09:00:00.000Z"
               },
               {
                 "id": "populated|tablet",
@@ -3738,9 +3766,10 @@
                 "missing": false,
                 "url": "/part-previews/sample-page-full.webp",
                 "build": "v12",
-                "capturedAt": "2026-12-13T09:00:00.000Z",
-                "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
-                "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                "capturedAt": "Dec 13, 09:00",
+                "caption": "Captured from build v12 at time Dec 13, 09:00",
+                "note": "Captured from build v12 at time Dec 13, 09:00",
+                "rawCapturedAt": "2026-12-13T09:00:00.000Z"
               },
               {
                 "id": "populated|phone",
@@ -3750,9 +3779,34 @@
                 "missing": false,
                 "url": "/part-previews/sample-page-full.webp",
                 "build": "v12",
-                "capturedAt": "2026-12-13T09:00:00.000Z",
-                "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
-                "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
+                "capturedAt": "Dec 13, 09:00",
+                "caption": "Captured from build v12 at time Dec 13, 09:00",
+                "note": "Captured from build v12 at time Dec 13, 09:00",
+                "rawCapturedAt": "2026-12-13T09:00:00.000Z"
+              },
+              {
+                "id": "empty|desktop",
+                "state": "empty",
+                "stateTitle": "Empty",
+                "device": "desktop",
+                "missing": true,
+                "note": "No TestFactory capture recorded for Empty at desktop."
+              },
+              {
+                "id": "empty|tablet",
+                "state": "empty",
+                "stateTitle": "Empty",
+                "device": "tablet",
+                "missing": true,
+                "note": "No TestFactory capture recorded for Empty at tablet."
+              },
+              {
+                "id": "empty|phone",
+                "state": "empty",
+                "stateTitle": "Empty",
+                "device": "phone",
+                "missing": true,
+                "note": "No TestFactory capture recorded for Empty at phone."
               }
             ]
           }
