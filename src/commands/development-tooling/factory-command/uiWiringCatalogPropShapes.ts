@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import type { WiringPlan } from './uiWiringPlan';
+import type { z } from 'zod';
+import type { wiring } from './uiWiringPlan';
+
+type WiringPlan = z.infer<typeof wiring>;
 
 type PropShapeSpec = {
 	typeName: string;

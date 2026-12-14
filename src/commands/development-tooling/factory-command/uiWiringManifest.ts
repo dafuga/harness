@@ -304,7 +304,7 @@ function pinCatalog(root:string,target:string,corrected: ReturnType<typeof corre
 	}
 	for (const entry of resolved) {
 		if (normalized.some(row => row.kind === 'field' && row.component === entry.component)) continue;
-		if (emptyProposal && !states.some(s => 'fixtureProps' in s && s.fixtureProps?.[entry.component])) continue;
+		if (emptyProposal && !states.some((s) => 'fixtureProps' in s && (s.fixtureProps as Record<string, unknown> | undefined)?.[entry.component])) continue;
 		normalized.push({kind:'field',component:entry.component,label:entry.name,...entry.pin});
 	}
 	return normalized;

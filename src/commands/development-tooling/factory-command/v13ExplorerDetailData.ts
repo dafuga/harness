@@ -293,7 +293,18 @@ export function readV13PartContractFromPin(root: string, pageKey: string): {
 			description: String(b.route ? `Navigates to ${b.route}` : b.factory ? `Invokes ${b.factory}` : 'not described')
 		}));
 	const errors = (plan.errors ?? uw.errors ?? []) as unknown[];
-	const uses = [...new Set((plan.parts ?? raw.parts ?? []).map((p: any) => String(p.name ?? p)).filter((n: string) => n && n !== pageKey))];
+	const rawParts: unknown[] = Array.isArray(plan.parts) ? plan.parts : Array.isArray(raw.parts) ? raw.parts : [];
+	const uses: string[] = [
+		...new Set(
+			rawParts
+				.map((p) =>
+					p && typeof p === 'object' && 'name' in p
+						? String((p as { name?: unknown }).name ?? '')
+						: String(p ?? '')
+				)
+				.filter((n) => n && n !== pageKey)
+		)
+	];
 	const level = pageKey.endsWith('Page') || !pageKey.endsWith('Card') ? 'page' : 'component';
 	return {
 		inputs,

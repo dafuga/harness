@@ -1137,11 +1137,15 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 	const repairedStates = repairMissingPreviewUrls(plan.states, plan.target, root);
 	if (repairedStates.changed) plan.states = repairedStates.value;
 
+	const designViewports = (plan.design ?? []).filter(
+		(d): d is { viewport: 'desktop' | 'tablet' | 'phone'; html: string; css: string } =>
+			d.viewport === 'desktop' || d.viewport === 'tablet' || d.viewport === 'phone'
+	);
 	const issues = [
 		...explorerPlanIssues(plan),
-		...designCoverageIssues(plan.target, plan.kind ?? 'page', plan.design ?? [], plan.bindings),
+		...designCoverageIssues(plan.target, plan.kind ?? 'page', designViewports, plan.bindings),
 		...missingRouteParamIssues(plan),
-		...stateFixtureIssues(plan as Parameters<typeof stateFixtureIssues>[0], root),
+		...stateFixtureIssues(plan),
 		...missingPreviewAssetIssues(plan.states, root),
 		...planStateReachIssues(plan)
 	];

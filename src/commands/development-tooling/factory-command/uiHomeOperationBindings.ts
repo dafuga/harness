@@ -126,7 +126,7 @@ function buildCanonicalRows(component: string): PlanRow[] {
 		kind: 'field',
 		selector: spec.selector,
 		label: spec.label,
-		component: ('component' in spec && spec.component) ? spec.component : component,
+		component: 'component' in spec && typeof spec.component === 'string' && spec.component ? spec.component : component,
 		prop: spec.prop,
 		factory: spec.factory,
 		step: spec.step,

@@ -102,7 +102,7 @@ function flattenHrefAttr(href: AST.Attribute, allowedRoots: ReadonlySet<string>)
 	const out: Segment[] = [];
 	if (href.value === true) return undefined;
 	if (Array.isArray(href.value)) {
-		for (const part of href.value as Array<Record<string, unknown>>) {
+		for (const part of href.value as unknown as Array<Record<string, unknown>>) {
 			if (part.type === 'Text' && typeof part.data === 'string') {
 				pushText(out, part.data);
 			} else if (part.type === 'ExpressionTag') {
@@ -183,7 +183,7 @@ function collectDynamicInFragment(
 	matched: Map<object, string>
 ): void {
 	if (!fragment || !Array.isArray(fragment.nodes)) return;
-	for (const node of fragment.nodes as Array<Record<string, unknown>>) {
+	for (const node of fragment.nodes as unknown as Array<Record<string, unknown>>) {
 		if (node.type === 'EachBlock') {
 			const nextRoots = new Set(allowedRoots);
 			const ctx = node.context as Record<string, unknown> | undefined;

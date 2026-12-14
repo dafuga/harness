@@ -68,7 +68,7 @@ function ownRouteFor(target: string): string | undefined {
 	return EXPLORER_OWN_ROUTE[target.trim().toLowerCase()];
 }
 
-function fragmentReferencesProjectId(fragment: AST.Fragment): boolean {
+function fragmentReferencesProjectId(fragment: unknown): boolean {
 	let found = false;
 	const walkExpr = (node: unknown) => {
 		if (found || !node || typeof node !== 'object') return;
@@ -97,7 +97,9 @@ function fragmentReferencesProjectId(fragment: AST.Fragment): boolean {
 			walkExpr(v);
 		}
 	};
-	walkExpr(fragment.nodes);
+	if (fragment && typeof fragment === 'object' && 'nodes' in fragment) {
+		walkExpr((fragment as { nodes?: unknown }).nodes);
+	}
 	return found;
 }
 

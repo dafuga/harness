@@ -106,7 +106,7 @@ function walkElementsWithPosition(
 	if (!fragment || !Array.isArray(fragment.nodes)) return;
 	let childIdx = 0;
 	const typeCounts = new Map<string, number>();
-	for (const node of fragment.nodes as Array<Record<string, unknown>>) {
+	for (const node of fragment.nodes as unknown as Array<Record<string, unknown>>) {
 		if (node.type === 'RegularElement') {
 			const el = node as unknown as AST.RegularElement;
 			childIdx += 1;
@@ -128,7 +128,7 @@ function walkElementsWithPosition(
 
 function collectRenderedStaticText(fragment: AST.Fragment | undefined, out: string[]): void {
 	if (!fragment || !Array.isArray(fragment.nodes)) return;
-	for (const child of fragment.nodes as Array<Record<string, unknown>>) {
+	for (const child of fragment.nodes as unknown as Array<Record<string, unknown>>) {
 		if (child.type === 'Text' && typeof child.data === 'string' && child.data.trim()) {
 			out.push(child.data.trim());
 		} else if (child.type === 'RegularElement') {
