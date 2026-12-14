@@ -42,7 +42,7 @@ Only Needs you is enabled by this package. The remaining rows track later packag
    - Sample mode makes **0 requests** to `/api/remote/*` or `harness-relay` (verified by `fastSmoke`).
    - *Rollback Step 2:* redeploy `v13-rc3` (see Rollback section below).
 3. **Step 3 — All checks are required before enabling live mode on any page**
-   - Sample mode may ship earlier. Keep live mode off until Chief of Staff records the installed, running Mac app commit on `ztnjj1`. Verify that revision includes **both k1fr3r and #2041**. Commit `40ac2e76a68` alone is insufficient.
+   - Sample mode may ship earlier. Keep live mode off until Chief of Staff records the installed, running Mac app commit on `ztnjj1`. Verify that revision includes **both k1fr3r (#2042) and #2041**. Commit `40ac2e76a68` alone is insufficient.
    - Require the privacy tests on the installed revision. Add each of `personal`, `dad`, `family`, `doc`, `claire`, `boating`, `coach`, `life-coach` and `recruiting` separately as an agent and as a project in invented fixtures. Compare against the same fixtures without those rows. Exclude their descendants too. Visible rows, counts, timestamps and page totals must match. Check every live page, including Home. An unreadable filter must refuse the read.
    - **Scope:** ONLY `Needs you` (`NeedsYouList` + `NeedsYouAnswer`) is wired for live reads in `v13-live1`; all other pages show `"Not connected here yet"` because they are not wired yet.
    - Confirm the PR #2022 privacy & linked-read tests pass on the deployed commit:
@@ -56,8 +56,8 @@ Only Needs you is enabled by this package. The remaining rows track later packag
    - **Redeploy required (Cloudflare Pages env vars apply only to new deployments):** redeploy the exact same frozen `v13-live1` package (zero rebuild):
      ```sh
      cd /Users/danielfugere/projects/harness-hub-preview &&
-     echo 'fe36b82a931c6b1e09ba15c89b8ea19a0695fdac57471f9e35a538ca0e143d36  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
-     ./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 2fb04ff4f6b874372aaf188b7f06f7f0a6218070 --commit-message "Hub v13-live1 enable live mode" --commit-dirty=true
+     echo '0a9110a0e04138c609ac3d955fb049774bdb4a0bdae28aec998812d36788c7e1  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
+     ./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 4cd17b383a07604895310c48fd2665a7d3979f51 --commit-message "Hub v13-live1 enable live mode" --commit-dirty=true
      ```
    - **Verify Production is unchanged:** confirm `Production` deployment remains `09c83f2c`, `Production` Variables and Secrets has no `HUB_PREVIEW_DATA_MODE`, and production Hub loads normally.
    - **Post-Step-4 live check (do NOT write down or photograph any real content):** open `https://hub-fmpprv.dafuga-harness.pages.dev/preview/needs-you` and confirm only: list is visible (or retries automatically if Tracker is still warming up), no `Sample data` pill, question count is plausible, no personal items appear.
@@ -130,12 +130,12 @@ Project `dafuga-harness` on Cloudflare Pages, nonproduction branch `hub-fmpprv`.
 
 ## Deploy from the primary Mac
 
-Artifact frozen from commit `2fb04ff4f6b874372aaf188b7f06f7f0a6218070`. Do not rebuild.
+Artifact frozen from commit `4cd17b383a07604895310c48fd2665a7d3979f51`. Do not rebuild.
 
 ```sh
 cd /Users/danielfugere/projects/harness-hub-preview &&
-echo 'fe36b82a931c6b1e09ba15c89b8ea19a0695fdac57471f9e35a538ca0e143d36  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
-./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 2fb04ff4f6b874372aaf188b7f06f7f0a6218070 --commit-message "Hub v13-live1 verified Ember pages" --commit-dirty=true
+echo '0a9110a0e04138c609ac3d955fb049774bdb4a0bdae28aec998812d36788c7e1  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
+./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 4cd17b383a07604895310c48fd2665a7d3979f51 --commit-message "Hub v13-live1 verified Ember pages" --commit-dirty=true
 ```
 
 ## Verify before sharing
