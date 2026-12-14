@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/HubPagesShell.svelte",
       "componentName": "HubPagesShell",
-      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, loading, empty, error, disabled, offline, pending approval",
+      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nsampleMode -> ui-local.sampleMode\nsampleNotice -> ui-local.sampleNotice\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nonDismissNotice -> ui-local.onDismissNotice\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, noticeShown, noticeReplaced, noticeDismissed, live, loading, empty, error, disabled, offline, pending approval",
       "id": "HubPagesShell",
       "sharedDependencies": []
     }
@@ -356,6 +356,48 @@
         "module": "output/built-factories/SetScope/steps/set-scope/set-scope.ts",
         "moduleSha256": "ff5fd27246fad1fa639e1174144c69b12adcb3f7b247cbee3c918fc4ffa38b25",
         "definitionSha256": "40a9cf00c4225b3f87a0e8cfb93452c0fddf83bbaec858cdd9670b94d1a7a941"
+      },
+      {
+        "kind": "field",
+        "selector": "[data-sample-banner=\"true\"]",
+        "label": "Sample mode pill",
+        "component": "packages/reports/src/built/components/HubPagesShell.svelte",
+        "prop": "sampleMode",
+        "factory": "ui-local",
+        "step": "sampleMode",
+        "port": "sampleMode",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/sampleMode/sampleMode.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "[data-shell-notice=\"true\"]",
+        "label": "Single sample mode notice",
+        "component": "packages/reports/src/built/components/HubPagesShell.svelte",
+        "prop": "sampleNotice",
+        "factory": "ui-local",
+        "step": "sampleNotice",
+        "port": "sampleNotice",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/sampleNotice/sampleNotice.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button[data-action=\"onDismissNotice\"]",
+        "label": "Dismiss",
+        "component": "packages/reports/src/built/components/HubPagesShell.svelte",
+        "prop": "onDismissNotice",
+        "factory": "ui-local",
+        "step": "onDismissNotice",
+        "port": "onDismissNotice",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/onDismissNotice/onDismissNotice.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -366,11 +408,14 @@
           "chiefOfStaff -> ui-local.chiefOfStaff",
           "morePhone -> ui-local.morePhone",
           "personalScope -> SetScope.set-scope",
-          "workScope -> SetScope.set-scope"
+          "workScope -> SetScope.set-scope",
+          "onDismissNotice -> ui-local.onDismissNotice"
         ],
         "fields": [
           "accountIdentityNameAvatar -> ReadSession.read-session",
-          "activeScopeWorkPersonal -> ui-local.activeScopeWorkPersonal"
+          "activeScopeWorkPersonal -> ui-local.activeScopeWorkPersonal",
+          "sampleMode -> ui-local.sampleMode",
+          "sampleNotice -> ui-local.sampleNotice"
         ],
         "missingFactories": []
       }
@@ -1593,13 +1638,15 @@
     "states": [
       {
         "name": "populated",
-        "when": "Signed-in sample mode on /home with Work scope active",
-        "shows": "Brand header, Work active (#scope-work aria-pressed=\"true\"), topbarActions left of #account-btn (\"Sam Example\", \"S\"), 9-item sidebar without \"Needs you\" (/home active), Chief of Staff button, and children.",
+        "when": "Signed-in sample mode on /home with Work scope active and no notice",
+        "shows": "Brand header, Sample data pill in its own layout slot, Work active (#scope-work aria-pressed=\"true\"), topbarActions left of #account-btn (\"Sam Example\", \"S\"), 9-item sidebar without \"Needs you\" (/home active), Chief of Staff button, and children.",
         "fixtureProps": {
           "packages/reports/src/built/components/HubPagesShell.svelte": {
             "accountIdentityNameAvatar": "Sam Example",
             "activeScopeWorkPersonal": "work",
-            "pathname": "/home"
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": null
           }
         }
       },
@@ -1611,7 +1658,9 @@
           "packages/reports/src/built/components/HubPagesShell.svelte": {
             "accountIdentityNameAvatar": "Sam Example",
             "activeScopeWorkPersonal": "personal",
-            "pathname": "/home"
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": null
           }
         }
       },
@@ -1623,7 +1672,9 @@
           "packages/reports/src/built/components/HubPagesShell.svelte": {
             "accountIdentityNameAvatar": "Sam Example",
             "activeScopeWorkPersonal": "work",
-            "pathname": "/projects"
+            "pathname": "/projects",
+            "sampleMode": true,
+            "sampleNotice": null
           }
         }
       },
@@ -1635,7 +1686,9 @@
           "packages/reports/src/built/components/HubPagesShell.svelte": {
             "accountIdentityNameAvatar": "Sam Example",
             "activeScopeWorkPersonal": "work",
-            "pathname": "/home"
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": null
           }
         },
         "reach": {
@@ -1661,7 +1714,9 @@
           "packages/reports/src/built/components/HubPagesShell.svelte": {
             "accountIdentityNameAvatar": "Sam Example",
             "activeScopeWorkPersonal": "work",
-            "pathname": "/home"
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": null
           }
         },
         "reach": {
@@ -1685,6 +1740,79 @@
             "nav.more-menu"
           ],
           "expectFocusedAfter": "button#nav-more.nav-item"
+        }
+      },
+      {
+        "name": "noticeShown",
+        "when": "Sample-mode action triggers a shell notice",
+        "shows": "Single fixed sample-mode notice ([data-shell-notice=\"true\"]) with visible text and keyboard-accessible Dismiss button (44px on phone), moving no page content and never covered by Sample data pill.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": "Sample mode: answer recorded locally — nothing sent."
+          }
+        }
+      },
+      {
+        "name": "noticeReplaced",
+        "when": "A second sample-mode action triggers a new notice while one is already shown",
+        "shows": "Only the newest sample-mode notice is visible (at most one notice; replaces previous without stacking).",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": "Sample mode: feedback recorded locally — nothing sent."
+          }
+        }
+      },
+      {
+        "name": "noticeDismissed",
+        "when": "User clicks Dismiss on the active sample-mode notice",
+        "shows": "Notice closes ([data-shell-notice=\"true\"] removed) and onDismissNotice fires once.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": "Sample mode: answer recorded locally — nothing sent."
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button[data-action=\"onDismissNotice\"]"
+            }
+          ],
+          "actions": [
+            {
+              "prop": "onDismissNotice",
+              "outcome": "resolves",
+              "expectedCalls": 1
+            }
+          ],
+          "expectClosedAfter": [
+            "[data-shell-notice=\"true\"]"
+          ]
+        }
+      },
+      {
+        "name": "live",
+        "when": "Live mode (sampleMode is false)",
+        "shows": "No Sample data pill and no sample-mode notice rendered anywhere in the shell.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": false,
+            "sampleNotice": "Sample mode: hidden in live mode"
+          }
         }
       },
       {
@@ -1742,6 +1870,20 @@
             "kind": "meta",
             "label": "9 primary routes without \"Needs you\"; active route driven by pathname",
             "source": "pathname"
+          },
+          {
+            "selector": "[data-sample-banner=\"true\"]",
+            "kind": "badge",
+            "label": "Sample data pill in dedicated topbar layout slot (sampleMode only; never overlaps headings or Dismiss)",
+            "source": "sampleMode",
+            "optional": true
+          },
+          {
+            "selector": "[data-shell-notice=\"true\"]",
+            "kind": "body",
+            "label": "Single fixed sample-mode notice with keyboard-accessible Dismiss (44px on phone; sampleMode only)",
+            "source": "sampleNotice",
+            "optional": true
           },
           {
             "selector": "main.content",
