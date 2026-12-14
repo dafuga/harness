@@ -1,8 +1,10 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, test } from 'vitest';
 import { resolveProofDirForReceipt } from '../packages/hub/scripts/collect-part-previews';
+import { encodeThumbUnderCap } from '../packages/hub/scripts/collect-part-previews.images';
 import {
 	buildV13FactoryDetails,
 	buildV13PartGallery,
@@ -177,5 +179,40 @@ describe('v13ExplorerDetailData', () => {
 				components: [{ id: 'AgentCard', title: 'Agent card', preview: agentPreview, gallery: present }]
 			})
 		).toEqual([]);
+	});
+
+	test('sample-factory-thumb/full and all list-page *-thumb.webp / factory *-full.webp are uncropped full-height', async () => {
+		const buildSheet = readFileSync(resolve(ROOT, 'designs/factories/BuildFactory/sheet.png'));
+		const srcMeta = await sharp(buildSheet).metadata();
+		const sampleFull = readFileSync(resolve(ROOT, 'packages/hub/static/part-previews/sample-factory-full.webp'));
+		const sampleThumb = readFileSync(resolve(ROOT, 'packages/hub/static/part-previews/sample-factory-thumb.webp'));
+		const fullMeta = await sharp(sampleFull).metadata();
+		const thumbMeta = await sharp(sampleThumb).metadata();
+		expect(fullMeta.width).toBe(srcMeta.width);
+		expect(fullMeta.height).toBe(srcMeta.height);
+		expect(thumbMeta.width).toBe(480);
+		expect(thumbMeta.height).toBe(360);
+		const expectedThumb = await encodeThumbUnderCap(buildSheet, 'contain-bg');
+		expect(sampleThumb.equals(expectedThumb)).toBe(true);
+
+		const manifest = JSON.parse(
+			readFileSync(resolve(ROOT, 'packages/hub/src/lib/generated/partPreviewManifest.json'), 'utf8')
+		) as Record<string, { scenario: string; thumbUrl: string; fullUrl: string }>;
+		for (const [part, entry] of Object.entries(manifest)) {
+			const tPath = resolve(ROOT, 'packages/hub/static', entry.thumbUrl.replace(/^\/+/, ''));
+			const fPath = resolve(ROOT, 'packages/hub/static', entry.fullUrl.replace(/^\/+/, ''));
+			expect(existsSync(tPath)).toBe(true);
+			expect(existsSync(fPath)).toBe(true);
+			const tm = await sharp(tPath).metadata();
+			expect(tm.width).toBe(480);
+			expect(tm.height).toBe(360);
+			if (entry.scenario === 'plan-sheet') {
+				const sheetPath = resolve(ROOT, 'designs/factories', part, 'sheet.png');
+				const sm = await sharp(sheetPath).metadata();
+				const fm = await sharp(fPath).metadata();
+				expect(fm.width).toBe(sm.width);
+				expect(fm.height).toBe(sm.height);
+			}
+		}
 	});
 });

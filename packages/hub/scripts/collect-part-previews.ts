@@ -103,12 +103,7 @@ async function collectFactoryPlanSheets(
 			['receipt.json', 'approved.json', 'factory.json'].map((f) => join(dir, f)).find((p) => existsSync(p)) ?? sheetPath;
 		const receiptSha256 = sha256(readFileSync(receiptSource));
 		const rawSheet = readFileSync(sheetPath);
-		const meta = await sharp(rawSheet).metadata();
-		const sw = meta.width ?? 800;
-		const sh = meta.height ?? 600;
-		const topH = Math.min(sh, Math.max(Math.round(sw * 0.75), 360));
-		const topSlice = await sharp(rawSheet).extract({ left: 0, top: 0, width: sw, height: topH }).png().toBuffer();
-		await writePair(name, topSlice, 'cover-nw', {
+		await writePair(name, rawSheet, 'contain-bg', {
 			scenario: 'plan-sheet',
 			state: 'plan-sheet',
 			viewport: 'sheet',
