@@ -6,6 +6,8 @@ import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
 
 const MUSE_MODEL_RE = /^muse-ember-[\w.-]+$/i;
+export const MUSE_DEFAULT_TIMEOUT_MS = 240_000;
+export const MUSE_CODE_PART_TIMEOUT_MS = 420_000;
 const VALID_EFFORTS = new Set([
 	'none',
 	'minimal',
@@ -34,6 +36,13 @@ export function isMuseModel(model: string): boolean {
 
 export function museReasoningEffort(effort = 'medium'): string {
 	return VALID_EFFORTS.has(effort) ? effort : 'medium';
+}
+
+export function museTimeoutMsForStep(stepId?: string, overrideMs?: number): number {
+	if (typeof overrideMs === 'number' && Number.isSafeInteger(overrideMs) && overrideMs > 0) {
+		return overrideMs;
+	}
+	return stepId === 'code-part' ? MUSE_CODE_PART_TIMEOUT_MS : MUSE_DEFAULT_TIMEOUT_MS;
 }
 
 export function museExecArgs(model: string, effort: string, promptFile: string): string[] {
@@ -90,33 +99,94 @@ export function decodeMuseReply(request: FactoryRunModelRequest, stdout: string)
 	return decodeGeminiReply(request, text);
 }
 
-async function runMuse(cwd: string, model: string, effort: string, prompt: string) {
+type MuseRunOptions = {
+	bin: string;
+	timeoutMs: number;
+};
+
+async function runMuseOnce(
+	cwd: string,
+	model: string,
+	effort: string,
+	prompt: string,
+	opts: MuseRunOptions
+): Promise<string> {
 	const promptFile = join(cwd, 'muse-prompt.txt');
 	await writeFile(promptFile, prompt, 'utf8');
 	const command = new BoundedCommandAdapter();
 	const args = museExecArgs(model, effort, promptFile);
-	const result = await command
-		.run('muse', args, { cwd, env: MUSE_ENV, timeoutMs: 240_000, maxBuffer: 16 * 1024 * 1024 })
-		.catch(() => undefined);
-	if (!result) return fail('E_MODEL_EXEC', 'Muse CLI (muse) unavailable.');
+	let result;
+	try {
+		result = await command.run(opts.bin, args, {
+			cwd,
+			env: MUSE_ENV,
+			timeoutMs: opts.timeoutMs,
+			maxBuffer: 16 * 1024 * 1024
+		});
+	} catch (error) {
+		const err = error as { errno?: unknown; code?: unknown; message?: unknown } | null;
+		const errno = typeof err?.errno === 'string' ? err.errno : typeof err?.code === 'string' ? err.code : '';
+		const msg = error instanceof Error ? error.message : String(error ?? '');
+		if (errno === 'ENOENT' || /\bENOENT\b/i.test(msg)) {
+			return fail('E_MODEL_NOT_FOUND', `Muse CLI (${opts.bin}) not found (ENOENT).`);
+		}
+		if (/timed out/i.test(msg) || errno === 'ETIMEDOUT') {
+			const secs = Math.max(1, Math.round(opts.timeoutMs / 1000));
+			return fail('E_MODEL_TIMEOUT', `Muse CLI (${opts.bin}) timed out after ${secs}s.`);
+		}
+		return fail('E_MODEL_SPAWN', `Muse CLI (${opts.bin}) spawn error (${errno || msg || 'unknown'}).`);
+	}
 	const output = result.stdout.toString('utf8');
 	if (result.code !== 0) {
 		const combined = output + ' ' + String(result.stderr ?? '');
 		if (/quota|rate|credit|limit|billing/i.test(combined))
 			return fail('E_MODEL_LIMIT', 'Muse subscription usage limit reached.');
-		return fail('E_MODEL_EXEC', 'Muse subscription request failed.');
+		return fail('E_MODEL_EXEC', `Muse subscription request failed (exit ${result.code}).`);
 	}
 	return output;
+}
+
+async function runMuse(
+	cwd: string,
+	model: string,
+	effort: string,
+	prompt: string,
+	opts: MuseRunOptions
+): Promise<string> {
+	try {
+		return await runMuseOnce(cwd, model, effort, prompt, opts);
+	} catch (firstError) {
+		const firstCode = (firstError as { code?: unknown } | null)?.code;
+		if (firstCode !== 'E_MODEL_TIMEOUT') throw firstError;
+		try {
+			return await runMuseOnce(cwd, model, effort, prompt, opts);
+		} catch (secondError) {
+			const firstMsg = firstError instanceof Error ? firstError.message : String(firstError);
+			const secondMsg = secondError instanceof Error ? secondError.message : String(secondError);
+			if (secondError && typeof secondError === 'object') {
+				(secondError as { repairAttempts?: unknown }).repairAttempts = [
+					{ attempt: 0, status: 'failed', error: firstMsg },
+					{ attempt: 1, status: 'failed', error: secondMsg }
+				];
+			}
+			throw secondError;
+		}
+	}
 }
 
 export async function museSubscription(
 	cwd: string,
 	request: FactoryRunModelRequest,
-	prompt: string
+	prompt: string,
+	opts?: { bin?: string; timeoutMs?: number }
 ) {
 	const model = request.model;
 	const effort = museReasoningEffort(request.effort);
-	const firstOutput = await runMuse(cwd, model, effort, buildMusePrompt(prompt));
+	const runOpts: MuseRunOptions = {
+		bin: opts?.bin?.trim() || process.env.HARNESS_MUSE_BIN?.trim() || 'muse',
+		timeoutMs: museTimeoutMsForStep(request.stepId, opts?.timeoutMs)
+	};
+	const firstOutput = await runMuse(cwd, model, effort, buildMusePrompt(prompt), runOpts);
 	try {
 		return { model, costUsd: 0, data: decodeMuseReply(request, firstOutput) };
 	} catch {
@@ -127,7 +197,8 @@ export async function museSubscription(
 			buildMusePrompt(
 				prompt,
 				'Previous output failed JSON schema validation. Return ONLY a valid JSON object matching the exact top-level schema keys.'
-			)
+			),
+			runOpts
 		);
 		return { model, costUsd: 0, data: decodeMuseReply(request, retryOutput) };
 	}

@@ -42,7 +42,8 @@ const NON_FALLBACK_CODES = new Set([
 	'TEST_FACTORY_FAILED',
 	'MODULE_UNIT_TESTS_FAILED',
 	'E_BUDGET_CAP',
-	'E_MODEL_AUTH'
+	'E_MODEL_AUTH',
+	'E_MODEL_NOT_FOUND'
 ]);
 
 const DISABLED_FLAG_VALUES = new Set(['1', 'true']);
@@ -97,7 +98,11 @@ export function emberFallbackReason(
 	if (!emberRung || rungHistory.some((r) => isGeminiModel(r.model))) return undefined;
 	return {
 		fromModel: emberRung.model,
-		reason: isRateLimitError(error) ? 'ember-rate-limited' : 'ember-repairs-exhausted'
+		reason: isRateLimitError(error)
+			? 'ember-rate-limited'
+			: code === 'E_MODEL_TIMEOUT'
+				? 'ember-timed-out'
+				: 'ember-repairs-exhausted'
 	};
 }
 
