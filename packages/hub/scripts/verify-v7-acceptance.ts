@@ -23,6 +23,7 @@ interface CliArgs {
 	deployDoc: string;
 	storageState?: string;
 	cookieEnv?: string;
+	localAuthMock: boolean;
 	json: boolean;
 }
 
@@ -31,21 +32,30 @@ function parseArgs(argv: string[]): CliArgs {
 	let deployDoc = resolve(process.cwd(), 'output/v7-trial/DEPLOY.md');
 	let storageState: string | undefined;
 	let cookieEnv: string | undefined;
+	let localAuthMock = false;
 	let json = false;
 	for (let i = 0; i < argv.length; i += 1) {
 		const arg = argv[i];
 		if (arg === '--deploy-doc' && argv[i + 1]) deployDoc = resolve(process.cwd(), argv[++i]);
 		else if (arg === '--storage-state' && argv[i + 1]) storageState = resolve(process.cwd(), argv[++i]);
 		else if (arg === '--cookie-env' && argv[i + 1]) cookieEnv = argv[++i];
+		else if (arg === '--local-auth-mock') localAuthMock = true;
 		else if (arg === '--json') json = true;
 		else if (!arg.startsWith('-') && !baseUrl) baseUrl = arg;
 	}
 	if (!baseUrl) {
 		throw new Error(
-			'Usage: bun run packages/hub/scripts/verify-v7-acceptance.ts <baseUrl> [--deploy-doc <DEPLOY.md>] [--storage-state <file>] [--cookie-env <ENV_VAR>] [--json]'
+			'Usage: bun run packages/hub/scripts/verify-v7-acceptance.ts <baseUrl> [--deploy-doc <DEPLOY.md>] [--storage-state <file>] [--cookie-env <ENV_VAR>] [--local-auth-mock] [--json]'
 		);
 	}
-	return { baseUrl: normalizeBaseUrl(baseUrl), deployDoc, storageState, cookieEnv, json };
+	const normalized = normalizeBaseUrl(baseUrl);
+	if (localAuthMock) {
+		const host = new URL(normalized).hostname;
+		if (host !== '127.0.0.1' && host !== 'localhost') {
+			throw new Error('--local-auth-mock is only allowed against 127.0.0.1 or localhost');
+		}
+	}
+	return { baseUrl: normalized, deployDoc, storageState, cookieEnv, localAuthMock, json };
 }
 
 async function checkSignedOut401(baseUrl: string): Promise<AcceptanceFailure[]> {
@@ -158,7 +168,8 @@ async function checkViewportLayoutAndButtons(
 async function checkClientNavAndHistory(page: Page, baseUrl: string): Promise<AcceptanceFailure[]> {
 	const failures: AcceptanceFailure[] = [];
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto(`${baseUrl}/preview/tasks`, { waitUntil: 'networkidle' });
+	await page.goto(`${baseUrl}/preview/tasks`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+	await page.waitForTimeout(400);
 	const token = await stampNavigationSentinels(page);
 	const sidebarLinks = await page.locator('nav.sidebar a[href]').evaluateAll((els) =>
 		els.map((el) => ({ href: el.getAttribute('href') ?? '', text: (el.textContent ?? '').trim() }))
@@ -276,13 +287,19 @@ async function checkLiveApi500(context: BrowserContext, baseUrl: string, liveSpe
 	const failures: AcceptanceFailure[] = [];
 	const page = await context.newPage();
 	try {
-		await page.route('**/api/**', (route) =>
-			route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Simulated 500' }) })
-		);
+		await page.route('**/api/**', (route) => {
+			const url = route.request().url();
+			if (url.includes('/api/auth/status')) return route.fallback();
+			return route.fulfill({
+				status: 500,
+				contentType: 'application/json',
+				body: JSON.stringify({ error: 'Simulated 500' })
+			});
+		});
 		for (const spec of liveSpecs) {
 			if (spec.route.includes(':')) continue;
-			await page.goto(`${baseUrl}${spec.route}`, { waitUntil: 'networkidle' });
-			await page.waitForTimeout(200);
+			await page.goto(`${baseUrl}${spec.route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+			await page.waitForTimeout(400);
 			const text = await page.locator('main, [data-page-slot], body').first().innerText();
 			const buttons = await page.locator('button').evaluateAll((els) =>
 				els
@@ -313,14 +330,32 @@ async function runAcceptance(args: CliArgs) {
 			...(args.storageState ? { storageState: args.storageState } : {}),
 			...(Object.keys(extraHTTPHeaders).length ? { extraHTTPHeaders } : {})
 		});
+		if (args.localAuthMock) {
+			await context.route('**/api/auth/status', (route) =>
+				route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						state: 'authenticated',
+						actor: { id: 'actor-trial', name: 'Sam Example', email: 'sam@example.com' },
+						googleClientId: 'trial-client-id'
+					})
+				})
+			);
+			await context.route('**/api/sync/hub-tables', (route) =>
+				route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ syncedAt: Date.now(), tables: {} }) })
+			);
+		}
 		const page = await context.newPage();
-		await page.goto(`${args.baseUrl}/preview`, { waitUntil: 'networkidle' });
+		await page.goto(`${args.baseUrl}/preview/plans`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+		await page.waitForTimeout(400);
 		const signedIn = (await page.locator('[data-part="HubPagesShell"], nav.sidebar, nav.tabbar').count()) > 0;
 		if (signedIn) {
 			failures.push(...(await checkClientNavAndHistory(page, args.baseUrl)));
 			for (const spec of deploySpecs) {
 				if (spec.route.includes(':')) continue;
-				await page.goto(`${args.baseUrl}${spec.route}`, { waitUntil: 'networkidle' });
+				await page.goto(`${args.baseUrl}${spec.route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+				await page.waitForTimeout(400);
 				const bodyText = await page.locator('body').innerText();
 				const bannerIssue = checkSampleDataBanner(spec, bodyText);
 				if (bannerIssue) failures.push(bannerIssue);
