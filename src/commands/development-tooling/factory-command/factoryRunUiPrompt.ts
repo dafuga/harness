@@ -77,9 +77,15 @@ export function partMarkers(
 export function eyeReviewGuidance(id: string, facts: Record<string, unknown>): string {
 	if (id !== 'test-part-and-eye-review') return '';
 	const approved = facts.approvedPlan as { uiWiring?: { slotMaps?: ComponentSlotMap[] } } | undefined;
-	const slots = slotMapPromptSection(approved?.uiWiring?.slotMaps);
+	const directSlotMaps = Array.isArray(facts['slot-maps'])
+		? (facts['slot-maps'] as ComponentSlotMap[])
+		: undefined;
+	const slotMaps = directSlotMaps?.length ? directSlotMaps : approved?.uiWiring?.slotMaps;
+	const slots = slotMapPromptSection(slotMaps);
 	const formRule =
-		'Eye-review rule: compare visual form, layout, hierarchy, spacing, and slot placement with the approved design, NOT the exact sample titles or fixture text. ';
+		'Eye-review rule: compare visual form, layout, hierarchy, spacing, and slot placement with the approved design, NOT the exact sample titles or fixture text. ' +
+		'Precedence rule: the Component Slot Map outranks the approved design picture. Any slot marked OMIT in the slot map was intentionally dropped by the plan and MUST NOT be demanded or reported as missing even if visible in the design picture; every non-OMIT mapped slot MUST be present. ' +
+		'When reporting any failure in visualFailures, include the element CSS selector (e.g. p.ny-card-scope) so OMIT-slot waivers can be verified deterministically.';
 	return slots ? `${formRule}\n${slots}\n` : formRule;
 }
 

@@ -196,6 +196,29 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 	return JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
 }
 
+/** Build the exact final base prompt string sent to a factory step model call. */
+export function buildPaidStepBasePrompt(
+	specName: string,
+	step: Run.FactoryRunStepSpec,
+	request: { prompt: string; outputMode?: string; facts: Record<string, unknown> },
+	model: string,
+	shapeExample?: FactoryJsonValue
+): string {
+	const outputs = step.outputs ?? [];
+	const example = modelShape(specName, step, shapeExample);
+	const hint = shapeHint(example);
+	const fields = stepFields(outputs, model, example);
+	const text = request.outputMode === 'text';
+	const facts = modelFacts(specName, step, request.facts);
+	const uiPrompt = stepPrompt(specName, step.id, request.prompt, request.facts);
+	const promptText = dataModuleStepPrompt(specName, step.id, uiPrompt, request.facts);
+	const prepared = specName === 'UIBuildFactory' ? validatedPreparedTargets(request.facts) : undefined;
+	const boundary = specName === 'UIBuildFactory' ? uiBoundary(step.id, prepared) : '';
+	const markers = specName === 'UIBuildFactory' ? partMarkers(step.id, prepared) : '';
+	const eyeGuide = specName === 'UIBuildFactory' ? eyeReviewGuidance(step.id, request.facts) : '';
+	return `${boundary}${eyeGuide}${markers}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -207,7 +230,6 @@ export function paidStepModel(
 	const model = rung?.model ?? step.ai?.model ?? LUNA;
 	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
 	const example = modelShape(ctx.spec.name, step, shapeExample);
-	const hint = shapeHint(example);
 	return async (
 		request: Pick<
 			Run.FactoryRunModelRequest,
@@ -219,15 +241,7 @@ export function paidStepModel(
 		const fields = stepFields(outputs, model, example);
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
-		const facts = modelFacts(ctx.spec.name, step, request.facts);
-		const uiPrompt = stepPrompt(ctx.spec.name, step.id, request.prompt, request.facts);
-		const promptText = dataModuleStepPrompt(ctx.spec.name, step.id, uiPrompt, request.facts);
-		const prepared =
-			ctx.spec.name === 'UIBuildFactory' ? validatedPreparedTargets(request.facts) : undefined;
-		const boundary = ctx.spec.name === 'UIBuildFactory' ? uiBoundary(step.id, prepared) : '';
-		const markers = ctx.spec.name === 'UIBuildFactory' ? partMarkers(step.id, prepared) : '';
-		const eyeGuide = ctx.spec.name === 'UIBuildFactory' ? eyeReviewGuidance(step.id, request.facts) : '';
-		const basePrompt = `${boundary}${eyeGuide}${markers}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+		const basePrompt = buildPaidStepBasePrompt(ctx.spec.name, step, request, model, shapeExample);
 		const data = await withMuseSchemaRetry(model, text, basePrompt, (prompt) =>
 			callModelOnce(ctx, step, rung, {
 				systemPrompt: request.systemPrompt,
