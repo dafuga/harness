@@ -7,6 +7,7 @@ export type CoverageBinding = {
 	label: string;
 	component: string;
 	prop: string;
+	factory?: string;
 };
 
 type ParsedElement = {
@@ -31,17 +32,11 @@ function attrValue(attrs: string, name: string): string {
 }
 
 function stripTags(html: string): string {
-	return html
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
+	return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function normWord(text: string): string {
-	return text
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, ' ')
-		.trim();
+	return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function extractElements(html: string, tag: 'a' | 'button' | 'section'): ParsedElement[] {
@@ -66,18 +61,7 @@ function extractElements(html: string, tag: 'a' | 'button' | 'section'): ParsedE
 			stripTags(inner).slice(0, 60) ||
 			id;
 		index += 1;
-		out.push({
-			tag,
-			attrs,
-			id,
-			classes,
-			href,
-			ariaLabelledBy,
-			label,
-			index,
-			start: m.index,
-			end: m.index + m[0].length
-		});
+		out.push({ tag, attrs, id, classes, href, ariaLabelledBy, label, index, start: m.index, end: m.index + m[0].length });
 	}
 	return out;
 }
@@ -149,12 +133,35 @@ function isSectionCovered(
 	return false;
 }
 
+const DETAIL_PAGE_RE = /(?:Detail|DetailPage)$/i;
+
+function selectorMatchesHtml(selector: string, html: string, isField: boolean): boolean {
+	for (const rawAlt of selector.split(',')) {
+		const alt = rawAlt.trim();
+		if (!alt) continue;
+		const ids = [...alt.matchAll(/#([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
+		const classes = [...alt.matchAll(/\.([A-Za-z0-9_-]+)/g)]
+			.map((m) => m[1])
+			.filter((c) => !(isField && c.startsWith('ny-')));
+		const idsOk = ids.every((id) => new RegExp(`\\bid\\s*=\\s*["']${id}["']`, 'i').test(html));
+		const clsOk = classes.every((c) =>
+			new RegExp(`\\bclass\\s*=\\s*["'][^"']*\\b${c}\\b`, 'i').test(html)
+		);
+		const tagMatch = /(?:^|[\s>+~])(a|button|section|h[1-6])\b/i.exec(alt.split(/[\s>+~]+/).pop() ?? alt);
+		const tagOk = !tagMatch || new RegExp(`<${tagMatch[1]}\\b`, 'i').test(html);
+		if (idsOk && clsOk && tagOk) return true;
+	}
+	return false;
+}
+
 /**
- * Refuse page plans where visible design links, tabs, buttons, or sections are neither
- * bound in `bindings` nor explicitly marked static (`data-static` / `data-wiring="static"`).
+ * Refuse page plans where:
+ * 1. Visible design links, tabs, buttons, or sections have no binding or `data-static`.
+ * 2. A route/action/field binding matches no visible element in the design HTML (phantom binding).
+ * 3. A detail page binds `PageHeading.title` to `ui-local` instead of the record's read operation.
  */
 export function designCoverageIssues(
-	_target: string,
+	target: string,
 	kind: 'page' | 'component',
 	design: readonly UiWiringDesignViewport[],
 	bindings: readonly CoverageBinding[]
@@ -176,18 +183,30 @@ export function designCoverageIssues(
 		for (const el of extractElements(vp.html, tag)) {
 			if (!isInteractiveCovered(el, sections, bindings)) {
 				const desc = el.label || el.id || el.href || tag;
-				pushUnique(
-					`Unbound design <${tag}> "${desc}" (add a route/action binding or mark data-static)`
-				);
+				pushUnique(`Unbound design <${tag}> "${desc}" (add a route/action binding or mark data-static)`);
 			}
 		}
 	}
-
 	for (const sec of sections) {
 		if (!isSectionCovered(sec, sections.length, bindings)) {
 			const desc = sec.label || sec.id || `section #${sec.index}`;
+			pushUnique(`Unbound design <section> "${desc}" (add a field binding or mark data-static)`);
+		}
+	}
+	for (const b of bindings) {
+		if (
+			DETAIL_PAGE_RE.test(target.trim()) &&
+			/PageHeading\.svelte$/i.test(b.component) &&
+			b.prop === 'title' &&
+			b.factory === 'ui-local'
+		) {
 			pushUnique(
-				`Unbound design <section> "${desc}" (add a field binding or mark data-static)`
+				`Detail page ${target} PageHeading.title must bind to the record's read operation (e.g. project.name / part.name), not ui-local`
+			);
+		}
+		if (!selectorMatchesHtml(b.selector, vp.html, b.kind === 'field')) {
+			pushUnique(
+				`Phantom binding ${b.kind} "${b.selector}" (${b.label}) matches no visible element in the design HTML; remove it`
 			);
 		}
 	}

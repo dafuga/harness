@@ -62,3 +62,16 @@ test('skips component targets', () => {
 	const html = `<header><a href="/home">Home</a><button>Menu</button></header>`;
 	expect(designCoverageIssues('HubPagesShell', 'component', vp(html), [])).toEqual([]);
 });
+
+test('refuses phantom bindings absent from design HTML and ui-local title on detail pages', () => {
+	const html = `<main><a id="pg-projects" href="/projects">Projects</a><h1>Harbor Console</h1><section class="card"></section></main>`;
+	const bindings: CoverageBinding[] = [
+		{ kind: 'route', selector: 'a#pg-projects', label: 'Projects', component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte', prop: 'projects', factory: 'route' },
+		{ kind: 'field', selector: 'main .ny-project', label: 'Project', component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte', prop: 'project', factory: 'ReadProject' },
+		{ kind: 'field', selector: 'main h1, h1#ny-title, h1', label: 'PageHeading', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'title', factory: 'ui-local' },
+		{ kind: 'action', selector: 'button#pg-change-history', label: 'Change history', component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte', prop: 'changeHistory', factory: 'ui-local' }
+	];
+	const issues = designCoverageIssues('HubProjectDetailPage', 'page', vp(html), bindings);
+	expect(issues.some((i) => i.includes('Phantom binding action "button#pg-change-history"'))).toBe(true);
+	expect(issues.some((i) => i.includes('Detail page HubProjectDetailPage PageHeading.title'))).toBe(true);
+});
