@@ -6,14 +6,14 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
+import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import {
 	requireUiPartTransport,
 	uiPartTransportFail,
 	uiPartTransportQuoted,
 	uiPartTransportSha256,
 	UI_PART_REMOTE_RUNNER,
-	UI_PART_REMOTE_STAGE_ROOT,
-	UI_PART_TRANSPORT_HOST
+	UI_PART_REMOTE_STAGE_ROOT
 } from './factoryRunUiPartTransport';
 import {
 	checkUiPartCommandCommit,
@@ -161,18 +161,19 @@ export function buildSingleSshSpec(
 		`exit $rc`
 	].join('\n');
 
+	const host = resolveUiPartTransportHost();
 	const argv = [
 		'tracker',
 		'host-work',
 		'ssh',
-		UI_PART_TRANSPORT_HOST,
+		host,
 		'--',
 		'ssh',
 		'-o',
 		'BatchMode=yes',
 		'-o',
 		'ConnectTimeout=5',
-		UI_PART_TRANSPORT_HOST,
+		host,
 		`/bin/bash -c ${quoted(remoteScript)}`
 	];
 	const pushStep = plan.steps.find((s) => s.id === 'push-plan-commit');

@@ -1,72 +1,214 @@
+import { spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
-import { homedir, hostname } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const DEFAULT_UI_PART_HOST = 'remote-builder';
+export const NEUTRAL_TEST_UI_PART_HOST = 'test-render-worker';
+const DISALLOWED_DEFAULT_NAMES = new Set(['remote-builder', 'localhost', '127.0.0.1']);
 const HOST_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/;
+const TESTER_ROLES = new Set(['spoke', 'runner']);
+const PRIMARY_ROLES = new Set(['hub', 'primary']);
 
 function validHostToken(value: unknown): string | undefined {
 	return typeof value === 'string' && HOST_TOKEN_RE.test(value.trim()) ? value.trim() : undefined;
 }
 
-function readConfiguredHostFromDisk(): string | undefined {
-	try {
-		const hostCfg = join(homedir(), '.config', 'harness', 'ui-render-host.json');
-		const st = lstatSync(hostCfg, { throwIfNoEntry: false });
-		if (st?.isFile()) {
-			const parsed = JSON.parse(readFileSync(hostCfg, 'utf8')) as { host?: unknown };
-			const host = validHostToken(parsed?.host);
-			if (host) return host;
-		}
-	} catch {
-		/* fall through */
-	}
-	try {
-		const trackerCfg = join(homedir(), '.config', 'harness', 'tracker.json');
-		const st = lstatSync(trackerCfg, { throwIfNoEntry: false });
-		if (st?.isFile()) {
-			const parsed = JSON.parse(readFileSync(trackerCfg, 'utf8')) as { uiRenderHost?: unknown };
-			const host = validHostToken(parsed?.uiRenderHost);
-			if (host) return host;
-		}
-	} catch {
-		/* fall through */
-	}
-	return undefined;
+export type LocalTrackerProfile = {
+	node?: string;
+	role?: string;
+	uiRenderHost?: string;
+};
+
+export type TrackerMachineEntry = {
+	node: string;
+	role?: string;
+	status?: string;
+};
+
+export type UiPartHostDeps = {
+	listTrackerMachines?: () => TrackerMachineEntry[] | undefined;
+};
+
+let cachedTrackerMachines: TrackerMachineEntry[] | null | undefined;
+
+export function resetTrackerMachinesCacheForTests(): void {
+	cachedTrackerMachines = undefined;
 }
 
-/** Resolve the configured remote UI render host (env -> local config -> neutral default). */
+function listTrackerMachines(): TrackerMachineEntry[] | undefined {
+	if (cachedTrackerMachines !== undefined) return cachedTrackerMachines ?? undefined;
+	try {
+		const res = spawnSync('tracker', ['machines', '--json'], { encoding: 'utf8', timeout: 5_000 });
+		if (res.status !== 0 || !res.stdout) return (cachedTrackerMachines = null), undefined;
+		const parsed: unknown = JSON.parse(res.stdout);
+		if (!Array.isArray(parsed)) return (cachedTrackerMachines = null), undefined;
+		const entries: TrackerMachineEntry[] = [];
+		for (const item of parsed) {
+			if (!item || typeof item !== 'object') continue;
+			const rec = item as Record<string, unknown>;
+			const node = validHostToken(rec['node']);
+			if (!node) continue;
+			entries.push({
+				node,
+				role: typeof rec['role'] === 'string' ? rec['role'].trim() : undefined,
+				status: typeof rec['status'] === 'string' ? rec['status'].trim() : undefined
+			});
+		}
+		return (cachedTrackerMachines = entries);
+	} catch {
+		return (cachedTrackerMachines = null), undefined;
+	}
+}
+
+function readPlainJson(filePath: string): Record<string, unknown> | undefined {
+	try {
+		const st = lstatSync(filePath, { throwIfNoEntry: false });
+		if (!st || !st.isFile() || st.isSymbolicLink()) return undefined;
+		const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
+		return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+			? (parsed as Record<string, unknown>)
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+export function readLocalTrackerProfile(): LocalTrackerProfile | undefined {
+	let filePath: string;
+	try {
+		filePath = join(homedir(), '.config', 'harness', 'tracker.json');
+	} catch {
+		return undefined;
+	}
+	const raw = readPlainJson(filePath);
+	if (!raw) return undefined;
+	return {
+		node: validHostToken(raw.node),
+		role: typeof raw.role === 'string' ? raw.role.trim() : undefined,
+		uiRenderHost: validHostToken(raw.uiRenderHost)
+	};
+}
+
+function readConfiguredRenderHostFromDisk(profile?: LocalTrackerProfile): string | undefined {
+	let filePath: string | undefined;
+	try {
+		filePath = join(homedir(), '.config', 'harness', 'ui-render-host.json');
+	} catch {
+		filePath = undefined;
+	}
+	const dedicated = filePath ? readPlainJson(filePath) : undefined;
+	const fromDedicated = validHostToken(dedicated?.host);
+	if (fromDedicated) return fromDedicated;
+	return profile?.uiRenderHost;
+}
+
+function failHost(message: string): never {
+	throw Object.assign(new Error(message), { code: 'UI_PART_TRANSPORT_FAILED' });
+}
+
+function isKnownHostWorkTarget(target: string, machines: TrackerMachineEntry[]): boolean {
+	const entry = machines.find((m) => m.node === target);
+	if (!entry) return false;
+	if (entry.role && PRIMARY_ROLES.has(entry.role.toLowerCase())) return false;
+	return true;
+}
+
+/**
+ * Resolve the transport TARGET host.
+ * - Outside Vitest, requires explicit configuration (HARNESS_UI_REMOTE_HOST,
+ *   ~/.config/harness/ui-render-host.json, or uiRenderHost in tracker.json).
+ * - Never returns a made-up default in live mode, never targets the local hub,
+ *   and verifies the target is a known non-primary tracker host-work target.
+ */
 export function resolveUiPartTransportHost(
-	env: Record<string, string | undefined> = process.env
+	env: Record<string, string | undefined> = process.env,
+	deps?: UiPartHostDeps
 ): string {
+	const profile = readLocalTrackerProfile();
 	const fromEnv = validHostToken(env['HARNESS_UI_REMOTE_HOST']);
-	if (fromEnv) return fromEnv;
-	if (env['VITEST'] === 'true') return DEFAULT_UI_PART_HOST;
-	return readConfiguredHostFromDisk() ?? DEFAULT_UI_PART_HOST;
+	const fromDisk = readConfiguredRenderHostFromDisk(profile);
+	const inVitest = env['VITEST'] === 'true';
+	const candidate = fromEnv ?? fromDisk ?? (inVitest && !deps?.listTrackerMachines ? NEUTRAL_TEST_UI_PART_HOST : undefined);
+	if (!candidate) {
+		failHost(
+			'UI render host is not configured; set uiRenderHost in ~/.config/harness/tracker.json (or host in ~/.config/harness/ui-render-host.json) or pass HARNESS_UI_REMOTE_HOST'
+		);
+	}
+	if (DISALLOWED_DEFAULT_NAMES.has(candidate.toLowerCase())) {
+		failHost(`Invalid UI render host target: "${candidate}"`);
+	}
+	if (profile?.role && PRIMARY_ROLES.has(profile.role.toLowerCase()) && profile.node && candidate === profile.node) {
+		failHost(`Transport target "${candidate}" cannot be the local hub host`);
+	}
+	if (!inVitest || deps?.listTrackerMachines) {
+		const machines = (deps?.listTrackerMachines ?? listTrackerMachines)();
+		if (!machines) {
+			failHost(`Cannot verify transport target "${candidate}" against tracker machines`);
+		}
+		if (!isKnownHostWorkTarget(candidate, machines)) {
+			failHost(`Transport target "${candidate}" is not a known tracker host-work target`);
+		}
+	}
+	return candidate;
 }
 
-/** Only the local machine profile identifies the render worker. A missing profile
- * permits the configured render hostname, but an invalid or conflicting profile never does. */
-export function isUiPartTesterHost(
-	env: Record<string, string | undefined> = process.env
-): boolean {
-	const expectedHost = resolveUiPartTransportHost(env);
+/** Non-throwing reader for module-level defaults; live execution still calls resolveUiPartTransportHost. */
+export function resolveUiPartTransportHostOrEmpty(
+	env: Record<string, string | undefined> = process.env,
+	deps?: UiPartHostDeps
+): string {
 	try {
-		const path = join(homedir(), '.config', 'harness', 'tracker.json');
-		const profile = lstatSync(path, { throwIfNoEntry: false });
-		if (!profile) {
-			const escaped = expectedHost.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			return new RegExp(`^${escaped}(?:\\.|$)`, 'i').test(hostname());
-		}
-		if (!profile.isFile()) return false;
-		const config: unknown = JSON.parse(readFileSync(path, 'utf8'));
-		return (
-			typeof config === 'object' &&
-			config !== null &&
-			'node' in config &&
-			config.node === expectedHost
-		);
+		return resolveUiPartTransportHost(env, deps);
 	} catch {
+		return '';
+	}
+}
+
+/**
+ * Verified local node name when this machine is a valid UI part tester host.
+ * NEVER depends on any environment variable or os.hostname().
+ * Requires a valid, non-conflicting local ~/.config/harness/tracker.json with
+ * role === "spoke" | "runner" (never "hub"/"primary"), a real node name (never
+ * a neutral default), and if a render host is configured on disk, node MUST match it.
+ */
+export function localUiPartTesterHost(): string | undefined {
+	const profile = readLocalTrackerProfile();
+	if (!profile || !profile.node || !profile.role) return undefined;
+	if (!TESTER_ROLES.has(profile.role.toLowerCase())) return undefined;
+	if (DISALLOWED_DEFAULT_NAMES.has(profile.node.toLowerCase())) return undefined;
+	const configured = readConfiguredRenderHostFromDisk(profile);
+	if (configured && configured !== profile.node) return undefined;
+	return profile.node;
+}
+
+/** "Am I the test computer?" — strictly profile-based, never env-driven. */
+export function isUiPartTesterHost(): boolean {
+	return localUiPartTesterHost() !== undefined;
+}
+
+/**
+ * Verify that a screenshot proof's capturedHost is a legitimate remote render host.
+ * Preserves acceptance of existing receipts captured on any known non-primary tracker
+ * runner while failing closed on primary/hub hosts, neutral defaults, or unknown hosts.
+ */
+export function isAllowedUiScreenshotHost(
+	capturedHost: string,
+	env: Record<string, string | undefined> = process.env,
+	deps?: UiPartHostDeps
+): boolean {
+	const token = validHostToken(capturedHost);
+	if (!token || DISALLOWED_DEFAULT_NAMES.has(token.toLowerCase())) return false;
+	const profile = readLocalTrackerProfile();
+	if (profile?.role && PRIMARY_ROLES.has(profile.role.toLowerCase()) && profile.node && token === profile.node) {
 		return false;
 	}
+	const inVitest = env['VITEST'] === 'true';
+	if (inVitest && !deps?.listTrackerMachines) {
+		const envHost = validHostToken(env['HARNESS_UI_REMOTE_HOST']);
+		return token === NEUTRAL_TEST_UI_PART_HOST || (Boolean(envHost) && token === envHost);
+	}
+	const configured = resolveUiPartTransportHostOrEmpty(env, deps);
+	if (configured && token === configured) return true;
+	const machines = (deps?.listTrackerMachines ?? listTrackerMachines)();
+	return Boolean(machines && isKnownHostWorkTarget(token, machines));
 }

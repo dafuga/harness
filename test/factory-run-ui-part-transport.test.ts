@@ -42,7 +42,7 @@ test('verifyUiPartProof recomputes deterministic proof hashes', () => {
 	const codeSha256 = digestOf(input['ui-part-code']);
 	expect(manifest).toMatchObject({
 		version: 1,
-		host: 'remote-builder',
+		host: 'test-render-worker',
 		runId: 'part-' + codeSha256.slice(0, 12),
 		part: 'Header',
 		target: transportTarget,

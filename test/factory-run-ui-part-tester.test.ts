@@ -81,7 +81,8 @@ beforeEach(async () => {
 	out = join(root, 'run');
 	mkdirSync(out);
 	modules.clear();
-	host.mockReturnValue('remote-builder.local');
+	configureTestProfile(root);
+	host.mockReturnValue('test-render-worker.local');
 	vi.stubGlobal('Bun', { build });
 	build.mockImplementation(async ({ entrypoints }: { entrypoints: string[] }) => ({
 		success: true,
@@ -213,9 +214,12 @@ test.each([
 });
 
 test('refuses symlinked target ancestors and execution on the primary Mac', async () => {
-	host.mockReturnValue('primary-dev-host');
+	writeFileSync(
+		join(root, 'profile', '.config', 'harness', 'tracker.json'),
+		JSON.stringify({ node: 'primary-dev-host', role: 'hub' })
+	);
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
-	host.mockReturnValue('remote-builder');
+	configureTestProfile(root);
 	symlinkSync(out, join(root, 'packages'));
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(launch).not.toHaveBeenCalled();
@@ -401,12 +405,18 @@ test('classifies direct tester failures into finite secret-safe stages with reme
 	await expectStage({ ...valid, 'judge-rows': [] }, 'proof', out);
 	await expectStage({ ...valid, target: footer.path }, 'input', out);
 	await expectStage(valid, 'input', undefined);
-	host.mockReturnValue('primary-dev-host');
+	writeFileSync(
+		join(root, 'profile', '.config', 'harness', 'tracker.json'),
+		JSON.stringify({ node: 'primary-dev-host', role: 'hub' })
+	);
 	await expectStage(valid, 'host', out);
 });
 
 test('classifies transport failures into finite secret-safe stages without leaking raw errors', async () => {
-	host.mockReturnValue('primary-dev-host');
+	writeFileSync(
+		join(root, 'profile', '.config', 'harness', 'tracker.json'),
+		JSON.stringify({ node: 'primary-dev-host', role: 'hub' })
+	);
 	const secret = 'Bearer secret-transport-token-1234567890';
 	const bag = boundBag();
 	const runTransport = async (

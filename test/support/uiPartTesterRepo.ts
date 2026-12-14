@@ -29,5 +29,8 @@ export function pinUiPartTestRepo(root: string) {
 export function configureTestProfile(root: string) {
 	const profile = join(root, 'profile', '.config', 'harness');
 	mkdirSync(profile, { recursive: true });
-	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'remote-builder' }));
+	writeFileSync(
+		join(profile, 'tracker.json'),
+		JSON.stringify({ node: 'test-render-worker', role: 'spoke', uiRenderHost: 'test-render-worker' })
+	);
 }

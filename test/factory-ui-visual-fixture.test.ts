@@ -9,8 +9,10 @@ const { load, select } = vi.hoisted(() => ({ load: vi.fn(), select: vi.fn() }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
 	loadChromium: load
 }));
-vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', () => ({
-	isUiPartTesterHost: () => true
+vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiPartHost', async (orig) => ({
+	...(await orig<object>()),
+	isUiPartTesterHost: () => true,
+	localUiPartTesterHost: () => 'test-render-worker'
 }));
 vi.mock('../src/commands/development-tooling/factory-command/factoryRunUiVisualFixture', () => ({
 	uiVisualFixtureProps: select
@@ -86,7 +88,7 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 				targetKind: 'component',
 				viewport: ['desktop', 'tablet', 'phone'][i],
 				state: 'default',
-				capturedHost: 'remote-builder',
+				capturedHost: 'test-render-worker',
 				capturedAt: expect.stringMatching(/^\d{4}-/),
 				buildId: expect.stringMatching(/^ui-build:/),
 				projectId: expect.any(String),

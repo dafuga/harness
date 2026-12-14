@@ -17,13 +17,13 @@ import {
 import { basename, dirname, join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { isTrackerTransientError, runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
+import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import {
 	isUiPartTransportRecord,
 	requireUiPartTransport,
 	uiPartTransportDigest,
 	uiPartTransportSha256,
-	UI_PART_REMOTE_RUNNER,
-	UI_PART_TRANSPORT_HOST
+	UI_PART_REMOTE_RUNNER
 } from './factoryRunUiPartTransport';
 import { disposeUiPartStage, stageUiPartBundle } from './factoryRunUiPartTransportPlan';
 import {
@@ -58,7 +58,7 @@ export type UiPartCommand = (
 ) => Promise<{ code: number; stdout: Buffer; stderr: string }>;
 
 function checkArgv(argv: string[]) {
-	const prefix = ['tracker', 'host-work', 'ssh', UI_PART_TRANSPORT_HOST, '--'];
+	const prefix = ['tracker', 'host-work', 'ssh', resolveUiPartTransportHost(), '--'];
 	requireTransport(Array.isArray(argv), 'Transport argv refused');
 	requireTransport(
 		prefix.every((value, index) => argv[index] === value),

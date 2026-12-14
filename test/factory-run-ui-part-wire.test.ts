@@ -81,7 +81,7 @@ test('primary bound tester routes over remote transport and copies verified proo
 	expect(tester.mock.calls[0]?.[1]).toMatchObject({
 		planPath: 'output/build-plans/pages/HubTasksPage/plan.json'
 	});
-	expect(calls.map((argv) => argv[3])).toEqual(Array(6).fill('remote-builder'));
+	expect(calls.map((argv) => argv[3])).toEqual(Array(6).fill('test-render-worker'));
 	const shots = result.screenshots as { path: string; sha256: string }[];
 	expect(shots).toHaveLength(2);
 	for (const shot of shots) {
@@ -194,7 +194,7 @@ test('remote stage refuses non-render hosts, keys and wrong CLI pins', async () 
 test('tracker runner pins argv host, refuses delete flags, spawns without a shell', async () => {
 	const exec = vi.fn(async () => ({ code: 0, stdout: Buffer.from('done'), stderr: '' }));
 	const run = createTrackerUiPartRunner({ command: exec, env: { TRACKER_RUN_ID: '4127' } });
-	const good = ['tracker', 'host-work', 'ssh', 'remote-builder', '--', 'true'];
+	const good = ['tracker', 'host-work', 'ssh', 'test-render-worker', '--', 'true'];
 	await expect(run(good)).resolves.toEqual({ exitCode: 0, stdout: 'done', stderr: '' });
 	expect(exec).toHaveBeenCalledWith(
 		'tracker',
@@ -211,7 +211,7 @@ test('tracker runner pins argv host, refuses delete flags, spawns without a shel
 });
 
 test('tracker runner requires positive integer TRACKER_RUN_ID and forwards only it, not unrelated credentials', async () => {
-	const good = ['tracker', 'host-work', 'ssh', 'remote-builder', '--', 'true'];
+	const good = ['tracker', 'host-work', 'ssh', 'test-render-worker', '--', 'true'];
 	const exec = vi.fn(async () => ({ code: 0, stdout: Buffer.from(''), stderr: '' }));
 	for (const bad of [undefined, '', '0', '-4', 'abc', '4127.5', ' 4127 ']) {
 		const run = createTrackerUiPartRunner({ command: exec, env: { TRACKER_RUN_ID: bad } });

@@ -3,13 +3,13 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
+import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import {
 	isUiPartTransportRecord,
 	requireUiPartTransport,
 	uiPartTransportDigest,
 	uiPartTransportFail,
-	uiPartTransportSha256,
-	UI_PART_TRANSPORT_HOST
+	uiPartTransportSha256
 } from './factoryRunUiPartTransport';
 import {
 	checkUiPartTransportLocalRepoRoot,
@@ -31,15 +31,16 @@ const isRecord: typeof isUiPartTransportRecord = isUiPartTransportRecord;
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
 function checkPlan(plan: UiPartTransportPlan) {
+	const host = resolveUiPartTransportHost();
 	requireTransport(isRecord(plan), 'Transport plan is not an object');
-	requireTransport(plan.manifest?.host === UI_PART_TRANSPORT_HOST, 'Transport host refused');
+	requireTransport(plan.manifest?.host === host, 'Transport host refused');
 	requireTransport(digest.test(String(plan.manifest?.codeSha256)), 'Transport manifest refused');
 	checkUiPartTransportStageDir(plan.stageDir);
 	checkUiPartTransportLocalRepoRoot(plan.localRepoRoot);
 	checkUiPartTransportRepoDir(plan.remoteRepoDir);
 	requireTransport(Array.isArray(plan.steps) && plan.steps.length === 6, 'Transport steps refused');
 	for (const step of plan.steps) {
-		const prefix = ['tracker', 'host-work', 'ssh', UI_PART_TRANSPORT_HOST, '--'];
+		const prefix = ['tracker', 'host-work', 'ssh', host, '--'];
 		requireTransport(
 			Array.isArray(step.argv) && prefix.every((value, index) => step.argv[index] === value),
 			'Transport argv host refused'

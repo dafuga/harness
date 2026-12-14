@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { basename, resolve, join, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import {
 	requireUiPartTransport,
 	uiPartTransportQuoted,
@@ -20,8 +21,7 @@ import {
 	verifyUiPartProof,
 	UI_PART_DEFAULT_REMOTE_REPO_DIR,
 	UI_PART_REMOTE_RUNNER,
-	UI_PART_REMOTE_STAGE_ROOT,
-	UI_PART_TRANSPORT_HOST
+	UI_PART_REMOTE_STAGE_ROOT
 } from './factoryRunUiPartTransport';
 import type {
 	UiPartTransportInput,
@@ -37,15 +37,15 @@ const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 const remoteStage = (manifest: UiPartTransportManifest, attemptId?: string) =>
 	`${UI_PART_REMOTE_STAGE_ROOT}/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
 
-const hostWork = (command: string[]) => [
+const hostWork = (host: string, command: string[]) => [
 	'tracker',
 	'host-work',
 	'ssh',
-	UI_PART_TRANSPORT_HOST,
+	host,
 	'--',
 	...command
 ];
-const ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', UI_PART_TRANSPORT_HOST];
+const sshFor = (host: string) => ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', host];
 const scp = ['scp', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
 
 /** Build the fixed argv sequence. Pure: validates tokens, spawns nothing. */
@@ -59,6 +59,8 @@ export function buildUiPartTransportPlan(
 		attemptId?: string;
 	}
 ): UiPartTransportPlan {
+	const host = resolveUiPartTransportHost();
+	const ssh = sshFor(host);
 	const manifest = verifyUiPartProof(input);
 	const stageDir = checkUiPartTransportStageDir(options.stageDir);
 	const localRepoRoot = checkUiPartTransportLocalRepoRoot(options.localRepoRoot ?? process.cwd());
@@ -94,7 +96,7 @@ export function buildUiPartTransportPlan(
 		'--no-verify',
 		'--receive-pack=git -c core.hooksPath=/dev/null receive-pack',
 		'--',
-		`${UI_PART_TRANSPORT_HOST}:${remoteRepoDir}`,
+		`${host}:${remoteRepoDir}`,
 		`${manifest.planCommit}:${planRef}`
 	];
 	const remoteRun =
@@ -104,32 +106,32 @@ export function buildUiPartTransportPlan(
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
 	const cleanup = `(git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null show-ref --verify --quiet ${quoted(planRef)} && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} || true) && rm -rf -- ${homeStage}`;
 	const steps: UiPartTransportStep[] = [
-		{ id: 'mkdir-remote', argv: hostWork([...ssh, mkdirCmd]) },
-		{ id: 'push-plan-commit', argv: hostWork(pushPlan) },
+		{ id: 'mkdir-remote', argv: hostWork(host, [...ssh, mkdirCmd]) },
+		{ id: 'push-plan-commit', argv: hostWork(host, pushPlan) },
 		{
 			id: 'push-bundle',
-			argv: hostWork([
+			argv: hostWork(host, [
 				...scp,
 				join(stageDir, 'bundle.json'),
 				join(stageDir, 'manifest.json'),
 				join(stageDir, 'request.json'),
 				join(stageDir, 'transfer.json'),
-				`${UI_PART_TRANSPORT_HOST}:${stage}/`
+				`${host}:${stage}/`
 			])
 		},
-		{ id: 'run-remote', argv: hostWork([...ssh, remoteRun]) },
+		{ id: 'run-remote', argv: hostWork(host, [...ssh, remoteRun]) },
 		{
 			id: 'fetch-result',
-			argv: hostWork([
+			argv: hostWork(host, [
 				'rsync',
 				'-rt',
 				'-e',
 				'ssh -o BatchMode=yes -o ConnectTimeout=5',
-				`${UI_PART_TRANSPORT_HOST}:${stage}/out/`,
+				`${host}:${stage}/out/`,
 				join(stageDir, 'returned') + sep
 			])
 		},
-		{ id: 'cleanup-remote', argv: hostWork([...ssh, cleanup]) }
+		{ id: 'cleanup-remote', argv: hostWork(host, [...ssh, cleanup]) }
 	];
 	return { manifest, stageDir, localRepoRoot, remoteRepoDir, steps };
 }

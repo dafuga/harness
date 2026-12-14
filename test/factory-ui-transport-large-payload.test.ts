@@ -65,7 +65,7 @@ describe('UI part transport large payload (5 MB) + unique remote dir per try', (
 		try {
 			const pushStep = staged.plan.steps.find((s) => s.id === 'push-bundle')!;
 			const remoteDest = pushStep.argv.at(-1)!;
-			const relStage = remoteDest.replace(/^remote-builder:/, '').replace(/\/$/, '');
+			const relStage = remoteDest.replace(/^test-render-worker:/, '').replace(/\/$/, '');
 			const fakeRemoteStage = join(fakeHome, relStage);
 			mkdirSync(fakeRemoteStage, { recursive: true });
 			for (const name of ['bundle.json', 'manifest.json', 'request.json', 'transfer.json']) {

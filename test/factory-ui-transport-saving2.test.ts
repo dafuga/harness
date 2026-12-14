@@ -88,7 +88,7 @@ describe('Saving 2: skip push-plan-commit when present, strict exact-folder clea
 
 		const runner: UiPartTransportRunner = async (argv) => {
 			// Verify every command stays under tracker host-work ssh remote-builder --
-			expect(argv.slice(0, 5)).toEqual(['tracker', 'host-work', 'ssh', 'remote-builder', '--']);
+			expect(argv.slice(0, 5)).toEqual(['tracker', 'host-work', 'ssh', 'test-render-worker', '--']);
 			expect(argv).not.toContain('--delete');
 			expect(argv).not.toContain('--relative');
 			const cmd = argv.at(-1)!;
@@ -170,7 +170,7 @@ describe('Saving 2: skip push-plan-commit when present, strict exact-folder clea
 			expect(readFileSync(siblingB, 'utf8')).toBe('must-survive-b');
 			expect(readFileSync(siblingOther, 'utf8')).toBe('must-survive-other');
 			// Only this try's stage folder was removed
-			const relStage = staged.plan.steps[2].argv.at(-1)!.replace(/^remote-builder:/, '').replace(/\/$/, '');
+			const relStage = staged.plan.steps[2].argv.at(-1)!.replace(/^test-render-worker:/, '').replace(/\/$/, '');
 			expect(existsSync(join(fakeHome, relStage))).toBe(false);
 		} finally {
 			disposeUiPartStage(staged.stageDir);

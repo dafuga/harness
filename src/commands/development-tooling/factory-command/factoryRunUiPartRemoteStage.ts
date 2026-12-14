@@ -5,6 +5,7 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { localUiPartTesterHost } from './factoryRunUiPartHost';
 import {
 	isUiPartTransportRecord,
 	requireUiPartTransport,
@@ -99,7 +100,8 @@ function checkStageDir(stageDir: string, runId: string, attemptId?: string): str
 
 function checkManifest(raw: Record<string, unknown>, runId: string): UiPartTransportManifest {
 	requireRemote(raw['version'] === 1, 'Manifest version refused');
-	requireRemote(raw['host'] === UI_PART_TRANSPORT_HOST, 'Manifest host refused');
+	const expectedHost = localUiPartTesterHost() ?? UI_PART_TRANSPORT_HOST;
+	requireRemote(Boolean(expectedHost) && raw['host'] === expectedHost, 'Manifest host refused');
 	requireRemote(raw['runId'] === runId, 'Manifest run id mismatch');
 	requireRemote(Array.isArray(raw['files']) && raw['files'].length > 0, 'Manifest files refused');
 	return raw as unknown as UiPartTransportManifest;

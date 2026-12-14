@@ -11,7 +11,7 @@ import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
-import { isUiPartTesterHost } from './factoryRunUiPartHost';
+import { isUiPartTesterHost, localUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 import { addReusedPlanModules } from './factoryRunUiReusedModules';
 import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
@@ -276,7 +276,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 			const screenshots = batchShots.flatMap(({ state: st, shots }) =>
 				saveUiPart(outDir, shots, {
 					...input.proof, state: st, buildId, projectId,
-					capturedAt: new Date().toISOString(), capturedHost: UI_SCREENSHOT_HOST
+					capturedAt: new Date().toISOString(), capturedHost: localUiPartTesterHost() || UI_SCREENSHOT_HOST
 				})
 			);
 			return { ok: true, passed: true, ...input.proof, screenshots };
@@ -294,7 +294,7 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		stage = 'proof';
 		const screenshots = saveUiPart(outDir, shots, {
 			...input.proof, state, buildId, projectId,
-			capturedAt: new Date().toISOString(), capturedHost: UI_SCREENSHOT_HOST
+			capturedAt: new Date().toISOString(), capturedHost: localUiPartTesterHost() || UI_SCREENSHOT_HOST
 		});
 		return { ok: true, passed: true, ...input.proof, screenshots };
 	} catch (error) {

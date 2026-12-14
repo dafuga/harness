@@ -7,6 +7,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
+import { isAllowedUiScreenshotHost } from './factoryRunUiPartHost';
 import {
 	UI_SCREENSHOT_HOST,
 	UI_SCREENSHOT_VIEWPORTS,
@@ -78,7 +79,7 @@ function metaMatches(record: UiScreenshotRecord, ctx: CheckCtx) {
 		record.buildId === expected.buildId &&
 		record.projectId === expected.projectId &&
 		record.targetKind === uiScreenshotTargetKind(expected.target) &&
-		record.capturedHost === UI_SCREENSHOT_HOST &&
+		isAllowedUiScreenshotHost(record.capturedHost) &&
 		record.width === viewport.width &&
 		record.height === viewport.height
 	);
