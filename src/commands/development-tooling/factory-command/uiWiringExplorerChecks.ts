@@ -68,11 +68,44 @@ function ownRouteFor(target: string): string | undefined {
 	return EXPLORER_OWN_ROUTE[target.trim().toLowerCase()];
 }
 
+function fragmentReferencesProjectId(fragment: AST.Fragment): boolean {
+	let found = false;
+	const walkExpr = (node: unknown) => {
+		if (found || !node || typeof node !== 'object') return;
+		if (Array.isArray(node)) {
+			for (const item of node) walkExpr(item);
+			return;
+		}
+		const rec = node as Record<string, unknown>;
+		if (rec.type === 'Identifier' && rec.name === 'projectId') {
+			found = true;
+			return;
+		}
+		if (
+			rec.type === 'MemberExpression' &&
+			!rec.computed &&
+			rec.property &&
+			typeof rec.property === 'object' &&
+			(rec.property as Record<string, unknown>).type === 'Identifier' &&
+			(rec.property as Record<string, unknown>).name === 'projectId'
+		) {
+			found = true;
+			return;
+		}
+		for (const [k, v] of Object.entries(rec)) {
+			if (k === 'start' || k === 'end' || k === 'loc' || k === 'attributes') continue;
+			walkExpr(v);
+		}
+	};
+	walkExpr(fragment.nodes);
+	return found;
+}
+
 /**
  * Source-level checks for Explorer pages:
  * (1) Active/aria-current="page" only on the link matching the page's own route; at most one per nav.
  * (2) On ProjectParts, each section (#pages, #components, #factories) has its own empty sentence.
- * (3) Breadcrumb links never render hardcoded sample names ("Harness", "Card").
+ * (3) Breadcrumb links never render hardcoded sample names ("Harness", "Card") or fall back to projectId.
  */
 export function checkExplorerSource(params: {
 	target: string;
@@ -95,7 +128,12 @@ export function checkExplorerSource(params: {
 				const label = staticOnlyText(child.fragment);
 				if (isCrumb && label && HARDCODED_CRUMB_RE.test(label)) {
 					params.issues.push(
-						`Breadcrumb link renders hardcoded sample text ("${label}") instead of dynamic project/part data; render {projectId} (or {overview.projectId} / {project?.name} / {part?.title}) instead.`
+						`Breadcrumb link renders hardcoded sample text ("${label}") instead of dynamic project/part data; render {overview?.projectName || 'Project'} (or {items[0]?.projectName || 'Project'} / {part?.projectName || 'Project'} / {part?.title}) instead.`
+					);
+				}
+				if (isCrumb && fragmentReferencesProjectId(child.fragment)) {
+					params.issues.push(
+						`Breadcrumb link text references or falls back to projectId; render {overview?.projectName || 'Project'} (or {items[0]?.projectName || 'Project'} / {part?.projectName || 'Project'}) and keep projectId in href only.`
 					);
 				}
 				if (hasActiveMarker(child)) {
@@ -146,7 +184,7 @@ export function explorerPlanIssues(plan: RouteParamPlan & { design?: Array<{ vie
 	for (const b of plan.bindings) {
 		if (b.kind === 'route' && /ex-crumb/.test(b.selector) && HARDCODED_CRUMB_RE.test(b.label.trim())) {
 			issues.push(
-				`Breadcrumb binding "${b.selector}" uses hardcoded sample label "${b.label}"; use a generic label ("Project" / "Part") and render dynamic projectId/name (GET /api/projects/:projectId has project.name).`
+				`Breadcrumb binding "${b.selector}" uses hardcoded sample label "${b.label}"; use a generic label ("Project" / "Part") and render dynamic projectName with fallback "Project" (never projectId as visible text).`
 			);
 		}
 	}
@@ -229,12 +267,12 @@ export function ensureExplorerPlanClean<
 								status: 'ready',
 								counts: { pages: 2, components: 2, factories: 2, changed: 6, planned: 6, withPlan: 6 },
 								changedParts: [
-									{ id: 'page-home', title: 'Home', kind: 'page', category: 'pages' },
-									{ id: 'page-tasks', title: 'Tasks', kind: 'page', category: 'pages' },
-									{ id: 'comp-card', title: 'Card', kind: 'component', category: 'components' },
-									{ id: 'comp-pill', title: 'Pill', kind: 'component', category: 'components' },
-									{ id: 'fac-read-tasks', title: 'ReadTasks', kind: 'factory', category: 'factories' },
-									{ id: 'fac-read-plans', title: 'ReadPlans', kind: 'factory', category: 'factories' }
+									{ id: 'page-home', title: 'Home', kind: 'page', category: 'pages', preview: { scenario: 'populated', state: 'populated', viewport: 'desktop', thumbUrl: '/part-previews/sample-page-thumb.webp', fullUrl: '/part-previews/sample-page-full.webp' } },
+									{ id: 'page-tasks', title: 'Tasks', kind: 'page', category: 'pages', preview: { scenario: 'populated', state: 'populated', viewport: 'desktop', thumbUrl: '/part-previews/sample-page-thumb.webp', fullUrl: '/part-previews/sample-page-full.webp' } },
+									{ id: 'comp-card', title: 'Card', kind: 'component', category: 'components', preview: { scenario: 'populated', state: 'populated', viewport: 'desktop', thumbUrl: '/part-previews/sample-card-thumb.webp', fullUrl: '/part-previews/sample-card-full.webp' } },
+									{ id: 'comp-pill', title: 'Pill', kind: 'component', category: 'components', preview: { scenario: 'populated', state: 'populated', viewport: 'desktop', thumbUrl: '/part-previews/sample-card-thumb.webp', fullUrl: '/part-previews/sample-card-full.webp' } },
+									{ id: 'fac-read-tasks', title: 'ReadTasks', kind: 'factory', category: 'factories', preview: { scenario: 'plan-sheet', state: 'plan-sheet', viewport: 'sheet', thumbUrl: '/part-previews/sample-factory-thumb.webp', fullUrl: '/part-previews/sample-factory-full.webp' } },
+									{ id: 'fac-read-plans', title: 'ReadPlans', kind: 'factory', category: 'factories', preview: null }
 								]
 							}
 						}
