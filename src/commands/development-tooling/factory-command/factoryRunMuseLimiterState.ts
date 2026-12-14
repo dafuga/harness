@@ -3,9 +3,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writ
 import { join } from 'node:path';
 import type {
 	AcquireStepOutcome,
+	BuildSlotPool,
 	MuseLimiterConfig,
 	MuseLimiterState
 } from './factoryRunMuseLimiter.types';
+import { readSystemMemoryPressure } from './factoryRunMuseLimiterConfig';
 import { isPidAlive } from './factoryRunMuseLimiterTrace';
 
 const LOCK_STALE_MS = 10_000;
@@ -52,42 +54,32 @@ export async function withLimiterLock<T>(stateDir: string, fn: () => T): Promise
 	}
 }
 
-function defaultState(cfg: MuseLimiterConfig): MuseLimiterState {
+function defaultState(cfg: MuseLimiterConfig, now: number): MuseLimiterState {
 	return {
-		effectiveLimit: cfg.maxConcurrency,
-		pauseUntil: 0,
-		nextBackoffMs: cfg.initialBackoffMs,
-		lastRateLimitAt: 0,
-		lastRecoveryAt: 0,
-		providerHealth: 'healthy',
-		downSince: 0,
-		nextProbeAt: 0,
-		probeSlotId: null,
-		recoveredAt: 0,
-		slots: []
+		effectiveLimit: cfg.initialConcurrency, pauseUntil: 0, nextBackoffMs: cfg.initialBackoffMs,
+		lastRateLimitAt: 0, lastErrorWaveAt: 0, lastRecoveryAt: now, lastStartAt: 0,
+		providerHealth: 'healthy', downSince: 0, nextProbeAt: 0, probeSlotId: null, recoveredAt: 0, slots: []
 	};
 }
 
-export function readLimiterState(stateDir: string, cfg: MuseLimiterConfig): MuseLimiterState {
+export function readLimiterState(stateDir: string, cfg: MuseLimiterConfig, now = cfg.now?.() ?? Date.now()): MuseLimiterState {
 	const file = join(stateDir, 'state.json');
-	if (!existsSync(file)) return defaultState(cfg);
+	if (!existsSync(file)) return defaultState(cfg, now);
 	try {
 		const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<MuseLimiterState>;
+		const num = (v: unknown, fb: number) => (typeof v === 'number' ? v : fb);
 		return {
-			effectiveLimit: typeof raw.effectiveLimit === 'number' ? raw.effectiveLimit : cfg.maxConcurrency,
-			pauseUntil: typeof raw.pauseUntil === 'number' ? raw.pauseUntil : 0,
-			nextBackoffMs: typeof raw.nextBackoffMs === 'number' ? raw.nextBackoffMs : cfg.initialBackoffMs,
-			lastRateLimitAt: typeof raw.lastRateLimitAt === 'number' ? raw.lastRateLimitAt : 0,
-			lastRecoveryAt: typeof raw.lastRecoveryAt === 'number' ? raw.lastRecoveryAt : 0,
+			effectiveLimit: num(raw.effectiveLimit, cfg.initialConcurrency),
+			pauseUntil: num(raw.pauseUntil, 0), nextBackoffMs: num(raw.nextBackoffMs, cfg.initialBackoffMs),
+			lastRateLimitAt: num(raw.lastRateLimitAt, 0), lastErrorWaveAt: num(raw.lastErrorWaveAt, 0),
+			lastRecoveryAt: num(raw.lastRecoveryAt, now), lastStartAt: num(raw.lastStartAt, 0),
 			providerHealth: raw.providerHealth === 'down' ? 'down' : 'healthy',
-			downSince: typeof raw.downSince === 'number' ? raw.downSince : 0,
-			nextProbeAt: typeof raw.nextProbeAt === 'number' ? raw.nextProbeAt : 0,
+			downSince: num(raw.downSince, 0), nextProbeAt: num(raw.nextProbeAt, 0),
 			probeSlotId: typeof raw.probeSlotId === 'string' ? raw.probeSlotId : null,
-			recoveredAt: typeof raw.recoveredAt === 'number' ? raw.recoveredAt : 0,
-			slots: Array.isArray(raw.slots) ? raw.slots : []
+			recoveredAt: num(raw.recoveredAt, 0), slots: Array.isArray(raw.slots) ? raw.slots : []
 		};
 	} catch {
-		return defaultState(cfg);
+		return defaultState(cfg, now);
 	}
 }
 
@@ -104,24 +96,44 @@ function recoverLimitStep(
 	effectiveLimit: number,
 	nextBackoffMs: number
 ): { effectiveLimit: number; nextBackoffMs: number; lastRecoveryAt: number; recoveredAt: number } {
-	let lastRecoveryAt = state.lastRecoveryAt;
-	let recoveredAt = state.recoveredAt;
+	let lastRecoveryAt = state.lastRecoveryAt || now;
+	const recoveredAt = state.recoveredAt;
 	if (state.providerHealth !== 'healthy' || effectiveLimit >= cfg.maxConcurrency || now < state.pauseUntil) {
 		return { effectiveLimit, nextBackoffMs, lastRecoveryAt, recoveredAt };
 	}
-	const stepMs = recoveredAt > 0 ? cfg.outageRampStepMs : cfg.quietRecoveryMs;
-	const quietSince =
-		recoveredAt > 0
-			? Math.max(recoveredAt, state.lastRecoveryAt)
-			: Math.max(state.lastRateLimitAt, state.lastRecoveryAt, state.pauseUntil);
-	const steps = quietSince > 0 ? Math.floor((now - quietSince) / stepMs) : 0;
+	if (state.lastRateLimitAt > 0 && now < state.lastRateLimitAt + cfg.cooldownAfterErrorMs) {
+		return { effectiveLimit, nextBackoffMs, lastRecoveryAt, recoveredAt };
+	}
+	const cooldownEnd = state.lastRateLimitAt > 0 ? state.lastRateLimitAt + cfg.cooldownAfterErrorMs : 0;
+	const anchor = Math.max(cooldownEnd, lastRecoveryAt, state.pauseUntil);
+	const steps = now >= anchor ? Math.floor((now - anchor) / cfg.rampStepMs) : 0;
 	if (steps <= 0) return { effectiveLimit, nextBackoffMs, lastRecoveryAt, recoveredAt };
 	const nextLimit = Math.min(cfg.maxConcurrency, effectiveLimit + steps);
-	lastRecoveryAt = now;
+	lastRecoveryAt = anchor + steps * cfg.rampStepMs;
 	if (nextLimit >= cfg.maxConcurrency) {
 		return { effectiveLimit: nextLimit, nextBackoffMs: cfg.initialBackoffMs, lastRecoveryAt, recoveredAt: 0 };
 	}
 	return { effectiveLimit: nextLimit, nextBackoffMs, lastRecoveryAt, recoveredAt };
+}
+
+/** Halve Ember concurrency (floor, min 1) once per error wave; no hard stop, no long pause. */
+export function applyThrottleError(
+	state: MuseLimiterState,
+	now: number,
+	cfg: MuseLimiterConfig
+): { effectiveLimit: number; halved: boolean } {
+	const inSameWave = state.lastErrorWaveAt > 0 && now - state.lastErrorWaveAt < cfg.errorWaveWindowMs;
+	if (!inSameWave) {
+		state.effectiveLimit = Math.max(1, Math.floor(state.effectiveLimit / 2));
+		state.lastErrorWaveAt = now;
+	}
+	state.lastRateLimitAt = now;
+	state.lastRecoveryAt = now;
+	state.pauseUntil = 0;
+	state.providerHealth = 'healthy';
+	state.downSince = 0;
+	state.nextProbeAt = 0;
+	return { effectiveLimit: state.effectiveLimit, halved: !inSameWave };
 }
 
 export function reconcileLimiterState(
@@ -143,12 +155,7 @@ export function reconcileLimiterState(
 	const clampedLimit = Math.max(1, Math.min(cfg.maxConcurrency, state.effectiveLimit));
 	const clampedBackoff = Math.max(cfg.initialBackoffMs, Math.min(cfg.maxBackoffMs, state.nextBackoffMs));
 	const recovered = recoverLimitStep(state, now, cfg, clampedLimit, clampedBackoff);
-	return {
-		...state,
-		...recovered,
-		probeSlotId,
-		slots: liveSlots
-	};
+	return { ...state, ...recovered, probeSlotId, slots: liveSlots };
 }
 
 export function makeProviderDownTimeoutError(downSince: number, maxWaitMs: number): Error {
@@ -161,36 +168,52 @@ export function makeProviderDownTimeoutError(downSince: number, maxWaitMs: numbe
 	return err;
 }
 
+function memoryPressureWaitMs(state: MuseLimiterState, now: number, cfg: MuseLimiterConfig): number {
+	const level = (cfg.readMemoryPressure ?? readSystemMemoryPressure)();
+	if (level >= cfg.memoryPressureCriticalLevel) return cfg.pollMs;
+	if (level >= cfg.memoryPressureWarnLevel && state.lastStartAt > 0) {
+		const remaining = cfg.memoryPressureWarnSpacingMs - (now - state.lastStartAt);
+		if (remaining > 0) return Math.min(remaining, cfg.pollMs);
+	}
+	return 0;
+}
+
+function allocateSlot(
+	state: MuseLimiterState,
+	now: number,
+	cfg: MuseLimiterConfig,
+	pool: BuildSlotPool,
+	overflowReason?: string
+): AcquireStepOutcome {
+	const slotId = randomUUID();
+	state.slots.push({ id: slotId, pid: process.pid, startedAt: now, maxAgeMs: cfg.slotMaxAgeMs, pool });
+	state.lastStartAt = now;
+	return { acquired: true, slotId, pool, isProbe: false, ...(overflowReason ? { overflowReason } : {}) };
+}
+
 export function tryAcquireUnderLock(
 	state: MuseLimiterState,
 	now: number,
 	outageOrigin: number,
-	cfg: MuseLimiterConfig
+	cfg: MuseLimiterConfig,
+	opts?: { pool?: BuildSlotPool; allowHydrogenOverflow?: boolean }
 ): AcquireStepOutcome {
-	if (state.providerHealth === 'down') {
-		const downSince = state.downSince || outageOrigin;
-		if (cfg.outageMaxWaitMs <= 0 || now - outageOrigin >= cfg.outageMaxWaitMs) {
-			return { acquired: false, expired: true, downSince };
-		}
-		if (state.slots.length === 0 && !state.probeSlotId && now >= state.nextProbeAt) {
-			const slotId = randomUUID();
-			state.slots.push({ id: slotId, pid: process.pid, startedAt: now, maxAgeMs: cfg.slotMaxAgeMs });
-			state.probeSlotId = slotId;
-			return { acquired: true, slotId, isProbe: true };
-		}
-		const waitMs =
-			state.probeSlotId || state.slots.length > 0
-				? cfg.pollMs
-				: Math.min(Math.max(10, state.nextProbeAt - now), cfg.pollMs);
-		return { acquired: false, expired: false, waitingOutage: true, downSince, waitMs };
-	}
-	if (now < state.pauseUntil) {
-		return { acquired: false, expired: false, waitingOutage: false, downSince: 0, waitMs: Math.min(state.pauseUntil - now, cfg.pollMs) };
-	}
-	if (state.slots.length < state.effectiveLimit) {
-		const slotId = randomUUID();
-		state.slots.push({ id: slotId, pid: process.pid, startedAt: now, maxAgeMs: cfg.slotMaxAgeMs });
-		return { acquired: true, slotId, isProbe: false };
-	}
-	return { acquired: false, expired: false, waitingOutage: false, downSince: 0, waitMs: cfg.pollMs };
+	const wait = (waitMs: number): AcquireStepOutcome => ({
+		acquired: false,
+		expired: false,
+		waitingOutage: false,
+		downSince: 0,
+		waitMs
+	});
+	const pressureWait = memoryPressureWaitMs(state, now, cfg);
+	if (pressureWait > 0) return wait(pressureWait);
+	if (state.slots.length >= cfg.totalMaxConcurrency) return wait(cfg.pollMs);
+	const wantPool: BuildSlotPool = opts?.pool ?? 'ember';
+	if (wantPool === 'hydrogen') return allocateSlot(state, now, cfg, 'hydrogen');
+	if (now < state.pauseUntil) return wait(Math.min(state.pauseUntil - now, cfg.pollMs));
+	const emberCount = state.slots.filter((s) => (s.pool ?? 'ember') === 'ember').length;
+	if (emberCount < state.effectiveLimit) return allocateSlot(state, now, cfg, 'ember');
+	if (opts?.allowHydrogenOverflow) return allocateSlot(state, now, cfg, 'hydrogen', 'ember-slots-full');
+	void outageOrigin;
+	return wait(cfg.pollMs);
 }

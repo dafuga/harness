@@ -84,9 +84,9 @@ export function isRateLimitError(error: unknown): boolean {
 	const err = error as { code?: unknown; status?: unknown; statusCode?: unknown } | null;
 	const code = typeof err?.code === 'string' ? err.code : '';
 	if (RATE_LIMIT_CODES.has(code)) return true;
-	if (err?.status === 429 || err?.statusCode === 429) return true;
+	if (err?.status === 429 || err?.statusCode === 429 || err?.status === 503 || err?.statusCode === 503) return true;
 	const msg = error instanceof Error ? error.message : String(error ?? '');
-	return /\b429\b|rate[-_ ]limit|too many requests/i.test(msg);
+	return /\b(?:429|503)\b|rate[-_ ]limit|too many requests|service unavailable/i.test(msg);
 }
 
 export function emberFallbackReason(
@@ -140,8 +140,9 @@ export async function geminiFallbackGate(
 	});
 	const judgeRateLimit =
 		info.reason === 'ember-rate-limited' && isJudgeStep(run.deps.step.id, run.deps.factoryName);
+	const slotOverflow = info.reason === 'ember-slots-full';
 	const explicitHydrogenCap = Boolean(maxModel && maxModel.startsWith(GEMINI_FALLBACK_MODEL));
-	if (!judgeRateLimit && !explicitHydrogenCap && (pinnedModel || maxModel)) {
+	if (!judgeRateLimit && !slotOverflow && !explicitHydrogenCap && (pinnedModel || maxModel)) {
 		return block('explicit-model-cap');
 	}
 	if (isProviderDisabled(GEMINI_FALLBACK_MODEL, parseDisabledProviders(disabledProviders, env))) {

@@ -35,11 +35,11 @@ const baseReq = {
 } as unknown as FactoryRunModelRequest;
 
 describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
-	it('has configured defaults: max 3 concurrent, 30s..300s backoff, 10m quiet recovery', () => {
-		expect(MUSE_MAX_CONCURRENCY).toBe(3);
+	it('has configured defaults: HOLD max 4 concurrent, 30s..300s backoff, 10m quiet recovery', () => {
+		expect(MUSE_MAX_CONCURRENCY).toBe(4);
 		expect(MUSE_BACKOFF_INITIAL_MS).toBe(30_000);
 		expect(MUSE_BACKOFF_MAX_MS).toBe(300_000);
-		expect(MUSE_QUIET_RECOVERY_MS).toBe(600_000);
+		expect(MUSE_QUIET_RECOVERY_MS).toBe(180_000);
 	});
 
 	it('caps 5 parallel fake-muse starts to at most 3 running at once', async () => {
@@ -141,7 +141,7 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 		});
 	});
 
-	it('classifies HTTP 429 as RATE_LIMITED (not PROVIDER_DOWN), drops to 1 with doubling backoff, and recovers after quiet window', async () => {
+	it('classifies HTTP 429 as RATE_LIMITED (not PROVIDER_DOWN), halves without hard pause, and ramps after cooldown', async () => {
 		await withTempDir('muse-limit-429-', async (dir) => {
 			const stateDir = join(dir, 'limiter');
 			const fakeBin = join(dir, 'fake-muse-429.sh');
@@ -150,10 +150,11 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 
 			const limOpts = {
 				stateDir,
+				initialConcurrency: 3,
 				maxConcurrency: 3,
-				initialBackoffMs: 60,
-				maxBackoffMs: 200,
-				quietRecoveryMs: 80,
+				cooldownAfterErrorMs: 80,
+				rampStepMs: 60,
+				errorWaveWindowMs: 50,
 				pollMs: 15
 			};
 
@@ -180,18 +181,15 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 
 			const s1 = await inspectMuseLimiter(limOpts);
 			expect(s1.effectiveLimit).toBe(1);
-			expect(s1.nextBackoffMs).toBe(120);
+			expect(s1.pauseUntil).toBe(0);
 
-			// Second 429 doubles backoff (120 -> cap 200)
+			// Second 429 in the same wave does not hard-pause
 			const b2 = await recordMuseRateLimit(limOpts);
-			expect(b2.pauseMs).toBe(120);
-			expect(b2.nextBackoffMs).toBe(200);
-			const b3 = await recordMuseRateLimit(limOpts);
-			expect(b3.pauseMs).toBe(200);
-			expect(b3.nextBackoffMs).toBe(200);
+			expect(b2.pauseMs).toBe(0);
+			expect(b2.effectiveLimit).toBe(1);
 
-			// Wait for pause (200ms) + 1 quiet recovery window (80ms) -> effectiveLimit steps up from 1 to 2
-			await new Promise((r) => setTimeout(r, 310));
+			// Wait for cooldown (80ms) + 1 ramp step (60ms) -> effectiveLimit steps up from 1 to 2
+			await new Promise((r) => setTimeout(r, 170));
 			const recovered = await inspectMuseLimiter(limOpts);
 			expect(recovered.effectiveLimit).toBeGreaterThanOrEqual(2);
 		});
@@ -232,7 +230,7 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 			expect(e429.message).not.toContain('DO_NOT_PRINT');
 			const st429 = await inspectMuseLimiter({ stateDir: stateDir1, traceDir: traceDir1 });
 			expect(st429.effectiveLimit).toBe(1);
-			expect(st429.pauseUntil).toBeGreaterThan(Date.now());
+			expect(st429.pauseUntil).toBe(0);
 
 			// 2. Real muse behavior on 503: NO "503" on stdout/stderr, only "retrying meta model stream" + cli-*.log 503 -> PROVIDER_DOWN with pause
 			const stateDir2 = join(dir, 'limiter-503');
@@ -267,7 +265,7 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 			expect(e503.message).not.toContain('DO_NOT_PRINT');
 			const st503 = await inspectMuseLimiter({ stateDir: stateDir2, traceDir: traceDir2 });
 			expect(st503.effectiveLimit).toBe(1);
-			expect(st503.pauseUntil).toBeGreaterThan(Date.now());
+			expect(st503.pauseUntil).toBe(0);
 
 			// 3. Missing trace dir returns { has429: false, has5xx: false } cleanly
 			expect(readMuseTraceStatusSince(Date.now(), join(dir, 'nonexistent-trace'))).toEqual({
@@ -340,132 +338,44 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 		}
 	});
 
-	it('waits on PROVIDER_DOWN with single-call probing (down 3x then up), emits status, continues and ramps 1 -> 2 -> 3', async () => {
+	it('halves on 503 without entering a hard-stop outage state and ramps back up after cooldown', async () => {
 		await withTempDir('muse-outage-recover-', async (dir) => {
 			const stateDir = join(dir, 'limiter');
 			const traceDir = join(dir, 'trace');
 			mkdirSync(traceDir, { recursive: true });
-			const countFile = join(dir, 'calls.count');
-			const eventsFile = join(dir, 'events.log');
-			const lockDir = join(dir, 'count.lock');
-			const fakeBin = join(dir, 'fake-outage-muse.sh');
-			writeFileSync(countFile, '0');
-			writeFileSync(
-				fakeBin,
-				[
-					'#!/bin/sh',
-					`while ! mkdir "${lockDir}" 2>/dev/null; do sleep 0.01; done`,
-					`n=$(cat "${countFile}")`,
-					'n=$((n + 1))',
-					`echo "$n" > "${countFile}"`,
-					`echo "START $n" >> "${eventsFile}"`,
-					`rmdir "${lockDir}"`,
-					'sleep 0.04',
-					`echo "END $n" >> "${eventsFile}"`,
-					'if [ "$n" -le 3 ]; then',
-					'  echo "retrying meta model stream in 500 ms" >&2',
-					'  echo "503 Service Unavailable" >&2',
-					'  exit 1',
-					'fi',
-					'echo \'{"ok":true}\''
-				].join('\n')
-			);
-			chmodSync(fakeBin, 0o755);
-
-			const statusLines: string[] = [];
-			const limiter = {
-				stateDir,
-				traceDir,
-				maxConcurrency: 3,
-				outageProbeIntervalMs: 80,
-				outageMaxWaitMs: 5_000,
-				outageRampStepMs: 400,
-				pollMs: 15,
-				onStatus: (line: string) => statusLines.push(line)
-			};
-
-			// Start caller 1 (hits down #1 -> marks providerHealth = down), wait until limiter records down, then join callers 2 and 3
-			const p1 = museSubscription(dir, baseReq, 'one', { bin: fakeBin, timeoutMs: 2_000, limiter });
-			for (let i = 0; i < 100; i++) {
-				const st = await inspectMuseLimiter(limiter);
-				if (st.providerHealth === 'down') break;
-				await new Promise((r) => setTimeout(r, 15));
-			}
-			const stDown = await inspectMuseLimiter(limiter);
-			expect(stDown.providerHealth).toBe('down');
-			const p2 = museSubscription(dir, baseReq, 'two', { bin: fakeBin, timeoutMs: 2_000, limiter });
-			const p3 = museSubscription(dir, baseReq, 'three', { bin: fakeBin, timeoutMs: 2_000, limiter });
-
-			const results = await Promise.all([p1, p2, p3]);
-			expect(results.map((r) => r.data)).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
-
-			// Status line emitted with ISO timestamp
-			expect(statusLines.some((l) => /^waiting for provider since \d{4}-\d{2}-\d{2}T/.test(l))).toBe(true);
-
-			// Verify concurrency during outage probes (calls 1..4) never exceeded 1
-			let active = 0;
-			let maxDuringOutage = 0;
-			for (const line of readFileSync(eventsFile, 'utf8').trim().split('\n')) {
-				const [kind, numStr] = line.split(' ');
-				const num = Number(numStr);
-				if (kind === 'START') {
-					active++;
-					if (num <= 4 && active > maxDuringOutage) maxDuringOutage = active;
-				} else if (kind === 'END') {
-					active--;
-				}
-			}
-			expect(maxDuringOutage).toBe(1);
-
-			// After recovery: healthy, starts at effectiveLimit 1, then ramps +1 per outageRampStepMs (400ms)
-			const stImmediate = await inspectMuseLimiter(limiter);
-			expect(stImmediate.providerHealth).toBe('healthy');
-			expect(stImmediate.effectiveLimit).toBe(1);
-
-			const waitToStep2 = Math.max(20, stImmediate.recoveredAt + 460 - Date.now());
-			await new Promise((r) => setTimeout(r, waitToStep2));
-			const stRamp2 = await inspectMuseLimiter(limiter);
-			expect(stRamp2.effectiveLimit).toBe(2);
-
-			await new Promise((r) => setTimeout(r, 430));
-			const stRamp3 = await inspectMuseLimiter(limiter);
-			expect(stRamp3.effectiveLimit).toBe(3);
-		});
-	});
-
-	it('stops waiting and throws PROVIDER_DOWN once outageMaxWaitMs is exceeded', async () => {
-		await withTempDir('muse-outage-maxwait-', async (dir) => {
-			const stateDir = join(dir, 'limiter');
-			const traceDir = join(dir, 'trace');
-			mkdirSync(traceDir, { recursive: true });
-			const fakeDown = join(dir, 'fake-always-down.sh');
+			const fakeDown = join(dir, 'fake-503.sh');
 			writeFileSync(
 				fakeDown,
 				['#!/bin/sh', 'echo "retrying meta model stream in 500 ms" >&2', 'echo "503 Service Unavailable" >&2', 'exit 1'].join('\n')
 			);
 			chmodSync(fakeDown, 0o755);
 
-			const statusLines: string[] = [];
 			const limiter = {
 				stateDir,
 				traceDir,
-				outageProbeIntervalMs: 80,
-				outageMaxWaitMs: 220,
-				pollMs: 15,
-				onStatus: (line: string) => statusLines.push(line)
+				initialConcurrency: 4,
+				maxConcurrency: 4,
+				cooldownAfterErrorMs: 80,
+				rampStepMs: 60,
+				pollMs: 15
 			};
 
-			await recordMuseProviderDown(limiter);
 			let caught: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: fakeDown, timeoutMs: 1_000, limiter });
+				await museSubscription(dir, baseReq, 'one', { bin: fakeDown, timeoutMs: 2_000, limiter });
 			} catch (err) {
 				caught = err;
 			}
-			const e = caught as Error & { code?: string };
-			expect(e?.code).toBe('PROVIDER_DOWN');
-			expect(e?.message).toContain('waiting for provider since ');
-			expect(statusLines.some((l) => l.startsWith('waiting for provider since '))).toBe(true);
+			expect((caught as Error & { code?: string })?.code).toBe('PROVIDER_DOWN');
+
+			const stAfter503 = await inspectMuseLimiter(limiter);
+			expect(stAfter503.providerHealth).toBe('healthy');
+			expect(stAfter503.effectiveLimit).toBe(2);
+			expect(stAfter503.pauseUntil).toBe(0);
+
+			await new Promise((r) => setTimeout(r, 170));
+			const stRamp = await inspectMuseLimiter(limiter);
+			expect(stRamp.effectiveLimit).toBeGreaterThanOrEqual(3);
 		});
 	});
 });

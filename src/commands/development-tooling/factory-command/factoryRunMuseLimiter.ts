@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { MuseLimiterConfig, MuseLimiterState, MuseSlotLease } from './factoryRunMuseLimiter.types';
+import type { BuildSlotPool, MuseLimiterConfig, MuseLimiterState, MuseSlotLease } from './factoryRunMuseLimiter.types';
 import { resolveHydrogenLimiterConfig, resolveMuseLimiterConfig } from './factoryRunMuseLimiterConfig';
 import {
+	applyThrottleError,
 	makeProviderDownTimeoutError,
 	readLimiterState,
 	reconcileLimiterState,
@@ -10,8 +11,10 @@ import {
 	withLimiterLock,
 	writeLimiterState
 } from './factoryRunMuseLimiterState';
+import { checkFreshGeminiQuota } from './factoryRunQuota';
 
 export type {
+	BuildSlotPool,
 	MuseLimiterConfig,
 	MuseLimiterSlot,
 	MuseLimiterState,
@@ -22,12 +25,18 @@ export {
 	HYDROGEN_MAX_CONCURRENCY,
 	MUSE_BACKOFF_INITIAL_MS,
 	MUSE_BACKOFF_MAX_MS,
+	MUSE_ERROR_COOLDOWN_MS,
+	MUSE_ERROR_WAVE_WINDOW_MS,
 	MUSE_MAX_CONCURRENCY,
 	MUSE_OUTAGE_FALLBACK_WAIT_MS,
 	MUSE_OUTAGE_MAX_WAIT_MS,
 	MUSE_OUTAGE_PROBE_INTERVAL_MS,
 	MUSE_OUTAGE_RAMP_STEP_MS,
 	MUSE_QUIET_RECOVERY_MS,
+	MUSE_RAMP_STEP_MS,
+	MUSE_START_CONCURRENCY,
+	TOTAL_MAX_CONCURRENCY,
+	readSystemMemoryPressure,
 	resolveHydrogenLimiterConfig,
 	resolveMuseLimiterConfig
 } from './factoryRunMuseLimiterConfig';
@@ -44,14 +53,15 @@ export function withHeldMuseSlot<T>(slotId: string, fn: () => Promise<T>): Promi
 	return museSlotScope.run(slotId, fn);
 }
 
-/** Run a Hydrogen build/call under the Mac-wide max-3 concurrency cap (re-entrant within one build). */
+/** Run a Hydrogen build/call under the shared total concurrency cap (old separate cap of 3 removed). */
 export async function withHydrogenSlot<T>(
 	overrides: Partial<MuseLimiterConfig> | undefined,
 	fn: () => Promise<T>,
 	env?: Record<string, string | undefined>
 ): Promise<T> {
 	if (hydrogenSlotScope.getStore()) return fn();
-	const lease = await acquireMuseSlot(resolveHydrogenLimiterConfig(overrides, env));
+	const cfg = resolveHydrogenLimiterConfig(overrides, env);
+	const lease = await acquirePoolSlot(cfg, { pool: 'hydrogen' });
 	try {
 		return await hydrogenSlotScope.run(true, fn);
 	} finally {
@@ -65,7 +75,8 @@ function createReleaseHandle(cfg: MuseLimiterConfig, slotId: string): () => Prom
 		if (released) return;
 		released = true;
 		await withLimiterLock(cfg.stateDir, () => {
-			const state = readLimiterState(cfg.stateDir, cfg);
+			const now = cfg.now?.() ?? Date.now();
+			const state = readLimiterState(cfg.stateDir, cfg, now);
 			state.slots = state.slots.filter((s) => s.id !== slotId);
 			if (state.probeSlotId === slotId) state.probeSlotId = null;
 			writeLimiterState(cfg.stateDir, state);
@@ -73,35 +84,48 @@ function createReleaseHandle(cfg: MuseLimiterConfig, slotId: string): () => Prom
 	};
 }
 
-export async function acquireMuseSlot(overrides?: Partial<MuseLimiterConfig>): Promise<MuseSlotLease> {
-	const heldSlotId = museSlotScope.getStore();
-	if (heldSlotId) {
-		return { slotId: heldSlotId, waitedMs: 0, isProbe: true, release: async () => undefined };
-	}
-	const cfg = resolveMuseLimiterConfig(overrides);
-	const waitStart = Date.now();
+export interface AcquireBuildSlotOptions {
+	pool?: BuildSlotPool;
+	allowHydrogenOverflow?: boolean;
+	geminiQuotaCheck?: () => Promise<{ allowed: boolean; reason: string }>;
+	env?: Record<string, string | undefined>;
+}
+
+async function acquirePoolSlot(cfg: MuseLimiterConfig, opts?: AcquireBuildSlotOptions): Promise<MuseSlotLease> {
+	const clock = cfg.now ?? (() => Date.now());
+	const waitStart = clock();
 	const outageOrigin = cfg.outageWaitStart ?? waitStart;
 	const emitStatus = cfg.onStatus ?? ((line: string) => process.stderr.write(`${line}\n`));
 	let lastStatusAt = 0;
 	for (;;) {
+		let canOverflow = false;
+		if (opts?.allowHydrogenOverflow) {
+			const quota = opts.geminiQuotaCheck ? await opts.geminiQuotaCheck() : await checkFreshGeminiQuota({ env: opts.env });
+			canOverflow = quota.allowed;
+		}
 		const outcome = await withLimiterLock(cfg.stateDir, () => {
-			const now = Date.now();
-			const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg), now, cfg);
-			const step = tryAcquireUnderLock(state, now, outageOrigin, cfg);
+			const now = clock();
+			const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg, now), now, cfg);
+			const step = tryAcquireUnderLock(state, now, outageOrigin, cfg, {
+				pool: opts?.pool ?? 'ember',
+				allowHydrogenOverflow: canOverflow
+			});
 			writeLimiterState(cfg.stateDir, state);
 			return step;
 		});
 		if (outcome.acquired) {
 			return {
 				slotId: outcome.slotId,
-				waitedMs: Date.now() - waitStart,
+				pool: outcome.pool,
+				...(outcome.overflowReason ? { overflowReason: outcome.overflowReason } : {}),
+				waitedMs: Math.max(0, clock() - waitStart),
 				isProbe: outcome.isProbe,
 				release: createReleaseHandle(cfg, outcome.slotId)
 			};
 		}
 		if (outcome.expired) throw makeProviderDownTimeoutError(outcome.downSince, cfg.outageMaxWaitMs);
 		if (outcome.waitingOutage) {
-			const now = Date.now();
+			const now = clock();
 			if (lastStatusAt === 0 || now - lastStatusAt >= Math.max(cfg.outageProbeIntervalMs, 1000)) {
 				emitStatus(`waiting for provider since ${new Date(outcome.downSince).toISOString()}`);
 				lastStatusAt = now;
@@ -111,40 +135,42 @@ export async function acquireMuseSlot(overrides?: Partial<MuseLimiterConfig>): P
 	}
 }
 
+export async function acquireMuseSlot(
+	overrides?: Partial<MuseLimiterConfig>,
+	opts?: AcquireBuildSlotOptions
+): Promise<MuseSlotLease> {
+	const heldSlotId = museSlotScope.getStore();
+	if (heldSlotId) {
+		return { slotId: heldSlotId, pool: 'ember', waitedMs: 0, isProbe: true, release: async () => undefined };
+	}
+	return acquirePoolSlot(resolveMuseLimiterConfig(overrides, opts?.env), opts);
+}
+
+/** Record an Ember 429 or 503 error: halve concurrency once per wave (min 1), no hard stop/long pause. */
 export async function recordMuseRateLimit(
 	overrides?: Partial<MuseLimiterConfig>
-): Promise<{ effectiveLimit: number; pauseMs: number; nextBackoffMs: number }> {
+): Promise<{ effectiveLimit: number; pauseMs: number; nextBackoffMs: number; halved: boolean }> {
 	const cfg = resolveMuseLimiterConfig(overrides);
 	return withLimiterLock(cfg.stateDir, () => {
-		const now = Date.now();
-		const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg), now, cfg);
-		const pauseMs = Math.min(cfg.maxBackoffMs, Math.max(cfg.initialBackoffMs, state.nextBackoffMs));
-		state.effectiveLimit = 1;
-		state.pauseUntil = Math.max(state.pauseUntil, now + pauseMs);
-		state.lastRateLimitAt = now;
-		state.lastRecoveryAt = now;
-		state.nextBackoffMs = Math.min(cfg.maxBackoffMs, pauseMs * 2);
+		const now = cfg.now?.() ?? Date.now();
+		const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg, now), now, cfg);
+		const { effectiveLimit, halved } = applyThrottleError(state, now, cfg);
 		writeLimiterState(cfg.stateDir, state);
-		return { effectiveLimit: state.effectiveLimit, pauseMs, nextBackoffMs: state.nextBackoffMs };
+		return { effectiveLimit, pauseMs: 0, nextBackoffMs: state.nextBackoffMs, halved };
 	});
 }
 
+/** Record an Ember 503/5xx error: same wave-halving rule as 429 (no hard stop, no long pause). */
 export async function recordMuseProviderDown(
 	overrides?: Partial<MuseLimiterConfig>
-): Promise<{ downSince: number; nextProbeAt: number; probeIntervalMs: number }> {
+): Promise<{ downSince: number; nextProbeAt: number; probeIntervalMs: number; effectiveLimit: number; halved: boolean }> {
 	const cfg = resolveMuseLimiterConfig(overrides);
 	return withLimiterLock(cfg.stateDir, () => {
-		const now = Date.now();
-		const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg), now, cfg);
-		state.providerHealth = 'down';
-		state.downSince = state.downSince > 0 ? state.downSince : now;
-		state.effectiveLimit = 1;
-		state.probeSlotId = null;
-		state.nextProbeAt = now + cfg.outageProbeIntervalMs;
-		state.pauseUntil = Math.max(state.pauseUntil, state.nextProbeAt);
-		state.recoveredAt = 0;
+		const now = cfg.now?.() ?? Date.now();
+		const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg, now), now, cfg);
+		const { effectiveLimit, halved } = applyThrottleError(state, now, cfg);
 		writeLimiterState(cfg.stateDir, state);
-		return { downSince: state.downSince, nextProbeAt: state.nextProbeAt, probeIntervalMs: cfg.outageProbeIntervalMs };
+		return { downSince: 0, nextProbeAt: 0, probeIntervalMs: 0, effectiveLimit, halved };
 	});
 }
 
@@ -153,28 +179,17 @@ export async function recordMuseProviderHealthy(
 ): Promise<{ recovered: boolean; effectiveLimit: number }> {
 	const cfg = resolveMuseLimiterConfig(overrides);
 	return withLimiterLock(cfg.stateDir, () => {
-		const now = Date.now();
-		const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg), now, cfg);
-		if (state.providerHealth !== 'down' && !state.probeSlotId) {
-			return { recovered: false, effectiveLimit: state.effectiveLimit };
-		}
-		state.providerHealth = 'healthy';
-		state.downSince = 0;
-		state.nextProbeAt = 0;
-		state.probeSlotId = null;
-		state.pauseUntil = 0;
-		state.effectiveLimit = 1;
-		state.recoveredAt = now;
-		state.lastRecoveryAt = now;
-		state.nextBackoffMs = cfg.initialBackoffMs;
+		const now = cfg.now?.() ?? Date.now();
+		const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg, now), now, cfg);
 		writeLimiterState(cfg.stateDir, state);
-		return { recovered: true, effectiveLimit: state.effectiveLimit };
+		return { recovered: false, effectiveLimit: state.effectiveLimit };
 	});
 }
 
 export async function inspectMuseLimiter(overrides?: Partial<MuseLimiterConfig>): Promise<MuseLimiterState> {
 	const cfg = resolveMuseLimiterConfig(overrides);
-	return withLimiterLock(cfg.stateDir, () =>
-		reconcileLimiterState(readLimiterState(cfg.stateDir, cfg), Date.now(), cfg)
-	);
+	return withLimiterLock(cfg.stateDir, () => {
+		const now = cfg.now?.() ?? Date.now();
+		return reconcileLimiterState(readLimiterState(cfg.stateDir, cfg, now), now, cfg);
+	});
 }
