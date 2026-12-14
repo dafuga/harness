@@ -11,15 +11,29 @@ function isSafeStaticDefault(init: ts.Expression): boolean {
 	) {
 		return true;
 	}
+	if (
+		ts.isPrefixUnaryExpression(init) &&
+		(init.operator === ts.SyntaxKind.MinusToken || init.operator === ts.SyntaxKind.PlusToken) &&
+		ts.isNumericLiteral(init.operand)
+	) {
+		return true;
+	}
 	if (ts.isIdentifier(init) && init.text === 'undefined') return true;
 	if (ts.isArrayLiteralExpression(init) && init.elements.length === 0) return true;
-	if (ts.isObjectLiteralExpression(init) && init.properties.length === 0) return true;
-	return (
-		ts.isArrowFunction(init) &&
-		init.parameters.length === 0 &&
-		ts.isBlock(init.body) &&
-		init.body.statements.length === 0
-	);
+	if (ts.isObjectLiteralExpression(init)) {
+		return init.properties.every(
+			(p) =>
+				ts.isPropertyAssignment(p) &&
+				!ts.isComputedPropertyName(p.name) &&
+				isSafeStaticDefault(p.initializer)
+		);
+	}
+	if (ts.isArrowFunction(init) && init.parameters.length === 0) {
+		if (ts.isBlock(init.body)) return init.body.statements.length === 0;
+		const body = ts.isParenthesizedExpression(init.body) ? init.body.expression : init.body;
+		return isSafeStaticDefault(body);
+	}
+	return false;
 }
 
 export function formatScriptRuleIssue(file: ts.SourceFile, node: ts.Node, message: string): string {
@@ -64,7 +78,7 @@ export function propNames(
 			continue;
 		}
 		if (item.initializer && !allowDefaults && !isSafeStaticDefault(item.initializer)) {
-			fail(item, "non-static default in $props(); use only static defaults ('', 0, false, null, [], {}, () => {})");
+			fail(item, "non-static default in $props(); use only static defaults ('', 0, false, null, [], {}, { dayIndex: 0 }, () => {}, async () => ({}))");
 		}
 		out.push({ name: item.name.text, hasDefault: Boolean(item.initializer) });
 	}

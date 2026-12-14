@@ -277,6 +277,11 @@ export interface FactoryRunReceipt {
 		origin: 'explicit-base' | 'auto-best-rejected';
 		initialFindings: number;
 	};
+	normalized?: Array<{
+		path: string;
+		from: string;
+		to: string;
+	}>;
 	receiptPath: string;
 }
 
@@ -297,6 +302,7 @@ export interface FactoryRunTally extends Pick<
 	| 'lockedBuildingBlocks'
 	| 'rebuildAffectedCards'
 	| 'codePartBase'
+	| 'normalized'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

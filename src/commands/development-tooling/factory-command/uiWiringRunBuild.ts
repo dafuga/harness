@@ -10,7 +10,7 @@ import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './fac
 import { detectReplacedTargetCallers } from './factoryRunUiTargetConsumers';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
-import { uiColorTokenIssues } from './uiColorTokenCheck';
+import { normalizeUnknownHubTokens, uiColorTokenIssues } from './uiColorTokenCheck';
 import { resolveProjectMarks } from './uiProjectMark';
 import {
 	formatAcceptedBaselinePrompt,
@@ -273,16 +273,44 @@ export function buildStep(
 				: typeof ctx.bag.planSha256 === 'string'
 					? ctx.bag.planSha256
 					: undefined;
+		const recordNormalizations = (items: Array<{ path: string; from: string; to: string }>) => {
+			if (!items.length) return;
+			const list = (ctx.tally.normalized ??= []);
+			const seen = new Set(list.map((n) => `${n.path}|${n.from}|${n.to}`));
+			for (const item of items) {
+				const k = `${item.path}|${item.from}|${item.to}`;
+				if (!seen.has(k)) {
+					seen.add(k);
+					list.push(item);
+				}
+			}
+		};
+		const applyNormalizationAndLocks = (rawCode: string): { code: string; normalizations: Array<{ path: string; from: string; to: string }> } => {
+			let code = rawCode;
+			if (lockedSeeds.size) {
+				const parsed = parseUiBundleFiles(code);
+				if (parsed) {
+					const byPath = new Map(parsed.map((f) => [f.path, f.content]));
+					for (const [p, seed] of lockedSeeds) byPath.set(p, seed.content);
+					code = JSON.stringify({ files: [...byPath.entries()].map(([path, content]) => ({ path, content })) });
+				}
+			}
+			const norm = !draft ? normalizeUnknownHubTokens(root, code) : { normalizedJson: code, normalizations: [] };
+			return { code: norm.normalizedJson, normalizations: norm.normalizations };
+		};
 		const resumeBase =
 			!draft && !visualRepair && (resumeBaseDir || resumeSourceOutDir)
 				? await resolveResumeCodeBase({
 						baseDir: resumeBaseDir,
 						resumeSourceOutDir,
 						expectedPlanSha256: expectedPlanSha,
-						validate: (bundleJson) => validateCandidate(bundleJson)
+						validate: (bundleJson) => validateCandidate(applyNormalizationAndLocks(bundleJson).code)
 					})
 				: undefined;
 		if (resumeBase) {
+			const prepped = applyNormalizationAndLocks(resumeBase.bundleJson);
+			resumeBase.bundleJson = prepped.code;
+			recordNormalizations(prepped.normalizations);
 			ctx.tally.codePartBase = {
 				base: resumeBase.base,
 				codeSha256: resumeBase.codeSha256,
@@ -337,6 +365,17 @@ export function buildStep(
 					for (const p of merged.returnedPaths) latestKnownFiles.set(p, merged.files.get(p) ?? '');
 					out['ui-part-code'] = merged.mergedJson;
 				}
+				if (!draft && typeof out['ui-part-code'] === 'string') {
+					const norm = normalizeUnknownHubTokens(root, out['ui-part-code']);
+					if (norm.normalizations.length) {
+						out['ui-part-code'] = norm.normalizedJson;
+						recordNormalizations(norm.normalizations);
+						for (const f of parseUiBundleFiles(norm.normalizedJson) ?? []) {
+							latestKnownFiles.set(f.path, f.content);
+							merged?.files.set(f.path, f.content);
+						}
+					}
+				}
 				const issuesList = await validateCandidate(
 					typeof out['ui-part-code'] === 'string' ? out['ui-part-code'] : '',
 					merged?.lockedViolations ?? []
@@ -352,7 +391,18 @@ export function buildStep(
 			},
 			Math.max(repairBudget(cfg), resumeBase ? 1 : 0),
 			undefined,
-			resumeBase ? { output: { 'ui-part-code': resumeBase.bundleJson }, issues: resumeBase.issues } : undefined
+			resumeBase
+				? { output: { 'ui-part-code': resumeBase.bundleJson }, issues: resumeBase.issues }
+				: repairState.bestFiles?.size && repairState.bestIssues?.length
+					? {
+							output: {
+								'ui-part-code': JSON.stringify({
+									files: [...repairState.bestFiles.entries()].map(([path, content]) => ({ path, content }))
+								})
+							},
+							issues: repairState.bestIssues
+						}
+					: undefined
 		);
 		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);
 		if (ruleConflict) {

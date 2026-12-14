@@ -196,3 +196,53 @@ export function uiColorTokenIssues(root: string, source: unknown): string[] {
 	}
 	return issues;
 }
+
+export type TokenNormalizationRecord = {
+	path: string;
+	from: string;
+	to: string;
+};
+
+/** Replace unknown --hx-* tokens in <style> blocks with closestValidToken before validation. */
+export function normalizeUnknownHubTokens(
+	root: string,
+	source: unknown
+): { normalizedJson: string; normalizations: TokenNormalizationRecord[] } {
+	if (typeof source !== 'string') return { normalizedJson: String(source ?? ''), normalizations: [] };
+	let parsed: { files?: Array<{ path?: unknown; content?: unknown }> };
+	try {
+		parsed = JSON.parse(source) as { files?: Array<{ path?: unknown; content?: unknown }> };
+		if (!Array.isArray(parsed?.files)) return { normalizedJson: source, normalizations: [] };
+	} catch {
+		return { normalizedJson: source, normalizations: [] };
+	}
+	const allTokens = loadAllHubTokens(root);
+	if (allTokens.size === 0) return { normalizedJson: source, normalizations: [] };
+	const normalizations: TokenNormalizationRecord[] = [];
+	const seen = new Set<string>();
+	let changed = false;
+	const nextFiles = parsed.files.map((entry) => {
+		if (typeof entry?.path !== 'string' || typeof entry?.content !== 'string') return entry;
+		const filePath = entry.path;
+		const nextContent = entry.content.replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (full, attrs, css: string) => {
+			const updated = css.replace(/var\(\s*(--hx-[a-z0-9-]+)\b/gi, (m, token: string) => {
+				if (allTokens.has(token)) return m;
+				const to = closestValidToken(token, allTokens);
+				if (to === token) return m;
+				changed = true;
+				const key = `${filePath}|${token}|${to}`;
+				if (!seen.has(key)) {
+					seen.add(key);
+					normalizations.push({ path: filePath, from: token, to });
+				}
+				return m.replace(token, to);
+			});
+			return updated === css ? full : `<style${attrs}>${updated}</style>`;
+		});
+		return nextContent === entry.content ? entry : { ...entry, content: nextContent };
+	});
+	return {
+		normalizedJson: changed ? JSON.stringify({ ...parsed, files: nextFiles }) : source,
+		normalizations
+	};
+}

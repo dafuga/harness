@@ -15,6 +15,42 @@ const SAFE_BUILTINS = new Set([
 
 const FORBIDDEN_FORMAT_METHODS = new Set(['toLocaleDateString', 'toLocaleTimeString', 'toLocaleString', 'toISOString']);
 
+function isInsideKeydownFunction(node: ts.Node): boolean {
+	let cur: ts.Node | undefined = node.parent;
+	while (cur) {
+		if (ts.isFunctionDeclaration(cur) && cur.name && /keydown/i.test(cur.name.text)) return true;
+		if (
+			(ts.isArrowFunction(cur) || ts.isFunctionExpression(cur)) &&
+			cur.parent &&
+			ts.isVariableDeclaration(cur.parent) &&
+			ts.isIdentifier(cur.parent.name) &&
+			/keydown/i.test(cur.parent.name.text)
+		) {
+			return true;
+		}
+		cur = cur.parent;
+	}
+	return false;
+}
+
+function isAllowedDocumentActiveElementRead(n: ts.Identifier): boolean {
+	if (n.text !== 'document' || !isInsideKeydownFunction(n)) return false;
+	const parent = n.parent;
+	if (
+		ts.isPropertyAccessExpression(parent) &&
+		parent.expression === n &&
+		parent.name.text === 'activeElement' &&
+		!(
+			ts.isBinaryExpression(parent.parent) &&
+			parent.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+			parent.parent.left === parent
+		)
+	) {
+		return true;
+	}
+	return ts.isTypeOfExpression(parent) && parent.expression === n;
+}
+
 function validateInteractiveBody(
 	file: ts.SourceFile,
 	root: ts.Node,
@@ -38,20 +74,11 @@ function validateInteractiveBody(
 			const isPropName =
 				(ts.isPropertyAccessExpression(parent) && parent.name === n) ||
 				(ts.isPropertyAssignment(parent) && parent.name === n);
-			const isReadDocumentActiveElement =
-				n.text === 'document' &&
-				ts.isPropertyAccessExpression(parent) &&
-				parent.expression === n &&
-				parent.name.text === 'activeElement' &&
-				!(
-					ts.isBinaryExpression(parent.parent) &&
-					parent.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-					parent.parent.left === parent
-				);
+			const isReadDocumentActiveElement = isAllowedDocumentActiveElementRead(n);
 			if (!isPropName && !isReadDocumentActiveElement) {
 				const hint =
 					n.text === 'document' || n.text === 'window'
-						? `forbidden browser/network/timer API "${n.text}" in interactive <script>; do not use ${n.text} or global listeners — handle Escape via onkeydown on role="dialog" calling close(), manage local focus with bind:this={ref} + ref?.focus(), and read document.activeElement directly (without typeof document) only inside a focus-trap`
+						? `forbidden browser/network/timer API "${n.text}" in interactive <script>; reading document.activeElement is allowed only inside an onkeydown function — all other ${n.text}/global/timer/network/storage APIs are forbidden`
 						: `forbidden browser/network/timer API "${n.text}" in interactive <script>; use declared action props and local $state instead`;
 				onError(n, hint);
 			}

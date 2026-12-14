@@ -23,6 +23,7 @@ export type AcceptedCatalogSeed = {
 	sourceBuild: string;
 	sha256: string;
 	locked: boolean;
+	props: string[];
 };
 
 /** Parse a serialized `{"files":[{"path","content"}]}` ui-part-code string. */
@@ -182,8 +183,14 @@ export function resolveAcceptedCatalogFiles(
 				acceptedProps.size === plannedProps.size && [...plannedProps].every((p) => acceptedProps.has(p));
 			if (exactMatch) {
 				const sha256 = createHash('sha256').update(match.content).digest('hex');
-				const locked = isChatSharedBuildingBlock(basename(path, '.svelte'));
-				seeded.set(path, { content: match.content, sourceBuild: relBuild, sha256, locked });
+				const locked = true;
+				seeded.set(path, {
+					content: match.content,
+					sourceBuild: relBuild,
+					sha256,
+					locked,
+					props: [...acceptedProps].sort()
+				});
 				break;
 			}
 		}
@@ -209,10 +216,11 @@ export function formatRequiredFilesPrompt(
 		const unlockedEntries = [...seeded.entries()].filter(([, s]) => !s.locked);
 		if (lockedEntries.length) {
 			const lockedList = lockedEntries.map(
-				([p, s]) => `${p} (accepted from ${s.sourceBuild}, sha256 ${s.sha256.slice(0, 12)})`
+				([p, s]) =>
+					`${p} (accepted from ${s.sourceBuild}, sha256 ${s.sha256.slice(0, 12)}, props: [${s.props.join(', ')}])`
 			);
 			lines.push(
-				`LOCKED accepted building blocks (DO NOT return or modify — any returned version is ignored and reported): ${lockedList.join('; ')}.`
+				`LOCKED accepted sub-parts (DO NOT write, return, or modify — only import and pass their listed props; any returned version is ignored): ${lockedList.join('; ')}.`
 			);
 		}
 		if (unlockedEntries.length) {
