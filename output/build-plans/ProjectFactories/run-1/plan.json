@@ -177,7 +177,7 @@
       {
         "kind": "route",
         "selector": "nav.ex-crumb a:nth-of-type(2)",
-        "label": "Harness",
+        "label": "Project",
         "component": "src/pages/ProjectFactories.svelte",
         "prop": "harness",
         "factory": "route",
@@ -276,6 +276,20 @@
         "module": "output/built-factories/ui-local/steps/title/title.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "main",
+        "label": "Project ID (route param)",
+        "component": "src/pages/ProjectFactories.svelte",
+        "prop": "projectId",
+        "factory": "route",
+        "step": "route-param",
+        "port": "projectId",
+        "apiRequest": "local only",
+        "module": "route-param",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -292,7 +306,8 @@
           "projects -> route /projects"
         ],
         "fields": [
-          "parts2 -> ReadPartsList.read-parts-list"
+          "parts2 -> ReadPartsList.read-parts-list",
+          "projectId -> route.route-param"
         ],
         "missingFactories": []
       },
@@ -4311,7 +4326,8 @@
                 "built": false,
                 "status": "planned"
               }
-            ]
+            ],
+            "projectId": "project-example"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Factories"
@@ -4324,7 +4340,8 @@
         "shows": "PageHeading displays \"Factories\", tabs and breadcrumb remain navigable, and an empty-state notice \"No factories yet\" is shown with no factory cards.",
         "fixtureProps": {
           "src/pages/ProjectFactories.svelte": {
-            "parts2": []
+            "parts2": [],
+            "projectId": "project-example"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Factories"

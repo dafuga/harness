@@ -147,7 +147,7 @@
       {
         "kind": "route",
         "selector": "nav.ex-crumb a:nth-of-type(2)",
-        "label": "Harness",
+        "label": "Project",
         "component": "src/pages/ProjectPages.svelte",
         "prop": "harness",
         "factory": "route",
@@ -246,6 +246,20 @@
         "module": "output/built-factories/ui-local/steps/title/title.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "main",
+        "label": "Project ID (route param)",
+        "component": "src/pages/ProjectPages.svelte",
+        "prop": "projectId",
+        "factory": "route",
+        "step": "route-param",
+        "port": "projectId",
+        "apiRequest": "local only",
+        "module": "route-param",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -261,7 +275,8 @@
           "projects -> route /projects"
         ],
         "fields": [
-          "parts2 -> ReadPartsList.read-parts-list"
+          "parts2 -> ReadPartsList.read-parts-list",
+          "projectId -> route.route-param"
         ],
         "missingFactories": []
       },
@@ -2852,7 +2867,8 @@
                 "latestVersion": "2",
                 "approvedVersion": "1"
               }
-            ]
+            ],
+            "projectId": "project-example"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Pages"
@@ -2865,7 +2881,8 @@
         "shows": "PageHeading displays \"Pages\", tabs and breadcrumb remain navigable, and an empty-state notice \"No pages yet\" is shown with no part cards.",
         "fixtureProps": {
           "src/pages/ProjectPages.svelte": {
-            "parts2": []
+            "parts2": [],
+            "projectId": "project-example"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Pages"

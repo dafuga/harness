@@ -172,7 +172,7 @@
       {
         "kind": "route",
         "selector": "nav.ex-crumb a:nth-of-type(2)",
-        "label": "Harness",
+        "label": "Project",
         "component": "src/pages/ProjectFactoryDetail.svelte",
         "prop": "harness",
         "factory": "route",
@@ -271,6 +271,20 @@
         "module": "output/built-factories/ReadPartDetail/steps/read-part-detail/read-part-detail.ts",
         "moduleSha256": "d668cb9ade124ef1e07fa0d7e24f2ff521626612e14329f477ce3327ce7619a5",
         "definitionSha256": "fcb2e29a00a114fbc6edb13d0e2aadca290fd10003dc6131fd79c281efe65c8e"
+      },
+      {
+        "kind": "field",
+        "selector": "main",
+        "label": "Project ID (route param)",
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "prop": "projectId",
+        "factory": "route",
+        "step": "route-param",
+        "port": "projectId",
+        "apiRequest": "local only",
+        "module": "route-param",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -287,7 +301,8 @@
           "projects -> route /projects"
         ],
         "fields": [
-          "part -> ReadPartDetail.read-part-detail"
+          "part -> ReadPartDetail.read-part-detail",
+          "projectId -> route.route-param"
         ],
         "missingFactories": []
       },
@@ -4261,7 +4276,8 @@
               "approved": true,
               "built": true,
               "status": "built"
-            }
+            },
+            "projectId": "project-example"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Example Factory"
@@ -4295,7 +4311,8 @@
               "approved": false,
               "built": false,
               "status": "not built"
-            }
+            },
+            "projectId": "project-example"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Example Factory"
