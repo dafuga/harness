@@ -1,6 +1,4 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
 	CHAT_SHARED_BUILDING_BLOCKS,
@@ -18,19 +16,27 @@ import {
 	checkNoFixedAgentInChat
 } from '../src/commands/development-tooling/factory-command/uiWiringChatSharedParts';
 
-const ROOT = process.cwd();
-const OLD_DRAFT_REPLY_CARD = join(
-	ROOT,
-	'output/ember/opus/builds/103800/DraftReplyCard/rejected/0/packages/reports/src/built/components/DraftReplyCard.svelte'
-);
-
 const CARD_PATH = 'packages/reports/src/built/components/DraftReplyCard.svelte';
 const ACTION_BTN_PATH = 'packages/reports/src/built/components/ActionButton.svelte';
 const STATUS_PILL_PATH = 'packages/reports/src/built/components/StatusPill.svelte';
 
 describe('chat shared building blocks check, locked seeds, and dependent card list', () => {
-	it('fails on the old DraftReplyCard 103800 (has its own buttons and pills)', () => {
-		const oldSrc = readFileSync(OLD_DRAFT_REPLY_CARD, 'utf8');
+	it('fails on a DraftReplyCard that renders its own raw button and pill instead of shared building blocks', () => {
+		const inlineBadDraftCard = `<script lang="ts">
+			let { subject = 'Draft reply', body = 'Hello from sample card', status = 'ready', onSend = () => {} } = $props();
+		</script>
+		<section class="draft-card">
+			<header>
+				<h2>{subject}</h2>
+				<span class="draft-pill" data-field="status">{status}</span>
+			</header>
+			<p>{body}</p>
+			<button type="button" class="draft-send" onclick={onSend}>Send</button>
+		</section>
+		<style>
+			.draft-pill { display: inline-flex; padding: 2px 10px; border-radius: 999px; font-size: 12px; }
+			.draft-send { padding: 8px 14px; border-radius: 8px; }
+		</style>`;
 		const plan = {
 			components: [
 				CARD_PATH,
@@ -40,7 +46,7 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 			],
 			bindings: []
 		};
-		const res = checkChatSharedParts(CARD_PATH, oldSrc, plan);
+		const res = checkChatSharedParts(CARD_PATH, inlineBadDraftCard, plan);
 		expect(res.issues.some((i) => /raw <button> is forbidden/i.test(i))).toBe(true);
 		expect(res.issues.some((i) => /custom pill style|status field/i.test(i))).toBe(true);
 		expect(res.issues.some((i) => /does not use required building block <ActionButton>/i.test(i))).toBe(true);
@@ -161,7 +167,7 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		]);
 
 		const prompt = formatRequiredFilesPrompt([CARD_PATH, ACTION_BTN_PATH], lockedSeeds);
-		expect(prompt).toContain('LOCKED accepted building blocks');
+		expect(prompt).toContain('LOCKED accepted sub-parts');
 		expect(prompt).toContain(sha256.slice(0, 12));
 
 		const modelAttempt = JSON.stringify({
