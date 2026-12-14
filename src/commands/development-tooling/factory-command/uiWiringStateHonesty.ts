@@ -67,6 +67,21 @@ function canonicalTitlesFromStates(states: unknown[], override?: string): Map<st
 	return titles;
 }
 
+const SINGLE_LETTER_NAME_KEY = /^(?:name|owner|ownerName|agent|agentName|assignedAgent|requester|assignee)$/i;
+
+function fixShortNames(val: unknown, stateName: string, changes: string[]): unknown {
+	if (Array.isArray(val)) return val.map((item) => fixShortNames(item, stateName, changes));
+	if (!isPlainObject(val)) return val;
+	const out: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(val)) {
+		if (typeof v === 'string' && SINGLE_LETTER_NAME_KEY.test(k) && /^[A-Za-z]\.?$/.test(v.trim())) {
+			changes.push(`${stateName}:${k}("${v}"->"Sam Example")`);
+			out[k] = 'Sam Example';
+		} else out[k] = fixShortNames(v, stateName, changes);
+	}
+	return out;
+}
+
 function normalizeFixtureEntry(
 	stateName: string,
 	lower: string,
@@ -80,7 +95,7 @@ function normalizeFixtureEntry(
 			nextProps[compPath] = rawCompProps;
 			continue;
 		}
-		const compProps: Record<string, unknown> = { ...rawCompProps };
+		const compProps = fixShortNames(rawCompProps, stateName, changes) as Record<string, unknown>;
 		const canonical = canonicalTitles.get(compPath);
 		if (canonical && typeof compProps.title === 'string' && compProps.title.trim() !== canonical) {
 			changes.push(`${stateName}:title("${compProps.title}"->"${canonical}")`);
@@ -103,12 +118,7 @@ function normalizeFixtureEntry(
 	return nextProps;
 }
 
-/**
- * Deterministically normalize a page plan's states without calling a model:
- * - Constant title across all applicable states (from populated).
- * - Route-owned loading/error/offline without a status prop -> notApplicable.
- * - Empty state clears non-empty list arrays to [] and card sample objects to null.
- */
+/** Deterministically normalize page plan states (titles, short names, route-owned failures, empty arrays/cards). */
 export function normalizePlanStates<T extends Record<string, unknown>>(
 	plan: T,
 	options?: { canonicalTitle?: string }
@@ -165,16 +175,7 @@ function checkTitleConsistency(
 	}
 }
 
-/**
- * Enforce honest page states:
- * 1. PageHeading/component `title` must stay identical across all applicable states
- *    (no invented "Reminders (Loading)" / "(Empty)" / "(Error)" / "(Offline)" suffixes).
- * 2. On pages without a status/loading/error/offline input prop, `loading`, `error`, and
- *    `offline` must be marked `notApplicable` ("owned by the preview route, which shows
- *    loading, or error with Retry") rather than faking a failure with populated/identical inputs.
- * 3. Even when a page has a status input prop, a `loading`/`error`/`offline` state must not
- *    reuse the exact same `fixtureProps` as `populated`.
- */
+/** Enforce honest page states: constant titles, route-owned failures notApplicable, no duplicate populated fixtures. */
 export function stateHonestyIssues(
 	plan: Record<string, unknown>,
 	fieldsByComponent: Map<string, Set<string>>,

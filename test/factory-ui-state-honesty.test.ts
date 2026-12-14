@@ -247,4 +247,22 @@ test('normalizePlanStates deterministically fixes titles, route-owned failure st
 		fixtureProps: Record<string, Record<string, unknown>>;
 	};
 	expect(overriddenPop.fixtureProps['packages/reports/src/built/components/PageHeading.svelte'].title).toBe('Vault');
+	const shortNamePlan = {
+		kind: 'page',
+		components: [{ component: 'packages/reports/src/built/pages/HubAgentsPage.svelte', fields: ['agents -> ReadAgents'] }],
+		states: [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'packages/reports/src/built/pages/HubAgentsPage.svelte': {
+						agents: [{ id: 'a1', name: 'S', assignedAgent: 'S' }]
+					}
+				}
+			}
+		]
+	};
+	const { plan: fixedNames } = normalizePlanStates(shortNamePlan);
+	const agents = (fixedNames.states[0] as any).fixtureProps['packages/reports/src/built/pages/HubAgentsPage.svelte'].agents;
+	expect(agents[0].name).toBe('Sam Example');
+	expect(agents[0].assignedAgent).toBe('Sam Example');
 });
