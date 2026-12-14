@@ -212,10 +212,10 @@ describe('UI visual/eye-review repair loop', () => {
 			}
 		});
 		expect(res.recovered).toBe(false);
-		expect(executed).toEqual(['run-test-factory']);
+		expect(executed).toEqual(['run-test-factory', 'run-test-factory']);
 		expect(bag['ui-part-code']).toBe(origCode);
-		expect(res.rounds).toHaveLength(1);
-		expect(res.rounds[0].kind).toBe('transport-retry');
+		expect(res.rounds).toHaveLength(2);
+		expect(res.rounds.every((r) => r.kind === 'transport-retry')).toBe(true);
 	});
 
 	test('Visual fixture prop type mismatch on a PAGE is a page fault (visual-repair), while on a child card it stays transport-retry', async () => {

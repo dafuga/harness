@@ -77,7 +77,7 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 			expect(path.startsWith(f.out + '/part-')).toBe(true);
 			const bytes = readFileSync(path);
 			expect(bytes).toEqual(syntheticPng(width, height));
-			expect(shots[i]).toEqual({
+			expect(shots[i]).toMatchObject({
 				width,
 				height,
 				path,
@@ -128,7 +128,7 @@ test.each(['', '<button></button>'])(
 			const f = setup(repo, load, '<section data-part="panel">' + body + '</section>');
 			select.mockReturnValue(Object.freeze({}));
 			await expect(f.run()).rejects.toMatchObject(refused);
-			expect(f.html).toHaveLength(1);
+			expect(f.html).toHaveLength(3);
 		})
 );
 

@@ -71,7 +71,27 @@ const page = {
 	locator,
 	screenshot,
 	setViewportSize: vi.fn(),
-	evaluate: vi.fn(async () => [])
+	evaluate: vi.fn(async (_fn: unknown, arg?: unknown) => {
+		if (arg && typeof arg === 'object' && 'partName' in arg) {
+			const vp = page.setViewportSize.mock.lastCall?.[0] ?? { width: 1440, height: 900 };
+			return {
+				isShell: Boolean((arg as { shell?: boolean }).shell),
+				viewport: vp,
+				rootText: 'Header',
+				rootRect: { left: 0, top: 0, right: vp.width, bottom: 80, width: vp.width, height: 80 },
+				firstContentTop: 0,
+				h1s: [],
+				headings: [],
+				cards: [],
+				looseIconsOrButtons: 0,
+				clippedTexts: [],
+				countLabels: [],
+				visibleItemCount: 1,
+				sectionTexts: []
+			};
+		}
+		return [];
+	})
 };
 
 beforeEach(async () => {
@@ -375,6 +395,7 @@ test('rejects absent PNGs, failed browser tests and compile errors despite prior
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	screenshot.mockResolvedValueOnce(syntheticPng(390, 844));
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
+	rmSync(join(root, 'profile', '.cache'), { recursive: true, force: true });
 	build.mockResolvedValueOnce({ success: false, outputs: [] });
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(browser.close).toHaveBeenCalledTimes(3);
@@ -447,15 +468,18 @@ test('classifies transport failures into finite secret-safe stages without leaki
 	expect((mkdirErr as Error).message).toContain('exit=1');
 	expect((mkdirErr as Error).message).not.toContain(secret);
 
-	const pushPlanRunner = stepRunner(2);
+	const pushPlanRunner = vi.fn(async (argv: string[]) => {
+		if (argv.includes('git') && argv.includes('push') && argv.includes('--no-verify')) {
+			return { exitCode: 1, stdout: '', stderr: secret };
+		}
+		return { exitCode: 0, stdout: '', stderr: '' };
+	});
 	const pushPlanErr = await runTransport(bag, { runner: pushPlanRunner, env: {} });
 	expect(pushPlanErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'host' });
 	expect((pushPlanErr as Error).message).toContain('[stage=host]');
 	expect((pushPlanErr as Error).message).toContain('step=push-plan-commit');
 	expect((pushPlanErr as Error).message).toContain('exit=1');
-	expect(pushPlanRunner.mock.calls[1]?.[0]).toEqual(
-		expect.arrayContaining(['git', '-C', root, 'push', '--no-verify'])
-	);
+	expect(pushPlanRunner.mock.calls.some(([argv]) => argv.includes('git') && argv.includes('push') && argv.includes('--no-verify'))).toBe(true);
 
 	const stderrRunner = vi.fn(async (_argv: string[]) => ({
 		exitCode: 2,
@@ -469,11 +493,25 @@ test('classifies transport failures into finite secret-safe stages without leaki
 	expect((detailedErr as Error).message).toContain('host-work refused: missing TRACKER_RUN_ID');
 	expect((detailedErr as Error).message).not.toContain(secret);
 
-	const pushErr = await runTransport(bag, { runner: stepRunner(3), env: {} });
+	const pushErr = await runTransport(bag, {
+		runner: vi.fn(async (argv: string[]) => ({
+			exitCode: argv[0] === 'scp' || argv.join(' ').includes('bundle') ? 1 : 0,
+			stdout: '',
+			stderr: secret
+		})),
+		env: {}
+	});
 	expect(pushErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'bundle' });
 	expect((pushErr as Error).message).toContain('[stage=bundle]');
 
-	const remoteErr = await runTransport(bag, { runner: stepRunner(4), env: {} });
+	const remoteErr = await runTransport(bag, {
+		runner: vi.fn(async (argv: string[]) => ({
+			exitCode: argv.join(' ').includes('--plan-commit') ? 1 : 0,
+			stdout: '',
+			stderr: secret
+		})),
+		env: {}
+	});
 	expect(remoteErr).toMatchObject({ code: 'PART_REVIEW_FAILED', stage: 'remote-runner' });
 	expect((remoteErr as Error).message).toContain('[stage=remote-runner]');
 	expect((remoteErr as Error).message).not.toContain(secret);

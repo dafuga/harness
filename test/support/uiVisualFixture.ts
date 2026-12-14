@@ -10,6 +10,7 @@ import { vi } from 'vitest';
 import type { TemporaryRepo } from './temporary.types';
 import { syntheticPng } from './syntheticPng';
 import { runUiPartTester } from '../../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
+import { UI_RUNTIME_PACKAGES } from '../../src/commands/development-tooling/factory-command/factoryRunUiRuntime';
 
 export const digest = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 export const props = Object.freeze({
@@ -34,7 +35,7 @@ function syntheticRender(component: string, entry: string) {
 	};
 	runInNewContext(
 		entry.replace(/import [^;]+;/g, ''),
-		{ App, mount, createRawSnippet, document: { body: {} } },
+		{ App, mount, createRawSnippet, document: { body: {} }, window: {} },
 		{ timeout: 500 }
 	);
 	return html;
@@ -42,7 +43,10 @@ function syntheticRender(component: string, entry: string) {
 
 function view(html: string, width: number) {
 	const node = {
+		tagName: 'SECTION',
+		className: '',
 		getAttribute: () => 'panel',
+		closest: () => null,
 		scrollIntoView: () => {},
 		checkVisibility: () => true,
 		getBoundingClientRect: () => ({
@@ -58,7 +62,8 @@ function view(html: string, width: number) {
 			defaultView: {
 				innerWidth: width,
 				innerHeight: 844,
-				document: { documentElement: { scrollWidth: width } }
+				scrollTo: () => {},
+				document: { documentElement: { scrollWidth: width, scrollHeight: 844 } }
 			}
 		},
 		innerText: html.replace(/<[^>]*>/g, '').trim(),
@@ -75,6 +80,7 @@ function fakeBrowser(component: string, wrongHeight: boolean) {
 	const sizes: number[][] = [];
 	const page = {
 		on: () => {},
+		off: () => {},
 		setViewportSize: async (size: typeof viewport) => {
 			viewport = size;
 			sizes.push([size.width, size.height]);
@@ -86,6 +92,26 @@ function fakeBrowser(component: string, wrongHeight: boolean) {
 			evaluateAll: async (fn: (nodes: unknown[], part: string) => unknown, part: string) =>
 				fn([view(html.at(-1)!, viewport.width)], part)
 		}),
+		evaluate: async (_fn: unknown, arg?: unknown) => {
+			if (arg && typeof arg === 'object' && 'partName' in arg) {
+				return {
+					isShell: false,
+					viewport,
+					rootText: (html.at(-1) ?? '').replace(/<[^>]*>/g, '').trim(),
+					rootRect: { left: 0, top: 0, right: viewport.width, bottom: 45, width: viewport.width, height: 45 },
+					firstContentTop: 0,
+					h1s: [],
+					headings: [],
+					cards: [],
+					looseIconsOrButtons: 0,
+					clippedTexts: [],
+					countLabels: [],
+					visibleItemCount: 1,
+					sectionTexts: []
+				};
+			}
+			return [];
+		},
 		screenshot: async () => syntheticPng(viewport.width, wrongHeight ? 844 : viewport.height)
 	};
 	const context = {
@@ -143,7 +169,7 @@ export function setup(
 	vi.stubGlobal('Bun', {
 		build: async () => ({
 			success: true,
-			outputs: [0, 1, 2, 3].map((i) => ({
+			outputs: UI_RUNTIME_PACKAGES.map((_, i) => ({
 				path: './lib' + i + '.js',
 				text: async () => 'export {}'
 			}))
