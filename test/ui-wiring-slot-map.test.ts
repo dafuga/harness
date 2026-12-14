@@ -206,6 +206,16 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(remMaps).toHaveLength(1);
 		expect(remMaps[0].slots.map((s) => s.source)).toEqual(['reminder.title', 'reminder.dueAt', 'reminder.receiptState']);
 		expect(slotMapIssues(remMaps, design)).toEqual([]);
+
+		const tdMaps = deriveComponentSlotMaps('HubTaskDetailPage', design, [
+			{ kind: 'field', component: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte', selector: 'main h1', prop: 'title' },
+			{ kind: 'field', component: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte', selector: 'main .ny-latest-note p', prop: 'latestNote' }
+		]);
+		expect(tdMaps).toHaveLength(1);
+		expect(tdMaps[0].slots.find((s) => s.selector === 'main h1')).toMatchObject({ source: 'title', emptyText: 'Task not found' });
+		expect(tdMaps[0].slots.find((s) => s.selector === 'main .ny-glyph')?.droppedReason).toContain('42px');
+		expect(tdMaps[0].slots.find((s) => s.source === 'latestNote')?.label).toContain('Latest note');
+		expect(slotMapIssues(tdMaps, design)).toEqual([]);
 	});
 
 	it('ProjectFactoryDetail uses part.name and slotMapIssues refuses missing/empty populated fixture sources unless optional', () => {

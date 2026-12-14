@@ -58,9 +58,11 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	);
 	const pageComp = plan.bindings.find((b) => b.component.includes('/pages/'))?.component;
 
+	const isTaskDetail = /^(?:Hub)?TaskDetail(?:Page)?$/i.test(plan.target);
 	let bindings = plan.bindings
 		.filter((b) => {
 			if (
+				!isTaskDetail &&
 				hasPageHeadingTitle &&
 				b.kind === 'field' &&
 				!b.component.endsWith('/PageHeading.svelte') &&
@@ -142,7 +144,22 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		];
 	}
 
-	const isTaskDetail = /^(?:Hub)?TaskDetail(?:Page)?$/i.test(plan.target);
+	if (isTaskDetail && pageComp && !bindings.some((b) => b.component === pageComp && b.kind === 'field' && b.prop === 'title')) {
+		const ref = bindings.find((b) => b.factory === 'ReadTaskDetail' && b.kind === 'field');
+		if (ref) {
+			changed = true;
+			bindings = [
+				...bindings,
+				{
+					...ref,
+					component: pageComp,
+					prop: 'title',
+					label: 'Task title',
+					selector: 'main h1, h1#ny-title, h1'
+				}
+			];
+		}
+	}
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (isFeedbackWidgetTarget(plan.target)) {
@@ -171,15 +188,28 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				}
 			} else if (isTaskDetail && st.name === 'empty' && !st.notApplicable) {
 				const wanted = 'PageHeading title "Task not found" (once), notice box containing only "It may have been removed or the link is wrong." and a link back to /tasks, with no blank data card';
-				if (st.shows !== wanted) {
+				const nextFp = { ...(next.fixtureProps ?? {}) };
+				let fpChanged = false;
+				if (pageComp && nextFp[pageComp] && nextFp[pageComp].title !== null) {
+					nextFp[pageComp] = { ...nextFp[pageComp], title: null };
+					fpChanged = true;
+				}
+				if (st.shows !== wanted || fpChanged) {
 					changed = true;
-					next = { ...next, shows: wanted };
+					next = { ...next, shows: wanted, ...(fpChanged ? { fixtureProps: nextFp } : {}) };
 				}
 			} else if (isTaskDetail && st.name === 'populated' && !st.notApplicable) {
-				const wanted = 'Heading aligned with full-width card (pill under title at 390px), avatar with 2-letter initials beside agent name, Started time, Current work, "Latest note" label, Tasks link, and Open chat button';
-				if (st.shows !== wanted) {
+				const wanted = 'Heading aligned with full-width card (pill under title at 390px), project eyebrow above h1, no 42px glyph, avatar with 2-letter initials beside agent name, Started time, Current work, "Latest note" label, Tasks link, and Open chat button';
+				const nextFp = { ...(next.fixtureProps ?? {}) };
+				let fpChanged = false;
+				const phTitle = nextFp['packages/reports/src/built/components/PageHeading.svelte']?.title;
+				if (pageComp && nextFp[pageComp] && typeof phTitle === 'string' && phTitle.trim() && nextFp[pageComp].title !== phTitle) {
+					nextFp[pageComp] = { ...nextFp[pageComp], title: phTitle };
+					fpChanged = true;
+				}
+				if (st.shows !== wanted || fpChanged) {
 					changed = true;
-					next = { ...next, shows: wanted };
+					next = { ...next, shows: wanted, ...(fpChanged ? { fixtureProps: nextFp } : {}) };
 				}
 			}
 			if (!hasPageHeadingTitle || !next.fixtureProps || !pageComp || !next.fixtureProps[pageComp]) return next;
