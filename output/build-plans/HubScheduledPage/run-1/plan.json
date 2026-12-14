@@ -7,7 +7,10 @@
     "HubScheduledPage",
     "ScheduledCard",
     "ScheduledCalendar",
-    "PageHeading"
+    "PageHeading",
+    "ActionButton",
+    "InlineNotice",
+    "StatusPill"
   ],
   "sections": [
     {
@@ -18,7 +21,10 @@
       "sharedDependencies": [
         "ScheduledCard",
         "ScheduledCalendar",
-        "PageHeading"
+        "PageHeading",
+        "ActionButton",
+        "InlineNotice",
+        "StatusPill"
       ]
     }
   ],
@@ -40,6 +46,24 @@
       "componentName": "PageHeading",
       "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, month, filterTracker, filterClaude, filterAll, detailOpen, detailEscapeCloses, openChatUnavailable, overlappingRuns, overflowingDay, manyPastDue, longTitle, summerDst, empty, nextWeek, loading, error, phoneAgenda, disabled, offline, pending approval",
       "name": "PageHeading"
+    },
+    {
+      "path": "packages/reports/src/built/components/ActionButton.svelte",
+      "componentName": "ActionButton",
+      "content": "ActionButton\nlabel -> ui-local.btn-label\nvariant -> ui-local.btn-variant\nbusyLabel -> ui-local.btn-busy\ndisabledReason -> ui-local.btn-reason\nhref -> ui-local.btn-href\nariaLabel -> ui-local.btn-aria-label\nonClick -> ui-local.btn-click\nStates: populated, month, filterTracker, filterClaude, filterAll, detailOpen, detailEscapeCloses, openChatUnavailable, overlappingRuns, overflowingDay, manyPastDue, longTitle, summerDst, empty, nextWeek, loading, error, phoneAgenda, disabled, offline, pending approval",
+      "name": "ActionButton"
+    },
+    {
+      "path": "packages/reports/src/built/components/InlineNotice.svelte",
+      "componentName": "InlineNotice",
+      "content": "InlineNotice\nmessage -> ui-local.notice-msg\ntone -> ui-local.notice-tone\nbusy -> ui-local.notice-busy\nactions -> ui-local.notice-actions\nonAction -> ui-local.notice-action\nStates: populated, month, filterTracker, filterClaude, filterAll, detailOpen, detailEscapeCloses, openChatUnavailable, overlappingRuns, overflowingDay, manyPastDue, longTitle, summerDst, empty, nextWeek, loading, error, phoneAgenda, disabled, offline, pending approval",
+      "name": "InlineNotice"
+    },
+    {
+      "path": "packages/reports/src/built/components/StatusPill.svelte",
+      "componentName": "StatusPill",
+      "content": "StatusPill\nlabel -> ui-local.pill-label\ntone -> ui-local.pill-tone\nStates: populated, month, filterTracker, filterClaude, filterAll, detailOpen, detailEscapeCloses, openChatUnavailable, overlappingRuns, overflowingDay, manyPastDue, longTitle, summerDst, empty, nextWeek, loading, error, phoneAgenda, disabled, offline, pending approval",
+      "name": "StatusPill"
     }
   ],
   "uiWiring": {
@@ -680,6 +704,202 @@
         "module": "output/built-factories/ui-local/steps/calendar-earlier/calendar-earlier.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn",
+        "label": "Button label",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "label",
+        "factory": "ui-local",
+        "step": "btn-label",
+        "port": "label",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-label/btn-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn[data-variant]",
+        "label": "Button variant (primary/secondary/destructive/link)",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "variant",
+        "factory": "ui-local",
+        "step": "btn-variant",
+        "port": "variant",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-variant/btn-variant.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn[data-busy]",
+        "label": "Busy label while in flight",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "busyLabel",
+        "factory": "ui-local",
+        "step": "btn-busy",
+        "port": "busyLabel",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-busy/btn-busy.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "p.ab-reason",
+        "label": "Disabled reason text",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "disabledReason",
+        "factory": "ui-local",
+        "step": "btn-reason",
+        "port": "disabledReason",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-reason/btn-reason.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "a.ab-btn--link",
+        "label": "Optional external href (via linkSegments)",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "href",
+        "factory": "ui-local",
+        "step": "btn-href",
+        "port": "href",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-href/btn-href.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "button.ab-btn[aria-label]",
+        "label": "Accessible name (required when label has no letters, e.g. \"Back\", \"Close chat\")",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "ariaLabel",
+        "factory": "ui-local",
+        "step": "btn-aria-label",
+        "port": "ariaLabel",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-aria-label/btn-aria-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.ab-btn",
+        "label": "Click handler",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "onClick",
+        "factory": "ui-local",
+        "step": "btn-click",
+        "port": "onClick",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-click/btn-click.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.in-notice",
+        "label": "Notice message text",
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "prop": "message",
+        "factory": "ui-local",
+        "step": "notice-msg",
+        "port": "message",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/notice-msg/notice-msg.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.in-notice[data-tone]",
+        "label": "Tone (error/warning/info/success)",
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "prop": "tone",
+        "factory": "ui-local",
+        "step": "notice-tone",
+        "port": "tone",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/notice-tone/notice-tone.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.in-notice[aria-busy]",
+        "label": "Loading/busy flag (sets aria-busy=\"true\" when reading live data)",
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "prop": "busy",
+        "factory": "ui-local",
+        "step": "notice-busy",
+        "port": "busy",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/notice-busy/notice-busy.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.in-actions",
+        "label": "Zero, one, or two ActionButton definitions",
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "prop": "actions",
+        "factory": "ui-local",
+        "step": "notice-actions",
+        "port": "actions",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/notice-actions/notice-actions.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.in-act",
+        "label": "Invoke notice action",
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "prop": "onAction",
+        "factory": "ui-local",
+        "step": "notice-action",
+        "port": "onAction",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/notice-action/notice-action.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "span.sp-pill",
+        "label": "Short status word",
+        "component": "packages/reports/src/built/components/StatusPill.svelte",
+        "prop": "label",
+        "factory": "ui-local",
+        "step": "pill-label",
+        "port": "label",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/pill-label/pill-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "span.sp-pill[data-tone]",
+        "label": "Tone (neutral/info/success/warning/error/recommended)",
+        "component": "packages/reports/src/built/components/StatusPill.svelte",
+        "prop": "tone",
+        "factory": "ui-local",
+        "step": "pill-tone",
+        "port": "tone",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/pill-tone/pill-tone.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -750,6 +970,43 @@
         "actions": [],
         "fields": [
           "title -> ui-local.title"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "actions": [
+          "onClick -> ui-local.btn-click"
+        ],
+        "fields": [
+          "label -> ui-local.btn-label",
+          "variant -> ui-local.btn-variant",
+          "busyLabel -> ui-local.btn-busy",
+          "disabledReason -> ui-local.btn-reason",
+          "href -> ui-local.btn-href",
+          "ariaLabel -> ui-local.btn-aria-label"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "actions": [
+          "onAction -> ui-local.notice-action"
+        ],
+        "fields": [
+          "message -> ui-local.notice-msg",
+          "tone -> ui-local.notice-tone",
+          "busy -> ui-local.notice-busy",
+          "actions -> ui-local.notice-actions"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/StatusPill.svelte",
+        "actions": [],
+        "fields": [
+          "label -> ui-local.pill-label",
+          "tone -> ui-local.pill-tone"
         ],
         "missingFactories": []
       }
