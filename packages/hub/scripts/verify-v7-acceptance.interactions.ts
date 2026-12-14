@@ -1,0 +1,93 @@
+import type { Page } from '@playwright/test';
+import type { AcceptanceFailure } from './verify-v7-acceptance.helpers';
+
+export async function checkNoNoopButtons(page: Page, baseUrl: string, route: string): Promise<AcceptanceFailure[]> {
+	const failures: AcceptanceFailure[] = [];
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+	await page.waitForTimeout(350);
+	const targets = await page.locator('[data-v7-page] button').evaluateAll((els) =>
+		els
+			.map((el, idx) => {
+				const btn = el as HTMLButtonElement;
+				const r = btn.getBoundingClientRect();
+				const visible = btn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && r.width > 0 && r.height > 0;
+				const disabled = btn.disabled || btn.getAttribute('aria-disabled') === 'true';
+				return { idx, visible, disabled, label: (btn.textContent ?? '').trim() };
+			})
+			.filter((b) => b.visible && !b.disabled)
+	);
+	for (const target of targets) {
+		const btn = page.locator('[data-v7-page] button').nth(target.idx);
+		if (!(await btn.isVisible().catch(() => false))) continue;
+		const beforeUrl = page.url();
+		const beforeMain = await page.locator('main').first().innerText().catch(() => '');
+		const beforeHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		let reqCount = 0;
+		const onReq = () => {
+			reqCount += 1;
+		};
+		page.on('request', onReq);
+		try {
+			await btn.click({ timeout: 3000 });
+			await page.waitForTimeout(250);
+		} finally {
+			page.off('request', onReq);
+		}
+		const afterUrl = page.url();
+		const afterMain = await page.locator('main').first().innerText().catch(() => '');
+		const afterHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		if (afterUrl === beforeUrl && reqCount === 0 && afterMain === beforeMain && afterHtml === beforeHtml) {
+			failures.push({
+				check: 'no-noop-button',
+				route,
+				viewport: 'desktop(1440x900)',
+				owner: 'hub-neon-builder',
+				detail: `Enabled button "${target.label || `#${target.idx}`}" had no effect on click (no navigation, request, or visible change)`
+			});
+		}
+		if (afterUrl !== beforeUrl) {
+			await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+			await page.waitForTimeout(300);
+		}
+	}
+	return failures;
+}
+
+export async function checkScheduledFilters(page: Page, baseUrl: string): Promise<AcceptanceFailure[]> {
+	const failures: AcceptanceFailure[] = [];
+	await page.goto(`${baseUrl}/preview/scheduled`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+	await page.waitForTimeout(300);
+	const totalInitial = await page.locator('[data-v7-page] [data-part="ScheduledCard"]').count();
+	if (totalInitial !== 4) return failures;
+	const filterBtns = [
+		{ id: '#pg-tracker', name: 'Tracker', expected: 2 },
+		{ id: '#pg-claude', name: 'Claude', expected: 2 },
+		{ id: '#pg-all', name: 'All', expected: 4 }
+	];
+	for (const f of filterBtns) {
+		const btn = page.locator(f.id).first();
+		if (await btn.isDisabled().catch(() => true)) {
+			failures.push({
+				check: 'scheduled-filter-enabled',
+				route: '/preview/scheduled',
+				owner: 'hub-neon-builder',
+				detail: `Scheduled filter button "${f.name}" (${f.id}) is disabled but should filter locally`
+			});
+			continue;
+		}
+		await btn.click();
+		await page.waitForTimeout(150);
+		const count = await page.locator('[data-v7-page] [data-part="ScheduledCard"]').count();
+		const pressed = await btn.getAttribute('aria-pressed');
+		if (count !== f.expected || pressed !== 'true') {
+			failures.push({
+				check: 'scheduled-filter-behavior',
+				route: '/preview/scheduled',
+				owner: 'hub-neon-builder',
+				detail: `Scheduled filter "${f.name}" expected ${f.expected} cards + aria-pressed=true, got count=${count} aria-pressed=${pressed}`
+			});
+		}
+	}
+	return failures;
+}
