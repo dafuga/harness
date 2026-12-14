@@ -1577,7 +1577,7 @@
       },
       {
         "name": "failed",
-        "when": "Starting from closed: trigger -> capturePage resolves -> type note -> click Send -> POST /api/feedback rejects",
+        "when": "Starting from closed: trigger -> capturePage resolves -> drag crop -> type note -> click Send -> POST /api/feedback rejects",
         "shows": "Single error alert notice; drafted note and crop selection are retained so the user can retry without losing work",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
@@ -1589,6 +1589,19 @@
           "clicks": [
             {
               "selector": "button.trigger"
+            },
+            {
+              "selector": ".shot",
+              "drag": {
+                "from": [
+                  0.15,
+                  0.2
+                ],
+                "to": [
+                  1.15,
+                  0.7
+                ]
+              }
             },
             {
               "selector": "textarea#feedback-note",
@@ -1604,6 +1617,18 @@
               "outcome": "resolves",
               "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
+            },
+            {
+              "prop": "cropScreenshot",
+              "outcome": "resolves",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
+              "expectedCalls": 1,
+              "expectedPayloadKeys": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ]
             },
             {
               "prop": "submitFeedback",
