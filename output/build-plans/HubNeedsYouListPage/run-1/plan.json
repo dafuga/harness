@@ -12,7 +12,7 @@
     {
       "path": "src/pages/HubNeedsYouListPage.svelte",
       "componentName": "HubNeedsYouListPage",
-      "content": "HubNeedsYouListPage\nasks -> ReadOpenAsks.read-open-asks\nopenAsk -> route /needs-you/:itemId\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "HubNeedsYouListPage\nasks -> ReadOpenAsks.read-open-asks\nopenAsk -> route /needs-you/:itemId\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "HubNeedsYouListPage",
       "sharedDependencies": [
         "AskCard",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/built/components/AskCard.svelte",
       "componentName": "AskCard",
-      "content": "AskCard\nask -> ReadOpenAsks.read-open-asks\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "AskCard\nask -> ReadOpenAsks.read-open-asks\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "name": "AskCard"
     },
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -43,7 +43,7 @@
       {
         "kind": "route",
         "selector": "main ul.asks-list a.ask-card-link",
-        "label": "Answer ask"
+        "label": "Answer"
       },
       {
         "kind": "field",
@@ -65,7 +65,7 @@
       {
         "kind": "route",
         "selector": "main ul.asks-list a.ask-card-link",
-        "label": "Answer ask",
+        "label": "Answer",
         "component": "src/pages/HubNeedsYouListPage.svelte",
         "prop": "openAsk",
         "factory": "route",
@@ -161,7 +161,7 @@
           {
             "index": 1,
             "kind": "route",
-            "label": "Answer ask",
+            "label": "Answer",
             "selector": "main ul.asks-list a.ask-card-link",
             "component": "src/pages/HubNeedsYouListPage.svelte",
             "prop": "openAsk",
@@ -334,7 +334,7 @@
           {
             "index": 1,
             "kind": "route",
-            "label": "Answer ask",
+            "label": "Answer",
             "selector": "main ul.asks-list a.ask-card-link",
             "component": "src/pages/HubNeedsYouListPage.svelte",
             "prop": "openAsk",
@@ -558,7 +558,7 @@
           {
             "index": 1,
             "kind": "route",
-            "label": "Answer ask",
+            "label": "Answer",
             "selector": "main ul.asks-list a.ask-card-link",
             "component": "src/pages/HubNeedsYouListPage.svelte",
             "prop": "openAsk",
@@ -731,7 +731,7 @@
           {
             "index": 1,
             "kind": "route",
-            "label": "Answer ask",
+            "label": "Answer",
             "selector": "main ul.asks-list a.ask-card-link",
             "component": "src/pages/HubNeedsYouListPage.svelte",
             "prop": "openAsk",
@@ -955,7 +955,7 @@
           {
             "index": 1,
             "kind": "route",
-            "label": "Answer ask",
+            "label": "Answer",
             "selector": "main ul.asks-list a.ask-card-link",
             "component": "src/pages/HubNeedsYouListPage.svelte",
             "prop": "openAsk",
@@ -1152,7 +1152,7 @@
           {
             "index": 1,
             "kind": "route",
-            "label": "Answer ask",
+            "label": "Answer",
             "selector": "main ul.asks-list a.ask-card-link",
             "component": "src/pages/HubNeedsYouListPage.svelte",
             "prop": "openAsk",
@@ -1426,69 +1426,13 @@
     ],
     "states": [
       {
-        "name": "populated",
-        "when": "ReadOpenAsks.read-open-asks returns at least one open ask",
-        "shows": "PageHeading title and one AskCard per ask in ul.asks-list, each card showing the ask title and question plus the recommended option label and effect when present, and an Answer ask link to /needs-you/ plus encodeURIComponent(itemId); no for",
-        "fixtureProps": {
-          "src/pages/HubNeedsYouListPage.svelte": {
-            "asks": [
-              {
-                "id": "ask-1",
-                "itemId": "tracker-item-101",
-                "agentId": "chief-of-staff",
-                "title": "Approve the production deploy",
-                "question": "Should the approved release be deployed to production now?",
-                "options": [
-                  {
-                    "label": "Approve deploy",
-                    "effect": "Deploy the approved change to production",
-                    "recommended": true
-                  },
-                  {
-                    "label": "Hold deploy",
-                    "effect": "Keep the change unreleased for now"
-                  }
-                ],
-                "confirm": "deploy",
-                "createdAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:05:00.000Z",
-                "syncedAt": "2026-12-13T09:06:00.000Z"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/AskCard.svelte": {
-            "ask": {
-              "id": "ask-1",
-              "itemId": "tracker-item-101",
-              "agentId": "chief-of-staff",
-              "title": "Approve the production deploy",
-              "question": "Should the approved release be deployed to production now?",
-              "options": [
-                {
-                  "label": "Approve deploy",
-                  "effect": "Deploy the approved change to production",
-                  "recommended": true
-                },
-                {
-                  "label": "Hold deploy",
-                  "effect": "Keep the change unreleased for now"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:05:00.000Z",
-              "syncedAt": "2026-12-13T09:06:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Needs you"
-          }
-        }
+        "name": "loading",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
-        "when": "ReadOpenAsks.read-open-asks returns an empty asks array",
-        "shows": "PageHeading title and the visible sentence Nothing needs you right now with zero ask cards",
+        "when": "ReadOpenAsks.read-open-asks returns an empty asks list",
+        "shows": "PageHeading h1 title Needs you and the visible sentence Nothing needs you right now with zero cards",
         "fixtureProps": {
           "src/pages/HubNeedsYouListPage.svelte": {
             "asks": []
@@ -1502,24 +1446,100 @@
         }
       },
       {
-        "name": "loading",
+        "name": "error",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "error",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+        "name": "populated",
+        "when": "ReadOpenAsks.read-open-asks returns at least one ask",
+        "shows": "PageHeading h1 title Needs you and one AskCard summary per ask, each wrapped in a link to /needs-you/:itemId showing title, question, Recommended badge, recommended option label and effect, and Answer span",
+        "fixtureProps": {
+          "src/pages/HubNeedsYouListPage.svelte": {
+            "asks": [
+              {
+                "id": "ask-review-release",
+                "itemId": "needs-you-review-release",
+                "agentId": "chief-of-staff",
+                "title": "Review the release plan",
+                "question": "The release plan is ready for review. It covers the scope, the order of work and the risks if the launch slips by one week. Please choose whether to approve the plan as written or ask for changes before the build starts.",
+                "options": [
+                  {
+                    "label": "Approve the plan",
+                    "effect": "Build can start on the approved scope",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Request changes",
+                    "effect": "The plan returns for revision before building"
+                  }
+                ],
+                "createdAt": "2026-12-13T09:00:00.000Z",
+                "updatedAt": "2026-12-13T10:30:00.000Z",
+                "syncedAt": "2026-12-13T10:35:00.000Z"
+              },
+              {
+                "id": "ask-confirm-spend",
+                "itemId": "needs-you-confirm-spend",
+                "agentId": "chief-of-staff",
+                "title": "Confirm the monthly spend",
+                "question": "Confirm whether the new monthly spend should go ahead at the proposed amount.",
+                "options": [
+                  {
+                    "label": "Confirm the spend",
+                    "effect": "The spend is approved and recorded",
+                    "recommended": true
+                  },
+                  {
+                    "label": "Do not confirm",
+                    "effect": "The spend is not approved"
+                  }
+                ],
+                "confirm": "money",
+                "createdAt": "2026-12-14T08:00:00.000Z",
+                "updatedAt": "2026-12-14T08:15:00.000Z",
+                "syncedAt": "2026-12-14T08:20:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/built/components/AskCard.svelte": {
+            "ask": {
+              "id": "ask-review-release",
+              "itemId": "needs-you-review-release",
+              "agentId": "chief-of-staff",
+              "title": "Review the release plan",
+              "question": "The release plan is ready for review. It covers the scope, the order of work and the risks if the launch slips by one week. Please choose whether to approve the plan as written or ask for changes before the build starts.",
+              "options": [
+                {
+                  "label": "Approve the plan",
+                  "effect": "Build can start on the approved scope",
+                  "recommended": true
+                },
+                {
+                  "label": "Request changes",
+                  "effect": "The plan returns for revision before building"
+                }
+              ],
+              "createdAt": "2026-12-13T09:00:00.000Z",
+              "updatedAt": "2026-12-13T10:30:00.000Z",
+              "syncedAt": "2026-12-13T10:35:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Needs you"
+          }
+        }
+      },
+      {
+        "name": "disabled",
+        "notApplicable": "the list page has no disabled control or input prop; navigation links remain available and answering is handled in the detail view"
       },
       {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "disabled",
-        "notApplicable": "no editable or submittable control on this list page; cards contain only a navigation link and no form controls to disable"
-      },
-      {
         "name": "pending approval",
-        "notApplicable": "this list page does not approve or submit answers; confirmation for deploy money or secret decisions happens in the answer detail view before SubmitAnswer"
+        "notApplicable": "pending approval and confirmation are handled on the answer detail view, not on this list page"
       }
     ],
     "issues": []
