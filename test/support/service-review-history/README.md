@@ -126,3 +126,5 @@ The app theme retains its implementation commit for the Mac window that follows 
 
 Home answer attribution retains implementation commit `1e44ed4e40` for the device session that
 passes the paired platform to the shared Home chat; the earlier reviews remain present.
+
+Single Home reads retain implementation commit `bffc3e129e` for the device session and operations services that answer one Home operation per request.
