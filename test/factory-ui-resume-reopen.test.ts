@@ -8,6 +8,9 @@ import {
 	loadLimitResumeState,
 	saveLimitResumeState
 } from '../src/commands/development-tooling/factory-command/factoryRunResume';
+import { runUiVisualRepairLoop } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
+import { collectMissingPageContent } from '../src/commands/development-tooling/factory-command/factoryRunUiPageProof';
+import { auditRenderedDomIssues, type RenderedDomSnapshot } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { withTempDir } from './support/temporary';
 
 const FLOW_STEPS = [
@@ -138,5 +141,127 @@ describe('--resume --from <step> and pre-land failed build checkpoints', () => {
 				)
 			).toThrow(/prior step test-part-and-eye-review has not passed \(cannot skip forward\)/);
 		});
+	});
+
+	it('rebuilds full request fields and requires fresh module-tests when resuming from run-receipt.json without resume-state.json', async () => {
+		await withTempDir('resume-from-receipt-', async (outDir) => {
+			const planCommit = 'ca58272d2b237a3ea98fd908070c7cf4aaa757b2';
+			const planSha256 = '14140b438a3a624cdde5dc7e09010ebf93bd964fff978e69441b932bb42fcd53';
+			const round0Code = JSON.stringify({
+				files: [{ path: 'packages/reports/src/built/pages/HubHomePage.svelte', content: '<main>v0</main>' }]
+			});
+			const round3Code = JSON.stringify({
+				files: [{ path: 'packages/reports/src/built/pages/HubHomePage.svelte', content: '<main>v3 margin:28px</main>' }]
+			});
+			writeFileSync(
+				join(outDir, 'run-receipt.json'),
+				JSON.stringify({
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					status: 'failed',
+					stoppedAt: 'test-part-and-eye-review',
+					steps: [...FLOW_STEPS.slice(0, 9).map((id) => stepReceipt(id)), stepReceipt('test-part-and-eye-review', 'failed')],
+					actions: [
+						{ stepId: 'validate-build-request', action: 'receipt:read', request: { item: 'jtkcra', branch: planCommit } },
+						{
+							stepId: 'prepare-targets-and-judge',
+							action: 'target:prepare',
+							request: {
+								plan: { item: 'jtkcra', name: 'HubHomePage', branch: 'build/jtkcra', from: planCommit, target: 'page' }
+							}
+						},
+						{ stepId: 'run-module-unit-tests', action: 'module-tests:invoke', request: { part: round0Code } },
+						{ stepId: 'run-module-unit-tests', action: 'module-tests:invoke', request: { part: round3Code } }
+					]
+				})
+			);
+			const loaded = loadLimitResumeState(
+				outDir,
+				'UIBuildFactory',
+				'build-approved-ui-page',
+				FLOW_STEPS,
+				{ planSha256, planCommit, approvedPlan: { name: 'HubHomePage', kind: 'page' } },
+				{ resumeFrom: 'test-part-and-eye-review', coordinatorFindings: 'Fix Primary Mac,Studio Mac spacing' }
+			);
+			expect(loaded.stoppedAt).toBe('test-part-and-eye-review');
+			expect(loaded.needsFreshModuleTests).toBe(true);
+			expect(loaded.bag['module-test-result']).toBeUndefined();
+			expect(loaded.bag['ui-part-code']).toBe(round3Code);
+			expect(loaded.bag.name).toBe('HubHomePage');
+			expect(loaded.bag.buildName).toBe('HubHomePage');
+			expect(loaded.bag.item).toBe('jtkcra');
+			expect(loaded.bag.target).toBe('page');
+			expect(loaded.bag['settled-plan']).toBeTruthy();
+			expect(loaded.bag['wave-work']).toBeTruthy();
+		});
+	});
+
+	it('tests every paid repair round including the final round and records post-repair resultError', async () => {
+		const calls: string[] = [];
+		const bag: Record<string, unknown> = {
+			'ui-part-code': JSON.stringify({ files: [{ path: 'HubHomePage.svelte', content: '<main/>' }] })
+		};
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: 'Eye review hard check failed (state="populated", part="HubHomePage"): gap=0px',
+			bag,
+			runStep: async (stepId) => {
+				calls.push(stepId);
+				if (stepId === 'test-part-and-eye-review') {
+					return { failed: true, error: `Eye review failed after ${calls.filter((c) => c === 'code-part').length}` };
+				}
+				return { failed: false };
+			}
+		});
+		expect(res.recovered).toBe(false);
+		expect(res.rounds).toHaveLength(3);
+		const codeCount = calls.filter((c) => c === 'code-part').length;
+		const modCount = calls.filter((c) => c === 'run-module-unit-tests').length;
+		const testCount = calls.filter((c) => c === 'test-part-and-eye-review').length;
+		expect(codeCount).toBe(3);
+		expect(modCount).toBe(3);
+		expect(testCount).toBe(3);
+		expect(res.rounds[2].resultError).toContain('Eye review failed after 3');
+	});
+
+	it('collectMissingPageContent reports all missing required texts at once', () => {
+		const missing = collectMissingPageContent('Home · 2 linked computers', {
+			computers: [
+				{ id: 'c1', name: 'Primary Mac' },
+				{ id: 'c2', name: 'Studio Mac' }
+			]
+		});
+		expect(missing).toEqual(['"Primary Mac"', '"Studio Mac"']);
+	});
+
+	it('auditRenderedDomIssues flags comma+letter missing space with Svelte fix hint and allows numbers like 1,234', () => {
+		const box = { left: 24, top: 24, right: 224, bottom: 56, width: 200, height: 32 };
+		const baseSnap: RenderedDomSnapshot = {
+			isShell: false,
+			viewport: { width: 1440, height: 900 },
+			rootText: 'Home 2 linked computers',
+			rootRect: { left: 0, top: 0, right: 1200, bottom: 600, width: 1200, height: 600 },
+			firstContentTop: 80,
+			h1s: [{ text: 'Home', visible: true }],
+			headings: [{ tag: 'h1', text: 'Home', visible: true }],
+			cards: [],
+			looseIconsOrButtons: 0,
+			clippedTexts: [],
+			countLabels: [],
+			visibleItemCount: 4,
+			sectionTexts: [],
+			h1Rect: box,
+			firstContentRect: { left: 24, top: 80, right: 1124, bottom: 280, width: 1100, height: 200 },
+			titleToContentGap: 24
+		};
+		const bad = auditRenderedDomIssues({
+			...baseSnap,
+			commaGluedTexts: [{ el: '<span.status-computers>', text: 'Mac,Studio' }]
+		});
+		expect(bad.some((i) => i.includes('Missing space after comma') && i.includes('Svelte trims whitespace'))).toBe(true);
+		const good = auditRenderedDomIssues({ ...baseSnap, commaGluedTexts: [] });
+		expect(good.some((i) => i.includes('Missing space after comma'))).toBe(false);
+		expect('1,234'.match(/[A-Za-z0-9]+,[A-Za-z][A-Za-z0-9]*/g)).toBeNull();
+		expect('Primary Mac,Studio Mac'.match(/[A-Za-z0-9]+,[A-Za-z][A-Za-z0-9]*/g)).toEqual(['Mac,Studio']);
 	});
 });

@@ -131,12 +131,17 @@ function checkContent(
 	const controls = 'button,a[href],[role="button"]';
 	const all = (selector: string) => Array.from(root.querySelectorAll(selector)).filter(visible);
 	const { heading, summary, errorText, rows } = data.expected;
-	if (heading && !bodyLow.includes(heading.toLowerCase()))
-		return { ok: false, reason: `expected "${heading}"` };
-	if (summary && !bodyLow.includes(summary.toLowerCase()))
-		return { ok: false, reason: `expected "${summary}"` };
-	if (errorText && !bodyLow.includes(errorText.toLowerCase()))
-		return { ok: false, reason: `expected "${errorText}"` };
+	const missing: string[] = [];
+	const seenMissing = new Set<string>();
+	const addMissing = (label: string) => {
+		if (!seenMissing.has(label)) {
+			seenMissing.add(label);
+			missing.push(label);
+		}
+	};
+	if (heading && !bodyLow.includes(heading.toLowerCase())) addMissing(`"${heading}"`);
+	if (summary && !bodyLow.includes(summary.toLowerCase())) addMissing(`"${summary}"`);
+	if (errorText && !bodyLow.includes(errorText.toLowerCase())) addMissing(`"${errorText}"`);
 	const cardEls = all('article, .hx-card, .ny-tile, [data-card]');
 	if (cardEls.some((el) => !content(el))) return { ok: false, reason: 'rendered an empty card' };
 	if (cardEls.length >= 2) {
@@ -152,11 +157,40 @@ function checkContent(
 	}
 	if (rows.length > 0 && cardEls.length > 0 && cardEls.length !== rows.length)
 		return { ok: false, reason: `card count mismatch (expected ${rows.length} cards, found ${cardEls.length})` };
+	const controlTexts = all(controls).map((btn) => content(btn).toLowerCase());
 	for (const row of rows) {
-		if (!bodyLow.includes(row.title.toLowerCase()))
-			return { ok: false, reason: `expected "${row.title}"` };
-		if (row.action && !all(controls).some((btn) => content(btn).toLowerCase().includes(row.action.toLowerCase())))
-			return { ok: false, reason: `expected action "${row.action}"` };
+		if (!bodyLow.includes(row.title.toLowerCase())) addMissing(`"${row.title}"`);
+		if (row.action && !controlTexts.some((t) => t.includes(row.action.toLowerCase())))
+			addMissing(`action "${row.action}"`);
 	}
+	if (missing.length) return { ok: false, reason: `expected ${missing.join(', ')}` };
 	return { ok: true };
+}
+
+/** Exported for unit tests: collect all missing required content labels at once. */
+export function collectMissingPageContent(
+	bodyText: string,
+	props: Record<string, unknown>,
+	controlTexts: readonly string[] = []
+): string[] {
+	const expected = requirementsFromFixture(props);
+	const bodyLow = bodyText.replace(/\s+/g, ' ').trim().toLowerCase();
+	const controlsLow = controlTexts.map((t) => t.replace(/\s+/g, ' ').trim().toLowerCase());
+	const missing: string[] = [];
+	const seen = new Set<string>();
+	const add = (label: string) => {
+		if (!seen.has(label)) {
+			seen.add(label);
+			missing.push(label);
+		}
+	};
+	if (expected.heading && !bodyLow.includes(expected.heading.toLowerCase())) add(`"${expected.heading}"`);
+	if (expected.summary && !bodyLow.includes(expected.summary.toLowerCase())) add(`"${expected.summary}"`);
+	if (expected.errorText && !bodyLow.includes(expected.errorText.toLowerCase())) add(`"${expected.errorText}"`);
+	for (const row of expected.rows) {
+		if (!bodyLow.includes(row.title.toLowerCase())) add(`"${row.title}"`);
+		if (row.action && !controlsLow.some((t) => t.includes(row.action.toLowerCase())))
+			add(`action "${row.action}"`);
+	}
+	return missing;
 }

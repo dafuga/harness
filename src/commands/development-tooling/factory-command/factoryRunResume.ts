@@ -44,6 +44,7 @@ export interface FactoryLimitResumeState {
 	errorCode: string;
 	resumeReason?: string;
 	oldCommit?: string;
+	needsFreshModuleTests?: boolean;
 	hashes?: FactoryResumeHashes;
 	receipts: FactoryRunStepReceipt[];
 	bag: FactoryJsonRecord;
@@ -320,8 +321,31 @@ function reconstructPostLandFromReceipt(
 		}
 	}
 	const initialPlan = (prepReq?.plan ?? {}) as Record<string, unknown>;
+	const approvedPlanObj =
+		expectedInputs?.approvedPlan &&
+		typeof expectedInputs.approvedPlan === 'object' &&
+		!Array.isArray(expectedInputs.approvedPlan)
+			? (expectedInputs.approvedPlan as Record<string, unknown>)
+			: undefined;
+	const buildName =
+		(typeof initialPlan.name === 'string' && initialPlan.name ? initialPlan.name : undefined) ??
+		(typeof approvedPlanObj?.name === 'string' && approvedPlanObj.name ? approvedPlanObj.name : undefined);
+	const targetKind =
+		(typeof initialPlan.target === 'string' && initialPlan.target ? initialPlan.target : undefined) ??
+		(typeof expectedInputs?.target === 'string' && expectedInputs.target ? expectedInputs.target : undefined) ??
+		'page';
+	const planKind =
+		(typeof approvedPlanObj?.kind === 'string' && approvedPlanObj.kind ? approvedPlanObj.kind : undefined) ??
+		targetKind;
+	const planMode =
+		(typeof initialPlan.mode === 'string' && initialPlan.mode ? initialPlan.mode : undefined) ??
+		(typeof expectedInputs?.mode === 'string' && expectedInputs.mode ? expectedInputs.mode : undefined) ??
+		'create';
 	const planCommit = typeof validateReq?.branch === 'string' ? validateReq.branch : typeof initialPlan.from === 'string' ? initialPlan.from : undefined;
-	const chosen = lastLanded ?? (explicitTarget && pendingCode ? { code: pendingCode, parts: [], round: pendingRound } : undefined);
+	const chosen =
+		explicitTarget === 'test-part-and-eye-review' && pendingCode
+			? { code: pendingCode, parts: lastLanded?.parts ?? [], round: pendingRound }
+			: lastLanded ?? (explicitTarget && pendingCode ? { code: pendingCode, parts: [], round: pendingRound } : undefined);
 	if (!initialPlan.item || !chosen) return undefined;
 	const lastCode = chosen.code;
 	const landedPartNames = chosen.parts;
@@ -338,15 +362,66 @@ function reconstructPostLandFromReceipt(
 	const landedPaths = rebuilt?.moduleTestResult.paths;
 	const landedPartsOrdered = rebuilt?.moduleTestResult.parts ?? landedPartNames;
 	const landedTarget = landedPaths?.[0] ?? (initialPlan.target as string | undefined) ?? 'page';
+	const needsFreshModuleTests = stoppedAt === 'test-part-and-eye-review' || stoppedAt === 'land-wave';
+	const dependencyWaves = landedPartsOrdered.map((part, waveIndex) => ({
+		waveIndex,
+		id: `wave-${waveIndex}`,
+		items: [part]
+	}));
+	const waveItems = landedPartsOrdered.map((part, waveIndex) => ({
+		id: `wave-${waveIndex}-0-${part.toLowerCase()}`,
+		name: part,
+		task: part,
+		item: part,
+		waveIndex,
+		queue: 'ui-wave-pool',
+		status: 'queued',
+		dependsOn: waveIndex === 0 ? [] : [`wave-${waveIndex - 1}-0-${landedPartsOrdered[waveIndex - 1].toLowerCase()}`],
+		position: 0
+	}));
+	const waveWork = {
+		queue: 'ui-wave-pool',
+		totalWaves: waveItems.length,
+		totalItems: waveItems.length,
+		waves: waveItems.map((w) => ({
+			waveIndex: w.waveIndex,
+			id: `wave-${w.waveIndex}`,
+			items: [w.name],
+			queuedCount: 1,
+			dependsOn: w.dependsOn,
+			work: [w]
+		})),
+		items: waveItems
+	};
+	const settledPlan = {
+		...initialPlan,
+		...(buildName ? { name: buildName } : {}),
+		parts: landedPartsOrdered,
+		remainingParts: landedPartsOrdered,
+		remainingPartNames: landedPartsOrdered,
+		plannedParts: landedPartsOrdered,
+		plannedPartNames: landedPartsOrdered
+	};
 	const bag: FactoryJsonRecord = {
-		...(planCommit ? { planCommit } : {}),
+		...(buildName ? { name: buildName, buildName } : {}),
+		item: initialPlan.item,
+		trackerItem: initialPlan.item,
+		target: targetKind,
+		kind: planKind,
+		mode: planMode,
+		...(planCommit ? { planCommit, from: planCommit } : {}),
 		...(planSha256 ? { planSha256 } : {}),
 		'ui-part-code': lastCode,
 		'initial-receipt': initialPlan,
+		'tracker-item': { id: initialPlan.item, item: initialPlan.item },
+		'settled-plan': settledPlan,
+		'dependency-waves': dependencyWaves,
+		'wave-work': waveWork,
 		'validated-request': {
 			item: initialPlan.item,
+			...(buildName ? { name: buildName, buildName } : {}),
 			branch: initialPlan.branch ?? `build/${String(initialPlan.item)}`,
-			target: initialPlan.target ?? 'page',
+			target: targetKind,
 			mock: false
 		},
 		'landed-parts': {
@@ -367,7 +442,7 @@ function reconstructPostLandFromReceipt(
 			? {
 					'prepared-targets': rebuilt.prepared,
 					'judge-rows': rebuilt.judgeRows,
-					'module-test-result': rebuilt.moduleTestResult
+					...(needsFreshModuleTests ? {} : { 'module-test-result': rebuilt.moduleTestResult })
 				}
 			: {}),
 		...(stoppedAt === 'finish-build'
@@ -383,6 +458,7 @@ function reconstructPostLandFromReceipt(
 		flow,
 		stoppedAt,
 		errorCode: 'POST_LAND_RESUME',
+		...(needsFreshModuleTests ? { needsFreshModuleTests: true } : {}),
 		resumeReason: `resumed from ${stoppedAt} via verified run-receipt.json using last stored source (round ${chosen.round}, codeSha256=${hashes.codeSha256?.slice(0, 12) ?? 'none'}; no old screenshots reused)`,
 		...(oldCommit ? { oldCommit } : {}),
 		hashes,

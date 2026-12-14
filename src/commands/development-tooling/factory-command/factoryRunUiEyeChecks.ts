@@ -40,6 +40,7 @@ export type RenderedDomSnapshot = {
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;
+	commaGluedTexts?: Array<{ el: string; text: string }>;
 	busyIndicators?: Array<{ el: string; text: string }>;
 	hasSuccessNotice?: boolean;
 	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;
@@ -446,6 +447,13 @@ export function auditRenderedDomIssues(
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 		issues.push(
 			`Glued words or number+word without separator on ${g.el} at ${vp} ("${g.text.slice(0, 40)}"); insert an explicit space or " · " separator`
+		);
+	}
+	if (snap.commaGluedTexts?.length) {
+		const g = snap.commaGluedTexts[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Missing space after comma on ${g.el} at ${vp} ("${g.text.slice(0, 40)}"); Svelte trims whitespace inside template blocks—build comma-separated lists via a single expression like {items.map(...).join(', ')} or {', '}`
 		);
 	}
 	const resolvedState = /^(?:sent|sentdirect|saved|submitted|done|complete|completed)$/i.test(
@@ -1053,15 +1061,24 @@ export async function collectRenderedDomSnapshot(
 				}
 			}
 			const gluedTexts: Array<{ el: string; text: string }> = [];
+			const commaGluedTexts: Array<{ el: string; text: string }> = [];
 			const GLUED_NUM_WORD_RE = /\b\d+(?!(?:px|rem|dvh|min|mins|sec|secs|hrs|days|wks|mos|yrs|st|nd|rd|th|am|pm)\b)[a-z]{3,}\b/g;
 			const GLUED_DOT_RE = /[A-Za-z0-9]+[·•]|[·•][A-Za-z0-9]+/g;
+			const GLUED_COMMA_RE = /[A-Za-z0-9]+,[A-Za-z][A-Za-z0-9]*/g;
 			const HEX_COMMIT_RE = /^[a-f0-9]{7,40}$/i;
 			const seenGlued = new Set<string>();
+			const seenCommaGlued = new Set<string>();
 			const pushGlued = (el: Element, sample: string) => {
 				if (gluedTexts.length >= 4 || seenGlued.has(sample)) return;
 				seenGlued.add(sample);
 				const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
 				gluedTexts.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, text: sample.slice(0, 48) });
+			};
+			const pushCommaGlued = (el: Element, sample: string) => {
+				if (commaGluedTexts.length >= 4 || seenCommaGlued.has(sample)) return;
+				seenCommaGlued.add(sample);
+				const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+				commaGluedTexts.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, text: sample.slice(0, 48) });
 			};
 			const nodeEdgeRect = (node: Node): DOMRect | null => {
 				if (node.nodeType === Node.TEXT_NODE) {
@@ -1088,9 +1105,9 @@ export async function collectRenderedDomSnapshot(
 				return null;
 			};
 			for (const el of Array.from(root.querySelectorAll('p,span,div,li,a,button,h1,h2,h3,h4,dd,dt,small,strong')).filter(vis)) {
-				if (gluedTexts.length >= 4) break;
+				if (gluedTexts.length >= 4 && commaGluedTexts.length >= 4) break;
 				if (el.closest('code, pre')) continue;
-				// Check single text nodes for number directly followed by word (e.g. "3linked") or separator ·/• missing space on either side (e.g. "Active· Primary")
+				// Check single text nodes for number directly followed by word (e.g. "3linked"), separator ·/• missing space, or comma directly followed by a letter (e.g. "Mac,Studio")
 				for (const node of Array.from(el.childNodes)) {
 					if (node.nodeType === Node.TEXT_NODE) {
 						const raw = node.textContent ?? '';
@@ -1101,15 +1118,18 @@ export async function collectRenderedDomSnapshot(
 						for (const m of raw.matchAll(GLUED_DOT_RE)) {
 							pushGlued(el, m[0]);
 						}
+						for (const m of raw.matchAll(GLUED_COMMA_RE)) {
+							pushCommaGlued(el, m[0]);
+						}
 					}
 				}
-				// Check adjacent inline children glued with zero whitespace and <2px visual gap (e.g. "Studio Mac" + "linked", "3" + "linked", "Active" + "· Primary")
+				// Check adjacent inline children glued with zero whitespace and <2px visual gap (e.g. "Studio Mac" + "linked", "3" + "linked", "Active" + "· Primary", "Mac," + "Studio")
 				const children = Array.from(el.childNodes).filter((n) => {
 					if (n.nodeType === Node.TEXT_NODE) return (n.textContent ?? '').length > 0;
 					if (n.nodeType === Node.ELEMENT_NODE) return vis(n as Element) && txt(n as Element).length > 0;
 					return false;
 				});
-				for (let i = 0; i + 1 < children.length && gluedTexts.length < 4; i += 1) {
+				for (let i = 0; i + 1 < children.length && (gluedTexts.length < 4 || commaGluedTexts.length < 4); i += 1) {
 					const a = children[i];
 					const b = children[i + 1];
 					const aText = a.textContent ?? '';
@@ -1120,7 +1140,8 @@ export async function collectRenderedDomSnapshot(
 					const gluedDot =
 						(/[A-Za-z0-9]$/.test(aText) && /^[·•]/.test(bText)) ||
 						(/[·•]$/.test(aText) && /^[A-Za-z0-9]/.test(bText));
-					if (!gluedWord && !gluedDot) continue;
+					const gluedComma = /,$/.test(aText) && /^[A-Za-z]/.test(bText);
+					if (!gluedWord && !gluedDot && !gluedComma) continue;
 					const ar = nodeEdgeRect(a);
 					const br = nodeStartRect(b);
 					if (!ar || !br) continue;
@@ -1130,7 +1151,9 @@ export async function collectRenderedDomSnapshot(
 						Math.abs(ar.top - br.top) < Math.max(ar.height, br.height) * 0.7;
 					const visualGap = br.left - ar.right;
 					if (sameLine && visualGap >= -4 && visualGap < 2) {
-						pushGlued(el, `${aText.trim().slice(-16)}${bText.trim().slice(0, 16)}`);
+						const sample = `${aText.trim().slice(-16)}${bText.trim().slice(0, 16)}`;
+						if (gluedComma) pushCommaGlued(el, sample);
+						else pushGlued(el, sample);
 					}
 				}
 			}
@@ -1239,6 +1262,7 @@ export async function collectRenderedDomSnapshot(
 				roundedBoxOverflows,
 				asymmetricMargins,
 				gluedTexts,
+				commaGluedTexts,
 				busyIndicators,
 				hasSuccessNotice,
 				tightFormSiblingGaps

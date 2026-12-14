@@ -6,6 +6,7 @@ export interface UiVisualRepairRound {
 	kind: 'visual-repair' | 'transport-retry';
 	failingPart?: string;
 	reason: string;
+	resultError?: string;
 	effort?: 'medium' | 'high';
 	outcome: 'passed' | 'failed';
 }
@@ -274,6 +275,7 @@ export async function runUiVisualRepairLoop(input: {
 			kind: 'visual-repair',
 			failingPart,
 			reason: classified.findings.slice(0, 300),
+			...(roundFailed && roundError ? { resultError: extractVisualFindings(roundError).slice(0, 300) } : {}),
 			effort,
 			outcome: roundFailed ? 'failed' : 'passed'
 		});

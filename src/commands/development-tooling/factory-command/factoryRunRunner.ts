@@ -285,6 +285,16 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		};
 	}
 	let stoppedAt: string | undefined;
+	if (saved?.needsFreshModuleTests && flow.steps.includes('run-module-unit-tests')) {
+		const modStep = cfg.spec.steps.find((s) => s.id === 'run-module-unit-tests');
+		if (modStep) {
+			for (let r = ctx.receipts.length - 1; r >= 0; r -= 1) {
+				if (ctx.receipts[r].stepId === 'run-module-unit-tests') ctx.receipts.splice(r, 1);
+			}
+			const modFailed = await runFlowStep(cfg, ctx, modStep, options);
+			if (modFailed) stoppedAt = 'run-module-unit-tests';
+		}
+	}
 	let coordinatorReviewPending = Boolean(coordinatorFindings);
 	for (let i = startIndex; i < flow.steps.length; i += 1) {
 		const id = flow.steps[i];
