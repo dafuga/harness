@@ -60,6 +60,9 @@ export type AcceptedBuildEntry = {
 	commit?: string;
 };
 
+const LEGACY_PAGE_FACTORY_RE =
+	/^(?:Agents|Home|Hub[A-Za-z]+|NeedsYou[A-Za-z]+|Plans|ProjectDetail|Reminders|Sync|TaskDetail|Tasks|Vault|VaultRequests)Factory$|^UiDesign$/;
+
 export function loadAcceptedBuilds(
 	root: string,
 	buildsDir: string,
@@ -67,6 +70,11 @@ export function loadAcceptedBuilds(
 	acceptedLists: readonly string[]
 ): Map<string, AcceptedBuildEntry> {
 	const map = new Map<string, AcceptedBuildEntry>();
+	// 0. Passed Home baseline (014534) if not overridden by DEPLOY.md / v11.txt / v12.txt
+	const homeFallbackDir = join(buildsDir, '014534', 'Home');
+	if (existsSync(join(homeFallbackDir, 'run-receipt.json'))) {
+		map.set('Home', { pageKey: 'Home', pageDir: homeFallbackDir, runId: '014534' });
+	}
 	// 1. Baseline from DEPLOY.md table (only PASSED rows with real receipt path)
 	const resolvedDeploy = resolve(root, deployMdPath);
 	if (existsSync(resolvedDeploy)) {
@@ -193,15 +201,20 @@ async function encodeThumbUnderCap(
 }
 
 function loadHubThemeCss(root: string): string {
-	const candidates = [
-		join(root, 'packages/reports/src/styles/app-theme-light.css'),
-		join(root, 'packages/hub/src/app.css'),
-		join(root, 'packages/reports/src/app.css')
+	const sheetPaths = [
+		'packages/reports/src/lib/styles/app-tokens.css',
+		'packages/reports/src/lib/styles/app-theme-light.css',
+		'packages/desktop/src/lib/styles/design-0.css',
+		'packages/desktop/src/lib/styles/design-1.css',
+		'packages/desktop/src/lib/styles/design-2.css'
 	];
-	for (const p of candidates) {
-		if (existsSync(p)) return readFileSync(p, 'utf8');
-	}
-	return '';
+	return sheetPaths
+		.map((rel) => {
+			const full = join(root, rel);
+			return existsSync(full) ? readFileSync(full, 'utf8') : '';
+		})
+		.filter(Boolean)
+		.join('\n');
 }
 
 /** Render accepted pages at 2x in headless Chromium and clip each child [data-part="<Component>"] (+24px air). */
@@ -294,28 +307,8 @@ async function renderComponentClipsFromAcceptedPages(
 				'/',
 				`<!doctype html><html data-theme="light"><head>
 				<style>
-					:root, html[data-theme="light"] {
-						--hx-color-background: #f2efe3;
-						--hx-color-surface: #f2f5fa;
-						--hx-color-surface-raised: #eceef2;
-						--hx-color-surface-card: #fafcfe;
-						--hx-color-surface-card-line: #cfd6e0;
-						--hx-color-text: #0d1a26;
-						--hx-color-text-supporting: #33414f;
-						--hx-color-text-muted: #5a6774;
-						--hx-color-border: #d5d9de;
-						--hx-color-border-strong: #a9b1bb;
-						--hx-color-primary: #1b5a99;
-						--hx-color-primary-gold: #f3c33b;
-						--hx-color-primary-gold-ink: #162432;
-						--hx-color-primary-gold-line: #e2c262;
-						--hx-color-primary-soft: #e8eff7;
-						--hx-color-primary-ink: #1b5a99;
-						--hx-color-primary-line: #bdd2ea;
-						--hx-color-info: #1b5a99;
-					}
-					html, body { margin: 0; padding: 24px; background: #f2efe3; color: #0d1a26; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
 					${baseCss}
+					html, body { margin: 0; padding: 32px; background: var(--hx-color-background, #f2efe3); color: var(--hx-color-text, #0d1a26); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
 				</style>
 				<script type="importmap">${imports}</script>
 				</head><body><div id="root"></div><script type="module" src="/mount.js"></script></body></html>`
@@ -323,7 +316,7 @@ async function renderComponentClipsFromAcceptedPages(
 
 			const ctx = await browser.newContext({
 				offline: true,
-				viewport: { width: 1440, height: 900 },
+				viewport: { width: 1440, height: 1200 },
 				deviceScaleFactor: 2
 			});
 			await ctx.route('**/*', (route) => {
@@ -344,19 +337,39 @@ async function renderComponentClipsFromAcceptedPages(
 				await page.waitForTimeout(120);
 				for (const comp of components) {
 					const box = await page.evaluate((partName) => {
-						const el = document.querySelector(`[data-part="${partName}"]`);
-						if (!el) return null;
+						const rawEl = document.querySelector(`[data-part="${partName}"]`) as HTMLElement | null;
+						if (!rawEl) return null;
+						const rawRect = rawEl.getBoundingClientRect();
+						const el =
+							rawRect.height < 36
+								? ((rawEl.closest('li.status-card, article, .hx-card, .ny-tile') as HTMLElement | null) ?? rawEl)
+								: rawEl;
+						// Hide neighbor cards/items so no sliver of a neighbor enters the +24px air margin
+						const hidden: Array<{ node: HTMLElement; prev: string }> = [];
+						for (const other of Array.from(document.querySelectorAll(`[data-part="${partName}"], article, li`))) {
+							const h = other as HTMLElement;
+							if (h === el || h.contains(el) || el.contains(h)) continue;
+							hidden.push({ node: h, prev: h.style.visibility });
+							h.style.visibility = 'hidden';
+						}
+						(window as unknown as { __restoreHidden?: () => void }).__restoreHidden = () => {
+							for (const { node, prev } of hidden) node.style.visibility = prev;
+						};
 						const r = el.getBoundingClientRect();
-						if (r.width < 20 || r.height < 20) return null;
+						if (r.width < 12 || r.height < 12) return null;
 						return { x: r.left, y: r.top, width: r.width, height: r.height };
 					}, comp);
-					if (!box) continue;
+					if (!box) {
+						await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
+						continue;
+					}
 					const air = 24;
 					const x = Math.max(0, Math.floor(box.x - air));
 					const y = Math.max(0, Math.floor(box.y - air));
 					const w = Math.min(1440 - x, Math.ceil(box.width + air * 2));
-					const h = Math.min(900 - y, Math.ceil(box.height + air * 2));
+					const h = Math.min(1200 - y, Math.ceil(box.height + air * 2));
 					const pngBytes = await page.screenshot({ type: 'png', clip: { x, y, width: w, height: h } });
+					await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
 					results.set(comp, { pngBytes, receiptSha256, runId: build.runId, commit: build.commit });
 				}
 			} finally {
@@ -495,7 +508,7 @@ export async function collectPartPreviews(
 		const factoriesDir = join(root, 'designs', 'factories');
 		if (existsSync(factoriesDir)) {
 			for (const name of readdirSync(factoriesDir).sort()) {
-				if (manifest[name]) continue;
+				if (manifest[name] || LEGACY_PAGE_FACTORY_RE.test(name)) continue;
 				const dir = join(factoriesDir, name);
 				if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) continue;
 				const sheetPath = join(dir, 'sheet.png');

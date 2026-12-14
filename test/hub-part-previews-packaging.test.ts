@@ -18,6 +18,8 @@ test('partPreviewManifest passes strict packaging gate (unique, >=2KB, <=40KB, >
 	const requiredCore = [
 		'HubPagesShell',
 		'PageHeading',
+		'HubHomePage',
+		'StatusCard',
 		'HubTasksPage',
 		'TaskCard',
 		'HubRemindersPage',
@@ -49,10 +51,32 @@ test('partPreviewManifest passes strict packaging gate (unique, >=2KB, <=40KB, >
 	expect(passRes.errors).toEqual([]);
 	expect(passRes.ok).toBe(true);
 
-	// Rejected builds must NOT be in the accepted manifest
+	// Rejected builds & legacy page-shaped factories must NOT be in the accepted manifest
 	expect(manifest['HubTaskDetailPage']).toBeUndefined();
 	expect(manifest['ProjectPageDetail']).toBeUndefined();
 	expect(manifest['ProjectComponentDetail']).toBeUndefined();
+	expect(manifest['AgentsFactory']).toBeUndefined();
+	expect(manifest['HomeFactory']).toBeUndefined();
+	expect(manifest['HubPagesShellFactory']).toBeUndefined();
+
+	// Accent colour parity: card crop uses the same warm amber/gold Option B accent as the page crop (not blue #1b5a99)
+	const countWarmVsBlue = async (thumbUrl: string) => {
+		const file = join(root, 'packages/hub/static', thumbUrl);
+		const { data } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+		let warm = 0;
+		let blue = 0;
+		for (let i = 0; i < data.length; i += 4) {
+			const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+			if (r > 180 && g > 130 && b < 90 && r - b > 100) warm += 1;
+			if (b > 120 && b - r > 50) blue += 1;
+		}
+		return { warm, blue };
+	};
+	const agentPageColors = await countWarmVsBlue(manifest['HubAgentsPage'].thumbUrl);
+	const agentCardColors = await countWarmVsBlue(manifest['AgentCard'].thumbUrl);
+	expect(agentPageColors.warm).toBeGreaterThan(20);
+	expect(agentCardColors.warm).toBeGreaterThan(20);
+	expect(agentCardColors.blue).toBeLessThan(10);
 
 	// Bad case 1: missing required tile
 	const failMissing = await verifyPartPreviewCoverage({

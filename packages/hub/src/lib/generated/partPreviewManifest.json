@@ -3,32 +3,23 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "798e9137064286a5bb523a0445167a0f99e349aa4e4e02da5f122009be20704e",
+    "sha256": "b28b39bcd0f7fe338f7e4a9ab05a7bdd869dfbd4dd25ee57b1936c376527a3fe",
     "receiptSha256": "38f489410a4a15029f3253e13be6bc8a0e0ffbc8862183434cf2004966461c1e",
     "runId": "024557",
     "commit": "c9e8830855",
-    "thumbUrl": "/part-previews/798e91370642-thumb.webp",
-    "fullUrl": "/part-previews/798e91370642-full.webp"
-  },
-  "AgentsFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "7474d6566a548fa378f8f3f721e0e2ec4eaaa94c8ebb43378032aca0efaf3cbb",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/7474d6566a54-thumb.webp",
-    "fullUrl": "/part-previews/7474d6566a54-full.webp"
+    "thumbUrl": "/part-previews/b28b39bcd0f7-thumb.webp",
+    "fullUrl": "/part-previews/b28b39bcd0f7-full.webp"
   },
   "AskCard": {
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "3463216b7f804bfea969e56c24ec9c6c9a0bb7d4eb7a62fb0d25b3d5c0f58b6a",
+    "sha256": "0092b64ba9d13cbf30e139bb26f3e0d0aae4ded4b80e320518244a7809a4ef46",
     "receiptSha256": "e28aab7c03bf89ff92bfc71e62c37665d1ef7d8e7293461397ac6e25623bdc0d",
     "runId": "023638",
     "commit": "3f535891dd",
-    "thumbUrl": "/part-previews/3463216b7f80-thumb.webp",
-    "fullUrl": "/part-previews/3463216b7f80-full.webp"
+    "thumbUrl": "/part-previews/0092b64ba9d1-thumb.webp",
+    "fullUrl": "/part-previews/0092b64ba9d1-full.webp"
   },
   "BuildFactory": {
     "scenario": "plan-sheet",
@@ -57,15 +48,6 @@
     "thumbUrl": "/part-previews/871b7244ca2b-thumb.webp",
     "fullUrl": "/part-previews/871b7244ca2b-full.webp"
   },
-  "HomeFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "8e0f6b4acc4956056e98dfdd629621762fd3270e75e8e34808cea6e407b6867c",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/8e0f6b4acc49-thumb.webp",
-    "fullUrl": "/part-previews/8e0f6b4acc49-full.webp"
-  },
   "HubAgentsPage": {
     "scenario": "populated",
     "state": "populated",
@@ -76,6 +58,16 @@
     "commit": "c9e8830855",
     "thumbUrl": "/part-previews/10969fe2080c-thumb.webp",
     "fullUrl": "/part-previews/10969fe2080c-full.webp"
+  },
+  "HubHomePage": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "e030bd9b21cd2e49ea356ce806ee3424eebda88bad6d4ac1490668dcc9366c4b",
+    "receiptSha256": "c71078056dae1c7319849524dceb68fd656e31597eb6acc3ffec5c5ee52c10c6",
+    "runId": "014534",
+    "thumbUrl": "/part-previews/e030bd9b21cd-thumb.webp",
+    "fullUrl": "/part-previews/e030bd9b21cd-full.webp"
   },
   "HubNeedsYouListPage": {
     "scenario": "populated",
@@ -97,15 +89,6 @@
     "runId": "000005",
     "thumbUrl": "/part-previews/6b8c4ab50cb9-thumb.webp",
     "fullUrl": "/part-previews/6b8c4ab50cb9-full.webp"
-  },
-  "HubPagesShellFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "7894daeb21de07c5f8923f983eaf965c9fff02d7fedc4f7b7bc3774b98e5129e",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/7894daeb21de-thumb.webp",
-    "fullUrl": "/part-previews/7894daeb21de-full.webp"
   },
   "HubPlansPage": {
     "scenario": "populated",
@@ -139,15 +122,6 @@
     "thumbUrl": "/part-previews/7580bfcd97b3-thumb.webp",
     "fullUrl": "/part-previews/7580bfcd97b3-full.webp"
   },
-  "HubProjectsPageFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "e592f6bd742fa07bcee16f1b62c3cbab17b55109e70d7eceb9e973be6a77980c",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/e592f6bd742f-thumb.webp",
-    "fullUrl": "/part-previews/e592f6bd742f-full.webp"
-  },
   "HubRemindersPage": {
     "scenario": "populated",
     "state": "populated",
@@ -157,15 +131,6 @@
     "runId": "013219",
     "thumbUrl": "/part-previews/d7bc5a05b146-thumb.webp",
     "fullUrl": "/part-previews/d7bc5a05b146-full.webp"
-  },
-  "HubRemindersPageFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "30e20ba10949e11df9620c699938f5098b7ec7f648936ad2fcbc5c79281ccd8e",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/30e20ba10949-thumb.webp",
-    "fullUrl": "/part-previews/30e20ba10949-full.webp"
   },
   "HubScheduledPage": {
     "scenario": "populated",
@@ -178,15 +143,6 @@
     "thumbUrl": "/part-previews/ac45e3677024-thumb.webp",
     "fullUrl": "/part-previews/ac45e3677024-full.webp"
   },
-  "HubScheduledPageFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "e80ea471f18188ec62bc87c3a6460d4ea720d49ead01c376a48e3e9658c66786",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/e80ea471f181-thumb.webp",
-    "fullUrl": "/part-previews/e80ea471f181-full.webp"
-  },
   "HubSettingsPage": {
     "scenario": "populated",
     "state": "populated",
@@ -196,15 +152,6 @@
     "runId": "014108",
     "thumbUrl": "/part-previews/1421ccd7ac2f-thumb.webp",
     "fullUrl": "/part-previews/1421ccd7ac2f-full.webp"
-  },
-  "HubSettingsPageFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "77e3018f561d3e9d90cd95f05019f271892fb030b48f15908f98ff005b66bc64",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/77e3018f561d-thumb.webp",
-    "fullUrl": "/part-previews/77e3018f561d-full.webp"
   },
   "HubTasksPage": {
     "scenario": "populated",
@@ -216,15 +163,6 @@
     "thumbUrl": "/part-previews/eb4b7893cea4-thumb.webp",
     "fullUrl": "/part-previews/eb4b7893cea4-full.webp"
   },
-  "HubTasksPageFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "92a25a88963099282779f6d8459343b79ecaaf7365237bb1ca356601cb2f1124",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/92a25a889630-thumb.webp",
-    "fullUrl": "/part-previews/92a25a889630-full.webp"
-  },
   "HubVaultPage": {
     "scenario": "populated",
     "state": "populated",
@@ -234,33 +172,6 @@
     "runId": "013211",
     "thumbUrl": "/part-previews/4dc88408ed0f-thumb.webp",
     "fullUrl": "/part-previews/4dc88408ed0f-full.webp"
-  },
-  "HubhomeFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "6e2f0da7a2ca7cf6ebfd1dadf56398d5c053329d5c6655773012712710c65d71",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/6e2f0da7a2ca-thumb.webp",
-    "fullUrl": "/part-previews/6e2f0da7a2ca-full.webp"
-  },
-  "HubpersonalFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "424e5603bed0ab100b84709bdb7debb32b5990671f7a99f9fc55255dbf2a1eeb",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/424e5603bed0-thumb.webp",
-    "fullUrl": "/part-previews/424e5603bed0-full.webp"
-  },
-  "NeedsYouAnswerFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "57b5f54f59e8eee8f9b4c6fec36e821df06ebde706c5d9efa79cf0196e745d3f",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/57b5f54f59e8-thumb.webp",
-    "fullUrl": "/part-previews/57b5f54f59e8-full.webp"
   },
   "OpenAgentChat": {
     "scenario": "plan-sheet",
@@ -285,12 +196,12 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "670059d2e18fc63b4351e0a367a130906d811cbe5f79ed467bb879cff9edf83c",
+    "sha256": "0054d8db6d5027bacd94d734c90057e8046d724671f459ffd353fcba367fab4d",
     "receiptSha256": "4a171ff0207e3860faa48988cb248f956fae699035e5ace811a56e81d7f09441",
     "runId": "015711",
     "commit": "e7e2d4ccb2",
-    "thumbUrl": "/part-previews/670059d2e18f-thumb.webp",
-    "fullUrl": "/part-previews/670059d2e18f-full.webp"
+    "thumbUrl": "/part-previews/0054d8db6d50-thumb.webp",
+    "fullUrl": "/part-previews/0054d8db6d50-full.webp"
   },
   "PlanFactory": {
     "scenario": "plan-sheet",
@@ -301,24 +212,15 @@
     "thumbUrl": "/part-previews/766b6e42d609-thumb.webp",
     "fullUrl": "/part-previews/766b6e42d609-full.webp"
   },
-  "PlansFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "e54b44bc29ee2e5d864ace5fb4caaba975e66ce9ad7946e4458c2febee0fafd5",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/e54b44bc29ee-thumb.webp",
-    "fullUrl": "/part-previews/e54b44bc29ee-full.webp"
-  },
   "ProjectCard": {
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "317aefd5179d2877d091ecd1ae23faa94268eebe4572ca2d25cc3efcf5ff1607",
+    "sha256": "1440f800506cdbc92c7108976e11e9a1016f707ef8c890545c77f1f6083f3e06",
     "receiptSha256": "8af440f5eaead5be2d53d23666a2c5f3fea83858f99c0bb66150baf6c85f4622",
     "runId": "011431",
-    "thumbUrl": "/part-previews/317aefd5179d-thumb.webp",
-    "fullUrl": "/part-previews/317aefd5179d-full.webp"
+    "thumbUrl": "/part-previews/1440f800506c-thumb.webp",
+    "fullUrl": "/part-previews/1440f800506c-full.webp"
   },
   "ProjectComponents": {
     "scenario": "populated",
@@ -330,15 +232,6 @@
     "commit": "8bbd516ce0",
     "thumbUrl": "/part-previews/0ac54be92d64-thumb.webp",
     "fullUrl": "/part-previews/0ac54be92d64-full.webp"
-  },
-  "ProjectDetailFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "4e994332d91792118b9f48af15d364fcfe41eac742b024e77f7ec618c1d2403d",
-    "receiptSha256": "2275e4eab628094bc67e65c2fe21a899d08a341b35c509dfc0ec0a2d04aa1d1d",
-    "thumbUrl": "/part-previews/4e994332d917-thumb.webp",
-    "fullUrl": "/part-previews/4e994332d917-full.webp"
   },
   "ProjectFactories": {
     "scenario": "populated",
@@ -404,68 +297,42 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "b097acb4e58137757a39b1c26099094f205abe8b204929ded251c7bbce291e5a",
+    "sha256": "c2c4d1797f2c194b11d4fa160e91a229c094e811a71019d2c0e1357a0b0bf941",
     "receiptSha256": "923837df031f48191db9865de1d4bef2e7c52529d1ca22d00429b2409e3fc8e1",
     "runId": "013219",
-    "thumbUrl": "/part-previews/b097acb4e581-thumb.webp",
-    "fullUrl": "/part-previews/b097acb4e581-full.webp"
-  },
-  "RemindersFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "e36b4971005bf0b93668f0f16ed2c392169ac24adc124a4e8d2a51e25d31ced2",
-    "receiptSha256": "fe196c605bd1afbe683e2f2d124d961ad37863d8c2d0f57ae2da92fb117d485e",
-    "thumbUrl": "/part-previews/e36b4971005b-thumb.webp",
-    "fullUrl": "/part-previews/e36b4971005b-full.webp"
+    "thumbUrl": "/part-previews/c2c4d1797f2c-thumb.webp",
+    "fullUrl": "/part-previews/c2c4d1797f2c-full.webp"
   },
   "ScheduledCard": {
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "cfab6bb59669b4cf5c8d2e319e4e281456f5e587db0b014e749f085b5de646ae",
+    "sha256": "a2491ea784fcf2b205f5990793a956dae6595fe87c8084113ff666715f5de86c",
     "receiptSha256": "0f60fe3a4b715919baab947f0e4e6a552a0b9ccef0177980eff3b799fdd31e5b",
     "runId": "024726",
     "commit": "6729483025",
-    "thumbUrl": "/part-previews/cfab6bb59669-thumb.webp",
-    "fullUrl": "/part-previews/cfab6bb59669-full.webp"
+    "thumbUrl": "/part-previews/a2491ea784fc-thumb.webp",
+    "fullUrl": "/part-previews/a2491ea784fc-full.webp"
   },
-  "SyncFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "5c12176f29570def5f8f87691caede6f0dfabbf2e0d7eb12c05f8ce0e0247fca",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/5c12176f2957-thumb.webp",
-    "fullUrl": "/part-previews/5c12176f2957-full.webp"
+  "StatusCard": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "710394f2f579710d7538e5eac3d8ba446d09bbb4f8445cd53a243f1effb96c1b",
+    "receiptSha256": "c71078056dae1c7319849524dceb68fd656e31597eb6acc3ffec5c5ee52c10c6",
+    "runId": "014534",
+    "thumbUrl": "/part-previews/710394f2f579-thumb.webp",
+    "fullUrl": "/part-previews/710394f2f579-full.webp"
   },
   "TaskCard": {
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "10f273c0543e3c4d0f917e0b6054ea999d63b86a57cca997476887aaddeca78c",
+    "sha256": "904947c477eb53f103b7775a6e8148f7c225c5860a72b86ffe940ce9765b0d52",
     "receiptSha256": "72f33bf22032678c7075577d4cbce9391f5982f314da7995ad6c86896b6dc973",
     "runId": "013933",
-    "thumbUrl": "/part-previews/10f273c0543e-thumb.webp",
-    "fullUrl": "/part-previews/10f273c0543e-full.webp"
-  },
-  "TaskDetailFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "8757360bd693fff41445801bc5cd2100e26015411955c6d1b9c2e0e0c6489e94",
-    "receiptSha256": "94da43d3cd1188f045d1060bd84cb2e633262d762409ea055f017ccff233edf2",
-    "thumbUrl": "/part-previews/8757360bd693-thumb.webp",
-    "fullUrl": "/part-previews/8757360bd693-full.webp"
-  },
-  "TasksFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "a056601ce3dc91b2dd9cbf3ee61d479041670031f594a43d5ddcc913d27ccff1",
-    "receiptSha256": "e86426a4178ab68a02ace6e85b4c87caf52088c379316d117ccf6e9ca4c395be",
-    "thumbUrl": "/part-previews/a056601ce3dc-thumb.webp",
-    "fullUrl": "/part-previews/a056601ce3dc-full.webp"
+    "thumbUrl": "/part-previews/904947c477eb-thumb.webp",
+    "fullUrl": "/part-previews/904947c477eb-full.webp"
   },
   "TestFactory": {
     "scenario": "plan-sheet",
@@ -503,41 +370,14 @@
     "thumbUrl": "/part-previews/dbf3d18d9ba5-thumb.webp",
     "fullUrl": "/part-previews/dbf3d18d9ba5-full.webp"
   },
-  "UiDesign": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "85e5faddea1ec2a9a9f2b495aa010e8030480f8f0463e150e23cd97d9fd4b7a9",
-    "receiptSha256": "77c6f0f1f5fd03f64614c57dc786e5fa7e7c38c2f1de0b8072d8133f3ddf7bdd",
-    "thumbUrl": "/part-previews/85e5faddea1e-thumb.webp",
-    "fullUrl": "/part-previews/85e5faddea1e-full.webp"
-  },
-  "VaultFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "b5909efa0a4a74050be169dc6db2667b21c663f359e96b4b84683958259de310",
-    "receiptSha256": "16c84208f90529536b97675368242e9b793c51fd1c6f1b3846bfccd4ae4a1bcd",
-    "thumbUrl": "/part-previews/b5909efa0a4a-thumb.webp",
-    "fullUrl": "/part-previews/b5909efa0a4a-full.webp"
-  },
   "VaultRequestCard": {
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "424b2efdd3029640298ea5a0d8dccab311af81caff0c991a7756d8937adb5dbc",
+    "sha256": "8310da087c5666b2481e6ea39950fa86a5aa321f646b9f49715f69d1c0c566a2",
     "receiptSha256": "e53494ac6f711b1c6f940215ee2be2f56bea85bd1a99ed516a0c4ce1bcdef0e3",
     "runId": "013211",
-    "thumbUrl": "/part-previews/424b2efdd302-thumb.webp",
-    "fullUrl": "/part-previews/424b2efdd302-full.webp"
-  },
-  "VaultRequestsFactory": {
-    "scenario": "plan-sheet",
-    "state": "plan-sheet",
-    "viewport": "sheet",
-    "sha256": "79030a1cb56b56750e41c29ab621eb1d3542c856cb9f69ff324b948c6b949f1b",
-    "receiptSha256": "42cbef0d96c6055138a8f5568a7033a223e9f3da767c15648b458fcd8afdd1c4",
-    "thumbUrl": "/part-previews/79030a1cb56b-thumb.webp",
-    "fullUrl": "/part-previews/79030a1cb56b-full.webp"
+    "thumbUrl": "/part-previews/8310da087c56-thumb.webp",
+    "fullUrl": "/part-previews/8310da087c56-full.webp"
   }
 }
