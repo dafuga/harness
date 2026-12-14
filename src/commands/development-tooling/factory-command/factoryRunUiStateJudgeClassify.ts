@@ -1,4 +1,6 @@
 import type { StateJudgeDuplicateAlias } from './factoryRunUiStateJudge.types';
+import { detectSameActiveFilterExpectedSame } from './factoryRunUiStateJudgeFilter';
+import type { UiFilterRule } from './uiWiringFilterRules';
 import type { ComponentSlotMap } from './uiWiringSlotMap';
 
 export type PlanStateWithReach = {
@@ -7,7 +9,8 @@ export type PlanStateWithReach = {
 	notApplicable?: string;
 	fixtureProps?: Record<string, Record<string, unknown>>;
 	reach?: {
-		clicks?: unknown[];
+		clicks?: Array<{ selector?: string }>;
+		steps?: Array<{ click?: string }>;
 		action?: { prop?: string };
 		actions?: Array<{ prop?: string }>;
 		expectClosedAfter?: string[];
@@ -17,6 +20,7 @@ export type PlanStateWithReach = {
 export type ClassifyDuplicateContext = {
 	renderedText?: string;
 	slotMaps?: readonly ComponentSlotMap[];
+	filterRules?: readonly UiFilterRule[];
 };
 
 export type StateParityKind = 'expected-same' | 'plan-fault' | 'builder-fault';
@@ -184,12 +188,21 @@ export function classifyDuplicateAlias(
 	const peerEntry = peerStateName ? states?.find((s) => s.name === peerStateName) : undefined;
 	const expectedSame =
 		isHostOwnedCloseOrExpectedReturn(entry, alias.identicalTo) ??
-		isHostOwnedCloseOrExpectedReturn(peerEntry, `${alias.part}/${alias.state}/${alias.viewport}`);
+		isHostOwnedCloseOrExpectedReturn(peerEntry, `${alias.part}/${alias.state}/${alias.viewport}`) ??
+		detectSameActiveFilterExpectedSame(entry, peerEntry, ctx?.filterRules);
 	if (expectedSame) return { kind: 'expected-same', reason: expectedSame };
+	const normShows = (s?: string) => (s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+	const aShows = normShows(entry?.shows);
+	const bShows = normShows(peerEntry?.shows);
+	const sameShowsFault =
+		aShows && bShows && aShows === bShows
+			? `plan "shows" is identical to ${alias.identicalTo}; cannot require distinct visuals`
+			: undefined;
 	const planFault =
 		detectMissingStateSignalPlanFault(entry) ??
 		detectMissingStateSignalPlanFault(peerEntry) ??
-		detectInvisibleOnlyPropDiffPlanFault(entry, peerEntry, alias.identicalTo, ctx);
+		detectInvisibleOnlyPropDiffPlanFault(entry, peerEntry, alias.identicalTo, ctx) ??
+		sameShowsFault;
 	if (planFault) return { kind: 'plan-fault', reason: planFault };
 	return {
 		kind: 'builder-fault',
