@@ -91,7 +91,9 @@ function normalizeBinding(raw: unknown, target: string, root: string, mounted: S
 	if (!parts) return undefined;
 	const component = rebindTargetComponent(root, target, parts.rawComponent, false);
 	if (!component || !isSafeBindingTarget(b.kind, parts, target)) return undefined;
-	const { selector, label, prop, factory, step, port } = parts;
+	const { selector, label, prop: rawProp, factory, step, port } = parts;
+	const prop =
+		/^(?:Hub)?TaskDetail(?:Page)?$/i.test(target) && rawProp === 'taskTitle' ? 'title' : rawProp;
 	if (b.kind === 'route') return normalizeRouteBinding(b, { selector, label, component, prop, step }, mounted);
 	return { kind: b.kind, selector, label, component, prop, factory, step, port, ...optionalMeta(b) };
 }

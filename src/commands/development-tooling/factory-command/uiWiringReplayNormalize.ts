@@ -198,6 +198,10 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			return true;
 		})
 		.map((b) => {
+			if (isTaskDetail && b.kind === 'field' && b.component === pageComp && b.prop === 'taskTitle') {
+				changed = true;
+				return { ...b, prop: 'title' };
+			}
 			if (b.kind === 'route' && /ex-crumb/i.test(b.selector) && HARDCODED_CRUMB_RE.test(b.label.trim())) {
 				changed = true;
 				const isProject = b.label.trim().toLowerCase() === 'harness';
