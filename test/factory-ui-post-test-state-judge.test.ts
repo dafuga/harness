@@ -1,6 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { archiveRejectedProofArtifacts } from '../src/commands/development-tooling/factory-command/factoryRunRunnerStateJudge';
+import { planStateEntries, resolveCaptureStates } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCapturePlan';
+import { selectTargetStates } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCaptureReuse';
 import { classifyVisualRepairFailure } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairClassify';
 import { runPostTestFactoryStateJudge } from '../src/commands/development-tooling/factory-command/factoryRunUiStateJudge';
 import {
@@ -260,5 +264,48 @@ describe('post-run-test-factory multi-state eye judge', () => {
 		});
 		expect(blockingRes.passed).toBe(false);
 		expect(blockingRes.error).toContain('state="sent", viewport=desktop');
+	});
+
+	it('NeedsYouAnswer 070136/resume-073514 regression: skips page-owned/identical child states for AskAnswerForm and archives rejected proof-artifacts so retries publish cleanly', () => {
+		const nyWiringPath = join(ROOT, 'output/ember/opus/builds/070136/NeedsYouAnswer/resume-073514/ui-wiring.json');
+		if (existsSync(nyWiringPath)) {
+			const plan = JSON.parse(readFileSync(nyWiringPath, 'utf8'));
+			const targets = [
+				{ part: 'HubNeedsYouAnswerPage', path: 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte' },
+				{ part: 'AskAnswerForm', path: 'packages/reports/src/built/components/AskAnswerForm.svelte' }
+			];
+			const entries = planStateEntries(plan);
+			const states = resolveCaptureStates({ targets, plan } as Parameters<typeof resolveCaptureStates>[0]);
+			const { applicableByTarget, skippedStates } = selectTargetStates(
+				{ targets, plan } as Parameters<typeof selectTargetStates>[0],
+				{ outDir: '', codeSha256: '', planSha256: '', buildId: '', projectId: '', notBefore: new Date() },
+				states,
+				entries,
+				new Set()
+			);
+			expect(applicableByTarget.get('HubNeedsYouAnswerPage')).toHaveLength(10);
+			expect(applicableByTarget.get('AskAnswerForm')).toEqual(['populated']);
+			expect(skippedStates.filter((s) => s.targetId === 'AskAnswerForm')).toHaveLength(9);
+		}
+
+		// Archiving rejected proof-artifacts clears the path for retry without touching passed proofs
+		const dir = mkdtempSync(join(tmpdir(), 'harness-rejected-proof-'));
+		try {
+			const proofDir = join(dir, 'proof-artifacts');
+			mkdirSync(proofDir, { recursive: true });
+			writeFileSync(join(proofDir, 'index.json'), '{"buildId":"attempt-1"}\n');
+			const arch1 = archiveRejectedProofArtifacts(dir);
+			expect(arch1).toBe(join(dir, 'proof-artifacts-rejected-1'));
+			expect(existsSync(proofDir)).toBe(false);
+			expect(existsSync(join(arch1!, 'index.json'))).toBe(true);
+
+			mkdirSync(proofDir, { recursive: true });
+			writeFileSync(join(proofDir, 'index.json'), '{"buildId":"attempt-2"}\n');
+			const arch2 = archiveRejectedProofArtifacts(dir);
+			expect(arch2).toBe(join(dir, 'proof-artifacts-rejected-2'));
+			expect(existsSync(join(arch2!, 'index.json'))).toBe(true);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

@@ -57,7 +57,9 @@ export type UiSkippedStateRecord = {
 	targetId: string;
 	target: string;
 	state: string;
-	reason: 'not rendered in this state';
+	reason:
+		| 'not rendered in this state'
+		| 'state owned by page (no child-distinct reach or fixtureProps)';
 };
 
 export type UiReusedStateRecord = {

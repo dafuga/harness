@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from 'node:util';
 import {
 	UI_SCREENSHOT_VIEWPORTS,
+	uiScreenshotTargetKind,
 	verifyUiScreenshotProofs
 } from './factoryRunUiScreenshotProof';
 import type {
@@ -11,6 +13,7 @@ import type {
 import {
 	failStateCapture,
 	isChildNotRenderedInState,
+	isRecord,
 	reachRawClicks,
 	resolveReachForTarget
 } from './factoryRunUiStateCapturePlan';
@@ -93,6 +96,23 @@ export function tryReusePopulatedState(
 	}
 }
 
+export function isChildStateOwnedByPage(
+	target: UiScreenshotGateTarget,
+	state: string,
+	entry: Record<string, unknown> | undefined,
+	populatedEntry: Record<string, unknown> | undefined,
+	plan: unknown
+): boolean {
+	if (state === 'populated' || uiScreenshotTargetKind(target.path) !== 'component') return false;
+	if (!entry) return false;
+	const childReach = resolveReachForTarget(plan, target, state, entry);
+	if (childReach) return false;
+	if (reachRawClicks(entry).length > 0) return true;
+	const stateFp = isRecord(entry['fixtureProps']) ? entry['fixtureProps'][target.path] : undefined;
+	const popFp = isRecord(populatedEntry?.['fixtureProps']) ? populatedEntry['fixtureProps'][target.path] : undefined;
+	return Boolean(stateFp && popFp && isDeepStrictEqual(stateFp, popFp));
+}
+
 export function selectTargetStates(
 	input: UiStateCaptureInput,
 	ctx: VerifyCtx,
@@ -105,17 +125,18 @@ export function selectTargetStates(
 	const reusedStateKeys = new Set<string>();
 	const applicableByTarget = new Map<string, string[]>();
 	const toRenderByTarget = new Map<string, string[]>();
+	const hasPageTarget = input.targets.some((t) => uiScreenshotTargetKind(t.path) === 'page');
+	const populatedEntry = entries.get('populated');
 	for (const target of input.targets) {
 		const targetStates: string[] = [];
 		const renderStatesList: string[] = [];
 		for (const state of states) {
 			if (isChildNotRenderedInState(target, entries.get(state))) {
-				skippedStates.push({
-					targetId: target.part,
-					target: target.path,
-					state,
-					reason: 'not rendered in this state'
-				});
+				skippedStates.push({ targetId: target.part, target: target.path, state, reason: 'not rendered in this state' });
+				continue;
+			}
+			if (hasPageTarget && isChildStateOwnedByPage(target, state, entries.get(state), populatedEntry, input.plan)) {
+				skippedStates.push({ targetId: target.part, target: target.path, state, reason: 'state owned by page (no child-distinct reach or fixtureProps)' });
 				continue;
 			}
 			targetStates.push(state);

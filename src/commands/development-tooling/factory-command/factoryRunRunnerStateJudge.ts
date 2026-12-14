@@ -1,3 +1,5 @@
+import { existsSync, renameSync } from 'node:fs';
+import { join } from 'node:path';
 import type {
 	FactoryRunOptions,
 	FactoryRunStepReceipt,
@@ -42,6 +44,20 @@ function buildStateJudgeModelCaller(
 	};
 }
 
+/** Archive rejected proof-artifacts/ so the next repair attempt can publish a fresh index; passed proofs stay immutable. */
+export function archiveRejectedProofArtifacts(outDir: string): string | undefined {
+	const proofDir = join(outDir, 'proof-artifacts');
+	if (!existsSync(proofDir)) return undefined;
+	for (let n = 1; n <= 99; n += 1) {
+		const dest = join(outDir, `proof-artifacts-rejected-${n}`);
+		if (!existsSync(dest)) {
+			renameSync(proofDir, dest);
+			return dest;
+		}
+	}
+	return undefined;
+}
+
 /**
  * After run-test-factory captures all non-populated states, run sequential multimodal
  * eye-review batches (<= 4 states per call, sha256-deduplicated). Fails closed on any
@@ -67,6 +83,7 @@ export async function maybeRunPostTestFactoryStateJudge(args: {
 		callModel: buildStateJudgeModelCaller(cfg, ctx, options),
 		modelName: primaryModel
 	});
+	if (!judgeRes.passed) archiveRejectedProofArtifacts(cfg.outDir);
 	result.receipt = {
 		...result.receipt,
 		costUsd: result.receipt.costUsd + judgeRes.totalCostUsd,
