@@ -24,6 +24,7 @@ import {
 } from './uiWiringRunBuildSections';
 import { SHARED_DATA_STYLE_RULES, taskDetailRules } from './uiWiringRunTargetRules';
 import { slotMapPromptSection } from './uiWiringSlotMap';
+import { filterRulesPromptSection } from './uiWiringFilterRules';
 import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
 import {
 	pinnedBindingRows,
@@ -97,6 +98,7 @@ export function buildInstructions(
 	const shapesSection = propShapesPromptSection(plan, root);
 	const tail = [
 		slotMapPromptSection(plan.slotMaps),
+		filterRulesPromptSection(plan),
 		needsPromptForTarget(plan.target),
 		compositionPromptText(plan.target),
 		layoutInstructions(plan.target),

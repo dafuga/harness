@@ -3,6 +3,8 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { formatDeadControlIssues, verifyInteractiveControls } from './factoryRunUiControlCheck';
+import { sweepFilterButtonsOnPage, verifyActiveFilterOnPage } from './factoryRunUiFilterSweep';
+import type { UiFilterRule } from './uiWiringFilterRules';
 import { viewportNameForWidth, type ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import {
 	auditRenderedDomIssues,
@@ -75,6 +77,9 @@ async function runEyeChecksForViewport(
 	if (isPage && width === 1440 && (state === 'populated' || state === 'default')) {
 		const controlResult = await verifyInteractiveControls(page, { part, reloadUrl: origin + '/' });
 		eyeIssues.push(...formatDeadControlIssues(controlResult));
+		if (options.filterRules?.length && mount?.props) {
+			eyeIssues.push(...(await sweepFilterButtonsOnPage(page, mount.props, options.filterRules, origin + '/')));
+		}
 	}
 	requireUiPartProof(
 		!eyeIssues.length,
@@ -144,7 +149,14 @@ async function observe(page: Page, part: string, [width, height]: number[], opti
 				formatRenderFailure(part, state, width, height, matches, expected, errors)
 			);
 			if (mount && !part.endsWith('Shell') && !isVaultClearance(part, mount.target))
-				await verifyPageContent(page, part, width, mount);
+				await verifyPageContent(page, part, width, mount, options.filterRule);
+			if (options.filterRule && mount?.props) {
+				const filterIssues = await verifyActiveFilterOnPage(page, mount.props, options.filterRule);
+				requireUiPartProof(
+					!filterIssues.length,
+					`Filter effect check failed (state="${state}", part="${part}", viewport=${width}x${height}): ${filterIssues.join(' / ')}`
+				);
+			}
 			await runEyeChecksForViewport(page, part, width, height, options);
 		} catch (checkError) {
 			if (checkError && typeof checkError === 'object') (checkError as { shot?: typeof shot }).shot = shot;
@@ -166,14 +178,16 @@ export async function captureUiPart(
 	onViewport?: (vp: string) => void,
 	allowEmpty = false,
 	designSpecs?: ViewportDesignSpecs,
-	reach?: UiStateReach
+	reach?: UiStateReach,
+	filterRule?: UiFilterRule,
+	filterRules?: readonly UiFilterRule[]
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	const shots: CapturedUiPartShot[] = [];
 	const failures: Array<{ error: unknown; message: string }> = [];
 	for (const size of sizes) {
 		try {
-			shots.push(await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport, designSpecs, reach }));
+			shots.push(await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport, designSpecs, reach, filterRule, filterRules }));
 		} catch (error) {
 			const attached = error && typeof error === 'object' ? (error as { shot?: CapturedUiPartShot }).shot : undefined;
 			if (attached) shots.push(attached);
