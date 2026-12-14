@@ -5,6 +5,7 @@ import { buildExplorerGallery } from '../../../../packages/reports/src/component
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
+import { stripOutermostPageWrapperLayout } from './uiWiringPageWrapperLayout';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
 import { missingPreviewAssetIssues } from './uiWiringSlotMap';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
@@ -405,12 +406,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		plan = {
 			...plan,
 			design: plan.design.map((vp) => {
-				const stripAuto = (s: string) =>
-					s
-						.replace(/margin\s*:\s*0\s+auto\s*;?/gi, 'margin:0;')
-						.replace(/margin-inline\s*:\s*auto\s*;?/gi, 'margin-inline:0;');
-				const nextHtml = stripAuto(vp.html);
-				const nextCss = stripAuto(vp.css);
+				const { html: nextHtml, css: nextCss } = stripOutermostPageWrapperLayout(vp.html, vp.css);
 				if (nextHtml !== vp.html || nextCss !== vp.css) changed = true;
 				return { ...vp, html: nextHtml, css: nextCss };
 			})
@@ -797,7 +793,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					};
 				}
 			}
-			if (/^Project(?:Page|Component)Detail$/i.test(plan.target) && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+			if (/^Project(?:Page|Component)Detail$/i.test(plan.target) && st.name !== 'empty' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
 				const isComp = /Component/i.test(plan.target);
 				const imgUrl = isComp ? '/part-previews/sample-card-full.webp' : '/part-previews/sample-page-full.webp';
 				const declaredStates = [
@@ -826,7 +822,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				changed = true;
 				next = {
 					...next,
-					shows: note,
+					...(st.name === 'populated' ? { shows: note } : {}),
 					fixtureProps: {
 						...next.fixtureProps,
 						[pageComp]: { ...next.fixtureProps[pageComp], part: nextPart },

@@ -147,4 +147,86 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		);
 		expect(issues).toEqual([]);
 	});
+
+	test('converts raw ExplorerCaptureGallery items in pending approval state of ProjectComponentDetail', () => {
+		const pageComp = 'packages/reports/src/built/pages/ProjectComponentDetailPage.svelte';
+		const galComp = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
+		const plan: NormalizablePlan = {
+			target: 'ProjectComponentDetail',
+			kind: 'page',
+			bindings: [
+				{
+					kind: 'field',
+					selector: 'main h1',
+					label: 'Part title',
+					component: pageComp,
+					prop: 'part',
+					factory: 'ReadPartDetail',
+					step: 'read-part-detail',
+					port: 'part'
+				}
+			],
+			states: [
+				{
+					name: 'populated',
+					when: 'Loaded',
+					shows: 'Component detail',
+					fixtureProps: {
+						[pageComp]: { projectId: 'p1', partId: 'c1', part: { id: 'c1', title: 'Card' } },
+						[galComp]: { items: [{ sha256: 'raw', url: '/old.png', viewport: 'desktop' }] }
+					}
+				},
+				{
+					name: 'pending approval',
+					when: 'Pending',
+					shows: 'Pending component',
+					fixtureProps: {
+						[pageComp]: { projectId: 'p1', partId: 'c1', part: { id: 'c1', title: 'Card' } },
+						[galComp]: { items: [{ sha256: 'raw', url: '/old.png', viewport: 'desktop' }] }
+					}
+				}
+			],
+			issues: []
+		};
+		const { plan: next } = normalizeProposalPlan(plan);
+		for (const stateName of ['populated', 'pending approval']) {
+			const st = next.states.find((s) => s.name === stateName);
+			const items = (st?.fixtureProps?.[galComp]?.items ?? []) as Record<string, unknown>[];
+			expect(items.length).toBeGreaterThan(0);
+			expect(items[0]).toHaveProperty('id');
+			expect(items[0]).toHaveProperty('device');
+			expect(items[0]).toHaveProperty('stateTitle');
+			expect(items[0]).not.toHaveProperty('sha256');
+		}
+	});
+
+	test('strips margin:auto and max-width ONLY from outermost page wrapper, keeping inner centering intact', () => {
+		const html =
+			'<main><div class="page" style="max-width:880px;margin:0 auto"><section class="empty" style="margin:0 auto;max-width:420px"><div class="icon"></div></section></div></main>';
+		const css = [
+			'main .page { max-width: 880px; margin: 0 auto; padding: 24px; }',
+			'main .empty { margin: 0 auto; max-width: 420px; text-align: center; }',
+			'main .icon { margin-inline: auto; width: 32px; }',
+			'main .dialog { max-width: 480px; margin: 24px auto; }',
+			'@media (max-width: 768px) { main .page { max-width: 648px; margin: 0 auto; } main .empty { margin: 0 auto; } }'
+		].join('\n');
+		const plan: NormalizablePlan = {
+			target: 'HubSettingsPage',
+			kind: 'page',
+			design: [{ viewport: 'desktop', width: 1440, height: 900, html, css }],
+			bindings: [],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Settings', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan: next } = normalizeProposalPlan(plan);
+		const vp = next.design?.[0];
+		expect(vp?.css).not.toMatch(/main\s+\.page\s*\{[^}]*max-width/);
+		expect(vp?.css).not.toMatch(/main\s+\.page\s*\{[^}]*auto/);
+		expect(vp?.css).toMatch(/main\s+\.empty\s*\{\s*margin:\s*0\s+auto;\s*max-width:\s*420px/);
+		expect(vp?.css).toMatch(/main\s+\.icon\s*\{\s*margin-inline:\s*auto/);
+		expect(vp?.css).toMatch(/main\s+\.dialog\s*\{\s*max-width:\s*480px;\s*margin:\s*24px\s+auto/);
+		expect(vp?.html).not.toMatch(/class="page"[^>]*max-width/);
+		expect(vp?.html).not.toMatch(/class="page"[^>]*auto/);
+		expect(vp?.html).toContain('class="empty" style="margin:0 auto;max-width:420px"');
+	});
 });
