@@ -3,7 +3,7 @@ import { usedCatalogComponents } from './uiWiringComposition';
 import { nonScalarFieldKinds } from './uiWiringPropShapes';
 import { checkBoundFieldLiterals, collectSafeShellNodes, formatGlueIssue } from './uiWiringShellRules';
 import { checkHollowUiSource } from './uiWiringHollowChecks';
-import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
+import { dynamicRouteExamplesForComponent, plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
 import { checkExplorerSource } from './uiWiringExplorerChecks';
 import { collectSafeInteractiveTemplateNodes } from './uiInteractiveScriptRules';
 import { walk } from './uiWiringSourceAst';
@@ -127,12 +127,17 @@ function walkSourceTemplate(
 	wrapper: boolean,
 	allowLocal: boolean,
 	context: SourceBindingsContext,
+	source: string,
 	seen: Set<string>,
 	forwarded: Set<string>,
 	issues: string[]
 ) {
 	const elementEachAliases = collectEachAliases(fragment, expectedFields);
 	const allPlanRouteHrefs = new Set(context.plan.bindings.filter((b) => b.kind === 'route').map((b) => b.route ?? b.step));
+	const dynamicExamples = dynamicRouteExamplesForComponent(context.plan, context.path);
+	const dynamicRouteHint = dynamicExamples.length
+		? `row links must use exactly encodeURIComponent(<row>.<idField>) with no ?? or || fallback and no literal ":param". Accepted form(s): ${dynamicExamples.join(', ')}`
+		: undefined;
 	const stats = { slotRenders: 0, rawH1Count: 0, pageHeadingCount: 0, pageHeadingEmptyTitle: false, pathnameUsed: dec.shellPathnameUsed };
 	walk(fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) checkFragmentBrokenText(n.nodes as Array<Record<string, unknown>>, nonScalar, actionProps, issues);
@@ -154,7 +159,7 @@ function walkSourceTemplate(
 				routes, plannedRouteHrefs, shell, taskLink: taskLinks.has(n), dynamicRoute: dynamicRoutes.get(n),
 				safeEvents: safe.events, safeBinds: safe.binds, handlerActionBindings, expectedFields, expectedActions: actionProps,
 				interactiveLocalActions: allowLocal, eachAliases: elementEachAliases.get(n), statePropOrigin: dec.interactiveInfo.statePropOrigin,
-				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n)
+				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n), source, dynamicRouteHint
 			});
 		}
 		const isSafe = (n.type === 'CallExpression' && safe.calls.has(n)) || (n.type === 'ArrowFunctionExpression' && safe.arrows.has(n)) || (n.type === 'AssignmentExpression' && safe.assignments.has(n)) || (n.type === 'NewExpression' && safe.news.has(n)) || (n.type === 'BindDirective' && safe.binds.has(n)) || (n.type === 'HtmlTag' && safe.htmlTags.has(n));
@@ -199,7 +204,7 @@ export function sourceBindings(source: string, expected: Set<string>, routes: Ma
 	const shellNavAnchors = new Map<object, readonly string[]>();
 	if (shell && dec.shellNavConsts.size > 0) collectShellNavLoops(doc.fragment, dec.shellNavConsts, safe.calls, safe.htmlTags, shellNavAnchors);
 	const forwarded = new Set<string>();
-	const stats = walkSourceTemplate(doc.fragment, dec, routes, plannedRouteHrefs, expectedFields, actionProps, nonScalar, safe, handlerActionBindings, taskLinks, dynamicRoutes, shellNavAnchors, shell, wrapper, allowLocal, context, seen, forwarded, issues);
+	const stats = walkSourceTemplate(doc.fragment, dec, routes, plannedRouteHrefs, expectedFields, actionProps, nonScalar, safe, handlerActionBindings, taskLinks, dynamicRoutes, shellNavAnchors, shell, wrapper, allowLocal, context, source, seen, forwarded, issues);
 	const used = usedCatalogComponents(doc.fragment, walk);
 	checkPageHeadingIssues(shell, context, used, stats, issues);
 	for (const name of dec.imported.keys()) if (!used.has(name)) issues.push('Unused catalog component import ' + name);

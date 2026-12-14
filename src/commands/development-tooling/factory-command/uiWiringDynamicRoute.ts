@@ -3,7 +3,7 @@ import type { AST } from 'svelte/compiler';
 
 type Segment =
 	| { kind: 'text'; value: string }
-	| { kind: 'param'; call: object; argName: string; argRoot: string };
+	| { kind: 'param'; calls: object[]; argName: string; argRoot: string };
 
 const UNSAFE_PREFIX_RE = /^(?:\/\/|https?:|javascript:|data:|vbscript:)/i;
 const ID_PROP_RE = /^(?:id|slug|key|name|[a-z]+(?:Id|Slug|Key))$/;
@@ -38,19 +38,37 @@ function isAllowedIdArg(arg: unknown, allowedRoots: ReadonlySet<string>): boolea
 	return false;
 }
 
+function unwrapPlainStringCall(arg: Record<string, unknown>, calls: object[]): Record<string, unknown> {
+	if (
+		arg.type === 'CallExpression' &&
+		arg.optional !== true &&
+		(arg.callee as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		(arg.callee as Record<string, unknown> | undefined)?.name === 'String' &&
+		Array.isArray(arg.arguments) &&
+		arg.arguments.length === 1 &&
+		arg.arguments[0] &&
+		typeof arg.arguments[0] === 'object'
+	) {
+		calls.push(arg);
+		return arg.arguments[0] as Record<string, unknown>;
+	}
+	return arg;
+}
+
 function asEncodeCall(
 	expr: unknown,
 	allowedRoots: ReadonlySet<string>
-): { call: object; argName: string; argRoot: string } | undefined {
+): { calls: object[]; argName: string; argRoot: string } | undefined {
 	if (!expr || typeof expr !== 'object') return undefined;
 	const rec = expr as Record<string, unknown>;
 	if (rec.type !== 'CallExpression' || rec.optional === true) return undefined;
 	const callee = rec.callee as Record<string, unknown> | undefined;
 	if (callee?.type !== 'Identifier' || callee.name !== 'encodeURIComponent') return undefined;
 	const args = rec.arguments as unknown[] | undefined;
-	if (!Array.isArray(args) || args.length !== 1) return undefined;
-	if (!isAllowedIdArg(args[0], allowedRoots)) return undefined;
-	const arg = args[0] as Record<string, unknown>;
+	if (!Array.isArray(args) || args.length !== 1 || !args[0] || typeof args[0] !== 'object') return undefined;
+	const calls: object[] = [rec];
+	const arg = unwrapPlainStringCall(args[0] as Record<string, unknown>, calls);
+	if (!isAllowedIdArg(arg, allowedRoots)) return undefined;
 	const argRoot = rootIdentifier(arg) ?? '';
 	const unwrapped = arg.type === 'ChainExpression' ? (arg.expression as Record<string, unknown>) : arg;
 	const argName =
@@ -59,7 +77,7 @@ function asEncodeCall(
 			: unwrapped.type === 'MemberExpression' && unwrapped.property
 				? `${argRoot}.${String((unwrapped.property as Record<string, unknown>).name ?? '')}`
 				: argRoot;
-	return { call: rec, argName, argRoot };
+	return { calls, argName, argRoot };
 }
 
 function pushText(out: Segment[], value: string): void {
@@ -204,7 +222,7 @@ function collectDynamicInFragment(
 					if (segs && route) {
 						for (const s of segs) {
 							if (s.kind === 'param') {
-								safeCalls.add(s.call);
+								for (const c of s.calls) safeCalls.add(c);
 								if (declaredProps.has(s.argRoot)) usedProps.add(s.argRoot);
 							}
 						}
@@ -241,3 +259,5 @@ export function plannedDynamicRouteLinks(
 	collectDynamicInFragment(fragment, paramRoutes, declaredProps, declaredProps, safeCalls, usedProps, matched);
 	return matched;
 }
+
+export { dynamicRouteExamplesForComponent, formatDynamicRouteExample } from './uiWiringDynamicRouteFormat';

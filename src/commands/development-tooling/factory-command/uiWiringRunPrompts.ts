@@ -17,6 +17,7 @@ import { baseElementRulesPromptLines } from './uiBaseStylesheetRules';
 import { isInteractiveComponent } from './uiInteractiveScriptRules';
 import { validHubTokensPromptLines } from './uiColorTokenCheck';
 import { slotMapPromptSection } from './uiWiringSlotMap';
+import { formatDynamicRouteExample } from './uiWiringDynamicRoute';
 
 type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
 export type InferPlanSnapshot = Pick<z.infer<typeof wiring>, 'states' | 'bindings' | 'components'> & {
@@ -136,12 +137,29 @@ function taskLink(b: {route?: string; step:string; component:string}) {
 	return (b.route ?? b.step) === '/tasks/:id' && b.component.endsWith('/HubTasksPage.svelte')
 		? '<ul data-field="tasks">{#each tasks as row (row.id)}<li><a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a></li>{/each}</ul>' : '';
 }
+function populatedPropsFor(plan: z.infer<typeof wiring>, componentPath: string): Record<string, unknown> | undefined {
+	const pop = (plan.states ?? []).find((s) => !('notApplicable' in s) && s.name === 'populated');
+	return pop && 'fixtureProps' in pop ? pop.fixtureProps?.[componentPath] : undefined;
+}
+function routeAnchorExample(plan: z.infer<typeof wiring>, b: PinnedBinding): string {
+	const route = b.route ?? b.step;
+	if (!route.includes('/:')) return `<a href="${escapeAttribute(route)}">${escapeText(b.label)}</a>`;
+	const hrefExpr = formatDynamicRouteExample(route, populatedPropsFor(plan, b.component), b.prop);
+	return `<a ${hrefExpr}>${escapeText(b.label)}</a>`;
+}
 function plainRouteInstruction(plan: z.infer<typeof wiring>) {
 	const routes = plan.bindings.filter((b) => b.kind === 'route');
-	return routes.length
-		? 'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use the EXACT visible text from the approved design HTML inside each <a> (a binding label describes purpose/aria-label, NOT visible text when the design shows shorter text like "Answer"). Use exactly these hrefs and no other href; unplanned, dynamic, script (for example javascript:) and external hrefs are rejected: ' +
-			routes.map((b) => taskLink(b) || `<a href="${b.route ?? b.step}">${b.label}</a>`).join(' ')
-		: '';
+	if (!routes.length) return '';
+	const hasParam = routes.some((b) => (b.route ?? b.step).includes('/:'));
+	const paramNote = hasParam
+		? ' Row links: use exactly encodeURIComponent(<row>.<idField>), no String(), no ?? or || fallback, and never a literal ":param".'
+		: ' Unplanned, dynamic, script (for example javascript:) and external hrefs are rejected.';
+	return (
+		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use the EXACT visible text from the approved design HTML inside each <a> (a binding label describes purpose/aria-label, NOT visible text when the design shows shorter text like "Answer"). Use exactly these hrefs and no other href.' +
+		paramNote +
+		' ' +
+		routes.map((b) => taskLink(b) || routeAnchorExample(plan, b)).join(' ')
+	);
 }
 
 const escapeText = (v: string) =>
@@ -167,7 +185,7 @@ function sourceExample(plan: z.infer<typeof wiring>, root?: string, reusedPaths?
 			if (shell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
 			const elements = rows.filter(b => !(b.prop === 'tasks' && rows.some(r => taskLink(r)))).map((b) =>
 				b.kind === 'route'
-					? shell ? shellRouteAnchor(b) : taskLink(b) || `<a href="${escapeAttribute(b.route ?? b.step)}">${escapeText(b.label)}</a>`
+					? shell ? shellRouteAnchor(b) : taskLink(b) || routeAnchorExample(plan, b)
 					: b.kind === 'action'
 						? `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`
 						: exampleFieldMarkup(fieldPropShape(plan, b, root), escapeAttribute(b.prop))

@@ -34,7 +34,12 @@ function checkAnchorControl(
 	}
 	if (isParentPassedSafeHref) return;
 	if (!isSafePlainRoute(href, ctx.plannedRouteHrefs)) {
-		issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
+		const rawSlice =
+			!href && ctx.source && typeof hrefAttr.start === 'number' && typeof hrefAttr.end === 'number'
+				? ctx.source.slice(hrefAttr.start, hrefAttr.end).replace(/\s+/g, ' ').trim()
+				: '';
+		const found = href || rawSlice || '(dynamic)';
+		issues.push('Unsafe plain route on a: ' + found + (ctx.dynamicRouteHint ? ' — ' + ctx.dynamicRouteHint : ''));
 	} else if (ctx.routes.get(href)?.length) {
 		mark(seen, ctx.routes.get(href)!.shift()!, issues);
 	} else if (!ctx.plannedRouteHrefs.has(href)) {
