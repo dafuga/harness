@@ -158,8 +158,17 @@ export function parseInteractiveScriptStatement(
 			info.localStates.add(name);
 			return true;
 		}
-		if (isRuneCall(d.initializer, '$derived')) {
+		const derivedCall = isRuneCall(d.initializer, '$derived');
+		if (derivedCall) {
 			info.derivedNames.add(name);
+			const text = derivedCall.getText(file);
+			for (const idMatch of text.matchAll(/(?:^|[^A-Za-z0-9_$])([A-Za-z_$][\w$]*)/g)) {
+				const id = idMatch[1];
+				if (id !== '$derived' && id !== 'by' && !info.statePropOrigin.has(name)) {
+					info.statePropOrigin.set(name, id);
+					break;
+				}
+			}
 			return true;
 		}
 		if (d.initializer && (ts.isArrowFunction(d.initializer) || ts.isFunctionExpression(d.initializer))) {

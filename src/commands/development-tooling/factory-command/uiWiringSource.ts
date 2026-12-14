@@ -788,6 +788,8 @@ function controls(
 		safeEvents,
 		safeBinds,
 		expectedFields,
+		expectedActions,
+		interactiveLocalActions,
 		eachAliases,
 		statePropOrigin
 	}: {
@@ -799,6 +801,8 @@ function controls(
 		safeEvents: Set<object>;
 		safeBinds?: ReadonlySet<object>;
 		expectedFields: ReadonlySet<string>;
+		expectedActions?: ReadonlySet<string>;
+		interactiveLocalActions?: boolean;
 		eachAliases?: ReadonlyMap<string, EachAliasBinding>;
 		statePropOrigin?: ReadonlyMap<string, string>;
 	}
@@ -813,25 +817,31 @@ function controls(
 		if (!taskLink && href === '/tasks/:id') issues.push('Task link requires the current row id');
 		if (!isSafePlainRoute(href)) issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
 		else if (routes.get(href)?.length) mark(seen, routes.get(href)!.shift()!, issues);
-		else if (shell && plannedRouteHrefs.has(href)) {
-			// Responsive shells repeat planned route anchors across desktop sidebar, phone tabbar, and More menu.
+		else if (plannedRouteHrefs.has(href)) {
+			// Repeat links to an already planned route (e.g. shell nav or post-submit /needs-you link) are allowed.
 		} else issues.push('Unplanned plain route on a: ' + href);
 	} else if (
 		[action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)
 	) {
+		const allEventsSafe = events.length > 0 && events.every((e) => safeEvents.has(e));
 		const isLocalInteractiveSelection =
 			!action &&
-			events.length === 1 &&
-			safeEvents.has(events[0]) &&
+			allEventsSafe &&
 			(roles.has(literal(attr('role'))) ||
 				attrs.some((a) => a.name === 'aria-pressed' || a.name === 'aria-checked' || a.name === 'aria-selected'));
+		const isLocalInteractiveStepAction =
+			Boolean(action) &&
+			Boolean(interactiveLocalActions) &&
+			!expectedActions?.has(action) &&
+			allEventsSafe &&
+			!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name));
 		const isLocalBoundInput =
 			!action &&
 			events.length === 0 &&
 			['input', 'textarea', 'select'].includes(node.name) &&
 			node.attributes.some((a) => a.type === 'BindDirective' && safeBinds?.has(a));
-		if (isLocalInteractiveSelection || isLocalBoundInput) {
-			// Local interactive selection control or bind:value input handled by local $state.
+		if (isLocalInteractiveSelection || isLocalBoundInput || isLocalInteractiveStepAction) {
+			// Local interactive control, bind:value input, or local step action (e.g. confirmSubmit/cancelConfirm/selectOption) handled by local $state.
 		} else if (!wiredEvent(action, events, attrs, safeEvents))
 			issues.push('Unwired action or hand-written handler on ' + node.name);
 		else mark(seen, 'action ' + action, issues);
@@ -848,6 +858,7 @@ function controls(
 		} else if (
 			(expectedFields.has(field) || !eachAliases?.has(field)) &&
 			(reads(node, field) ||
+				[...(statePropOrigin?.entries() ?? [])].some(([alias, origin]) => origin === field && reads(node, alias)) ||
 				attrs.some(
 					(a) =>
 						['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field
@@ -1122,11 +1133,12 @@ export function checkStateFixturePropTypes(
 				}
 			} else if (value === null) {
 				const objDefault = new RegExp(`\\b${propName}\\s*=\\s*\\{\\s*\\}`).test(source);
+	const hasNullDefault = new RegExp(`\\b${propName}\\s*=\\s*null\\b`).test(source);
 				if (objDefault) {
 					issues.push(
 						`Visual fixture prop type mismatch (state="${st.name}", prop="${propName}", expected="non-null object", received="null"); type ${propName} as "| null" and default ${propName} = null`
 					);
-				} else if (usesImportedPropsType) {
+				} else if (usesImportedPropsType && !hasNullDefault) {
 					issues.push(
 						`Visual fixture prop type mismatch (state="${st.name}", prop="${propName}", expected="imported non-nullable Props type", received="null"); declare an inline $props() type with "${propName}?: ... | null" instead of importing a fixed non-nullable .types interface`
 					);
@@ -1191,6 +1203,7 @@ function sourceBindings(
 		plan: z.infer<typeof wiring>;
 		pinnedProps?: ReadonlySet<string>;
 		catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>;
+		parentPassedProps?: ReadonlySet<string>;
 	}
 ) {
 	const shell = isShellPath(context.path);
@@ -1366,6 +1379,8 @@ function sourceBindings(
 				safeEvents,
 				safeBinds,
 				expectedFields,
+				expectedActions: actionProps,
+				interactiveLocalActions: planNeedsLocalUiState(context.plan, context.path),
 				eachAliases: elementEachAliases.get(n),
 				statePropOrigin: interactiveInfo.statePropOrigin
 			});
@@ -1455,6 +1470,7 @@ function sourceBindings(
 	for (const prop of props)
 		if (
 			!context.pinnedProps?.has(prop) &&
+			!context.parentPassedProps?.has(prop) &&
 			!forwardedSafeActions.has(prop) &&
 			!isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps)
 		)
@@ -1481,6 +1497,32 @@ export function verifyUi(
 	const allPaths = [...files.map((f) => f.path), ...(reusedPaths ?? [])];
 	issues.push(...compositionSourceIssues(plan.target, allPaths));
 	issues.push(...gallerySourceIssues(plan.target, allPaths));
+	const parentPassedByChild = new Map<string, Set<string>>();
+	for (const { path, content } of files) {
+		if (!path.includes('/pages/') && !/Page\.svelte$/i.test(path)) continue;
+		try {
+			const parsedDoc = parse(content, { modern: true });
+			const allowedCatalog = approvedCatalogComponents(plan.target);
+			const localImports = new Map<string, string>();
+			for (const stmt of uiInstance(content)?.statements ?? []) {
+				if (!ts.isImportDeclaration(stmt)) continue;
+				const m = matchCatalogImport(stmt, path, allowedCatalog);
+				if (m) localImports.set(m.name, canonicalComponentPath(m.component));
+			}
+			walk(parsedDoc.fragment, (n) => {
+				if (n.type !== 'Component' || typeof n.name !== 'string') return;
+				const childPath = localImports.get(n.name);
+				if (!childPath) return;
+				const set = parentPassedByChild.get(childPath) ?? new Set<string>();
+				for (const attr of (Array.isArray(n.attributes) ? n.attributes : []) as Array<Record<string, unknown>>) {
+					if (attr?.type === 'Attribute' && typeof attr.name === 'string') set.add(attr.name);
+				}
+				parentPassedByChild.set(childPath, set);
+			});
+		} catch {
+			// Individual file parse errors are reported below.
+		}
+	}
 	for (const { path, content } of files) {
 		if (reusedPaths?.has(path)) {
 			issues.push(`${path} — Reused catalog component is read-only at plan commit and must not be rewritten in a page build`);
@@ -1512,7 +1554,8 @@ export function verifyUi(
 						path,
 						plan,
 						pinnedProps: pinnedCatalogProps?.get(path),
-						catalogPinnedProps: pinnedCatalogProps
+						catalogPinnedProps: pinnedCatalogProps,
+						parentPassedProps: parentPassedByChild.get(path)
 					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 			issues.push(...checkDlBaseStyleOverride(path, content));

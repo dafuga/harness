@@ -158,7 +158,7 @@ export async function repairUiCode<T>(
 			attempt
 		);
 		for (const issue of result.issues) allEverBroken.add(issue);
-		if (result.issues.length <= best.issues.length) best = result;
+		if (result.issues.length < best.issues.length) best = result;
 		repairAttempts.push({
 			attempt,
 			status: result.issues.length ? 'failed' : 'passed',

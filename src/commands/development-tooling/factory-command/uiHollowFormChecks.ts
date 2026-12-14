@@ -180,6 +180,34 @@ function checkFileHollowForm(
  * (2) role=radio/checkbox/tab/option with constant aria-checked/aria-selected or without a handler;
  * (3) plan with interactive reach states (selected/confirming/sending/sent/failed/typing) whose bundle has no $state.
  */
+function checkUnreachablePageSelection(
+	files: readonly { path: string; content: string }[],
+	issues: string[]
+): void {
+	const pages = files.filter((f) => f.path.includes('/pages/') || /Page\.svelte$/i.test(f.path));
+	const children = files.filter((f) => !f.path.includes('/pages/') && !/Page\.svelte$/i.test(f.path));
+	if (!pages.length || !children.length) return;
+	for (const page of pages) {
+		const script = /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i.exec(page.content)?.[1] ?? '';
+		const m = /\blet\s+(selected[A-Za-z0-9_]*)\s*=\s*\$state(?:<[^>]+>)?\(\s*null\s*\)/.exec(script);
+		if (!m) continue;
+		const varName = m[1];
+		const withoutDecl = page.content
+			.replace(new RegExp(`\\blet\\s+${varName}\\s*=\\s*\\$state(?:<[^>]+>)?\\([^)]*\\)`), '')
+			.replace(new RegExp(`\\b${varName}\\s*=\\s*null\\b`, 'g'), '');
+		if (new RegExp(`\\b${varName}\\s*=(?!=)`).test(withoutDecl)) continue;
+		const childHasOwn = children.some((c) => {
+			const cs = /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/i.exec(c.content)?.[1] ?? '';
+			return new RegExp(`\\blet\\s+selected[A-Za-z0-9_]*\\s*=\\s*\\$state\\b`).test(cs);
+		});
+		if (childHasOwn) {
+			issues.push(
+				`${page.path} — Page declares "${varName} = $state(null)" and never updates it because the child component keeps its own separate selection state (Submit stays disabled forever); pass {${varName}} and an onSelect callback from the page to the child component.`
+			);
+		}
+	}
+}
+
 export function checkHollowFormBundle(
 	files: readonly { path: string; content: string }[],
 	plan: z.infer<typeof wiring>
@@ -189,6 +217,7 @@ export function checkHollowFormBundle(
 	for (const file of files) {
 		checkFileHollowForm(file.path, file.content, extraPayloadActions, issues);
 	}
+	checkUnreachablePageSelection(files, issues);
 	const reachStates = (plan.states ?? [])
 		.filter(
 			(s) =>
