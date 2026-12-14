@@ -8,6 +8,7 @@ export type LinkedReadErrorState =
 	| 'list-unreadable'
 	| 'no-answer'
 	| 'update-app'
+	| 'update-page'
 	| 'tracker-unreadable';
 
 export type LinkedRead<T> =
@@ -56,6 +57,7 @@ export const LINKED_READ_MESSAGES: Record<LinkedReadErrorState, { message: strin
 	'list-unreadable': { message: 'Your computers could not be checked. Try again.', retryable: true },
 	'no-answer': { message: 'No linked Mac answered. Try again.', retryable: true },
 	'update-app': { message: 'Update the Harness app on your Mac', retryable: false },
+	'update-page': { message: 'Reload this page to get the latest Hub.', retryable: false },
 	'tracker-unreadable': { message: 'Your Mac could not read the Tracker. Try again.', retryable: true }
 };
 

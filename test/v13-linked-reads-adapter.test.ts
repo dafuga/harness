@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { homeChatInput } from '../packages/reports/src/lib/projects-sessions/hub-home/homeChatInput';
+import { buildChiefChatPayload } from '../packages/hub/src/lib/preview/v12LiveContract';
 import {
 	buildFreeTextAnswerPayload,
 	buildLinkedChiefMessagePayload,
@@ -37,6 +38,7 @@ describe('v13LinkedReadsAdapter (LIVE READS v1)', () => {
 			['list-unreadable', 'Your computers could not be checked. Try again.', true],
 			['no-answer', 'No linked Mac answered. Try again.', true],
 			['update-app', 'Update the Harness app on your Mac', false],
+			['update-page', 'Reload this page to get the latest Hub.', false],
 			['tracker-unreadable', 'Your Mac could not read the Tracker. Try again.', true]
 		];
 		for (const [state, message, retryable] of expected) {
@@ -111,6 +113,14 @@ describe('v13LinkedReadsAdapter (LIVE READS v1)', () => {
 		expect(refused.ok).toBe(false);
 		expect(refused.status).toBe('refused');
 		expect(refused.keepDraft).toBe(true);
+
+		// Chief of Staff device-connection message MUST include question: null AND itemId: "cos"
+		const cosPayload = buildChiefChatPayload('  Status update?  ')!;
+		expect('question' in cosPayload).toBe(true);
+		expect(cosPayload.question).toBeNull();
+		expect(cosPayload.itemId).toBe('cos');
+		expect(cosPayload.agentId).toBe('cos');
+		expect(homeChatInput.safeParse(cosPayload).success).toBe(true);
 	});
 
 	test('sendLinkedChiefMessage sends question: null AND itemId: "cos" over device connection and handles all outcomes', async () => {
