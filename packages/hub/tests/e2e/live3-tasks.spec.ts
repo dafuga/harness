@@ -468,7 +468,13 @@ function privateBoard() {
 		}),
 		personalCompletion: (input?: unknown) => {
 			const action = done ? 'undo' : 'done';
-			expect(input).toEqual({ itemId, action, permit, version: homeReadVersion });
+			expect(input).toEqual({
+				itemId,
+				action,
+				permit,
+				version: homeReadVersion,
+				epoch: expect.any(String)
+			});
 			actions.push(action);
 			done = !done;
 			permit = crypto.randomUUID();
@@ -544,7 +550,7 @@ test('Personal offline has no stale Work cards or actions', async ({ page }) => 
 	await linkedComputersFixture(page, undefined, [], undefined, { reads: taskReads([]) });
 	await page.goto(livePath('/preview/tasks'));
 	await expect(page.locator('button.title').first()).toBeVisible({ timeout: 20000 });
-	await page.route('**/api/remote/hosts', (route) =>
+	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
 		route.fulfill({
 			json: { computers: [{ hostId: 'b'.repeat(40), name: 'Offline', online: false }] }
 		})
@@ -559,7 +565,10 @@ test('Personal offline has no stale Work cards or actions', async ({ page }) => 
 test('signed out Tasks cannot switch scope or read linked computers', async ({ page }) => {
 	let reads = 0;
 	await page.route('**/api/auth/status', (route) =>
-		route.fulfill({ json: { configured: true, signedIn: false } })
+		route.fulfill({ json: { configured: true, signedIn: false, clientId: 'example.invalid' } })
+	);
+	await page.route('**/api/auth/challenge', (route) =>
+		route.fulfill({ json: { nonce: 'mock', csrf: 'mock' } })
 	);
 	await page.route('**/api/remote/**', (route) => {
 		reads++;
