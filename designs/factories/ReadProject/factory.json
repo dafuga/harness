@@ -1,33 +1,46 @@
 {
   "schemaVersion": 1,
   "name": "ReadProject",
-  "summary": "Builds a GET /api/projects/:projectId request descriptor from a validated nonempty safe projectId for the authenticated browserProjects client, rejecting invalid input.",
+  "summary": "Server-side operation that validates a UUID projectId and reads one project with executionAvailable via projectsData.read(projectId). Never manufactures rows or trusts client-supplied identity.",
   "context": {
-    "app": "hub",
+    "app": "Harness Hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
-    "readableData": []
+    "actsFor": "signed-in user",
+    "readableData": [
+      "projectsData.read(projectId)"
+    ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "projects:read",
+      "scope": "projectsData.read",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-project",
-      "summary": "Validate projectId and return exactly {request:{method:\"GET\",path:\"/api/projects/\"+encodeURIComponent(projectId),body:null}}.",
+      "summary": "Validate projectId (nonempty UUID /^[a-f0-9-]{36}$/, reject invalid or extra keys as MALFORMED_REQUEST), invoke deps.projects.read(projectId), and return { project }.",
       "kind": "code",
       "inputs": [
         "projectId"
       ],
       "outputs": [
-        "request"
+        "project"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "projects:read"
+      ]
     }
   ],
   "interface": {
@@ -35,57 +48,87 @@
       {
         "name": "projectId",
         "type": "string",
-        "description": "Validated nonempty safe project slug, used with encodeURIComponent and no supplied identity."
+        "description": "UUID project identifier (/^[a-f0-9-]{36}$/)."
       }
     ],
     "outputs": [
       {
-        "name": "request",
-        "type": "object",
-        "description": "Exactly {request:{method:\"GET\",path:\"/api/projects/\"+encodeURIComponent(projectId),body:null}} with body null."
+        "name": "project",
+        "type": "ProjectDetailSummary",
+        "description": "ProjectSummary with executionAvailable boolean for the authenticated actor."
       }
     ],
     "errors": [
       {
-        "code": "INVALID_INPUT",
-        "when": "projectId is missing, empty, or not a valid safe slug."
+        "code": "MALFORMED_REQUEST",
+        "when": "projectId is missing, not a valid UUID, or unexpected keys are present (HTTP 400 invalid-input)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
       },
       {
         "code": "UNAUTHORIZED",
-        "when": "The caller is not the authenticated browserProjects client."
+        "when": "The authenticated actor is not a member of the project (HTTP 403 forbidden)."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "No project exists with the requested projectId (HTTP 404 not-found)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "Collaboration is disabled or unavailable (HTTP 503 collaboration-disabled/unavailable)."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "ready",
+      "completed",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a validated projectId."
+        "description": "Waiting for an authenticated GET /api/projects/:id call."
       },
       {
-        "id": "ready",
-        "description": "Request descriptor built exactly and returned for later execution by the Hub adapter."
+        "id": "reading",
+        "description": "Reading the project and execution availability via projectsData.read(projectId)."
+      },
+      {
+        "id": "completed",
+        "description": "Returned { project } with executionAvailable."
       },
       {
         "id": "failed",
-        "description": "Invalid input rejected without side effects."
+        "description": "Rejected malformed projectId or propagated a coded auth/backend error."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "ready",
-        "on": "projectId-valid"
+        "to": "reading",
+        "on": "read-project"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "project-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "error"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "invalid-input"
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -95,31 +138,30 @@
       "steps": [
         "read-project"
       ],
-      "description": "Validate projectId and derive the GET request descriptor locally with no I/O, outside actions, or permissions."
+      "description": "GET /api/projects/:id runs hubRouteShell -> executeReadProject({ projectId }, { projects: projectsData(runtime, actor) }) and returns the project object."
     }
   ],
   "failures": [
     {
-      "action": "read-project",
-      "failure": "projectId is missing, empty, or not a valid safe slug.",
-      "handling": "Reject malformed input without side effects and transition to failed; never fabricate a response."
-    },
-    {
-      "action": "read-project",
-      "failure": "Caller is not the authenticated browserProjects client.",
-      "handling": "Reject without side effects and transition to failed; never expose secrets."
+      "action": "projects:read",
+      "failure": "projectId is invalid, actor is forbidden, project is missing, or backend is unavailable.",
+      "handling": "Propagate coded error to hubRouteShell error mapping without fabricating rows or leaking secrets."
     }
   ],
   "data": [
     {
-      "name": "request",
-      "owner": "client",
+      "name": "projectsData",
+      "owner": "packages/hub/src/lib/projects-sessions/projectsData.ts",
       "fields": [
-        "method",
-        "path",
-        "body"
+        "id",
+        "name",
+        "ownerId",
+        "createdAt",
+        "role",
+        "sourceRepository",
+        "executionAvailable"
       ],
-      "persistence": "memory"
+      "persistence": "external"
     }
   ]
 }

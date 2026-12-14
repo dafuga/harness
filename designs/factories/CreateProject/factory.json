@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "name": "CreateProject",
+  "summary": "Server-side operation that creates a project for the verified signed-in actor via projectsData.create({ name, repositoryId }). Origin and session checks are enforced by hubRouteShell.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "signed-in user",
+    "readableData": [
+      "projectsData.create(input)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "projects:write",
+      "scope": "projectsData.create",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-project",
+      "summary": "Validate { name, repositoryId }, invoke deps.projects.create({ name, repositoryId }), and return { project }.",
+      "kind": "code",
+      "inputs": [
+        "name",
+        "repositoryId"
+      ],
+      "outputs": [
+        "project"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "projects:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "name",
+        "type": "string",
+        "description": "Project display name."
+      },
+      {
+        "name": "repositoryId",
+        "type": "number",
+        "description": "Numeric GitHub repository identifier."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "project",
+        "type": "ProjectSummary",
+        "description": "Created project summary returned with HTTP 201."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MALFORMED_REQUEST",
+        "when": "Body is not valid JSON or name/repositoryId are invalid (HTTP 400 invalid-input)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Origin is denied or actor lacks repository access (HTTP 403 origin-denied/forbidden/repository-denied)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "Collaboration is disabled or unavailable (HTTP 503 collaboration-disabled/unavailable)."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an authenticated same-origin POST /api/projects call."
+      },
+      {
+        "id": "creating",
+        "description": "Creating the project through projectsData.create(input)."
+      },
+      {
+        "id": "completed",
+        "description": "Returned { project } for HTTP 201 response."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected malformed body or propagated a coded auth/backend error."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "creating",
+        "on": "create-project"
+      },
+      {
+        "from": "creating",
+        "to": "completed",
+        "on": "project-created"
+      },
+      {
+        "from": "creating",
+        "to": "failed",
+        "on": "error"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "MALFORMED_REQUEST"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "create-project",
+      "steps": [
+        "create-project"
+      ],
+      "description": "POST /api/projects runs hubRouteShell (rate limit, origin, session, JSON body) -> executeCreateProject(body, { projects: projectsData(runtime, actor) }) and returns HTTP 201."
+    }
+  ],
+  "failures": [
+    {
+      "action": "projects:write",
+      "failure": "Invalid input, cross-origin write, missing repository access, or unavailable collaboration backend.",
+      "handling": "Propagate coded error to hubRouteShell error mapping without creating partial state."
+    }
+  ],
+  "data": [
+    {
+      "name": "projectsData",
+      "owner": "packages/hub/src/lib/projects-sessions/projectsData.ts",
+      "fields": [
+        "id",
+        "name",
+        "ownerId",
+        "createdAt",
+        "role",
+        "sourceRepository"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

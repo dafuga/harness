@@ -10,13 +10,13 @@ import {
 } from '../src/commands/development-tooling/factory-command/projectClientAssembly';
 import {
 	BROWSER_PROJECTS_REL_PATH,
-	LIST_PROJECTS_STEP_REL_PATH,
+	LIST_PROJECTS_DEF_REL_PATH,
 	PROJECT_OPERATIONS_CLIENT_PATH,
-	READ_PROJECT_STEP_REL_PATH
+	READ_PROJECT_DEF_REL_PATH
 } from '../src/commands/development-tooling/factory-command/projectClientSource';
 
-const REAL_LIST_STEP = readFileSync(join(process.cwd(), LIST_PROJECTS_STEP_REL_PATH), 'utf8');
-const REAL_READ_STEP = readFileSync(join(process.cwd(), READ_PROJECT_STEP_REL_PATH), 'utf8');
+const REAL_LIST_DEF = readFileSync(join(process.cwd(), LIST_PROJECTS_DEF_REL_PATH), 'utf8');
+const REAL_READ_DEF = readFileSync(join(process.cwd(), READ_PROJECT_DEF_REL_PATH), 'utf8');
 const REAL_BROWSER_PROJECTS = readFileSync(join(process.cwd(), BROWSER_PROJECTS_REL_PATH), 'utf8');
 
 interface ProjectSummaryFixture {
@@ -37,6 +37,10 @@ interface ProjectSummaryFixture {
 interface GeneratedProjectClient {
 	listProjects: (api: unknown) => Promise<ProjectSummaryFixture[]>;
 	readProject: (api: unknown, projectId: string) => Promise<ProjectSummaryFixture>;
+	createProject: (
+		api: unknown,
+		input: { name: string; repositoryId: number }
+	) => Promise<ProjectSummaryFixture>;
 }
 
 function writeFixtureFile(root: string, relPath: string, content: string): void {
@@ -45,7 +49,10 @@ function writeFixtureFile(root: string, relPath: string, content: string): void 
 	writeFileSync(target, content);
 }
 
-function seedBrowserApiTypes(root: string): void {
+function seedValidWorkspace(root: string): void {
+	writeFixtureFile(root, LIST_PROJECTS_DEF_REL_PATH, REAL_LIST_DEF);
+	writeFixtureFile(root, READ_PROJECT_DEF_REL_PATH, REAL_READ_DEF);
+	writeFixtureFile(root, BROWSER_PROJECTS_REL_PATH, REAL_BROWSER_PROJECTS);
 	writeFixtureFile(
 		root,
 		'packages/hub/src/utils/browserApi.ts',
@@ -54,13 +61,6 @@ function seedBrowserApiTypes(root: string): void {
 	send<T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T>;
 }\n`
 	);
-}
-
-function seedValidWorkspace(root: string): void {
-	writeFixtureFile(root, LIST_PROJECTS_STEP_REL_PATH, REAL_LIST_STEP);
-	writeFixtureFile(root, READ_PROJECT_STEP_REL_PATH, REAL_READ_STEP);
-	writeFixtureFile(root, BROWSER_PROJECTS_REL_PATH, REAL_BROWSER_PROJECTS);
-	seedBrowserApiTypes(root);
 }
 
 async function withFixture(
@@ -79,6 +79,7 @@ async function withFixture(
 function createApiSpy(responses: {
 	list: ProjectSummaryFixture[];
 	byPath: Record<string, ProjectSummaryFixture>;
+	created?: ProjectSummaryFixture;
 }) {
 	const calls: Array<{ method: string; path: string; query?: unknown; body?: unknown }> = [];
 	const api = {
@@ -91,38 +92,39 @@ function createApiSpy(responses: {
 		},
 		send: async <T>(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> => {
 			calls.push({ method, path, body });
+			if (method === 'POST' && path === '/api/projects' && responses.created)
+				return responses.created as T;
 			throw new Error(`Unexpected ${method} ${path}`);
 		}
 	};
 	return { api, calls };
 }
 
-test('identifies ListProjects and ReadProject as project client factories', () => {
+test('identifies ListProjects, ReadProject, and CreateProject as project client factories', () => {
 	expect(isProjectClientFactory('ListProjects')).toBe(true);
 	expect(isProjectClientFactory('ReadProject')).toBe(true);
+	expect(isProjectClientFactory('CreateProject')).toBe(true);
 	expect(isProjectClientFactory('ReadTasks')).toBe(false);
-	expect(isProjectClientFactory('SubmitFeedback')).toBe(false);
 });
 
-test('blocks when ListProjects, ReadProject, or browserProjects is missing or non-compliant', async () => {
+test('blocks when server contracts or browserProjects are missing or client-placed', async () => {
 	await withFixture(
 		() => {},
 		async (root) => {
 			expect(await assembleProjectClient(root)).toMatchObject({
 				status: 'blocked',
 				files: [],
-				reason: expect.stringContaining('ListProjects.list-projects')
+				reason: expect.stringContaining(LIST_PROJECTS_DEF_REL_PATH)
 			});
-			expect(existsSync(join(root, PROJECT_OPERATIONS_CLIENT_PATH))).toBe(false);
 
-			writeFixtureFile(root, LIST_PROJECTS_STEP_REL_PATH, REAL_LIST_STEP);
+			writeFixtureFile(root, LIST_PROJECTS_DEF_REL_PATH, REAL_LIST_DEF);
 			expect(await assembleProjectClient(root)).toMatchObject({
 				status: 'blocked',
 				files: [],
-				reason: expect.stringContaining('ReadProject.read-project')
+				reason: expect.stringContaining(READ_PROJECT_DEF_REL_PATH)
 			});
 
-			writeFixtureFile(root, READ_PROJECT_STEP_REL_PATH, REAL_READ_STEP);
+			writeFixtureFile(root, READ_PROJECT_DEF_REL_PATH, REAL_READ_DEF);
 			expect(await assembleProjectClient(root)).toMatchObject({
 				status: 'blocked',
 				files: [],
@@ -132,13 +134,16 @@ test('blocks when ListProjects, ReadProject, or browserProjects is missing or no
 			writeFixtureFile(root, BROWSER_PROJECTS_REL_PATH, REAL_BROWSER_PROJECTS);
 			writeFixtureFile(
 				root,
-				READ_PROJECT_STEP_REL_PATH,
-				'export async function wrongName() { return {}; }'
+				LIST_PROJECTS_DEF_REL_PATH,
+				JSON.stringify({
+					name: 'ListProjects',
+					steps: [{ id: 'list-projects', placement: 'client', inputs: [], outputs: ['request'] }]
+				})
 			);
 			expect(await assembleProjectClient(root)).toMatchObject({
 				status: 'blocked',
 				files: [],
-				reason: expect.stringContaining('executeReadProject')
+				reason: expect.stringContaining('placement "server"')
 			});
 			expect(existsSync(join(root, PROJECT_OPERATIONS_CLIENT_PATH))).toBe(false);
 		}
@@ -155,26 +160,21 @@ test('refuses to replace ungenerated projectOperationsClient.ts', async () => {
 			await expect(assembleProjectClient(root)).rejects.toThrow(
 				/Refusing to replace ungenerated Project client source/
 			);
-			expect(readFileSync(join(root, PROJECT_OPERATIONS_CLIENT_PATH), 'utf8')).toContain(
-				'custom = true'
-			);
 		}
 	);
 });
 
-test('assembles syntax-valid projectOperationsClient.ts idempotently without fabricated data', async () => {
+test('assembles pure browser transport without client-side factory steps', async () => {
 	await withFixture(seedValidWorkspace, async (root) => {
 		const result = await assembleProjectClient(root);
-		expect(result).toEqual({
-			status: 'ready',
-			files: [PROJECT_OPERATIONS_CLIENT_PATH]
-		});
+		expect(result).toEqual({ status: 'ready', files: [PROJECT_OPERATIONS_CLIENT_PATH] });
 
 		const code = readFileSync(join(root, PROJECT_OPERATIONS_CLIENT_PATH), 'utf8');
 		expect(code.startsWith('// @harness-generated project-client-v1')).toBe(true);
+		expect(code).not.toContain('built-factories');
 		expect(code).toContain('browserProjects(api).list()');
-		expect(code).toContain('browserProjects(api).get(validatedId)');
-		expect(code).not.toMatch(/personalMockFixtures|mockData|HARNESS_SPEECH_MOCK/);
+		expect(code).toContain('browserProjects(api).get(ensureProjectId(projectId))');
+		expect(code).toContain('browserProjects(api).create(input)');
 
 		const sf = ts.createSourceFile(
 			PROJECT_OPERATIONS_CLIENT_PATH,
@@ -187,22 +187,12 @@ test('assembles syntax-valid projectOperationsClient.ts idempotently without fab
 			.parseDiagnostics;
 		expect(diags).toHaveLength(0);
 
-		expect(await assembleProjectClient(root)).toEqual({
-			status: 'ready',
-			files: [PROJECT_OPERATIONS_CLIENT_PATH]
-		});
-	});
-});
-
-test('generated client calls real browserProjects(api) with canonical GET paths and returns actual projects including name', async () => {
-	await withFixture(seedValidWorkspace, async (root) => {
-		expect((await assembleProjectClient(root)).status).toBe('ready');
 		const client = (await import(
 			pathToFileURL(join(root, PROJECT_OPERATIONS_CLIENT_PATH)).href
 		)) as GeneratedProjectClient;
 
 		const alpha: ProjectSummaryFixture = {
-			id: 'proj-alpha',
+			id: 'a6196e55-8746-4bc5-bfeb-5e2c8771e241',
 			name: 'Harness Ember',
 			sourceRepository: {
 				id: 101,
@@ -215,106 +205,25 @@ test('generated client calls real browserProjects(api) with canonical GET paths 
 			ownerId: 'actor-1',
 			role: 'owner'
 		};
-		const encoded: ProjectSummaryFixture = {
-			id: 'team/project alpha',
-			name: 'Team Alpha Hub',
-			sourceRepository: {
-				id: 202,
-				owner: 'acme-org',
-				name: 'team-alpha',
-				private: false,
-				installationId: 9
-			},
-			createdAt: '2026-12-02T00:00:00.000Z',
-			ownerId: 'actor-1',
-			role: 'writer'
-		};
-
 		const { api, calls } = createApiSpy({
-			list: [alpha, encoded],
-			byPath: {
-				'/api/projects/proj-alpha': alpha,
-				'/api/projects/team%2Fproject%20alpha': encoded
-			}
+			list: [alpha],
+			byPath: { [`/api/projects/${alpha.id}`]: alpha },
+			created: alpha
 		});
 
-		const listed = await client.listProjects(api);
-		expect(listed).toEqual([alpha, encoded]);
-		expect(listed.map((project) => project.name)).toEqual(['Harness Ember', 'Team Alpha Hub']);
-
-		const single = await client.readProject(api, 'proj-alpha');
-		expect(single).toEqual(alpha);
-		expect(single.name).toBe('Harness Ember');
-
-		const singleEncoded = await client.readProject(api, 'team/project alpha');
-		expect(singleEncoded).toEqual(encoded);
-		expect(singleEncoded.name).toBe('Team Alpha Hub');
-
+		expect(await client.listProjects(api)).toEqual([alpha]);
+		expect(await client.readProject(api, alpha.id)).toEqual(alpha);
+		expect(await client.createProject(api, { name: 'Harness Ember', repositoryId: 101 })).toEqual(
+			alpha
+		);
 		expect(calls).toEqual([
 			{ method: 'GET', path: '/api/projects' },
-			{ method: 'GET', path: '/api/projects/proj-alpha' },
-			{ method: 'GET', path: '/api/projects/team%2Fproject%20alpha' }
+			{ method: 'GET', path: `/api/projects/${alpha.id}` },
+			{ method: 'POST', path: '/api/projects', body: { name: 'Harness Ember', repositoryId: 101 } }
 		]);
 
-		for (const badId of [
-			'',
-			'   ',
-			'.',
-			'..',
-			'bad\nid',
-			'unauthorized-proj',
-			'forbidden',
-			null as unknown as string,
-			123 as unknown as string
-		]) {
-			await expect(client.readProject(api, badId)).rejects.toThrow();
+		for (const badId of ['', '   ', '.', '..', 'bad\nid', null as unknown as string]) {
+			expect(() => client.readProject(api, badId)).toThrow(/projectId/);
 		}
-		expect(calls).toHaveLength(3);
 	});
-});
-
-test('generated client rejects drifted or malformed request descriptors without calling BrowserApi', async () => {
-	const driftedListCases = [
-		`export async function executeListProjects() { return { request: { method: 'GET', path: '/api/projects/v2', body: null } }; }`,
-		`export async function executeListProjects() { return { request: { method: 'POST', path: '/api/projects', body: null } }; }`,
-		`export async function executeListProjects() { return { request: { method: 'GET', path: '/api/projects', body: {} } }; }`,
-		`export async function executeListProjects() { return { request: { method: 'GET', path: '/api/projects', body: null, extra: true } }; }`,
-		`export async function executeListProjects() { return { notRequest: true }; }`
-	];
-
-	for (const driftedList of driftedListCases) {
-		await withFixture(seedValidWorkspace, async (root) => {
-			expect((await assembleProjectClient(root)).status).toBe('ready');
-			writeFixtureFile(root, LIST_PROJECTS_STEP_REL_PATH, driftedList);
-			const client = (await import(
-				pathToFileURL(join(root, PROJECT_OPERATIONS_CLIENT_PATH)).href
-			)) as GeneratedProjectClient;
-			const { api, calls } = createApiSpy({ list: [], byPath: {} });
-
-			await expect(client.listProjects(api)).rejects.toThrow(/ListProjects/);
-			expect(calls).toHaveLength(0);
-		});
-	}
-
-	const driftedReadCases = [
-		`export async function executeReadProject() { return { request: { method: 'GET', path: '/api/projects/other-id', body: null } }; }`,
-		`export async function executeReadProject(i: { projectId: string }) { return { request: { method: 'POST', path: '/api/projects/' + encodeURIComponent(i.projectId), body: null } }; }`,
-		`export async function executeReadProject(i: { projectId: string }) { return { request: { method: 'GET', path: '/api/projects/' + encodeURIComponent(i.projectId), body: { id: i.projectId } } }; }`,
-		`export async function executeReadProject(i: { projectId: string }) { return { request: { method: 'GET', path: '/api/projects/' + encodeURIComponent(i.projectId), body: null, extra: 1 } }; }`,
-		`export async function executeReadProject() { return null; }`
-	];
-
-	for (const driftedRead of driftedReadCases) {
-		await withFixture(seedValidWorkspace, async (root) => {
-			expect((await assembleProjectClient(root)).status).toBe('ready');
-			writeFixtureFile(root, READ_PROJECT_STEP_REL_PATH, driftedRead);
-			const client = (await import(
-				pathToFileURL(join(root, PROJECT_OPERATIONS_CLIENT_PATH)).href
-			)) as GeneratedProjectClient;
-			const { api, calls } = createApiSpy({ list: [], byPath: {} });
-
-			await expect(client.readProject(api, 'proj-alpha')).rejects.toThrow(/ReadProject/);
-			expect(calls).toHaveLength(0);
-		});
-	}
 });

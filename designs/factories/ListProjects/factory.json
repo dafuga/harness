@@ -1,46 +1,75 @@
 {
   "schemaVersion": 1,
   "name": "ListProjects",
-  "summary": "Nonvisual runtime ListProjects for the signed-in Harness Hub. Returns exactly {request:{method:\"GET\",path:\"/api/projects\",body:null}} from caller data with no I/O, response manufacture, or session creation.",
+  "summary": "Server-side operation that lists projects for the verified signed-in actor via projectsData.list() (preserving the owner collaboration-disabled -> [] fallback; a dedicated disabled state is tracked separately). Never manufactures rows or reads client-supplied identity.",
   "context": {
-    "app": "harness-hub",
+    "app": "Harness Hub",
     "environment": "live",
     "actsFor": "signed-in user",
-    "readableData": []
+    "readableData": [
+      "projectsData.list()"
+    ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0
+    "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "projects:read",
+      "scope": "projectsData.list",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "list-projects",
-      "summary": "Validate the input and return exactly {request:{method:\"GET\",path:\"/api/projects\",body:null}} using input values unchanged; reject missing required keys, invalid types, and unexpected keys as MALFORMED_REQUEST without side effects.",
+      "summary": "Validate empty input (reject unexpected keys as MALFORMED_REQUEST), invoke deps.projects.list() (backed by packages/hub/src/lib/projects-sessions/projectsData.ts), and return { projects }.",
       "kind": "code",
       "inputs": [],
       "outputs": [
-        "request"
+        "projects"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "projects:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [],
     "outputs": [
       {
-        "name": "request",
-        "type": "object",
-        "description": "Exactly {method:\"GET\",path:\"/api/projects\",body:null} as the typed request descriptor for the Hub adapter to execute later."
+        "name": "projects",
+        "type": "ProjectSummary[]",
+        "description": "Projects visible to the authenticated actor; empty array for the configured owner when collaboration is disabled."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "A required key is missing, a value has an invalid type, or an unexpected key is present."
+        "when": "Unexpected input keys or invalid request shape are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "COLLABORATION_DISABLED",
+        "when": "Collaboration is not configured for a non-owner actor (HTTP 503 collaboration-disabled)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "The collaboration backend or GitHub source is unavailable (HTTP 503 unavailable)."
       }
     ]
   },
@@ -53,22 +82,36 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting to validate the caller input and derive the request descriptor."
+        "description": "Waiting for an authenticated GET /api/projects call."
+      },
+      {
+        "id": "reading",
+        "description": "Reading projects through projectsData.list()."
       },
       {
         "id": "completed",
-        "description": "The exact request descriptor has been returned."
+        "description": "Returned { projects } from the collaboration store."
       },
       {
         "id": "failed",
-        "description": "The request was rejected as MALFORMED_REQUEST without side effects."
+        "description": "Rejected malformed input or propagated a coded backend/auth error."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
+        "to": "reading",
+        "on": "list-projects"
+      },
+      {
+        "from": "reading",
         "to": "completed",
-        "on": "list-projects succeeds and returns the request descriptor"
+        "on": "projects-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "error"
       },
       {
         "from": "waiting",
@@ -83,26 +126,29 @@
       "steps": [
         "list-projects"
       ],
-      "description": "List projects through the signed-in client by returning the GET /api/projects request descriptor for the Hub adapter; the real server alone authenticates."
+      "description": "GET /api/projects runs hubRouteShell -> executeListProjects({}, { projects: projectsData(runtime, actor) }) and returns the projects array."
     }
   ],
   "failures": [
     {
-      "action": "list-projects",
-      "failure": "MALFORMED_REQUEST due to a missing required key, invalid type, or unexpected key",
-      "handling": "Reject without side effects; never manufacture a response or session and never expose secrets."
+      "action": "projects:read",
+      "failure": "Collaboration backend disabled or unavailable, or malformed input supplied.",
+      "handling": "Propagate coded error to hubRouteShell error mapping without fabricating rows or leaking secrets."
     }
   ],
   "data": [
     {
-      "name": "request",
-      "owner": "client",
+      "name": "projectsData",
+      "owner": "packages/hub/src/lib/projects-sessions/projectsData.ts",
       "fields": [
-        "method",
-        "path",
-        "body"
+        "id",
+        "name",
+        "ownerId",
+        "createdAt",
+        "role",
+        "sourceRepository"
       ],
-      "persistence": "memory"
+      "persistence": "external"
     }
   ]
 }
