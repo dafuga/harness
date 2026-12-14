@@ -39,9 +39,9 @@ export function ensureHubPagesShellBindings(
 		shellUiLocalBinding('field', '[data-sample-banner="true"]', 'Sample mode pill', 'sampleMode'),
 		shellUiLocalBinding('field', '[data-shell-notice="true"]', 'Single sample mode notice', 'sampleNotice'),
 		shellUiLocalBinding('field', '[data-stale-notice="true"]', 'Quiet stale-data notice on failed refresh', 'staleNotice'),
-		shellUiLocalBinding('field', 'button#dock-btn .dock-label', 'Active dock agent name (from data)', 'agentName'),
-		shellUiLocalBinding('field', 'button#dock-btn .dock-unread', 'Unread chat count badge (from data)', 'unread'),
-		shellUiLocalBinding('action', 'button#dock-btn', 'Open chat dock for selected agent', 'openDock'),
+		shellUiLocalBinding('field', 'button#chief-btn.chief-btn .dock-label', 'Active dock agent name (from data)', 'agentName'),
+		shellUiLocalBinding('field', 'button#chief-btn.chief-btn .dock-unread', 'Unread chat count badge (from data)', 'unread'),
+		shellUiLocalBinding('action', 'button#chief-btn.chief-btn', 'Open chat dock for selected agent', 'openDock'),
 		shellUiLocalBinding('action', 'button[data-action="onDismissNotice"]', 'Dismiss', 'onDismissNotice')
 	];
 	let changed = false;
