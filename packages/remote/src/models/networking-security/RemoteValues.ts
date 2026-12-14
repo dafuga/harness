@@ -41,7 +41,15 @@ export const readMethods = [
 	'providers'
 ] as const;
 /** One Home operation each: its answer holds that operation's data and nothing else. */
-export const homeReadMethods = ['homeOpenAsks'] as const;
+export const homeReadMethods = [
+	'homeOpenAsks',
+	'homeTasksBoard',
+	'homeTaskDetail',
+	'homeChiefMessages',
+	'homeReminders',
+	'homeAgents',
+	'homePlans'
+] as const;
 /** The version of those answers. Both sides name it, so an older or newer app is recognised. */
 export const homeReadVersion = 1;
 /**

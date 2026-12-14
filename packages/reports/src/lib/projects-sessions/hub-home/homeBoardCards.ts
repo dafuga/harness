@@ -47,13 +47,16 @@ function pullRequest(notes: { text: string }[]): HomeBoardCard['pr'] {
 	}
 }
 
-/** One listed item with its first (most pressing) row. */
-function latestNotes(notes: { at: string; text: string }[]) {
+/** @pure The newest notes people or sessions wrote, newest first; automated ones are left out. */
+export function latestNotes(notes: { at: string; text: string }[], most = 2, longest = 180) {
 	return notes
 		.filter((note) => !automatedNote.test(note.text.trim()))
-		.slice(-2)
+		.slice(-most)
 		.reverse()
-		.map((note) => ({ at: new Date(note.at).toISOString(), text: homeText(note.text, 180) ?? '' }))
+		.map((note) => ({
+			at: new Date(note.at).toISOString(),
+			text: homeText(note.text, longest) ?? ''
+		}))
 		.filter((note) => note.text);
 }
 
@@ -62,7 +65,8 @@ function retestRow(row: HomeWorkRow, failedRetest: boolean): HomeWorkRow {
 	return { ...row, title: homeText(`Failed retest · ${row.title}`, 200) ?? row.title };
 }
 
-function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
+/** @pure One listed item with its most pressing row. */
+export function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
 	const notes = item.notes_log ?? [];
 	const pr = pullRequest(notes);
 	const failedRetest = latestFailedRetest(item);

@@ -144,7 +144,7 @@ export class BrowserComputerService {
 	async request(
 		hostId: string,
 		method: RemoteMethod,
-		input: { version: number },
+		input: { version: number; itemId?: string },
 		lost: () => void
 	): Promise<unknown> {
 		this.ready ??= this.open(hostId, lost);

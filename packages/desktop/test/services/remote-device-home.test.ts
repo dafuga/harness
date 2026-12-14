@@ -80,3 +80,16 @@ test('one Home read is its own request, offered without the whole Home view', as
 	await phone.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
 	expect(homeOpenAsks).toHaveBeenCalledTimes(1);
 }, 30000);
+
+test('a read that names a task gets that task over the encrypted connection', async () => {
+	const homeTaskDetail = vi.fn(async () => ({ version: 1, status: 'ready', task: null }));
+	const s = await setup(false, false, undefined, undefined, { homeTaskDetail });
+	const phone = s.phone();
+	expect((await phone.attach()).methods).not.toContain('homeOpenAsks');
+	const input = { version: 1, itemId: 'one' };
+	expect(await phone.client.request('homeTaskDetail', input)).toMatchObject({ task: null });
+	expect(homeTaskDetail).toHaveBeenCalledExactlyOnceWith(input);
+	await expect(phone.client.request('homeOpenAsks', { version: 1 })).rejects.toMatchObject({
+		code: 'method-denied'
+	});
+}, 30000);
