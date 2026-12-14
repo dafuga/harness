@@ -86,6 +86,7 @@ export async function buildV13PartGallery(options: {
 	receiptPath: string;
 	partName: string;
 	buildId: string;
+	releaseLabel?: string;
 	declaredStates: ExplorerGalleryState[];
 	outGalleryDir?: string;
 	publicPrefix?: string;
@@ -124,11 +125,12 @@ export async function buildV13PartGallery(options: {
 				bytesWritten += written.bytesWritten;
 				filesWritten += written.filesWritten;
 				rawBySlot.set(`${stateId}|${vp}`, mtimeIso);
+				const buildLabel = options.releaseLabel?.trim() ? `Build ${options.releaseLabel.trim()}` : formatBuildLabel(mtimeIso);
 				captures.push({
 					state: stateId,
 					viewport: vp,
 					url: `${prefix}/${written.webpName}`,
-					build: formatBuildLabel(mtimeIso),
+					build: buildLabel,
 					capturedAt: formatReadableCaptureTime(mtimeIso)
 				});
 			}
@@ -137,15 +139,17 @@ export async function buildV13PartGallery(options: {
 
 	const states = [...discoveredStates.values()];
 	if (states.length === 0) states.push({ id: 'populated', title: 'Populated' });
-	const gallery = buildExplorerGallery({ states, captures }).map((item) => ({
-		...item,
-		...(item.missing
-			? {}
-			: {
-					rawBuildId: options.buildId,
-					...(rawBySlot.has(item.id) ? { rawCapturedAt: rawBySlot.get(item.id) } : {})
-				})
-	}));
+	const gallery = buildExplorerGallery({ states, captures }).map((item) => {
+		if (item.missing) return item;
+		const cleanCaption = `${item.build} · ${item.capturedAt}`;
+		return {
+			...item,
+			caption: cleanCaption,
+			note: cleanCaption,
+			rawBuildId: options.buildId,
+			...(rawBySlot.has(item.id) ? { rawCapturedAt: rawBySlot.get(item.id) } : {})
+		};
+	});
 	return { gallery, bytesWritten, filesWritten };
 }
 

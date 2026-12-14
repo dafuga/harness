@@ -25,11 +25,14 @@ describe('v13ExplorerDetailData', () => {
 			receiptPath,
 			partName: 'HubAgentsPage',
 			buildId: '024557:c9e88308555d',
+			releaseLabel: 'v13',
 			declaredStates: [...contract.states, { id: 'nonexistent-state', title: 'Nonexistent state' }]
 		});
 		const populatedDesktop = gallery.find((g) => g.state === 'populated' && g.device === 'desktop');
 		expect(populatedDesktop?.missing).toBe(false);
-		expect(populatedDesktop?.build).toMatch(/^Build of /);
+		expect(populatedDesktop?.build).toBe('Build v13');
+		expect(populatedDesktop?.caption).toMatch(/^Build v13 · [A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+		expect(populatedDesktop?.note).toBe(populatedDesktop?.caption);
 		expect(populatedDesktop?.rawBuildId).toBe('024557:c9e88308555d');
 		expect(populatedDesktop?.capturedAt).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
 		expect((populatedDesktop as { rawCapturedAt?: string })?.rawCapturedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
