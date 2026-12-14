@@ -61,3 +61,22 @@ test('a computer without the Home writer offers no homeChat', async () => {
 		code: 'method-denied'
 	});
 }, 30000);
+
+test('one Home read is its own request, offered without the whole Home view', async () => {
+	const homeOpenAsks = vi.fn(async () => ({ version: 1, status: 'ready', asks: [] }));
+	const s = await setup(false, false, undefined, undefined, { homeOpenAsks });
+	const phone = s.phone();
+	const { methods } = await phone.attach();
+	expect(methods).toContain('homeOpenAsks');
+	expect(methods).not.toContain('homeSnapshot');
+	expect(await phone.client.request('homeOpenAsks', { version: 1 })).toEqual({
+		version: 1,
+		status: 'ready',
+		asks: []
+	});
+	expect(homeOpenAsks).toHaveBeenCalledExactlyOnceWith({ version: 1 });
+	s.records.delete(s.deviceId);
+	s.sessions.revoke(s.deviceId);
+	await phone.client.request('homeOpenAsks', { version: 1 }).catch(() => undefined);
+	expect(homeOpenAsks).toHaveBeenCalledTimes(1);
+}, 30000);
