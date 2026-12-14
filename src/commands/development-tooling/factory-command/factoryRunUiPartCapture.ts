@@ -7,7 +7,11 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { verifyPageContent } from './factoryRunUiPageProof';
-import { auditRenderedDomIssues, collectRenderedDomSnapshot } from './factoryRunUiEyeChecks';
+import {
+	auditRenderedDomIssues,
+	collectRenderedDomSnapshot,
+	verifySharedComponentParents
+} from './factoryRunUiEyeChecks';
 import { viewportNameForWidth, type ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import { uiStage } from './factoryRunUiStage';
 import { uiScreenshotTargetKind, uiScreenshotViewportForSize } from './factoryRunUiScreenshotProof';
@@ -201,6 +205,12 @@ async function observe(
 						? { expectedSections: [], componentKind: 'heading', expectedTitle }
 						: shellSpec
 				);
+				const isSharedComp =
+					!part.endsWith('Shell') &&
+					(isHeading || (Boolean(mount?.target) && !mount!.target.includes('/pages/') && !isVaultClearance(part, mount!.target)));
+				if (isSharedComp) {
+					eyeIssues.push(...(await verifySharedComponentParents(page, part)));
+				}
 				requireProof(
 					!eyeIssues.length,
 					`Eye review hard check failed (state="${state}", part="${part}", viewport=${width}x${height}): ${eyeIssues.slice(0, 4).join(' / ')}`

@@ -40,6 +40,12 @@ function validateStringFixture(value: string, label: string, issues: string[]): 
 	if (/\bDaniel\s+Fugere\b/i.test(value)) {
 		issues.push(`${label} must not contain a real person's name; use "Sam Example"`);
 	}
+	if (
+		/^(?:name|owner|ownerName|agentName|requester|assignee)$/i.test(propKey) &&
+		/^[A-Za-z]\.?$/.test(value.trim())
+	) {
+		issues.push(`${label} must not be a single-letter placeholder ("${value.trim()}"); use a full made-up name like "Sam Example"`);
+	}
 }
 
 function reportInvalidFixtureType(value: unknown, label: string, issues: string[]): void {

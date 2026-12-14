@@ -23,6 +23,7 @@ export type RenderedDomSnapshot = {
 	activeNavItems?: string[];
 	h1Rect?: EyeBox | null;
 	firstContentRect?: EyeBox | null;
+	overlappingTexts?: Array<{ a: string; b: string }>;
 };
 
 export type EyeReviewExpectation = {
@@ -235,6 +236,13 @@ export function auditRenderedDomIssues(
 		const sample = snap.clippedTexts[0];
 		issues.push(`Cut-off text clipped horizontally ("${sample.text.slice(0, 40)}", ${sample.scrollW}px > ${sample.clientW}px)`);
 	}
+	if (snap.overlappingTexts?.length) {
+		const sample = snap.overlappingTexts[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Overlapping text inside card at ${vp}: "${sample.a.slice(0, 30)}" overlaps "${sample.b.slice(0, 30)}" (cards must grow with content via min-height, never fixed height/aspect-ratio)`
+		);
+	}
 	if (snap.emptyOptionalElements?.length) {
 		issues.push(
 			`Empty optional element rendered visibly (${snap.emptyOptionalElements.slice(0, 3).join(', ')}) with no value; omit empty pills/badges/optional elements with {#if ...}`
@@ -366,6 +374,30 @@ export async function collectRenderedDomSnapshot(
 			const firstContentCardEl = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,[data-card],ul,ol')).find(
 				(el) => vis(el) && !el.closest('header')
 			);
+			const overlappingTexts: Array<{ a: string; b: string }> = [];
+			for (const card of cardEls) {
+				const textEls = Array.from(
+					card.querySelectorAll('h1,h2,h3,h4,p,span,a,button,strong,small,label,time,li')
+				).filter((el) => {
+					if (!vis(el)) return false;
+					const hasDirectText = Array.from(el.childNodes).some(
+						(n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim().length > 0
+					);
+					return hasDirectText && txt(el).length > 0;
+				});
+				for (let i = 0; i < textEls.length && overlappingTexts.length < 3; i += 1) {
+					const aEl = textEls[i];
+					const ar = aEl.getBoundingClientRect();
+					for (let j = i + 1; j < textEls.length && overlappingTexts.length < 3; j += 1) {
+						const bEl = textEls[j];
+						if (aEl.contains(bEl) || bEl.contains(aEl)) continue;
+						const br = bEl.getBoundingClientRect();
+						const ow = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
+						const oh = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+						if (ow > 2 && oh > 2) overlappingTexts.push({ a: txt(aEl), b: txt(bEl) });
+					}
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -385,9 +417,49 @@ export async function collectRenderedDomSnapshot(
 				visibleButtons,
 				activeNavItems,
 				h1Rect: firstH1El ? rectOf(firstH1El) : null,
-				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null
+				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null,
+				overlappingTexts
 			};
 		},
 		{ partName: part, shell: isShell }
 	);
+}
+
+/** Verify a shared component fills its parent (left & width within 2px, no overflow) across block, flex-center, and grid-center parents. */
+export async function verifySharedComponentParents(page: Page, part: string): Promise<string[]> {
+	return page.evaluate((partName) => {
+		const el = document.querySelector(`[data-part="${CSS.escape(partName)}"]`) as HTMLElement | null;
+		if (!el || !el.parentNode) return [];
+		const parent = el.parentNode;
+		const nextSibling = el.nextSibling;
+		const wrapper = document.createElement('div');
+		parent.insertBefore(wrapper, el);
+		wrapper.appendChild(el);
+		const modes: Array<[string, string]> = [
+			['block', 'display:block;width:100%;box-sizing:border-box;margin:0;padding:0'],
+			['flex-center', 'display:flex;flex-direction:column;align-items:center;width:100%;box-sizing:border-box;margin:0;padding:0'],
+			['grid-center', 'display:grid;justify-items:center;width:100%;box-sizing:border-box;margin:0;padding:0']
+		];
+		const issues: string[] = [];
+		try {
+			for (const [name, style] of modes) {
+				wrapper.setAttribute('style', style);
+				const pr = wrapper.getBoundingClientRect();
+				const cr = el.getBoundingClientRect();
+				if (Math.abs(cr.left - pr.left) > 2 || Math.abs(cr.width - pr.width) > 2) {
+					issues.push(
+						`Shared component "${partName}" fails ${name} parent fill (child left=${Math.round(cr.left)}px width=${Math.round(cr.width)}px vs parent left=${Math.round(pr.left)}px width=${Math.round(pr.width)}px; set width:100% with no auto margin or max-width)`
+					);
+				} else if (el.scrollWidth > pr.width + 2) {
+					issues.push(
+						`Shared component "${partName}" overflows ${name} parent (${Math.round(el.scrollWidth)}px > ${Math.round(pr.width)}px)`
+					);
+				}
+			}
+		} finally {
+			parent.insertBefore(el, nextSibling);
+			wrapper.remove();
+		}
+		return issues;
+	}, part);
 }

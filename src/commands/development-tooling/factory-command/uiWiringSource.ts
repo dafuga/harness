@@ -593,7 +593,7 @@ function checkDesignStyling(
 				'Shared component sets a page-level max-width (>=600px); remove page max-width and use width: 100% so the component fills its parent container'
 			);
 		}
-		if (!/\bwidth\s*:\s*100%\b/i.test(css)) {
+		if (!/\bwidth\s*:\s*100%/i.test(css)) {
 			issues.push(
 				'Shared component root CSS must set width: 100% so it fills its parent in block, flex-center, and grid-center containers'
 			);

@@ -654,4 +654,20 @@ describe('planned component enforcement and exact provider errors', () => {
 		expect(stateFixtureIssues(plan('Tasks across your workspaces.'))).toEqual([]);
 		expect(stateFixtureIssues(plan('Upcoming runs, Lisbon time.'))).toEqual([]);
 	});
+
+	test('rejects single-letter sample names like "S" in agent/person name fields', () => {
+		const cardPath = 'packages/reports/src/built/components/AgentCard.svelte';
+		const bad = stateFixtureIssues({
+			bindings: [{ kind: 'field', component: cardPath, prop: 'agent', factory: 'ReadAgents' }],
+			states: [
+				{
+					name: 'populated',
+					when: 'Loaded',
+					shows: 'Agent card',
+					fixtureProps: { [cardPath]: { agent: { id: 'a1', name: 'S', state: 'idle' } } }
+				}
+			]
+		});
+		expect(bad.some((i) => /single-letter|full made-up name/i.test(i))).toBe(true);
+	});
 });

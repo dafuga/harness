@@ -3,7 +3,8 @@ import { chromium, type Browser } from '@playwright/test';
 import {
 	auditRenderedDomIssues,
 	collectRenderedDomSnapshot,
-	extractDesignSections
+	extractDesignSections,
+	verifySharedComponentParents
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 import { repairUiCode } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
@@ -221,6 +222,7 @@ let { children, pathname, workScope, personalScope, account, chiefOfStaff, moreP
 		kind: 'page' as const,
 		issues: [] as string[],
 		design: [],
+		components: [],
 		bindings: [
 			{ kind: 'field' as const, selector: 'ul.ny-grid', label: 'Scheduled list', component: listPath, prop: 'scheduled', factory: 'ReadScheduled', step: 'read-scheduled', port: 'items' }
 		],
@@ -466,6 +468,61 @@ test('eye checks fail when h1 left edge misaligns with first card (>2px) or phon
 		const gapSnap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
 		const gapIssues = auditRenderedDomIssues(gapSnap);
 		expect(gapIssues.some((i) => /top spacing|phone/i.test(i))).toBe(true);
+	} finally {
+		await page.close();
+	}
+});
+
+test('shared components reject auto margins and page max-width in code-part, and cards reject overlapping text', async () => {
+	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+	const headingPlan = {
+		target: 'PageHeading',
+		kind: 'component' as const,
+		issues: [] as string[],
+		design: [{ viewport: 'desktop' as const, html: '<header class="ny-head"><h1>Tasks</h1></header>', css: '.ny-head{width:100%}' }],
+		bindings: [
+			{ kind: 'field' as const, selector: 'h1#ny-title', label: 'Title', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title' }
+		],
+		states: []
+	};
+	const badHeading = `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types'; let { title = '' }: PageHeadingProps = $props();</script><header class="ny-head" data-part="PageHeading"><h1 id="ny-title" data-field="title">{title}</h1></header><style>.ny-head{max-width:1208px;margin:0 auto}</style>`;
+	const badIssues = verifyUi(headingPlan as never, JSON.stringify({ files: [{ path: headingPath, content: badHeading }] }));
+	expect(badIssues.some((i) => /auto margin|max-width|width:\s*100%/i.test(i))).toBe(true);
+
+	const goodHeading = `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types'; let { title = '' }: PageHeadingProps = $props();</script><header class="ny-head" data-part="PageHeading"><h1 id="ny-title" data-field="title">{title}</h1></header><style>.ny-head{width:100%;box-sizing:border-box}</style>`;
+	expect(verifyUi(headingPlan as never, JSON.stringify({ files: [{ path: headingPath, content: goodHeading }] }))).toEqual([]);
+
+	// Card text overlap check on phone (e.g. 'idle' overlapping 'Review plan')
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.setContent(
+			`<style>.ny-tile{position:relative;width:320px;height:60px;padding:12px}.status{position:absolute;top:16px;left:16px}.title{position:absolute;top:16px;left:16px;margin:0}</style>
+			<main data-part="HubAgentsPage">
+				<h1>Agents</h1>
+				<article class="ny-tile"><span class="status">idle</span><h2 class="title">Review plan</h2></article>
+			</main>`,
+			{ waitUntil: 'load' }
+		);
+		const snap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		const issues = auditRenderedDomIssues(snap);
+		expect(issues.some((i) => /overlap/i.test(i))).toBe(true);
+
+		// 3-parent render check: PageHeading without width:100% fails flex-center and grid-center; with width:100% passes all 3
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.setContent(
+			`<style>.ny-head{max-width:1208px;margin:0 auto}</style><header class="ny-head" data-part="PageHeading"><h1>Tasks</h1></header>`,
+			{ waitUntil: 'load' }
+		);
+		const badParentIssues = await verifySharedComponentParents(page, 'PageHeading');
+		expect(badParentIssues.some((i) => /flex-center/.test(i))).toBe(true);
+		expect(badParentIssues.some((i) => /grid-center/.test(i))).toBe(true);
+
+		await page.setContent(
+			`<style>.ny-head{width:100%;box-sizing:border-box;margin:0}</style><header class="ny-head" data-part="PageHeading"><h1>Tasks</h1></header>`,
+			{ waitUntil: 'load' }
+		);
+		expect(await verifySharedComponentParents(page, 'PageHeading')).toEqual([]);
 	} finally {
 		await page.close();
 	}
