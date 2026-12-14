@@ -30,19 +30,15 @@ Only Needs you is enabled by this package. The remaining rows track later packag
 
 ## Needed for live (turnkey deploy order & rollback — no secrets here)
 
-1. **Step 1 — Relay origin allow-list (`harness-relay`, together with this deploy, not earlier):**
-   - Note the current `HARNESS_RELAY_ALLOWED_ORIGINS` value on `harness-relay` locally (do not commit it).
-   - Check production Hub (`09c83f2c`) works before the change.
-   - **ADD** exact origin `https://hub-fmpprv.dafuga-harness.pages.dev` (comma/space separated, **no wildcard**, keep all existing origins).
-   - Check production Hub (`09c83f2c`) still works after the change.
-   - Verify unknown-origin refusal: send a WebSocket upgrade to the relay with `Origin: https://untrusted.example` and confirm **`403 origin-denied`** (`ConnectGuardMiddleware.ts:28-29`).
-   - *Rollback Step 1:* restore the noted previous `HARNESS_RELAY_ALLOWED_ORIGINS` value on `harness-relay` and re-check production Hub.
+1. **Step 1 — Check the existing configuration. Leave the production relay unchanged.**
+   - Chief of Staff skipped the relay change on `ztnjj1`. Do not edit the origin list or any production setting.
+   - Verify production Hub `09c83f2c` stays unchanged. If the existing relay refuses this preview, keep live mode off and report the failure on `ztnjj1`.
 2. **Step 2 — Deploy this package with `HUB_PREVIEW_DATA_MODE` still OFF (`unset` or `sample`):**
    - Verify `REMOTE_HOSTS` and `HARNESS_RELAY_ORIGIN` are bound on `dafuga-harness` **Preview** (`hub-fmpprv`); keep `HUB_PREVIEW_DATA_MODE` unset / `sample` at this first deploy.
    - Sample mode makes **0 requests** to `/api/remote/*` or `harness-relay` (verified by `fastSmoke`).
    - *Rollback Step 2:* redeploy `v13-rc3` (see Rollback section below).
 3. **Step 3 — All checks are required before enabling live mode on any page**
-   - Sample mode may ship earlier. Keep live mode off until Chief of Staff records the installed, running Mac app commit on `ztnjj1`. Verify that revision includes **both k1fr3r (#2042) and #2041**. Commit `40ac2e76a68` alone is insufficient.
+   - Sample mode may ship earlier. Keep live mode off until Chief of Staff records the installed, running Mac app commit on `ztnjj1`. Verify that revision includes **both k1fr3r (#2042) and #2041**. Commit `40ac2e76a68` alone is insufficient. Both changes are on main at `11d4d0b7ec865c8f8b234292d204d4338b82399c`. After installation, require the hidden-list comparison on `ztnjj1` to report **0 missing and 0 extra** before enabling live mode.
    - Require the privacy tests on the installed revision. Add each of `personal`, `dad`, `family`, `doc`, `claire`, `boating`, `coach`, `life-coach` and `recruiting` separately as an agent and as a project in invented fixtures. Compare against the same fixtures without those rows. Exclude their descendants too. Visible rows, counts, timestamps and page totals must match. Check every live page, including Home. An unreadable filter must refuse the read.
    - **Scope:** ONLY `Needs you` (`NeedsYouList` + `NeedsYouAnswer`) is wired for live reads in `v13-live1`; all other pages show `"Not connected here yet"` because they are not wired yet.
    - Confirm the PR #2022 privacy & linked-read tests pass on the deployed commit:
