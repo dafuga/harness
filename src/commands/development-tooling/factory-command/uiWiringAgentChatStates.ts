@@ -10,7 +10,7 @@ export function isAgentChatTarget(target: string): boolean {
 
 const SAMPLE_CHATS = [
 	{ id: 'agent-atlas', initials: 'AT', name: 'Atlas', status: 'needs_you', preview: 'Asked: approve the release candidate?', time: '2026-12-14T14:26:00.000Z', unreadCount: 1, task: 'Release gate', machine: 'Studio Mac' },
-	{ id: 'agent-cos', initials: 'CS', name: 'Chief of Staff', status: 'working', preview: 'Two sessions finished; nothing needs you.', time: '2026-12-14T14:24:00.000Z', unreadCount: 2, task: 'Watching 9 sessions', machine: 'Studio Mac' },
+	{ id: 'agent-coordinator-1', initials: 'CS', name: 'Chief of Staff', status: 'working', preview: 'Two sessions finished; nothing needs you.', time: '2026-12-14T14:24:00.000Z', unreadCount: 2, task: 'Watching 9 sessions', machine: 'Studio Mac' },
 	{ id: 'agent-birch', initials: 'BI', name: 'Birch', status: 'working', preview: 'You: Looks good. Can you check it on a small phone?', time: '2026-12-14T14:20:00.000Z', unreadCount: 0, task: 'Onboarding copy', machine: 'Laptop' },
 	{ id: 'agent-delta', initials: 'DE', name: 'Delta', status: 'idle', preview: 'Last active 2 h ago', time: '2026-12-14T12:05:00.000Z', unreadCount: 0, task: 'Idle', machine: 'Laptop' }
 ];
@@ -29,6 +29,7 @@ function acProps(over: Record<string, unknown> = {}) {
 			view: 'thread',
 			chats: SAMPLE_CHATS,
 			activeAgent: SAMPLE_AGENT,
+			conversation: 'ready',
 			messages: makeMessages('delivered'),
 			draft: '',
 			sendError: null,
@@ -52,8 +53,9 @@ export function agentChatDefaultBindings(comp = AC_COMP): BindingLike[] {
 		local('field', 'section.ac-shell', 'Active view (chats, thread, whatIsShown, privacy)', 'view', 'chat-view'),
 		local('field', 'div.ac-list', 'Chats list sorted newest first', 'chats', 'chat-list'),
 		local('field', 'header.ac-head', 'Active agent header summary', 'activeAgent', 'active-agent'),
-		local('field', 'div.ac-messages', 'Conversation messages via shared ChatMessage', 'messages', 'chat-messages'),
-		local('field', 'textarea.ac-input', 'Composer draft text', 'draft', 'chat-draft'),
+		local('field', 'div.ac-messages[data-conversation]', 'Conversation state from ReadAgentMessages (ready or none)', 'conversation', 'read-agent-messages'),
+		local('field', 'div.ac-messages', 'Conversation messages from ReadAgentMessages (agentId, after)', 'messages', 'read-agent-messages'),
+		local('field', 'textarea.ac-input', 'Composer draft text (never locked)', 'draft', 'chat-draft'),
 		local('field', 'div.ac-banner--err', 'Send failure notice', 'sendError', 'send-error'),
 		local('field', 'div.ac-banner--warn', 'Unconfirmed delivery notice', 'unconfirmedNotice', 'unconfirmed-notice'),
 		local('field', 'div.ac-earlier-status', 'Loading earlier messages indicator', 'loadingEarlier', 'loading-earlier'),
@@ -62,7 +64,7 @@ export function agentChatDefaultBindings(comp = AC_COMP): BindingLike[] {
 		local('field', 'div.ac-status[data-status="loading"]', 'Loading flag', 'loading', 'chat-status'),
 		local('field', 'div.ac-status[data-status="error"]', 'Load error', 'loadError', 'chat-status'),
 		local('action', 'button.ac-chat-row', 'Open agent chat (whole row)', 'selectAgent', 'select-agent'),
-		local('action', 'button.ac-send', 'Send message (idempotent id)', 'sendMessage', 'send-message'),
+		local('action', 'button.ac-send', 'SendAgentMessage (agentId, text, messageId -> waiting/delivered/not-delivered)', 'sendMessage', 'send-agent-message'),
 		local('action', 'textarea.ac-input', 'Update composer draft text', 'onDraftChange', 'draft-change'),
 		local('action', 'button.ac-retry-send', 'Retry failed/unconfirmed message with same id', 'retrySend', 'retry-send'),
 		local('action', 'button.ac-load-earlier', 'Load 30 earlier messages', 'loadEarlier', 'load-earlier'),
@@ -100,7 +102,8 @@ export function agentChatStates(): StateLike[] {
 		{ name: 'whatIsShown', when: 'User opens What is shown info panel', shows: 'Explains Shown as messages, Folded into one line (counts only, never commands/output), and Never in chat', fixtureProps: acProps({ view: 'whatIsShown' }) },
 		{ name: 'privacyLocked', when: 'Browser is not yet approved for encrypted chats', shows: 'Shows Approve this browser with Request approval and Recovery options; hides messages until approved', fixtureProps: acProps({ view: 'privacy', locked: true }) },
 		{ name: 'escapeCloses', when: 'User presses Escape in chat', shows: 'Closes chat and returns focus to opener', fixtureProps: pop, reach: { clicks: [{ selector: 'button.ac-close', press: 'Escape' }], action: { prop: 'close', outcome: 'resolves', expectedCalls: 1 }, expectedActionCalls: 1 } },
-		{ name: 'empty', when: 'Thread has no messages yet', shows: 'Calm empty line "No messages yet. Send a message below." with composer ready', fixtureProps: acProps({ messages: [] }) },
+		{ name: 'noConversation', when: 'ReadAgentMessages returns conversation: "none" (agent has no chat item yet)', shows: 'Shows "No conversation yet" — never shows an empty list as if everything had been read', fixtureProps: acProps({ conversation: 'none', messages: [] }) },
+		{ name: 'empty', when: 'Thread has conversation: "ready" and zero messages yet', shows: 'Calm empty line "No messages yet. Send a message below." with composer ready', fixtureProps: acProps({ conversation: 'ready', messages: [] }) },
 		{ name: 'loading', when: 'loading prop is true on first open', shows: 'Calm loading notice "Loading conversation…"', fixtureProps: acProps({ loading: true }) },
 		{ name: 'error', when: 'loadError carries a load failure message', shows: 'Visible error notice with plain wording', fixtureProps: acProps({ loadError: 'Could not load this conversation.' }) },
 		{ name: 'disabled', notApplicable: 'Locked browser state is covered by privacyLocked.' },

@@ -19,7 +19,7 @@ describe('AgentChat minimal sample verifyUi proof', () => {
 import type { AgentChatProps } from './AgentChat.types';
 import { timeLabel } from '$reports/helpers/strings/formatTime';
 import { linkSegments } from '$reports/utils/strings/linkSegments';
-let { view = 'thread', chats = [], activeAgent = null, messages = [], draft = '', sendError = null, unconfirmedNotice = null, loadingEarlier = false, sessionDivider = null, locked = false, loading = false, loadError = null, selectAgent, sendMessage, onDraftChange, retrySend, loadEarlier, openChatsList, openWhatIsShown, openPrivacy, requestApproval, close }: AgentChatProps = $props();
+let { view = 'thread', chats = [], activeAgent = null, conversation = 'ready', messages = [], draft = '', sendError = null, unconfirmedNotice = null, loadingEarlier = false, sessionDivider = null, locked = false, loading = false, loadError = null, selectAgent, sendMessage, onDraftChange, retrySend, loadEarlier, openChatsList, openWhatIsShown, openPrivacy, requestApproval, close }: AgentChatProps = $props();
 let text = $state('');
 let pending = $state(false);
 const currentText = $derived(text || draft || '');
@@ -59,11 +59,13 @@ function handleKey(event: KeyboardEvent) { if (event.key === 'Escape') close?.()
     {:else if view === 'whatIsShown'}
       <div class="ac-info-panel"><p>Shown as messages, folded counts only, never terminal output or secrets.</p></div>
     {:else}
-      <div class="ac-messages" data-field="messages" data-chat-scroll="messages">
+      <div class="ac-messages" data-field="messages" data-conversation={conversation} data-chat-scroll="messages">
         {#if loadingEarlier}<div class="ac-earlier-status" data-field="loadingEarlier">{loadingEarlier ? 'Loading earlier messages…' : ''}</div>{/if}
         <button type="button" class="ac-load-earlier" data-action="loadEarlier" onclick={loadEarlier}>Load earlier messages</button>
         {#if sessionDivider}<div class="ac-session-sep" data-field="sessionDivider">{sessionDivider}</div>{/if}
-        {#if messages.length === 0}
+        {#if conversation === 'none'}
+          <p data-field="conversation">No conversation yet</p>
+        {:else if messages.length === 0}
           <p>No messages yet. Send a message below.</p>
         {:else}
           {#each messages as msg (msg.id)}
