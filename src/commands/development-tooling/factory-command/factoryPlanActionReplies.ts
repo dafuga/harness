@@ -45,17 +45,19 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 			? 'sent'
 			: 'ready';
 	}
-	if (key === 'outcome') return 'stored';
 	if (key === 'messageId') return 'sample0001-01234567';
 	if (key === 'total') return 1;
 	if (key === 'readAt' || key === 'changedAt') return '2026-01-01T00:00:00.000Z';
 	if (key === 'asks') {
 		return [
 			{
-				id: 'ask-sample-1',
+				itemId: 'ask-sample-1',
+				agentId: 'agent-sample-1',
+				agentName: 'Sample Agent',
 				title: 'Sample question for review',
-				status: 'open',
-				createdAt: '2026-01-01T00:00:00.000Z'
+				question: 'Proceed with sample release?',
+				options: [{ label: 'Approve', effect: 'Continues sample release', recommended: true }],
+				since: '2026-01-01T00:00:00.000Z'
 			}
 		];
 	}
@@ -80,8 +82,27 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 	}
 	if (key === 'task') {
 		return {
-			card: { id: 'sample-1', title: 'Sample task' },
-			notes: [],
+			card: {
+				column: 'todo',
+				kind: 'task',
+				project: 'sample-project',
+				row: {
+					key: 'sample-1',
+					itemId: 'sample-1',
+					title: 'Sample task',
+					state: 'queued',
+					outcome: null,
+					status: 'open',
+					stage: null,
+					now: null,
+					owner: null,
+					computer: null,
+					model: null,
+					startedAt: null,
+					updatedAt: '2026-01-01T00:00:00.000Z'
+				}
+			},
+			notes: [{ at: '2026-01-01T00:00:00.000Z', text: 'Sample note' }],
 			ask: null
 		};
 	}
@@ -96,8 +117,31 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 			}
 		];
 	}
-	if (key === 'plans') return [{ id: 'plan-sample-1', title: 'Sample plan' }];
-	if (key === 'reminders') return [{ id: 'rem-sample-1', title: 'Sample reminder' }];
+	if (key === 'plans') {
+		return [
+			{
+				id: 'plan-sample-1',
+				title: 'Sample plan',
+				project: 'sample-project',
+				state: 'draft',
+				updatedAt: '2026-01-01T00:00:00.000Z',
+				total: 1,
+				done: 0,
+				steps: [{ id: 'step-1', title: 'First step', done: false }]
+			}
+		];
+	}
+	if (key === 'reminders') {
+		return [
+			{
+				itemId: 'rem-sample-1',
+				title: 'Sample reminder',
+				at: '2026-01-01T09:00:00.000Z',
+				repeats: null,
+				updatedAt: '2026-01-01T00:00:00.000Z'
+			}
+		];
+	}
 	if (key === 'content') {
 		return outputs.some((out) => /ask|question/i.test(out))
 			? JSON.stringify([

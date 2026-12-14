@@ -50,7 +50,7 @@ export const LINKED_TRACKER_SHAPES: Record<string, LinkedTrackerActionContract> 
 		action: 'tracker:write',
 		shape: shape(
 			['operation', 'id', 'agentId', 'itemId', 'question', 'text', 'option?', 'confirmed?'],
-			['id', 'status', 'outcome']
+			['id', 'status', 'messageId']
 		)
 	},
 	SendChiefMessageLinked: {

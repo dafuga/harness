@@ -1,22 +1,33 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
 	actionShapeLines,
 	actionShapeReason,
 	liveActionShape
 } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
 import { linkedOperationForPart } from '../src/commands/development-tooling/factory-command/factoryActionShapesCatalog';
+import { judgeFactoryStep } from '../src/commands/development-tooling/factory-command/factoryBuildRows';
+import { replayJudgeBuiltFactory } from '../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
 import {
 	deriveRowActionReplies,
 	validateDataActionReplies
 } from '../src/commands/development-tooling/factory-command/factoryPlanActionReplies';
 import type { FactoryJudgeRow, FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
 
+const tempDirs: string[] = [];
+afterEach(() => {
+	while (tempDirs.length) rmSync(tempDirs.pop()!, { recursive: true, force: true });
+});
+
 function makePart(
 	name: string,
 	stepId: string,
 	action: 'tracker:read' | 'tracker:write',
 	inputs: string[],
-	outputs: string[]
+	outputs: string[],
+	rows?: FactoryJudgeRow[]
 ): FactoryPlannedPart {
 	return {
 		name,
@@ -27,7 +38,7 @@ function makePart(
 		contract: { responsibility: `${name} linked contract`, inputs, outputs, errors: ['INVALID_INPUT'] },
 		dependsOn: [],
 		designRowsCovered: [`step:${stepId}`, `permission:${action}`],
-		judgeRows: [],
+		judgeRows: rows ?? [],
 		proof: 'call'
 	};
 }
@@ -43,214 +54,222 @@ function makeCallRow(id: string, inputs: string[]): FactoryJudgeRow {
 	};
 }
 
-describe('linked Tracker action shapes (eye8jf regression)', () => {
-	it('uses operation-specific SubmitAnswerLinked shape for tracker:write and rejects TRACKER_COMMENT {item,body}/{ok,item}', () => {
-		const shape = liveActionShape('tracker:write', 'SubmitAnswerLinked');
-		expect(shape).toEqual({
+describe('linked Tracker action shapes + actual judge regressions', () => {
+	it('matches real producer shapes for all 9 *Linked operations (no fabricated outcome/stored, no changedAt on OpenAsks)', () => {
+		// 1. SubmitAnswerLinked -> HomeChatReceipt { id, status, messageId } (NO outcome/stored)
+		expect(liveActionShape('tracker:write', 'SubmitAnswerLinked')).toEqual({
 			takes: ['operation', 'id', 'agentId', 'itemId', 'question', 'text', 'option?', 'confirmed?'],
-			returns: ['id', 'status', 'outcome']
+			returns: ['id', 'status', 'messageId']
 		});
-
-		const validCall = {
-			action: 'tracker:write',
-			request: {
-				operation: 'SubmitAnswerLinked',
-				id: '00000000-0000-4000-8000-000000000001',
-				agentId: 'agent-1',
-				itemId: 'item-1',
-				question: 'Deploy?',
-				text: 'Yes',
-				confirmed: true
-			}
-		};
-		const validScript = {
-			'tracker:write': {
-				reply: { id: '00000000-0000-4000-8000-000000000001', status: 'sent', outcome: 'stored' }
-			}
-		};
-		expect(actionShapeReason([validCall], validScript, 'SubmitAnswerLinked')).toBeUndefined();
-
-		// Legacy TRACKER_COMMENT request and reply MUST be rejected for SubmitAnswerLinked.
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:write', request: { item: 'item-1', body: 'Yes' } }],
-				validScript,
-				'SubmitAnswerLinked'
-			)
-		).toMatch(/expected "SubmitAnswerLinked"/);
-		expect(
-			actionShapeReason(
-				[validCall],
-				{ 'tracker:write': { reply: { ok: true, item: 'item-1' } } },
-				'SubmitAnswerLinked'
-			)
-		).toMatch(/reply has ok/);
-
-		const promptLine = actionShapeLines(['tracker:write'], 'SubmitAnswerLinked')[0];
-		expect(promptLine).toContain('operation, id, agentId, itemId, question, text');
-		expect(promptLine).toContain('{ id, status, outcome }');
-		expect(promptLine).not.toContain('{ item, body }');
-
-		const part = makePart(
+		const submitPart = makePart(
 			'SubmitAnswerLinked',
 			'submit-answer-linked',
 			'tracker:write',
 			['id', 'agentId', 'itemId', 'question', 'text'],
-			['id', 'status', 'outcome']
+			['id', 'status', 'messageId']
 		);
-		expect(linkedOperationForPart(part)).toBe('SubmitAnswerLinked');
-		const derived = deriveRowActionReplies(part, makeCallRow('submit:call', part.contract.inputs), ['tracker:write']);
-		expect(derived?.['tracker:write']).toEqual({
+		expect(deriveRowActionReplies(submitPart, makeCallRow('s:call', submitPart.contract.inputs), ['tracker:write'])?.['tracker:write']).toEqual({
 			id: '00000000-0000-4000-8000-000000000001',
 			status: 'sent',
-			outcome: 'stored'
+			messageId: 'sample0001-01234567'
 		});
+		expect(actionShapeLines(['tracker:write'], 'SubmitAnswerLinked')[0]).toContain('{ id, status, messageId }');
+
+		// 2. ReadOpenAsksLinked -> HomeOpenAsksRead { status, asks, total, readAt } (NO changedAt)
+		expect(liveActionShape('tracker:read', 'ReadOpenAsksLinked')).toEqual({
+			takes: ['operation'],
+			returns: ['status', 'asks', 'total', 'readAt']
+		});
+		const asksPart = makePart('ReadOpenAsksLinked', 'read-open-asks', 'tracker:read', [], ['status', 'asks', 'total', 'readAt']);
+		const asksReply = deriveRowActionReplies(asksPart, makeCallRow('a:call', []), ['tracker:read'])?.['tracker:read'] as Record<string, unknown>;
+		expect(Object.keys(asksReply).sort()).toEqual(['asks', 'readAt', 'status', 'total']);
+		expect('changedAt' in asksReply).toBe(false);
+		expect(
+			actionShapeReason(
+				[{ action: 'tracker:read', request: { operation: 'ReadOpenAsksLinked' } }],
+				{ 'tracker:read': { reply: { ...asksReply, changedAt: '2026-01-01T00:00:00.000Z' } } },
+				'ReadOpenAsksLinked'
+			)
+		).toMatch(/reply has changedAt/);
+		const ask0 = (asksReply.asks as Array<Record<string, unknown>>)[0];
+		expect(ask0).toMatchObject({ itemId: expect.any(String), agentId: expect.any(String), agentName: expect.any(String), question: expect.any(String), options: expect.any(Array), since: expect.any(String) });
+
+		// 3. ReadTaskDetailLinked -> complete HomeTaskDetail (card.column, card.kind, card.project, card.row.itemId, notes[{at,text}], ask)
+		const detailPart = makePart('ReadTaskDetailLinked', 'read-task-detail-linked', 'tracker:read', ['itemId'], ['status', 'task', 'readAt', 'changedAt']);
+		const detailReply = deriveRowActionReplies(detailPart, makeCallRow('d:call', ['itemId']), ['tracker:read'])?.['tracker:read'] as Record<string, unknown>;
+		expect(detailReply.task).toMatchObject({
+			card: { column: 'todo', kind: 'task', project: expect.any(String), row: { key: expect.any(String), itemId: expect.any(String), updatedAt: expect.any(String) } },
+			notes: [{ at: expect.any(String), text: expect.any(String) }],
+			ask: null
+		});
+
+		// 4. ReadTasksBoardLinked -> HomeTasksColumn[] array
+		const boardPart = makePart('ReadTasksBoardLinked', 'read-tasks-board-linked', 'tracker:read', [], ['status', 'columns', 'readAt', 'changedAt']);
+		const boardReply = deriveRowActionReplies(boardPart, makeCallRow('b:call', []), ['tracker:read'])?.['tracker:read'] as Record<string, unknown>;
+		expect(boardReply.columns).toEqual([{ column: 'needs-you', cards: [], offset: 0, total: 0 }]);
+
+		// 5. ReadPlansLinked -> complete HomePlan[]
+		const plansPart = makePart('ReadPlansLinked', 'read-plans-linked', 'tracker:read', [], ['status', 'plans', 'total', 'readAt', 'changedAt']);
+		const plansReply = deriveRowActionReplies(plansPart, makeCallRow('p:call', []), ['tracker:read'])?.['tracker:read'] as Record<string, unknown>;
+		expect((plansReply.plans as Array<Record<string, unknown>>)[0]).toMatchObject({
+			id: expect.any(String), title: expect.any(String), project: expect.any(String), state: 'draft', updatedAt: expect.any(String), total: 1, done: 0, steps: expect.any(Array)
+		});
+
+		// 6. ReadRemindersLinked -> complete HomeReminder[]
+		const remPart = makePart('ReadRemindersLinked', 'read-reminders-linked', 'tracker:read', [], ['status', 'reminders', 'total', 'readAt', 'changedAt']);
+		const remReply = deriveRowActionReplies(remPart, makeCallRow('r:call', []), ['tracker:read'])?.['tracker:read'] as Record<string, unknown>;
+		expect((remReply.reminders as Array<Record<string, unknown>>)[0]).toMatchObject({
+			itemId: expect.any(String), title: expect.any(String), at: expect.any(String), repeats: null, updatedAt: expect.any(String)
+		});
+
+		// 7-9. ReadAgentsLinked, ReadChiefMessagesLinked, SendChiefMessageLinked
+		const agentsPart = makePart('ReadAgentsLinked', 'read-agents-linked', 'tracker:read', [], ['status', 'agents', 'total', 'readAt', 'changedAt']);
+		expect(Object.keys(deriveRowActionReplies(agentsPart, makeCallRow('ag:call', []), ['tracker:read'])?.['tracker:read'] ?? {}).sort()).toEqual(['agents', 'changedAt', 'readAt', 'status', 'total']);
+		const chiefReadPart = makePart('ReadChiefMessagesLinked', 'read-chief-messages-linked', 'tracker:read', [], ['status', 'messages', 'readAt', 'changedAt']);
+		expect(Object.keys(deriveRowActionReplies(chiefReadPart, makeCallRow('cr:call', []), ['tracker:read'])?.['tracker:read'] ?? {}).sort()).toEqual(['changedAt', 'messages', 'readAt', 'status']);
+		const chiefSendPart = makePart('SendChiefMessageLinked', 'send-chief-message-linked', 'tracker:write', ['id', 'text'], ['id', 'status', 'messageId']);
+		expect(deriveRowActionReplies(chiefSendPart, makeCallRow('cs:call', ['id', 'text']), ['tracker:write'])?.['tracker:write']).toEqual({
+			id: '00000000-0000-4000-8000-000000000001',
+			status: 'sent',
+			messageId: 'sample0001-01234567'
+		});
+		expect(linkedOperationForPart(chiefSendPart)).toBe('SendChiefMessageLinked');
 		expect(() =>
 			validateDataActionReplies(
-				part,
-				part.contract.outputs,
-				[{ ...makeCallRow('submit:call', part.contract.inputs), actionReplies: { 'tracker:write': { ok: true, item: 'x' } } }],
+				submitPart,
+				submitPart.contract.outputs,
+				[{ ...makeCallRow('s:call', submitPart.contract.inputs), actionReplies: { 'tracker:write': { ok: true, item: 'x' } } }],
 				['tracker:write']
 			)
 		).toThrow(/missing declared output keys/);
 	});
 
-	it('uses operation-specific ReadAgentsLinked and ReadTaskDetailLinked shapes for tracker:read and rejects generic {item}/{content}', () => {
+	it('rejects wrong opposite-family action even with valid generic payload, and rejects missing calls', () => {
+		// SubmitAnswerLinked calling tracker:read with generic { item } MUST fail!
+		expect(
+			actionShapeReason(
+				[{ action: 'tracker:read', request: { item: 'item-1' } }],
+				{ 'tracker:read': { reply: { content: 'ok' } } },
+				'SubmitAnswerLinked'
+			)
+		).toMatch(/Called tracker:read for linked operation "SubmitAnswerLinked", expected "tracker:write"/);
+
+		// ReadAgentsLinked calling tracker:write with generic { item, body } MUST fail!
+		expect(
+			actionShapeReason(
+				[{ action: 'tracker:write', request: { item: 'item-1', body: 'hi' } }],
+				{ 'tracker:write': { reply: { ok: true, item: 'item-1' } } },
+				'ReadAgentsLinked'
+			)
+		).toMatch(/Called tracker:write for linked operation "ReadAgentsLinked", expected "tracker:read"/);
+
+		// Missing call (0 outside actions) on a known linked op MUST fail!
+		expect(actionShapeReason([], {}, 'SubmitAnswerLinked')).toMatch(/Expected tracker:write call for linked operation "SubmitAnswerLinked"/);
+		expect(actionShapeReason([], {}, 'ReadAgentsLinked')).toMatch(/Expected tracker:read call for linked operation "ReadAgentsLinked"/);
+	});
+
+	it('runs real judgeFactoryStep and rejects generic {item,body}/{ok,item}, {item}/{content}, wrong action, and missing calls', async () => {
+		const submitRow = makeCallRow('submit-answer-linked:call', ['id', 'agentId', 'itemId', 'question', 'text']);
+		const submitPart = makePart(
+			'SubmitAnswerLinked',
+			'submit-answer-linked',
+			'tracker:write',
+			['id', 'agentId', 'itemId', 'question', 'text'],
+			['id', 'status', 'messageId'],
+			[submitRow]
+		);
+		const validSample = {
+			'submit-answer-linked:call': {
+				id: '00000000-0000-4000-8000-000000000001',
+				agentId: 'agent-1',
+				itemId: 'item-1',
+				question: 'Deploy?',
+				text: 'Yes',
+				$actions: {
+					'tracker:write': {
+						reply: { id: '00000000-0000-4000-8000-000000000001', status: 'sent', messageId: 'sample0001-01234567' }
+					}
+				}
+			}
+		};
+
+		// 1. Legacy TRACKER_COMMENT { item, body } -> FAILS judge
+		const legacyWriteCode = `export async function executeSubmitAnswerLinked(input, deps) {
+			await deps.tracker('write', { item: input.itemId, body: input.text });
+			return { id: input.id, status: 'sent', messageId: 'sample0001-01234567' };
+		}`;
+		const legacyWriteRes = await judgeFactoryStep(submitPart, legacyWriteCode, {
+			samples: validSample,
+			outsideActions: ['tracker:write']
+		});
+		expect(legacyWriteRes.verdicts[0].passed).toBe(false);
+		expect(legacyWriteRes.verdicts[0].reason).toMatch(/expected "SubmitAnswerLinked"/);
+
+		// 2. Missing call -> FAILS judge
+		const noCallCode = `export async function executeSubmitAnswerLinked(input) {
+			return { id: input.id, status: 'sent', messageId: 'sample0001-01234567' };
+		}`;
+		const noCallRes = await judgeFactoryStep(submitPart, noCallCode, {
+			samples: validSample,
+			outsideActions: ['tracker:write']
+		});
+		expect(noCallRes.verdicts[0].passed).toBe(false);
+		expect(noCallRes.verdicts[0].reason).toMatch(/no outside action was called/);
+
+		// 3. Exact linked call -> PASSES judge
+		const goodWriteCode = `export async function executeSubmitAnswerLinked(input, deps) {
+			return await deps.tracker('write', {
+				operation: 'SubmitAnswerLinked',
+				id: input.id,
+				agentId: input.agentId,
+				itemId: input.itemId,
+				question: input.question,
+				text: input.text
+			});
+		}`;
+		const goodWriteRes = await judgeFactoryStep(submitPart, goodWriteCode, {
+			samples: validSample,
+			outsideActions: ['tracker:write']
+		});
+		expect(goodWriteRes.verdicts[0].passed).toBe(true);
+
+		// 4. ReadAgentsLinked with generic { item } / { content } -> FAILS judge
+		const agentsRow = makeCallRow('read-agents-linked:call', []);
 		const agentsPart = makePart(
 			'ReadAgentsLinked',
 			'read-agents-linked',
 			'tracker:read',
 			[],
-			['status', 'agents', 'total', 'readAt', 'changedAt']
+			['status', 'agents', 'total', 'readAt', 'changedAt'],
+			[agentsRow]
 		);
-		const agentsReply = deriveRowActionReplies(agentsPart, makeCallRow('agents:call', []), ['tracker:read']);
-		expect(Object.keys(agentsReply?.['tracker:read'] ?? {}).sort()).toEqual([
-			'agents',
-			'changedAt',
-			'readAt',
-			'status',
-			'total'
-		]);
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:read', request: { operation: 'ReadAgentsLinked' } }],
-				{ 'tracker:read': { reply: agentsReply?.['tracker:read'] } },
-				'ReadAgentsLinked'
-			)
-		).toBeUndefined();
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:read', request: { operation: 'ReadAgentsLinked' } }],
-				{ 'tracker:read': { reply: { content: 'sample-content' } } },
-				'ReadAgentsLinked'
-			)
-		).toMatch(/reply has content/);
-
-		const detailPart = makePart(
-			'ReadTaskDetailLinked',
-			'read-task-detail-linked',
-			'tracker:read',
-			['itemId'],
-			['status', 'task', 'readAt', 'changedAt']
-		);
-		const detailReply = deriveRowActionReplies(detailPart, makeCallRow('detail:call', ['itemId']), ['tracker:read']);
-		expect(Object.keys(detailReply?.['tracker:read'] ?? {}).sort()).toEqual([
-			'changedAt',
-			'readAt',
-			'status',
-			'task'
-		]);
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:read', request: { operation: 'ReadTaskDetailLinked', itemId: 'sample-1' } }],
-				{ 'tracker:read': { reply: detailReply?.['tracker:read'] } },
-				'ReadTaskDetailLinked'
-			)
-		).toBeUndefined();
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:read', request: { operation: 'ReadTaskDetailLinked' } }],
-				{ 'tracker:read': { reply: detailReply?.['tracker:read'] } },
-				'ReadTaskDetailLinked'
-			)
-		).toMatch(/without itemId/);
-	});
-
-	it('supports ReadChiefMessagesLinked (hwv1hp) and SendChiefMessageLinked (c941c3) and HomeTasksBoardRead array columns', () => {
-		const chiefReadPart = makePart(
-			'ReadChiefMessagesLinked',
-			'read-chief-messages-linked',
-			'tracker:read',
-			[],
-			['status', 'messages', 'readAt', 'changedAt']
-		);
-		const chiefReadReply = deriveRowActionReplies(chiefReadPart, makeCallRow('chief-read:call', []), ['tracker:read']);
-		expect(Object.keys(chiefReadReply?.['tracker:read'] ?? {}).sort()).toEqual([
-			'changedAt',
-			'messages',
-			'readAt',
-			'status'
-		]);
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:read', request: { operation: 'ReadChiefMessagesLinked' } }],
-				{ 'tracker:read': { reply: chiefReadReply?.['tracker:read'] } },
-				'ReadChiefMessagesLinked'
-			)
-		).toBeUndefined();
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:read', request: { operation: 'ReadChiefMessagesLinked' } }],
-				{ 'tracker:read': { reply: { content: 'sample-content' } } },
-				'ReadChiefMessagesLinked'
-			)
-		).toMatch(/reply has content/);
-
-		const chiefSendPart = makePart(
-			'SendChiefMessageLinked',
-			'send-chief-message-linked',
-			'tracker:write',
-			['id', 'text'],
-			['id', 'status', 'messageId']
-		);
-		const chiefSendReply = deriveRowActionReplies(chiefSendPart, makeCallRow('chief-send:call', ['id', 'text']), ['tracker:write']);
-		expect(chiefSendReply?.['tracker:write']).toEqual({
-			id: '00000000-0000-4000-8000-000000000001',
-			status: 'sent',
-			messageId: 'sample0001-01234567'
+		const genericReadCode = `export async function executeReadAgentsLinked(_input, deps) {
+			await deps.tracker('read', { item: 'all' });
+			return { status: 'ready', agents: [], total: 0, readAt: '2026-01-01T00:00:00.000Z', changedAt: '2026-01-01T00:00:00.000Z' };
+		}`;
+		const genericReadRes = await judgeFactoryStep(agentsPart, genericReadCode, {
+			samples: { 'read-agents-linked:call': { $actions: { 'tracker:read': { reply: { content: '[]' } } } } },
+			outsideActions: ['tracker:read']
 		});
-		const validChiefSendCall = {
-			action: 'tracker:write',
-			request: {
-				operation: 'SendChiefMessageLinked',
-				id: '00000000-0000-4000-8000-000000000001',
-				agentId: 'cos',
-				itemId: 'cos',
-				kind: 'message',
-				question: null,
-				text: 'Status check'
-			}
-		};
-		expect(
-			actionShapeReason([validChiefSendCall], { 'tracker:write': { reply: chiefSendReply?.['tracker:write'] } }, 'SendChiefMessageLinked')
-		).toBeUndefined();
-		expect(
-			actionShapeReason(
-				[{ action: 'tracker:write', request: { item: 'cos', body: 'Status check' } }],
-				{ 'tracker:write': { reply: chiefSendReply?.['tracker:write'] } },
-				'SendChiefMessageLinked'
-			)
-		).toMatch(/expected "SendChiefMessageLinked"/);
+		expect(genericReadRes.verdicts[0].passed).toBe(false);
+		expect(genericReadRes.verdicts[0].reason).toMatch(/expected "ReadAgentsLinked"/);
 
-		const boardPart = makePart(
-			'ReadTasksBoardLinked',
-			'read-tasks-board-linked',
-			'tracker:read',
-			[],
-			['status', 'columns', 'readAt', 'changedAt']
-		);
-		const boardReply = deriveRowActionReplies(boardPart, makeCallRow('board:call', []), ['tracker:read']);
-		expect(Array.isArray(boardReply?.['tracker:read']?.columns)).toBe(true);
+		// 5. Command-only replayJudgeBuiltFactory runs on disk with 0 model calls
+		const dir = mkdtempSync(join(tmpdir(), 'replay-judge-'));
+		tempDirs.push(dir);
+		mkdirSync(join(dir, 'steps/submit-answer-linked'), { recursive: true });
+		writeFileSync(join(dir, 'plan.json'), JSON.stringify({ name: 'SubmitAnswerLinked', parts: [submitPart] }));
+		writeFileSync(join(dir, 'factory.json'), JSON.stringify({ steps: [{ id: 'submit-answer-linked', outsideActions: ['tracker:write'] }] }));
+		writeFileSync(join(dir, 'steps/submit-answer-linked/submit-answer-linked.ts'), goodWriteCode);
+		writeFileSync(join(dir, 'steps/submit-answer-linked/samples.json'), JSON.stringify(validSample));
+		const replay = await replayJudgeBuiltFactory('SubmitAnswerLinked', {
+			root: dir,
+			outDir: dir,
+			planPath: join(dir, 'plan.json'),
+			designPath: join(dir, 'factory.json')
+		});
+		expect(replay.passed).toBe(true);
+		expect(replay.parts[0].verdicts[0].passed).toBe(true);
 	});
 
 	it('preserves default non-linked tracker:read ({item}->{content}) and tracker:write ({item,body}->{ok,item})', () => {

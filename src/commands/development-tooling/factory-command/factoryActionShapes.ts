@@ -38,18 +38,22 @@ export function actionRequestReason(
 ): string | undefined {
 	const op =
 		operation ?? (typeof call.request.operation === 'string' ? call.request.operation : undefined);
-	const live = liveActionShape(call.action, op);
-	if (!live) return `Called ${call.action}, which has no live adapter; use a wired action.`;
-	if (op && Object.hasOwn(LINKED_TRACKER_SHAPES, op) && LINKED_TRACKER_SHAPES[op].action === call.action) {
-		if (call.request.operation !== op) {
-			return `Called ${call.action} with operation "${String(call.request.operation ?? '')}", expected "${op}"; the live adapter takes ${braces(live.takes)}.`;
+	if (op && Object.hasOwn(LINKED_TRACKER_SHAPES, op)) {
+		const linked = LINKED_TRACKER_SHAPES[op];
+		if (call.action !== linked.action) {
+			return `Called ${call.action} for linked operation "${op}", expected "${linked.action}"; the live adapter takes ${braces(linked.shape.takes)}.`;
 		}
-		const allowed = new Set(live.takes.map((f) => f.replace(/\?$/, '')));
+		if (call.request.operation !== op) {
+			return `Called ${call.action} with operation "${String(call.request.operation ?? '')}", expected "${op}"; the live adapter takes ${braces(linked.shape.takes)}.`;
+		}
+		const allowed = new Set(linked.shape.takes.map((f) => f.replace(/\?$/, '')));
 		const extra = Object.keys(call.request).find((k) => !allowed.has(k));
 		if (extra) {
-			return `Called ${call.action} (${op}) with unexpected field ${extra}; the live adapter takes ${braces(live.takes)}.`;
+			return `Called ${call.action} (${op}) with unexpected field ${extra}; the live adapter takes ${braces(linked.shape.takes)}.`;
 		}
 	}
+	const live = liveActionShape(call.action, op);
+	if (!live) return `Called ${call.action}, which has no live adapter; use a wired action.`;
 	const missing = live.takes.find((f) => !f.endsWith('?') && call.request[f] === undefined);
 	if (!missing) return undefined;
 	return `Called ${call.action} without ${missing}; the live adapter takes ${braces(live.takes)}.`;
@@ -79,6 +83,10 @@ export function actionShapeReason(
 	scripts: Record<string, FactoryModelScript> = {},
 	operation?: string
 ): string | undefined {
+	if (operation && Object.hasOwn(LINKED_TRACKER_SHAPES, operation) && calls.length === 0) {
+		const expected = LINKED_TRACKER_SHAPES[operation].action;
+		return `Expected ${expected} call for linked operation "${operation}", but no outside action was called.`;
+	}
 	for (const call of calls) {
 		const op =
 			operation ?? (typeof call.request.operation === 'string' ? call.request.operation : undefined);

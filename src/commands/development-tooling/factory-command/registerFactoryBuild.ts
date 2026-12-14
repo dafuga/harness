@@ -11,6 +11,7 @@ import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
+import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
 import { syncFactoryRegistryFromReceipts } from './factoryRegistrySync';
 import { assembleTasksApi, isTasksApiFactory } from './tasksApiAssembly';
 import { assembleOperationApi, isOperationApiFactory } from './operationApiAssembly';
@@ -52,6 +53,32 @@ export function registerFactoryBuild(build: Command): void {
 			console.log(`Retired (${summary.retired.length}): ${summary.retired.join(', ')}`);
 			console.log(`Code only (${summary.codeOnly.length}): ${summary.codeOnly.map((c) => `${c.name} (${c.reason})`).join(', ')}`);
 			console.log(`No receipt (${summary.noReceipt.length}): ${summary.noReceipt.join(', ')}`);
+		});
+	build
+		.command('judge <name>')
+		.description('Replay the exact factory step judge on already-built/repaired steps without model calls.')
+		.option('--out <dir>', 'Built factory output folder containing steps/<stepId>/<stepId>.ts.')
+		.option('--plan <file>', 'Path to plan.json (default: output/build-plans/factories/<name>/plan.json).')
+		.option('--design <file>', 'Path to factory.json (default: designs/factories/<name>/factory.json).')
+		.option('--json', 'Print the structured judge replay result as JSON.')
+		.action(async (name: string, options: { out?: string; plan?: string; design?: string; json?: boolean }) => {
+			const result = await replayJudgeBuiltFactory(name, {
+				root: process.cwd(),
+				outDir: options.out,
+				planPath: options.plan,
+				designPath: options.design
+			});
+			if (!result.passed) process.exitCode = 1;
+			if (options.json) {
+				console.log(JSON.stringify(result, null, 2));
+				return;
+			}
+			for (const p of result.parts) {
+				console.log(`${p.stepId}: ${p.passed ? 'PASSED' : 'FAILED'}`);
+				for (const v of p.verdicts) {
+					console.log(`  [${v.passed ? 'PASS' : 'FAIL'}] ${v.rowId} (${v.lane}): ${v.reason}`);
+				}
+			}
 		});
 }
 
