@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
+import { collectReceiptPathsUnder, parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -55,6 +55,30 @@ describe('parseVerifiedReceipt (last landed round + TestFactory codeSha256 match
 			);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	test('resolves nested resume-* passed receipts inheriting parent bundle and TestFactory proof', () => {
+		const cases: Array<[string, string, string]> = [
+			['Vault', 'output/ember/opus/builds/025618/Vault', '6d892fe4e3'],
+			['ChiefOfStaffWidget', 'output/ember/opus/builds/030004/ChiefOfStaffWidget', '43df97aee9']
+		];
+		for (const [page, relDir, prefix] of cases) {
+			const fullDir = join(ROOT, relDir);
+			if (!existsSync(fullDir)) continue;
+			const paths = collectReceiptPathsUnder(fullDir);
+			const passed = paths
+				.map((p) => {
+					try {
+						return parseVerifiedReceipt(page, p, 'test', true);
+					} catch {
+						return null;
+					}
+				})
+				.filter((r): r is NonNullable<typeof r> => Boolean(r));
+			const match = passed.find((r) => r.codeSha256.startsWith(prefix));
+			expect(match, `${page} (${relDir}) should resolve nested passed receipt ${prefix}`).toBeDefined();
+			expect(match!.fullPassed).toBe(true);
 		}
 	});
 });
