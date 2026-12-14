@@ -1000,20 +1000,20 @@
                 "summary": "Compact task row used inside lists and boards."
               },
               {
-                "id": "ReadTasks",
-                "title": "ReadTasks",
+                "id": "ReadOpenAsks",
+                "title": "ReadOpenAsks",
                 "kind": "factory",
                 "category": "factories",
                 "via": "operation",
-                "summary": "Reads tasks for the selected project."
+                "summary": "Reads open asks via homeOpenAsks (Linked Mac, encrypted)."
               },
               {
-                "id": "module.tasks-data",
-                "title": "TasksData",
+                "id": "module.open-asks-data",
+                "title": "OpenAsksData",
                 "kind": "module",
                 "category": "modules",
                 "via": "data",
-                "summary": "Typed data reader for project task records."
+                "summary": "Typed data reader over Linked Mac, encrypted device connection."
               }
             ],
             "emptyText": "No linked parts recorded.",
@@ -1093,20 +1093,20 @@
                 "summary": "Compact task row used inside lists and boards."
               },
               {
-                "id": "ReadTasks",
-                "title": "ReadTasks",
+                "id": "ReadOpenAsks",
+                "title": "ReadOpenAsks",
                 "kind": "factory",
                 "category": "factories",
                 "via": "operation",
-                "summary": "Reads tasks for the selected project."
+                "summary": "Reads open asks via homeOpenAsks (Linked Mac, encrypted)."
               },
               {
-                "id": "module.tasks-data",
-                "title": "TasksData",
+                "id": "module.open-asks-data",
+                "title": "OpenAsksData",
                 "kind": "module",
                 "category": "modules",
                 "via": "data",
-                "summary": "Typed data reader for project task records."
+                "summary": "Typed data reader over Linked Mac, encrypted device connection."
               },
               {
                 "id": "page.scheduled-calendar-overview",
