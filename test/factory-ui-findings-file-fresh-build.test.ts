@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Command } from 'commander';
 import { describe, expect, it } from 'vitest';
 import { BuildCommand } from '../src/commands/development-tooling/BuildCommand';
+import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { loadCoordinatorFindingsMeta, writeRunReceipt } from '../src/commands/development-tooling/factory-command/factoryRunRunnerSetup';
 import { buildEyeReviewGuidance } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeGuidance';
 import { buildStateJudgeBatchPrompt } from '../src/commands/development-tooling/factory-command/factoryRunUiStateJudgePlan';
@@ -298,6 +299,95 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 			});
 			expect(g1).toBe(g2);
 			expect(g1).not.toContain('Required by the coordinator');
+		}
+	});
+
+	it('writes top-level findingsFile { file, sha256 } and findingsInPrompts to run-receipt.json through the real runFactory entry (fresh and resume)', async () => {
+		const dir = mkdtempSync(join(tmpdir(), 'harness-findings-e2e-'));
+		try {
+			const stepsDir = join(dir, 'steps');
+			mkdirSync(join(stepsDir, 'code-part'), { recursive: true });
+			mkdirSync(join(stepsDir, 'test-part-and-eye-review'), { recursive: true });
+			writeFileSync(
+				join(stepsDir, 'code-part', 'code-part.ts'),
+				'export async function executeCodePart(input: any) { return { "ui-part-code": String(input._coordinatorFindings ?? "") }; }\n'
+			);
+			writeFileSync(
+				join(stepsDir, 'test-part-and-eye-review', 'test-part-and-eye-review.ts'),
+				'export async function executeTestPartAndEyeReview(input: any) { return { "part-review-result": { ok: true, saw: Boolean(input._coordinatorFindings) } }; }\n'
+			);
+			const planPath = join(dir, 'factory.json');
+			writeFileSync(
+				planPath,
+				JSON.stringify({
+					name: 'UIBuildFactory',
+					flows: [{ name: 'main', steps: ['code-part', 'test-part-and-eye-review'] }],
+					steps: [
+						{ id: 'code-part', module: 'code-part/code-part.ts', inputs: [], outputs: ['ui-part-code'] },
+						{ id: 'test-part-and-eye-review', module: 'test-part-and-eye-review/test-part-and-eye-review.ts', inputs: ['ui-part-code'], outputs: ['part-review-result'] }
+					]
+				})
+			);
+			const findingsPath = join(dir, 'NeedsYouAnswer-sample.txt');
+			const findingsBody = '1. Add sampleMode prop.\n2. Show Sample mode notice.';
+			writeFileSync(findingsPath, findingsBody + '\n');
+
+			// 1. Fresh run via real runFactory entry
+			const freshOut = join(dir, 'fresh-out');
+			const freshReceipt = await runFactory('UIBuildFactory', {
+				root: dir,
+				planPath,
+				stepsDir,
+				outDir: freshOut,
+				flow: 'main',
+				mock: true,
+				findingsFile: findingsPath,
+				inputs: {}
+			});
+			expect(freshReceipt.status).toBe('passed');
+			const freshDisk = JSON.parse(readFileSync(join(freshOut, 'run-receipt.json'), 'utf8'));
+			expect(freshDisk.findingsFile).toEqual({
+				file: 'NeedsYouAnswer-sample.txt',
+				sha256: sha256(findingsBody)
+			});
+			expect(freshDisk.findingsInPrompts).toContain('eye-review');
+			expect(freshDisk.visualRepairRounds).toBeUndefined();
+
+			// 2. Resumed run via real runFactory entry (resume-state.json at test-part-and-eye-review)
+			writeFileSync(
+				join(freshOut, 'resume-state.json'),
+				JSON.stringify({
+					version: 1,
+					name: 'UIBuildFactory',
+					flow: 'main',
+					stoppedAt: 'test-part-and-eye-review',
+					errorCode: 'UI_BUILD_RESUME',
+					resumeReason: 'reopened for coordinator review',
+					receipts: [{ stepId: 'code-part', status: 'passed', attempts: 1, costUsd: 0, outputs: ['ui-part-code'] }],
+					bag: { 'ui-part-code': 'stored-code', _coordinatorFindings: 'stale-old-findings' }
+				})
+			);
+			const resumedReceipt = await runFactory('UIBuildFactory', {
+				root: dir,
+				planPath,
+				stepsDir,
+				outDir: freshOut,
+				flow: 'main',
+				mock: true,
+				resume: true,
+				findingsFile: findingsPath,
+				inputs: {}
+			});
+			expect(resumedReceipt.status).toBe('passed');
+			const resumedDisk = JSON.parse(readFileSync(resumedReceipt.receiptPath, 'utf8'));
+			expect(resumedDisk.findingsFile).toEqual({
+				file: 'NeedsYouAnswer-sample.txt',
+				sha256: sha256(findingsBody)
+			});
+			expect(resumedDisk.findingsInPrompts).toContain('eye-review');
+			expect(resumedDisk.resumed?.coordinatorReview).toBe(findingsBody);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
 		}
 	});
 });

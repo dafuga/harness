@@ -173,7 +173,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 			if (await runFlowStep(cfg, ctx, modStep, options)) stoppedAt = 'run-module-unit-tests';
 		}
 	}
-	let coordinatorReviewPending = Boolean(coordinatorFindings);
+	let coordinatorReviewPending = Boolean(saved && coordinatorFindings);
 	for (let i = startIndex; i < flow.steps.length; i += 1) {
 		const id = flow.steps[i];
 		const step = cfg.spec.steps.find((s) => s.id === id);

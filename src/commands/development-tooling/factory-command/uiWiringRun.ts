@@ -33,7 +33,7 @@ export function wireStep(cfg: FactoryRunConfig, ctx: FactoryRunContext, options:
 		}
 		if (
 			operation === 'UIBuildFactory/code-part' &&
-			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit || ctx.bag._coordinatorFindings)
+			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit || (ctx.bag._coordinatorFindings && ctx.bag.approvedPlan))
 		) {
 			loaded.fn = buildStep(root, cfg, ctx, fn);
 		}
