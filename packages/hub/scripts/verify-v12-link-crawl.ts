@@ -16,7 +16,9 @@ export interface V12LinkCrawlReport {
 	routesVisited: number;
 	factoryTilesVisited: number;
 	directGetChecked: number;
+	lazyImagesLoaded: Array<{ url: string; src: string; elapsedMs: number }>;
 	middleClickOk: boolean;
+	middleClickHeadingMs: number | null;
 	comingSoonPages: string[];
 	backLinksChecked: number;
 	cosWidgetOk: boolean;
@@ -42,22 +44,29 @@ function normalizeRoute(href: string, origin: string): string | null {
 	}
 }
 
-async function checkPageHealth(page: Page, url: string, faults: V12CrawlFault[]): Promise<{
+async function checkPageHealth(
+	page: Page,
+	url: string,
+	faults: V12CrawlFault[],
+	lazyImagesLoaded: Array<{ url: string; src: string; elapsedMs: number }>
+): Promise<{
 	textLen: number;
 	isComingSoon: boolean;
 	links: string[];
 	backHref: string | null;
 }> {
-	await page.waitForTimeout(60);
+	await page
+		.waitForFunction(() => (document.body?.innerText ?? '').trim().length >= 12, undefined, { timeout: 2_000 })
+		.catch(() => {});
 	const info = await page.evaluate(() => {
 		const text = (document.body?.innerText ?? '').trim();
 		const imgs = Array.from(document.querySelectorAll('img')).filter((img) => {
 			const cs = getComputedStyle(img);
 			return cs.display !== 'none' && cs.visibility !== 'hidden';
 		});
-		const brokenImgs = imgs
-			.filter((img) => !img.complete || img.naturalWidth === 0)
-			.map((img) => img.getAttribute('src') ?? '(no src)');
+		const pendingImgs = imgs
+			.map((img, idx) => ({ idx, complete: img.complete, naturalWidth: img.naturalWidth, src: img.getAttribute('src') ?? '(no src)' }))
+			.filter((x) => !x.complete || x.naturalWidth === 0);
 		const links = Array.from(document.querySelectorAll('a[href]')).map((a) => ({
 			href: a.getAttribute('href') ?? '',
 			text: (a.textContent ?? '').trim()
@@ -66,13 +75,47 @@ async function checkPageHealth(page: Page, url: string, faults: V12CrawlFault[])
 		return {
 			textLen: text.length,
 			isComingSoon: /\bcoming soon\b/i.test(text),
-			brokenImgs,
+			pendingImgs,
 			links,
 			backHref: back
 		};
 	});
-	if (info.textLen < 12) faults.push({ area: 'route', url, detail: `Rendered empty content (${info.textLen} chars)` });
-	for (const src of info.brokenImgs) faults.push({ area: 'image', url, detail: `Broken image: ${src}` });
+	if (info.textLen < 12) faults.push({ area: 'route', url, detail: `Rendered empty content after 2000ms (${info.textLen} chars)` });
+
+	// For any image not yet decoded, scroll it into view and wait up to 5s (real fault if >2000ms or never loads)
+	for (const pending of info.pendingImgs) {
+		const started = Date.now();
+		const loaded = await page
+			.evaluate(
+				({ src, timeoutMs }) =>
+					new Promise<boolean>((resolve) => {
+						const img = Array.from(document.querySelectorAll('img')).find(
+							(el) => (el.getAttribute('src') ?? '(no src)') === src && (!el.complete || el.naturalWidth === 0)
+						);
+						if (!img) return resolve(true);
+						img.scrollIntoView({ block: 'center', inline: 'center' });
+						if (img.complete && img.naturalWidth > 0) return resolve(true);
+						const timer = setTimeout(() => resolve(img.complete && img.naturalWidth > 0), timeoutMs);
+						const done = () => {
+							clearTimeout(timer);
+							resolve(img.complete && img.naturalWidth > 0);
+						};
+						img.addEventListener('load', done, { once: true });
+						img.addEventListener('error', done, { once: true });
+					}),
+				{ src: pending.src, timeoutMs: 5_000 }
+			)
+			.catch(() => false);
+		const elapsedMs = Date.now() - started;
+		if (!loaded) {
+			faults.push({ area: 'image', url, detail: `Broken image: ${pending.src} (did not load within ${elapsedMs}ms after scrollIntoView)` });
+		} else if (elapsedMs > 2_000) {
+			faults.push({ area: 'image', url, detail: `Slow image: ${pending.src} took ${elapsedMs}ms (>2000ms) after scrollIntoView` });
+		} else {
+			lazyImagesLoaded.push({ url, src: pending.src, elapsedMs });
+		}
+	}
+
 	for (const l of info.links) {
 		if (BAD_HREF_RE.test(l.href)) faults.push({ area: 'href', url, detail: `Unresolved href "${l.href}" on "${l.text}"` });
 	}
@@ -131,6 +174,7 @@ export async function runV12LinkCrawl(
 	const maxRoutes = options.maxRoutes ?? 200;
 	const faults: V12CrawlFault[] = [];
 	const writeRequests: string[] = [];
+	const lazyImagesLoaded: Array<{ url: string; src: string; elapsedMs: number }> = [];
 	const comingSoonPages = new Set<string>();
 	let shellReloads = 0;
 	let backLinksChecked = 0;
@@ -226,7 +270,7 @@ export async function runV12LinkCrawl(
 				}
 			}
 
-			const health = await checkPageHealth(page, `${origin}${route}`, faults);
+			const health = await checkPageHealth(page, `${origin}${route}`, faults, lazyImagesLoaded);
 			if (health.isComingSoon) comingSoonPages.add(route);
 			if (/\/factories\/[^/?#]+/.test(route)) factoryTiles.add(route);
 
@@ -311,11 +355,13 @@ export async function runV12LinkCrawl(
 			}
 		}
 
-		// Middle-click sample: open an in-page link in a new tab and verify HTTP 200 + non-empty content
+		// Middle-click sample: open an in-page link in a new tab and wait for visible heading (5s limit; >2s = fault)
 		let middleClickOk = true;
+		let middleClickHeadingMs: number | null = null;
 		const sampleLink = page.locator('main a[href^="/"], nav a[href^="/"]').first();
 		if ((await sampleLink.count()) > 0) {
 			const sampleHref = (await sampleLink.getAttribute('href')) ?? '';
+			const clickStart = Date.now();
 			const [newTab] = await Promise.all([
 				ctx.waitForEvent('page', { timeout: 5_000 }).catch(() => null),
 				sampleLink.click({ button: 'middle' }).catch(() => {})
@@ -325,15 +371,27 @@ export async function runV12LinkCrawl(
 				faults.push({ area: 'middle-click', url: `${origin}${sampleHref}`, detail: 'Middle-click did not open a new tab' });
 			} else {
 				try {
-					await newTab.waitForLoadState('load', { timeout: 10_000 }).catch(() => {});
+					const headingLoaded = await newTab
+						.waitForFunction(
+							() => {
+								const h = document.querySelector('h1, [role="heading"]');
+								if (!h) return false;
+								const cs = getComputedStyle(h);
+								return cs.display !== 'none' && cs.visibility !== 'hidden' && (h.textContent ?? '').trim().length > 0;
+							},
+							undefined,
+							{ timeout: 5_000 }
+						)
+						.then(() => true)
+						.catch(() => false);
+					middleClickHeadingMs = Date.now() - clickStart;
 					const check = await ctx.request.get(newTab.url()).catch(() => null);
-					const len = await newTab.evaluate(() => (document.body?.innerText ?? '').trim().length).catch(() => 0);
-					if (!check || check.status() !== 200 || len < 12) {
+					if (!check || check.status() !== 200 || !headingLoaded || middleClickHeadingMs > 2_000) {
 						middleClickOk = false;
 						faults.push({
 							area: 'middle-click',
 							url: newTab.url(),
-							detail: `Middle-click tab status=${check ? check.status() : 'ERR'} len=${len}`
+							detail: `Middle-click tab status=${check ? check.status() : 'ERR'} headingLoaded=${headingLoaded} elapsedMs=${middleClickHeadingMs}`
 						});
 					}
 				} finally {
@@ -352,7 +410,9 @@ export async function runV12LinkCrawl(
 			routesVisited: visited.size,
 			factoryTilesVisited: factoryTiles.size,
 			directGetChecked,
+			lazyImagesLoaded,
 			middleClickOk,
+			middleClickHeadingMs,
 			comingSoonPages: [...comingSoonPages],
 			backLinksChecked,
 			cosWidgetOk,

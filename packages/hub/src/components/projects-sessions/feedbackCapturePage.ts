@@ -18,14 +18,20 @@ export const SENSITIVE_SELECTOR = [
 	'[data-sensitive]',
 	'[data-private]',
 	'[data-harness-sensitive]',
-	'[autocomplete*="cc-"]',
-	'[autocomplete="current-password"]',
-	'[autocomplete="new-password"]',
+	'[autocomplete*="cc-" i]',
+	'[autocomplete*="password" i]',
+	'[autocomplete*="one-time-code" i]',
 	'.sensitive',
 	'input[name*="token" i]',
 	'input[name*="secret" i]',
 	'input[name*="password" i]',
-	'input[name*="key" i]'
+	'input[name*="key" i]',
+	'input[id*="password" i]',
+	'input[aria-label*="password" i]',
+	'input[placeholder*="password" i]',
+	'textarea[name*="secret" i]',
+	'textarea[name*="token" i]',
+	'textarea[name*="password" i]'
 ].join(', ');
 
 export const IGNORE_SELECTOR = '[data-feedback-ignore]';
@@ -43,23 +49,51 @@ function escapeXmlAttr(value: string): string {
 		.replace(/>/g, '&gt;');
 }
 
-/** Collect viewport-clamped bounding rectangles for sensitive DOM regions. */
+function collectRectsInRoot(
+	root: Document | ShadowRoot,
+	offsetX: number,
+	offsetY: number,
+	viewportWidth: number,
+	viewportHeight: number,
+	out: SensitiveRect[]
+): void {
+	for (const node of root.querySelectorAll(SENSITIVE_SELECTOR)) {
+		if (typeof (node as Element).getBoundingClientRect !== 'function') continue;
+		const box = (node as Element).getBoundingClientRect();
+		if (box.width <= 0 || box.height <= 0) continue;
+		const x = clamp(Math.floor(box.left + offsetX), 0, viewportWidth);
+		const y = clamp(Math.floor(box.top + offsetY), 0, viewportHeight);
+		const right = clamp(Math.ceil(box.right + offsetX), 0, viewportWidth);
+		const bottom = clamp(Math.ceil(box.bottom + offsetY), 0, viewportHeight);
+		if (right > x && bottom > y) out.push({ x, y, width: right - x, height: bottom - y });
+	}
+	for (const el of root.querySelectorAll('*')) {
+		const shadow = (el as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
+		if (shadow) {
+			collectRectsInRoot(shadow, offsetX, offsetY, viewportWidth, viewportHeight, out);
+		}
+		if (el.tagName?.toUpperCase() === 'IFRAME') {
+			try {
+				const frameDoc = (el as HTMLIFrameElement).contentDocument;
+				if (frameDoc && typeof el.getBoundingClientRect === 'function') {
+					const fb = el.getBoundingClientRect();
+					collectRectsInRoot(frameDoc, offsetX + fb.left, offsetY + fb.top, viewportWidth, viewportHeight, out);
+				}
+			} catch {
+				// Cross-origin iframe cannot be read; ignore safely.
+			}
+		}
+	}
+}
+
+/** Collect viewport-clamped bounding rectangles for sensitive DOM regions (including open shadow roots & same-origin iframes). */
 export function extractSensitiveRects(
 	doc: Document,
 	viewportWidth: number,
 	viewportHeight: number
 ): SensitiveRect[] {
 	const rects: SensitiveRect[] = [];
-	for (const node of doc.querySelectorAll(SENSITIVE_SELECTOR)) {
-		if (typeof (node as Element).getBoundingClientRect !== 'function') continue;
-		const box = (node as Element).getBoundingClientRect();
-		if (box.width <= 0 || box.height <= 0) continue;
-		const x = clamp(Math.floor(box.left), 0, viewportWidth);
-		const y = clamp(Math.floor(box.top), 0, viewportHeight);
-		const right = clamp(Math.ceil(box.right), 0, viewportWidth);
-		const bottom = clamp(Math.ceil(box.bottom), 0, viewportHeight);
-		if (right > x && bottom > y) rects.push({ x, y, width: right - x, height: bottom - y });
-	}
+	collectRectsInRoot(doc, 0, 0, viewportWidth, viewportHeight, rects);
 	return rects;
 }
 
@@ -72,12 +106,17 @@ function getInputTag(el: Element): 'INPUT' | 'TEXTAREA' | null {
 	return upper === 'INPUT' || upper === 'TEXTAREA' ? upper : null;
 }
 
-/** Clone the document root, strip scripts/ignored controls, and redact sensitive values. */
+/** Clone the document root, strip scripts/ignored controls/iframe srcdoc, and redact sensitive values. */
 export function createRedactedClone(doc: Document): HTMLElement | null {
 	const source = doc.body ?? doc.documentElement;
 	if (!source) return null;
 	const clone = source.cloneNode(true) as HTMLElement;
 	for (const el of clone.querySelectorAll(`script, ${IGNORE_SELECTOR}`)) el.remove();
+	for (const iframe of clone.querySelectorAll('iframe')) {
+		iframe.removeAttribute('src');
+		iframe.removeAttribute('srcdoc');
+		iframe.setAttribute('data-redacted', 'true');
+	}
 	for (const el of clone.querySelectorAll(SENSITIVE_SELECTOR)) {
 		el.setAttribute('data-redacted', 'true');
 		const inputTag = getInputTag(el);
