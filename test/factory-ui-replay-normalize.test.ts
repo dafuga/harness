@@ -310,4 +310,74 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		expect(normBack.design?.[0]?.css).toContain('min-width: 44px; min-height: 44px');
 		expect(normBack.design?.[0]?.css).toContain('padding-left: 0;');
 	});
+
+	test('covers rehearsal rules: leaked literal check, detail slotMaps (<=80ch), FeedbackWidget phone sheet & sample send, and tab/submit 44px targets', async () => {
+		const { auditRenderedDomIssues } = await import('../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks');
+		const { deriveComponentSlotMaps } = await import('../src/commands/development-tooling/factory-command/uiWiringSlotMap');
+		const { feedbackWidgetStates } = await import('../src/commands/development-tooling/factory-command/uiWiringFeedbackStates');
+
+		// 1. General leaked literal check refuses raw boolean/nullish text
+		const leakIssues = auditRenderedDomIssues({
+			viewport: { width: 1440, height: 900 },
+			overflowX: 0,
+			h1Count: 1,
+			h1Text: 'Home',
+			leakedLiterals: [{ el: '<button.trigger>', token: 'true', text: 'true Feedback' }]
+		} as unknown as Parameters<typeof auditRenderedDomIssues>[0]);
+		expect(leakIssues.some((i) => /Leaked literal "true"/.test(i))).toBe(true);
+
+		// 2. Detail slotMaps cover Not described / Passed once / Built / object-position:top & all labels <= 80 chars
+		for (const [target, comp] of [
+			['ProjectFactoryDetail', 'src/pages/ProjectFactoryDetail.svelte'],
+			['ProjectComponentDetail', 'src/pages/ProjectComponentDetail.svelte'],
+			['ProjectPageDetail', 'src/pages/ProjectPageDetail.svelte']
+		] as const) {
+			const maps = deriveComponentSlotMaps(target, [], [
+				{ kind: 'field', component: comp, prop: 'part', selector: 'main', label: 'Part' }
+			]);
+			for (const s of maps[0].slots) {
+				if (s.label) expect(s.label.length).toBeLessThanOrEqual(80);
+			}
+			const labels = maps[0].slots.map((s) => s.label ?? '').join(' | ');
+			if (target === 'ProjectFactoryDetail') {
+				expect(labels).toContain('Not recorded');
+				expect(labels).toContain('Passed');
+				expect(labels).toContain('Built');
+			} else if (target === 'ProjectComponentDetail') {
+				expect(labels).toContain('Not described');
+			} else {
+				expect(labels).toContain('object-position:top');
+				expect(labels).toContain('Desktop/Tablet/Phone');
+			}
+		}
+
+		// 3. FeedbackWidget phone sheet + whole screenshot + sample send (0 requests) + 44px tabs/submit
+		const fbPlan: NormalizablePlan = {
+			target: 'FeedbackWidget',
+			kind: 'component',
+			design: [{ viewport: 'phone', width: 390, height: 844, html: '<main><button class="trigger" aria-label="Open feedback"><span class="mark"></span><span>Feedback</span></button></main>', css: '' }],
+			bindings: [],
+			states: [{ name: 'open', when: 'Open', shows: 'Open', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan: normFb } = normalizeProposalPlan(fbPlan);
+		expect(normFb.design?.[0]?.css).toContain('object-fit: contain; object-position: top center');
+		expect(normFb.design?.[0]?.css).toContain('calc(100vw - 32px)');
+		const sampleSt = feedbackWidgetStates().find((s) => s.name === 'sample');
+		expect(sampleSt?.shows).toContain('Sample mode: nothing was sent');
+		expect(sampleSt?.reach && 'actions' in sampleSt.reach && sampleSt.reach.actions?.some((a) => a.prop === 'submitFeedback' && a.expectedCalls === 0)).toBe(true);
+		expect(sampleSt?.reach && 'expectDisabledAfter' in sampleSt.reach ? sampleSt.reach.expectDisabledAfter : undefined).toBeUndefined();
+
+		const tabPlan: NormalizablePlan = {
+			target: 'HubNeedsYouAnswerPage',
+			kind: 'page',
+			design: [{ viewport: 'phone', width: 390, height: 844, html: '<main><nav class="ex-tabs"><a href="#">Pages</a></nav><button id="pg-submit-answer">Submit</button></main>', css: '' }],
+			bindings: [],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Answer', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan: normTab } = normalizeProposalPlan(tabPlan);
+		expect(normTab.design?.[0]?.css).toContain('main nav.ex-tabs a');
+		expect(normTab.design?.[0]?.css).toContain('main button#pg-submit-answer { min-height: 44px; }');
+	});
 });

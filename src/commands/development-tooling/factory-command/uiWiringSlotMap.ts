@@ -264,13 +264,13 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 				{
 					selector: 'main .ex-plain-summary',
 					kind: 'body',
-					label: 'Plain summary (>=16px gap to preview; status pill once, capitalized "Built"=green)',
+					label: 'Plain summary (>=16px gap to preview; capitalized "Built"=green)',
 					source: 'part.plainSummary'
 				},
 				{
 					selector: 'main .ex-status-pill, main header .pill',
 					kind: 'badge',
-					label: 'Status word capitalized ("Built"=green), shown ONCE only',
+					label: 'Status capitalized ("Built"=green), shown once',
 					source: 'part.status',
 					formatter: 'capitalize',
 					optional: true
@@ -278,14 +278,14 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 				{
 					selector: 'main .ex-factory-preview',
 					kind: 'preview',
-					label: 'Own factory flow preview only; if null omit block completely (no No screenshot yet)',
+					label: 'Own flow preview only; omit block when null (no No screenshot yet)',
 					source: 'part.preview.thumbUrl',
 					optional: true
 				},
 				{
 					selector: 'section[aria-labelledby="steps-h"] tbody',
 					kind: 'body',
-					label: 'Steps table: NO empty cells (missing inputs/outputs/apiRequest/placement shows "Not recorded")',
+					label: 'Steps table: no empty cells (missing value shows "Not recorded")',
 					source: 'part.steps',
 					optional: true,
 					emptyText: 'Not recorded'
@@ -293,7 +293,7 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 				{
 					selector: 'section[aria-labelledby="run-h"]',
 					kind: 'meta',
-					label: 'Latest run: show "Passed" ONCE plus run time via timeLabel',
+					label: 'Latest run: "Passed" once plus timeLabel',
 					source: 'part.latestRun',
 					optional: true
 				},
@@ -326,7 +326,7 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 				{
 					selector: 'section[aria-labelledby="screenshots-heading"] .ex-gallery-grid',
 					kind: 'preview',
-					label: 'Pass part.gallery (object-position:top, full width visible, one-line caption, capitalized Desktop/Tablet/Phone; compact empty notice with no large gap)',
+					label: 'part.gallery: object-position:top, 1-line caption, Desktop/Tablet/Phone',
 					source: 'part.gallery[0].url'
 				}
 			);
@@ -335,7 +335,7 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 					{
 						selector: 'section[aria-labelledby="outputs-heading"] tbody',
 						kind: 'body',
-						label: 'Outputs rows from part.outputs (missing type/description shows "Not described"; long lists wrap cleanly)',
+						label: 'Outputs from part.outputs (missing type/desc = "Not described")',
 						source: 'part.outputs',
 						optional: true,
 						emptyText: 'Not described'

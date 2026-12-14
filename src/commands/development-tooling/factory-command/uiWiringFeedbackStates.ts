@@ -171,13 +171,15 @@ export function feedbackWidgetStates() {
 		},
 		{
 			name: 'sample',
-			when: 'Hub is running in Sample mode (sampleMode=true) and user opens feedback',
-			shows: 'Single Sample mode notice ("Sample mode: Preview only — nothing will be sent.") and Send feedback disabled with that reason; zero requests sent',
+			when: 'Hub is in Sample mode (sampleMode=true): trigger -> type note -> click Send (never renders literal "true" before Feedback)',
+			shows: 'Send feedback enabled as soon as note has text even in sample mode; clicking Send makes 0 requests and shows confirmation "Sample mode: nothing was sent"',
 			fixtureProps: props(true),
 			reach: {
-				clicks: [trigger],
-				expectedActionCalls: 0,
-				expectDisabledAfter: ['button.btn.btn-send']
+				clicks: [trigger, noteInput('Checking sample mode feedback submission flow.'), sendBtn],
+				actions: [
+					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{ prop: 'submitFeedback', outcome: 'resolves', expectedCalls: 0 }
+				]
 			}
 		},
 		{ name: 'loading', notApplicable: 'Capture and submission phases are inner widget state (capturing and sending)' },
