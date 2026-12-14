@@ -121,6 +121,15 @@ export function computePreservedNonFailingFiles(
 	return preserved;
 }
 
+/** Resolve accepted catalog seeds for code-part, keeping locked building blocks active in EVERY round (including visualRepair). */
+export function resolveCodePartAcceptedSeeds(
+	root: string,
+	promptPlan: Parameters<typeof resolveAcceptedCatalogFiles>[1],
+	opts: { mock: boolean; draft: boolean; reusedPaths?: ReadonlySet<string> }
+) {
+	return !opts.mock && !opts.draft ? resolveAcceptedCatalogFiles(root, promptPlan, opts.reusedPaths) : new Map();
+}
+
 export function saveRejectedAttempt(
 	outDir: string | undefined,
 	state: { nextRejectedSeq: number },
@@ -260,8 +269,11 @@ export function buildStep(
 			const list = (ctx.tally.findingsInPrompts ??= []);
 			if (!list.includes('code-part')) list.push('code-part');
 		}
-		const seededAccepted =
-			!cfg.mock && !draft && !visualRepair ? resolveAcceptedCatalogFiles(root, promptPlan, reusedPaths) : new Map();
+		const seededAccepted = resolveCodePartAcceptedSeeds(root, promptPlan, {
+			mock: cfg.mock,
+			draft,
+			reusedPaths
+		});
 		const lockedSeeds = new Map([...seededAccepted.entries()].filter(([, s]) => s.locked));
 		if (lockedSeeds.size) {
 			ctx.tally.lockedBuildingBlocks = [...lockedSeeds.entries()].map(([path, s]) => ({

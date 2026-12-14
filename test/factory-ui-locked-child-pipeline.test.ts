@@ -23,7 +23,11 @@ import { verifyUiPartProof } from '../src/commands/development-tooling/factory-c
 import {
 	uiRegistryEvidence
 } from '../src/commands/development-tooling/factory-command/factoryRunUiRegistryUpdate';
-import { resolveLockedBundleSeeds } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
+import { mergeUiBundleFiles, resolveLockedBundleSeeds } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
+import {
+	computePreservedNonFailingFiles,
+	resolveCodePartAcceptedSeeds
+} from '../src/commands/development-tooling/factory-command/uiWiringRunBuild';
 
 const NOTICE_PATH = 'packages/reports/src/built/components/InlineNotice.svelte';
 const ACTION_BTN_PATH = 'packages/reports/src/built/components/ActionButton.svelte';
@@ -370,5 +374,48 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		}
 		expect(unresolvedMsg).toMatch(/Unresolved locked building block/);
 		expect(unresolvedMsg).not.toContain(stageRoot);
+	});
+
+	it('(A) keeps locked building blocks locked during visualRepair rounds (including with coordinatorFindings)', () => {
+		const root = setupAcceptedActionButton();
+		const bag = makeBag([
+			{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+			{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+			{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+		]);
+		const seeded = resolveCodePartAcceptedSeeds(root, bag.approvedPlan.uiWiring as never, {
+			mock: false,
+			draft: false
+		});
+		const lockedSeeds = new Map([...seeded.entries()].filter(([, s]) => s.locked));
+		expect(lockedSeeds.has(ACTION_BTN_PATH)).toBe(true);
+		expect(lockedSeeds.has(ACTION_BTN_TYPES_PATH)).toBe(true);
+
+		// Even when coordinatorFindings unlocks preserveNonFailingFiles, lockedSeeds keeps ActionButton byte-for-byte locked.
+		const preserved = computePreservedNonFailingFiles(
+			[
+				{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+				{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE }
+			],
+			{ failingParts: ['InlineNotice'], coordinatorFindings: 'Adjust spacing on notice' }
+		);
+		expect(preserved.size).toBe(0);
+
+		const mergeBase = new Map([
+			[NOTICE_PATH, INLINE_NOTICE_SVELTE],
+			[ACTION_BTN_PATH, ACTION_BTN_SVELTE],
+			[ACTION_BTN_TYPES_PATH, ACTION_BTN_TYPES]
+		]);
+		const modelAttempt = JSON.stringify({
+			files: [
+				{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE + '\n<!-- repaired -->' },
+				{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE + '\n<!-- illegal edit -->' }
+			]
+		});
+		const merged = mergeUiBundleFiles(mergeBase, modelAttempt, lockedSeeds, preserved);
+		expect(merged).toBeDefined();
+		expect(merged!.files.get(ACTION_BTN_PATH)).toBe(ACTION_BTN_SVELTE);
+		expect(merged!.files.get(NOTICE_PATH)).toContain('<!-- repaired -->');
+		expect(merged!.lockedViolations.some((v) => v.includes(ACTION_BTN_PATH))).toBe(true);
 	});
 });
