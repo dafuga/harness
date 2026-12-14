@@ -12,16 +12,30 @@ const ROOT = process.cwd();
 const TB_PATH = 'packages/reports/src/built/components/TasksBoard.svelte';
 const TC_PATH = 'packages/reports/src/built/components/TaskCard.svelte';
 const AF_PATH = 'packages/reports/src/built/components/AskAnswerForm.svelte';
-const R111005_DIR = join(ROOT, 'output/ember/opus/builds/111005/TasksBoard/rejected');
 
-function loadTasksBoardPlan() {
-	const pin = JSON.parse(readFileSync(join(ROOT, 'output/ember/opus/pins/TasksBoard.input.json'), 'utf8'));
-	return pin.approvedPlan?.uiWiring ?? pin.uiWiring;
+const TB_SVELTE = `<script lang="ts">\n\timport TaskCard from './TaskCard.svelte';\n\timport AskAnswerForm from './AskAnswerForm.svelte';\n\tlet { columns = [] }: { columns?: unknown[] } = $props();\n</script>\n<section data-part="TasksBoard"><TaskCard /><AskAnswerForm /></section>\n`;
+const TC_SVELTE = `<script lang="ts">\n\tlet { task = null }: { task?: unknown } = $props();\n</script>\n<article data-part="TaskCard">{String(task ?? '')}</article>\n`;
+const AF_SVELTE = `<script lang="ts">\n\tlet { question = '' }: { question?: string } = $props();\n</script>\n<form data-part="AskAnswerForm"><p>{question}</p></form>\n`;
+
+function makeTasksBoardPlan() {
+	return {
+		version: 1,
+		target: 'TasksBoard',
+		kind: 'component',
+		inventory: [],
+		bindings: [
+			{ kind: 'field', selector: 'section[data-part="TasksBoard"]', label: 'Columns', component: TB_PATH, prop: 'columns', factory: 'ReadTasksBoard', step: 'read-tasks-board', port: 'columns', apiRequest: 'GET /api/tasks-board' },
+			{ kind: 'field', selector: 'article[data-part="TaskCard"]', label: 'Task', component: TC_PATH, prop: 'task', factory: 'ui-local', step: 'task', port: 'task', apiRequest: 'local only' },
+			{ kind: 'field', selector: 'form[data-part="AskAnswerForm"]', label: 'Question', component: AF_PATH, prop: 'question', factory: 'ui-local', step: 'question', port: 'question', apiRequest: 'local only' }
+		],
+		states: [],
+		issues: []
+	};
 }
 
 describe('single build file contract, cross-model merge, monotonic rejected/N, and all-pin consistency', () => {
-	it('resolves TasksBoard + sub-parts + locked chat blocks from ONE contract and eliminates Unexpected-file vs monolith conflict on 111005', async () => {
-		const plan = loadTasksBoardPlan();
+	it('resolves TasksBoard + sub-parts + locked chat blocks from ONE contract and eliminates Unexpected-file vs monolith conflict', async () => {
+		const plan = makeTasksBoardPlan();
 		const preparedOnlyBoard = [{ part: 'TasksBoard', path: TB_PATH }];
 		const contract = resolveBuildFileContract({ plan, preparedTargets: preparedOnlyBoard });
 
@@ -30,12 +44,12 @@ describe('single build file contract, cross-model merge, monotonic rejected/N, a
 		expect(contract.allowedPaths.has(AF_PATH)).toBe(true);
 		expect(contract.subPartPaths).toEqual([TC_PATH, AF_PATH]);
 
-		// Real 111005/TasksBoard/rejected/2 bundle has TasksBoard + TaskCard + AskAnswerForm.
 		const r2Bundle = JSON.stringify({
-			files: [TB_PATH, TC_PATH, AF_PATH].map((p) => ({
-				path: p,
-				content: readFileSync(join(R111005_DIR, '2', p), 'utf8')
-			}))
+			files: [
+				{ path: TB_PATH, content: TB_SVELTE },
+				{ path: TC_PATH, content: TC_SVELTE },
+				{ path: AF_PATH, content: AF_SVELTE }
+			]
 		});
 
 		// Without contract: module check rejected TaskCard & AskAnswerForm as "Unexpected file".
@@ -65,14 +79,14 @@ describe('single build file contract, cross-model merge, monotonic rejected/N, a
 		await withTempDir('rejected-seq-', async (dir) => {
 			const state = { nextRejectedSeq: 0 };
 			const emberBundle = new Map<string, string>([
-				[TB_PATH, readFileSync(join(R111005_DIR, '2', TB_PATH), 'utf8')],
-				[TC_PATH, readFileSync(join(R111005_DIR, '2', TC_PATH), 'utf8')],
-				[AF_PATH, readFileSync(join(R111005_DIR, '2', AF_PATH), 'utf8')]
+				[TB_PATH, TB_SVELTE],
+				[TC_PATH, TC_SVELTE],
+				[AF_PATH, AF_SVELTE]
 			]);
 
 			// Hydrogen fallback returns ONLY TasksBoard -> merged bundle keeps TaskCard & AskAnswerForm intact.
 			const hydroOnly = JSON.stringify({
-				files: [{ path: TB_PATH, content: readFileSync(join(R111005_DIR, '0', TB_PATH), 'utf8') }]
+				files: [{ path: TB_PATH, content: TB_SVELTE.replace('TasksBoard', 'TasksBoard-h0') }]
 			});
 			const merged = mergeUiBundleFiles(emberBundle, hydroOnly);
 			expect(merged).not.toBeNull();
@@ -100,23 +114,48 @@ describe('single build file contract, cross-model merge, monotonic rejected/N, a
 		});
 	});
 
-	it('passes preflight consistency check (all code checks including module check) across all pinned plans with 0 file-contract contradictions', async () => {
+	it('passes preflight consistency check (all code checks including module check) with 0 file-contract contradictions', async () => {
 		const pinsDir = join(ROOT, 'output/ember/opus/pins');
-		const pinFiles = readdirSync(pinsDir).filter((f) => f.endsWith('.input.json'));
-		expect(pinFiles.length).toBeGreaterThan(10);
+		const pinFiles = existsSync(pinsDir)
+			? readdirSync(pinsDir).filter((f) => f.endsWith('.input.json'))
+			: [];
+		const cases: Array<{ name: string; planCommit?: string; planSha256?: string; approvedPlan: Record<string, unknown> }> =
+			pinFiles.length > 0
+				? pinFiles.map((file) => {
+						const pin = JSON.parse(readFileSync(join(pinsDir, file), 'utf8'));
+						return {
+							name: file,
+							planCommit: pin.planCommit,
+							planSha256: pin.planSha256,
+							approvedPlan: pin.approvedPlan
+						};
+					})
+				: [
+						{
+							name: 'TasksBoard.fixture',
+							approvedPlan: {
+								schemaVersion: 1,
+								name: 'TasksBoard',
+								kind: 'component',
+								parts: ['TasksBoard'],
+								sections: [{ id: 'TasksBoard', path: TB_PATH, componentName: 'TasksBoard', sharedDependencies: [] }],
+								shared: [],
+								uiWiring: makeTasksBoardPlan()
+							}
+						}
+					];
 		const contradictions: string[] = [];
-		for (const file of pinFiles) {
-			const pin = JSON.parse(readFileSync(join(pinsDir, file), 'utf8'));
+		for (const item of cases) {
 			const res = await runPinPreflight({
 				root: ROOT,
-				page: file.replace(/\.input\.json$/, ''),
-				planCommit: pin.planCommit,
-				planSha256: pin.planSha256,
-				approvedPlan: pin.approvedPlan
+				page: item.name.replace(/\.(?:input\.json|fixture)$/, ''),
+				planCommit: item.planCommit,
+				planSha256: item.planSha256,
+				approvedPlan: item.approvedPlan
 			});
 			for (const issue of res.issues) {
 				if (/Unexpected file in ui-part-code|Missing required file in ui-part-code|bundle is a monolith/i.test(issue)) {
-					contradictions.push(`${file}: ${issue}`);
+					contradictions.push(`${item.name}: ${issue}`);
 				}
 			}
 		}

@@ -140,7 +140,10 @@ const authRequests = new Map([
 	['ReadSession', 'GET /api/auth/status'],
 	['SignInGoogle', 'POST /api/auth/google'],
 	['SignOut', 'POST /api/auth/logout'],
-	['ReadDevices', 'GET /api/account/devices']
+	['ReadDevices', 'GET /api/account/devices'],
+	['SetScope', 'POST /api/hub-personal'],
+	['ReadProject', 'GET /api/projects/:projectId'],
+	['ListProjects', 'GET /api/projects']
 ]);
 export function authBrief(name: string) {
 	const endpoint = authRequests.get(name);

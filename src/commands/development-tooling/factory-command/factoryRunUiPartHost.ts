@@ -224,11 +224,11 @@ export function isUiPartTesterHost(): boolean {
 export function staticUiPartHostDefault(
 	env: Record<string, string | undefined> = process.env
 ): string {
-	const local = localUiPartTesterHost();
-	if (local) return local;
 	if (env['VITEST'] === 'true') {
 		return validHostToken(env['HARNESS_UI_REMOTE_HOST']) ?? NEUTRAL_TEST_UI_PART_HOST;
 	}
+	const local = localUiPartTesterHost();
+	if (local) return local;
 	return '';
 }
 

@@ -182,10 +182,9 @@ export function loadUiPartRemoteStage(
 	}
 ) {
 	const expectedHost =
-		localUiPartTesterHost() ??
 		(pins.allowVitestTesterFallback && process.env.VITEST === 'true'
 			? NEUTRAL_TEST_UI_PART_HOST
-			: undefined);
+			: undefined) ?? localUiPartTesterHost();
 	requireRemote(
 		Boolean(expectedHost),
 		uiPartTesterHostRefusalReason() ?? 'UI rendering requires the configured remote render host'

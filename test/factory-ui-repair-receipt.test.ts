@@ -36,6 +36,7 @@ test('runFactoryRunStep records internal code-part repairs in rungHistory and at
 		loaded: {
 			fn: async () => {
 				modelsCalled.push(activeModel);
+				run.deps.tally.modelCalls += 1;
 				if (activeModel === 'muse-ember-1.1') {
 					throw Object.assign(new Error('UI wiring failed: err-2'), {
 						code: 'E_CHECK_FAILED',
@@ -55,7 +56,7 @@ test('runFactoryRunStep records internal code-part repairs in rungHistory and at
 		deps: {
 			factoryName: 'UIBuildFactory',
 			step: { id: 'code-part', kind: 'ai', inputs: [], outputs: ['ui-part-code'] } as FactoryStepRun['deps']['step'],
-			tally: { costUsd: 0, tokenCalls: [] },
+			tally: { costUsd: 0, modelCalls: 0, tokenCalls: [] },
 			modelLadder: [{ model: 'muse-ember-1.1', effort: 'medium' }],
 			maxModel: 'gemini-4-hydrogen',
 			geminiQuotaCheck: async () => ({ allowed: true }),
@@ -92,6 +93,7 @@ test('CLI --model muse-ember-1.1 --max-model gemini-4-hydrogen resolves strictly
 		loaded: {
 			fn: async () => {
 				modelsCalled.push(activeModel);
+				run.deps.tally.modelCalls += 1;
 				if (activeModel === 'muse-ember-1.1') {
 					throw Object.assign(new Error('UI wiring failed: err'), { code: 'E_CHECK_FAILED' });
 				}
@@ -104,7 +106,7 @@ test('CLI --model muse-ember-1.1 --max-model gemini-4-hydrogen resolves strictly
 		deps: {
 			factoryName: 'UIBuildFactory',
 			step: { id: 'code-part', kind: 'ai', inputs: [], outputs: ['ui-part-code'] } as FactoryStepRun['deps']['step'],
-			tally: { costUsd: 0, tokenCalls: [] },
+			tally: { costUsd: 0, modelCalls: 0, tokenCalls: [] },
 			modelLadder: ladder,
 			pinnedModel: cliModel,
 			maxModel: 'gemini-4-hydrogen',

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { repairUiCode } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
@@ -8,35 +8,138 @@ import {
 	requiredBundlePaths,
 	resolveAcceptedCatalogFiles
 } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
+import type { wiring } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
-
-const ROOT = process.cwd();
-const PIN_PATH = join(ROOT, 'output/ember/opus/pins/TasksBoard.input.json');
-const REJECTED_DIR = join(ROOT, 'output/ember/opus/builds/103645/TasksBoard/rejected');
+import type { z } from 'zod';
+import { withTempDir } from './support/temporary';
 
 const TB_PATH = 'packages/reports/src/built/components/TasksBoard.svelte';
 const TC_PATH = 'packages/reports/src/built/components/TaskCard.svelte';
 const AF_PATH = 'packages/reports/src/built/components/AskAnswerForm.svelte';
 
-function loadTasksBoardPlan() {
-	const pin = JSON.parse(readFileSync(PIN_PATH, 'utf8'));
-	return pin.approvedPlan?.uiWiring ?? pin.uiWiring;
+const AF_PROPS = [
+	'question',
+	'options',
+	'confirm',
+	'selected',
+	'disabled',
+	'onSelect',
+	'freeText',
+	'onFreeTextChange',
+	'focusFreeText',
+	'phase',
+	'onSubmit',
+	'onConfirm',
+	'onCancelConfirm'
+] as const;
+
+function makeTasksBoardPlan(): z.infer<typeof wiring> {
+	return {
+		version: 1,
+		target: 'TasksBoard',
+		kind: 'component',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field',
+				selector: 'div.tb-toast',
+				label: 'Pending answer toast',
+				component: TB_PATH,
+				prop: 'pendingAnswer',
+				factory: 'ui-local',
+				step: 'pendingAnswer',
+				port: 'pendingAnswer',
+				apiRequest: 'local only'
+			},
+			{
+				kind: 'field',
+				selector: 'article.task-card',
+				label: 'Task item',
+				component: TC_PATH,
+				prop: 'task',
+				factory: 'ui-local',
+				step: 'task',
+				port: 'task',
+				apiRequest: 'local only'
+			},
+			{
+				kind: 'field',
+				selector: 'article.task-card .ask',
+				label: 'Open ask',
+				component: TC_PATH,
+				prop: 'ask',
+				factory: 'ui-local',
+				step: 'ask',
+				port: 'ask',
+				apiRequest: 'local only'
+			},
+			...AF_PROPS.map((prop) => ({
+				kind: 'field' as const,
+				selector: `form[data-part="AskAnswerForm"] [data-prop="${prop}"]`,
+				label: prop,
+				component: AF_PATH,
+				prop,
+				factory: 'ui-local',
+				step: prop,
+				port: prop,
+				apiRequest: 'local only'
+			}))
+		],
+		states: [],
+		issues: []
+	};
 }
 
-function readRejectedFile(attempt: number, relPath: string): string {
-	return readFileSync(join(REJECTED_DIR, String(attempt), relPath), 'utf8');
-}
+const TB_DYNAMIC = `<script lang="ts">
+	import TaskCard from './TaskCard.svelte';
+	import AskAnswerForm from './AskAnswerForm.svelte';
+	let { pendingAnswer = null }: { pendingAnswer?: { optionLabel: string; itemId: string } | null } = $props();
+</script>
+<section data-part="TasksBoard">
+	{#if pendingAnswer}
+		<div class="tb-toast" data-field="pendingAnswer"><span>Answer: {pendingAnswer.optionLabel}<span class="sr-only">{pendingAnswer.itemId}</span></span></div>
+	{/if}
+	<TaskCard />
+	<AskAnswerForm />
+</section>
+`;
 
-describe('TasksBoard 103645 repair bundle merge, base selection, accepted reuse, and bound-field label prefix', () => {
+const TC_SVELTE = `<script lang="ts">
+	let { task = null, ask = null }: { task?: unknown; ask?: unknown } = $props();
+</script>
+<article class="task-card">{String(task ?? '')}<span class="ask">{String(ask ?? '')}</span></article>
+`;
+
+const AF_SVELTE = `<script lang="ts">
+	let {
+		question = '',
+		options = [],
+		confirm = null,
+		selected = null,
+		disabled = false,
+		onSelect = () => {},
+		freeText = '',
+		onFreeTextChange = () => {},
+		focusFreeText = false,
+		phase = 'idle',
+		onSubmit = () => {},
+		onConfirm = () => {},
+		onCancelConfirm = () => {}
+	} = $props();
+</script>
+<form data-part="AskAnswerForm"><p>{question}</p></form>
+`;
+
+describe('TasksBoard repair bundle merge, base selection, accepted reuse, and bound-field label prefix', () => {
 	it('keeps unchanged files from rejected/3 when rejected/4 only returns TasksBoard (no missing-file monolith errors)', () => {
-		const plan = loadTasksBoardPlan();
+		const plan = makeTasksBoardPlan();
 		const r3Map = new Map<string, string>([
-			[TB_PATH, readRejectedFile(3, TB_PATH)],
-			[TC_PATH, readRejectedFile(3, TC_PATH)],
-			[AF_PATH, readRejectedFile(3, AF_PATH)]
+			[TB_PATH, TB_DYNAMIC],
+			[TC_PATH, TC_SVELTE],
+			[AF_PATH, AF_SVELTE]
 		]);
 		const r4OnlyJson = JSON.stringify({
-			files: [{ path: TB_PATH, content: readRejectedFile(4, TB_PATH) }]
+			files: [{ path: TB_PATH, content: TB_DYNAMIC }]
 		});
 
 		// Without merge: rejected/4 alone fails with missing catalog component files.
@@ -52,14 +155,14 @@ describe('TasksBoard 103645 repair bundle merge, base selection, accepted reuse,
 
 		const mergedIssues = verifyUi(plan, merged!.mergedJson);
 		expect(mergedIssues.filter((i) => /monolith|missing catalog component file|Missing component/i.test(i))).toEqual([]);
-		// Fixed label "Answer:" in front of dynamic pendingAnswer/localPending value is allowed.
+		// Fixed label "Answer:" in front of dynamic pendingAnswer value is allowed.
 		expect(mergedIssues.filter((i) => /Bound field "pendingAnswer"/i.test(i))).toEqual([]);
 	});
 
 	it('still reports missing catalog files when NO attempt ever delivered them (rejected/0 alone)', () => {
-		const plan = loadTasksBoardPlan();
+		const plan = makeTasksBoardPlan();
 		const r0Json = JSON.stringify({
-			files: [{ path: TB_PATH, content: readRejectedFile(0, TB_PATH) }]
+			files: [{ path: TB_PATH, content: TB_DYNAMIC }]
 		});
 		const merged = mergeUiBundleFiles(new Map(), r0Json);
 		const issues = verifyUi(plan, merged!.mergedJson);
@@ -67,19 +170,67 @@ describe('TasksBoard 103645 repair bundle merge, base selection, accepted reuse,
 		expect(issues.some((i) => /missing catalog component file AskAnswerForm/i.test(i))).toBe(true);
 	});
 
-	it('reuses accepted AskAnswerForm (exact 13-prop contract match) on attempt 0, but NOT TaskCard (new ask prop)', () => {
-		const plan = loadTasksBoardPlan();
-		const seeded = resolveAcceptedCatalogFiles(ROOT, plan);
-		expect(seeded.has(AF_PATH)).toBe(true);
-		expect(seeded.get(AF_PATH)?.sourceBuild).toBe('100240/NeedsYouAnswer');
-		expect(seeded.has(TC_PATH)).toBe(false);
+	it('reuses accepted AskAnswerForm (exact 13-prop contract match) on attempt 0, but NOT TaskCard (new ask prop)', async () => {
+		await withTempDir('accepted-catalog-seed-', async (dir) => {
+			const plan = makeTasksBoardPlan();
+			const listPath = join(dir, 'v13.txt');
+			const buildsDir = join(dir, 'builds');
+			const nyDir = join(buildsDir, '100240', 'NeedsYouAnswer');
+			const tasksDir = join(buildsDir, '063441', 'Tasks');
+			mkdirSync(nyDir, { recursive: true });
+			mkdirSync(tasksDir, { recursive: true });
+			writeFileSync(listPath, 'Tasks 063441/Tasks 88ad266333\nNeedsYouAnswer 100240/NeedsYouAnswer 6aa29affb9\n');
+			writeFileSync(
+				join(nyDir, 'run-receipt.json'),
+				JSON.stringify({
+					status: 'passed',
+					actions: [
+						{
+							action: 'module-tests:invoke',
+							request: { part: JSON.stringify({ files: [{ path: AF_PATH, content: AF_SVELTE }] }) }
+						}
+					]
+				})
+			);
+			writeFileSync(
+				join(tasksDir, 'run-receipt.json'),
+				JSON.stringify({
+					status: 'passed',
+					actions: [
+						{
+							action: 'module-tests:invoke',
+							request: {
+								part: JSON.stringify({
+									files: [{ path: TC_PATH, content: '<script lang="ts">let { task = null } = $props();</script><article>{task}</article>' }]
+								})
+							}
+						}
+					]
+				})
+			);
+			const prevList = process.env.HARNESS_ACCEPTED_LIST_PATH;
+			const prevBuilds = process.env.HARNESS_ACCEPTED_BUILDS_DIR;
+			process.env.HARNESS_ACCEPTED_LIST_PATH = listPath;
+			process.env.HARNESS_ACCEPTED_BUILDS_DIR = buildsDir;
+			try {
+				const seeded = resolveAcceptedCatalogFiles(dir, plan);
+				expect(seeded.has(AF_PATH)).toBe(true);
+				expect(seeded.get(AF_PATH)?.sourceBuild).toBe('100240/NeedsYouAnswer');
+				expect(seeded.has(TC_PATH)).toBe(false);
 
-		const prompt = formatRequiredFilesPrompt(requiredBundlePaths(plan), seeded);
-		expect(prompt).toContain(TB_PATH);
-		expect(prompt).toContain(TC_PATH);
-		expect(prompt).toContain(AF_PATH);
-		expect(prompt).toContain('Missing from the catalog');
-		expect(prompt).toContain('Already provided as given files');
+				const prompt = formatRequiredFilesPrompt(requiredBundlePaths(plan), seeded);
+				expect(prompt).toContain(TB_PATH);
+				expect(prompt).toContain(TC_PATH);
+				expect(prompt).toContain(AF_PATH);
+				expect(prompt).toContain('Missing from the catalog');
+				expect(prompt).toContain('Already provided as given files');
+			} finally {
+				if (prevList === undefined) delete process.env.HARNESS_ACCEPTED_LIST_PATH;
+				else process.env.HARNESS_ACCEPTED_LIST_PATH = prevList;
+				if (prevBuilds === undefined) delete process.env.HARNESS_ACCEPTED_BUILDS_DIR;
+				else process.env.HARNESS_ACCEPTED_BUILDS_DIR = prevBuilds;
+			}
+		});
 	});
 
 	it('chooses the repair base by fewest findings (not last attempt) and lists existing files in the repair prompt', async () => {
@@ -102,7 +253,6 @@ describe('TasksBoard 103645 repair bundle merge, base selection, accepted reuse,
 				bestCodesSeen.push(bestOutput ? (bestOutput as { 'ui-part-code': string })['ui-part-code'] : undefined);
 				if (attempt === 0) return { output: makeOut('a0'), issues: ['e1', 'e2', 'e3', 'e4', 'e5'] };
 				if (attempt === 1) return { output: makeOut('a1-best'), issues: ['e1', 'e2'] };
-				// Attempt 2 fixes e1/e2 (all previous) but introduces 4 new issues -> worse than a1-best!
 				if (attempt === 2) return { output: makeOut('a2-worse'), issues: ['n1', 'n2', 'n3', 'n4'] };
 				return { output: makeOut('a3-clean'), issues: [] };
 			},
@@ -111,7 +261,6 @@ describe('TasksBoard 103645 repair bundle merge, base selection, accepted reuse,
 		);
 
 		expect(res.issues).toEqual([]);
-		// Attempt 3 must repair from a1-best (2 findings), NOT a2-worse (4 findings).
 		expect(bestCodesSeen[3]).toContain('a1-best-tb');
 		expect(prompts[3]).toContain('a1-best-tb');
 		expect(prompts[3]).toContain('Files currently in the base bundle (kept unchanged if you omit them):');
@@ -122,16 +271,16 @@ describe('TasksBoard 103645 repair bundle merge, base selection, accepted reuse,
 	});
 
 	it('still rejects static hardcoded text with no dynamic expression on div.tb-toast', () => {
-		const plan = loadTasksBoardPlan();
-		const staticTb = readRejectedFile(3, TB_PATH).replace(
-			'<div class="tb-toast" data-field="pendingAnswer"><span>Answer: {pendingAnswer.optionLabel}<span class="sr-only">{pendingAnswer.itemId}</span></span>',
-			'<div class="tb-toast" data-field="pendingAnswer"><span>Answer: Approve deploy</span>'
+		const plan = makeTasksBoardPlan();
+		const staticTb = TB_DYNAMIC.replace(
+			'<div class="tb-toast" data-field="pendingAnswer"><span>Answer: {pendingAnswer.optionLabel}<span class="sr-only">{pendingAnswer.itemId}</span></span></div>',
+			'<div class="tb-toast" data-field="pendingAnswer"><span>Answer: Approve deploy</span></div>'
 		);
 		const bundle = JSON.stringify({
 			files: [
 				{ path: TB_PATH, content: staticTb },
-				{ path: TC_PATH, content: readRejectedFile(3, TC_PATH) },
-				{ path: AF_PATH, content: readRejectedFile(3, AF_PATH) }
+				{ path: TC_PATH, content: TC_SVELTE },
+				{ path: AF_PATH, content: AF_SVELTE }
 			]
 		});
 		const issues = verifyUi(plan, bundle);
