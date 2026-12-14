@@ -19,7 +19,8 @@ const SYNONYMS: Record<string, readonly string[]> = {
 	scheduled: ['scheduled', 'run', 'runs', 'cron', 'claude', 'tracker'],
 	requests: ['request', 'requests', 'vault', 'approval', 'pending', 'history'],
 	part: ['part', 'parts', 'page', 'pages', 'component', 'components', 'factory', 'factories'],
-	parts: ['part', 'parts', 'page', 'pages', 'component', 'components', 'factory', 'factories']
+	parts: ['part', 'parts', 'page', 'pages', 'component', 'components', 'factory', 'factories'],
+	items: ['screenshot', 'screenshots', 'capture', 'captures', 'preview', 'previews', 'gallery']
 };
 
 function normWords(text: string): string[] {
