@@ -11,7 +11,7 @@
     {
       "path": "src/pages/ProjectModuleDetail.svelte",
       "componentName": "ProjectModuleDetail",
-      "content": "ProjectModuleDetail\npart -> ReadPartDetail.read-part-detail\nsource -> ui-local.read-source\nhistory -> ui-local.read-part-history\nprojectId -> route.route-param\nloading -> ui-local.module-loading\nloadError -> ui-local.module-error\nprojects -> route /projects\nproject -> route /projects/:id\nparts -> route /projects/:id/parts\nmodules -> route /projects/:id/parts/modules\npagesTab -> route /projects/:id/parts/pages\ncomponentsTab -> route /projects/:id/parts/components\nfactoriesTab -> route /projects/:id/parts/factories\nmodulesTab -> route /projects/:id/parts/modules\nopenFactory -> route /projects/:id/parts/factories/:partid\nopenDataModule -> route /projects/:id/parts/modules/:partid\nopenDiff -> route /projects/:id/diff/:commit\nopenScreenshot -> route /projects/:id/screenshots/:version\nStates: populated, empty, loading, error, long, disabled, offline, pending approval",
+      "content": "ProjectModuleDetail\npart -> ReadPartDetail.read-part-detail\nsource -> ui-local.read-source\nhistory -> ui-local.read-part-history\nprojectId -> route.route-param\nloading -> ui-local.module-loading\nloadError -> ui-local.module-error\nprojects -> route /projects\nproject -> route /projects/:id\nparts -> route /projects/:id/parts\nmodules -> route /projects/:id/parts/modules\npagesTab -> route /projects/:id/parts/pages\ncomponentsTab -> route /projects/:id/parts/components\nfactoriesTab -> route /projects/:id/parts/factories\nmodulesTab -> route /projects/:id/parts/modules\nStates: populated, empty, loading, error, sourceRefused, long, disabled, offline, pending approval",
       "id": "ProjectModuleDetail",
       "sharedDependencies": [
         "PageHeading"
@@ -165,7 +165,7 @@
         "kind": "route",
         "selector": "section[aria-labelledby=\"used-by-factories-h\"] li a",
         "label": "Open factory",
-        "component": "src/pages/ProjectModuleDetail.svelte",
+        "component": "packages/reports/src/built/components/LinkedPartList.svelte",
         "prop": "openFactory",
         "factory": "route",
         "step": "/projects/:id/parts/factories/:partid",
@@ -179,7 +179,7 @@
         "kind": "route",
         "selector": "section[aria-labelledby=\"data-sources-h\"] li a",
         "label": "Open source module",
-        "component": "src/pages/ProjectModuleDetail.svelte",
+        "component": "packages/reports/src/built/components/LinkedPartList.svelte",
         "prop": "openDataModule",
         "factory": "route",
         "step": "/projects/:id/parts/modules/:partid",
@@ -193,7 +193,7 @@
         "kind": "route",
         "selector": "a[data-kind=\"diff\"]",
         "label": "Diff",
-        "component": "src/pages/ProjectModuleDetail.svelte",
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
         "prop": "openDiff",
         "factory": "route",
         "step": "/projects/:id/diff/:commit",
@@ -207,7 +207,7 @@
         "kind": "route",
         "selector": "a[data-kind=\"screenshot\"]",
         "label": "Screenshot",
-        "component": "src/pages/ProjectModuleDetail.svelte",
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
         "prop": "openScreenshot",
         "factory": "route",
         "step": "/projects/:id/screenshots/:version",
@@ -261,6 +261,20 @@
       },
       {
         "kind": "field",
+        "selector": "section[aria-labelledby=\"source-h\"] pre.scv-pre",
+        "label": "Locked SourceCodeView sub-part",
+        "component": "packages/reports/src/built/components/SourceCodeView.svelte",
+        "prop": "source",
+        "factory": "ui-local",
+        "step": "read-source",
+        "port": "source",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/read-source/read-source.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
         "selector": "section[aria-labelledby=\"history-h\"]",
         "label": "Changes over time (ReadPartHistory)",
         "component": "src/pages/ProjectModuleDetail.svelte",
@@ -268,6 +282,20 @@
         "factory": "ui-local",
         "step": "read-part-history",
         "port": "history",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/read-part-history/read-part-history.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "section[aria-labelledby=\"history-h\"] ol",
+        "label": "Locked ChangesOverTime sub-part",
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
+        "prop": "entries",
+        "factory": "ui-local",
+        "step": "read-part-history",
+        "port": "entries",
         "apiRequest": "local only",
         "module": "output/built-factories/ui-local/steps/read-part-history/read-part-history.ts",
         "moduleSha256": null,
@@ -331,10 +359,32 @@
         "missingFactories": []
       },
       {
+        "component": "packages/reports/src/built/components/LinkedPartList.svelte",
+        "actions": [],
+        "fields": [],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
+        "actions": [],
+        "fields": [
+          "entries -> ui-local.read-part-history"
+        ],
+        "missingFactories": []
+      },
+      {
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
           "title -> ReadPartDetail.read-part-detail"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/SourceCodeView.svelte",
+        "actions": [],
+        "fields": [
+          "source -> ui-local.read-source"
         ],
         "missingFactories": []
       }
@@ -4169,18 +4219,18 @@
     "design": [
       {
         "viewport": "desktop",
-        "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/modules\">Modules</a><span>/</span><span class=\"current\" aria-current=\"page\">TasksData</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\" class=\"active\" aria-current=\"page\">Modules</a></nav><h1>TasksData</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"what-h\"><h2 id=\"what-h\">What it does</h2><p>Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner.</p></section><section class=\"card\" aria-labelledby=\"io-h\"><h2 id=\"io-h\">Inputs &amp; outputs</h2><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ownerId</code></td><td>string</td><td>Authenticated owner identity.</td></tr><tr><td><code>tasks</code></td><td>TaskSummary[]</td><td>Ordered task summaries.</td></tr></tbody></table></section><section class=\"card\" aria-labelledby=\"used-by-factories-h\"><h2 id=\"used-by-factories-h\">Used by factories</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadTasks\">ReadTasks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadOverviewStatus\">ReadOverviewStatus</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"data-sources-h\"><h2 id=\"data-sources-h\">Where its data comes from</h2><ul><li>hub_tasks (D1 table)</li><li><a href=\"/projects/proj-harness/parts/modules/module.sync-hub-tables\">SyncHubTablesData</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"source-h\"><h2 id=\"source-h\">Source code</h2><pre class=\"scv-pre\"><code>export async function listTasks(db, ownerId) { return []; }</code></pre></section><section class=\"card wide\" aria-labelledby=\"history-h\"><h2 id=\"history-h\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
-        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}\nmain *{box-sizing:border-box}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;gap:24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}\n.card{background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:20px 0 40px;}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
+        "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/modules\">Modules</a><span>/</span><span class=\"current\" aria-current=\"page\">OpenAsksData</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\" class=\"active\" aria-current=\"page\">Modules</a></nav><h1>OpenAsksData</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"what-h\"><h2 id=\"what-h\">What it does</h2><p>Provides typed, read-only queries for open asks and answer options over the encrypted Linked Mac device connection.</p></section><section class=\"card\" aria-labelledby=\"io-h\"><h2 id=\"io-h\">Inputs &amp; outputs</h2><div class=\"table-wrap\"><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>deviceSession</code></td><td>DeviceSession</td><td>Authenticated encrypted link to the owner Mac.</td></tr><tr><td><code>asks</code></td><td>OpenAskSummary[]</td><td>Ordered open questions awaiting review.</td></tr></tbody></table></div></section><section class=\"card\" aria-labelledby=\"used-by-factories-h\"><h2 id=\"used-by-factories-h\">Used by factories</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadOpenAsks\">ReadOpenAsks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadTasksBoard\">ReadTasksBoard</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"data-sources-h\"><h2 id=\"data-sources-h\">Where its data comes from</h2><ul><li>Linked Mac (encrypted)</li><li><a href=\"/projects/proj-harness/parts/modules/module.device-connection-data\">DeviceConnectionData</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"source-h\"><h2 id=\"source-h\">Source code</h2><pre class=\"scv-pre\"><code>export async function readOpenAsks(link, projectId) { return link.request('homeOpenAsks', { projectId }); }</code></pre></section><section class=\"card wide\" aria-labelledby=\"history-h\"><h2 id=\"history-h\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
+        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26;overflow-x:hidden}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;width:100%;min-width:0;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;overflow-x:hidden}\nmain *{box-sizing:border-box;min-width:0}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;flex-wrap:wrap;gap:16px 24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26;overflow-wrap:anywhere}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26;overflow-wrap:anywhere}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:100%}\n.card{width:100%;max-width:100%;min-width:0;background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\n.table-wrap{width:100%;max-width:100%;overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top;overflow-wrap:anywhere}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none;overflow-wrap:anywhere}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;max-width:100%;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px 0 36px;}.card{padding:16px}}\n@media(max-width:480px){table,thead,tbody,tr,td{display:block;width:100%}thead{display:none}tr{padding:8px 0;border-bottom:1px solid #d5d9de}td{border:0;padding:2px 0}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
       },
       {
         "viewport": "tablet",
-        "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/modules\">Modules</a><span>/</span><span class=\"current\" aria-current=\"page\">TasksData</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\" class=\"active\" aria-current=\"page\">Modules</a></nav><h1>TasksData</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"what-h\"><h2 id=\"what-h\">What it does</h2><p>Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner.</p></section><section class=\"card\" aria-labelledby=\"io-h\"><h2 id=\"io-h\">Inputs &amp; outputs</h2><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ownerId</code></td><td>string</td><td>Authenticated owner identity.</td></tr><tr><td><code>tasks</code></td><td>TaskSummary[]</td><td>Ordered task summaries.</td></tr></tbody></table></section><section class=\"card\" aria-labelledby=\"used-by-factories-h\"><h2 id=\"used-by-factories-h\">Used by factories</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadTasks\">ReadTasks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadOverviewStatus\">ReadOverviewStatus</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"data-sources-h\"><h2 id=\"data-sources-h\">Where its data comes from</h2><ul><li>hub_tasks (D1 table)</li><li><a href=\"/projects/proj-harness/parts/modules/module.sync-hub-tables\">SyncHubTablesData</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"source-h\"><h2 id=\"source-h\">Source code</h2><pre class=\"scv-pre\"><code>export async function listTasks(db, ownerId) { return []; }</code></pre></section><section class=\"card wide\" aria-labelledby=\"history-h\"><h2 id=\"history-h\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
-        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}\nmain *{box-sizing:border-box}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;gap:24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}\n.card{background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:20px 0 40px;}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
+        "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/modules\">Modules</a><span>/</span><span class=\"current\" aria-current=\"page\">OpenAsksData</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\" class=\"active\" aria-current=\"page\">Modules</a></nav><h1>OpenAsksData</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"what-h\"><h2 id=\"what-h\">What it does</h2><p>Provides typed, read-only queries for open asks and answer options over the encrypted Linked Mac device connection.</p></section><section class=\"card\" aria-labelledby=\"io-h\"><h2 id=\"io-h\">Inputs &amp; outputs</h2><div class=\"table-wrap\"><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>deviceSession</code></td><td>DeviceSession</td><td>Authenticated encrypted link to the owner Mac.</td></tr><tr><td><code>asks</code></td><td>OpenAskSummary[]</td><td>Ordered open questions awaiting review.</td></tr></tbody></table></div></section><section class=\"card\" aria-labelledby=\"used-by-factories-h\"><h2 id=\"used-by-factories-h\">Used by factories</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadOpenAsks\">ReadOpenAsks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadTasksBoard\">ReadTasksBoard</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"data-sources-h\"><h2 id=\"data-sources-h\">Where its data comes from</h2><ul><li>Linked Mac (encrypted)</li><li><a href=\"/projects/proj-harness/parts/modules/module.device-connection-data\">DeviceConnectionData</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"source-h\"><h2 id=\"source-h\">Source code</h2><pre class=\"scv-pre\"><code>export async function readOpenAsks(link, projectId) { return link.request('homeOpenAsks', { projectId }); }</code></pre></section><section class=\"card wide\" aria-labelledby=\"history-h\"><h2 id=\"history-h\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
+        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26;overflow-x:hidden}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;width:100%;min-width:0;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;overflow-x:hidden}\nmain *{box-sizing:border-box;min-width:0}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;flex-wrap:wrap;gap:16px 24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26;overflow-wrap:anywhere}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26;overflow-wrap:anywhere}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:100%}\n.card{width:100%;max-width:100%;min-width:0;background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\n.table-wrap{width:100%;max-width:100%;overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top;overflow-wrap:anywhere}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none;overflow-wrap:anywhere}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;max-width:100%;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px 0 36px;}.card{padding:16px}}\n@media(max-width:480px){table,thead,tbody,tr,td{display:block;width:100%}thead{display:none}tr{padding:8px 0;border-bottom:1px solid #d5d9de}td{border:0;padding:2px 0}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
       },
       {
         "viewport": "phone",
-        "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/modules\">Modules</a><span>/</span><span class=\"current\" aria-current=\"page\">TasksData</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\" class=\"active\" aria-current=\"page\">Modules</a></nav><h1>TasksData</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"what-h\"><h2 id=\"what-h\">What it does</h2><p>Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner.</p></section><section class=\"card\" aria-labelledby=\"io-h\"><h2 id=\"io-h\">Inputs &amp; outputs</h2><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>ownerId</code></td><td>string</td><td>Authenticated owner identity.</td></tr><tr><td><code>tasks</code></td><td>TaskSummary[]</td><td>Ordered task summaries.</td></tr></tbody></table></section><section class=\"card\" aria-labelledby=\"used-by-factories-h\"><h2 id=\"used-by-factories-h\">Used by factories</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadTasks\">ReadTasks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadOverviewStatus\">ReadOverviewStatus</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"data-sources-h\"><h2 id=\"data-sources-h\">Where its data comes from</h2><ul><li>hub_tasks (D1 table)</li><li><a href=\"/projects/proj-harness/parts/modules/module.sync-hub-tables\">SyncHubTablesData</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"source-h\"><h2 id=\"source-h\">Source code</h2><pre class=\"scv-pre\"><code>export async function listTasks(db, ownerId) { return []; }</code></pre></section><section class=\"card wide\" aria-labelledby=\"history-h\"><h2 id=\"history-h\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
-        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}\nmain *{box-sizing:border-box}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;gap:24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}\n.card{background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:20px 0 40px;}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
+        "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/modules\">Modules</a><span>/</span><span class=\"current\" aria-current=\"page\">OpenAsksData</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\" class=\"active\" aria-current=\"page\">Modules</a></nav><h1>OpenAsksData</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"what-h\"><h2 id=\"what-h\">What it does</h2><p>Provides typed, read-only queries for open asks and answer options over the encrypted Linked Mac device connection.</p></section><section class=\"card\" aria-labelledby=\"io-h\"><h2 id=\"io-h\">Inputs &amp; outputs</h2><div class=\"table-wrap\"><table><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>deviceSession</code></td><td>DeviceSession</td><td>Authenticated encrypted link to the owner Mac.</td></tr><tr><td><code>asks</code></td><td>OpenAskSummary[]</td><td>Ordered open questions awaiting review.</td></tr></tbody></table></div></section><section class=\"card\" aria-labelledby=\"used-by-factories-h\"><h2 id=\"used-by-factories-h\">Used by factories</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadOpenAsks\">ReadOpenAsks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadTasksBoard\">ReadTasksBoard</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"data-sources-h\"><h2 id=\"data-sources-h\">Where its data comes from</h2><ul><li>Linked Mac (encrypted)</li><li><a href=\"/projects/proj-harness/parts/modules/module.device-connection-data\">DeviceConnectionData</a></li></ul></section><section class=\"card wide\" aria-labelledby=\"source-h\"><h2 id=\"source-h\">Source code</h2><pre class=\"scv-pre\"><code>export async function readOpenAsks(link, projectId) { return link.request('homeOpenAsks', { projectId }); }</code></pre></section><section class=\"card wide\" aria-labelledby=\"history-h\"><h2 id=\"history-h\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
+        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26;overflow-x:hidden}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;width:100%;min-width:0;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;overflow-x:hidden}\nmain *{box-sizing:border-box;min-width:0}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;flex-wrap:wrap;gap:16px 24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26;overflow-wrap:anywhere}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26;overflow-wrap:anywhere}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:100%}\n.card{width:100%;max-width:100%;min-width:0;background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\n.table-wrap{width:100%;max-width:100%;overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top;overflow-wrap:anywhere}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none;overflow-wrap:anywhere}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;max-width:100%;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px 0 36px;}.card{padding:16px}}\n@media(max-width:480px){table,thead,tbody,tr,td{display:block;width:100%}thead{display:none}tr{padding:8px 0;border-bottom:1px solid #d5d9de}td{border:0;padding:2px 0}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
       }
     ],
     "slotMaps": [
@@ -4258,46 +4308,97 @@
         "shows": "Breadcrumb using part.projectName (never projectId), Modules tab active, PageHeading title, What it does, Inputs/Outputs, clickable Factory links, Data sources, Read-only Source code, and Changes over time",
         "fixtureProps": {
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "TasksData"
+            "title": "OpenAsksData"
+          },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": [
+              {
+                "id": "hist-1",
+                "date": "2026-12-14T09:15:00.000Z",
+                "version": "v13",
+                "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+                "whatChanged": "Added factory callout links and split component usage by direction.",
+                "kind": "commit",
+                "diffUrl": "/projects/proj-harness/diff/0a2ee4a84aa",
+                "screenshotUrl": "/part-previews/sample-page-full.webp"
+              },
+              {
+                "id": "hist-2",
+                "date": "2026-12-13T18:40:00.000Z",
+                "version": "v12",
+                "commit": "f3a24d5821311223344556677889900aabbccdd2",
+                "whatChanged": "Approved light-theme layout and capture gallery strip.",
+                "kind": "plan",
+                "diffUrl": null,
+                "screenshotUrl": "/part-previews/sample-card-full.webp"
+              },
+              {
+                "id": "hist-3",
+                "date": "2026-12-12T14:05:00.000Z",
+                "version": "v11",
+                "commit": "5062762fba511223344556677889900aabbccdd3",
+                "whatChanged": "Verified build receipt across desktop, tablet, and phone.",
+                "kind": "receipt",
+                "diffUrl": "/projects/proj-harness/diff/5062762fba5",
+                "screenshotUrl": null
+              }
+            ]
+          },
+          "packages/reports/src/built/components/SourceCodeView.svelte": {
+            "source": {
+              "partId": "module.open-asks-data",
+              "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+              "path": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+              "files": [
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
+              ],
+              "text": "export interface OpenAskSummary {\n\titemId: string;\n\ttitle: string;\n\tquestion: string;\n}\n\nexport async function readOpenAsks(link: DeviceLink, projectId: string): Promise<OpenAskSummary[]> {\n\tconst rows = await link.request('homeOpenAsks', { projectId });\n\treturn rows.asks;\n}",
+              "language": "typescript",
+              "lineCount": 10,
+              "bytes": 298,
+              "readOnly": true
+            }
           },
           "src/pages/ProjectModuleDetail.svelte": {
             "projectId": "proj-harness",
             "part": {
-              "id": "module.tasks-data",
-              "title": "TasksData",
+              "id": "module.open-asks-data",
+              "title": "OpenAsksData",
               "projectName": "Harness",
               "kind": "module",
-              "summary": "Reads owner-scoped project tasks and task details from D1.",
-              "responsibility": "Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner.",
+              "summary": "Reads open questions for the signed-in owner over the encrypted Linked Mac connection.",
+              "responsibility": "Provides typed, read-only queries for open asks and answer options over the encrypted Linked Mac device connection.",
               "verification": "verified",
               "verificationNote": "Unit and boundary checks passed at pinned commit.",
               "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
               "inputs": [
                 {
-                  "name": "db",
-                  "type": "D1Database",
+                  "name": "deviceSession",
+                  "type": "DeviceSession",
                   "required": true,
-                  "description": "Bound D1 database handle."
+                  "description": "Authenticated encrypted link to the owner Mac."
                 },
                 {
-                  "name": "ownerId",
+                  "name": "projectId",
                   "type": "string",
                   "required": true,
-                  "description": "Authenticated owner identity from session."
+                  "description": "Project identifier scoped to the caller."
                 }
               ],
               "outputs": [
                 {
-                  "name": "tasks",
-                  "type": "TaskSummary[]",
+                  "name": "asks",
+                  "type": "OpenAskSummary[]",
                   "required": true,
-                  "description": "Ordered task summaries for the owner."
+                  "description": "Ordered open questions awaiting review."
                 },
                 {
                   "name": "nextCursor",
                   "type": "string | null",
                   "required": false,
-                  "description": "Pagination cursor when more rows exist."
+                  "description": "Pagination cursor when more items exist."
                 }
               ],
               "errors": [
@@ -4310,47 +4411,47 @@
               ],
               "usedByFactories": [
                 {
-                  "id": "ReadTasks",
-                  "title": "ReadTasks",
+                  "id": "ReadOpenAsks",
+                  "title": "ReadOpenAsks",
                   "kind": "factories"
                 },
                 {
-                  "id": "ReadOverviewStatus",
-                  "title": "ReadOverviewStatus",
+                  "id": "ReadTasksBoard",
+                  "title": "ReadTasksBoard",
                   "kind": "factories"
                 }
               ],
               "dataSources": [
                 {
-                  "id": "d1.hub_tasks",
-                  "title": "hub_tasks (D1 table)",
-                  "kind": "database",
-                  "sourceType": "D1 table"
+                  "id": "source.linked-mac",
+                  "title": "Linked Mac (encrypted)",
+                  "kind": "device-connection",
+                  "sourceType": "Device connection"
                 },
                 {
-                  "id": "module.sync-hub-tables",
-                  "title": "SyncHubTablesData",
+                  "id": "module.device-connection-data",
+                  "title": "DeviceConnectionData",
                   "kind": "modules",
                   "sourceType": "Module"
                 }
               ],
               "sourceFiles": [
-                "packages/hub/src/lib/data/TasksData.ts",
-                "packages/hub/src/lib/data/TasksData.types.ts"
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
               ]
             },
             "source": {
-              "partId": "module.tasks-data",
+              "partId": "module.open-asks-data",
               "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
-              "path": "packages/hub/src/lib/data/TasksData.ts",
+              "path": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
               "files": [
-                "packages/hub/src/lib/data/TasksData.ts",
-                "packages/hub/src/lib/data/TasksData.types.ts"
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
               ],
-              "text": "export interface TaskSummary {\n\tid: string;\n\ttitle: string;\n\tstatus: 'active' | 'blocked' | 'done';\n}\n\nexport async function listTasks(db: D1Database, ownerId: string): Promise<TaskSummary[]> {\n\tconst rows = await db.prepare('SELECT id, title, status FROM hub_tasks WHERE owner_id = ?').bind(ownerId).all();\n\treturn rows.results as TaskSummary[];\n}",
+              "text": "export interface OpenAskSummary {\n\titemId: string;\n\ttitle: string;\n\tquestion: string;\n}\n\nexport async function readOpenAsks(link: DeviceLink, projectId: string): Promise<OpenAskSummary[]> {\n\tconst rows = await link.request('homeOpenAsks', { projectId });\n\treturn rows.asks;\n}",
               "language": "typescript",
               "lineCount": 10,
-              "bytes": 342,
+              "bytes": 298,
               "readOnly": true
             },
             "history": [
@@ -4398,6 +4499,13 @@
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Module not found"
           },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": []
+          },
+          "packages/reports/src/built/components/SourceCodeView.svelte": {
+            "source": null
+          },
           "src/pages/ProjectModuleDetail.svelte": {
             "projectId": "proj-harness",
             "part": null,
@@ -4415,6 +4523,13 @@
         "fixtureProps": {
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Loading module"
+          },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": []
+          },
+          "packages/reports/src/built/components/SourceCodeView.svelte": {
+            "source": null
           },
           "src/pages/ProjectModuleDetail.svelte": {
             "projectId": "proj-harness",
@@ -4434,6 +4549,13 @@
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Module unavailable"
           },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": []
+          },
+          "packages/reports/src/built/components/SourceCodeView.svelte": {
+            "source": null
+          },
           "src/pages/ProjectModuleDetail.svelte": {
             "projectId": "proj-harness",
             "part": null,
@@ -4445,37 +4567,251 @@
         }
       },
       {
-        "name": "long",
-        "when": "Long responsibility, 5 factories, long source lines, and history",
-        "shows": "All sections wrap cleanly and source scrolls only inside pre.scv-pre with zero overflow at 390px phone",
+        "name": "sourceRefused",
+        "when": "Requested source file is not in this module registry list or is refused by policy at the pinned commit",
+        "shows": "Module metadata stays visible while SourceCodeView shows \"This file cannot be shown.\" with zero code block",
         "fixtureProps": {
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "HubExplorerPartsProjectionModule"
+            "title": "OpenAsksData"
+          },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": [
+              {
+                "id": "hist-1",
+                "date": "2026-12-14T09:15:00.000Z",
+                "version": "v13",
+                "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+                "whatChanged": "Added factory callout links and split component usage by direction.",
+                "kind": "commit",
+                "diffUrl": "/projects/proj-harness/diff/0a2ee4a84aa",
+                "screenshotUrl": "/part-previews/sample-page-full.webp"
+              },
+              {
+                "id": "hist-2",
+                "date": "2026-12-13T18:40:00.000Z",
+                "version": "v12",
+                "commit": "f3a24d5821311223344556677889900aabbccdd2",
+                "whatChanged": "Approved light-theme layout and capture gallery strip.",
+                "kind": "plan",
+                "diffUrl": null,
+                "screenshotUrl": "/part-previews/sample-card-full.webp"
+              },
+              {
+                "id": "hist-3",
+                "date": "2026-12-12T14:05:00.000Z",
+                "version": "v11",
+                "commit": "5062762fba511223344556677889900aabbccdd3",
+                "whatChanged": "Verified build receipt across desktop, tablet, and phone.",
+                "kind": "receipt",
+                "diffUrl": "/projects/proj-harness/diff/5062762fba5",
+                "screenshotUrl": null
+              }
+            ]
+          },
+          "packages/reports/src/built/components/SourceCodeView.svelte": {
+            "source": null
           },
           "src/pages/ProjectModuleDetail.svelte": {
             "projectId": "proj-harness",
             "part": {
-              "id": "module.tasks-data",
+              "id": "module.open-asks-data",
+              "title": "OpenAsksData",
+              "projectName": "Harness",
+              "kind": "module",
+              "summary": "Reads open questions for the signed-in owner over the encrypted Linked Mac connection.",
+              "responsibility": "Provides typed, read-only queries for open asks and answer options over the encrypted Linked Mac device connection.",
+              "verification": "verified",
+              "verificationNote": "Unit and boundary checks passed at pinned commit.",
+              "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+              "inputs": [
+                {
+                  "name": "deviceSession",
+                  "type": "DeviceSession",
+                  "required": true,
+                  "description": "Authenticated encrypted link to the owner Mac."
+                },
+                {
+                  "name": "projectId",
+                  "type": "string",
+                  "required": true,
+                  "description": "Project identifier scoped to the caller."
+                }
+              ],
+              "outputs": [
+                {
+                  "name": "asks",
+                  "type": "OpenAskSummary[]",
+                  "required": true,
+                  "description": "Ordered open questions awaiting review."
+                },
+                {
+                  "name": "nextCursor",
+                  "type": "string | null",
+                  "required": false,
+                  "description": "Pagination cursor when more items exist."
+                }
+              ],
+              "errors": [
+                {
+                  "name": "INVALID_INPUT",
+                  "type": "error",
+                  "required": null,
+                  "description": "Malformed cursor or out-of-range limit."
+                }
+              ],
+              "usedByFactories": [
+                {
+                  "id": "ReadOpenAsks",
+                  "title": "ReadOpenAsks",
+                  "kind": "factories"
+                },
+                {
+                  "id": "ReadTasksBoard",
+                  "title": "ReadTasksBoard",
+                  "kind": "factories"
+                }
+              ],
+              "dataSources": [
+                {
+                  "id": "source.linked-mac",
+                  "title": "Linked Mac (encrypted)",
+                  "kind": "device-connection",
+                  "sourceType": "Device connection"
+                },
+                {
+                  "id": "module.device-connection-data",
+                  "title": "DeviceConnectionData",
+                  "kind": "modules",
+                  "sourceType": "Module"
+                }
+              ],
+              "sourceFiles": [
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
+              ]
+            },
+            "source": null,
+            "history": [
+              {
+                "id": "hist-1",
+                "date": "2026-12-14T09:15:00.000Z",
+                "version": "v13",
+                "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+                "whatChanged": "Added factory callout links and split component usage by direction.",
+                "kind": "commit",
+                "diffUrl": "/projects/proj-harness/diff/0a2ee4a84aa",
+                "screenshotUrl": "/part-previews/sample-page-full.webp"
+              },
+              {
+                "id": "hist-2",
+                "date": "2026-12-13T18:40:00.000Z",
+                "version": "v12",
+                "commit": "f3a24d5821311223344556677889900aabbccdd2",
+                "whatChanged": "Approved light-theme layout and capture gallery strip.",
+                "kind": "plan",
+                "diffUrl": null,
+                "screenshotUrl": "/part-previews/sample-card-full.webp"
+              },
+              {
+                "id": "hist-3",
+                "date": "2026-12-12T14:05:00.000Z",
+                "version": "v11",
+                "commit": "5062762fba511223344556677889900aabbccdd3",
+                "whatChanged": "Verified build receipt across desktop, tablet, and phone.",
+                "kind": "receipt",
+                "diffUrl": "/projects/proj-harness/diff/5062762fba5",
+                "screenshotUrl": null
+              }
+            ],
+            "loading": false,
+            "loadError": "This file cannot be shown."
+          }
+        }
+      },
+      {
+        "name": "long",
+        "when": "Long responsibility, 5 factories, long source lines, and history",
+        "shows": "All cards fit cleanly at 390px and 320px (inputs/outputs table stacks or scrolls within itself); source scrolls only inside pre.scv-pre",
+        "fixtureProps": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "HubExplorerPartsProjectionModule"
+          },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": [
+              {
+                "id": "hist-1",
+                "date": "2026-12-14T09:15:00.000Z",
+                "version": "v13",
+                "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+                "whatChanged": "Added factory callout links and split component usage by direction.",
+                "kind": "commit",
+                "diffUrl": "/projects/proj-harness/diff/0a2ee4a84aa",
+                "screenshotUrl": "/part-previews/sample-page-full.webp"
+              },
+              {
+                "id": "hist-2",
+                "date": "2026-12-13T18:40:00.000Z",
+                "version": "v12",
+                "commit": "f3a24d5821311223344556677889900aabbccdd2",
+                "whatChanged": "Approved light-theme layout and capture gallery strip.",
+                "kind": "plan",
+                "diffUrl": null,
+                "screenshotUrl": "/part-previews/sample-card-full.webp"
+              },
+              {
+                "id": "hist-3",
+                "date": "2026-12-12T14:05:00.000Z",
+                "version": "v11",
+                "commit": "5062762fba511223344556677889900aabbccdd3",
+                "whatChanged": "Verified build receipt across desktop, tablet, and phone.",
+                "kind": "receipt",
+                "diffUrl": "/projects/proj-harness/diff/5062762fba5",
+                "screenshotUrl": null
+              }
+            ]
+          },
+          "packages/reports/src/built/components/SourceCodeView.svelte": {
+            "source": {
+              "partId": "module.open-asks-data",
+              "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+              "path": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+              "files": [
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
+              ],
+              "text": "export interface OpenAskSummary {\n\titemId: string;\n\ttitle: string;\n\tquestion: string;\n}\n\nexport async function readOpenAsks(link: DeviceLink, projectId: string): Promise<OpenAskSummary[]> {\n\tconst rows = await link.request('homeOpenAsks', { projectId });\n\treturn rows.asks;\n}",
+              "language": "typescript",
+              "lineCount": 10,
+              "bytes": 298,
+              "readOnly": true
+            }
+          },
+          "src/pages/ProjectModuleDetail.svelte": {
+            "projectId": "proj-harness",
+            "part": {
+              "id": "module.open-asks-data",
               "title": "HubExplorerPartsProjectionModule",
               "projectName": "Harness",
               "kind": "module",
-              "summary": "Reads owner-scoped project tasks and task details from D1.",
+              "summary": "Reads open questions for the signed-in owner over the encrypted Linked Mac connection.",
               "responsibility": "Projects every registered page, component, factory, and data module at the pinned commit into typed explorer DTOs, linking consumers by kind, split usage by direction, and factory data module dependencies without reading unpinned working-tree files.",
               "verification": "verified",
               "verificationNote": "Unit and boundary checks passed at pinned commit.",
               "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
               "inputs": [
                 {
-                  "name": "db",
-                  "type": "D1Database",
+                  "name": "deviceSession",
+                  "type": "DeviceSession",
                   "required": true,
-                  "description": "Bound D1 database handle."
+                  "description": "Authenticated encrypted link to the owner Mac."
                 },
                 {
-                  "name": "ownerId",
+                  "name": "projectId",
                   "type": "string",
                   "required": true,
-                  "description": "Authenticated owner identity from session."
+                  "description": "Project identifier scoped to the caller."
                 },
                 {
                   "name": "commit",
@@ -4492,16 +4828,16 @@
               ],
               "outputs": [
                 {
-                  "name": "tasks",
-                  "type": "TaskSummary[]",
+                  "name": "asks",
+                  "type": "OpenAskSummary[]",
                   "required": true,
-                  "description": "Ordered task summaries for the owner."
+                  "description": "Ordered open questions awaiting review."
                 },
                 {
                   "name": "nextCursor",
                   "type": "string | null",
                   "required": false,
-                  "description": "Pagination cursor when more rows exist."
+                  "description": "Pagination cursor when more items exist."
                 }
               ],
               "errors": [
@@ -4541,35 +4877,35 @@
               ],
               "dataSources": [
                 {
-                  "id": "d1.hub_tasks",
-                  "title": "hub_tasks (D1 table)",
-                  "kind": "database",
-                  "sourceType": "D1 table"
+                  "id": "source.linked-mac",
+                  "title": "Linked Mac (encrypted)",
+                  "kind": "device-connection",
+                  "sourceType": "Device connection"
                 },
                 {
-                  "id": "module.sync-hub-tables",
-                  "title": "SyncHubTablesData",
+                  "id": "module.device-connection-data",
+                  "title": "DeviceConnectionData",
                   "kind": "modules",
                   "sourceType": "Module"
                 }
               ],
               "sourceFiles": [
-                "packages/hub/src/lib/data/TasksData.ts",
-                "packages/hub/src/lib/data/TasksData.types.ts"
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
               ]
             },
             "source": {
-              "partId": "module.tasks-data",
+              "partId": "module.open-asks-data",
               "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
-              "path": "packages/hub/src/lib/data/TasksData.ts",
+              "path": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
               "files": [
-                "packages/hub/src/lib/data/TasksData.ts",
-                "packages/hub/src/lib/data/TasksData.types.ts"
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
               ],
-              "text": "export interface TaskSummary {\n\tid: string;\n\ttitle: string;\n\tstatus: 'active' | 'blocked' | 'done';\n}\n\nexport async function listTasks(db: D1Database, ownerId: string): Promise<TaskSummary[]> {\n\tconst rows = await db.prepare('SELECT id, title, status FROM hub_tasks WHERE owner_id = ?').bind(ownerId).all();\n\treturn rows.results as TaskSummary[];\n}",
+              "text": "export interface OpenAskSummary {\n\titemId: string;\n\ttitle: string;\n\tquestion: string;\n}\n\nexport async function readOpenAsks(link: DeviceLink, projectId: string): Promise<OpenAskSummary[]> {\n\tconst rows = await link.request('homeOpenAsks', { projectId });\n\treturn rows.asks;\n}",
               "language": "typescript",
               "lineCount": 10,
-              "bytes": 342,
+              "bytes": 298,
               "readOnly": true
             },
             "history": [
