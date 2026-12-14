@@ -348,14 +348,14 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 			component: pageComp,
 			containerSelector: 'main',
 			slots: [
-				{ selector: 'main h1', kind: 'title', label: 'Task title via <PageHeading title={title || "Task not found"} /> only (NEVER "Task details" and NEVER currentWork)', source: 'title', emptyText: 'Task not found' },
-				{ selector: 'main .ny-project-identity .ny-eyebrow', kind: 'label', label: 'Project name above h1 (never in PageHeading subtitle)', source: 'project' },
+				{ selector: 'main h1', kind: 'title', label: 'Task title via PageHeading only (never currentWork)', source: 'title', emptyText: 'Task not found' },
+				{ selector: 'main .ny-project-identity .ny-eyebrow', kind: 'label', label: 'Project eyebrow above h1', source: 'project' },
 				{ selector: 'main .ny-glyph', kind: 'preview', droppedReason: 'Omit 42px decorative glyph on TaskDetail; use clean text header with project eyebrow and status pill' },
-				{ selector: 'main .ny-status', kind: 'badge', label: 'Status pill beside heading (stacked under title at 390px)', source: 'status', formatter: 'capitalize' },
-				{ selector: 'main .ny-task-facts div strong', kind: 'meta', label: 'Agent (1-2 uppercase initials in avatar circle, full name beside it)', source: 'agent' },
+				{ selector: 'main .ny-status', kind: 'badge', label: 'Status pill beside heading (stacked at 390px)', source: 'status', formatter: 'capitalize' },
+				{ selector: 'main .ny-task-facts div strong', kind: 'meta', label: 'Agent (2-letter initials avatar + full name)', source: 'agent' },
 				{ selector: 'main .ny-task-start strong', kind: 'date', label: 'Started', source: 'startedAt', formatter: 'timeLabel' },
-				{ selector: 'main .ny-current-work h2', kind: 'body', label: 'Current work inside detail card ONLY (NEVER as page h1 title)', source: 'currentWork' },
-				{ selector: 'main .ny-latest-note p', kind: 'body', label: 'Latest note (with explicit "Latest note" label above it)', source: 'latestNote' },
+				{ selector: 'main .ny-current-work h2', kind: 'body', label: 'Current work in card only (never h1 title)', source: 'currentWork' },
+				{ selector: 'main .ny-latest-note p', kind: 'body', label: 'Latest note (with "Latest note" label above)', source: 'latestNote' },
 				{ selector: 'a#pg-tasks', kind: 'button', label: 'Back link to /tasks', source: 'fixed:Tasks' },
 				{ selector: 'button#pg-open-chat', kind: 'button', label: 'Open chat (gold token pair)', source: 'fixed:Open chat' }
 			]

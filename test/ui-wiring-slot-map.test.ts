@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	componentSlotMapSchema,
 	deriveComponentSlotMaps,
 	slotMapIssues,
 	slotMapPromptSection
@@ -215,6 +216,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(tdMaps[0].slots.find((s) => s.selector === 'main h1')).toMatchObject({ source: 'title', emptyText: 'Task not found' });
 		expect(tdMaps[0].slots.find((s) => s.selector === 'main .ny-glyph')?.droppedReason).toContain('42px');
 		expect(tdMaps[0].slots.find((s) => s.source === 'latestNote')?.label).toContain('Latest note');
+		expect(componentSlotMapSchema.safeParse(tdMaps[0]).success).toBe(true);
 		expect(slotMapIssues(tdMaps, design)).toEqual([]);
 	});
 
