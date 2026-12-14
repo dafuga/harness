@@ -5,6 +5,7 @@ export interface HubShellNavItem {
 	id:
 		| 'home'
 		| 'tasks'
+		| 'needs-you'
 		| 'reminders'
 		| 'agents'
 		| 'projects'

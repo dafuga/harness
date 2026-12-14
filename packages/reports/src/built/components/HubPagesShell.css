@@ -109,3 +109,13 @@
 	font-size: 13px;
 	overflow: hidden;
 }
+
+.hub-shell .topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.hub-shell :is(.brand, .scope-btn, .acct-btn, .nav-item, .chief-btn, .topbar-actions button) {
+	min-width: 44px;
+	min-height: 44px;
+}
