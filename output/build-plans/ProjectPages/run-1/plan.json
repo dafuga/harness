@@ -2980,7 +2980,7 @@
                 "projectName": "Example Project",
                 "route": "/projects/example-project/parts/pages/overview-page",
                 "preview": {
-                  "thumbUrl": "/part-previews/0ef00d0a29d1-thumb.webp",
+                  "thumbUrl": "/part-previews/sample-page-thumb.webp",
                   "scenario": "populated",
                   "state": "populated",
                   "viewport": "desktop"
@@ -3003,7 +3003,7 @@
                 "projectName": "Example Project",
                 "route": "/projects/example-project/parts/pages/projects-list-page",
                 "preview": {
-                  "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp",
+                  "thumbUrl": "/part-previews/sample-page-thumb.webp",
                   "scenario": "populated",
                   "state": "populated",
                   "viewport": "desktop"
@@ -3040,7 +3040,7 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "parts2[0].projectName",
             "emptyText": "Project"
           }
