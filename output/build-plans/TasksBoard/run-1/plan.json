@@ -2831,17 +2831,31 @@
     "states": [
       {
         "name": "populated",
-        "when": "Default board with 4 columns (Needs you, In progress, Blocked 770, Done · 7d 550; 6 cards + Show 20 more)",
-        "shows": "4 columns reusing TaskCard (2x2 tablet, tabs phone), Recommended first, >4 as 3+More, Other/reply, no form in card, >=96px bottom clearance",
+        "when": "Default board with 5 columns (Needs you, To do, In progress, Blocked 770, Done · 7d 550; 6 cards + Show 20 more)",
+        "shows": "5 columns (3-5 flexible: side by side desktop, 2/row tablet, scrollable tabs phone), Chief of Staff ask in Needs you, answered card in In progress, plain Blocked reasons, >=96px bottom clearance",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
+              {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
               {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -2855,14 +2869,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -2876,7 +2890,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -2940,8 +2954,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -3002,8 +3017,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -3059,6 +3075,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -3067,7 +3105,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -3089,14 +3127,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -3110,7 +3148,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -3190,18 +3228,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -3220,7 +3259,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -3249,11 +3288,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -3267,14 +3320,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -3288,7 +3341,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -3352,8 +3405,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -3414,8 +3468,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -3471,6 +3526,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -3479,7 +3556,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -3518,18 +3595,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -3548,7 +3626,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -3577,11 +3655,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -3595,14 +3687,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -3616,7 +3708,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -3680,8 +3772,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -3742,8 +3835,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -3799,6 +3893,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -3807,7 +3923,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -3829,14 +3945,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -3850,7 +3966,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -3931,18 +4047,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -3961,7 +4078,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -3990,11 +4107,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -4008,14 +4139,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -4029,7 +4160,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -4093,8 +4224,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -4155,8 +4287,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -4212,6 +4345,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -4220,7 +4375,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -4242,14 +4397,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -4263,7 +4418,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -4351,18 +4506,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -4381,7 +4537,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -4410,11 +4566,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -4428,14 +4598,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -4449,7 +4619,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -4513,8 +4683,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -4575,8 +4746,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -4632,6 +4804,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -4640,7 +4834,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -4662,14 +4856,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -4683,7 +4877,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -4771,18 +4965,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -4801,7 +4996,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -4843,11 +5038,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -4861,14 +5070,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -4882,7 +5091,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -4946,8 +5155,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -5008,8 +5218,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -5065,6 +5276,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -5073,7 +5306,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -5095,14 +5328,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -5116,7 +5349,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -5201,18 +5434,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -5231,7 +5465,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -5260,11 +5494,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -5278,14 +5526,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -5299,7 +5547,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -5363,8 +5611,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -5425,8 +5674,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -5482,6 +5732,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -5490,7 +5762,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -5512,14 +5784,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -5533,7 +5805,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -5618,18 +5890,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -5648,7 +5921,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -5677,11 +5950,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -5695,14 +5982,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -5716,7 +6003,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -5780,8 +6067,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -5842,8 +6130,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -5899,6 +6188,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -5907,7 +6218,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -5929,14 +6240,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -5950,7 +6261,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -6036,18 +6347,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -6066,7 +6378,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -6095,11 +6407,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -6113,14 +6439,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -6134,7 +6460,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -6249,6 +6575,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -6257,7 +6605,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -6279,14 +6627,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -6300,7 +6648,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -6380,11 +6728,11 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-deploy-3",
@@ -6453,11 +6801,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -6471,14 +6833,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -6492,7 +6854,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -6607,6 +6969,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -6615,7 +6999,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -6637,14 +7021,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -6658,7 +7042,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -6738,11 +7122,11 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-3:ask-review-4",
@@ -6811,11 +7195,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -6829,14 +7227,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -6850,7 +7248,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -6914,8 +7312,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -6976,8 +7375,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -7033,6 +7433,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -7041,7 +7463,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -7063,14 +7485,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -7084,7 +7506,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -7164,18 +7586,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -7194,7 +7617,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -7231,11 +7654,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -7249,14 +7686,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -7270,7 +7707,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -7334,8 +7771,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -7396,8 +7834,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -7453,6 +7892,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -7461,7 +7922,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -7483,14 +7944,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -7504,7 +7965,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -7584,18 +8045,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -7614,7 +8076,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -7659,11 +8121,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -7677,14 +8153,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -7698,7 +8174,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -7762,8 +8238,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -7824,8 +8301,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -7881,6 +8359,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -7889,7 +8389,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -7911,14 +8411,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -7932,7 +8432,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -8012,18 +8512,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -8042,7 +8543,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -8095,11 +8596,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -8113,14 +8628,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -8134,7 +8649,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -8203,6 +8718,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -8211,7 +8748,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -8233,14 +8770,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -8254,7 +8791,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -8334,18 +8871,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -8364,7 +8902,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -8397,6 +8935,13 @@
               {
                 "id": "needs-you",
                 "label": "Needs you",
+                "items": [],
+                "total": 0,
+                "status": "ready"
+              },
+              {
+                "id": "todo",
+                "label": "To do",
                 "items": [],
                 "total": 0,
                 "status": "ready"
@@ -8436,14 +8981,15 @@
               "project": "Harness Hub",
               "title": "Check tablet layout",
               "status": "running",
-              "detail": "Alex Rivera"
+              "detail": "Alex Rivera · Answered, back in progress"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -8462,7 +9008,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -8500,6 +9046,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -8508,7 +9076,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -8530,14 +9098,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -8551,7 +9119,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -8635,14 +9203,15 @@
               "project": "Harness Hub",
               "title": "Check tablet layout",
               "status": "running",
-              "detail": "Alex Rivera"
+              "detail": "Alex Rivera · Answered, back in progress"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -8661,7 +9230,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -8699,6 +9268,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -8707,7 +9298,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -8729,14 +9320,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -8750,7 +9341,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -8834,14 +9425,15 @@
               "project": "Harness Hub",
               "title": "Check tablet layout",
               "status": "running",
-              "detail": "Alex Rivera"
+              "detail": "Alex Rivera · Answered, back in progress"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -8860,7 +9452,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -8902,11 +9494,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -8920,14 +9526,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -8941,7 +9547,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -9005,8 +9611,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -9067,8 +9674,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -9124,6 +9732,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -9132,7 +9762,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -9154,14 +9784,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -9175,7 +9805,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -9255,18 +9885,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -9285,7 +9916,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -9328,11 +9959,25 @@
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
               {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
+              {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -9346,14 +9991,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -9367,7 +10012,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -9431,8 +10076,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -9493,8 +10139,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -9550,6 +10197,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -9558,7 +10227,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -9580,14 +10249,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -9601,7 +10270,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -9681,18 +10350,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -9711,7 +10381,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
@@ -9734,17 +10404,31 @@
       },
       {
         "name": "phoneTabs",
-        "when": "Phone viewport (390px) shows 4 column tabs with counts and user taps In progress",
-        "shows": "Switches visible column with zero horizontal scroll",
+        "when": "Phone viewport (390px) shows 5 horizontally scrollable column tabs with counts and user taps To do",
+        "shows": "Switches visible column with sideways-scrolling tab bar and zero page-level horizontal scroll",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
+              {
+                "id": "t-todo-1",
+                "project": "Harness Hub",
+                "title": "Review mobile tabbar spacing",
+                "status": "queued",
+                "detail": "Queued"
+              },
+              {
+                "id": "t-todo-2",
+                "project": "Calendar",
+                "title": "Archive old recurring drafts",
+                "status": "parked",
+                "detail": "Parked"
+              },
               {
                 "id": "t-prog-1",
                 "project": "Harness Hub",
                 "title": "Check tablet layout",
                 "status": "running",
-                "detail": "Alex Rivera"
+                "detail": "Alex Rivera · Answered, back in progress"
               },
               {
                 "id": "t-prog-2",
@@ -9758,14 +10442,14 @@
                 "project": "Bridge",
                 "title": "Restore workspace bridge",
                 "status": "blocked",
-                "detail": "Waiting on host"
+                "detail": "Waiting on host reconnect"
               },
               {
                 "id": "t-blk-2",
                 "project": "Relay",
                 "title": "Refresh tunnel certificate",
                 "status": "blocked",
-                "detail": "Needs renewal"
+                "detail": "Chief of Staff is checking a question"
               },
               {
                 "id": "t-blk-3",
@@ -9779,7 +10463,7 @@
                 "project": "Vault",
                 "title": "Rotate signing key",
                 "status": "blocked",
-                "detail": "Waiting on approval"
+                "detail": "Waiting on phone approval"
               },
               {
                 "id": "t-blk-5",
@@ -9843,8 +10527,9 @@
                 "id": "agent-1:ask-rollout-1",
                 "itemId": "ask-rollout-1",
                 "agentId": "agent-1",
+                "owner": "Chief of Staff",
                 "title": "Release rollout order",
-                "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                 "confirm": null,
                 "options": [
                   {
@@ -9905,8 +10590,9 @@
                     "id": "agent-1:ask-rollout-1",
                     "itemId": "ask-rollout-1",
                     "agentId": "agent-1",
+                    "owner": "Chief of Staff",
                     "title": "Release rollout order",
-                    "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+                    "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
                     "confirm": null,
                     "options": [
                       {
@@ -9962,6 +10648,28 @@
                 "status": "ready"
               },
               {
+                "id": "todo",
+                "label": "To do",
+                "items": [
+                  {
+                    "id": "t-todo-1",
+                    "project": "Harness Hub",
+                    "title": "Review mobile tabbar spacing",
+                    "status": "queued",
+                    "detail": "Queued"
+                  },
+                  {
+                    "id": "t-todo-2",
+                    "project": "Calendar",
+                    "title": "Archive old recurring drafts",
+                    "status": "parked",
+                    "detail": "Parked"
+                  }
+                ],
+                "total": 2,
+                "status": "ready"
+              },
+              {
                 "id": "in-progress",
                 "label": "In progress",
                 "items": [
@@ -9970,7 +10678,7 @@
                     "project": "Harness Hub",
                     "title": "Check tablet layout",
                     "status": "running",
-                    "detail": "Alex Rivera"
+                    "detail": "Alex Rivera · Answered, back in progress"
                   },
                   {
                     "id": "t-prog-2",
@@ -9992,14 +10700,14 @@
                     "project": "Bridge",
                     "title": "Restore workspace bridge",
                     "status": "blocked",
-                    "detail": "Waiting on host"
+                    "detail": "Waiting on host reconnect"
                   },
                   {
                     "id": "t-blk-2",
                     "project": "Relay",
                     "title": "Refresh tunnel certificate",
                     "status": "blocked",
-                    "detail": "Needs renewal"
+                    "detail": "Chief of Staff is checking a question"
                   },
                   {
                     "id": "t-blk-3",
@@ -10013,7 +10721,7 @@
                     "project": "Vault",
                     "title": "Rotate signing key",
                     "status": "blocked",
-                    "detail": "Waiting on approval"
+                    "detail": "Waiting on phone approval"
                   },
                   {
                     "id": "t-blk-5",
@@ -10093,18 +10801,19 @@
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "t-prog-1",
+              "id": "t-todo-1",
               "project": "Harness Hub",
-              "title": "Check tablet layout",
-              "status": "running",
-              "detail": "Alex Rivera"
+              "title": "Review mobile tabbar spacing",
+              "status": "queued",
+              "detail": "Queued"
             },
             "ask": {
               "id": "agent-1:ask-rollout-1",
               "itemId": "ask-rollout-1",
               "agentId": "agent-1",
+              "owner": "Chief of Staff",
               "title": "Release rollout order",
-              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
               "confirm": null,
               "options": [
                 {
@@ -10123,7 +10832,7 @@
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "question": "Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes",
             "options": [
               {
                 "label": "Ship canary first",
