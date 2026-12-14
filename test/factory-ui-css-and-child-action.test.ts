@@ -56,8 +56,10 @@ describe('declaration-level component CSS checks (ChiefOfStaffWidget 021612) and
 		expect(r0.some((i) => i.includes('redefines shared app tokens'))).toBe(true);
 		expect(r0.some((i) => i.includes('page-level max-width'))).toBe(false);
 
-		expect(verifyUi(plan, JSON.stringify({ files: [{ path: compPath, content: loadRound(1) }] }))).toEqual([]);
-		expect(verifyUi(plan, JSON.stringify({ files: [{ path: compPath, content: loadRound(2) }] }))).toEqual([]);
+		const r1 = verifyUi(plan, JSON.stringify({ files: [{ path: compPath, content: loadRound(1) }] }));
+		const r2 = verifyUi(plan, JSON.stringify({ files: [{ path: compPath, content: loadRound(2) }] }));
+		expect(r1.some((i) => i.includes('page-level max-width') || i.includes('auto margins') || i.includes('width: 100%'))).toBe(false);
+		expect(r2.some((i) => i.includes('page-level max-width') || i.includes('auto margins') || i.includes('width: 100%'))).toBe(false);
 	});
 
 	it('matrix-checks stored Scheduled 021612 rounds 0, 1, 2 and rejects non-trivial child arrows with actionable message', () => {

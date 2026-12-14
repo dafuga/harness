@@ -27,6 +27,7 @@ import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
 import { checkExplorerSource } from './uiWiringExplorerChecks';
 import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './uiBaseStylesheetRules';
 import { checkComponentStaticCss } from './uiComponentCssChecks';
+import { checkHollowFormBundle } from './uiHollowFormChecks';
 
 const wave = z.strictObject({
 	files: z
@@ -1308,6 +1309,7 @@ export function verifyUi(
 		}
 	}
 	issues.push(...checkGlobalImportantChildOverride(files));
+	if (!approved) issues.push(...checkHollowFormBundle(files, plan));
 	for (const path of paths) issues.push('Missing component ' + path);
 	return [...new Set(issues)].slice(0, 100);
 }
