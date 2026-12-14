@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/InlineNotice.svelte",
       "componentName": "InlineNotice",
-      "content": "InlineNotice\nmessage -> ui-local.notice-msg\ntone -> ui-local.notice-tone\nactions -> ui-local.notice-actions\nonAction -> ui-local.notice-action\nStates: populated, errorOneAction, infoNoAction, successNoAction, loading, empty, error, disabled, offline, pending approval",
+      "content": "InlineNotice\nmessage -> ui-local.notice-msg\ntone -> ui-local.notice-tone\nbusy -> ui-local.notice-busy\nactions -> ui-local.notice-actions\nonAction -> ui-local.notice-action\nStates: populated, errorOneAction, infoNoAction, successNoAction, loading, empty, error, disabled, offline, pending approval",
       "id": "InlineNotice",
       "sharedDependencies": []
     }
@@ -53,6 +53,20 @@
       },
       {
         "kind": "field",
+        "selector": "div.in-notice[aria-busy]",
+        "label": "Loading/busy flag (sets aria-busy=\"true\" when reading live data)",
+        "component": "packages/reports/src/built/components/InlineNotice.svelte",
+        "prop": "busy",
+        "factory": "ui-local",
+        "step": "notice-busy",
+        "port": "busy",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/notice-busy/notice-busy.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
         "selector": "div.in-actions",
         "label": "Zero, one, or two ActionButton definitions",
         "component": "packages/reports/src/built/components/InlineNotice.svelte",
@@ -89,6 +103,7 @@
         "fields": [
           "message -> ui-local.notice-msg",
           "tone -> ui-local.notice-tone",
+          "busy -> ui-local.notice-busy",
           "actions -> ui-local.notice-actions"
         ],
         "missingFactories": []
@@ -636,7 +651,8 @@
                 "label": "Keep my text",
                 "variant": "primary"
               }
-            ]
+            ],
+            "busy": false
           }
         }
       },
@@ -654,7 +670,8 @@
                 "label": "Retry send",
                 "variant": "secondary"
               }
-            ]
+            ],
+            "busy": false
           }
         }
       },
@@ -666,7 +683,8 @@
           "packages/reports/src/built/components/InlineNotice.svelte": {
             "message": "Sample mode: nothing was sent.",
             "tone": "info",
-            "actions": []
+            "actions": [],
+            "busy": false
           }
         }
       },
@@ -678,13 +696,23 @@
           "packages/reports/src/built/components/InlineNotice.svelte": {
             "message": "Sent via Gmail.",
             "tone": "success",
-            "actions": []
+            "actions": [],
+            "busy": false
           }
         }
       },
       {
         "name": "loading",
-        "notApplicable": "Busy/loading is covered by component variant states."
+        "when": "Reading live data from linked Mac (aria-busy=\"true\", tone=\"info\", actions=[])",
+        "shows": "Calm blue info notice with aria-busy=\"true\" and no action buttons",
+        "fixtureProps": {
+          "packages/reports/src/built/components/InlineNotice.svelte": {
+            "message": "Checking your Mac…",
+            "tone": "info",
+            "busy": true,
+            "actions": []
+          }
+        }
       },
       {
         "name": "empty",
