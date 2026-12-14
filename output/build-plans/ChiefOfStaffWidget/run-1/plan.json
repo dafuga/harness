@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "ChiefOfStaffWidget",
   "kind": "component",
-  "model": "muse-ember-1.1:medium",
+  "model": "gemini-4-hydrogen:medium",
   "parts": [
     "ChiefOfStaffWidget"
   ],
@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
       "componentName": "ChiefOfStaffWidget",
-      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsession -> ReadSession.read-session\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nStates: populated, empty, offline, error, disabled, loading, pending approval, typing, sending, sent, failed, escapeCloses",
+      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nsession -> ReadSession.read-session\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, queued, refused, unconfirmed",
       "id": "ChiefOfStaffWidget",
       "sharedDependencies": []
     }
@@ -20,7 +20,7 @@
     "version": 1,
     "target": "ChiefOfStaffWidget",
     "kind": "component",
-    "model": "muse-ember-1.1:medium",
+    "model": "gemini-4-hydrogen:medium",
     "inventory": [
       {
         "kind": "action",
@@ -88,6 +88,20 @@
       },
       {
         "kind": "field",
+        "selector": "section.cos-widget, aside.cos-widget, div.cos-widget",
+        "label": "Sample mode flag",
+        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+        "prop": "sampleMode",
+        "factory": "ui-local",
+        "step": "sampleMode",
+        "port": "sampleMode",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/sampleMode/sampleMode.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
         "selector": "header.cos-widget-header",
         "label": "Owner session",
         "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
@@ -141,6 +155,48 @@
         "module": "output/built-factories/SendChiefMessage/steps/send-chief-message/send-chief-message.ts",
         "moduleSha256": "25c12a29b108977020feb3564c7f419da27696be58bfac4926346f65292cba25",
         "definitionSha256": "31eadfdcb8c9fd9dcb5cae4a4167d999d33946b2113dfcb5701b5e7cdd3824d9"
+      },
+      {
+        "kind": "field",
+        "selector": "div.cos-status-banner[data-status=\"loading\"]",
+        "label": "Conversation loading flag",
+        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+        "prop": "loading",
+        "factory": "ui-local",
+        "step": "loading",
+        "port": "loading",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/loading/loading.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.cos-status-banner[data-status=\"error\"]",
+        "label": "Conversation load error",
+        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+        "prop": "loadError",
+        "factory": "ui-local",
+        "step": "loadError",
+        "port": "loadError",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/loadError/loadError.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.cos-retry-btn",
+        "label": "Try again",
+        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+        "prop": "onRetry",
+        "factory": "ui-local",
+        "step": "onRetry",
+        "port": "onRetry",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/onRetry/onRetry.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -149,13 +205,17 @@
         "actions": [
           "close -> ui-local.close",
           "onDraftChange -> ui-local.onDraftChange",
-          "sendChiefMessage -> SendChiefMessage.send-chief-message"
+          "sendChiefMessage -> SendChiefMessage.send-chief-message",
+          "onRetry -> ui-local.onRetry"
         ],
         "fields": [
           "computers -> ReadComputers.read-computers",
           "draft -> ui-local.draft",
           "messages -> ReadChiefMessages.read-chief-messages",
-          "session -> ReadSession.read-session"
+          "sampleMode -> ui-local.sampleMode",
+          "session -> ReadSession.read-session",
+          "loading -> ui-local.loading",
+          "loadError -> ui-local.loadError"
         ],
         "missingFactories": []
       }
@@ -234,6 +294,26 @@
           {
             "index": 4,
             "kind": "field",
+            "label": "Sample mode flag",
+            "selector": "section.cos-widget, aside.cos-widget, div.cos-widget",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "sampleMode",
+            "factory": "ui-local",
+            "step": "sampleMode",
+            "port": "sampleMode",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Chief of Staff Sam Example · Studio Mac linked × Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft",
+            "box": {
+              "x": 1016,
+              "y": 336,
+              "width": 400,
+              "height": 540
+            }
+          },
+          {
+            "index": 5,
+            "kind": "field",
             "label": "Owner session",
             "selector": "header.cos-widget-header",
             "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
@@ -252,7 +332,7 @@
             }
           },
           {
-            "index": 5,
+            "index": 6,
             "kind": "action",
             "label": "Close Chief of Staff panel",
             "selector": "button.cos-close-btn",
@@ -272,7 +352,7 @@
             }
           },
           {
-            "index": 6,
+            "index": 7,
             "kind": "action",
             "label": "Message draft (kept on failure; same message id on Retry)",
             "selector": "textarea.cos-composer-input",
@@ -292,7 +372,7 @@
             }
           },
           {
-            "index": 7,
+            "index": 8,
             "kind": "action",
             "label": "Send message to Chief of Staff (SendChiefMessage.send-chief-message, POST /api/hub-home/chat)",
             "selector": "button.cos-send-btn",
@@ -309,6 +389,86 @@
               "y": 825,
               "width": 66,
               "height": 38
+            }
+          },
+          {
+            "index": 9,
+            "kind": "field",
+            "label": "Conversation loading flag",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "messages",
+            "factory": "ReadChiefMessages",
+            "step": "read-chief-messages",
+            "port": "messages",
+            "apiRequest": "GET /api/chief/messages",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 1017,
+              "y": 402,
+              "width": 398,
+              "height": 410
+            }
+          },
+          {
+            "index": 10,
+            "kind": "field",
+            "label": "Conversation load error",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "messages",
+            "factory": "ReadChiefMessages",
+            "step": "read-chief-messages",
+            "port": "messages",
+            "apiRequest": "GET /api/chief/messages",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 1017,
+              "y": 402,
+              "width": 398,
+              "height": 410
+            }
+          },
+          {
+            "index": 11,
+            "kind": "field",
+            "label": "Conversation loading flag",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "loading",
+            "factory": "ui-local",
+            "step": "loading",
+            "port": "loading",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 1017,
+              "y": 402,
+              "width": 398,
+              "height": 410
+            }
+          },
+          {
+            "index": 12,
+            "kind": "field",
+            "label": "Conversation load error",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "loadError",
+            "factory": "ui-local",
+            "step": "loadError",
+            "port": "loadError",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 1017,
+              "y": 402,
+              "width": 398,
+              "height": 410
             }
           }
         ],
@@ -526,6 +686,26 @@
           {
             "index": 4,
             "kind": "field",
+            "label": "Sample mode flag",
+            "selector": "section.cos-widget, aside.cos-widget, div.cos-widget",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "sampleMode",
+            "factory": "ui-local",
+            "step": "sampleMode",
+            "port": "sampleMode",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Chief of Staff Sam Example · Studio Mac linked × Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft",
+            "box": {
+              "x": 344,
+              "y": 460,
+              "width": 400,
+              "height": 540
+            }
+          },
+          {
+            "index": 5,
+            "kind": "field",
             "label": "Owner session",
             "selector": "header.cos-widget-header",
             "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
@@ -544,7 +724,7 @@
             }
           },
           {
-            "index": 5,
+            "index": 6,
             "kind": "action",
             "label": "Close Chief of Staff panel",
             "selector": "button.cos-close-btn",
@@ -564,7 +744,7 @@
             }
           },
           {
-            "index": 6,
+            "index": 7,
             "kind": "action",
             "label": "Message draft (kept on failure; same message id on Retry)",
             "selector": "textarea.cos-composer-input",
@@ -584,7 +764,7 @@
             }
           },
           {
-            "index": 7,
+            "index": 8,
             "kind": "action",
             "label": "Send message to Chief of Staff (SendChiefMessage.send-chief-message, POST /api/hub-home/chat)",
             "selector": "button.cos-send-btn",
@@ -601,6 +781,86 @@
               "y": 949,
               "width": 66,
               "height": 38
+            }
+          },
+          {
+            "index": 9,
+            "kind": "field",
+            "label": "Conversation loading flag",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "messages",
+            "factory": "ReadChiefMessages",
+            "step": "read-chief-messages",
+            "port": "messages",
+            "apiRequest": "GET /api/chief/messages",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 345,
+              "y": 526,
+              "width": 398,
+              "height": 410
+            }
+          },
+          {
+            "index": 10,
+            "kind": "field",
+            "label": "Conversation load error",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "messages",
+            "factory": "ReadChiefMessages",
+            "step": "read-chief-messages",
+            "port": "messages",
+            "apiRequest": "GET /api/chief/messages",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 345,
+              "y": 526,
+              "width": 398,
+              "height": 410
+            }
+          },
+          {
+            "index": 11,
+            "kind": "field",
+            "label": "Conversation loading flag",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "loading",
+            "factory": "ui-local",
+            "step": "loading",
+            "port": "loading",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 345,
+              "y": 526,
+              "width": 398,
+              "height": 410
+            }
+          },
+          {
+            "index": 12,
+            "kind": "field",
+            "label": "Conversation load error",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "loadError",
+            "factory": "ui-local",
+            "step": "loadError",
+            "port": "loadError",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 345,
+              "y": 526,
+              "width": 398,
+              "height": 410
             }
           }
         ],
@@ -818,6 +1078,26 @@
           {
             "index": 4,
             "kind": "field",
+            "label": "Sample mode flag",
+            "selector": "section.cos-widget, aside.cos-widget, div.cos-widget",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "sampleMode",
+            "factory": "ui-local",
+            "step": "sampleMode",
+            "port": "sampleMode",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Chief of Staff Sam Example · Studio Mac linked × Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 844
+            }
+          },
+          {
+            "index": 5,
+            "kind": "field",
             "label": "Owner session",
             "selector": "header.cos-widget-header",
             "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
@@ -836,7 +1116,7 @@
             }
           },
           {
-            "index": 5,
+            "index": 6,
             "kind": "action",
             "label": "Close Chief of Staff panel",
             "selector": "button.cos-close-btn",
@@ -856,7 +1136,7 @@
             }
           },
           {
-            "index": 6,
+            "index": 7,
             "kind": "action",
             "label": "Message draft (kept on failure; same message id on Retry)",
             "selector": "textarea.cos-composer-input",
@@ -876,7 +1156,7 @@
             }
           },
           {
-            "index": 7,
+            "index": 8,
             "kind": "action",
             "label": "Send message to Chief of Staff (SendChiefMessage.send-chief-message, POST /api/hub-home/chat)",
             "selector": "button.cos-send-btn",
@@ -893,6 +1173,86 @@
               "y": 787,
               "width": 72,
               "height": 44
+            }
+          },
+          {
+            "index": 9,
+            "kind": "field",
+            "label": "Conversation loading flag",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "messages",
+            "factory": "ReadChiefMessages",
+            "step": "read-chief-messages",
+            "port": "messages",
+            "apiRequest": "GET /api/chief/messages",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 0,
+              "y": 69,
+              "width": 390,
+              "height": 705
+            }
+          },
+          {
+            "index": 10,
+            "kind": "field",
+            "label": "Conversation load error",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "messages",
+            "factory": "ReadChiefMessages",
+            "step": "read-chief-messages",
+            "port": "messages",
+            "apiRequest": "GET /api/chief/messages",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 0,
+              "y": 69,
+              "width": 390,
+              "height": 705
+            }
+          },
+          {
+            "index": 11,
+            "kind": "field",
+            "label": "Conversation loading flag",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "loading",
+            "factory": "ui-local",
+            "step": "loading",
+            "port": "loading",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 0,
+              "y": 69,
+              "width": 390,
+              "height": 705
+            }
+          },
+          {
+            "index": 12,
+            "kind": "field",
+            "label": "Conversation load error",
+            "selector": "div.cos-messages",
+            "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+            "prop": "loadError",
+            "factory": "ui-local",
+            "step": "loadError",
+            "port": "loadError",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Today Sam Example 09:14 What needs my attention on Studio Mac before the 10:00 review? Chief of Staff 09:15 Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update. Sam Example 09:15 Draft a short reply to Jordan Taylor confirming we wil",
+            "box": {
+              "x": 0,
+              "y": 69,
+              "width": 390,
+              "height": 705
             }
           }
         ],
@@ -1055,192 +1415,58 @@
         "css": "main {\n      --hx-color-primary: #755200;\n      --hx-color-primary-contrast: #ffffff;\n      --hx-color-primary-soft: #f6e7b4;\n      --hx-color-primary-line: #e2c262;\n      --hx-color-primary-ink: #6b4a00;\n      --hx-color-secondary: #a9b1bb;\n      --hx-color-tertiary: #1b5a99;\n      --hx-color-success: #0c6645;\n      --hx-color-warning: #8f4300;\n      --hx-color-warning-ink: #6e4c12;\n      --hx-color-error: #ad1f28;\n      --hx-color-error-ink: #a1181f;\n      --hx-color-info: #1b5a99;\n      --hx-color-background: #f2efe3;\n      --hx-color-surface: #f2f5fa;\n      --hx-color-surface-raised: #eceef2;\n      --hx-color-surface-card: #ffffff;\n      --hx-color-surface-card-line: #d5d0c0;\n      --hx-color-selected: #e0e6ef;\n      --hx-color-text: #0d1a26;\n      --hx-color-text-supporting: #33414f;\n      --hx-color-text-muted: #505c69;\n      --hx-color-text-dialog: #1a2330;\n      --hx-color-border: #d5d0c0;\n      --hx-color-border-strong: #a9b1bb;\n      --hx-color-chip-grey: #e3e6eb;\n      --hx-navy: #0d1a26;\n      --hx-navy-raised: #14273a;\n      --hx-navy-border: #1f3144;\n      --hx-navy-text: #f2f5fa;\n      --hx-navy-muted: #8fa1b8;\n\n      position: relative;\n      width: 100%;\n      max-width: 100%;\n      min-height: 844px;\n      margin: 0;\n      padding: 0;\n      background: var(--hx-color-background);\n      color: var(--hx-color-text);\n      font-family: system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n      font-size: 14px;\n      line-height: 1.45;\n      box-sizing: border-box;\n      overflow-x: hidden;\n    }\n\n    main *, main *::before, main *::after {\n      box-sizing: border-box;\n    }\n\n    /* Full-height sheet filling the 390x844 phone viewport */\n    main .cos-widget {\n      width: 100%;\n      height: 844px;\n      min-height: 100dvh;\n      background: var(--hx-color-surface-card);\n      display: flex;\n      flex-direction: column;\n      overflow: hidden;\n      border-bottom: 1px solid var(--hx-color-border);\n    }\n\n    main .cos-widget-header {\n      background: var(--hx-navy);\n      color: var(--hx-navy-text);\n      padding: 12px 16px;\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 12px;\n      border-bottom: 1px solid var(--hx-navy-border);\n      flex-shrink: 0;\n    }\n\n    main .cos-widget-brand {\n      display: flex;\n      align-items: center;\n      gap: 10px;\n      min-width: 0;\n    }\n\n    main .cos-mark {\n      width: 28px;\n      height: 28px;\n      border-radius: 8px;\n      background: var(--hx-navy-raised);\n      border: 1px solid var(--hx-navy-border);\n      display: inline-flex;\n      align-items: center;\n      justify-content: center;\n      flex-shrink: 0;\n      color: #f3c33b;\n    }\n\n    main .cos-widget-title-wrap {\n      display: flex;\n      flex-direction: column;\n      min-width: 0;\n    }\n\n    main .cos-widget-title {\n      margin: 0;\n      font-size: 16px;\n      font-weight: 700;\n      color: var(--hx-navy-text);\n      line-height: 1.2;\n    }\n\n    main .cos-widget-status {\n      font-size: 12px;\n      color: var(--hx-navy-muted);\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      margin-top: 2px;\n      white-space: nowrap;\n      overflow: hidden;\n      text-overflow: ellipsis;\n    }\n\n    main .cos-status-dot {\n      width: 6px;\n      height: 6px;\n      border-radius: 50%;\n      background: #34d399;\n      display: inline-block;\n      flex-shrink: 0;\n    }\n\n    main .cos-close-btn {\n      min-width: 44px;\n      min-height: 44px;\n      width: 44px;\n      height: 44px;\n      border-radius: 999px;\n      border: 1px solid var(--hx-navy-border);\n      background: var(--hx-navy-raised);\n      color: var(--hx-navy-text);\n      font-size: 20px;\n      line-height: 1;\n      display: inline-flex;\n      align-items: center;\n      justify-content: center;\n      cursor: pointer;\n      flex-shrink: 0;\n    }\n\n    main .cos-messages {\n      flex: 1;\n      overflow-y: auto;\n      padding: 16px;\n      display: flex;\n      flex-direction: column;\n      gap: 14px;\n      background: #faf8f2;\n    }\n\n    main .cos-day-divider {\n      align-self: center;\n      font-size: 11px;\n      font-weight: 600;\n      color: var(--hx-color-text-muted);\n      background: var(--hx-color-surface-card);\n      border: 1px solid var(--hx-color-border);\n      border-radius: 999px;\n      padding: 3px 12px;\n    }\n\n    main .cos-msg {\n      display: flex;\n      flex-direction: column;\n      gap: 4px;\n      max-width: 88%;\n    }\n\n    main .cos-msg--user {\n      align-self: flex-end;\n      align-items: flex-end;\n    }\n\n    main .cos-msg--assistant {\n      align-self: flex-start;\n      align-items: flex-start;\n    }\n\n    main .cos-msg-meta {\n      display: flex;\n      align-items: center;\n      gap: 6px;\n      font-size: 11px;\n      color: var(--hx-color-text-muted);\n      padding: 0 2px;\n    }\n\n    main .cos-msg-author {\n      font-weight: 600;\n      color: var(--hx-color-text-supporting);\n    }\n\n    main .cos-bubble {\n      padding: 11px 13px;\n      border-radius: 14px;\n      font-size: 14px;\n      line-height: 1.45;\n      border: 1px solid var(--hx-color-border);\n      background: var(--hx-color-surface-card);\n      color: var(--hx-color-text);\n      word-wrap: break-word;\n    }\n\n    main .cos-msg--user .cos-bubble {\n      background: var(--hx-navy);\n      color: var(--hx-navy-text);\n      border-color: var(--hx-navy);\n      border-bottom-right-radius: 4px;\n    }\n\n    main .cos-msg--assistant .cos-bubble {\n      border-bottom-left-radius: 4px;\n    }\n\n    main .cos-composer {\n      padding: 12px 16px;\n      background: var(--hx-color-surface-card);\n      border-top: 1px solid var(--hx-color-border);\n      display: flex;\n      align-items: flex-end;\n      gap: 10px;\n      flex-shrink: 0;\n    }\n\n    main .cos-composer-input {\n      flex: 1;\n      min-width: 0;\n      min-height: 44px;\n      padding: 10px 14px;\n      border-radius: 14px;\n      border: 1px solid var(--hx-color-border);\n      background: #fdfcf8;\n      color: var(--hx-color-text);\n      font-family: inherit;\n      font-size: 14px;\n      line-height: 1.4;\n      resize: none;\n    }\n\n    main .cos-send-btn {\n      min-height: 44px;\n      height: 44px;\n      padding: 0 18px;\n      border-radius: 999px;\n      border: 1px solid var(--hx-navy);\n      background: var(--hx-navy);\n      color: var(--hx-navy-text);\n      font-family: inherit;\n      font-size: 14px;\n      font-weight: 600;\n      cursor: pointer;\n      flex-shrink: 0;\n    }\n\n    /* Stacked 390px State Matrix & Endpoint Contracts */\n    main .cos-layout {\n      width: 100%;\n      padding: 20px 16px 32px;\n      display: flex;\n      flex-direction: column;\n      gap: 16px;\n    }\n\n    main .cos-intro {\n      display: flex;\n      flex-direction: column;\n      align-items: flex-start;\n      gap: 12px;\n      padding-bottom: 14px;\n      border-bottom: 1px solid var(--hx-color-border);\n    }\n\n    main .cos-eyebrow {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      font-size: 11px;\n      font-weight: 600;\n      letter-spacing: 0.06em;\n      text-transform: uppercase;\n      color: var(--hx-color-text-muted);\n      margin: 0 0 6px;\n    }\n\n    main .cos-title {\n      margin: 0;\n      font-size: 20px;\n      font-weight: 700;\n      letter-spacing: -0.02em;\n      color: var(--hx-color-text);\n    }\n\n    main .cos-subtitle {\n      margin: 4px 0 0;\n      font-size: 13px;\n      color: var(--hx-color-text-supporting);\n    }\n\n    main .cos-pills-row {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 8px;\n      width: 100%;\n    }\n\n    main .cos-pill {\n      display: inline-flex;\n      align-items: center;\n      gap: 6px;\n      padding: 6px 12px;\n      border-radius: 999px;\n      font-size: 12px;\n      font-weight: 600;\n      line-height: 1.2;\n      border: 1px solid var(--hx-color-border);\n      background: var(--hx-color-surface-card);\n      color: var(--hx-color-text-supporting);\n      max-width: 100%;\n    }\n\n    main .cos-pill--navy {\n      min-height: 44px;\n      background: var(--hx-navy);\n      color: var(--hx-navy-text);\n      border-color: var(--hx-navy);\n      padding: 10px 16px;\n      box-shadow: 0 4px 12px rgba(13, 26, 38, 0.16);\n      cursor: pointer;\n      font-family: inherit;\n    }\n\n    main .cos-pill--chip {\n      background: var(--hx-color-chip-grey);\n      border-color: transparent;\n      color: var(--hx-color-text);\n      font-size: 11px;\n      padding: 4px 10px;\n    }\n\n    main .cos-grid {\n      display: grid;\n      grid-template-columns: 1fr;\n      gap: 14px;\n    }\n\n    main .cos-card {\n      background: var(--hx-color-surface-card);\n      border: 1px solid var(--hx-color-surface-card-line);\n      border-radius: 14px;\n      padding: 14px;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n      box-shadow: 0 1px 2px rgba(13, 26, 38, 0.04);\n      min-width: 0;\n    }\n\n    main .cos-card-head {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      gap: 8px;\n    }\n\n    main .cos-card-label {\n      font-size: 13px;\n      font-weight: 700;\n      color: var(--hx-color-text);\n      margin: 0;\n    }\n\n    main .cos-card-desc {\n      font-size: 12px;\n      color: var(--hx-color-text-muted);\n      margin: 0;\n    }\n\n    main .cos-mini-panel {\n      border: 1px solid var(--hx-color-border);\n      border-radius: 12px;\n      overflow: hidden;\n      background: var(--hx-color-surface-card);\n      display: flex;\n      flex-direction: column;\n    }\n\n    main .cos-mini-header {\n      background: var(--hx-navy);\n      color: var(--hx-navy-text);\n      padding: 10px 12px;\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      font-size: 13px;\n      font-weight: 600;\n    }\n\n    main .cos-mini-body {\n      padding: 12px;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n      background: #fdfcf8;\n    }\n\n    main .cos-empty-box {\n      text-align: center;\n      padding: 12px 8px;\n      display: flex;\n      flex-direction: column;\n      align-items: center;\n      gap: 8px;\n    }\n\n    main .cos-empty-title {\n      margin: 0;\n      font-size: 14px;\n      font-weight: 700;\n      color: var(--hx-color-text);\n    }\n\n    main .cos-empty-copy {\n      margin: 0;\n      font-size: 12px;\n      color: var(--hx-color-text-supporting);\n    }\n\n    main .cos-notice {\n      border-radius: 10px;\n      padding: 10px 12px;\n      border: 1px solid var(--hx-color-border);\n      background: var(--hx-color-surface);\n      display: flex;\n      flex-direction: column;\n      gap: 8px;\n      font-size: 12px;\n    }\n\n    main .cos-notice--error {\n      background: #fdf2f2;\n      border-color: #f1c4c7;\n      color: var(--hx-color-error-ink);\n    }\n\n    main .cos-notice--warn {\n      background: #fcf7eb;\n      border-color: var(--hx-color-primary-line);\n      color: var(--hx-color-warning-ink);\n    }\n\n    main .cos-notice-title {\n      font-weight: 700;\n      margin: 0;\n    }\n\n    main .cos-notice-actions {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n    }\n\n    main .cos-btn {\n      min-height: 44px;\n      display: inline-flex;\n      align-items: center;\n      justify-content: center;\n      gap: 6px;\n      border-radius: 999px;\n      padding: 10px 16px;\n      font-size: 13px;\n      font-weight: 600;\n      border: 1px solid transparent;\n      cursor: pointer;\n      font-family: inherit;\n    }\n\n    main .cos-btn--navy {\n      background: var(--hx-navy);\n      color: var(--hx-navy-text);\n      border-color: var(--hx-navy);\n    }\n\n    main .cos-btn--navy[disabled] {\n      opacity: 0.48;\n      cursor: not-allowed;\n    }\n\n    main .cos-btn--retry {\n      background: var(--hx-color-error);\n      color: #ffffff;\n      border-color: var(--hx-color-error);\n    }\n\n    main .cos-inflight {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n      font-size: 12px;\n      color: var(--hx-color-text-muted);\n      padding: 8px 10px;\n      border-radius: 10px;\n      background: var(--hx-color-surface);\n      border: 1px dashed var(--hx-color-border-strong);\n    }\n\n    main .cos-dots {\n      display: inline-flex;\n      gap: 3px;\n    }\n\n    main .cos-dots span {\n      width: 5px;\n      height: 5px;\n      border-radius: 50%;\n      background: var(--hx-navy);\n      opacity: 0.65;\n    }\n\n    main .cos-mini-composer {\n      display: flex;\n      align-items: center;\n      gap: 8px;\n      padding: 10px;\n      border-top: 1px solid var(--hx-color-border);\n      background: var(--hx-color-surface-card);\n    }\n\n    main .cos-mini-input {\n      flex: 1;\n      min-width: 0;\n      min-height: 44px;\n      display: flex;\n      align-items: center;\n      padding: 8px 12px;\n      border-radius: 999px;\n      border: 1px solid var(--hx-color-border);\n      background: #fdfcf8;\n      font-size: 12px;\n      color: var(--hx-color-text-muted);\n    }\n\n    main .cos-ops-list {\n      display: grid;\n      grid-template-columns: 1fr;\n      gap: 10px;\n    }\n\n    main .cos-op {\n      padding: 10px 12px;\n      border-radius: 10px;\n      border: 1px solid var(--hx-color-border);\n      background: #fdfcf8;\n      display: flex;\n      flex-direction: column;\n      gap: 3px;\n    }\n\n    main .cos-op-name {\n      font-size: 12px;\n      font-weight: 700;\n      color: var(--hx-color-text);\n    }\n\n    main .cos-op-endpoint {\n      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;\n      font-size: 11px;\n      color: var(--hx-color-tertiary);\n      word-break: break-all;\n    }\n\n    main .cos-op-note {\n      font-size: 11px;\n      color: var(--hx-color-text-muted);\n    }\n  \n/* @harness-uid u_glaadj3dvl */\n:root {\n\t--hx-color-primary: #f3c33b;\n\t--hx-color-secondary: #2c4259;\n\t--hx-color-tertiary: #73b7ff;\n\t--hx-color-success: #34d399;\n\t--hx-color-warning: #f3ad41;\n\t--hx-color-error: #f2545b;\n\t--hx-color-info: #73b7ff;\n\t--hx-color-background: #0d1a26;\n\t--hx-color-surface: #101f2d;\n\t--hx-color-text: #f2f5fa;\n\t--hx-color-border: #1f3144;\n\t--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);\n\t--hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);\n\t--hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);\n\t--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);\n\t--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));\n\t--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));\n\t--hx-color-primary-contrast: var(--hx-color-background);\n\t--hx-color-primary-ink: var(--hx-color-primary);\n\t--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);\n\t--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);\n\t--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));\n\t--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);\n\t--hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);\n\t--hx-color-warning-ink: var(--hx-color-warning);\n\t--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);\n\t--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);\n\t--hx-color-error-ink: var(--hx-color-error);\n\t--hx-color-removed: color-mix(in srgb, var(--hx-color-error) 35%, var(--hx-color-background));\n\t--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);\n\t--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);\n\t--hx-color-indirect: color-mix(in srgb, var(--hx-color-info) 35%, var(--hx-color-background));\n\t--hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);\n\t--hx-color-scrim-strong: color-mix(in srgb, var(--hx-color-background) 92%, transparent);\n\t--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);\n\t--hx-color-surface-raised: #14273a;\n\t--hx-color-surface-card: var(--hx-color-surface-raised);\n\t--hx-color-surface-card-line: var(--hx-color-border-strong);\n\t--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);\n\t--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);\n\t--hx-color-text-supporting: #cbd5e1;\n\t--hx-color-text-muted: #8fa1b8;\n\t--hx-color-text-dialog: var(--hx-color-text);\n\t--hx-color-text-paused: var(--hx-color-text-supporting);\n\t--hx-color-border-strong: #2c4259;\n\t--hx-color-chip-grey: var(--hx-color-border);\n\t--hx-color-chip-grey-text: var(--hx-color-text-supporting);\n\t--hx-color-personal-accent-text: #14120e;\n\t--hx-color-personal-primary-text: #fff;\n\t--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);\n\t--hx-font-family-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n\t--hx-font-family-heading: var(--hx-font-family-body);\n\t--hx-font-family-code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n\t--hx-radius-pill: 999px;\n\t--hx-radius-round: 50%;\n\t--hx-bg: var(--hx-color-background);\n\t--hx-gold: var(--hx-color-primary);\n\t--hx-muted: var(--hx-color-text-muted);\n\t--hx-font-family-sans: var(--hx-font-family-body);\n\t--gold: var(--hx-color-primary);\n\t--muted: var(--hx-color-text-muted);\n\t--line: var(--hx-color-border);\n\t--panel: var(--hx-color-surface);\n\t--ink: var(--hx-color-background);\n}\n\n/* @harness-uid u_54hxqc6nkm */\n:root[data-theme='light'] {\n\tcolor-scheme: light;\n\t--hx-color-primary: #755200;\n\t--hx-color-primary-contrast: #ffffff;\n\t--hx-color-primary-soft: #f6e7b4;\n\t--hx-color-primary-line: #e2c262;\n\t--hx-color-primary-ink: #6b4a00;\n\t--hx-color-secondary: #a9b1bb;\n\t--hx-color-tertiary: #1b5a99;\n\t--hx-color-success: #0c6645;\n\t--hx-color-warning: #8f4300;\n\t--hx-color-warning-ink: #6e4c12;\n\t--hx-color-error: #ad1f28;\n\t--hx-color-error-ink: #a1181f;\n\t--hx-color-info: #1b5a99;\n\t--hx-color-background: #f2efe3;\n\t--hx-color-surface: #f2f5fa;\n\t--hx-color-surface-raised: #eceef2;\n\t--hx-color-surface-card: #fafcfe;\n\t--hx-color-surface-card-line: #cfd6e0;\n\t--hx-color-selected: #e0e6ef;\n\t--hx-color-text: #0d1a26;\n\t--hx-color-text-supporting: #33414f;\n\t--hx-color-text-muted: #505c69;\n\t--hx-color-text-dialog: #1a2330;\n\t--hx-color-text-paused: #444d58;\n\t--hx-color-border: #d5d9de;\n\t--hx-color-border-strong: #a9b1bb;\n\t--hx-color-chip-grey: #e3e6eb;\n\t--hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);\n}"
       }
     ],
-    "slotMaps": [
-      {
-        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
-        "containerSelector": "section.cos-widget, aside.cos-widget, div.cos-widget",
-        "slots": [
-          {
-            "selector": "header.cos-widget-header .cos-actor",
-            "kind": "label",
-            "droppedReason": "Do not show signed-in person in header as computer owner"
-          },
-          {
-            "selector": "span.cos-widget-status",
-            "kind": "meta",
-            "label": "Computer · linked/offline; .cos-status-dot green ONLY when online",
-            "source": "computers[0].name · computers[0].online",
-            "emptyText": "No computer linked"
-          },
-          {
-            "selector": "div.cos-messages .cos-date-divider",
-            "kind": "date",
-            "label": "Day divider (\"Today\", \"Dec 13\"), never time",
-            "source": "messages[0].time",
-            "formatter": "dayLabel"
-          },
-          {
-            "selector": "textarea.cos-composer-input",
-            "kind": "body",
-            "source": "draft",
-            "emptyText": "Message Chief of Staff",
-            "optional": true
-          },
-          {
-            "selector": "button.cos-send-btn",
-            "kind": "button",
-            "source": "fixed:Send"
-          }
-        ],
-        "tileVariantField": "computers[0].online"
-      }
-    ],
     "states": [
       {
         "name": "populated",
-        "when": "computers and messages are supplied and session is configured",
-        "shows": "Status dot green ONLY when computer is online (red/grey when offline), day divider (\"Today\", \"Dec 13\") never time, and empty draft composer",
+        "when": "ReadChiefMessages, ReadComputers, and ReadSession resolve with an online linked computer, message history, loading false, loadError null, and sampleMode false.",
+        "shows": "Status dot green ONLY when computer is online (muted when offline), day divider (\"Today\", \"Dec 13\") never time, sampleMode=false, and empty draft composer",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
             "computers": [
               {
-                "hostId": "host-studio-mac",
+                "hostId": "mac-studio-1",
                 "name": "Studio Mac",
                 "online": true
               }
             ],
             "messages": [
               {
-                "id": "msg-1",
+                "id": "msg-101",
                 "author": "Sam Example",
-                "text": "Please review the build plan.",
-                "time": "2026-12-13T09:00:00.000Z",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
                 "deliveryState": "sent"
               },
               {
-                "id": "msg-2",
+                "id": "msg-102",
                 "author": "Chief of Staff",
-                "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:02:00.000Z",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "client-example",
+              "clientId": "client-hub-web",
               "emailProof": null
             },
             "draft": ""
-          }
-        }
-      },
-      {
-        "name": "empty",
-        "when": "computers and messages are empty arrays",
-        "shows": "Header shows 'No computer linked' with a muted status dot, a visible sentence states there are no messages yet, composer is empty and Send is disabled",
-        "fixtureProps": {
-          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [],
-            "messages": [],
-            "session": {
-              "actor": "Sam Example",
-              "configured": true,
-              "clientId": "client-example",
-              "emailProof": null
-            },
-            "draft": ""
-          }
-        }
-      },
-      {
-        "name": "offline",
-        "when": "computers[0].online is false",
-        "shows": "Header shows 'Studio Mac · offline' with a muted status dot, existing messages remain visible, composer text is kept",
-        "fixtureProps": {
-          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [
-              {
-                "hostId": "host-studio-mac",
-                "name": "Studio Mac",
-                "online": false
-              }
-            ],
-            "messages": [
-              {
-                "id": "msg-3",
-                "author": "Sam Example",
-                "text": "Status check when you are back.",
-                "time": "2026-12-13T10:15:00.000Z",
-                "deliveryState": "sent"
-              }
-            ],
-            "session": {
-              "actor": "Alex Rivera",
-              "configured": true,
-              "clientId": "client-example-2",
-              "emailProof": null
-            },
-            "draft": "Status check when you are back."
-          }
-        }
-      },
-      {
-        "name": "error",
-        "when": "Reading computers or chat history fails",
-        "shows": "Plain-word error notice (\"Could not load chat right now. Try again in a moment.\") without status codes or URLs; composer stays safe",
-        "fixtureProps": {
-          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [],
-            "messages": [],
-            "session": {
-              "actor": "Sam Example",
-              "configured": true,
-              "clientId": "client-example",
-              "emailProof": null
-            },
-            "draft": "Checking status"
-          }
-        }
-      },
-      {
-        "name": "disabled",
-        "when": "draft is empty or a send is pending",
-        "shows": "Send button is disabled, textarea remains labelled and editable when not pending, Close remains available",
-        "fixtureProps": {
-          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [
-              {
-                "hostId": "host-studio-mac",
-                "name": "Studio Mac",
-                "online": true
-              }
-            ],
-            "messages": [
-              {
-                "id": "msg-5",
-                "author": "Chief of Staff",
-                "text": "Ready when you are.",
-                "time": "2026-12-13T11:30:00.000Z",
-                "deliveryState": "delivered"
-              }
-            ],
-            "session": {
-              "actor": "Alex Rivera",
-              "configured": false,
-              "clientId": "client-example-2",
-              "emailProof": null
-            },
-            "draft": "   "
           }
         }
       },
       {
         "name": "loading",
-        "when": "Initial load of computers, messages, and session before first data arrives",
+        "when": "loading prop is true while fetching computers, messages, and session",
         "shows": "Calm loading status (\"Loading Chief of Staff…\") with composer disabled until ready; never wipes existing messages on refresh",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": true,
+            "loadError": null,
             "computers": [],
             "messages": [],
             "session": {
@@ -1254,8 +1480,133 @@
         }
       },
       {
+        "name": "empty",
+        "when": "Live mode with no linked computers and no messages yet",
+        "shows": "Header shows \"No computer linked\" with grey dot (never green), and message list shows one calm empty sentence (\"No messages yet.\") with no invented welcome message",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [],
+            "messages": [],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        }
+      },
+      {
+        "name": "error",
+        "when": "loadError prop carries a conversation load failure message",
+        "shows": "Plain-word error notice (\"Could not load chat right now. Try again in a moment.\") with \"Try again\" button (button.cos-retry-btn, 44px on phone) calling onRetry once",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": "Could not load chat right now. Try again in a moment.",
+            "computers": [],
+            "messages": [],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button.cos-retry-btn"
+            }
+          ],
+          "action": {
+            "prop": "onRetry",
+            "outcome": "resolves",
+            "expectedCalls": 1
+          },
+          "expectedActionCalls": 1
+        }
+      },
+      {
+        "name": "offline",
+        "when": "computers contains a linked computer with online set to false.",
+        "shows": "Header displays 'Studio Mac · offline' with muted status dot and existing messages remain readable.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": false
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        }
+      },
+      {
+        "name": "disabled",
+        "when": "sampleMode is true so live network sending is disabled.",
+        "shows": "Footer banner above .cos-composer shows 'Sample mode: nothing will be sent.'; submitting clears draft and shows 'Sample mode: nothing was sent.' with zero network writes.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": true,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-201",
+                "author": "Alex Rivera",
+                "text": "Summarize today's factory queue.",
+                "time": "2026-12-14T08:20:00.000Z",
+                "deliveryState": "sent"
+              }
+            ],
+            "session": {
+              "actor": "Alex Rivera",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        }
+      },
+      {
         "name": "pending approval",
-        "notApplicable": "No approval step exists in this component; sending a message goes directly to SendChiefMessage.send-chief-message"
+        "notApplicable": "Chief of Staff chat does not carry approval requests; Vault owns approvals."
       },
       {
         "name": "typing",
@@ -1265,34 +1616,37 @@
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "host-studio-mac",
+                "hostId": "mac-studio-1",
                 "name": "Studio Mac",
                 "online": true
               }
             ],
             "messages": [
               {
-                "id": "msg-1",
+                "id": "msg-101",
                 "author": "Sam Example",
-                "text": "Please review the build plan.",
-                "time": "2026-12-13T09:00:00.000Z",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
                 "deliveryState": "sent"
               },
               {
-                "id": "msg-2",
+                "id": "msg-102",
                 "author": "Chief of Staff",
-                "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:02:00.000Z",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "client-example",
+              "clientId": "client-hub-web",
               "emailProof": null
             },
-            "draft": ""
+            "draft": "",
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null
           }
         },
         "reach": {
@@ -1326,34 +1680,37 @@
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "host-studio-mac",
+                "hostId": "mac-studio-1",
                 "name": "Studio Mac",
                 "online": true
               }
             ],
             "messages": [
               {
-                "id": "msg-1",
+                "id": "msg-101",
                 "author": "Sam Example",
-                "text": "Please review the build plan.",
-                "time": "2026-12-13T09:00:00.000Z",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
                 "deliveryState": "sent"
               },
               {
-                "id": "msg-2",
+                "id": "msg-102",
                 "author": "Chief of Staff",
-                "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:02:00.000Z",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "client-example",
+              "clientId": "client-hub-web",
               "emailProof": null
             },
-            "draft": ""
+            "draft": "",
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null
           }
         },
         "reach": {
@@ -1378,38 +1735,102 @@
         }
       },
       {
-        "name": "sent",
-        "when": "user types a draft, clicks Send, and SendChiefMessage resolves",
-        "shows": "message sent, composer cleared, 1 send call",
+        "name": "sampleSent",
+        "when": "sampleMode is true, user types a draft and clicks Send",
+        "shows": "Visible banner above composer (\"Sample mode: nothing was sent.\") without scrolling at 1440/768/390, composer cleared, 0 sendChiefMessage calls, never \"Message sent to Chief of Staff.\"",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "host-studio-mac",
+                "hostId": "mac-studio-1",
                 "name": "Studio Mac",
                 "online": true
               }
             ],
             "messages": [
               {
-                "id": "msg-1",
+                "id": "msg-101",
                 "author": "Sam Example",
-                "text": "Please review the build plan.",
-                "time": "2026-12-13T09:00:00.000Z",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
                 "deliveryState": "sent"
               },
               {
-                "id": "msg-2",
+                "id": "msg-102",
                 "author": "Chief of Staff",
-                "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:02:00.000Z",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "client-example",
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": "",
+            "sampleMode": true,
+            "loading": false,
+            "loadError": null
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "fill": "Check the release status"
+            },
+            {
+              "selector": "button.cos-send-btn"
+            }
+          ],
+          "action": {
+            "prop": "sendChiefMessage",
+            "outcome": "resolves"
+          },
+          "expectedActionCalls": 0,
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ]
+        }
+      },
+      {
+        "name": "liveSent",
+        "when": "sampleMode is false, user sends a message and receives confirmed sent receipt",
+        "shows": "Visible banner above composer (\"Message sent to Chief of Staff.\") ONLY after sent receipt, composer cleared, 1 send call",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              },
+              {
+                "id": "msg-102",
+                "author": "Chief of Staff",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
               "emailProof": null
             },
             "draft": ""
@@ -1425,56 +1846,59 @@
               "selector": "button.cos-send-btn"
             }
           ],
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ],
           "action": {
             "prop": "sendChiefMessage",
             "outcome": "resolves",
             "resolveValue": {
               "id": "msg-stub-1",
-              "status": "queued"
+              "status": "sent"
             }
           },
-          "expectedActionCalls": 1,
-          "expectDisabledBefore": [
-            "button.cos-send-btn"
-          ]
+          "expectedActionCalls": 1
         }
       },
       {
-        "name": "failed",
-        "when": "user types a draft, clicks Send, and SendChiefMessage rejects",
-        "shows": "error text visible, draft text kept for retry, 1 send call",
+        "name": "sendFailed",
+        "when": "sampleMode is false, user types a draft, clicks Send, and SendChiefMessage rejects",
+        "shows": "Visible error banner above composer without scrolling at 1440/768/390, draft text kept for retry, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "host-studio-mac",
+                "hostId": "mac-studio-1",
                 "name": "Studio Mac",
                 "online": true
               }
             ],
             "messages": [
               {
-                "id": "msg-1",
+                "id": "msg-101",
                 "author": "Sam Example",
-                "text": "Please review the build plan.",
-                "time": "2026-12-13T09:00:00.000Z",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
                 "deliveryState": "sent"
               },
               {
-                "id": "msg-2",
+                "id": "msg-102",
                 "author": "Chief of Staff",
-                "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:02:00.000Z",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "client-example",
+              "clientId": "client-hub-web",
               "emailProof": null
             },
-            "draft": ""
+            "draft": "",
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null
           }
         },
         "reach": {
@@ -1510,33 +1934,36 @@
         "shows": "Pressing Escape closes the Chief of Staff chat (calls close() once) and returns focus to the button that opened it",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
             "computers": [
               {
-                "hostId": "host-studio-mac",
+                "hostId": "mac-studio-1",
                 "name": "Studio Mac",
                 "online": true
               }
             ],
             "messages": [
               {
-                "id": "msg-1",
+                "id": "msg-101",
                 "author": "Sam Example",
-                "text": "Please review the build plan.",
-                "time": "2026-12-13T09:00:00.000Z",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
                 "deliveryState": "sent"
               },
               {
-                "id": "msg-2",
+                "id": "msg-102",
                 "author": "Chief of Staff",
-                "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:02:00.000Z",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "client-example",
+              "clientId": "client-hub-web",
               "emailProof": null
             },
             "draft": ""
@@ -1557,8 +1984,262 @@
             }
           ]
         }
+      },
+      {
+        "name": "queued",
+        "when": "sampleMode is false, user sends a message and API returns HTTP 202 queued",
+        "shows": "Visible banner (\"Queued — waiting for delivery…\"), NOT \"Message sent to Chief of Staff.\", 1 send call",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              },
+              {
+                "id": "msg-102",
+                "author": "Chief of Staff",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "fill": "Check the release status"
+            },
+            {
+              "selector": "button.cos-send-btn"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ],
+          "action": {
+            "prop": "sendChiefMessage",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "msg-stub-q",
+              "status": "queued"
+            }
+          },
+          "expectedActionCalls": 1
+        }
+      },
+      {
+        "name": "refused",
+        "when": "sampleMode is false and API returns status refused",
+        "shows": "Visible refused banner above composer, draft text kept for retry, 1 send call",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              },
+              {
+                "id": "msg-102",
+                "author": "Chief of Staff",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "fill": "Keep this draft on refused"
+            },
+            {
+              "selector": "button.cos-send-btn"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ],
+          "action": {
+            "prop": "sendChiefMessage",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "msg-stub-r",
+              "status": "refused"
+            }
+          },
+          "expectedActionCalls": 1,
+          "expectValuesAfter": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "value": "Keep this draft on refused"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unconfirmed",
+        "when": "sampleMode is false and queued delivery times out as unconfirmed",
+        "shows": "Visible unconfirmed banner above composer, draft text kept for retry, 1 send call",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              },
+              {
+                "id": "msg-102",
+                "author": "Chief of Staff",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "fill": "Keep this draft on unconfirmed"
+            },
+            {
+              "selector": "button.cos-send-btn"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ],
+          "action": {
+            "prop": "sendChiefMessage",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "msg-stub-u",
+              "status": "unconfirmed"
+            }
+          },
+          "expectedActionCalls": 1,
+          "expectValuesAfter": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "value": "Keep this draft on unconfirmed"
+            }
+          ]
+        }
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
+        "containerSelector": "section.cos-widget, aside.cos-widget, div.cos-widget",
+        "tileVariantField": "computers[0].online",
+        "slots": [
+          {
+            "selector": "header.cos-widget-header .cos-actor",
+            "kind": "label",
+            "droppedReason": "Do not show signed-in person in header as computer owner"
+          },
+          {
+            "selector": "span.cos-widget-status",
+            "kind": "meta",
+            "label": "Computer · linked/offline (Sample mark); .cos-status-dot green ONLY when online",
+            "source": "computers[0].name · computers[0].online",
+            "emptyText": "No computer linked"
+          },
+          {
+            "selector": "div.cos-messages .cos-date-divider",
+            "kind": "date",
+            "label": "Lisbon date divider (\"Dec 14\", not HH:MM) via timeLabel",
+            "source": "messages[0].time",
+            "formatter": "timeLabel"
+          },
+          {
+            "selector": "div.cos-status-banner",
+            "kind": "meta",
+            "label": "Sample/queued/sent/refused/unconfirmed/error banner above composer",
+            "source": "sampleMode | loadError",
+            "optional": true
+          },
+          {
+            "selector": "textarea.cos-composer-input",
+            "kind": "body",
+            "source": "draft",
+            "emptyText": "Message Chief of Staff",
+            "optional": true
+          },
+          {
+            "selector": "button.cos-send-btn",
+            "kind": "button",
+            "source": "fixed:Send"
+          }
+        ]
+      }
+    ]
   }
 }
