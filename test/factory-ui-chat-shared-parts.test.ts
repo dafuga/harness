@@ -111,11 +111,13 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		expect(res.issues.some((i) => /custom pill style "\.custom-badge"/i.test(i))).toBe(true);
 	});
 
-	it('exempts building blocks themselves and retires ChiefOfStaffWidget while enforcing MessageCard and AnswerOptionsCard', () => {
+	it('exempts base primitives (ActionButton/StatusPill), enforces composite blocks, retires ChiefOfStaffWidget, and enforces MessageCard/AnswerOptionsCard', () => {
 		const blockSrc = `<button type="button">OK</button><span class="pill">Ready</span><style>.pill{border-radius:999px;padding:2px 8px;}</style>`;
+		const basePrimitives = new Set<string>(['ActionButton', 'StatusPill']);
 		for (const block of CHAT_SHARED_BUILDING_BLOCKS) {
 			const res = checkChatSharedParts(`packages/reports/src/built/components/${block}.svelte`, blockSrc);
-			expect(res.issues).toEqual([]);
+			if (basePrimitives.has(block)) expect(res.issues).toEqual([]);
+			else expect(res.issues.length).toBeGreaterThan(0);
 		}
 
 		// ChiefOfStaffWidget is retired (no conversion to building blocks).

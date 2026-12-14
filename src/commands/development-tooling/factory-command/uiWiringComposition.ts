@@ -15,6 +15,11 @@ import {
 	compositionSpecFor,
 	isCompositionTarget
 } from './uiWiringCompositionSpecs';
+import {
+	CHAT_SHARED_BLOCK_DEPS,
+	CHAT_SHARED_CARD_RULES,
+	isChatSharedBuildingBlock
+} from '../../../configs/agents-providers/chatSharedPartsConfig';
 import { galleryIssues, gallerySpecFor } from './uiWiringGallery';
 
 export type { CompositionBindingRow, CompositionRequirement, CompositionSpec };
@@ -98,11 +103,20 @@ export function compositionPromptText(target: string, pagePath = `src/pages/${ta
 	].join('\n');
 }
 
-/** Exact approved catalog components for a target across Hub and gallery specs. */
+/** Exact approved catalog components for a target across Hub, gallery, and chat shared-parts specs. */
 export function approvedCatalogComponents(target: string): CompositionRequirement[] {
+	const chatBlocks =
+		CHAT_SHARED_CARD_RULES[target]?.blocks ??
+		(isChatSharedBuildingBlock(target) ? (CHAT_SHARED_BLOCK_DEPS[target] ?? []) : []);
+	const chatRequirements: CompositionRequirement[] = chatBlocks.map((name) => ({
+		name,
+		component: BUILT_COMPONENTS_ROOT + `${name}.svelte`,
+		role: `shared chat building block ${name}`
+	}));
 	const base = [
 		...(compositionSpecFor(target)?.required ?? []),
-		...(gallerySpecFor(target)?.required ?? [])
+		...(gallerySpecFor(target)?.required ?? []),
+		...chatRequirements
 	];
 	const items = base.flatMap((item) =>
 		item.alt ? [item, { name: item.alt.name, component: item.alt.component, role: item.role }] : [item]

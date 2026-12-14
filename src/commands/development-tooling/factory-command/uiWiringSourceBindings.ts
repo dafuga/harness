@@ -76,6 +76,7 @@ function checkBindingCompleteness(
 			if (/^(?:initialStatus|projectId|taskId|itemId|partId)$/i.test(origin) && expected.has('field ' + origin)) seen.add('field ' + origin);
 		}
 	}
+	for (const [h, called] of dec.interactiveInfo.localHandlers) if (forwarded.has(h)) for (const c of called) forwardedSafeActions.add(c);
 	for (const key of expected) {
 		const [kind, prop] = key.split(' ');
 		if (!seen.has(key) && kind === 'field' && dec.imported.size > 0 && forwarded.has(prop)) seen.add(key);
