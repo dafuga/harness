@@ -1,0 +1,178 @@
+{
+	"mode": "MOCK",
+	"name": "ReadOpenAsksLinked",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "medium"
+		},
+		{
+			"model": "claude-haiku-5-5",
+			"effort": "max"
+		},
+		{
+			"model": "claude-sonnet-5-5",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/ReadOpenAsksLinked/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "ReadOpenAsks",
+			"stepId": "read-open-asks",
+			"unitId": "adapter.readopenaskslinked-read-open-asks",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Invoke data.items() (backed by readShownItems(fetcher), which filters out deleted, sensitive, ignored, and personal items and returns null on read failure). When null, return { status: 'unavailable' }. Otherwise project via homeOpenAsksRead(items, data.now()) and return { status: 'ready', asks, total, readAt } (oldest first, at most 100 asks, total count of all open structured asks, ISO readAt). Do not add version (createHomeReads handler adds version) and do not add unreadable (Hub parseLinkedOpenAsks computes unreadable).",
+				"inputs": [
+					"items",
+					"now"
+				],
+				"outputs": [
+					"status",
+					"asks",
+					"total",
+					"readAt"
+				],
+				"errors": []
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:read-open-asks",
+				"permission:tracker:read",
+				"failure:tracker:read",
+				"flow:read-open-asks",
+				"transition:waiting->reading",
+				"transition:reading->ready",
+				"transition:reading->unavailable"
+			],
+			"judgeRows": [
+				{
+					"id": "read-open-asks:call",
+					"lane": "call",
+					"description": "Verify read-open-asks returns declared outputs [status, asks, total, readAt] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"items",
+						"now"
+					],
+					"expectedOutputFields": [
+						"status",
+						"asks",
+						"total",
+						"readAt"
+					]
+				},
+				{
+					"id": "read-open-asks:failure",
+					"lane": "failure",
+					"description": "Verify read-open-asks honors failurePolicy (stop) on error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": []
+				},
+				{
+					"id": "read-open-asks:transition",
+					"lane": "transition",
+					"description": "Verify state machine transitions reach terminal states [ready, unavailable].",
+					"scenario": "transition",
+					"checkMode": "contract",
+					"inputs": []
+				},
+				{
+					"id": "read-open-asks:flow-replay",
+					"lane": "flow-replay",
+					"description": "Replay declared factory flows end-to-end against ReadOpenAsksLinked.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": []
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "tracker-item",
+			"name": "trackerItem",
+			"does": "Reads a tracker item with its answer and notes",
+			"status": "move",
+			"where": "src/commands/development-tooling/build-command/buildTracker.ts",
+			"covers": [
+				"tracker:read"
+			],
+			"usedBy": [
+				"read-open-asks"
+			]
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:read-open-asks",
+			"transition:waiting->reading",
+			"transition:reading->ready",
+			"transition:reading->unavailable",
+			"flow:read-open-asks",
+			"failure:tracker:read",
+			"permission:tracker:read"
+		],
+		"coveredRows": [
+			"step:read-open-asks",
+			"transition:waiting->reading",
+			"transition:reading->ready",
+			"transition:reading->unavailable",
+			"flow:read-open-asks",
+			"failure:tracker:read",
+			"permission:tracker:read"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "07a59bb765320651f1ae97425b46b3972828fdfa514c6b8c27da857ced661da0",
+	"judgeContentHash": "b4914db8165a4f3698c9e69883d3d3782da35d72e7d84ee9cf0cd3106b2fee9c",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ReadOpenAsks | adapter | factory-specific | Invoke data.items() (backed by readShownItems(fetcher), which filters out deleted, sensitive, ignored, and personal items and returns null on read failure). When null, return { status: 'unavailable' }. Otherwise project via homeOpenAsksRead(items, data.now()) and return { status: 'ready', asks, total, readAt } (oldest first, at most 100 asks, total count of all open structured asks, ISO readAt). Do not add version (createHomeReads handler adds version) and do not add unreadable (Hub parseLinkedOpenAsks computes unreadable). | — | step:read-open-asks, permission:tracker:read, failure:tracker:read, flow:read-open-asks, transition:waiting->reading, transition:reading->ready, transition:reading->unavailable | call, failure, transition, flow-replay |",
+	"planPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/ReadOpenAsksLinked/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/ReadOpenAsksLinked/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/ReadOpenAsksLinked/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/projects/harness-hub-ember/output/build-plans/factories/ReadOpenAsksLinked/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (07a59bb76532)?",
+		"approvalHash": "07a59bb765320651f1ae97425b46b3972828fdfa514c6b8c27da857ced661da0",
+		"mode": "MOCK"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "adapter.readopenaskslinked-read-open-asks",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"paidCalls": 0
+}
