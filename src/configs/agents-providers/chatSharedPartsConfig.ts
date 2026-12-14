@@ -79,7 +79,10 @@ export function isGenericChatComponent(name: string): boolean {
 export const CHAT_SHARED_BLOCK_DEPS: Readonly<Partial<Record<ChatSharedBlockName, readonly ChatSharedBlockName[]>>> = {
 	InlineNotice: ['ActionButton'],
 	UndoBar: ['ActionButton'],
-	SourceHeader: ['StatusPill']
+	SourceHeader: ['StatusPill'],
+	QuotedMessage: ['ActionButton'],
+	RecipientRows: ['ActionButton'],
+	ChatCardShell: []
 };
 
 const BUILDING_BLOCK_SET = new Set<string>(CHAT_SHARED_BUILDING_BLOCKS);

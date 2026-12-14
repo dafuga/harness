@@ -179,7 +179,7 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 
 	it('lists every composite block and card that must be rebuilt when a building block changes', () => {
 		const actionDeps = dependentsOfChatBuildingBlock('ActionButton');
-		expect(actionDeps.affectedBlocks).toEqual(['InlineNotice', 'UndoBar']);
+		expect(actionDeps.affectedBlocks).toEqual(['InlineNotice', 'UndoBar', 'QuotedMessage', 'RecipientRows']);
 		expect(actionDeps.affectedCards).toContain('DraftReplyCard');
 		expect(actionDeps.affectedCards).toContain('AgentChat');
 		expect(actionDeps.affectedCards).toContain('MessageCard');
@@ -194,5 +194,22 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		const pillDeps = dependentsOfChatBuildingBlock('StatusPill');
 		expect(pillDeps.affectedBlocks).toEqual(['SourceHeader']);
 		expect(pillDeps.affectedCards).toHaveLength(9);
+	});
+
+	it('enforces shared building blocks on composite blocks themselves (fails SourceHeader 112615 raw pill)', () => {
+		const badSourceHeader = `<script lang="ts">let { appName = 'Gmail', account = 'sam@example.com', statusLabel = 'Ready', statusTone = 'success' } = $props();</script>
+		<div class="sh-row"><span>{appName}</span><span>{account}</span><span class="sp-pill sh-status" data-tone={statusTone}>{statusLabel}</span></div>
+		<style>.sp-pill{border-radius:999px;padding:3px 9px;display:inline-flex}</style>`;
+		const badRes = checkChatSharedParts('packages/reports/src/built/components/SourceHeader.svelte', badSourceHeader);
+		expect(badRes.issues.some((i) => /StatusPill/.test(i))).toBe(true);
+
+		const goodSourceHeader = `<script lang="ts">import StatusPill from './StatusPill.svelte'; let { appName = 'Gmail', account = 'sam@example.com', statusLabel = 'Ready', statusTone = 'success' } = $props();</script>
+		<div class="sh-row"><span>{appName}</span><span>{account}</span><StatusPill label={statusLabel} tone={statusTone} /></div>`;
+		expect(checkChatSharedParts('packages/reports/src/built/components/SourceHeader.svelte', goodSourceHeader).issues).toEqual([]);
+
+		const badUndoBar = `<script lang="ts">let { message = 'Discarding.', onUndo = () => {} } = $props();</script>
+		<div class="ub-bar"><span>{message}</span><button type="button" onclick={onUndo}>Undo</button></div>`;
+		const badUndoRes = checkChatSharedParts('packages/reports/src/built/components/UndoBar.svelte', badUndoBar);
+		expect(badUndoRes.issues.some((i) => /ActionButton/.test(i))).toBe(true);
 	});
 });

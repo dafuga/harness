@@ -1,6 +1,7 @@
 import { basename } from 'node:path';
 import { parse, type AST } from 'svelte/compiler';
 import {
+	CHAT_SHARED_BLOCK_DEPS,
 	CHAT_SHARED_CARD_RULES,
 	isChatSharedBuildingBlock,
 	isGenericChatComponent,
@@ -117,8 +118,8 @@ function collectDemandedBlocks(
 }
 
 /**
- * AST-only check enforcing shared building blocks on chat cards.
- * Exempts building blocks themselves; reports (does not fail) report-only cards such as ChiefOfStaffWidget.
+ * AST-only check enforcing shared building blocks on chat cards AND composite building blocks.
+ * Only ActionButton (the button wrapper) is exempt from button checks and only StatusPill (the pill wrapper) is exempt from pill checks.
  */
 export function checkChatSharedParts(
 	filePath: string,
@@ -129,8 +130,9 @@ export function checkChatSharedParts(
 	}
 ): ChatSharedPartsCheckResult {
 	const componentName = basename(filePath, '.svelte');
-	if (isChatSharedBuildingBlock(componentName)) return { issues: [], warnings: [] };
-	const rule = CHAT_SHARED_CARD_RULES[componentName];
+	const isBlock = isChatSharedBuildingBlock(componentName);
+	const blockDeps = isBlock ? CHAT_SHARED_BLOCK_DEPS[componentName] : undefined;
+	const rule = CHAT_SHARED_CARD_RULES[componentName] ?? (blockDeps ? { mode: 'enforce' as const, blocks: blockDeps } : undefined);
 	if (!rule) return { issues: [], warnings: [] };
 
 	let doc: ReturnType<typeof parse>;
@@ -148,11 +150,13 @@ export function checkChatSharedParts(
 			.filter((b) => b.component === filePath && b.kind === 'field' && typeof b.prop === 'string' && STATUS_FIELD_RE.test(b.prop))
 			.map((b) => b.prop!)
 	);
+	const allowButtons = componentName === 'ActionButton';
+	const allowPills = componentName === 'StatusPill';
 
 	walkAst(doc.fragment, (node) => {
 		if (node.type === 'Component' && typeof node.name === 'string') {
 			usedComponents.add(node.name);
-			if (FORBIDDEN_BUTTON_ATOMS.has(node.name)) {
+			if (!allowButtons && FORBIDDEN_BUTTON_ATOMS.has(node.name)) {
 				findings.push(`${filePath} — Shared parts violation: direct <${node.name}> is forbidden in ${componentName}; use <ActionButton>`);
 			}
 			return;
@@ -165,28 +169,38 @@ export function checkChatSharedParts(
 			set.add(tag);
 			classToTags.set(cls, set);
 		}
-		if (tag === 'button') {
-			findings.push(`${filePath} — Shared parts violation: raw <button> is forbidden in ${componentName}; use <ActionButton>`);
-		} else if (tag === 'input' && RAW_INPUT_BUTTON_TYPES.has(attrLiteral(el, 'type').toLowerCase())) {
-			findings.push(`${filePath} — Shared parts violation: raw <input type="${attrLiteral(el, 'type')}"> is forbidden in ${componentName}; use <ActionButton>`);
-		} else if (attrLiteral(el, 'role').toLowerCase() === 'button') {
-			findings.push(`${filePath} — Shared parts violation: role="button" on <${tag}> is forbidden in ${componentName}; use <ActionButton>`);
+		if (!allowButtons) {
+			if (tag === 'button') {
+				findings.push(`${filePath} — Shared parts violation: raw <button> is forbidden in ${componentName}; use <ActionButton>`);
+			} else if (tag === 'input' && RAW_INPUT_BUTTON_TYPES.has(attrLiteral(el, 'type').toLowerCase())) {
+				findings.push(`${filePath} — Shared parts violation: raw <input type="${attrLiteral(el, 'type')}"> is forbidden in ${componentName}; use <ActionButton>`);
+			} else if (attrLiteral(el, 'role').toLowerCase() === 'button') {
+				findings.push(`${filePath} — Shared parts violation: role="button" on <${tag}> is forbidden in ${componentName}; use <ActionButton>`);
+			}
 		}
-		const df = attrLiteral(el, 'data-field');
-		if (df && (STATUS_FIELD_RE.test(df) || statusFieldProps.has(df))) {
-			findings.push(`${filePath} — Shared parts violation: status field "${df}" on <${tag}> must use <StatusPill> in ${componentName}`);
+		if (!allowPills) {
+			const df = attrLiteral(el, 'data-field');
+			const cls = attrLiteral(el, 'class');
+			if (df && (STATUS_FIELD_RE.test(df) || statusFieldProps.has(df))) {
+				findings.push(`${filePath} — Shared parts violation: status field "${df}" on <${tag}> must use <StatusPill> in ${componentName}`);
+			} else if (/\b(?:sp-pill|status-pill|pill)\b/i.test(cls)) {
+				findings.push(`${filePath} — Shared parts violation: custom pill element <${tag} class="${cls}"> is forbidden in ${componentName}; use <StatusPill>`);
+			}
 		}
 	});
 
-	walkAst(doc.css, (node) => {
-		if (node.type !== 'Rule') return;
-		const pillSel = isCssPillRule(node, classToTags);
-		if (pillSel) {
-			findings.push(`${filePath} — Shared parts violation: custom pill style "${pillSel}" in ${componentName}; use <StatusPill>`);
-		}
-	});
+	if (!allowPills) {
+		walkAst(doc.css, (node) => {
+			if (node.type !== 'Rule') return;
+			const pillSel = isCssPillRule(node, classToTags);
+			if (pillSel) {
+				findings.push(`${filePath} — Shared parts violation: custom pill style "${pillSel}" in ${componentName}; use <StatusPill>`);
+			}
+		});
+	}
 
-	for (const block of collectDemandedBlocks(componentName, plan)) {
+	const requiredBlocks = isBlock ? [...(blockDeps ?? [])] : collectDemandedBlocks(componentName, plan);
+	for (const block of requiredBlocks) {
 		if (!usedComponents.has(block)) {
 			findings.push(`${filePath} — Shared parts violation: ${componentName} does not use required building block <${block}>`);
 		}

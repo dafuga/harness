@@ -33,32 +33,42 @@ export function chatBlockDefaultBindings(name: ChatBlockName): BindingLike[] {
 	if (name === 'SourceHeader') return [
 		loc(c, 'field', 'div.sh-row', 'App name (Gmail, Slack, Telegram, or custom)', 'appName', 'source-app'),
 		loc(c, 'field', 'div.sh-acct', 'Account identifier', 'account', 'source-account'),
-		loc(c, 'field', 'span.sh-status', 'Status label via StatusPill', 'statusLabel', 'source-status'),
-		loc(c, 'field', 'span.sh-status[data-tone]', 'Status tone via StatusPill', 'statusTone', 'source-tone')
+		loc(c, 'field', 'span.sh-status', 'Status label passed to locked StatusPill', 'statusLabel', 'source-status'),
+		loc(c, 'field', 'span.sh-status[data-tone]', 'Status tone passed to locked StatusPill', 'statusTone', 'source-tone'),
+		loc(compOf('StatusPill'), 'field', 'span.sp-pill', 'Locked StatusPill label', 'label', 'pill-label'),
+		loc(compOf('StatusPill'), 'field', 'span.sp-pill[data-tone]', 'Locked StatusPill tone', 'tone', 'pill-tone')
 	];
 	if (name === 'QuotedMessage') return [
 		loc(c, 'field', 'span.qm-sender', 'Optional sender name', 'sender', 'quote-sender'),
 		loc(c, 'field', 'p.qm-text', 'Quoted message text', 'text', 'quote-text'),
 		loc(c, 'field', 'div.qm-box[data-truncated]', 'Truncated flag for Show more', 'truncated', 'quote-truncated'),
-		loc(c, 'action', 'button.qm-more', 'Expand quoted message', 'onShowMore', 'quote-more')
+		loc(c, 'action', 'button.qm-more', 'Expand quoted message via ActionButton', 'onShowMore', 'quote-more'),
+		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
+		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
 	];
 	if (name === 'RecipientRows') return [
 		loc(c, 'field', 'div.rr-list', 'To/Cc/Bcc recipient lists', 'to', 'rec-to'),
 		loc(c, 'field', 'div.rr-cc', 'Cc recipient list', 'cc', 'rec-cc'),
 		loc(c, 'field', 'div.rr-bcc', 'Bcc recipient list', 'bcc', 'rec-bcc'),
 		loc(c, 'field', 'span.rr-new', 'Highlighted new recipients not in original thread', 'newRecipients', 'rec-new'),
-		loc(c, 'action', 'button.rr-more', 'Open full recipient list', 'onShowAll', 'rec-more')
+		loc(c, 'action', 'button.rr-more', 'Open full recipient list via ActionButton', 'onShowAll', 'rec-more'),
+		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
+		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
 	];
 	if (name === 'InlineNotice') return [
 		loc(c, 'field', 'div.in-notice', 'Notice message text', 'message', 'notice-msg'),
 		loc(c, 'field', 'div.in-notice[data-tone]', 'Tone (error/warning/info/success)', 'tone', 'notice-tone'),
 		loc(c, 'field', 'div.in-actions', 'Zero, one, or two ActionButton definitions', 'actions', 'notice-actions'),
-		loc(c, 'action', 'button.in-act', 'Invoke notice action', 'onAction', 'notice-action')
+		loc(c, 'action', 'button.in-act', 'Invoke notice action via ActionButton', 'onAction', 'notice-action'),
+		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
+		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
 	];
 	if (name === 'UndoBar') return [
 		loc(c, 'field', 'div.ub-bar', 'Status text ("Discarding.")', 'message', 'undo-msg'),
 		loc(c, 'field', 'div.ub-bar[data-state]', 'State (running or undone; clock owned by wrapper)', 'state', 'undo-state'),
-		loc(c, 'action', 'button.ub-undo', 'Undo action (via ActionButton)', 'onUndo', 'undo-click')
+		loc(c, 'action', 'button.ub-undo', 'Undo action via locked ActionButton', 'onUndo', 'undo-click'),
+		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
+		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
 	];
 	return [
 		loc(c, 'field', 'article.ccs-card', 'Card title', 'title', 'shell-title'),
