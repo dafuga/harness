@@ -1,0 +1,313 @@
+import { randomBytes } from 'node:crypto';
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join, sep } from 'node:path';
+import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
+import { withHydrogenSlot } from './factoryRunMuseLimiter';
+import { checkFreshGeminiQuota } from './factoryRunQuota';
+import {
+	assertNoSecretFilesInDir,
+	assertRemoteBuildHydrogenModel,
+	assertSafeRemoteBuildHost,
+	assertSafeRemoteBuildRunFolder,
+	buildHostWorkSshArgv,
+	buildRemoteBuildProbeScript,
+	buildSafeRemoteBuildCleanupCmd,
+	buildSafeRemoteBuildRsyncArgv,
+	parseRemoteBuildProbeOutput,
+	REMOTE_BUILD_LOAD_LIMIT,
+	REMOTE_BUILD_STAGE_ROOT,
+	requireHostWorkLeaseRunId
+} from './factoryRunRemoteBuildHostSafety';
+import type {
+	RemoteBuildHostExec,
+	RemoteBuildHostProbeOptions,
+	RemoteBuildHostProbeResult,
+	RemoteBuildHostReceipt,
+	RemoteBuildHostRunOptions
+} from './factoryRunRemoteBuildHost.types';
+import { acquireTestHostSlot } from './factoryRunTestHostPool';
+import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
+import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
+import { checkUiPartTransportRepoDir } from './factoryRunUiPartTransportPlan';
+
+const quoted = uiPartTransportQuoted;
+
+function defaultExec(): RemoteBuildHostExec {
+	const bounded = new BoundedCommandAdapter();
+	return (program, args, opts) =>
+		bounded.run(program, args, {
+			cwd: opts.cwd,
+			env: opts.env,
+			timeoutMs: opts.timeoutMs,
+			maxBuffer: 16 * 1024 * 1024
+		});
+}
+
+async function runUnderLease(
+	argv: string[],
+	ctx: {
+		cwd: string;
+		runId: string;
+		exec: RemoteBuildHostExec;
+		retryDelaysMs?: readonly number[];
+		sleep?: (ms: number) => Promise<void>;
+		timeoutMs?: number;
+	}
+) {
+	if (argv[0] !== 'tracker' || argv[1] !== 'host-work' || argv[2] !== 'ssh') {
+		throw Object.assign(new Error('Refused: remote build command must run via tracker host-work ssh'), {
+			code: 'E_HOST_WORK_LEASE_REQUIRED'
+		});
+	}
+	if (argv.includes('--delete') || argv.includes('--relative')) {
+		throw Object.assign(new Error('Refused: rsync --delete/--relative is forbidden'), {
+			code: 'E_UNSAFE_RSYNC_FLAG'
+		});
+	}
+	const res = await runTrackerHostWorkWithRetry(
+		() =>
+			ctx.exec('tracker', argv.slice(1), {
+				cwd: ctx.cwd,
+				env: { META_API_KEY: undefined, TRACKER_RUN_ID: ctx.runId },
+				timeoutMs: ctx.timeoutMs ?? 60_000
+			}),
+		{ delaysMs: ctx.retryDelaysMs, sleep: ctx.sleep }
+	);
+	return res;
+}
+
+/** One read-only check under one tracker host-work lease (no account data printed). */
+export async function probeRemoteBuildHost(
+	host: string,
+	options: RemoteBuildHostProbeOptions = {}
+): Promise<RemoteBuildHostProbeResult> {
+	const env = options.env ?? process.env;
+	const safeHost = assertSafeRemoteBuildHost(host, env);
+	const runId = requireHostWorkLeaseRunId(env);
+	const exec = options.exec ?? defaultExec();
+	const argv = buildHostWorkSshArgv(safeHost, buildRemoteBuildProbeScript(options.remoteRepoDir));
+	const res = await runUnderLease(argv, {
+		cwd: options.cwd ?? process.cwd(),
+		runId,
+		exec,
+		retryDelaysMs: options.retryDelaysMs,
+		sleep: options.sleep,
+		timeoutMs: 30_000
+	});
+	if (res.code !== 0) {
+		throw Object.assign(
+			new Error(`Probe failed on ${safeHost} (exit ${res.code}): ${res.stderr.trim()}`),
+			{ code: 'E_BUILD_HOST_PROBE_FAILED', exitCode: res.code }
+		);
+	}
+	return parseRemoteBuildProbeOutput(safeHost, res.stdout.toString('utf8'));
+}
+
+function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
+	localStage: string;
+	hasInputs: boolean;
+	findingsBase?: string;
+} {
+	const localStage = mkdtempSync(join(tmpdir(), 'harness-remote-build-stage-'));
+	let hasInputs = false;
+	if (options.inputs && Object.keys(options.inputs).length > 0) {
+		writeFileSync(join(localStage, 'inputs.json'), JSON.stringify(options.inputs, null, 2) + '\n', {
+			mode: 0o600
+		});
+		hasInputs = true;
+	}
+	let findingsBase: string | undefined;
+	if (options.findingsFile && existsSync(options.findingsFile)) {
+		findingsBase = basename(options.findingsFile);
+		copyFileSync(options.findingsFile, join(localStage, findingsBase));
+	}
+	assertNoSecretFilesInDir(localStage);
+	return { localStage, hasInputs, findingsBase };
+}
+
+function buildRemoteRunFactoryCmd(
+	options: RemoteBuildHostRunOptions,
+	remoteRepoDir: string,
+	remoteRunDir: string,
+	staged: { hasInputs: boolean; findingsBase?: string }
+): string {
+	const args = [
+		'bun',
+		'src/cli.ts',
+		'build',
+		'run-factory',
+		quoted(options.factoryName),
+		'--out',
+		`"$HOME/${remoteRunDir}/out"`,
+		'--model',
+		quoted(options.model),
+		'--json'
+	];
+	if (options.modelReason) args.push('--model-reason', quoted(options.modelReason));
+	if (options.flow) args.push('--flow', quoted(options.flow));
+	if (options.planPath) args.push('--plan', quoted(options.planPath));
+	if (options.stepsDir) args.push('--steps', quoted(options.stepsDir));
+	if (options.resume) args.push('--resume');
+	if (options.resumeFrom) args.push('--from', quoted(options.resumeFrom));
+	if (options.budgetUsd !== undefined) args.push('--budget-usd', String(options.budgetUsd));
+	if (staged.hasInputs) args.push('--inputs', `"$HOME/${remoteRunDir}/in/inputs.json"`);
+	if (staged.findingsBase)
+		args.push('--findings-file', `"$HOME/${remoteRunDir}/in/${staged.findingsBase}"`);
+	return `/bin/bash -c ${quoted(
+		`set -e; export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"; cd "$HOME/${remoteRepoDir}"; ${args.join(' ')}`
+	)}`;
+}
+
+/**
+ * Run one Hydrogen build on a remote build host (e.g. harbor-mbp-2):
+ * 1) Requires tracker host-work lease (no direct ssh)
+ * 2) Checks 87% weekly / 5h Gemini quota locally BEFORE starting
+ * 3) Holds withHydrogenSlot() on this Mac so it counts in the shared total
+ * 4) Enforces 1 build at a time on the host and load < 15
+ * 5) Copies only into one new per-run folder, copies results into outDir, records host & model
+ */
+export async function runFactoryOnBuildHost(
+	options: RemoteBuildHostRunOptions
+): Promise<RemoteBuildHostReceipt> {
+	const env = options.env ?? process.env;
+	const host = assertSafeRemoteBuildHost(options.host, env);
+	const model = assertRemoteBuildHydrogenModel(options.model);
+	const runId = requireHostWorkLeaseRunId(env);
+	const quota = await (options.quotaCheck ?? (() => checkFreshGeminiQuota({ env })))();
+	if (!quota.allowed) {
+		throw Object.assign(new Error(`E_GEMINI_QUOTA_STOP: ${quota.reason}`), {
+			code: 'E_GEMINI_QUOTA_STOP',
+			reason: quota.reason
+		});
+	}
+	const cwd = options.cwd ?? process.cwd();
+	const exec = options.exec ?? defaultExec();
+	const remoteRepoDir = checkUiPartTransportRepoDir(options.remoteRepoDir ?? 'projects/harness');
+	return withHydrogenSlot(
+		options.limiterOverrides,
+		async () => {
+			const buildSlot = await acquireTestHostSlot({
+				hosts: [{ host, places: 1, capabilities: ['render', 'headless'], released: true }],
+				stateDir: options.poolStateDir,
+				env,
+				pollMs: 25,
+				maxWaitMs: 600_000
+			});
+			const remoteRunFolder = assertSafeRemoteBuildRunFolder(
+				`${REMOTE_BUILD_STAGE_ROOT}/build-${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}`
+			);
+			const staged = stageRemoteBuildInputs(options);
+			let createdRemote = false;
+			try {
+				const probe = await probeRemoteBuildHost(host, {
+					remoteRepoDir,
+					cwd,
+					env,
+					exec,
+					retryDelaysMs: options.retryDelaysMs,
+					sleep: options.sleep
+				});
+				if (!probe.loadBelow15) {
+					throw Object.assign(
+						new Error(
+							`E_BUILD_HOST_OVERLOADED: ${host} load1=${probe.load1} >= ${REMOTE_BUILD_LOAD_LIMIT}`
+						),
+						{ code: 'E_BUILD_HOST_OVERLOADED', load1: probe.load1 }
+					);
+				}
+				const mkdirCmd = `/bin/bash -c ${quoted(
+					`mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}" && mkdir "$HOME/${remoteRunFolder}" && mkdir "$HOME/${remoteRunFolder}/in" "$HOME/${remoteRunFolder}/out"`
+				)}`;
+				const mkRes = await runUnderLease(buildHostWorkSshArgv(host, mkdirCmd), {
+					cwd,
+					runId,
+					exec,
+					retryDelaysMs: options.retryDelaysMs,
+					sleep: options.sleep
+				});
+				if (mkRes.code !== 0) {
+					throw new Error(`Failed to create remote build folder on ${host}: ${mkRes.stderr.trim()}`);
+				}
+				createdRemote = true;
+				const pushRes = await runUnderLease(
+					buildSafeRemoteBuildRsyncArgv(
+						host,
+						staged.localStage + sep,
+						`${host}:${remoteRunFolder}/in/`
+					),
+					{ cwd, runId, exec, retryDelaysMs: options.retryDelaysMs, sleep: options.sleep }
+				);
+				if (pushRes.code !== 0) {
+					throw new Error(`Failed to copy build inputs to ${host}: ${pushRes.stderr.trim()}`);
+				}
+				const runCmd = buildRemoteRunFactoryCmd(
+					{ ...options, model },
+					remoteRepoDir,
+					remoteRunFolder,
+					staged
+				);
+				const runRes = await runUnderLease(buildHostWorkSshArgv(host, runCmd), {
+					cwd,
+					runId,
+					exec,
+					retryDelaysMs: options.retryDelaysMs,
+					sleep: options.sleep,
+					timeoutMs: 1_800_000
+				});
+				mkdirSync(options.outDir, { recursive: true });
+				const pullRes = await runUnderLease(
+					buildSafeRemoteBuildRsyncArgv(
+						host,
+						`${host}:${remoteRunFolder}/out/`,
+						options.outDir + sep
+					),
+					{ cwd, runId, exec, retryDelaysMs: options.retryDelaysMs, sleep: options.sleep }
+				);
+				if (pullRes.code !== 0) {
+					throw new Error(`Failed to copy build results from ${host}: ${pullRes.stderr.trim()}`);
+				}
+				const receiptPath = join(options.outDir, 'run-receipt.json');
+				if (!existsSync(receiptPath)) {
+					throw new Error(
+						`Remote build on ${host} exited ${runRes.code} without run-receipt.json`
+					);
+				}
+				const raw = JSON.parse(readFileSync(receiptPath, 'utf8')) as RemoteBuildHostReceipt;
+				const stamped: RemoteBuildHostReceipt = {
+					...raw,
+					buildHost: host,
+					model: raw.model ?? model,
+					receiptPath
+				};
+				writeFileSync(receiptPath, JSON.stringify(stamped, null, 2) + '\n', 'utf8');
+				return stamped;
+			} finally {
+				if (createdRemote) {
+					const cleanupArgv = buildHostWorkSshArgv(
+						host,
+						`/bin/bash -c ${quoted(buildSafeRemoteBuildCleanupCmd(remoteRunFolder))}`
+					);
+					await runUnderLease(cleanupArgv, {
+						cwd,
+						runId,
+						exec,
+						retryDelaysMs: [],
+						sleep: options.sleep
+					}).catch(() => undefined);
+				}
+				rmSync(staged.localStage, { recursive: true, force: true });
+				await buildSlot.release();
+			}
+		},
+		env
+	);
+}

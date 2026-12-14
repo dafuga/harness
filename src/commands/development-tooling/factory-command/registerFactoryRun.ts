@@ -7,6 +7,7 @@ import type {
 	FactoryRunOptions,
 	FactoryRunReceipt
 } from './factoryRun.types';
+import { probeRemoteBuildHost, runFactoryOnBuildHost } from './factoryRunRemoteBuildHost';
 import { runFactory } from './factoryRunRunner';
 
 export function collect(value: string, previous: string[] = []) {
@@ -50,7 +51,7 @@ function summary(receipt: FactoryRunReceipt): string {
 			`${name}: ${c.passed}/${c.attempts}${c.fallbacks ? ` (${c.fallbacks} fallback)` : ''}`
 	);
 	return [
-		`${receipt.name} flow ${receipt.flow} (${mode}) — ${receipt.status}`,
+		`${receipt.name} flow ${receipt.flow} (${mode})${receipt.buildHost ? ` on ${receipt.buildHost}` : ''} — ${receipt.status}`,
 		...steps,
 		...(targets.length ? [`Targets: ${targets.join(', ')}`] : []),
 		`Cost: $${receipt.costUsd.toFixed(4)} · Paid calls: ${receipt.paidCalls} · Outside actions: ${receipt.actions.length}${receipt.mode === 'mock' ? ' (recorded fakes)' : ''}`,
@@ -63,7 +64,9 @@ export function registerFactoryRun(build: Command): void {
 	build
 		.command('run-factory <name>')
 		.description('Run a built factory flow end to end and write run-receipt.json.')
-		.requiredOption('--out <dir>', 'Output folder for run-receipt.json and written files.')
+		.option('--out <dir>', 'Output folder for run-receipt.json and written files.')
+		.option('--build-host <host>', 'Run a Hydrogen build on a remote build host via tracker host-work ssh.')
+		.option('--probe', 'Read-only check of --build-host under one lease (status only, no account data).')
 		.option('--flow <name>', 'Flow to run (default: the first flow).')
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
 		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
@@ -90,8 +93,42 @@ export function registerFactoryRun(build: Command): void {
 		)
 		.option('--json', 'Print the run receipt as JSON.')
 		.action(async (name: string, options: FactoryRunCliOptions) => {
+			if (options.probe) {
+				if (!options.buildHost) {
+					throw new ExpectedCliError('--probe requires --build-host <host>.');
+				}
+				const result = await probeRemoteBuildHost(options.buildHost, { cwd: process.cwd() });
+				if (!result.ok) process.exitCode = 1;
+				console.log(JSON.stringify(result, null, 2));
+				return;
+			}
+			if (!options.out) {
+				throw new ExpectedCliError("required option '--out <dir>' not specified");
+			}
 			const isResume = options.resume === true;
 			const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
+			if (options.buildHost) {
+				const model = factoryCommandModel(options) ?? 'gemini-4-hydrogen:medium';
+				const receipt = await runFactoryOnBuildHost({
+					host: options.buildHost,
+					factoryName: name,
+					outDir: options.out,
+					model,
+					modelReason: options.modelReason,
+					flow: options.flow,
+					planPath: options.plan,
+					stepsDir: options.steps,
+					findingsFile: options.findingsFile,
+					resume: isResume,
+					resumeFrom: isResume ? options.from : undefined,
+					budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+					inputs: runInputs(inputOptions),
+					cwd: process.cwd()
+				});
+				if (receipt.status === 'failed') process.exitCode = 1;
+				console.log(options.json ? JSON.stringify(receipt, null, 2) : summary(receipt));
+				return;
+			}
 			const receipt = await runFactory(name, {
 				root: process.cwd(),
 				planPath: options.plan,

@@ -203,6 +203,7 @@ export interface FactoryRunReceipt {
 	mode: 'mock' | 'live';
 	status: 'passed' | 'failed' | 'command fault';
 	stoppedAt?: string;
+	buildHost?: string;
 	model?: string;
 	modelReason?: string;
 	modelHistory?: FactoryRunModelHistoryEntry[];
@@ -348,6 +349,8 @@ export interface FactoryRunCliOptions extends Pick<
 	input?: string[];
 	inputs?: string;
 	fixture?: string;
-	out: string;
+	out?: string;
+	buildHost?: string;
+	probe?: boolean;
 	json?: boolean;
 }

@@ -1,0 +1,199 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { readLocalTrackerProfile } from './factoryRunUiPartHost';
+import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
+import { checkUiPartTransportRepoDir } from './factoryRunUiPartTransportPlan';
+import type { RemoteBuildHostProbeResult } from './factoryRunRemoteBuildHost.types';
+
+export const REMOTE_BUILD_STAGE_ROOT = '.cache/harness-remote-builds';
+export const REMOTE_BUILD_LOAD_LIMIT = 15;
+
+const HOST_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/;
+const DISALLOWED_HOSTS = new Set(['remote-builder', 'localhost', '127.0.0.1']);
+const PRIMARY_ROLES = new Set(['hub', 'primary']);
+const HYDROGEN_MODEL_RE = /^gemini-4-hydrogen(?::(?:low|medium|high|xhigh))?$/;
+const REMOTE_BUILD_FOLDER_RE =
+	/^\.cache\/harness-remote-builds\/build-[a-f0-9]{12}-[a-f0-9]{12}$/;
+const SECRET_FILE_RE = /^(?:\.env(?:\..+)?|auth\.json|id_rsa|id_ed25519|.*\.secret|.*\.pem|.*\.key)$/i;
+
+const quoted = uiPartTransportQuoted;
+
+function coded(code: string, message: string): Error {
+	return Object.assign(new Error(`${code}: ${message}`), { code });
+}
+
+export function assertSafeRemoteBuildHost(
+	host: string,
+	env: Record<string, string | undefined> = process.env
+): string {
+	const clean = typeof host === 'string' ? host.trim() : '';
+	if (!HOST_TOKEN_RE.test(clean) || DISALLOWED_HOSTS.has(clean.toLowerCase())) {
+		throw coded('E_INVALID_BUILD_HOST', `Invalid remote build host "${host}"`);
+	}
+	const profile = readLocalTrackerProfile();
+	if (
+		profile?.role &&
+		PRIMARY_ROLES.has(profile.role.toLowerCase()) &&
+		profile.node &&
+		clean === profile.node
+	) {
+		throw coded('E_INVALID_BUILD_HOST', `Remote build host "${clean}" cannot be the local hub`);
+	}
+	if (clean === 'dcnuc3' && env['HARNESS_ALLOW_NUC_TEST_HOST'] !== '1') {
+		throw coded('E_BUILD_HOST_NOT_RELEASED', 'Host "dcnuc3" is disabled until explicitly released');
+	}
+	return clean;
+}
+
+export function assertRemoteBuildHydrogenModel(model: string): string {
+	const clean = typeof model === 'string' ? model.trim() : '';
+	if (!HYDROGEN_MODEL_RE.test(clean)) {
+		throw coded(
+			'E_BUILD_HOST_MODEL_REFUSED',
+			`Remote --build-host only supports gemini-4-hydrogen (got "${model}"); Ember stays on this Mac`
+		);
+	}
+	return clean;
+}
+
+export function requireHostWorkLeaseRunId(
+	env: Record<string, string | undefined> = process.env
+): string {
+	const runId = env['TRACKER_RUN_ID']?.trim();
+	if (!runId || !/^[1-9]\d*$/.test(runId)) {
+		throw coded(
+			'E_HOST_WORK_LEASE_REQUIRED',
+			'Refused: --build-host requires a managed TRACKER_RUN_ID for tracker host-work ssh; direct ssh is forbidden'
+		);
+	}
+	return runId;
+}
+
+export function assertSafeRemoteBuildRunFolder(relFolder: string): string {
+	if (
+		typeof relFolder !== 'string' ||
+		relFolder.startsWith('/') ||
+		relFolder.includes('..') ||
+		relFolder.includes('\0') ||
+		!REMOTE_BUILD_FOLDER_RE.test(relFolder)
+	) {
+		throw coded('E_UNSAFE_REMOTE_BUILD_FOLDER', `Remote build folder refused: "${relFolder}"`);
+	}
+	return relFolder;
+}
+
+export function assertNoSecretFilesInDir(dir: string): void {
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		if (SECRET_FILE_RE.test(entry.name) || entry.name === '.ssh') {
+			throw coded('E_SECRET_COPY_REFUSED', `Refused to copy sign-in/secret file "${entry.name}"`);
+		}
+		if (entry.isDirectory()) assertNoSecretFilesInDir(join(dir, entry.name));
+	}
+}
+
+export function buildHostWorkSshArgv(host: string, remoteCmd: string): string[] {
+	return [
+		'tracker',
+		'host-work',
+		'ssh',
+		host,
+		'--',
+		'ssh',
+		'-o',
+		'BatchMode=yes',
+		'-o',
+		'ConnectTimeout=10',
+		host,
+		remoteCmd
+	];
+}
+
+export function buildSafeRemoteBuildRsyncArgv(
+	host: string,
+	source: string,
+	dest: string
+): string[] {
+	return [
+		'tracker',
+		'host-work',
+		'ssh',
+		host,
+		'--',
+		'rsync',
+		'-rt',
+		'--exclude=.env',
+		'--exclude=.env.*',
+		'--exclude=*.secret',
+		'--exclude=auth.json',
+		'--exclude=.ssh',
+		'-e',
+		'ssh -o BatchMode=yes -o ConnectTimeout=10',
+		source,
+		dest
+	];
+}
+
+export function buildSafeRemoteBuildCleanupCmd(relFolder: string): string {
+	const safe = assertSafeRemoteBuildRunFolder(relFolder);
+	const homeDir = `"$HOME/${safe}"`;
+	return (
+		`case ${homeDir} in "$HOME/.cache/harness-remote-builds/build-"*)` +
+		` [ ! -L ${homeDir} ] && rm -rf -- ${homeDir} ;; *) exit 6 ;; esac`
+	);
+}
+
+/** Single read-only probe script (no account data printed). */
+export function buildRemoteBuildProbeScript(remoteRepoDir = 'projects/harness'): string {
+	const repo = checkUiPartTransportRepoDir(remoteRepoDir);
+	const script = [
+		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
+		'agy_ok=0',
+		'if command -v agy >/dev/null 2>&1 && agy usage --json >/dev/null 2>&1; then agy_ok=1; fi',
+		'load_raw=$(sysctl -n vm.loadavg 2>/dev/null | tr -d "{}" || awk "{print \\$1, \\$2, \\$3}" /proc/loadavg)',
+		'cores=$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 0)',
+		'free_gb=$(df -Pk / | awk "NR==2 {printf \\"%.1f\\", \\$4/1048576}")',
+		'bun_ver=$(bun --version 2>/dev/null || echo missing)',
+		`slot_dir="$HOME/${REMOTE_BUILD_STAGE_ROOT}"`,
+		'slot_exists=0; slot_entries=0',
+		'if [ -d "$slot_dir" ]; then slot_exists=1; slot_entries=$(ls -1A "$slot_dir" 2>/dev/null | wc -l | tr -d " "); fi',
+		`repo_head=$(git -C "$HOME/${repo}" rev-parse --short HEAD 2>/dev/null || echo missing)`,
+		'printf "AGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\n" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head"'
+	].join('; ');
+	return `/bin/bash -c ${quoted(script)}`;
+}
+
+export function parseRemoteBuildProbeOutput(
+	host: string,
+	stdout: string
+): RemoteBuildHostProbeResult {
+	const kv = new Map<string, string>();
+	for (const line of stdout.split(/\r?\n/)) {
+		const idx = line.indexOf('=');
+		if (idx <= 0) continue;
+		kv.set(line.slice(0, idx).trim(), line.slice(idx + 1).trim());
+	}
+	const loads = (kv.get('LOAD') ?? '').trim().split(/\s+/).map(Number);
+	const load1 = Number.isFinite(loads[0]) ? loads[0] : Number.NaN;
+	const load5 = Number.isFinite(loads[1]) ? loads[1] : Number.NaN;
+	const load15 = Number.isFinite(loads[2]) ? loads[2] : Number.NaN;
+	const cores = Number(kv.get('CORES') ?? '0') || 0;
+	const freeDiskGb = Number(kv.get('FREE_DISK_GB') ?? '0') || 0;
+	const agySignedIn = kv.get('AGY_SIGNED_IN') === '1';
+	const loadBelow15 = Number.isFinite(load1) && load1 < REMOTE_BUILD_LOAD_LIMIT;
+	return {
+		ok: agySignedIn && loadBelow15 && (kv.get('BUN') ?? 'missing') !== 'missing',
+		host,
+		agySignedIn,
+		load1,
+		load5,
+		load15,
+		cores,
+		loadBelow15,
+		freeDiskGb,
+		bunVersion: kv.get('BUN') ?? 'missing',
+		slotFolder: `$HOME/${REMOTE_BUILD_STAGE_ROOT}`,
+		slotFolderExists: kv.get('SLOT_EXISTS') === '1',
+		slotFolderEntries: Number(kv.get('SLOT_ENTRIES') ?? '0') || 0,
+		repoHead: kv.get('REPO_HEAD') ?? 'missing'
+	};
+}
