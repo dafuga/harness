@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { stateFixtureIssues } from '../src/commands/development-tooling/factory-command/uiWiringStateFixtures';
+import { normalizePlanStates } from '../src/commands/development-tooling/factory-command/uiWiringStateHonesty';
 
 function basePagePlan(states: unknown[], extraFields: string[] = []) {
 	return {
@@ -172,4 +173,73 @@ test('rejects failure state that reuses identical fixtureProps as populated even
 	expect(issues.some((i) => i.includes('State "error"') && i.includes('reuses the same fixtureProps'))).toBe(
 		true
 	);
+});
+
+test('normalizePlanStates deterministically fixes titles, route-owned failure states, and empty card fixtures', () => {
+	const plan = {
+		kind: 'page',
+		components: [
+			{
+				component: 'packages/reports/src/built/pages/HubRemindersPage.svelte',
+				fields: ['liveReminders -> ReadReminders.read-reminders'],
+				actions: []
+			},
+			{
+				component: 'packages/reports/src/built/components/ReminderCard.svelte',
+				fields: ['reminder -> ReadReminders.read-reminders'],
+				actions: []
+			},
+			{
+				component: 'packages/reports/src/built/components/PageHeading.svelte',
+				fields: ['title -> ui-local.title'],
+				actions: []
+			}
+		],
+		bindings: [],
+		states: [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'packages/reports/src/built/pages/HubRemindersPage.svelte': {
+						liveReminders: [{ id: 'rem-1' }]
+					},
+					'packages/reports/src/built/components/ReminderCard.svelte': { reminder: { id: 'rem-1' } },
+					'packages/reports/src/built/components/PageHeading.svelte': { title: 'Reminders' }
+				}
+			},
+			{
+				name: 'empty',
+				fixtureProps: {
+					'packages/reports/src/built/pages/HubRemindersPage.svelte': { liveReminders: [{ id: 'rem-1' }] },
+					'packages/reports/src/built/components/ReminderCard.svelte': { reminder: { id: 'rem-1' } },
+					'packages/reports/src/built/components/PageHeading.svelte': { title: 'Reminders (Empty)' }
+				}
+			},
+			{
+				name: 'loading',
+				fixtureProps: {
+					'packages/reports/src/built/pages/HubRemindersPage.svelte': { liveReminders: [] },
+					'packages/reports/src/built/components/ReminderCard.svelte': { reminder: { id: 'rem-1' } },
+					'packages/reports/src/built/components/PageHeading.svelte': { title: 'Reminders (Loading)' }
+				}
+			},
+			{
+				name: 'error',
+				fixtureProps: {
+					'packages/reports/src/built/pages/HubRemindersPage.svelte': { liveReminders: [] },
+					'packages/reports/src/built/components/ReminderCard.svelte': { reminder: { id: 'rem-1' } },
+					'packages/reports/src/built/components/PageHeading.svelte': { title: 'Reminders (Error)' }
+				}
+			}
+		]
+	};
+	const { plan: normalized, changes } = normalizePlanStates(plan);
+	expect(changes.length).toBeGreaterThan(0);
+	expect(stateFixtureIssues(normalized)).toEqual([]);
+	const emptyState = normalized.states.find((s) => s.name === 'empty') as {
+		fixtureProps: Record<string, Record<string, unknown>>;
+	};
+	expect(emptyState.fixtureProps['packages/reports/src/built/pages/HubRemindersPage.svelte'].liveReminders).toEqual([]);
+	expect(emptyState.fixtureProps['packages/reports/src/built/components/ReminderCard.svelte'].reminder).toBeNull();
+	expect(emptyState.fixtureProps['packages/reports/src/built/components/PageHeading.svelte'].title).toBe('Reminders');
 });

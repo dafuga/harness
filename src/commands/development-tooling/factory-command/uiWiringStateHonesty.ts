@@ -2,6 +2,8 @@
 import { isPlainObject } from './uiWiringStateFixturesValue';
 
 const ROUTE_OWNED_STATES = new Set(['loading', 'error', 'offline']);
+const ROUTE_OWNED_REASON =
+	'owned by the preview route, which shows loading, or error with Retry';
 const STATUS_PROP_RE =
 	/^(?:status|state|load(?:ing|State)|error(?:Message|Text)?|isLoading|isOffline|offline|phase|fetchState|viewState)$/i;
 
@@ -19,6 +21,121 @@ function hasAnyFieldProp(fieldsByComponent: Map<string, Set<string>>): boolean {
 		if (props.size > 0) return true;
 	}
 	return false;
+}
+
+function fieldsByComponentFromPlan(plan: Record<string, unknown>): Map<string, Set<string>> {
+	const map = new Map<string, Set<string>>();
+	const comps = Array.isArray(plan.components) ? plan.components : [];
+	for (const comp of comps) {
+		if (!isPlainObject(comp) || typeof comp.component !== 'string') continue;
+		const set = map.get(comp.component) ?? new Set<string>();
+		const fields = Array.isArray(comp.fields) ? comp.fields : [];
+		for (const f of fields) {
+			if (typeof f !== 'string') continue;
+			const prop = f.split('->')[0]?.trim();
+			if (prop) set.add(prop);
+		}
+		map.set(comp.component, set);
+	}
+	return map;
+}
+
+function canonicalTitlesFromStates(states: unknown[]): Map<string, string> {
+	const titles = new Map<string, string>();
+	const ordered = [
+		...states.filter(
+			(s) => isPlainObject(s) && typeof s.name === 'string' && s.name.trim().toLowerCase() === 'populated'
+		),
+		...states.filter(
+			(s) =>
+				isPlainObject(s) &&
+				typeof s.name === 'string' &&
+				s.name.trim().toLowerCase() !== 'populated' &&
+				!ROUTE_OWNED_STATES.has(s.name.trim().toLowerCase())
+		)
+	];
+	for (const s of ordered) {
+		if (!isPlainObject(s) || (typeof s.notApplicable === 'string' && s.notApplicable.trim())) continue;
+		if (!isPlainObject(s.fixtureProps)) continue;
+		for (const [compPath, compProps] of Object.entries(s.fixtureProps)) {
+			if (!isPlainObject(compProps) || typeof compProps.title !== 'string') continue;
+			const t = compProps.title.trim();
+			if (t && !titles.has(compPath)) titles.set(compPath, t);
+		}
+	}
+	return titles;
+}
+
+function normalizeFixtureEntry(
+	stateName: string,
+	lower: string,
+	fixtureProps: Record<string, unknown>,
+	canonicalTitles: Map<string, string>,
+	changes: string[]
+): Record<string, unknown> {
+	const nextProps: Record<string, unknown> = {};
+	for (const [compPath, rawCompProps] of Object.entries(fixtureProps)) {
+		if (!isPlainObject(rawCompProps)) {
+			nextProps[compPath] = rawCompProps;
+			continue;
+		}
+		const compProps: Record<string, unknown> = { ...rawCompProps };
+		const canonical = canonicalTitles.get(compPath);
+		if (canonical && typeof compProps.title === 'string' && compProps.title.trim() !== canonical) {
+			changes.push(`${stateName}:title("${compProps.title}"->"${canonical}")`);
+			compProps.title = canonical;
+		}
+		if (lower === 'empty') {
+			const isCard = /Card\.svelte$/i.test(compPath);
+			for (const [prop, val] of Object.entries(compProps)) {
+				if (Array.isArray(val) && val.length > 0) {
+					compProps[prop] = [];
+					changes.push(`empty:${prop}(${val.length}->0)`);
+				} else if (isCard && isPlainObject(val)) {
+					compProps[prop] = null;
+					changes.push(`empty:${compPath.split('/').pop()}.${prop}(obj->null)`);
+				}
+			}
+		}
+		nextProps[compPath] = compProps;
+	}
+	return nextProps;
+}
+
+/**
+ * Deterministically normalize a page plan's states without calling a model:
+ * - Constant title across all applicable states (from populated).
+ * - Route-owned loading/error/offline without a status prop -> notApplicable.
+ * - Empty state clears non-empty list arrays to [] and card sample objects to null.
+ */
+export function normalizePlanStates<T extends Record<string, unknown>>(
+	plan: T
+): { plan: T; changes: string[] } {
+	const changes: string[] = [];
+	if (plan.kind === 'component' || !Array.isArray(plan.states)) return { plan, changes };
+	const fieldsByComp = fieldsByComponentFromPlan(plan);
+	const checkRouteOwned = hasAnyFieldProp(fieldsByComp) && !hasStatusFieldProp(fieldsByComp);
+	const canonicalTitles = canonicalTitlesFromStates(plan.states);
+	const nextStates = plan.states.map((raw) => {
+		if (!isPlainObject(raw)) return raw;
+		if (typeof raw.notApplicable === 'string' && raw.notApplicable.trim()) return raw;
+		const stateName = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : '(unnamed)';
+		const lower = stateName.toLowerCase();
+		if (checkRouteOwned && ROUTE_OWNED_STATES.has(lower)) {
+			changes.push(`${stateName}->notApplicable`);
+			return { name: stateName, notApplicable: ROUTE_OWNED_REASON };
+		}
+		if (!isPlainObject(raw.fixtureProps)) return raw;
+		const fixtureProps = normalizeFixtureEntry(
+			stateName,
+			lower,
+			raw.fixtureProps,
+			canonicalTitles,
+			changes
+		);
+		return { ...raw, fixtureProps };
+	});
+	return { plan: { ...plan, states: nextStates }, changes };
 }
 
 function sameFixtureProps(a: unknown, b: unknown): boolean {
