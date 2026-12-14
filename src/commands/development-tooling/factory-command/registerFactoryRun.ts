@@ -7,6 +7,7 @@ import type {
 	FactoryRunOptions,
 	FactoryRunReceipt
 } from './factoryRun.types';
+import type { RemoteBuildHostRunOptions } from './factoryRunRemoteBuildHost.types';
 import {
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
@@ -66,6 +67,45 @@ function summary(receipt: FactoryRunReceipt): string {
 		`Cost: $${receipt.costUsd.toFixed(4)} · Paid calls: ${receipt.paidCalls} · Outside actions: ${receipt.actions.length}${receipt.mode === 'mock' ? ' (recorded fakes)' : ''}`,
 		`Receipt: ${receipt.receiptPath}`
 	].join('\n');
+}
+
+/** Build identical remote options for --smoke and real --build-host calls; only `smoke` differs. */
+export function remoteBuildOptions(
+	options: FactoryRunCliOptions,
+	name: string,
+	cwd = process.cwd()
+): RemoteBuildHostRunOptions & { smoke?: boolean } {
+	if (!options.buildHost) {
+		throw new ExpectedCliError("required option '--build-host <host>' not specified");
+	}
+	if (!options.out) {
+		throw new ExpectedCliError("required option '--out <dir>' not specified");
+	}
+	const isResume = options.resume === true;
+	const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
+	const model =
+		factoryCommandModel({ ...options, model: options.model ?? 'gemini-4-hydrogen:medium' }) ??
+		'gemini-4-hydrogen:medium';
+	return {
+		host: options.buildHost,
+		factoryName: name,
+		outDir: options.out,
+		model,
+		modelReason: options.modelReason,
+		expectedCommit: options.commit,
+		flow: options.flow,
+		planPath: options.plan,
+		stepsDir: options.steps,
+		findingsFile: options.findingsFile,
+		baseDir: options.base,
+		trackerItem: options.trackerItem,
+		resume: isResume,
+		resumeFrom: isResume ? options.from : undefined,
+		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
+		inputs: runInputs(inputOptions),
+		cwd,
+		...(options.smoke ? { smoke: true } : {})
+	};
 }
 
 /** Registers `harness build run-factory <name>`. */
@@ -129,61 +169,24 @@ export function registerFactoryRun(build: Command): void {
 				console.log(JSON.stringify(result, null, 2));
 				return;
 			}
-			if (options.smoke && options.buildHost) {
-				const isResume = options.resume === true;
-				const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
-				const result = await smokeRemoteBuildHost({
-					host: options.buildHost,
-					factoryName: name,
-					outDir: options.out ?? process.cwd(),
-					expectedCommit: options.commit,
-					flow: options.flow,
-					planPath: options.plan,
-					stepsDir: options.steps,
-					findingsFile: options.findingsFile,
-					baseDir: options.base,
-					trackerItem: options.trackerItem,
-					resume: isResume,
-					resumeFrom: isResume ? options.from : undefined,
-					inputs: runInputs(inputOptions),
-					cwd: process.cwd()
-				});
-				if (!result.ok) process.exitCode = 1;
-				console.log(JSON.stringify(result, null, 2));
-				return;
-			}
 			if (!options.out) {
 				throw new ExpectedCliError("required option '--out <dir>' not specified");
 			}
-			const isResume = options.resume === true;
-			const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
 			if (options.buildHost) {
-				const model =
-					factoryCommandModel({ ...options, model: options.model ?? 'gemini-4-hydrogen:medium' }) ??
-					'gemini-4-hydrogen:medium';
-				const receipt = await runFactoryOnBuildHost({
-					host: options.buildHost,
-					factoryName: name,
-					outDir: options.out,
-					model,
-					modelReason: options.modelReason,
-					expectedCommit: options.commit,
-					flow: options.flow,
-					planPath: options.plan,
-					stepsDir: options.steps,
-					findingsFile: options.findingsFile,
-					baseDir: options.base,
-					trackerItem: options.trackerItem,
-					resume: isResume,
-					resumeFrom: isResume ? options.from : undefined,
-					budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
-					inputs: runInputs(inputOptions),
-					cwd: process.cwd()
-				});
+				const remoteOpts = remoteBuildOptions(options, name);
+				if (remoteOpts.smoke) {
+					const result = await smokeRemoteBuildHost(remoteOpts);
+					if (!result.ok) process.exitCode = 1;
+					console.log(JSON.stringify(result, null, 2));
+					return;
+				}
+				const receipt = await runFactoryOnBuildHost(remoteOpts);
 				if (receipt.status === 'failed') process.exitCode = 1;
 				console.log(options.json ? JSON.stringify(receipt, null, 2) : summary(receipt));
 				return;
 			}
+			const isResume = options.resume === true;
+			const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
 			const receipt = await runFactory(name, {
 				root: process.cwd(),
 				planPath: options.plan,

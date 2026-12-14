@@ -11,6 +11,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
 import { readReceiptWithCorrection } from '../src/commands/development-tooling/factory-command/factoryRunReceiptRead';
 import { parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
+import { remoteBuildOptions } from '../src/commands/development-tooling/factory-command/registerFactoryRun';
 import {
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
@@ -1013,5 +1014,33 @@ describe('remote --build-host and --probe', () => {
 				/E_SMOKE_NOT_PROOF/
 			);
 		});
+	});
+
+	test('remoteBuildOptions produces identical options for --smoke and real --build-host runs except smoke: true', () => {
+		const baseCli = {
+			buildHost: 'harbor-mbp-2',
+			out: 'output/ember/opus/builds/112345/ActionButton',
+			model: 'gemini-4-hydrogen:medium',
+			modelReason: 'MB2 offload while primary Mac is OOM',
+			commit: EXPECTED_COMMIT,
+			flow: 'build-approved-ui-page',
+			plan: 'factories/UIBuildFactory/factory.json',
+			steps: 'factories/UIBuildFactory/steps',
+			findingsFile: 'findings.md',
+			base: 'rejected/5',
+			trackerItem: '292g3r',
+			resume: true,
+			from: 'code-part',
+			budgetUsd: '2.5',
+			input: ['page=ActionButton']
+		};
+		const realOpts = remoteBuildOptions(baseCli, 'UIBuildFactory', '/repo');
+		const smokeOpts = remoteBuildOptions({ ...baseCli, smoke: true }, 'UIBuildFactory', '/repo');
+		expect(realOpts.smoke).toBeUndefined();
+		expect(smokeOpts.smoke).toBe(true);
+		const { smoke: _smoke, ...smokeWithoutFlag } = smokeOpts;
+		expect(smokeWithoutFlag).toEqual(realOpts);
+		expect(smokeOpts.modelReason).toBe('MB2 offload while primary Mac is OOM');
+		expect(smokeOpts.budgetUsd).toBe(2.5);
 	});
 });
