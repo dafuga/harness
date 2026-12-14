@@ -12,7 +12,7 @@
     {
       "path": "src/pages/ProjectPageDetail.svelte",
       "componentName": "ProjectPageDetail",
-      "content": "ProjectPageDetail\npart -> ReadPartDetail.read-part-detail\nhistory -> ui-local.read-part-history\nprojectId -> route.route-param\nprojects -> route /projects\nproject -> route /projects/:id\nparts -> route /projects/:id/parts\npages -> route /projects/:id/parts/pages\npagesTab -> route /projects/:id/parts/pages\ncomponentsTab -> route /projects/:id/parts/components\nfactoriesTab -> route /projects/:id/parts/factories\nmodulesTab -> route /projects/:id/parts/modules\nopenComponent -> route /projects/:id/parts/components/:partid\nopenFactory -> route /projects/:id/parts/factories/:partid\nopenDiff -> route /projects/:id/diff/:commit\nopenScreenshot -> route /projects/:id/screenshots/:version\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "ProjectPageDetail\npart -> ReadPartDetail.read-part-detail\nhistory -> ui-local.read-part-history\nprojectId -> route.route-param\nprojects -> route /projects\nproject -> route /projects/:id\nparts -> route /projects/:id/parts\npages -> route /projects/:id/parts/pages\npagesTab -> route /projects/:id/parts/pages\ncomponentsTab -> route /projects/:id/parts/components\nfactoriesTab -> route /projects/:id/parts/factories\nmodulesTab -> route /projects/:id/parts/modules\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "ProjectPageDetail",
       "sharedDependencies": [
         "PageHeading",
@@ -173,7 +173,7 @@
         "kind": "route",
         "selector": "section[aria-labelledby=\"composition-heading\"] li a",
         "label": "Open component",
-        "component": "src/pages/ProjectPageDetail.svelte",
+        "component": "packages/reports/src/built/components/LinkedPartList.svelte",
         "prop": "openComponent",
         "factory": "route",
         "step": "/projects/:id/parts/components/:partid",
@@ -187,7 +187,7 @@
         "kind": "route",
         "selector": "section[aria-labelledby=\"factories-heading\"] li a",
         "label": "Open factory",
-        "component": "src/pages/ProjectPageDetail.svelte",
+        "component": "packages/reports/src/built/components/LinkedPartList.svelte",
         "prop": "openFactory",
         "factory": "route",
         "step": "/projects/:id/parts/factories/:partid",
@@ -243,7 +243,7 @@
         "kind": "route",
         "selector": "a[data-kind=\"diff\"]",
         "label": "Diff",
-        "component": "src/pages/ProjectPageDetail.svelte",
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
         "prop": "openDiff",
         "factory": "route",
         "step": "/projects/:id/diff/:commit",
@@ -257,7 +257,7 @@
         "kind": "route",
         "selector": "a[data-kind=\"screenshot\"]",
         "label": "Screenshot",
-        "component": "src/pages/ProjectPageDetail.svelte",
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
         "prop": "openScreenshot",
         "factory": "route",
         "step": "/projects/:id/screenshots/:version",
@@ -276,6 +276,20 @@
         "factory": "ui-local",
         "step": "read-part-history",
         "port": "history",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/read-part-history/read-part-history.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "section[aria-labelledby=\"history-heading\"] ol",
+        "label": "Locked ChangesOverTime sub-part",
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
+        "prop": "entries",
+        "factory": "ui-local",
+        "step": "read-part-history",
+        "port": "entries",
         "apiRequest": "local only",
         "module": "output/built-factories/ui-local/steps/read-part-history/read-part-history.ts",
         "moduleSha256": null,
@@ -308,6 +322,12 @@
         "missingFactories": []
       },
       {
+        "component": "packages/reports/src/built/components/LinkedPartList.svelte",
+        "actions": [],
+        "fields": [],
+        "missingFactories": []
+      },
+      {
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
@@ -320,6 +340,14 @@
         "actions": [],
         "fields": [
           "items -> ReadPartDetail.read-part-detail"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/ChangesOverTime.svelte",
+        "actions": [],
+        "fields": [
+          "entries -> ui-local.read-part-history"
         ],
         "missingFactories": []
       }
@@ -3585,17 +3613,17 @@
       {
         "viewport": "desktop",
         "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/pages\">Pages</a><span>/</span><span class=\"current\" aria-current=\"page\">Tasks</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\" class=\"active\" aria-current=\"page\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\">Modules</a></nav><h1>Tasks</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"screenshots-heading\"><h2 id=\"screenshots-heading\">Screenshots</h2><div>Desktop · Tablet · Phone</div></section><section class=\"card\" aria-labelledby=\"composition-heading\"><h2 id=\"composition-heading\">Composition</h2><ul><li><a href=\"/projects/proj-harness/parts/components/component.page-heading\">PageHeading</a></li><li><a href=\"/projects/proj-harness/parts/components/component.explorer-capture-gallery\">ExplorerCaptureGallery</a></li></ul></section><section class=\"card\" aria-labelledby=\"factories-heading\"><h2 id=\"factories-heading\">Factories called</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadTasks\">ReadTasks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadOpenAsks\">ReadOpenAsks</a></li></ul></section><section class=\"card\" aria-labelledby=\"states-heading\"><h2 id=\"states-heading\">States</h2><ul><li>Populated</li><li>Empty</li></ul></section><section class=\"card\" aria-labelledby=\"verification-heading\"><h2 id=\"verification-heading\">Verification &amp; declared tests</h2><ul><li>Tasks page renders list</li></ul></section><section class=\"card wide\" aria-labelledby=\"history-heading\"><h2 id=\"history-heading\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
-        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}\nmain *{box-sizing:border-box}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;gap:24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}\n.card{background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:20px 0 40px;}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
+        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26;overflow-x:hidden}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;width:100%;min-width:0;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;overflow-x:hidden}\nmain *{box-sizing:border-box;min-width:0}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;flex-wrap:wrap;gap:16px 24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26;overflow-wrap:anywhere}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26;overflow-wrap:anywhere}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:100%}\n.card{width:100%;max-width:100%;min-width:0;background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\n.table-wrap{width:100%;max-width:100%;overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top;overflow-wrap:anywhere}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none;overflow-wrap:anywhere}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;max-width:100%;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px 0 36px;}.card{padding:16px}}\n@media(max-width:480px){table,thead,tbody,tr,td{display:block;width:100%}thead{display:none}tr{padding:8px 0;border-bottom:1px solid #d5d9de}td{border:0;padding:2px 0}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
       },
       {
         "viewport": "tablet",
         "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/pages\">Pages</a><span>/</span><span class=\"current\" aria-current=\"page\">Tasks</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\" class=\"active\" aria-current=\"page\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\">Modules</a></nav><h1>Tasks</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"screenshots-heading\"><h2 id=\"screenshots-heading\">Screenshots</h2><div>Desktop · Tablet · Phone</div></section><section class=\"card\" aria-labelledby=\"composition-heading\"><h2 id=\"composition-heading\">Composition</h2><ul><li><a href=\"/projects/proj-harness/parts/components/component.page-heading\">PageHeading</a></li><li><a href=\"/projects/proj-harness/parts/components/component.explorer-capture-gallery\">ExplorerCaptureGallery</a></li></ul></section><section class=\"card\" aria-labelledby=\"factories-heading\"><h2 id=\"factories-heading\">Factories called</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadTasks\">ReadTasks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadOpenAsks\">ReadOpenAsks</a></li></ul></section><section class=\"card\" aria-labelledby=\"states-heading\"><h2 id=\"states-heading\">States</h2><ul><li>Populated</li><li>Empty</li></ul></section><section class=\"card\" aria-labelledby=\"verification-heading\"><h2 id=\"verification-heading\">Verification &amp; declared tests</h2><ul><li>Tasks page renders list</li></ul></section><section class=\"card wide\" aria-labelledby=\"history-heading\"><h2 id=\"history-heading\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
-        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}\nmain *{box-sizing:border-box}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;gap:24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}\n.card{background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:20px 0 40px;}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
+        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26;overflow-x:hidden}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;width:100%;min-width:0;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;overflow-x:hidden}\nmain *{box-sizing:border-box;min-width:0}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;flex-wrap:wrap;gap:16px 24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26;overflow-wrap:anywhere}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26;overflow-wrap:anywhere}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:100%}\n.card{width:100%;max-width:100%;min-width:0;background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\n.table-wrap{width:100%;max-width:100%;overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top;overflow-wrap:anywhere}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none;overflow-wrap:anywhere}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;max-width:100%;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px 0 36px;}.card{padding:16px}}\n@media(max-width:480px){table,thead,tbody,tr,td{display:block;width:100%}thead{display:none}tr{padding:8px 0;border-bottom:1px solid #d5d9de}td{border:0;padding:2px 0}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
       },
       {
         "viewport": "phone",
         "html": "<main><nav class=\"ex-crumb\" aria-label=\"Breadcrumb\"><a href=\"/projects\">Projects</a><span>/</span><a href=\"/projects/proj-harness\">Harness</a><span>/</span><a href=\"/projects/proj-harness/parts\">Parts</a><span>/</span><a href=\"/projects/proj-harness/parts/pages\">Pages</a><span>/</span><span class=\"current\" aria-current=\"page\">Tasks</span></nav><nav class=\"ex-tabs\" aria-label=\"Explorer sections\"><a href=\"/projects/proj-harness/parts/pages\" class=\"active\" aria-current=\"page\">Pages</a><a href=\"/projects/proj-harness/parts/components\">Components</a><a href=\"/projects/proj-harness/parts/factories\">Factories</a><a href=\"/projects/proj-harness/parts/modules\">Modules</a></nav><h1>Tasks</h1><div class=\"grid\"><section class=\"card wide\" aria-labelledby=\"screenshots-heading\"><h2 id=\"screenshots-heading\">Screenshots</h2><div>Desktop · Tablet · Phone</div></section><section class=\"card\" aria-labelledby=\"composition-heading\"><h2 id=\"composition-heading\">Composition</h2><ul><li><a href=\"/projects/proj-harness/parts/components/component.page-heading\">PageHeading</a></li><li><a href=\"/projects/proj-harness/parts/components/component.explorer-capture-gallery\">ExplorerCaptureGallery</a></li></ul></section><section class=\"card\" aria-labelledby=\"factories-heading\"><h2 id=\"factories-heading\">Factories called</h2><ul><li><a href=\"/projects/proj-harness/parts/factories/ReadTasks\">ReadTasks</a></li><li><a href=\"/projects/proj-harness/parts/factories/ReadOpenAsks\">ReadOpenAsks</a></li></ul></section><section class=\"card\" aria-labelledby=\"states-heading\"><h2 id=\"states-heading\">States</h2><ul><li>Populated</li><li>Empty</li></ul></section><section class=\"card\" aria-labelledby=\"verification-heading\"><h2 id=\"verification-heading\">Verification &amp; declared tests</h2><ul><li>Tasks page renders list</li></ul></section><section class=\"card wide\" aria-labelledby=\"history-heading\"><h2 id=\"history-heading\">Changes over time</h2><ol><li><span>Dec 14, 09:15</span> · <span>v13</span> · Added drill-down links and history. <a data-kind=\"diff\" href=\"/projects/proj-harness/diff/0a2ee4a84aa\">Diff</a> <a data-kind=\"screenshot\" href=\"/projects/proj-harness/screenshots/v13\">Screenshot</a></li></ol></section></div></main>",
-        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}\nmain *{box-sizing:border-box}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;gap:24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26}\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}\n.card{background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:20px 0 40px;}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
+        "css": "body{background:#f2efe3;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#0d1a26;overflow-x:hidden}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-primary:#755200;--hx-color-primary-line:#e2c262;--hx-color-primary-soft:#f6e7b4;--hx-color-border:#d5d9de;width:100%;min-width:0;padding:28px 0 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;overflow-x:hidden}\nmain *{box-sizing:border-box;min-width:0}\n.ex-crumb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#505c69}\n.ex-crumb a{color:#505c69;text-decoration:none}\n.ex-tabs{display:flex;flex-wrap:wrap;gap:16px 24px;border-bottom:1px solid #d5d9de}\n.ex-tabs a{color:#505c69;text-decoration:none;font-size:14px;font-weight:600;padding:8px 2px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}\n.ex-tabs a.active{color:#0d1a26;border-bottom-color:#755200}\nh1{font-size:32px;margin:0;color:#0d1a26;overflow-wrap:anywhere}\nh2{font-size:17px;margin:0 0 12px;color:#0d1a26;overflow-wrap:anywhere}\n.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;width:100%;max-width:100%}\n.card{width:100%;max-width:100%;min-width:0;background:#fafcfe;border:1px solid #cfd6e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}\n.card.wide{grid-column:1/-1}\n.pill{display:inline-flex;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid #cfd6e0;background:#fafcfe;color:#33414f}\n.table-wrap{width:100%;max-width:100%;overflow-x:auto}\ntable{width:100%;border-collapse:collapse;font-size:14px}\nth,td{padding:10px 12px 10px 0;border-bottom:1px solid #d5d9de;text-align:left;vertical-align:top;overflow-wrap:anywhere}\nul,ol{margin:0;padding-left:18px;font-size:14px;line-height:1.6}\na{color:#755200;font-weight:600;text-decoration:none;overflow-wrap:anywhere}\npre{margin:0;padding:14px;border-radius:8px;border:1px solid #d5d9de;background:#f2f5fa;max-width:100%;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}\n@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px 0 36px;}.card{padding:16px}}\n@media(max-width:480px){table,thead,tbody,tr,td{display:block;width:100%}thead{display:none}tr{padding:8px 0;border-bottom:1px solid #d5d9de}td{border:0;padding:2px 0}}\n/* phone-touch-target-44px */\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a, main nav.ex-tabs a { min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } main button#pg-submit-answer { min-height: 44px; } }"
       }
     ],
     "slotMaps": [
@@ -3913,6 +3941,41 @@
                 "note": "No TestFactory capture recorded for Empty at phone."
               }
             ]
+          },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": [
+              {
+                "id": "hist-1",
+                "date": "2026-12-14T09:15:00.000Z",
+                "version": "v13",
+                "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
+                "whatChanged": "Added factory callout links and split component usage by direction.",
+                "kind": "commit",
+                "diffUrl": "/projects/proj-harness/diff/0a2ee4a84aa",
+                "screenshotUrl": "/part-previews/sample-page-full.webp"
+              },
+              {
+                "id": "hist-2",
+                "date": "2026-12-13T18:40:00.000Z",
+                "version": "v12",
+                "commit": "f3a24d5821311223344556677889900aabbccdd2",
+                "whatChanged": "Approved light-theme layout and capture gallery strip.",
+                "kind": "plan",
+                "diffUrl": null,
+                "screenshotUrl": "/part-previews/sample-card-full.webp"
+              },
+              {
+                "id": "hist-3",
+                "date": "2026-12-12T14:05:00.000Z",
+                "version": "v11",
+                "commit": "5062762fba511223344556677889900aabbccdd3",
+                "whatChanged": "Verified build receipt across desktop, tablet, and phone.",
+                "kind": "receipt",
+                "diffUrl": "/projects/proj-harness/diff/5062762fba5",
+                "screenshotUrl": null
+              }
+            ]
           }
         }
       },
@@ -3931,6 +3994,10 @@
           },
           "packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte": {
             "items": []
+          },
+          "packages/reports/src/built/components/LinkedPartList.svelte": {},
+          "packages/reports/src/built/components/ChangesOverTime.svelte": {
+            "entries": []
           }
         }
       },
