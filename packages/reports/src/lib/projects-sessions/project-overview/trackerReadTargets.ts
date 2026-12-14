@@ -10,6 +10,8 @@ export const TRACKER_GET_URLS = {
 	flagged: `${TRACKER_ORIGIN}/items?flagged=1&limit=-1`,
 	plans: `${TRACKER_ORIGIN}/items?kind=plan&status=all&limit=-1`,
 	chiefChat: `${TRACKER_ORIGIN}/items?kind=plan&agent=cos&status=all&limit=-1`,
+	/** Ids and titles of what may not be shown or named. Small, and the only list with deleted ones. */
+	hidden: `${TRACKER_ORIGIN}/hidden-items`,
 	homeRuns: `${TRACKER_ORIGIN}/runs?limit=500&include_active=1`,
 	runs: `${TRACKER_ORIGIN}/runs?limit=500`,
 	machines: `${TRACKER_ORIGIN}/machines`,

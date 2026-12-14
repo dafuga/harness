@@ -12,29 +12,23 @@
 			"packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
 			"packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.types.ts"
 		],
-		"symbols": ["guardHidden", "GuardedSources", "HiddenNames", "QuoteTest"]
+		"symbols": ["guardHidden", "HiddenGuard", "HiddenNames", "QuoteTest"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "guardHidden.all",
-				"type": "TrackerSources",
+				"name": "guardHidden.hidden",
+				"type": "TrackerHiddenItem[]",
 				"required": true,
-				"description": "One full Tracker read, with the hidden items that say what must not leave."
-			},
-			{
-				"name": "guardHidden.now",
-				"type": "number",
-				"required": true,
-				"description": "The current time in milliseconds, which decides whose notes are too old for any list."
+				"description": "Every hidden item by id and title, with everything below one, as the Tracker lists them."
 			}
 		],
 		"outputs": [
 			{
 				"name": "guardHidden",
-				"type": "GuardedSources",
-				"description": "The read without hidden items, and checks for items and runs that are read on their own."
+				"type": "HiddenGuard",
+				"description": "Checks for items, for sessions and for one full Tracker read."
 			}
 		],
 		"errors": [],
@@ -44,23 +38,17 @@
 				"name": "guardHidden",
 				"inputs": [
 					{
-						"name": "guardHidden.all",
-						"type": "TrackerSources",
+						"name": "guardHidden.hidden",
+						"type": "TrackerHiddenItem[]",
 						"required": true,
-						"description": "One full Tracker read, with the hidden items that say what must not leave."
-					},
-					{
-						"name": "guardHidden.now",
-						"type": "number",
-						"required": true,
-						"description": "The current time in milliseconds, which decides whose notes are too old for any list."
+						"description": "Every hidden item by id and title, with everything below one, as the Tracker lists them."
 					}
 				],
 				"outputs": [
 					{
 						"name": "guardHidden",
-						"type": "GuardedSources",
-						"description": "The read without hidden items, and checks for items and runs that are read on their own."
+						"type": "HiddenGuard",
+						"description": "Checks for items, for sessions and for one full Tracker read."
 					}
 				],
 				"errors": [],
@@ -70,6 +58,11 @@
 		"initialization": []
 	},
 	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-hidden-items",
+			"via": "import",
+			"origin": "derived"
+		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hidden-names",
 			"via": "import",

@@ -22,19 +22,13 @@
 			},
 			{
 				"name": "hiddenNames.hidden",
-				"type": "TrackerItemRecord[]",
+				"type": "TrackerHiddenItem[]",
 				"required": true,
 				"description": "The items that may not be shown."
 			},
 			{
-				"name": "hiddenNames.shown",
-				"type": "TrackerItemRecord[]",
-				"required": true,
-				"description": "The items that may be shown; a title one of them has too is public."
-			},
-			{
 				"name": "hiddenNames.least",
-				"type": "(item: TrackerItemRecord) => number",
+				"type": "(item: TrackerHiddenItem) => number",
 				"required": true,
 				"description": "The shortest title of an item that is looked for, in characters."
 			},
@@ -96,19 +90,13 @@
 				"inputs": [
 					{
 						"name": "hiddenNames.hidden",
-						"type": "TrackerItemRecord[]",
+						"type": "TrackerHiddenItem[]",
 						"required": true,
 						"description": "The items that may not be shown."
 					},
 					{
-						"name": "hiddenNames.shown",
-						"type": "TrackerItemRecord[]",
-						"required": true,
-						"description": "The items that may be shown; a title one of them has too is public."
-					},
-					{
 						"name": "hiddenNames.least",
-						"type": "(item: TrackerItemRecord) => number",
+						"type": "(item: TrackerHiddenItem) => number",
 						"required": true,
 						"description": "The shortest title of an item that is looked for, in characters."
 					}
@@ -154,17 +142,17 @@
 	},
 	"dependencies": [
 		{
+			"unit": "function.projects-sessions-tracker-hidden-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "function.projects-sessions-tracker-personal-reminder",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-hidden-guard",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
 			"via": "import",
 			"origin": "derived"
 		}

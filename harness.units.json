@@ -5242,14 +5242,14 @@
 		},
 		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hiddenGuard.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.types.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.types.ts",
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		},
 		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
-			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types",
-			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readHiddenItems",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readHiddenItems.ts",
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		}
 	]

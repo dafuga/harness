@@ -1,5 +1,6 @@
 // @harness-uid u_g7kdpz7bel
 import type { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
+import { readHiddenTrackerItems } from '../../repositories/projects-sessions/tracker-item-read-repository/readHiddenTrackerItems';
 import { checkTrackerItem } from '../../utils/projects-sessions/checkTrackerItem';
 import { trackerHostWorkEndpoint } from './tracker-local-api-service/trackerHostWorkEndpoint';
 import { readTrackerMachineEndpoint } from './tracker-local-api-service/readTrackerMachineEndpoint';
@@ -91,6 +92,8 @@ export class TrackerLocalApiService {
 			case 'digest':
 				return trackerResponse(200, readDigestResponse(this.items, this.options, query));
 		}
+		if (parts.join('/') === 'hidden-items')
+			return trackerResponse(200, readHiddenTrackerItems(this.store.database));
 		const machine = readTrackerMachineEndpoint(parts, query, this.options.machines);
 		if (machine) return trackerResponse(machine.status, machine.body);
 		const run = readTrackerRunEndpoint(parts, query, { ...this.options, items: this.items });

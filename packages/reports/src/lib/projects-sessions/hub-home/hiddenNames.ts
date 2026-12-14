@@ -3,7 +3,7 @@ import {
 	trackerPersonalName,
 	trackerReminderName
 } from '../../../../../../src/utils/projects-sessions/trackerReminderName';
-import type { TrackerItemRecord } from '../project-overview/projectOverviewTracker.types';
+import type { TrackerHiddenItem } from '../../../../../../src/utils/projects-sessions/trackerHiddenItems.types';
 import type { HiddenNames, QuoteTest } from './hiddenGuard.types';
 
 const shortId = 6;
@@ -25,22 +25,20 @@ function tellsApart(words: string[], least: number): boolean {
 
 /**
  * @pure What can name these items in other text: their ids, also shortened to six characters, and
- * their titles, with and without a reminder label. Titles that a shown item has too are public.
+ * their titles, with and without a reminder label.
  */
 export function hiddenNames(
-	hidden: TrackerItemRecord[],
-	shown: TrackerItemRecord[],
-	least: (item: TrackerItemRecord) => number
+	hidden: TrackerHiddenItem[],
+	least: (item: TrackerHiddenItem) => number
 ): HiddenNames {
-	const open = new Set(shown.map((item) => wordsOf(item.title).join(' ')));
 	const titles = new Map<string, string[][]>();
 	const seen = new Set<string>(['reminder', 'untitled']);
 	for (const item of hidden) {
-		const { title } = item;
+		const title = item.title ?? '';
 		for (const name of [title, trackerReminderName(title), trackerPersonalName(title)]) {
 			const words = wordsOf(name);
 			const key = words.join(' ');
-			if (seen.has(key) || open.has(key) || !tellsApart(words, least(item))) continue;
+			if (seen.has(key) || !tellsApart(words, least(item))) continue;
 			seen.add(key);
 			const start = startOf(words, 0);
 			titles.set(start, [...(titles.get(start) ?? []), words]);

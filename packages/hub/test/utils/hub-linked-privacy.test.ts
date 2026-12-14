@@ -1,6 +1,7 @@
 import type { Row } from '../support/linkedReadsMac.types';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
+import { trackerHiddenItems } from '../../../../src/utils/projects-sessions/trackerHiddenItems';
 import { guardHidden } from '../../../reports/src/lib/projects-sessions/hub-home/hiddenGuard';
 import type { TrackerSources } from '../../../reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import { now, recent, tomorrow, task, question, mac, fieldsOf } from '../support/linkedReadsMac';
@@ -112,7 +113,7 @@ test('when hidden items cannot be told, every read says unavailable', async () =
 	const { createHomeReads } =
 		await import('../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads');
 	const reads = createHomeReads((async (target: string) => {
-		if (String(target).endsWith('/items?status=all&limit=-1')) throw new Error('refused');
+		if (String(target).endsWith('/hidden-items')) throw new Error('refused');
 		return fetcher(target);
 	}) as unknown as typeof fetch);
 	for (const method of homeReadMethods)
@@ -134,9 +135,9 @@ test('a session of a hidden item is dropped, and another one keeps no reason tha
 	const items = [task('seen'), task('zebra1aaaa', { title: 'Zebra dentist', agent: 'family' })];
 	const runs = [run(1, 'seen', 'Waits for zebra dentist'), run(2, 'zebra1aaaa'), run(3, 'gone')];
 	const all = { items, runs, machines: [] } as unknown as TrackerSources;
-	const { sources, cleanRuns } = guardHidden(all, now);
-	expect(sources.runs).toMatchObject([{ id: 1, failure_reason: null }]);
-	expect(cleanRuns(all.runs)).toEqual(sources.runs);
+	const { cleanSources, cleanRuns } = guardHidden(trackerHiddenItems(items as never));
+	expect(cleanSources(all, now).runs).toMatchObject([{ id: 1, failure_reason: null }]);
+	expect(cleanRuns(all.runs).map((one) => one.id)).toEqual([1, 3]);
 });
 
 test('one task finished long ago still shows its notes, without those that quote a hidden item', async () => {
