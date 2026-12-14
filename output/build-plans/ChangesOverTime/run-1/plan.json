@@ -880,7 +880,7 @@
           {
             "selector": "ol.cot-list .cot-date",
             "kind": "date",
-            "label": "Formatted Lisbon date and time (Europe/Lisbon) in every row, newest first; missing date shown as \"Date not recorded\", never omitted",
+            "label": "Lisbon date/time via timeLabel (newest first; missing = \"Date not recorded\")",
             "source": "entries[0].date",
             "formatter": "timeLabel"
           },
