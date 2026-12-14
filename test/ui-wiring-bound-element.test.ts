@@ -7,6 +7,7 @@ import {
 	designFramingIssues,
 	resolveUiWiringDesign
 } from '../src/commands/development-tooling/factory-command/uiWiringDesign';
+import { coverage } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 import type { AnnotatedView } from '../src/commands/development-tooling/factory-command/uiWiringViews.types';
 
 function makePageView(
@@ -144,5 +145,56 @@ describe('bound element data verification and framing guards', () => {
 			{ viewport: 'desktop', html: framedHtml, css: 'body{background:#f2efe3}' }
 		]);
 		expect(issues.some((i) => i.includes('sidebar or top bar'))).toBe(true);
+	});
+
+	it('skips duplicate Unmapped action for compound anchor selectors bound as route', () => {
+		const issues: string[] = [];
+		const sel1 = 'nav.ex-crumb a:nth-of-type(1)';
+		const sel2 = 'nav.ex-tabs a:nth-of-type(2)';
+		coverage(
+			[
+				{ kind: 'action', selector: sel1, label: 'Harness' },
+				{ kind: 'action', selector: sel2, label: 'Components' }
+			],
+			{
+				bindings: [
+					{
+						kind: 'route',
+						selector: sel1,
+						label: 'Harness',
+						component: 'src/pages/ProjectParts.svelte',
+						prop: 'crumbHarness',
+						factory: 'route',
+						step: '/projects/:id',
+						port: 'navigate',
+						route: '/projects/:id',
+						apiRequest: 'local only'
+					},
+					{
+						kind: 'route',
+						selector: sel2,
+						label: 'Components',
+						component: 'src/pages/ProjectParts.svelte',
+						prop: 'tabComponents',
+						factory: 'route',
+						step: '/projects/:id/parts/components',
+						port: 'navigate',
+						route: '/projects/:id/parts/components',
+						apiRequest: 'local only'
+					}
+				],
+				states: [
+					{ name: 'populated', when: 'loaded', shows: 'parts' },
+					{ name: 'empty', notApplicable: 'n/a' },
+					{ name: 'loading', notApplicable: 'n/a' },
+					{ name: 'error', notApplicable: 'n/a' },
+					{ name: 'disabled', notApplicable: 'n/a' },
+					{ name: 'offline', notApplicable: 'n/a' },
+					{ name: 'pending approval', notApplicable: 'n/a' }
+				]
+			},
+			issues
+		);
+		expect(issues).toEqual([]);
 	});
 });

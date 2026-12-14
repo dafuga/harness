@@ -134,10 +134,10 @@ function mergeStates(root: string, target: string, raw: unknown, fallback: Retur
 	return rebindHubComponentStates(root, target, states);
 }
 function elementKey(b: { kind: string; selector: string }, preserveIndexedFields = false): string {
-	const normalized =
-		preserveIndexedFields && b.kind === 'field' && /:nth-(?:of-type|child)\(\d+\)/.test(b.selector)
-			? b.selector.trim()
-			: normalizeRepeatedSelector(b.selector);
+	const keepIndexed =
+		(b.kind === 'route' || (preserveIndexedFields && b.kind === 'field')) &&
+		/:nth-(?:of-type|child)\(\d+\)/.test(b.selector);
+	const normalized = keepIndexed ? b.selector.trim() : normalizeRepeatedSelector(b.selector);
 	const id = canonicalSelectorId(normalized);
 	const group = b.kind === 'field' ? 'field' : 'interactive';
 	return id ? `${group} ${id}` : `${b.kind} ${normalized}`;

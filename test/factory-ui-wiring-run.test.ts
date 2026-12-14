@@ -291,7 +291,14 @@ test('Hub save-plan ignores invented plan-sections/plan-shared targets while kee
 							name: 'populated',
 							when: 'Home loaded',
 							shows: 'Quiet status line',
-							fixtureProps: { [pagePath]: { needsYouCount:4,blockedCount:1,inProgressCount:2,agentsCount:4,overviewStatus:'Online',quota:72,computers:3,quietLine:'3 linked computers · 72% quota remaining' } }
+							fixtureProps: {
+								[pagePath]: { quota: 72, computers: 3 },
+								'packages/reports/src/built/components/PageHeading.svelte': { title: 'Home' },
+								'packages/reports/src/built/components/StatusCard.svelte': {
+									title: 'Needs you',
+									overview: { activeTasksCount: 2, blockedTasksCount: 1, needsYouCount: 4, activeAgentsCount: 4, upcomingRemindersCount: 1, syncedAt: 1700000000000 }
+								}
+							}
 						},
 						{ name: 'loading', notApplicable: 'Shell skeleton' },
 						{ name: 'empty', notApplicable: 'Always shows summary' },
@@ -306,7 +313,11 @@ test('Hub save-plan ignores invented plan-sections/plan-shared targets while kee
 		const saved = (await saveLoaded.fn(baseInput, {
 			'filesystem.write-plan': async () => ({})
 		})) as { uiWiring: { components?: { component: string }[] } };
-		expect(saved.uiWiring.components?.map((c) => c.component)).toEqual([pagePath]);
+		expect(saved.uiWiring.components?.map((c) => c.component).sort()).toEqual([
+			'packages/reports/src/built/components/PageHeading.svelte',
+			'packages/reports/src/built/components/StatusCard.svelte',
+			pagePath
+		]);
 
 		const badInput = {
 			...baseInput,
