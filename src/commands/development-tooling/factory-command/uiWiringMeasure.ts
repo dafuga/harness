@@ -177,7 +177,7 @@ export async function measureBindings(
 	bindings.forEach((b, i) => {
 		const cand = b.kind === 'field' ? fieldCand : actionCand;
 		const hit = direct[i] ?? matchCandidateByText(cand, b.label, usedKeys);
-		if (hit) matched.push({ bindingIndex: i, box: hit.box, matchedText: hit.text || undefined });
+		if (hit) matched.push({ bindingIndex: i, box: hit.box, matchedText: hit.text ? hit.text.slice(0, 300) : undefined });
 		else unmatched.push(i);
 	});
 	return { matched, unmatched };
