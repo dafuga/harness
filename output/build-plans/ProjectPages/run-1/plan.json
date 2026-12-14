@@ -2862,7 +2862,7 @@
       {
         "name": "empty",
         "when": "parts list returns no parts",
-        "shows": "Pages heading, breadcrumb, Pages and Components and Factories tabs, and an empty grid with no cards",
+        "shows": "PageHeading displays \"Pages\", tabs and breadcrumb remain navigable, and an empty-state notice \"No pages yet\" is shown with no part cards.",
         "fixtureProps": {
           "src/pages/ProjectPages.svelte": {
             "parts2": []
