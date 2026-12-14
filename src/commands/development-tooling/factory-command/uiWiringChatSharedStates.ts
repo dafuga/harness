@@ -111,7 +111,7 @@ export function chatBlockStates(name: ChatBlockName): StateLike[] {
 		{ name: 'warning', when: 'Warning tone', shows: 'Amber warning pill', fixtureProps: fp(name, { label: 'Updated', tone: 'warning' }) },
 		{ name: 'error', when: 'Error tone', shows: 'Red error pill', fixtureProps: fp(name, { label: 'Failed', tone: 'error' }) },
 		{ name: 'recommended', when: 'Recommended tone', shows: 'Gold recommended pill', fixtureProps: fp(name, { label: 'Recommended', tone: 'recommended' }) },
-		...na
+		...na.filter((s) => s.name !== 'error')
 	];
 	if (name === 'SourceHeader') return [
 		{ name: 'populated', when: 'Gmail source with StatusPill on the right', shows: 'Gmail badge, sam@example.com, green Ready StatusPill', fixtureProps: fp(name, { appName: 'Gmail', account: 'sam@example.com', statusLabel: 'Ready', statusTone: 'success' }) },
