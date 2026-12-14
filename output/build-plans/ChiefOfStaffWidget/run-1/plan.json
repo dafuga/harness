@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
       "componentName": "ChiefOfStaffWidget",
-      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nsession -> ReadSession.read-session\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, emptyNoComputer, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, queued, refused, unconfirmed",
+      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nsession -> ReadSession.read-session\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, emptyNoComputer, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, refused, unconfirmed, repliesNotShown, notSent, updateApp, updatePage",
       "id": "ChiefOfStaffWidget",
       "sharedDependencies": []
     }
@@ -1825,7 +1825,7 @@
       {
         "name": "liveSent",
         "when": "sampleMode is false, user sends a message and receives confirmed sent receipt",
-        "shows": "Own sent message appears as the last yellow bubble with \"Sent\" under it ONLY after sent receipt, composer cleared, 1 send call",
+        "shows": "Own sent message appears as the last yellow bubble with \"Sent\" under it and quiet note \"Replies are not shown here yet.\", composer cleared, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -2013,71 +2013,6 @@
         }
       },
       {
-        "name": "queued",
-        "when": "sampleMode is false, user sends a message and API returns HTTP 202 queued",
-        "shows": "Own sent message appears as the last yellow bubble with \"Waiting to be delivered\" under it, composer cleared, 1 send call, never \"Sent\"",
-        "fixtureProps": {
-          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "sampleMode": false,
-            "loading": false,
-            "loadError": null,
-            "computers": [
-              {
-                "hostId": "mac-studio-1",
-                "name": "Studio Mac",
-                "online": true
-              }
-            ],
-            "messages": [
-              {
-                "id": "msg-101",
-                "author": "Sam Example",
-                "text": "Check the overnight build status on Studio Mac.",
-                "time": "2026-12-14T08:15:00.000Z",
-                "deliveryState": "sent"
-              },
-              {
-                "id": "msg-102",
-                "author": "Chief of Staff",
-                "text": "All 4 build waves passed and the latest plan is ready for review.",
-                "time": "2026-12-14T08:16:00.000Z",
-                "deliveryState": "delivered"
-              }
-            ],
-            "session": {
-              "actor": "Sam Example",
-              "configured": true,
-              "clientId": "client-hub-web",
-              "emailProof": null
-            },
-            "draft": ""
-          }
-        },
-        "reach": {
-          "clicks": [
-            {
-              "selector": "textarea.cos-composer-input",
-              "fill": "Check the release status"
-            },
-            {
-              "selector": "button.cos-send-btn"
-            }
-          ],
-          "expectDisabledBefore": [
-            "button.cos-send-btn"
-          ],
-          "action": {
-            "prop": "sendChiefMessage",
-            "outcome": "resolves",
-            "resolveValue": {
-              "id": "msg-stub-q",
-              "status": "queued"
-            }
-          },
-          "expectedActionCalls": 1
-        }
-      },
-      {
         "name": "refused",
         "when": "sampleMode is false and API returns status refused",
         "shows": "Banner shows \"Not sent: your Mac has not answered recently. Your message is kept.\" (never \"snapshot\"), draft kept in field, no bubble added, 1 send call",
@@ -2150,8 +2085,8 @@
       },
       {
         "name": "unconfirmed",
-        "when": "sampleMode is false and queued delivery times out as unconfirmed",
-        "shows": "Visible unconfirmed banner above composer with Try again reusing the same message id so nothing is sent twice, draft kept in field, no bubble added, 1 send call",
+        "when": "sampleMode is false and sendChiefMessage returns { status: \"unconfirmed\" }",
+        "shows": "Visible unconfirmed banner above composer with Try again reusing the same message id, draft kept in field and NEVER resent automatically by itself, no bubble added, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -2217,6 +2152,184 @@
               "value": "Keep this draft on unconfirmed"
             }
           ]
+        }
+      },
+      {
+        "name": "repliesNotShown",
+        "when": "Live message sent while replies are not streamed into this widget yet",
+        "shows": "Calm notice \"Replies are not shown here yet.\" visible above the composer after sending, 1 send call",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              },
+              {
+                "id": "msg-102",
+                "author": "Chief of Staff",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "fill": "Status check"
+            },
+            {
+              "selector": "button.cos-send-btn"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ],
+          "action": {
+            "prop": "sendChiefMessage",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "msg-stub-2",
+              "status": "sent"
+            }
+          },
+          "expectedActionCalls": 1
+        }
+      },
+      {
+        "name": "notSent",
+        "when": "sampleMode is false and sendChiefMessage returns { status: \"notSent\" }",
+        "shows": "Banner shows \"Not sent: no connection. Your message is kept.\", draft kept in field, no bubble added, 1 send call",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-101",
+                "author": "Sam Example",
+                "text": "Check the overnight build status on Studio Mac.",
+                "time": "2026-12-14T08:15:00.000Z",
+                "deliveryState": "sent"
+              },
+              {
+                "id": "msg-102",
+                "author": "Chief of Staff",
+                "text": "All 4 build waves passed and the latest plan is ready for review.",
+                "time": "2026-12-14T08:16:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "fill": "Keep this draft on notSent"
+            },
+            {
+              "selector": "button.cos-send-btn"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button.cos-send-btn"
+          ],
+          "action": {
+            "prop": "sendChiefMessage",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "msg-stub-n",
+              "status": "notSent"
+            }
+          },
+          "expectedActionCalls": 1,
+          "expectValuesAfter": [
+            {
+              "selector": "textarea.cos-composer-input",
+              "value": "Keep this draft on notSent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "updateApp",
+        "when": "loadError reports the linked Mac app must be updated",
+        "shows": "Visible banner \"Update the Harness app on your Mac\" above composer with Try again button",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": "Update the Harness app on your Mac",
+            "computers": [],
+            "messages": [],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        }
+      },
+      {
+        "name": "updatePage",
+        "when": "loadError reports the Hub web page must be reloaded",
+        "shows": "Visible banner \"Reload this page to get the latest Hub.\" above composer with Try again button",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": "Reload this page to get the latest Hub.",
+            "computers": [],
+            "messages": [],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
         }
       }
     ],
