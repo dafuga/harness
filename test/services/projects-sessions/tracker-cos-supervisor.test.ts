@@ -124,7 +124,7 @@ function expectUnattendedLaunch(
 	expect(args).toContain('--dangerously-skip-permissions');
 	expect(flag(args, '--remote-control')).toBe(name);
 	expect(flag(args, '--model')).toBe('claude-opus-5-5');
-	expect(flag(args, '--effort')).toBe('medium');
+	expect(flag(args, '--effort')).toBe('high');
 	const settings = JSON.parse(flag(args, '--settings'));
 	expect(Number(settings.env.CLAUDE_CODE_RESUME_TOKEN_THRESHOLD)).toBeGreaterThan(1e8);
 	expect(args.at(-1)).toContain('HANDOFF.md');
@@ -173,6 +173,10 @@ test('a crash loop backs off, stops resuming a bad conversation and alerts once'
 });
 
 test('only the real cos session is ever told to act as Chief of Staff', () => {
+	expect(cosSupervisorDefaults({}, '/Users/x', () => false)).toMatchObject({
+		model: 'claude-opus-5-5',
+		effort: 'medium'
+	});
 	const prompts = (input: Parameters<typeof cosSupervisorDefaults>[0]) =>
 		cosSupervisorDefaults(input, '/Users/x', () => false).prompts;
 	expect(prompts({}).fresh).toContain('chief-of-staff skill');
