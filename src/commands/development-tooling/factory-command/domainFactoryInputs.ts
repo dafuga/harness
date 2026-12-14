@@ -171,9 +171,13 @@ export function answerLines(part: { name: string; stepId: string }) {
 
 export function readLines(part: { name: string; contract: { outputs: string[] } }) {
 	if (authBrief(part.name)) return [authBrief(part.name)];
-	if (domainReadNames.includes(part.name))
+	if (domainReadNames.includes(part.name)) {
+		const outKeys = part.contract.outputs;
+		const keysJson = JSON.stringify(outKeys);
+		const replySample = JSON.stringify(Object.fromEntries(outKeys.map((k) => [k, `<${k}>`])));
 		return [
-			`Call deps.d1("read",{operation:"${part.name}",...validatedInputs}) exactly once. No SQL, identity, request descriptor or HTTP calls. Return exactly its reply with ${part.contract.outputs.join(', ')}. For list reads cursor and limit are BOTH OPTIONAL. Accept {} on first page, forwarding only operation. Scheduled accepts source alone (all, tracker or claude). Do not default absent keys. Omit absent optional keys. Valid cursor is a nonempty string, NEVER null, including samples. Limit must be an integer 1 to 100. Use {cursor:"page-two",limit:20} for list success inputs. Script $actions: {"d1:read":{reply:{...}}} for successful samples.`
+			`Call deps.d1("read",{operation:"${part.name}",...validatedInputs}) exactly once. No SQL, identity, request descriptor or HTTP calls. Return the exact reply object with keys ${keysJson}. Example: const reply = await deps.d1("read", { operation: "${part.name}" }); /* verify reply is a record containing ${keysJson} */ return reply; NEVER construct a new return object, rename keys (e.g. status->overview), or synthesize/copy nested fields like syncedAt. For list reads cursor and limit are BOTH OPTIONAL. Accept {} on first page, forwarding only operation. Scheduled accepts source alone (all, tracker or claude). Do not default absent keys. Omit absent optional keys. Valid cursor is a nonempty string, NEVER null, including samples. Limit must be an integer 1 to 100. Use {cursor:"page-two",limit:20} for list success inputs. In EVERY success sample script $actions: {"d1:read":{reply:${replySample}}} with the exact top-level keys ${keysJson}.`
 		];
+	}
 	return null;
 }
