@@ -34,7 +34,7 @@ const LIVE_TOKENS = new WeakSet<ConfirmApprovalToken>();
 const TOKEN_EVENTS = new WeakMap<ConfirmApprovalToken, DispatchEventLike>();
 
 export function issueConfirmToken(
-	input: ConfirmTokenIdentity & { now?: number; event?: DispatchEventLike }
+	input: ConfirmTokenIdentity & { now?: number; event: DispatchEventLike }
 ): ConfirmApprovalToken {
 	const token: ConfirmApprovalToken = Object.freeze({
 		itemId: input.itemId,
@@ -45,8 +45,10 @@ export function issueConfirmToken(
 		optionLabel: input.optionLabel,
 		issuedAt: input.now ?? Date.now()
 	});
-	LIVE_TOKENS.add(token);
-	if (input.event) TOKEN_EVENTS.set(token, input.event);
+	if (input.event && input.event.isTrusted === true && input.event.eventPhase !== 0) {
+		LIVE_TOKENS.add(token);
+		TOKEN_EVENTS.set(token, input.event);
+	}
 	return token;
 }
 
@@ -67,7 +69,7 @@ export function consumeValidConfirmToken(
 	const boundEvent = TOKEN_EVENTS.get(token);
 	LIVE_TOKENS.delete(token);
 	TOKEN_EVENTS.delete(token);
-	if (boundEvent && (!boundEvent.isTrusted || boundEvent.eventPhase === 0)) {
+	if (!boundEvent || boundEvent.isTrusted !== true || boundEvent.eventPhase === 0) {
 		return false;
 	}
 	if (

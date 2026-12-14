@@ -26,6 +26,8 @@ function makeAsk(confirm: SensitiveConfirmKind, itemId = `ask-${confirm}`): Home
 	};
 }
 
+const ACTIVE_TRUSTED_EVENT = { isTrusted: true, eventPhase: 3 } as const;
+
 function tokenFor(ask: HomeOpenAsk, optionIndex: number, now: number) {
 	return issueConfirmToken({
 		itemId: ask.itemId,
@@ -34,7 +36,8 @@ function tokenFor(ask: HomeOpenAsk, optionIndex: number, now: number) {
 		version: ask.since,
 		optionIndex,
 		optionLabel: ask.options[optionIndex]?.label ?? '',
-		now
+		now,
+		event: ACTIVE_TRUSTED_EVENT
 	});
 }
 
@@ -102,7 +105,7 @@ describe('v13ConfirmToken guard (synchronous single-use consumption, full ask+op
 
 			// 4. Mismatched itemId, confirm kind, question, version (since), optionIndex, or optionLabel -> 0 sends
 			const otherKind: SensitiveConfirmKind = kind === 'deploy' ? 'money' : 'deploy';
-			const base = { itemId: ask.itemId, confirm: kind, question: ask.question, version: ask.since, optionIndex: 0, optionLabel: 'Proceed now', now };
+			const base = { itemId: ask.itemId, confirm: kind, question: ask.question, version: ask.since, optionIndex: 0, optionLabel: 'Proceed now', now, event: ACTIVE_TRUSTED_EVENT };
 			for (const badTok of [
 				issueConfirmToken({ ...base, itemId: 'other-ask' }),
 				issueConfirmToken({ ...base, confirm: otherKind }),
@@ -170,10 +173,10 @@ describe('v13ConfirmToken guard (synchronous single-use consumption, full ask+op
 		expect(sentPayloads).toHaveLength(0);
 		revokeConfirmToken(realTok);
 
-		// 2. Untrusted event or finished event (eventPhase === 0) is rejected
+		// 2. Absent event, untrusted event, or finished event (eventPhase === 0) all fail closed
 		const finishedEvent = { isTrusted: true, eventPhase: 0 };
 		const untrustedEvent = { isTrusted: false, eventPhase: 3 };
-		for (const ev of [finishedEvent, untrustedEvent]) {
+		for (const ev of [undefined as unknown as { isTrusted: boolean; eventPhase: number }, finishedEvent, untrustedEvent]) {
 			const tok = issueConfirmToken({
 				itemId: ask.itemId, confirm: 'secret', question: ask.question, version: ask.since, optionIndex: 0, optionLabel: 'Proceed now', now, event: ev
 			});

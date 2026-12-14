@@ -290,3 +290,52 @@ for (const c of SENSITIVE_CONFIRM_CASES) {
 		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 	});
 }
+
+test('confirm question: same-page synthetic JS .click() is rejected (0 sends), then real trusted confirm sends once', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const pageErrors: string[] = [];
+	const cloudCalls: string[] = [];
+	const chats: Array<Record<string, unknown>> = [];
+	page.on('pageerror', (e) => pageErrors.push(e.message));
+	await stubSignedInAuth(page, cloudCalls);
+
+	const ask = {
+		itemId: 'syn-ask-synth',
+		agentId: 'Sample Builder',
+		agentName: 'Sample Builder',
+		title: 'Approve synthetic secret rotation',
+		question: 'Rotate synthetic secret key?',
+		confirm: 'secret' as const,
+		since: '2026-12-14T10:15:00.000Z',
+		options: [
+			{ label: 'Rotate now', effect: 'Rotates synthetic key', recommended: true },
+			{ label: 'Hold', effect: 'Keeps current key' }
+		]
+	};
+	await linkedComputersFixture(page, undefined, chats, (input: { id: string }) => ({ id: input.id, status: 'sent' }), {
+		reads: { homeOpenAsks: () => ({ version: homeReadVersion, status: 'ready', asks: [ask], total: 1, readAt: '2026-12-14T10:15:00.000Z' }) }
+	});
+
+	await page.goto(livePath('/preview/needs-you/syn-ask-synth'), { waitUntil: 'domcontentloaded' });
+	await expect(page.getByText('Rotate synthetic secret key?')).toBeVisible({ timeout: 20_000 });
+	await page.getByRole('radio', { name: /Rotate now/i }).click();
+	await page.getByRole('button', { name: /Submit/i }).click();
+	const confirmBtn = page.locator('button.ask-confirm-btn');
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+
+	// Untrusted synthetic DOM .click() -> 0 sends
+	await confirmBtn.evaluate((el) => (el as HTMLButtonElement).click());
+	await page.waitForTimeout(400);
+	expect(chats).toHaveLength(0);
+
+	// Fresh real trusted confirm after re-opening confirm step -> 1 send with confirmed:true
+	const tryAgain = page.getByRole('button', { name: /Try again/i });
+	if (await tryAgain.isVisible({ timeout: 1_000 }).catch(() => false)) {
+		await tryAgain.click();
+	}
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	await confirmBtn.click();
+	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
+	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-synth', kind: 'answer', option: 1, text: 'Rotate now', confirmed: true });
+	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+});

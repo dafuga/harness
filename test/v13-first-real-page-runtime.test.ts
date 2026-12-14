@@ -88,7 +88,15 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 
 		// Exact accepted NeedsYouAnswer (100240) payload for a tapped option: { itemId, option: 0, confirmed: true } + fresh single-use confirmToken
 		const makeTok = (idx: number, label: string) =>
-			issueConfirmToken({ itemId: ASK_CONFIRM.itemId, confirm: 'deploy', question: ASK_CONFIRM.question, version: ASK_CONFIRM.since, optionIndex: idx, optionLabel: label });
+			issueConfirmToken({
+				itemId: ASK_CONFIRM.itemId,
+				confirm: 'deploy',
+				question: ASK_CONFIRM.question,
+				version: ASK_CONFIRM.since,
+				optionIndex: idx,
+				optionLabel: label,
+				event: { isTrusted: true, eventPhase: 3 }
+			});
 		const confirmed = await submitFirstRealPageAnswer({
 			ask: ASK_CONFIRM,
 			payload: { itemId: ASK_CONFIRM.itemId, option: 0, confirmed: true } as any,
