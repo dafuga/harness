@@ -14,13 +14,25 @@ const json = (value: unknown, status = 200) =>
 		headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' }
 	});
 
-function parseQuery(
-	url: URL
-): { cursor?: string; limit?: number; source?: 'all' | 'tracker' | 'claude' } | null {
-	for (const name of url.searchParams.keys()) {
-		if (name !== 'cursor' && name !== 'limit' && name !== 'source') return null;
+const queryNames = new Set(['cursor', 'limit', 'source', 'from', 'to']);
+
+/** Adds from and to, or returns false when either is not a whole number or the range is empty. */
+function readWindow(url: URL, input: Data.ReadScheduledQuery): boolean {
+	for (const name of ['from', 'to'] as const) {
+		const raw = url.searchParams.get(name);
+		if (raw === null) continue;
+		if (!/^\d{1,15}$/.test(raw)) return false;
+		input[name] = Number(raw);
 	}
-	const input: { cursor?: string; limit?: number; source?: 'all' | 'tracker' | 'claude' } = {};
+	return (input.from ?? 0) < (input.to ?? Number.MAX_SAFE_INTEGER);
+}
+
+export function parseQuery(url: URL): Data.ReadScheduledQuery | null {
+	for (const name of url.searchParams.keys()) {
+		if (!queryNames.has(name)) return null;
+	}
+	const input: Data.ReadScheduledQuery = {};
+	if (!readWindow(url, input)) return null;
 	const source = url.searchParams.get('source');
 	if (source !== null) {
 		if (source !== 'tracker' && source !== 'claude' && source !== 'all') return null;
@@ -99,11 +111,17 @@ export async function handleReadScheduled(
 				throw Object.assign(new Error('Unsupported operation'), { code: 'invalid-input' });
 			return (await Data.listScheduled(db, ownerId, {
 				source: query.source,
+				from: query.from,
+				to: query.to,
 				cursor: typeof req.cursor === 'string' ? req.cursor : undefined,
 				limit: typeof req.limit === 'number' ? req.limit : undefined
 			})) as unknown as Record<string, unknown>;
 		};
-		const output = validateOutput(await executeReadScheduled(query, { d1 }));
+		// The ReadScheduled step does not name the date range yet, so it travels beside the step.
+		const stepInput = Object.fromEntries(
+			Object.entries(query).filter(([name]) => name !== 'from' && name !== 'to')
+		);
+		const output = validateOutput(await executeReadScheduled(stepInput, { d1 }));
 		if (!output) return json({ error: 'invalid-output' }, 502);
 		return json(output);
 	} catch (error) {

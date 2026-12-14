@@ -97,9 +97,10 @@ function pushJsonInsert<T>(
 	ownerId: string,
 	syncedAt: number,
 	rows: T[],
-	insertSql: string
+	insertSql: string,
+	keep = ''
 ): void {
-	stmts.push(db.prepare(`DELETE FROM ${table} WHERE owner_id = ?`).bind(ownerId));
+	stmts.push(db.prepare(`DELETE FROM ${table} WHERE owner_id = ?${keep}`).bind(ownerId));
 	for (const chunk of chunkJsonRows(rows)) {
 		stmts.push(db.prepare(insertSql).bind(ownerId, syncedAt, chunk));
 	}
@@ -166,7 +167,8 @@ export async function syncHubTables(
 	const scheduled = mapScheduledRows(snapshot, syncedAt);
 	if (scheduled !== null) {
 		skippedRows += scheduled.skipped;
-		pushJsonInsert(db, stmts, 'hub_scheduled', ownerId, syncedAt, scheduled.rows, INSERT_SCHEDULED_SQL);
+		const keep = scheduled.trackerOnly ? " AND source = 'tracker'" : '';
+		pushJsonInsert(db, stmts, 'hub_scheduled', ownerId, syncedAt, scheduled.rows, INSERT_SCHEDULED_SQL, keep);
 		counts.hub_scheduled = scheduled.rows.length;
 	}
 	const quota = mapQuotaRow(snapshot);

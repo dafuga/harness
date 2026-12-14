@@ -118,15 +118,18 @@ export function mapPlanRows(plans: HomePlan[] | undefined) {
 	return { rows: dedupeById(rows), skipped };
 }
 
-/** Requires all three scheduled sources (scheduled, overdue, providers.routines) to be present arrays. */
+/**
+ * Requires scheduled and overdue. Without a routines reading only Tracker runs are known, so
+ * `trackerOnly` tells the writer to keep the Claude runs it already stored.
+ */
 export function mapScheduledRows(snapshot: Partial<OwnerHomeSnapshot>, fallbackUpdatedAt: number) {
-	if (
-		!Array.isArray(snapshot.scheduled) ||
-		!Array.isArray(snapshot.overdue) ||
-		!Array.isArray(snapshot.providers?.routines)
-	)
-		return null;
-	const combined = [...snapshot.scheduled, ...snapshot.overdue, ...snapshot.providers.routines];
+	if (!Array.isArray(snapshot.scheduled) || !Array.isArray(snapshot.overdue)) return null;
+	const routines = snapshot.providers?.routines;
+	const trackerOnly = !Array.isArray(routines);
+	const listed = [...snapshot.scheduled, ...snapshot.overdue];
+	const combined = trackerOnly
+		? listed.filter((run) => run.source === 'tracker')
+		: [...listed, ...routines];
 	const rows = [];
 	let skipped = 0;
 	for (const r of combined) {
@@ -148,7 +151,7 @@ export function mapScheduledRows(snapshot: Partial<OwnerHomeSnapshot>, fallbackU
 			updatedAt: fallbackUpdatedAt
 		});
 	}
-	return { rows: dedupeById(rows), skipped };
+	return { rows: dedupeById(rows), skipped, trackerOnly };
 }
 
 export function mapQuotaRow(snapshot: Partial<OwnerHomeSnapshot>) {
