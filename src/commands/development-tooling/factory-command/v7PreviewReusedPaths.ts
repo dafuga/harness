@@ -26,23 +26,31 @@ function readPlanCommitFromPin(repoRoot: string, page: string): string | null {
 	}
 }
 
-export function findMissingRelativeSvelteImports(
+export function findReusedRelativeSvelteImports(
 	files: ReadonlyArray<{ path: string; content: string }>,
-	worktreeDir: string
+	worktreeDir: string,
+	shaMap: Readonly<Record<string, string>> = PINNED_REUSED_SHA256
 ): string[] {
 	const emitted = new Set(files.map((f) => f.path.replace(/^\/+/, '')));
-	const missing = new Set<string>();
+	const needed = new Set<string>();
 	for (const f of files) {
 		const baseDir = posix.dirname(f.path.replace(/^\/+/, ''));
 		for (const m of f.content.matchAll(REL_SVELTE_IMPORT_RE)) {
 			const relTarget = posix.normalize(posix.join(baseDir, m[1]));
 			if (relTarget.startsWith('..') || emitted.has(relTarget)) continue;
-			if (!existsSync(join(worktreeDir, relTarget))) {
-				missing.add(relTarget);
+			const dst = join(worktreeDir, relTarget);
+			if (!existsSync(dst)) {
+				needed.add(relTarget);
+				continue;
+			}
+			const expectedSha = shaMap[relTarget]?.toLowerCase();
+			if (expectedSha) {
+				const actualSha = createHash('sha256').update(readFileSync(dst)).digest('hex');
+				if (actualSha !== expectedSha) needed.add(relTarget);
 			}
 		}
 	}
-	return [...missing].sort();
+	return [...needed].sort();
 }
 
 export function materializePinnedReusedImports(options: {
@@ -54,20 +62,20 @@ export function materializePinnedReusedImports(options: {
 	expectedShaByPath?: Readonly<Record<string, string>>;
 	readGitFile?: (commit: string, relPath: string) => Buffer;
 }): string[] {
-	const missing = findMissingRelativeSvelteImports(options.files, options.worktreeDir);
+	const shaMap = options.expectedShaByPath ?? PINNED_REUSED_SHA256;
+	const missing = findReusedRelativeSvelteImports(options.files, options.worktreeDir, shaMap);
 	if (missing.length === 0) return [];
 
 	const planCommit = options.planCommitOverride ?? readPlanCommitFromPin(options.repoRoot, options.page);
 	if (!planCommit || !FULL_SHA_RE.test(planCommit)) {
 		throw new Error(
-			`${options.page}: missing reused component(s) [${missing.join(', ')}] and no verified 40-char planCommit in pin (refusing loose HEAD fallback)`
+			`${options.page}: missing or stale reused component(s) [${missing.join(', ')}] and no verified 40-char planCommit in pin (refusing loose HEAD fallback)`
 		);
 	}
 	const reader =
 		options.readGitFile ??
 		((commit: string, relPath: string) =>
 			execFileSync('git', ['-C', options.repoRoot, 'show', `${commit}:${relPath}`], { maxBuffer: 16 * 1024 * 1024 }));
-	const shaMap = options.expectedShaByPath ?? PINNED_REUSED_SHA256;
 	const materialized: string[] = [];
 
 	for (const relPath of missing) {
