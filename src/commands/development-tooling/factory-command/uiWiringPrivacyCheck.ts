@@ -12,6 +12,13 @@ const ALLOWED_EMAIL_DOMAINS = new Set([
 	'candidate.invalid'
 ]);
 
+const SYNTHETIC_IDENTITY_DOMAINS = new Set([
+	...ALLOWED_EMAIL_DOMAINS,
+	'harness.local',
+	'localhost',
+	'local'
+]);
+
 const EXAMPLE_NAMES = new Set(['sam example', 'alex rivera', 'jordan lee', 'casey park']);
 const HOME_PATH_RE = /(?:\/Users\/[A-Za-z0-9._-]+\/|\/home\/[A-Za-z0-9._-]+\/|[A-Za-z]:\\Users\\[A-Za-z0-9._-]+\\)/;
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
@@ -78,8 +85,12 @@ export function privacyIssuesInText(text: string, label: string, opts: PrivacyCh
 	const home = (opts.homeDir ?? homedir()).trim();
 	const handles = new Set<string>();
 	if (email.includes('@')) {
-		const localStem = email.split('@')[0].replace(/[^a-z]/gi, '').toLowerCase();
-		if (localStem.length >= 6) handles.add(localStem);
+		const [localPart, domainPart = ''] = email.split('@');
+		const domainLower = domainPart.trim().toLowerCase();
+		const localStem = localPart.replace(/[^a-z]/gi, '').toLowerCase();
+		if (localStem.length >= 6 && !SYNTHETIC_IDENTITY_DOMAINS.has(domainLower)) {
+			handles.add(localStem);
+		}
 	}
 	const homeBase = home ? basename(home).replace(/[^a-z]/gi, '').toLowerCase() : '';
 	if (homeBase.length >= 6 && homeBase !== 'runner' && homeBase !== 'ubuntu' && homeBase !== 'vscode') {
@@ -117,14 +128,47 @@ export function privacyIssuesInText(text: string, label: string, opts: PrivacyCh
 	return issues;
 }
 
-/** Check a plan's sample data (states, design, bindings) for personal names, emails, or home paths. */
+function collectPlanPrivacyIssues(
+	val: unknown,
+	path: string,
+	opts: PrivacyCheckOptions,
+	out: string[]
+): void {
+	if (out.length >= 8) return;
+	if (typeof val === 'string') {
+		for (const err of privacyIssuesInText(val, path, opts)) {
+			out.push(err);
+			if (out.length >= 8) return;
+		}
+		return;
+	}
+	if (Array.isArray(val)) {
+		for (let i = 0; i < val.length; i++) {
+			collectPlanPrivacyIssues(val[i], `${path}[${i}]`, opts, out);
+			if (out.length >= 8) return;
+		}
+		return;
+	}
+	if (val && typeof val === 'object') {
+		for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+			const seg = /^[A-Za-z_$][\w$]*$/.test(k) ? `.${k}` : `[${JSON.stringify(k)}]`;
+			collectPlanPrivacyIssues(v, `${path}${seg}`, opts, out);
+			if (out.length >= 8) return;
+		}
+	}
+}
+
+/** Check a plan's sample data (states, design, bindings) for personal names, emails, or home paths, naming exact field paths. */
 export function privacyIssuesInPlan(plan: unknown, opts: PrivacyCheckOptions = {}): string[] {
 	if (!plan || typeof plan !== 'object') return [];
 	const rec = plan as Record<string, unknown>;
-	const payload = JSON.stringify({
-		states: rec.states ?? [],
-		design: rec.design ?? [],
-		bindings: rec.bindings ?? []
-	});
-	return privacyIssuesInText(payload, `plan(${String(rec.target ?? 'unknown')})`, opts);
+	const prefix = `plan(${String(rec.target ?? 'unknown')})`;
+	const out: string[] = [];
+	collectPlanPrivacyIssues(
+		{ states: rec.states ?? [], design: rec.design ?? [], bindings: rec.bindings ?? [] },
+		prefix,
+		opts,
+		out
+	);
+	return [...new Set(out)];
 }

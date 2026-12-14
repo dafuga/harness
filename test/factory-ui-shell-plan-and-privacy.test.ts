@@ -153,4 +153,57 @@ let { children, topbarActions, pathname = '/home', accountIdentityNameAvatar = '
 		const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: shellPath, content: badShell }] }));
 		expect(badIssues.some((i) => i.includes('Hand-written glue: RenderTag'))).toBe(true);
 	});
+
+	it('ProjectParts 092935 regression: ignores synthetic @harness.local bot email stem (builder) while naming exact field paths on real leaks', () => {
+		const plan = {
+			target: 'ProjectParts',
+			states: [
+				{
+					name: 'populated',
+					fixtureProps: {
+						'src/pages/ProjectParts.svelte': {
+							overview: {
+								changedParts: [{ id: 'report-factory', title: 'Report builder' }]
+							}
+						}
+					}
+				}
+			],
+			design: [],
+			bindings: []
+		};
+
+		// Synthetic pin-repo git config (builder@harness.local) must NOT falsely flag "Report builder"
+		expect(
+			privacyIssuesInPlan(plan, {
+				gitUserName: 'Harness Pin Builder',
+				gitUserEmail: 'builder@harness.local',
+				homeDir: '/Users/someoneelse'
+			})
+		).toEqual([]);
+
+		// Real personal identity or local home path MUST still fail AND name the exact offending field path
+		const leakPlan = {
+			...plan,
+			states: [
+				{
+					name: 'populated',
+					fixtureProps: {
+						'src/pages/ProjectParts.svelte': {
+							overview: {
+								changedParts: [{ id: 'p1', title: 'Owned by Taylor Morgan', screenshot: '/Users/taylormorgan/shot.png' }]
+							}
+						}
+					}
+				}
+			]
+		};
+		const hits = privacyIssuesInPlan(leakPlan, {
+			gitUserName: 'Taylor Morgan',
+			gitUserEmail: 'taylormorgan@company.dev',
+			homeDir: '/Users/taylormorgan'
+		});
+		expect(hits.some((h) => h.includes('plan(ProjectParts).states[0].fixtureProps["src/pages/ProjectParts.svelte"].overview.changedParts[0].title'))).toBe(true);
+		expect(hits.some((h) => h.includes('plan(ProjectParts).states[0].fixtureProps["src/pages/ProjectParts.svelte"].overview.changedParts[0].screenshot'))).toBe(true);
+	});
 });
