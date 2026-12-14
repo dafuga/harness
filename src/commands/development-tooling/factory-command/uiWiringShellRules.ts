@@ -1,6 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import type { AST } from 'svelte/compiler';
 import ts from 'typescript';
+import { attrLiteral, walkAst } from './uiWiringShellFieldLiterals';
+
+export { checkBoundFieldLiterals } from './uiWiringShellFieldLiterals';
 
 const PURE_METHODS = new Set([
 	'trim', 'trimStart', 'trimEnd', 'slice', 'charAt', 'toUpperCase', 'toLowerCase',
@@ -46,132 +49,6 @@ export function parseShellLocalToggleState(s: ts.Statement, requireUiStateName =
 	if (!isSimpleLiteralExpr(d.initializer.arguments[0])) return undefined;
 	if (requireUiStateName && !LOCAL_STATE_NAME_RE.test(d.name.text)) return undefined;
 	return d.name.text;
-}
-
-function attrLiteral(el: AST.RegularElement, name: string): string {
-	const attr = el.attributes.find((a): a is AST.Attribute => a.type === 'Attribute' && a.name === name);
-	if (!attr || !Array.isArray(attr.value) || attr.value.length !== 1 || attr.value[0].type !== 'Text') return '';
-	return attr.value[0].data;
-}
-
-function walkAst(value: unknown, visit: (node: Record<string, unknown>) => void): void {
-	if (!value || typeof value !== 'object') return;
-	if (Array.isArray(value)) {
-		for (const item of value) walkAst(item, visit);
-		return;
-	}
-	const node = value as Record<string, unknown>;
-	visit(node);
-	for (const [k, v] of Object.entries(node)) {
-		if (!['loc', 'metadata', 'parent'].includes(k)) walkAst(v, visit);
-	}
-}
-
-function exprReadsProp(value: unknown, prop: string): boolean {
-	let found = false;
-	walkAst(value, (n) => {
-		if (n.type === 'Identifier' && n.name === prop) found = true;
-	});
-	return found;
-}
-
-function matchesTargetSelector(
-	el: AST.RegularElement,
-	selector: string,
-	pos: { nthOfType: number; nthChild: number }
-): boolean {
-	const tail = selector.trim().split(/\s+/).pop() ?? '';
-	if (!tail) return false;
-	const tagMatch = /^([a-z][a-z0-9-]*)/i.exec(tail);
-	if (tagMatch && el.name.toLowerCase() !== tagMatch[1].toLowerCase()) return false;
-	const nthOfType = /:nth-of-type\((\d+)\)/i.exec(tail);
-	if (nthOfType && pos.nthOfType !== Number(nthOfType[1])) return false;
-	const nthChild = /:nth-child\((\d+)\)/i.exec(tail);
-	if (nthChild && pos.nthChild !== Number(nthChild[1])) return false;
-	const idMatch = /#([A-Za-z0-9_-]+)/.exec(tail);
-	const classMatches = [...tail.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
-	if (!idMatch && !classMatches.length) return false;
-	if (idMatch && attrLiteral(el, 'id') !== idMatch[1]) return false;
-	if (classMatches.length) {
-		const classes = new Set(attrLiteral(el, 'class').split(/\s+/).filter(Boolean));
-		if (classMatches.some((cls) => !classes.has(cls))) return false;
-	}
-	return true;
-}
-
-function walkElementsWithPosition(
-	fragment: AST.Fragment | undefined,
-	visit: (el: AST.RegularElement, pos: { nthOfType: number; nthChild: number }) => void
-): void {
-	if (!fragment || !Array.isArray(fragment.nodes)) return;
-	let childIdx = 0;
-	const typeCounts = new Map<string, number>();
-	for (const node of fragment.nodes as unknown as Array<Record<string, unknown>>) {
-		if (node.type === 'RegularElement') {
-			const el = node as unknown as AST.RegularElement;
-			childIdx += 1;
-			const tag = el.name.toLowerCase();
-			const typeIdx = (typeCounts.get(tag) ?? 0) + 1;
-			typeCounts.set(tag, typeIdx);
-			visit(el, { nthOfType: typeIdx, nthChild: childIdx });
-			walkElementsWithPosition(el.fragment, visit);
-		} else {
-			for (const key of ['body', 'consequent', 'alternate', 'fallback', 'fragment']) {
-				const sub = node[key] as AST.Fragment | undefined;
-				if (sub && typeof sub === 'object' && Array.isArray((sub as { nodes?: unknown }).nodes)) {
-					walkElementsWithPosition(sub, visit);
-				}
-			}
-		}
-	}
-}
-
-function collectRenderedStaticText(fragment: AST.Fragment | undefined, out: string[]): void {
-	if (!fragment || !Array.isArray(fragment.nodes)) return;
-	for (const child of fragment.nodes as unknown as Array<Record<string, unknown>>) {
-		if (child.type === 'Text' && typeof child.data === 'string' && child.data.trim()) {
-			out.push(child.data.trim());
-		} else if (child.type === 'RegularElement') {
-			collectRenderedStaticText((child as unknown as AST.RegularElement).fragment, out);
-		}
-	}
-}
-
-/**
- * General code-part rule: an element targeted by a `kind: "field"` binding may not render
- * static literal text copied from the design without a dynamic `{...}` reference to its bound prop.
- */
-export function checkBoundFieldLiterals(
-	fragment: AST.Fragment,
-	bindings: ReadonlyArray<{ kind: string; selector: string; component: string; prop: string }>,
-	path: string,
-	issues: string[]
-): void {
-	const fieldBindings = bindings.filter((b) => b.component === path && b.kind === 'field' && b.selector.trim());
-	if (!fieldBindings.length) return;
-	walkElementsWithPosition(fragment, (el, pos) => {
-		for (const b of fieldBindings) {
-			if (!matchesTargetSelector(el, b.selector, pos)) continue;
-			const staticTexts: string[] = [];
-			collectRenderedStaticText(el.fragment, staticTexts);
-			if (!staticTexts.length) continue;
-			let hasDynamicProp = false;
-			walkAst(el, (child) => {
-				if (
-					(child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop)) ||
-					(child.type === 'EachBlock' && exprReadsProp(child.expression, b.prop)) ||
-					(child.type === 'IfBlock' && exprReadsProp(child.test, b.prop))
-				) {
-					hasDynamicProp = true;
-				}
-			});
-			if (!hasDynamicProp) {
-				issues.push(
-					`Bound field "${b.prop}" (${b.selector}) renders static literal text ("${staticTexts[0].slice(0, 30)}") instead of dynamic data from {${b.prop}}`
-				);
-			}
-		}
-	});
 }
 
 function isSafePureCall(node: Record<string, unknown>): boolean {
