@@ -73,16 +73,75 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 						paidCalls: 0,
 						modelCalls: 0,
 						actions: [],
-						coordinatorFindings: { file: meta.file, sha256: meta.sha256 }
+						findingsFile: { file: meta.file, sha256: meta.sha256 },
+						findingsInPrompts: ['code-part', 'eye-review', 'run-test-factory']
 					}
 				}
 			);
-			expect(receipt.coordinatorFindings).toEqual({
+			expect(receipt.findingsFile).toEqual({
 				file: 'ProjectFactories-requirements.txt',
 				sha256: sha256(body)
 			});
+			expect(receipt.findingsInPrompts).toEqual(['code-part', 'eye-review', 'run-test-factory']);
 			const disk = JSON.parse(readFileSync(join(dir, 'run-receipt.json'), 'utf8'));
-			expect(disk.coordinatorFindings).toEqual(receipt.coordinatorFindings);
+			expect(disk.findingsFile).toEqual(receipt.findingsFile);
+			expect(disk.findingsInPrompts).toEqual(['code-part', 'eye-review', 'run-test-factory']);
+
+			// Resume without a model round: findingsFile at top level + findingsInPrompts=['eye-review', 'run-test-factory'] (no code-part)
+			const resumeNoModel = writeRunReceipt(
+				{
+					root: dir,
+					mock: false,
+					spec: { name: 'UIBuildFactory', flows: [], steps: [] } as never,
+					stepsDir: dir,
+					outDir: dir,
+					env: {}
+				},
+				{
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					receipts: [],
+					tally: {
+						costUsd: 0,
+						paidCalls: 0,
+						modelCalls: 0,
+						actions: [],
+						resumed: { fromStep: 'test-part-and-eye-review', reason: 'reopened', coordinatorReview: body },
+						findingsFile: { file: meta.file, sha256: meta.sha256 },
+						findingsInPrompts: ['eye-review', 'run-test-factory']
+					}
+				}
+			);
+			expect(resumeNoModel.findingsFile).toEqual({ file: meta.file, sha256: sha256(body) });
+			expect(resumeNoModel.findingsInPrompts).toEqual(['eye-review', 'run-test-factory']);
+
+			// Resume with a model repair round: findingsFile at top level + findingsInPrompts includes code-part
+			const resumeWithModel = writeRunReceipt(
+				{
+					root: dir,
+					mock: false,
+					spec: { name: 'UIBuildFactory', flows: [], steps: [] } as never,
+					stepsDir: dir,
+					outDir: dir,
+					env: {}
+				},
+				{
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					receipts: [],
+					tally: {
+						costUsd: 0.1,
+						paidCalls: 1,
+						modelCalls: 1,
+						actions: [],
+						resumed: { fromStep: 'test-part-and-eye-review', reason: 'reopened', coordinatorReview: body },
+						findingsFile: { file: meta.file, sha256: meta.sha256 },
+						findingsInPrompts: ['eye-review', 'code-part', 'run-test-factory']
+					}
+				}
+			);
+			expect(resumeWithModel.findingsFile).toEqual({ file: meta.file, sha256: sha256(body) });
+			expect(resumeWithModel.findingsInPrompts).toEqual(['eye-review', 'code-part', 'run-test-factory']);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -148,6 +207,7 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 			execFileSync('git', ['add', planRel], { cwd: tmpDir });
 			execFileSync('git', ['commit', '-q', '-m', 'pin'], { cwd: tmpDir });
 			const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: tmpDir, encoding: 'utf8' }).trim();
+			const tally = { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [], findingsInPrompts: [] as string[] };
 			const stepFn = buildStep(
 				tmpDir,
 				{
@@ -161,7 +221,7 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 				{
 					bag: { planCommit: commit, _coordinatorFindings: findingsText },
 					receipts: [],
-					tally: { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [] }
+					tally
 				} as never,
 				async (_input, deps) => {
 					await (deps as { model?: (r: Record<string, unknown>) => Promise<unknown> }).model?.({
@@ -192,6 +252,7 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 			expect(seenPrompts.length).toBeGreaterThan(0);
 			expect(seenPrompts[0]).toContain('Required by the coordinator');
 			expect(seenPrompts[0]).toContain(findingsText);
+			expect(tally.findingsInPrompts).toContain('code-part');
 		} finally {
 			rmSync(tmpDir, { recursive: true, force: true });
 		}

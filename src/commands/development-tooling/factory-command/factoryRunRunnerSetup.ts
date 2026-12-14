@@ -223,7 +223,8 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 		...(parts.tally.reusedComponents?.length ? { reusedComponents: parts.tally.reusedComponents } : {}),
 		...(parts.tally.visualRepairRounds?.length ? { visualRepairRounds: parts.tally.visualRepairRounds } : {}),
 		...(parts.tally.resumed ? { resumed: parts.tally.resumed } : {}),
-		...(parts.tally.coordinatorFindings ? { coordinatorFindings: parts.tally.coordinatorFindings } : {}),
+		...(parts.tally.findingsFile ? { findingsFile: parts.tally.findingsFile } : {}),
+		...(parts.tally.findingsFile ? { findingsInPrompts: parts.tally.findingsInPrompts ?? [] } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

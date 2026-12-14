@@ -92,6 +92,10 @@ async function runFlowStep(
 	await maybeRunPostTestFactoryStateJudge({ cfg, ctx, step, options, result });
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
+	if (step.id === 'test-part-and-eye-review' && ctx.tally.findingsFile && ctx.bag._coordinatorFindings) {
+		const list = (ctx.tally.findingsInPrompts ??= []);
+		if (!list.includes('eye-review')) list.push('eye-review');
+	}
 	options.onStepOutput?.(step.id, result.outputs);
 	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
 }
@@ -146,16 +150,18 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const ctx = runContext(cfg, options);
 	if (coordinatorFindingsMeta) {
 		ctx.bag._coordinatorFindings = coordinatorFindingsMeta.text;
-		ctx.tally.coordinatorFindings = {
+		ctx.tally.findingsFile = {
 			file: coordinatorFindingsMeta.file,
 			sha256: coordinatorFindingsMeta.sha256
 		};
+		ctx.tally.findingsInPrompts = [];
 	}
 	if (modelHistory.length) ctx.bag.__modelHistory = modelHistory;
 	let startIndex = 0;
 	if (saved) {
 		startIndex = flow.steps.indexOf(saved.stoppedAt);
 		hydrateSavedResume(cfg, ctx, saved, options, coordinatorFindings);
+		if (coordinatorFindingsMeta) ctx.bag._coordinatorFindings = coordinatorFindingsMeta.text;
 	}
 	let stoppedAt: string | undefined;
 	if (saved?.needsFreshModuleTests && flow.steps.includes('run-module-unit-tests')) {

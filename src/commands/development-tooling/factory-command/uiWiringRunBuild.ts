@@ -126,6 +126,10 @@ export function buildStep(
 			coordinatorFindings && !visualRepair
 				? `Required by the coordinator (MANDATORY — satisfy EVERY point below in round 1):\n${coordinatorFindings}`
 				: '';
+		if (coordinatorPrompt || visualRepair?.coordinatorFindings?.trim()) {
+			const list = (ctx.tally.findingsInPrompts ??= []);
+			if (!list.includes('code-part')) list.push('code-part');
+		}
 		const { output, issues, repairAttempts } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),

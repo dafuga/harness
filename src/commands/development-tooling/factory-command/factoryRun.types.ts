@@ -242,10 +242,11 @@ export interface FactoryRunReceipt {
 		newCommit?: string;
 		verifiedHashes?: { planSha256?: string; planCommit?: string; codeSha256?: string };
 	};
-	coordinatorFindings?: {
+	findingsFile?: {
 		file: string;
 		sha256: string;
 	};
+	findingsInPrompts?: Array<'code-part' | 'eye-review' | 'run-test-factory'>;
 	receiptPath: string;
 }
 
@@ -260,7 +261,8 @@ export interface FactoryRunTally extends Pick<
 	| 'reusedComponents'
 	| 'visualRepairRounds'
 	| 'resumed'
-	| 'coordinatorFindings'
+	| 'findingsFile'
+	| 'findingsInPrompts'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

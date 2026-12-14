@@ -80,6 +80,10 @@ export async function maybeRunPostTestFactoryStateJudge(args: {
 		typeof ctx.bag._coordinatorFindings === 'string' && ctx.bag._coordinatorFindings.trim()
 			? ctx.bag._coordinatorFindings.trim()
 			: undefined;
+	if (coordinatorFindings && ctx.tally.findingsFile) {
+		const list = (ctx.tally.findingsInPrompts ??= []);
+		if (!list.includes('run-test-factory')) list.push('run-test-factory');
+	}
 	const judgeRes = await runPostTestFactoryStateJudge({
 		outDir: cfg.outDir,
 		approvedPlan,
