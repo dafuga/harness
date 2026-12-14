@@ -26,7 +26,7 @@ import { checkHollowUiSource } from './uiWiringHollowChecks';
 import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
 import { checkExplorerSource } from './uiWiringExplorerChecks';
 import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './uiBaseStylesheetRules';
-import { checkComponentStaticCss } from './uiComponentCssChecks';
+import { checkComponentStaticCss, parseCssRules } from './uiComponentCssChecks';
 import { checkHollowFormBundle } from './uiHollowFormChecks';
 import {
 	collectSafeInteractiveTemplateNodes,
@@ -1025,24 +1025,27 @@ function parseCssPx(raw: string): number | null {
 const PAGE_ROOT_SELECTOR_RE =
 	/^(?:main(?:\.[\w-]+|\[data-part=[^\]]+\])?|\.ny|\.page|\.ny-wrap|\.page-wrap)$/i;
 
-/** Static code-part CSS check for page root flush spacing and spacing below <PageHeading>. */
+const LIST_SCROLLBOX_SELECTOR_RE = /(?:grid|list|cards|rows|items|\bul\b|\bol\b|\bsection\b)/i;
+
+/** Static code-part CSS check for page root flush spacing, <PageHeading> spacing, and list scroll-boxes. */
 export function checkPageRootStaticCss(css: string, source: string, issues: string[]): void {
-	const clean = css.replace(/\/\*[\s\S]*?\*\//g, '');
+	const rules = parseCssRules(css);
 	let hasRootPaddingErr = false;
 	let hasRootMarginErr = false;
 	let hasCenterErr = false;
 	let hasHeadingGap = false;
-	for (const m of clean.matchAll(/([^{}@]+)\{([^{}]+)\}/g)) {
-		const selectors = m[1]
+	for (const rule of rules) {
+		const selectors = rule.selector
 			.split(',')
 			.map((s) => s.trim())
 			.filter(Boolean);
-		const body = m[2];
 		const isRootRule = selectors.some((s) => PAGE_ROOT_SELECTOR_RE.test(s));
+		const decls = rule.declarations;
 		if (isRootRule) {
 			if (!hasRootPaddingErr) {
-				for (const pm of body.matchAll(/\bpadding(?:-top)?\s*:\s*([^;]+)/gi)) {
-					const top = parseCssPx(pm[1]);
+				for (const d of decls) {
+					if (d.prop !== 'padding' && d.prop !== 'padding-top') continue;
+					const top = parseCssPx(d.value);
 					if (top !== null && top > 4) {
 						hasRootPaddingErr = true;
 						issues.push(
@@ -1053,8 +1056,9 @@ export function checkPageRootStaticCss(css: string, source: string, issues: stri
 				}
 			}
 			if (!hasRootMarginErr) {
-				for (const mm of body.matchAll(/\bmargin(?:-top)?\s*:\s*([^;]+)/gi)) {
-					const first = mm[1].trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+				for (const d of decls) {
+					if (d.prop !== 'margin' && d.prop !== 'margin-top') continue;
+					const first = d.value.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
 					const top = parseCssPx(first);
 					if (first === 'auto' || (top !== null && top > 4)) {
 						hasRootMarginErr = true;
@@ -1065,26 +1069,39 @@ export function checkPageRootStaticCss(css: string, source: string, issues: stri
 					}
 				}
 			}
-			if (!hasCenterErr && /\b(?:justify-content|align-content)\s*:\s*center\b/i.test(body)) {
+			if (
+				!hasCenterErr &&
+				decls.some((d) => (d.prop === 'justify-content' || d.prop === 'align-content') && /^center$/i.test(d.value))
+			) {
 				hasCenterErr = true;
 				issues.push(
 					`Page root CSS vertically centers content ("${selectors[0]}"); use justify-content: flex-start so the title starts at the top`
 				);
 			}
-			if (/\b(?:row-)?gap\s*:\s*([^;]+)/i.test(body)) {
-				const gm = /\b(?:row-)?gap\s*:\s*([^;]+)/i.exec(body);
-				const g = gm ? parseCssPx(gm[1]) : null;
-				if (g !== null && g >= 16) hasHeadingGap = true;
-			}
-		} else if (!hasHeadingGap) {
-			for (const mm of body.matchAll(/\bmargin(?:-(?:top|bottom))?\s*:\s*([^;]+)/gi)) {
-				const tokens = mm[1].trim().split(/\s+/);
-				const top = parseCssPx(tokens[0] ?? '');
-				const bottom = tokens.length >= 3 ? parseCssPx(tokens[2] ?? '') : top;
-				if ((top !== null && top >= 16) || (bottom !== null && bottom >= 16)) {
-					hasHeadingGap = true;
-					break;
+		}
+		if (!hasHeadingGap) {
+			for (const d of decls) {
+				if (d.prop === 'gap' || d.prop === 'row-gap') {
+					const g = parseCssPx(d.value);
+					if (g !== null && g >= 16) { hasHeadingGap = true; break; }
 				}
+				if (d.prop === 'margin' || d.prop === 'margin-top' || d.prop === 'margin-bottom') {
+					const tokens = d.value.trim().split(/\s+/);
+					const top = parseCssPx(tokens[0] ?? '');
+					const bottom = tokens.length >= 3 ? parseCssPx(tokens[2] ?? '') : top;
+					if ((top !== null && top >= 16) || (bottom !== null && bottom >= 16)) { hasHeadingGap = true; break; }
+				}
+			}
+		}
+		if (!rule.inAtRule && selectors.some((s) => LIST_SCROLLBOX_SELECTOR_RE.test(s))) {
+			const hasMaxH = decls.some((d) => d.prop === 'max-height' && !/^none$/i.test(d.value));
+			const hasScroll = decls.some(
+				(d) => (d.prop === 'overflow' || d.prop === 'overflow-y') && /\b(?:auto|scroll)\b/i.test(d.value)
+			);
+			if (hasMaxH && hasScroll) {
+				issues.push(
+					`Page list/grid "${selectors[0]}" sets max-height with overflow-y: auto/scroll (inner scroll box inside page); remove max-height and overflow-y so the page scrolls naturally`
+				);
 			}
 		}
 	}

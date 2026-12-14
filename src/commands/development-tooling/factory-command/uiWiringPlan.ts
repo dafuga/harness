@@ -344,6 +344,11 @@ export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer
 				data.bindings.some(
 					(b) => b.kind === 'field' && b.component.endsWith('/PageHeading.svelte') && b.prop === 'title'
 				)) ||
+			(item.kind === 'field' &&
+				/(?:^|[\s>+~])(?:textarea|input|select)(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
+				data.bindings.some(
+					(b) => b.kind === 'action' && b.selector === item.selector && b.factory === 'ui-local'
+				)) ||
 			(item.kind === 'action' && /(?:^|[\s>+~])a\.(?:active|ex-tab-active|ex-crumb-current)\b/i.test(item.selector.trim())) ||
 			(item.kind === 'action' &&
 				/(?:^|[\s>+~])(?:a|article\.tile)(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
