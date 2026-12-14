@@ -1,0 +1,71 @@
+export type EyeBox = {
+	top: number;
+	left: number;
+	right: number;
+	bottom: number;
+	width: number;
+	height: number;
+};
+
+export type GluedEntry = { el: string; text: string };
+export type BoxEdge = { top: number; bottom: number; left: number; right: number; height: number };
+
+export type RenderedDomSnapshot = {
+	isShell: boolean;
+	viewport: { width: number; height: number };
+	rootText: string;
+	rootRect: EyeBox;
+	firstContentTop: number | null;
+	h1s: Array<{ text: string; visible: boolean }>;
+	headings: Array<{ tag: string; text: string; visible: boolean }>;
+	cards: Array<{ titleText: string; bodyText: string; outsideControls: string[] }>;
+	looseIconsOrButtons: number;
+	clippedTexts: Array<{ text: string; scrollW: number; clientW: number }>;
+	countLabels: Array<{ text: string; count: number }>;
+	emptyOptionalElements?: string[];
+	visibleItemCount: number;
+	sectionTexts: string[];
+	visibleNavItems?: string[];
+	visibleButtons?: string[];
+	activeNavItems?: string[];
+	h1Rect?: EyeBox | null;
+	headingRowLeft?: number | null;
+	firstContentRect?: EyeBox | null;
+	titleToContentGap?: number | null;
+	h1OverlapElement?: string | null;
+	emptyStateBodyText?: string;
+	firstVisibleTopGap?: number | null;
+	maxPreH1Gap?: number;
+	overlappingTexts?: Array<{ a: string; b: string }>;
+	rootBoxStyle?: { paddingTop: number; marginTop: number; verticallyCentered: boolean };
+	lowContrastControls?: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }>;
+	narrowWrappedTexts?: Array<{ el: string; text: string; width: number; lines: number; fontSize: number }>;
+	invalidHrefs?: Array<{ text: string; href: string }>;
+	bodyFontFamily?: string;
+	unresolvedHxTokens?: string[];
+	brokenImages?: Array<{ selector?: string; src: string; alt: string; reason?: string }>;
+	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
+	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
+	gluedTexts?: Array<{ el: string; text: string }>;
+	leakedLiterals?: Array<{ el: string; token: string; text: string }>;
+	commaGluedTexts?: Array<{ el: string; text: string }>;
+	busyIndicators?: Array<{ el: string; text: string }>;
+	hasSuccessNotice?: boolean;
+	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;
+	emptyTableColumns?: Array<{ header: string; rows: number }>;
+	emptyTableCells?: Array<{ header: string; row: number }>;
+	duplicateStatusWords?: Array<{ el: string; text: string }>;
+};
+
+export type EyeReviewExpectation = {
+	expectedSections: string[];
+	expectedNavItems?: string[];
+	expectedButtons?: string[];
+	requireActiveNav?: boolean;
+	requireFlushRoot?: boolean;
+	omitted?: readonly string[];
+	componentKind?: 'page' | 'heading' | 'card' | 'shell';
+	expectedTitle?: string;
+	state?: string;
+	fixtureProps?: Record<string, unknown>;
+};
