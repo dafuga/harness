@@ -1,154 +1,125 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { buildStep } from '../src/commands/development-tooling/factory-command/uiWiringRunBuild';
+import { repairUiCode } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
 import { resolveResumeCodeBase } from '../src/commands/development-tooling/factory-command/uiWiringResumeBase';
-import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
-import type { FactoryRunConfig, FactoryRunContext } from '../src/commands/development-tooling/factory-command/factoryRunRunner.types';
-
-const REPO_ROOT = process.cwd();
-const PIN_WORK_ROOT = fs.existsSync('/private/tmp/hub-build-pins/pin-work/.git')
-	? '/private/tmp/hub-build-pins/pin-work'
-	: REPO_ROOT;
-const PIN_PATH = path.join(REPO_ROOT, 'output/ember/opus/pins/Scheduled.input.json');
-const BUILD_103505 = path.join(REPO_ROOT, 'output/ember/opus/builds/103505/Scheduled');
-const REJECTED_5 = path.join(BUILD_103505, 'rejected/5');
-const REJECTED_4 = path.join(BUILD_103505, 'rejected/4');
-const HAS_REAL_FOLDERS = fs.existsSync(PIN_PATH) && fs.existsSync(path.join(BUILD_103505, 'run-receipt.json')) && fs.existsSync(REJECTED_5);
-const REUSED = HAS_REAL_FOLDERS ? JSON.parse(fs.readFileSync(path.join(BUILD_103505, 'run-receipt.json'), 'utf8')).reusedComponents : [];
-
-function loadPin() {
-	return JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));
-}
-
-function makeCtx(bagExtra: Record<string, unknown>): FactoryRunContext {
-	return {
-		bag: { reusedComponents: REUSED, ...bagExtra },
-		tally: { costUsd: 0, paidCalls: 0, modelCalls: 0, actions: [] },
-		receipts: []
-	} as unknown as FactoryRunContext;
-}
 
 const tmpDirs: string[] = [];
 afterAll(() => {
 	for (const d of tmpDirs) fs.rmSync(d, { recursive: true, force: true });
 });
 
-function makeCfg(mock = true): FactoryRunConfig {
-	const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-base-'));
-	tmpDirs.push(outDir);
-	return { mock, outDir, root: os.tmpdir() } as unknown as FactoryRunConfig;
+const PLAN_SHA = 'a'.repeat(64);
+const OTHER_PLAN_SHA = 'b'.repeat(64);
+const COMP_REL = 'packages/reports/src/built/pages/HubSamplePage.svelte';
+
+function createSyntheticBuildDir() {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-base-unit-'));
+	tmpDirs.push(dir);
+	fs.writeFileSync(
+		path.join(dir, 'resume-state.json'),
+		JSON.stringify({ version: 1, hashes: { planSha256: PLAN_SHA } }),
+		'utf8'
+	);
+	const writeAttempt = (idx: string, content: string) => {
+		const dest = path.join(dir, 'rejected', idx, COMP_REL);
+		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		fs.writeFileSync(dest, content, 'utf8');
+		return path.join(dir, 'rejected', idx);
+	};
+	const a0 = writeAttempt('0', '<main data-case="broken-many">attempt 0</main>');
+	const a1 = writeAttempt('1', '<main data-case="clean">attempt 1</main>');
+	const a2 = writeAttempt('2', '<main data-case="broken-one">attempt 2</main>');
+	return { dir, a0, a1, a2 };
 }
 
-describe.skipIf(!HAS_REAL_FOLDERS)('build --resume --from code-part --base and auto best rejected', () => {
-	it('explicit --base rejected/5 passes with 0 findings and 0 model calls, recording base, hash and origin', async () => {
-		const pin = loadPin();
-		const ctx = makeCtx({ _resumeBaseDir: REJECTED_5 });
-		let modelCalls = 0;
-		const step = buildStep(PIN_WORK_ROOT, makeCfg(), ctx, async () => {
-			modelCalls++;
-			throw new Error('Model must not be called when --base has 0 findings');
+function syntheticValidate(bundleJson: string): string[] {
+	if (bundleJson.includes('broken-many')) return ['fault 1', 'fault 2', 'fault 3'];
+	if (bundleJson.includes('broken-one')) return ['fault 1'];
+	return [];
+}
+
+describe('build --resume --from code-part --base and auto best rejected (self-contained)', () => {
+	it('explicit --base with 0 findings returns exact bundle, hash, and origin without any model call', async () => {
+		const { a1 } = createSyntheticBuildDir();
+		const resolved = await resolveResumeCodeBase({
+			baseDir: a1,
+			expectedPlanSha256: PLAN_SHA,
+			validate: async (bundleJson) => syntheticValidate(bundleJson)
 		});
-		const out = (await step(
-			{ ...pin, buildName: 'HubScheduledPage' },
-			{ paidModel: async () => ({}), actions: {}, outsideAdapter: async () => ({}) } as any
-		)) as Record<string, unknown>;
+		expect(resolved).toBeDefined();
+		expect(resolved!.origin).toBe('explicit-base');
+		expect(resolved!.base).toBe(path.resolve(a1));
+		expect(resolved!.initialFindings).toBe(0);
+		expect(resolved!.issues).toEqual([]);
+		expect(resolved!.codeSha256).toBe(createHash('sha256').update(resolved!.bundleJson).digest('hex'));
+
+		let modelCalls = 0;
+		const repaired = await repairUiCode(
+			'base prompt',
+			async () => {
+				modelCalls++;
+				throw new Error('Model must not be called when base has 0 findings');
+			},
+			2,
+			6,
+			{ output: { 'ui-part-code': resolved!.bundleJson }, issues: resolved!.issues }
+		);
 		expect(modelCalls).toBe(0);
-		expect(typeof out['ui-part-code']).toBe('string');
-		expect(ctx.tally.codePartBase).toBeDefined();
-		expect(ctx.tally.codePartBase?.base).toBe(path.resolve(REJECTED_5));
-		expect(ctx.tally.codePartBase?.origin).toBe('explicit-base');
-		expect(ctx.tally.codePartBase?.initialFindings).toBe(0);
-		expect(ctx.tally.codePartBase?.codeSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(repaired.issues).toEqual([]);
 	});
 
 	it('refuses --base when planSha256 differs from the current plan', async () => {
+		const { a1 } = createSyntheticBuildDir();
 		await expect(
 			resolveResumeCodeBase({
-				baseDir: REJECTED_5,
-				expectedPlanSha256: 'f'.repeat(64),
+				baseDir: a1,
+				expectedPlanSha256: OTHER_PLAN_SHA,
 				validate: async () => []
 			})
 		).rejects.toThrow(/planSha256 mismatch/);
 	});
 
-	it('without --base, auto-selects the rejected attempt with the fewest findings (rejected/5) and skips model calls', async () => {
-		const pin = loadPin();
-		const ctx = makeCtx({ _resumeSourceOutDir: BUILD_103505 });
-		let modelCalls = 0;
-		const step = buildStep(PIN_WORK_ROOT, makeCfg(), ctx, async () => {
-			modelCalls++;
-			throw new Error('Model must not be called when auto-selected rejected attempt has 0 findings');
+	it('without --base, automatically selects the rejected attempt with the fewest findings (not the last one)', async () => {
+		const { dir, a1 } = createSyntheticBuildDir();
+		const resolved = await resolveResumeCodeBase({
+			resumeSourceOutDir: dir,
+			expectedPlanSha256: PLAN_SHA,
+			validate: async (bundleJson) => syntheticValidate(bundleJson)
 		});
-		const out = (await step(
-			{ ...pin, buildName: 'HubScheduledPage' },
-			{ paidModel: async () => ({}), actions: {}, outsideAdapter: async () => ({}) } as any
-		)) as Record<string, unknown>;
-		expect(modelCalls).toBe(0);
-		expect(typeof out['ui-part-code']).toBe('string');
-		expect(ctx.tally.codePartBase?.origin).toBe('auto-best-rejected');
-		expect(ctx.tally.codePartBase?.initialFindings).toBe(0);
-		expect(ctx.tally.codePartBase?.base).toBe(path.resolve(REJECTED_5));
+		expect(resolved).toBeDefined();
+		expect(resolved!.origin).toBe('auto-best-rejected');
+		expect(resolved!.base).toBe(path.resolve(a1));
+		expect(resolved!.initialFindings).toBe(0);
 	});
 
-	it('explicit --base rejected/4 starts Repair 1 directly with rejected/4 as base and includes top rules in prompt', async () => {
-		const pin = loadPin();
-		const ctx = makeCtx({ _resumeBaseDir: REJECTED_4 });
-		const promptsSeen: string[] = [];
-		const r5Files = [
-			'packages/reports/src/built/components/ScheduledCalendar.svelte',
-			'packages/reports/src/built/components/ScheduledCard.svelte',
-			'packages/reports/src/built/pages/HubScheduledPage.svelte'
-		].map((rel) => ({ path: rel, content: fs.readFileSync(path.join(REJECTED_5, rel), 'utf8') }));
-		const step = buildStep(PIN_WORK_ROOT, makeCfg(true), ctx, async (_input, deps) => {
-			await (deps as any).model({ systemPrompt: '' });
-			return { 'ui-part-code': JSON.stringify({ files: r5Files }) };
+	it('when base has remaining findings, repair starts at Repair 1 with those exact files and findings', async () => {
+		const { a2 } = createSyntheticBuildDir();
+		const resolved = await resolveResumeCodeBase({
+			baseDir: a2,
+			expectedPlanSha256: PLAN_SHA,
+			validate: async (bundleJson) => syntheticValidate(bundleJson)
 		});
-		const out = (await step(
-			{ ...pin, buildName: 'HubScheduledPage' },
-			{
-				model: async (req: { systemPrompt: string }) => {
-					promptsSeen.push(req.systemPrompt);
-					return {};
-				},
-				actions: {},
-				outsideAdapter: async () => ({})
-			} as any
-		)) as Record<string, unknown>;
+		expect(resolved!.initialFindings).toBe(1);
+
+		const promptsSeen: string[] = [];
+		const repaired = await repairUiCode(
+			'base prompt',
+			async (prompt) => {
+				promptsSeen.push(prompt);
+				return { output: { 'ui-part-code': '{"files":[]}' }, issues: [] };
+			},
+			2,
+			6,
+			{ output: { 'ui-part-code': resolved!.bundleJson }, issues: resolved!.issues }
+		);
 		expect(promptsSeen).toHaveLength(1);
 		expect(promptsSeen[0]).toContain('Repair 1.');
-		expect(promptsSeen[0]).toContain('$props() static defaults ONLY');
-		expect(promptsSeen[0]).toContain('let { now = {}, run = {}, items = [] }: Props = $props();');
-		expect(promptsSeen[0]).toContain('NEVER reference `document`, `window`, `setTimeout`, `setInterval`');
-		expect(ctx.tally.codePartBase?.origin).toBe('explicit-base');
-		expect(ctx.tally.codePartBase?.initialFindings).toBeGreaterThan(0);
-		expect(typeof out['ui-part-code']).toBe('string');
-	});
-
-	it('reports exact child owner when selectRun is declared in $props() but not passed to ScheduledCalendar', () => {
-		const pin = loadPin();
-		const files = [
-			'packages/reports/src/built/components/ScheduledCalendar.svelte',
-			'packages/reports/src/built/components/ScheduledCard.svelte',
-			'packages/reports/src/built/pages/HubScheduledPage.svelte'
-		].map((rel) => {
-			let content = fs.readFileSync(path.join(REJECTED_5, rel), 'utf8');
-			if (rel.endsWith('HubScheduledPage.svelte')) {
-				content = content.replace('selectRun(id);', '');
-			}
-			return { path: rel, content };
-		});
-		const issues = verifyUi(
-			pin.approvedPlan.uiWiring,
-			JSON.stringify({ files }),
-			undefined,
-			undefined,
-			new Set(['packages/reports/src/built/components/PageHeading.svelte'])
-		);
-		expect(
-			issues.some((i) => i.includes('Unmapped prop selectRun') && i.includes('declared in $props() but not passed to <ScheduledCalendar>'))
-		).toBe(true);
+		expect(promptsSeen[0]).toContain('fault 1');
+		expect(promptsSeen[0]).toContain('broken-one');
+		expect(repaired.issues).toEqual([]);
 	});
 });

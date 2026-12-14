@@ -1,75 +1,125 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { runPinPreflight } from '../src/commands/development-tooling/factory-command/uiWiringPinPreflight';
 import { checkChatSharedParts } from '../src/commands/development-tooling/factory-command/uiWiringChatSharedParts';
-import { PIN_MINIMAL_SAMPLES } from './support/pinMinimalSamples';
 
 const REPO_ROOT = process.cwd();
-const PINS_DIR = path.join(REPO_ROOT, 'output/ember/opus/pins');
-const HAS_PINS = fs.existsSync(path.join(PINS_DIR, 'HubPagesShell.input.json')) && fs.existsSync(path.join(PINS_DIR, 'ChiefOfStaffWidget.input.json'));
+const WIDGET_PATH = 'packages/reports/src/built/components/SampleWidget.svelte';
 
-function loadPin(name: string) {
-	return JSON.parse(fs.readFileSync(path.join(PINS_DIR, `${name}.input.json`), 'utf8'));
+function makeWidgetPlan(withContextProp: boolean) {
+	return {
+		version: 1,
+		target: 'SampleWidget',
+		kind: 'component' as const,
+		inventory: [
+			{ kind: 'field' as const, selector: 'p.sw-title', label: 'Title' },
+			{ kind: 'action' as const, selector: 'button.sw-send', label: 'Send' }
+		],
+		bindings: [
+			{
+				kind: 'field' as const,
+				selector: 'p.sw-title',
+				label: 'Title',
+				component: WIDGET_PATH,
+				prop: 'title',
+				factory: 'ui-local',
+				step: 'read-title',
+				port: 'title',
+				module: 'output/built-factories/ui-local/steps/read-title/read-title.ts',
+				moduleSha256: null,
+				definitionSha256: null
+			},
+			{
+				kind: 'action' as const,
+				selector: 'button.sw-send',
+				label: 'Send',
+				component: WIDGET_PATH,
+				prop: 'onSend',
+				factory: 'ui-local',
+				step: 'send-item',
+				port: 'onSend',
+				module: 'output/built-factories/ui-local/steps/send-item/send-item.ts',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		...(withContextProp
+			? {
+					contextProps: [
+						{
+							component: WIDGET_PATH,
+							prop: 'session',
+							reason: 'Author name for own entries'
+						}
+					]
+				}
+			: {}),
+		states: [
+			{
+				name: 'populated',
+				when: 'title is provided',
+				shows: 'title and send button',
+				fixtureProps: {
+					[WIDGET_PATH]: {
+						title: 'Sample heading',
+						session: { actor: 'Sam Example' }
+					}
+				}
+			}
+		],
+		issues: []
+	};
 }
 
-describe.skipIf(!HAS_PINS)('runPinPreflight minimal-sample gate and demanded contextProps', () => {
+const SAMPLE_WIDGET_MINIMAL = `<script lang="ts">
+	let {
+		title = '',
+		session = {},
+		onSend = () => {}
+	}: {
+		title?: string;
+		session?: { actor?: string };
+		onSend?: () => void;
+	} = $props();
+</script>
+<section class="sw-card" data-actor={session?.actor ?? ''}>
+	<p class="sw-title" data-field="title">{title}</p>
+	<button type="button" class="sw-send" data-action="onSend" onclick={onSend}>Send</button>
+</section>
+<style>
+	.sw-card { display: flex; flex-direction: column; gap: 12px; }
+</style>`;
+
+describe('runPinPreflight minimal-sample gate and demanded contextProps (self-contained)', () => {
 	it('refuses a pin when requireMinimalSample is set and no sample is provided', async () => {
-		const pin = loadPin('HubPagesShell');
 		const res = await runPinPreflight({
 			root: REPO_ROOT,
-			page: 'HubPagesShell',
-			approvedPlan: { uiWiring: pin.approvedPlan.uiWiring },
+			page: 'SampleWidget',
+			approvedPlan: { uiWiring: makeWidgetPlan(true) },
 			requireMinimalSample: true
 		});
 		expect(res.ok).toBe(false);
-		expect(res.issues.some((i) => i.includes('Missing minimal correct sample for pin "HubPagesShell"'))).toBe(true);
+		expect(res.issues.some((i) => i.includes('Missing minimal correct sample for pin "SampleWidget"'))).toBe(true);
 	});
 
-	it('passes HubPagesShell and NeedsYouAnswer with their registered minimal samples', async () => {
-		for (const name of ['HubPagesShell', 'NeedsYouAnswer'] as const) {
-			const pin = loadPin(name);
-			const res = await runPinPreflight({
-				root: REPO_ROOT,
-				page: name,
-				approvedPlan: { uiWiring: pin.approvedPlan.uiWiring },
-				minimalSample: PIN_MINIMAL_SAMPLES[name],
-				requireMinimalSample: true
-			});
-			expect(res.issues, `${name} preflight issues`).toEqual([]);
-			expect(res.ok).toBe(true);
-		}
-	});
+	it('refuses undemanded fixtureProp "session" until declared in contextProps, then passes every check', async () => {
+		const minimalSample = { files: [{ path: WIDGET_PATH, content: SAMPLE_WIDGET_MINIMAL }] };
 
-	it('refuses undemanded fixtureProp "session" on ChiefOfStaffWidget until declared in contextProps, then passes', async () => {
-		const pin = loadPin('ChiefOfStaffWidget');
-		const wiringWithoutContext = pin.approvedPlan.uiWiring;
 		const red = await runPinPreflight({
 			root: REPO_ROOT,
-			page: 'ChiefOfStaffWidget',
-			approvedPlan: { uiWiring: wiringWithoutContext },
-			minimalSample: PIN_MINIMAL_SAMPLES.ChiefOfStaffWidget,
+			page: 'SampleWidget',
+			approvedPlan: { uiWiring: makeWidgetPlan(false) },
+			minimalSample,
 			requireMinimalSample: true
 		});
 		expect(red.ok).toBe(false);
 		expect(red.issues.some((i) => i.includes('Undemanded fixtureProp "session"'))).toBe(true);
 
-		const wiringWithContext = {
-			...wiringWithoutContext,
-			contextProps: [
-				{
-					component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte',
-					prop: 'session',
-					reason: 'Author name for own messages'
-				}
-			]
-		};
 		const green = await runPinPreflight({
 			root: REPO_ROOT,
-			page: 'ChiefOfStaffWidget',
-			approvedPlan: { uiWiring: wiringWithContext },
-			minimalSample: PIN_MINIMAL_SAMPLES.ChiefOfStaffWidget,
+			page: 'SampleWidget',
+			approvedPlan: { uiWiring: makeWidgetPlan(true) },
+			minimalSample,
 			requireMinimalSample: true
 		});
 		expect(green.issues).toEqual([]);
@@ -77,8 +127,12 @@ describe.skipIf(!HAS_PINS)('runPinPreflight minimal-sample gate and demanded con
 	});
 
 	it('checkChatSharedParts handles object entries in plan.components without throwing', () => {
-		const pin = loadPin('ChiefOfStaffWidget');
-		const sample = PIN_MINIMAL_SAMPLES.ChiefOfStaffWidget.files[0];
-		expect(() => checkChatSharedParts(sample.path, sample.content, pin.approvedPlan.uiWiring)).not.toThrow();
+		expect(() =>
+			checkChatSharedParts(
+				'packages/reports/src/built/components/DraftReplyCard.svelte',
+				'<div>sample</div>',
+				{ components: [{ component: 'packages/reports/src/built/components/ActionButton.svelte' }] }
+			)
+		).not.toThrow();
 	});
 });

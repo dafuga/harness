@@ -135,6 +135,7 @@ function buildBodyLines(params: {
 	for (const fp of new Set([...collected.fieldProps, ...collected.uiLocalFields])) {
 		if (isShell && (fp === 'pathname' || fp === 'topbarActions')) continue;
 		if (compPath.endsWith('/ChiefOfStaffWidget.svelte') && fp === 'session') continue;
+		if ((plan.contextProps ?? []).some((cp) => cp.component === compPath && cp.prop === fp)) continue;
 		if (fp !== firstArrayProp) bodyLines.push(renderRemainingField(fp, fixtureValuesFor(compPath, fp), usesTimeLabel));
 	}
 	bodyLines.push(...renderStandaloneRoutes(nonCrumbRoutes, firstArrayProp, plan.target === 'ProjectParts', projectIdExpr, itemIdSource));
