@@ -13,6 +13,11 @@ import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiChec
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { resolveProjectMarks } from './uiProjectMark';
 import {
+	formatAcceptedBaselinePrompt,
+	resolveAcceptedTargetBaseline,
+	type AcceptedTargetBaseline
+} from './uiWiringAcceptedBaseline';
+import {
 	formatRequiredFilesPrompt,
 	mergeUiBundleFiles,
 	parseUiBundleFiles,
@@ -160,10 +165,17 @@ export function buildStep(
 				...dependentsOfChatBuildingBlock(promptPlan.target)
 			};
 		}
+		const requiredPaths = requiredBundlePaths(promptPlan, reusedPaths);
 		const requiredFilesPrompt =
-			!draft && !visualRepair
-				? formatRequiredFilesPrompt(requiredBundlePaths(promptPlan, reusedPaths), seededAccepted)
-				: '';
+			!draft && !visualRepair ? formatRequiredFilesPrompt(requiredPaths, seededAccepted) : '';
+		const acceptedBaselines: AcceptedTargetBaseline[] =
+			!cfg.mock && !draft && !visualRepair
+				? requiredPaths
+						.filter((p) => !seededAccepted.has(p))
+						.map((p) => resolveAcceptedTargetBaseline(root, p))
+						.filter((b): b is AcceptedTargetBaseline => Boolean(b))
+				: [];
+		const acceptedBaselinePrompt = formatAcceptedBaselinePrompt(acceptedBaselines);
 		const latestKnownFiles = new Map<string, string>();
 		for (const [path, seed] of seededAccepted) latestKnownFiles.set(path, seed.content);
 		for (const f of parseUiBundleFiles(visualRepair?.previousCode) ?? []) latestKnownFiles.set(f.path, f.content);
@@ -172,6 +184,7 @@ export function buildStep(
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
 				requiredFilesPrompt,
+				acceptedBaselinePrompt,
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
 				coordinatorPrompt,
 				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''

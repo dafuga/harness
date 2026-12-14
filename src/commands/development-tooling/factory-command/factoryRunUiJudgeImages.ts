@@ -8,6 +8,7 @@ import type {
 	JudgeImageProof,
 	JudgeImageProofEntry
 } from './factoryRunUiJudgeImages.types';
+import { findAcceptedReferenceImages } from './uiWiringAcceptedBaseline';
 
 const MAX_JUDGE_IMAGE_EDGE = 3200;
 const SKIP_WORD_RE =
@@ -44,7 +45,7 @@ function maybeScaleForJudge(srcPath: string, width: number, height: number): str
 export function readVerifiedImage(
 	filePath: string,
 	expectedSha: string | undefined,
-	meta: { viewport: string; kind: 'full' | 'viewport'; part: string; state: string }
+	meta: { viewport: string; kind: 'full' | 'viewport' | 'reference'; part: string; state: string }
 ): JudgeImageProofEntry {
 	if (!existsSync(filePath)) failVision('EYE_REVIEW_NO_IMAGES', `Judge screenshot missing on disk: ${filePath}`);
 	const origBytes = readFileSync(filePath);
@@ -89,7 +90,7 @@ function collectKnownTextsFromFacts(facts: Record<string, unknown>): string[] {
 function pushIfNew(
 	filePath: string,
 	expectedSha: unknown,
-	meta: { viewport: string; kind: 'full' | 'viewport'; part: string; state: string },
+	meta: { viewport: string; kind: 'full' | 'viewport' | 'reference'; part: string; state: string },
 	seen: Set<string>,
 	images: JudgeImageProofEntry[]
 ): void {
@@ -117,18 +118,34 @@ function pushShotImages(
 	}
 }
 
-export function collectJudgeImagesFromFacts(facts: Record<string, unknown>): CollectedJudgeImages {
+export function collectJudgeImagesFromFacts(
+	facts: Record<string, unknown>,
+	root = process.cwd()
+): CollectedJudgeImages {
 	const images: JudgeImageProofEntry[] = [];
 	const layoutHints: string[] = [];
 	const seen = new Set<string>();
+	const seenParts = new Set<string>();
 	const results = Array.isArray(facts['part-tester-results']) ? facts['part-tester-results'] : [];
 	for (const row of results.filter(isRecord)) {
 		const part = String(row.part ?? 'part');
+		seenParts.add(part);
 		const dom = isRecord(row.domAudit) ? row.domAudit : undefined;
 		const hints = Array.isArray(dom?.layoutHints) ? dom.layoutHints : [];
 		hints.filter((h): h is string => typeof h === 'string' && h.trim().length > 0).forEach((h) => layoutHints.push(h.trim()));
 		const shots = Array.isArray(row.screenshots) ? row.screenshots : [];
 		shots.filter(isRecord).forEach((shot) => pushShotImages(part, shot, seen, images));
+	}
+	for (const part of seenParts) {
+		for (const ref of findAcceptedReferenceImages(root, part)) {
+			pushIfNew(
+				ref.path,
+				undefined,
+				{ viewport: ref.viewport, kind: 'reference', part, state: 'accepted-reference' },
+				seen,
+				images
+			);
+		}
 	}
 	return { imagePaths: images.map((i) => i.path), images, knownTexts: collectKnownTextsFromFacts(facts), layoutHints };
 }
@@ -137,11 +154,17 @@ export function buildJudgeVisionPromptSection(
 	images: readonly JudgeImageProofEntry[],
 	layoutHints: readonly string[]
 ): string {
+	const hasReference = images.some((img) => img.kind === 'reference');
 	const lines = [
 		'ATTACHED SCREENSHOT IMAGES (you MUST inspect EVERY image below before judging):',
 		...images.map(
 			(img, i) => `  [${i + 1}] ${img.part} (${img.state}, ${img.viewport} ${img.kind}, ${img.width}x${img.height}): ${img.path}`
 		),
+		...(hasReference
+			? [
+					'ACCEPTED VERSION REFERENCE COMPARISON (MANDATORY at ALL three sizes: desktop, tablet, phone): Compare every new screenshot against the attached accepted-reference image at the same viewport. Missing areas, moved main controls (logo, Work/Personal switch, chat button, navigation controls), or different colours/tokens not explicitly requested by the plan or findings MUST be reported as structured visualFailures at EVERY affected size.'
+				]
+			: []),
 		'MANDATORY ANTI-BLINDNESS CHECK: Include "visibleDetails": string[] in part-review-result with ONE concrete visible text/element you actually read from EACH attached image above. Missing or fabricated visibleDetails fails the review closed.',
 		'CONCRETE VISUAL FAULTS TO CHECK IN EVERY IMAGE (fail with structured visualFailures if seen):',
 		'- Large unexplained blank vertical void on phone (e.g. flex-basis turning into height in a column layout and pushing inputs/buttons off-screen).',

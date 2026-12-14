@@ -4,7 +4,7 @@ export type JudgeImageProofEntry = {
 	width: number;
 	height: number;
 	viewport: string;
-	kind: 'full' | 'viewport';
+	kind: 'full' | 'viewport' | 'reference';
 	part: string;
 	state: string;
 };

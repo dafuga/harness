@@ -17,6 +17,7 @@ import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './u
 import { checkHollowFormBundle } from './uiHollowFormChecks';
 import { hollowFilterSourceIssues, planFilterRuleIssues } from './uiWiringFilterRules';
 import { checkChatSharedParts, checkNoFixedAgentInChat } from './uiWiringChatSharedParts';
+import { checkInventoryVisibilityAcrossViewports } from './uiWiringInventoryVisibility';
 import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
 import { literal, walk } from './uiWiringSourceAst';
 import { checkPageRootStaticCss } from './uiWiringSourceCss';
@@ -210,6 +211,14 @@ export function verifyUi(
 			issues.push(...hollowFilterSourceIssues(file.content, file.path, plan));
 			issues.push(...checkChatSharedParts(file.path, file.content, plan).issues);
 			issues.push(...checkNoFixedAgentInChat(file.path, file.content));
+			issues.push(
+				...checkInventoryVisibilityAcrossViewports(
+					file.path,
+					file.content,
+					plan.inventory,
+					companionCssByOwner.get(file.path)?.join('\n')
+				)
+			);
 		}
 		issues.push(...catalogFixturePropShapeIssues(process.cwd(), plan));
 		issues.push(...catalogPassedPropIssues(process.cwd(), plan, files));
