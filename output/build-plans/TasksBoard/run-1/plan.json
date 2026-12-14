@@ -70,8 +70,8 @@
         "port": "tasks",
         "apiRequest": "GET /api/tasks",
         "module": "output/built-factories/ReadTasks/steps/read-tasks/read-tasks.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "moduleSha256": "51d44b2db45e7aa4d6641753ee06797da724d7e50f329557dcd88735a4c90eae",
+        "definitionSha256": "9cd8e1902cda879bfbdfe134e816d4afe10ccab45980867517af79a68dcc3ad0"
       },
       {
         "kind": "field",
@@ -84,8 +84,8 @@
         "port": "asks",
         "apiRequest": "GET /api/needs-you",
         "module": "output/built-factories/ReadOpenAsks/steps/read-open-asks/read-open-asks.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "moduleSha256": "57cd79a2091b7beab182e33fc46b2612b0b869b5fef62dc2df9f1fb5f1d4b11e",
+        "definitionSha256": "d614a9fcc110425e614ca364bec4bbd36032f984dad74e324153a2eb7912cafe"
       },
       {
         "kind": "field",
@@ -168,8 +168,8 @@
         "port": "choice",
         "apiRequest": "POST /api/hub-home/chat",
         "module": "output/built-factories/SubmitAnswer/steps/submit-answer/submit-answer.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "moduleSha256": "c278354e74e2946ddd29603176146699e3fcb6c276e7e54459fd73a93156ba73",
+        "definitionSha256": "5d5eea9f99178c3593a662e0ec88af895ba55e4a0901d2aa2211fd8abeaac27c"
       },
       {
         "kind": "action",
