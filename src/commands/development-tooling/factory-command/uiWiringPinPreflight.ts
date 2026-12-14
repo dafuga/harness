@@ -14,6 +14,7 @@ import { uiPartMount } from './factoryRunUiFixtureMount';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { validateUiBuildRequestShape } from './factoryRunUiTargets';
 import { privacyIssuesInPlan } from './uiWiringPrivacyCheck';
+import { collectCountParityIssues } from './uiWiringCountParity';
 import type { PinPreflightParams, PinPreflightResult, PlanShape } from './uiWiringPinPreflight.types';
 import { synthesizeCanonicalSvelteBundle } from './uiWiringPinPreflightSynth';
 import { checkDemandedFixtureProps, checkMinimalSamplePreflight } from './uiWiringPinPreflightChecks';
@@ -195,6 +196,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 		...validateApprovedPlanShape(plan, params),
 		...checkExistingTargetContracts(plan, params, reusedPaths),
 		...privacyIssuesInPlan(plan, { root: params.root }),
+		...collectCountParityIssues(plan),
 		...checkDemandedFixtureProps(plan),
 		...checkMinimalSamplePreflight(plan, params, pinnedCatalogProps, reusedPaths),
 		...verifyUi(plan as Parameters<typeof verifyUi>[0], bundleJson, undefined, pinnedCatalogProps, reusedPaths),
