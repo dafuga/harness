@@ -149,9 +149,11 @@ test('a silent phone locks the profile again when its time runs out', async () =
 }, 15_000);
 
 test('forged and repeated requests never reach the container or end the attempt', async () => {
-	const { service, browser, start } = await relay();
+	const { service, browser, start, phone } = await relay();
 	try {
 		await service.open();
+		const stale = phone.proof(paths.challenge, { path: paths.offer, expiresAt: Date.now() - 1000 });
+		await expect(service.challenge(stale)).rejects.toMatchObject({ status: 401 });
 		const good = start(paths.offer);
 		const forged = { ...good, signature: randomBytes(64).toString('base64url') };
 		await expect(service.challenge(forged)).rejects.toMatchObject({ status: 401 });

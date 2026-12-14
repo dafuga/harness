@@ -34,16 +34,30 @@ function service() {
 }
 
 function phone(deviceId = 'iphone'): Phone {
+	const decision = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+	const { x, y } = decision.publicKey.export({ format: 'jwk' });
+	const decisionKey = Buffer.concat([
+		Buffer.from([4]),
+		Buffer.from(x!, 'base64url'),
+		Buffer.from(y!, 'base64url')
+	]).toString('base64url');
 	const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 	const jwk = pair.publicKey.export({ format: 'jwk' });
 	const point = [jwk.x!, jwk.y!].map((part) => Buffer.from(part, 'base64url'));
 	const signingKey = Buffer.concat([Buffer.from([4]), ...point]).toString('base64url');
-	return { deviceId, signingKey, privateKey: pair.privateKey };
+	return {
+		deviceId,
+		signingKey,
+		privateKey: pair.privateKey,
+		decisionKey,
+		decisionPrivateKey: decision.privateKey
+	};
 }
 
 async function request(device: Phone, claims: Claims = {}, prover: KeyObject = device.privateKey) {
 	const issued = Math.floor(Date.now() / 1000) - (claims.age ?? 0);
-	const nonce = claims.nonce ?? service().nonce(device.deviceId, device.signingKey);
+	const nonce =
+		claims.nonce ?? service().nonce(device.deviceId, device.signingKey, device.decisionKey);
 	const idToken = await new SignJWT({ nonce })
 		.setProtectedHeader({ alg: 'RS256' })
 		.setIssuer(claims.iss ?? 'https://accounts.google.com')
@@ -53,21 +67,72 @@ async function request(device: Phone, claims: Claims = {}, prover: KeyObject = d
 		.setExpirationTime(issued + 3600)
 		.sign(claims.signer ?? google.privateKey);
 	const tokenDigest = createHash('sha256').update(idToken).digest('base64url');
-	const fields = ['CB-PHONE-BIND-V1', origin, device.deviceId, device.signingKey, tokenDigest];
+	const fields = [
+		'CB-PHONE-BIND-V2',
+		origin,
+		device.deviceId,
+		device.signingKey,
+		device.decisionKey,
+		tokenDigest
+	];
 	const signature = sign('sha256', Buffer.from(fields.join('\n')), {
 		key: prover,
 		dsaEncoding: 'ieee-p1363'
 	}).toString('base64url');
 	const { deviceId, signingKey } = device;
-	return { deviceId, signingKey, idToken, signature };
+	const decisionSignature = sign('sha256', Buffer.from(fields.join('\n')), {
+		key: device.decisionPrivateKey,
+		dsaEncoding: 'ieee-p1363'
+	}).toString('base64url');
+	return {
+		deviceId,
+		signingKey,
+		idToken,
+		signature,
+		decisionKey: device.decisionKey,
+		decisionSignature
+	};
 }
 
 test('PrivateBrowserPhoneBindingService binds the phone signed into the pinned account', async () => {
 	const device = phone();
-	const bound = { id: 'iphone', role: 'approver', signingKey: device.signingKey };
+	const bound = {
+		id: 'iphone',
+		role: 'approver',
+		signingKey: device.signingKey,
+		decisionKey: device.decisionKey
+	};
 	expect(await service().bind(await request(device))).toEqual(bound);
 	expect(await service().bind(await request(device))).toEqual(bound);
 	expect(service().bound()).toEqual(bound);
+});
+
+test('only the original phone can upgrade a legacy binding, and both signatures are required', async () => {
+	const device = phone();
+	const record = new VaultPhoneBindingRepository(join(directory, 'phone.json'));
+	record.save({ id: device.deviceId, role: 'approver', signingKey: device.signingKey });
+	expect(service().bound()).toBeUndefined();
+	const attempt = await request(device);
+	await expect(
+		service().bind({ ...attempt, decisionSignature: attempt.signature })
+	).rejects.toMatchObject({ status: 401 });
+	await expect(service().bind(await request(phone()))).rejects.toMatchObject({ status: 409 });
+	await expect(service().bind({ ...attempt, decisionKey: undefined })).rejects.toMatchObject({
+		status: 400
+	});
+	await service().bind(attempt);
+	expect(service().bound()?.decisionKey).toBe(device.decisionKey);
+	const other = phone();
+	await expect(
+		service().bind(
+			await request({
+				...device,
+				decisionKey: other.decisionKey,
+				decisionPrivateKey: other.decisionPrivateKey
+			})
+		)
+	).rejects.toMatchObject({ status: 409 });
+	expect(service().bound()?.decisionKey).toBe(device.decisionKey);
 });
 
 test('PrivateBrowserPhoneBindingService refuses a second phone after the first bind', async () => {

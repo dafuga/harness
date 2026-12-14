@@ -5,6 +5,8 @@ export interface Phone {
 	deviceId: string;
 	signingKey: string;
 	privateKey: KeyObject;
+	decisionKey: string;
+	decisionPrivateKey: KeyObject;
 }
 
 export interface Claims {

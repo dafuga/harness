@@ -85,6 +85,18 @@ await check("a broker rolled back and upgraded again is enrolled again") {
     try await broker.decide()
     return broker.enrolments == 2 && broker.used == ["face-id", "face-id"]
 }
+await check("a failed confirmation write never loses a one-shot delivery") {
+    for status in [409, 404] {
+        let delivery = try await DecisionKeyRoute.perform(
+            isConfirmed: { false }, confirm: { throw FaceIDCancelled() },
+            enrol: { throw BrokerError.http(status) },
+            withDecisionKey: { "claimed" },
+            withSigningKey: { throw BrokerError.http(401) }
+        )
+        guard delivery == "claimed" else { return false }
+    }
+    return true
+}
 await check("an unavailable private request proves no key after a conflict or retry") {
     for status in [409, 404] {
         var confirmed = false

@@ -4,4 +4,6 @@ export interface GooglePhone {
 	deviceId: string;
 	signingKey: string;
 	privateKey: KeyObject;
+	decisionKey: string;
+	decisionPrivateKey: KeyObject;
 }
