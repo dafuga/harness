@@ -13,7 +13,7 @@ export type { FactoryLimitResumeState, FactoryResumeHashes };
 export const RESUME_STATE_FILE = 'resume-state.json';
 
 const LIMIT_CODES = new Set(['E_MODEL_LIMIT', 'E_MUSE_RATE_LIMIT', 'E_RATE_LIMIT', 'RATE_LIMITED', 'PROVIDER_DOWN', 'E_HOST_VERIFICATION_FAILED']);
-const LIMIT_TEXT_RE = /\b(?:E_MODEL_LIMIT|E_MUSE_RATE_LIMIT|E_RATE_LIMIT|RATE_LIMITED|PROVIDER_DOWN|E_HOST_VERIFICATION_FAILED)\b|\[stage=host\]|Cannot verify transport target/i;
+const LIMIT_TEXT_RE = /\b(?:E_MODEL_LIMIT|E_MUSE_RATE_LIMIT|E_RATE_LIMIT|RATE_LIMITED|PROVIDER_DOWN|E_HOST_VERIFICATION_FAILED)\b|Cannot verify transport target/i;
 const UI_BUILD_RESUME_STEPS = new Set([
 	'code-part',
 	'run-module-unit-tests',
