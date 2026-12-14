@@ -6,6 +6,8 @@ const ROUTE_OWNED_REASON =
 	'owned by the preview route, which shows loading, or error with Retry';
 const STATUS_PROP_RE =
 	/^(?:status|state|load(?:ing|State)|error(?:Message|Text)?|isLoading|isOffline|offline|phase|fetchState|viewState)$/i;
+const EMPTY_SENTENCE_RE =
+	/\b(?:no\s+[a-z][a-z\s]{1,24}\s+(?:yet|found|due|available|recorded|scheduled|running|selected)|nothing\s+(?:here|yet|to\s+show)|empty[- ]state\s+(?:message|notice|sentence)|status\s+or\s+error\s+notice)\b/i;
 
 function hasStatusFieldProp(fieldsByComponent: Map<string, Set<string>>): boolean {
 	return [...fieldsByComponent.values()].some((props) => [...props].some((p) => STATUS_PROP_RE.test(p)));
@@ -142,8 +144,11 @@ export function normalizePlanStates<T extends Record<string, unknown>>(
 	return { plan: { ...plan, states: nextStates }, changes };
 }
 
-function sameFixtureProps(a: unknown, b: unknown): boolean {
-	return isPlainObject(a) && isPlainObject(b) && JSON.stringify(a) === JSON.stringify(b);
+function hasEmptyArrayProp(fixtureProps: unknown): boolean {
+	if (!isPlainObject(fixtureProps)) return false;
+	return Object.values(fixtureProps).some(
+		(comp) => isPlainObject(comp) && Object.values(comp).some((v) => Array.isArray(v) && v.length === 0)
+	);
 }
 
 function checkTitleConsistency(
@@ -204,9 +209,21 @@ export function stateHonestyIssues(
 			issues.push(
 				`State "${stateName}" has no status/error input prop on this page and must be marked notApplicable ("owned by the preview route, which shows loading, or error with Retry")`
 			);
-		} else if (isPage && isRouteOwnedState && sameFixtureProps(raw.fixtureProps, populatedFixtures)) {
+		} else if (isPage && isRouteOwnedState && isPlainObject(raw.fixtureProps) && isPlainObject(populatedFixtures) && JSON.stringify(raw.fixtureProps) === JSON.stringify(populatedFixtures)) {
 			issues.push(
 				`State "${stateName}" reuses the same fixtureProps as "populated"; a failure/loading state must supply distinct status inputs or be marked notApplicable`
+			);
+		}
+		if (
+			isPage &&
+			stateName.toLowerCase() === 'empty' &&
+			hasEmptyArrayProp(raw.fixtureProps) &&
+			typeof raw.shows === 'string' &&
+			raw.shows.trim().toLowerCase() !== 'empty state' &&
+			!EMPTY_SENTENCE_RE.test(raw.shows)
+		) {
+			issues.push(
+				`State "empty" shows ("${raw.shows}") must name a visible empty-state sentence (e.g. "No factories yet"), not only "no cards"`
 			);
 		}
 		if (isPlainObject(raw.fixtureProps)) {

@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import type { FactoryLoadedStep } from './factoryRunLoad.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
@@ -156,6 +158,22 @@ export function isDraftPlan(input: Record<string, unknown>, plan: z.infer<typeof
 			plan.bindings.every((b) => b.moduleSha256 === null)
 	);
 }
+function saveRejectedAttempt(outDir: string | undefined, attempt: number, rawCode: unknown): void {
+	if (!outDir || typeof rawCode !== 'string') return;
+	try {
+		const parsed = JSON.parse(rawCode) as { files?: Array<{ path?: string; content?: string }> };
+		for (const f of parsed.files ?? []) {
+			if (typeof f.path !== 'string' || typeof f.content !== 'string') continue;
+			const safeRel = f.path.replace(/^\/+/, '').replace(/\.\./g, '_');
+			const dest = join(outDir, 'rejected', String(attempt), safeRel);
+			mkdirSync(dirname(dest), { recursive: true });
+			writeFileSync(dest, f.content, 'utf8');
+		}
+	} catch {
+		// Ignore unparseable partial model output
+	}
+}
+
 function repairBudget(cfg: FactoryRunConfig): number {
 	const subscription = cfg.modelLadder?.every((r) => ['muse-ember-1.1', 'gemini-4-hydrogen'].includes(r.model));
 	return !cfg.mock && subscription && cfg.modelLadder?.length ? 2 : 0;
@@ -207,6 +225,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 		const { output, issues, repairAttempts } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
+				'Sample text, dates, timestamps, names, and counts shown in the approved design HTML are illustrative only and MUST ALWAYS be bound to their dynamic props/fields — never hardcode design sample dates or names into Svelte markup.',
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
 				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''
 			]
@@ -244,6 +263,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 					...fieldIssues,
 					...unchangedIssues
 				];
+				if (issues.length) saveRejectedAttempt(cfg.outDir, attempt, output['ui-part-code']);
 				return { output, issues };
 			},
 			repairBudget(cfg)
