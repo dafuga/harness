@@ -181,15 +181,22 @@ function formatVisualRepairPreviousCode(previousCode: string, failingParts: read
 	if (!previousCode) return '';
 	try {
 		const parsed = JSON.parse(previousCode) as { files?: Array<{ path?: string; content?: string }> };
-		if (Array.isArray(parsed.files) && failingParts.length) {
+		if (Array.isArray(parsed.files)) {
 			const failingSet = new Set(failingParts);
-			const editable = parsed.files.filter(
-				(f): f is { path: string; content: string } =>
-					typeof f.path === 'string' && typeof f.content === 'string' && failingSet.has(basenameNoExt(f.path))
-			);
-			const untouched = parsed.files
-				.filter((f) => typeof f.path === 'string' && !failingSet.has(basenameNoExt(f.path)))
-				.map((f) => f.path!);
+			const editable = failingParts.length
+				? parsed.files.filter(
+						(f): f is { path: string; content: string } =>
+							typeof f.path === 'string' && typeof f.content === 'string' && failingSet.has(basenameNoExt(f.path))
+					)
+				: parsed.files.filter(
+						(f): f is { path: string; content: string } =>
+							typeof f.path === 'string' && typeof f.content === 'string'
+					);
+			const untouched = failingParts.length
+				? parsed.files
+						.filter((f) => typeof f.path === 'string' && !failingSet.has(basenameNoExt(f.path)))
+						.map((f) => f.path!)
+				: [];
 			if (editable.length) {
 				return [
 					untouched.length
@@ -220,17 +227,21 @@ export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 				...brief.priorFindings.map((p) => `- Round ${p.round}: ${p.findings.slice(0, 500)}`)
 			].join('\n')
 		: '';
+	const hasCoordinator = Boolean(brief.coordinatorFindings?.trim());
+	const scopeLine = hasCoordinator
+		? `Repair ${targetLabel} and any file needed for the coordinator review findings below; return ONLY the modified file(s) in {"files":[{"path":"...","content":"..."}]}; omitted files stay unchanged from the passing base.`
+		: `Repair ONLY ${targetLabel} and return ONLY the modified file(s) for ${targetLabel} in {"files":[{"path":"...","content":"..."}]}; every other file is kept byte-for-byte identical from the passing base.`;
 	return [
 		`VISUAL / EYE-REVIEW REPAIR ROUND ${brief.round} (triggered by ${brief.triggerStep}).`,
 		`The previous build passed code-part checks (0 wiring findings) but FAILED real browser rendering / eye review on ${targetLabel}.`,
-		`Return ONLY the modified file(s) for ${targetLabel} in {"files":[{"path":"...","content":"..."}]}; every other file is kept byte-for-byte identical from the passing base.`,
+		scopeLine,
 		'Make the SMALLEST targeted markup/CSS edit to fix the exact browser findings below — do NOT rewrite working <script>, $props(), bindings, or unaffected sections.',
 		'Never use :global(...) !important in a page to patch a child component built in the same run; edit the owning child component directly.',
 		'Do NOT loosen or remove any required binding, route, or design section—fix the actual layout, CSS, sizing, overflow, or state rendering.',
 		coordinatorBlock,
 		`Exact browser / eye-review findings (latest):\n${brief.findings}`,
 		historyBlock,
-		formatVisualRepairPreviousCode(brief.previousCode, parts)
+		formatVisualRepairPreviousCode(brief.previousCode, hasCoordinator ? [] : parts)
 	]
 		.filter(Boolean)
 		.join('\n');

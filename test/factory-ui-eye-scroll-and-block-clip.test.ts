@@ -155,5 +155,19 @@ describe('eye checks: hidden scroll-area content without hint, vertically clippe
 			coordinatorFindings: '3. Lisbon time pill orphaned below h1\n4. toolbar groups run together'
 		});
 		expect(unlockedForCoordinator.size).toBe(0);
+
+		const coordPrompt = buildVisualRepairPrompt({
+			round: 1,
+			triggerStep: 'test-part-and-eye-review',
+			failingPart: 'ScheduledCalendar',
+			failingParts: ['ScheduledCalendar'],
+			findings: 'Glued words on <div.cal-head-row>',
+			coordinatorFindings: '3. Lisbon time pill orphaned below h1',
+			previousCode: JSON.stringify({ files: prevFiles }),
+			effort: 'medium'
+		});
+		expect(coordPrompt).not.toContain('LOCKED byte-for-byte');
+		expect(coordPrompt).toContain('--- packages/reports/src/built/pages/HubScheduledPage.svelte ---');
+		expect(coordPrompt).toContain('--- packages/reports/src/built/components/ScheduledCalendar.svelte ---');
 	});
 });
