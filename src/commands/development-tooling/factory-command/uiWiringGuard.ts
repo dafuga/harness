@@ -64,7 +64,10 @@ export function isMetaFactory(name: string, target: string): boolean {
 
 /** Refuse binding a non-destructive UI element (e.g. nav link) to a destructive/mutating step. */
 export function isDestructiveStepMatch(elementText: string, stepText: string): boolean {
-	const stepTokens = new Set(wordTokens(stepText));
+	const words = wordTokens(stepText);
+	// A leading "open create" only opens the form; later words are still checked.
+	const opensForm = words[0] === 'open' && words[1] === 'create';
+	const stepTokens = new Set(opensForm ? words.slice(2) : words);
 	const elemTokens = new Set(wordTokens(elementText));
 	for (const group of DESTRUCTIVE_GROUPS) {
 		if (!group.some((v) => stepTokens.has(v))) continue;

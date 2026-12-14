@@ -6,6 +6,7 @@ import {
 	inventoryItems,
 	planningInventory
 } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
+import { isDestructiveStepMatch } from '../src/commands/development-tooling/factory-command/uiWiringGuard';
 import { proposeUiWiring } from '../src/commands/development-tooling/factory-command/uiWiringPropose';
 import {
 	missingFactories,
@@ -181,6 +182,13 @@ test('planUi guard refuses destructive step bindings on non-destructive elements
 		expect(ok.issues).toEqual([]);
 		expect(ok.bindings).toHaveLength(1);
 	}));
+
+test('opening a create form is not destructive, while later mutations and deletes stay refused', () => {
+	const refused = (step: string) => isDestructiveStepMatch('New reminder onNewReminder', step);
+	expect(refused('open-create onNewReminder')).toBe(false);
+	const unsafe = ['create', 'open-create-and-save', 'open-create-delete', 'open-delete', 'remove'];
+	expect(unsafe.filter((step) => !refused(step))).toEqual([]);
+});
 
 test('planningInventory excludes shell context-frame chrome for framed pages while keeping page controls and component shell', () => {
 	const dom = [
