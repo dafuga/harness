@@ -7,7 +7,7 @@ const ROUTE_OWNED_REASON =
 const STATUS_PROP_RE =
 	/^(?:status|state|load(?:ing|State)|error(?:Message|Text)?|isLoading|isOffline|offline|phase|fetchState|viewState)$/i;
 const EMPTY_SENTENCE_RE =
-	/\b(?:no\s+[a-z][a-z\s]{1,24}\s+(?:yet|found|due|available|recorded|scheduled|running|selected|waiting|pending)|nothing\s+(?:here|yet|to\s+show|needs\s+you|waiting|pending)|empty[- ]state\s+(?:message|notice|sentence)|status\s+or\s+error\s+notice)\b/i;
+	/\b(?:no\s+[a-z][a-z\s]{1,24}\s+(?:yet|found|due|available|recorded|scheduled|running|selected|waiting|pending)|nothing\s+(?:here|yet|to\s+show|needs\s+you|waiting|pending)|no\s+longer\s+open|not\s+found|empty[- ]state\s+(?:message|notice|sentence)|status\s+or\s+error\s+notice)\b/i;
 
 function hasStatusFieldProp(fieldsByComponent: Map<string, Set<string>>): boolean {
 	return [...fieldsByComponent.values()].some((props) => [...props].some((p) => STATUS_PROP_RE.test(p)));
