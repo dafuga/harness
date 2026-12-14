@@ -36,7 +36,7 @@ export type RenderedDomSnapshot = {
 	invalidHrefs?: Array<{ text: string; href: string }>;
 	bodyFontFamily?: string;
 	unresolvedHxTokens?: string[];
-	brokenImages?: Array<{ src: string; alt: string }>;
+	brokenImages?: Array<{ selector?: string; src: string; alt: string; reason?: string }>;
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;
@@ -422,11 +422,15 @@ export function auditRenderedDomIssues(
 		);
 	}
 	if (snap.brokenImages?.length) {
-		const img = snap.brokenImages[0];
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
-		issues.push(
-			`Broken image rendered at ${vp}: <img src="${img.src}"> failed to load (naturalWidth=0); use a real local image or fall back to "No screenshot yet" on error`
-		);
+		for (const img of snap.brokenImages) {
+			const sel = img.selector || 'img';
+			const srcLabel = img.src ? `src="${img.src}"` : 'src="" (missing)';
+			const reason = img.reason || 'naturalWidth=0';
+			issues.push(
+				`Broken or unloaded image at ${vp}: ${sel} ${srcLabel} (${reason}); every visible <img> must have a valid src and be loaded (complete && naturalWidth > 0) at capture time`
+			);
+		}
 	}
 	if (snap.roundedBoxOverflows?.length) {
 		const b = snap.roundedBoxOverflows[0];
@@ -985,14 +989,56 @@ export async function collectRenderedDomSnapshot(
 					!rootStyleForTokens.getPropertyValue(tok).trim() &&
 					!docStyleForTokens.getPropertyValue(tok).trim()
 			);
-			const brokenImages: Array<{ src: string; alt: string }> = [];
-			for (const img of Array.from(root.querySelectorAll('img'))) {
-				const cs = getComputedStyle(img);
+			const brokenImages: Array<{ selector: string; src: string; alt: string; reason: string }> = [];
+			const describeImgSelector = (el: Element): string => {
+				const tag = el.tagName.toLowerCase();
+				const id = el.id ? `#${el.id}` : '';
+				const cls =
+					typeof (el as HTMLElement).className === 'string'
+						? (el as HTMLElement).className
+								.trim()
+								.split(/\s+/)
+								.filter(Boolean)
+								.slice(0, 2)
+								.join('.')
+						: '';
+				const self = `${tag}${id}${cls ? '.' + cls : ''}`;
+				const parent = el.parentElement;
+				if (!parent) return self;
+				const pCls =
+					typeof (parent as HTMLElement).className === 'string'
+						? (parent as HTMLElement).className
+								.trim()
+								.split(/\s+/)
+								.filter(Boolean)[0]
+						: '';
+				return pCls ? `${parent.tagName.toLowerCase()}.${pCls} > ${self}` : self;
+			};
+			for (const el of Array.from(root.querySelectorAll('img, hx-img'))) {
+				const cs = getComputedStyle(el);
 				if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) continue;
-				if (!img.complete || img.naturalWidth === 0) {
+				const rawSrc = (el.getAttribute('src') ?? '').trim();
+				const alt = (el.getAttribute('alt') ?? '').slice(0, 40);
+				if (el.tagName.toLowerCase() === 'hx-img') {
 					brokenImages.push({
-						src: (img.getAttribute('src') ?? '').slice(0, 80),
-						alt: (img.getAttribute('alt') ?? '').slice(0, 40)
+						selector: describeImgSelector(el),
+						src: rawSrc.slice(0, 120),
+						alt,
+						reason: 'uncompiled <hx-img> element (not a loaded <img>)'
+					});
+					if (brokenImages.length >= 4) break;
+					continue;
+				}
+				const img = el as HTMLImageElement;
+				const missingSrc = !rawSrc;
+				const notComplete = !img.complete;
+				const zeroNaturalWidth = img.naturalWidth === 0;
+				if (missingSrc || notComplete || zeroNaturalWidth) {
+					brokenImages.push({
+						selector: describeImgSelector(img),
+						src: rawSrc.slice(0, 120),
+						alt,
+						reason: missingSrc ? 'missing src' : notComplete ? 'not complete' : 'naturalWidth=0'
 					});
 					if (brokenImages.length >= 4) break;
 				}

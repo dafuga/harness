@@ -4,6 +4,7 @@ import type { HubTypeProjection } from './factoryHubRealTypes.types';
 import { isCollectionProp } from './uiWiringCollections';
 import type { wiring } from './uiWiringPlan';
 import { parseApiRequest, typedCatalogue } from './uiWiringTypedBind';
+import { catalogFixturePropShapeIssues } from './uiWiringCatalogPropShapes';
 
 export type FieldKind = 'scalar' | 'array' | 'object';
 
@@ -296,6 +297,7 @@ export function fixtureRowShapeIssues(
 			}
 		}
 	}
+	issues.push(...catalogFixturePropShapeIssues(root, plan));
 	return [...new Set(issues)];
 }
 

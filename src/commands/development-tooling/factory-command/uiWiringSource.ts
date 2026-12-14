@@ -16,6 +16,7 @@ import { uiInstance, uiProps } from './factoryUiProps';
 import { matchesFieldType } from './factoryRunUiFixtureMount';
 import type { wiring } from './uiWiringPlan';
 import { nonScalarFieldKinds } from './uiWiringPropShapes';
+import { catalogFixturePropShapeIssues, catalogPassedPropIssues } from './uiWiringCatalogPropShapes';
 import {
 	checkBoundFieldLiterals,
 	collectSafeShellNodes,
@@ -1675,7 +1676,11 @@ export function verifyUi(
 		}
 	}
 	issues.push(...checkGlobalImportantChildOverride(files));
-	if (!approved) issues.push(...checkHollowFormBundle(files, plan));
+	if (!approved) {
+		issues.push(...checkHollowFormBundle(files, plan));
+		issues.push(...catalogFixturePropShapeIssues(process.cwd(), plan));
+		issues.push(...catalogPassedPropIssues(process.cwd(), plan, files));
+	}
 	for (const path of paths) issues.push('Missing component ' + path);
 	return [...new Set(issues)].slice(0, 100);
 }
