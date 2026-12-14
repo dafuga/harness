@@ -4,7 +4,10 @@ import type { VaultDeviceRepository } from '../../repositories/accounts-access/V
 import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import type { PrivateBrowserAgentAdapter } from '../../adapters/execution-runtimes/PrivateBrowserAgentAdapter';
 import type { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
-import type { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import type { PrivateBrowserPhoneRoutes } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
+import type { PrivateBrowserUnlockService } from '../../services/execution-runtimes/PrivateBrowserUnlockService';
+import type { ProtectedBrowserContainer } from '../../services/execution-runtimes/PrivateBrowserUnlockService.types';
+import type { ProtectedBrowserConfig } from '../../adapters/execution-runtimes/ProtectedBrowserAdapter.types';
 import type { PrivateBrowserViewerService } from '../../services/execution-runtimes/PrivateBrowserViewerService';
 import type { PrivateBrowserViewerConfig } from '../../services/execution-runtimes/PrivateBrowserViewerService.types';
 import type { PrivateBrowserAgentAdapterConfig } from '../../adapters/execution-runtimes/PrivateBrowserAgentAdapter.types';
@@ -42,6 +45,8 @@ export interface PrivateBrowserExecutorOptions {
 	 * device. `keys` replaces Google's published signing keys in tests only.
 	 */
 	phoneSignIn?: PrivateBrowserPhoneSignIn;
+	/** The encrypted browser this executor opens with a phone approval and locks again. */
+	container?: ProtectedBrowserContainer;
 }
 
 export interface PrivateBrowserPhoneSignIn {
@@ -79,6 +84,8 @@ export interface PrivateBrowserDriver extends Pick<
 	reviewedRead: PrivateBrowserExecutorOptions['agent']['reviewedRead'];
 	/** A reviewed driver names the account only; Harness chooses Google's keys. */
 	phoneSignIn?: Pick<PrivateBrowserPhoneSignIn, 'subject'>;
+	/** Names the encrypted container only; Harness runs it with fixed confinement. */
+	protectedBrowser?: ProtectedBrowserConfig;
 }
 
 export interface PrivateBrowserViewerDriver extends Omit<
@@ -92,7 +99,8 @@ export interface PrivateBrowserViewerDriver extends Omit<
 
 export interface PrivateBrowserRuntime {
 	gate: PrivateBrowserGateService;
-	delivery: PrivateBrowserPhoneService;
+	delivery: PrivateBrowserPhoneRoutes;
+	profile?: PrivateBrowserUnlockService;
 	agent: PrivateBrowserAgentAdapter;
 	viewer?: { service: PrivateBrowserViewerService; port: number };
 }

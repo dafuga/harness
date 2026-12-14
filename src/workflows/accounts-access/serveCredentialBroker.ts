@@ -15,6 +15,7 @@ import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/Pr
 import { createOfferSigner } from './serve-credential-broker/createOfferSigner';
 import { createPhoneSignIn } from './serve-credential-broker/createPhoneSignIn';
 import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
+import { createProfileUnlock } from './serve-credential-broker/createProfileUnlock';
 import type {
 	CredentialBrokerOptions,
 	PrivateBrowserExecutorOptions,
@@ -100,20 +101,23 @@ async function preparePrivateBrowser(
 	if (!(await gate.recover())) {
 		throw new ExpectedCliError('The private browser executor could not confirm browser recovery.');
 	}
-	const delivery = new PrivateBrowserPhoneService({
+	const entry = new PrivateBrowserPhoneService({
 		devices,
 		signOffer,
 		gate,
 		viewerGrant: viewer?.grant,
 		submitField: options.submitField
 	});
+	const { profile, delivery } = createProfileUnlock(options, { devices, signOffer }, entry);
+	await profile?.recover();
 	const agent = new PrivateBrowserAgentAdapter({
 		...options.agent,
 		gate,
-		nativeEntry: { delivery, reviewedField: options.reviewedField },
-		viewerEntry: viewer
+		nativeEntry: { delivery: entry, reviewedField: options.reviewedField },
+		viewerEntry: viewer,
+		profile
 	});
-	return { gate, delivery, agent, viewer };
+	return { gate, delivery, agent, viewer, profile };
 }
 
 async function listen(
@@ -141,7 +145,7 @@ async function listen(
 
 async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserRuntime) {
 	const [disposed, agent, vault, viewer] = await Promise.allSettled([
-		runtime?.gate.close(),
+		runtime && lockBrowser(runtime),
 		runtime?.agent.close(),
 		server.close(),
 		runtime?.viewer?.service.close()
@@ -152,6 +156,15 @@ async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserR
 	if (agent.status === 'rejected') throw agent.reason;
 	if (vault.status === 'rejected') throw vault.reason;
 	if (viewer.status === 'rejected') throw viewer.reason;
+}
+
+/** Once the browser's work has drained, encrypt its state and lock it, whatever cleanup said. */
+async function lockBrowser({ gate, profile }: PrivateBrowserRuntime): Promise<boolean> {
+	try {
+		return await gate.close();
+	} finally {
+		await profile?.close();
+	}
 }
 
 export type { CredentialBrokerOptions } from './serveCredentialBroker.types';

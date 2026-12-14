@@ -1,4 +1,5 @@
 import { offlinePayPal, checkCardGuards } from './support/credential-vault/paypalCard';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -10,6 +11,7 @@ import { privateBrowserExecutorFixture, vaultBroker } from './support/credential
 import type { SignedOffer } from './support/credential-vault/signedOffer.types';
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { randomNonce } from './support/credential-vault/phone';
+import { protectedProfileContainer } from './support/protectedProfileContainer';
 
 // The executor trusts the compiled iPhone signer's public key directly. How the live executor
 // learns that key is outside this proof. Everything stays on loopback.
@@ -31,6 +33,57 @@ test.skipIf(process.platform !== 'darwin')(
 	},
 	240_000
 );
+
+test.skipIf(process.platform !== 'darwin')(
+	'the iPhone sources unlock the encrypted browser profile through the broker, every time',
+	async () => {
+		const { state } = vaultBroker();
+		const phone = nativePhone(compileNativePhone(join(state, 'phone')));
+		const { signingKey } = await phone.read<{ signingKey: string }>();
+		const browser = protectedProfileContainer(state, origin, 'harness-browser-google-slack');
+		const ingress = { origin, phonePort: 0, container: browser.container };
+		const device = { id: deviceId, signingKey };
+		const executor = await privateBrowserExecutorFixture(state, device, undefined, ingress);
+		const pinned = new VaultExecutorKeyRepository(state).create();
+		const unlock = () => unlockProfile(executor.phonePort!, phone, pinned);
+		try {
+			expect((await executor.agent('/open'))[0]).toBe(202);
+			expect(await unlock()).toEqual({ status: 'completed' });
+			writeFileSync(join(browser.home(), 'marker'), 'kept between sessions');
+			expect((await executor.agent('/close'))[1]).toMatchObject({ saved: true });
+			expect(readFileSync(browser.archive).includes('kept between sessions')).toBe(false);
+			expect((await executor.agent('/open'))[0]).toBe(202);
+			expect(await unlock()).toEqual({ status: 'completed' });
+			expect(readFileSync(join(browser.home(), 'marker'), 'utf8')).toBe('kept between sessions');
+		} finally {
+			await executor.close();
+			await phone.close();
+		}
+	},
+	240_000
+);
+
+/** What the app does for "Unlock with Face ID", over the real phone listener. */
+async function unlockProfile(port: number, phone: ReturnType<typeof nativePhone>, pinned: string) {
+	const { challenge, offer, submit } = privateBrowserPhonePaths;
+	const issue = async (path: string) => {
+		const proof = await sign(phone, challenge, path);
+		return (await post<{ nonce: string; expiresAt: number }>(port, challenge, proof)).body;
+	};
+	const polling = await sign(phone, offer, undefined, (await issue(offer)).nonce);
+	const offerReply = (await post<SignedOffer>(port, offer, polling)).body;
+	const seal = async (executorKey: string) =>
+		phone.write<VaultProof>({
+			origin,
+			deviceId,
+			...(await issue(submit)),
+			offerReply,
+			executorKey
+		});
+	const unrelated = new VaultExecutorKeyRepository(vaultBroker().state).create();
+	expect(await seal(unrelated)).toHaveProperty('error');
+	return (await post<{ status: string }>(port, submit, await seal(pinned))).body;
+}
 
 async function enterPrivately(
 	state: string,

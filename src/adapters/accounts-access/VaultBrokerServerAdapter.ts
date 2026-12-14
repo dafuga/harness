@@ -3,10 +3,8 @@ import { chmodSync, mkdirSync, rmSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { dirname } from 'node:path';
 import { z } from 'zod';
-import {
-	privateBrowserPhonePaths,
-	type PrivateBrowserPhoneService
-} from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import { privateBrowserPhonePaths } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import type { PrivateBrowserPhoneRoutes } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerError';
 import {
@@ -204,7 +202,7 @@ function nativeQueueRoutes(
 	};
 }
 
-function privateRoutes(delivery: PrivateBrowserPhoneService): Record<string, Route> {
+function privateRoutes(delivery: PrivateBrowserPhoneRoutes): Record<string, Route> {
 	return {
 		[privateBrowserPhonePaths.challenge]: route(vaultProof, (proof) => delivery.challenge(proof)),
 		[privateBrowserPhonePaths.offer]: route(vaultProof, (proof) => delivery.signedOffer(proof)),

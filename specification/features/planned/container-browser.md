@@ -191,10 +191,23 @@ limits and no automatic restart. Keep the only persistent mount at `/profile`.
 
 Pin the enrolled approver's public P-256 point (uncompressed, unpadded base64url)
 as `PROFILE_APPROVER`, its device ID as `PROFILE_DEVICE` and the enrolled origin
-as `PROFILE_BROKER` in executor-controlled container configuration. During startup
-route each paired private-browser challenge, offer and submit HTTP exchange through
-`protected-chrome-executor.py phone-relay` on private pipes. Never expose the
-Docker socket to the phone or agents. The unlock socket closes after one submission.
+as `PROFILE_BROKER` in executor-controlled container configuration. The broker does
+this itself. Set `protectedBrowser` in the reviewed driver (profile, image, engine
+socket, Docker config, seccomp file and broker origin). Harness then starts the
+container with the fixed confinement, carries each paired challenge, offer and submit
+to it on private pipes, and signs its offer with the executor key the iPhone pins.
+It signs only an offer for exactly this profile. Forged and repeated requests stop at
+the broker, because the container ends the attempt on the first bad one. Never expose
+the Docker socket to the phone or agents. `protected-chrome-executor.py phone-relay`
+remains for a manual check.
+
+The agent socket gains `POST /open` (202 once the phone has been asked),
+`POST /close` (reports whether the state was saved) and a `profile` field in
+`GET /status`. Reads and private entry answer 409 while the profile is locked. Every
+open needs a new approval. The broker locks a leftover browser when it starts, and
+saves and locks an open one when it stops.
+
+The unlock socket closes after one submission.
 A missing response expires after 60 seconds. A refusal or invalid submission ends
 the attempt before the display starts.
 

@@ -91,6 +91,18 @@ export class VaultDeviceRepository {
 		if (!this.seal.isAuthentic(key, input, proof.signature)) this.refuse();
 	}
 
+	/** The enrolled approver's public record, for pinning it inside an executor's container. */
+	approverDevice(deviceId: string): VaultDevice {
+		return { ...this.approver(deviceId).device };
+	}
+
+	/** Checks the enrolled signature only. The caller owns the nonce and its single use. */
+	isSigned(path: string, proof: VaultProof): boolean {
+		const { key } = this.approver(proof.deviceId);
+		const input = this.seal.deviceSigningInput(this.origin, path, proof);
+		return this.seal.isAuthentic(key, input, proof.signature);
+	}
+
 	private verifyProof(key: KeyObject, path: string, proof: VaultProof): void {
 		const input = this.seal.deviceSigningInput(this.origin, path, proof);
 		if (!this.seal.isAuthentic(key, input, proof.signature)) this.refuse();

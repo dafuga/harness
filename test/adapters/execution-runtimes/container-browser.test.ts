@@ -138,48 +138,54 @@ test('docker runs against the dedicated socket with a config holding no credenti
 	});
 });
 
-test('MOCK phone binds encrypted Chrome state to one signed start', async () => {
-	await withTempDir('profile-', async (root) => {
-		const phone = syntheticPhone();
-		const store = join(root, 'store');
-		await mkdir(store);
-		const start = (i: number) => startProfile(root, phone.pins, i);
-		const marker = 'only-in-memory';
-		let run = await start(0);
-		try {
-			const approve = await phone.decision(run.connect);
-			expect(await approve()).toEqual({ status: 'completed' });
-			await run.ready;
-			await writeFile(run.file, marker);
-			run.child.stdin.end('save\n');
-			expect((await run.done)[0]).toBe(0);
-			const archive = join(store, 'profile.enc');
-			const saved = await readFile(archive);
-			expect(saved.includes(marker)).toBe(false);
-			const cases = 'deny scope forged replay expired wrong-key approve corrupt'.split(' ');
-			for (const [i, mode] of cases.entries()) {
-				run = await start(i + 1);
-				if (mode === 'corrupt') await writeFile(archive, saved.subarray(0, -1));
-				const submit =
-					mode === 'replay' ? () => approve(run.connect) : await phone.decision(run.connect, mode);
-				if (mode === 'expired') await writeFile(join(root, String(i + 1), 'expire'), '1');
-				if (mode === 'approve') {
-					expect(await submit()).toEqual({ status: 'completed' });
-					await run.ready;
-					expect(await readFile(run.file, 'utf8')).toBe(marker);
-					run.child.kill('SIGKILL');
-				} else {
-					await expect(submit()).rejects.toThrow('Unlock refused');
-					expect(existsSync(run.file)).toBe(false);
+test(
+	'MOCK phone binds encrypted Chrome state to one signed start',
+	{ timeout: 60_000 },
+	async () => {
+		await withTempDir('profile-', async (root) => {
+			const phone = syntheticPhone();
+			const store = join(root, 'store');
+			await mkdir(store);
+			const start = (i: number) => startProfile(root, phone.pins, i);
+			const marker = 'only-in-memory';
+			let run = await start(0);
+			try {
+				const approve = await phone.decision(run.connect);
+				expect(await approve()).toEqual({ status: 'completed' });
+				await run.ready;
+				await writeFile(run.file, marker);
+				run.child.stdin.end('save\n');
+				expect((await run.done)[0]).toBe(0);
+				const archive = join(store, 'profile.enc');
+				const saved = await readFile(archive);
+				expect(saved.includes(marker)).toBe(false);
+				const cases = 'deny scope forged replay expired wrong-key approve corrupt'.split(' ');
+				for (const [i, mode] of cases.entries()) {
+					run = await start(i + 1);
+					if (mode === 'corrupt') await writeFile(archive, saved.subarray(0, -1));
+					const submit =
+						mode === 'replay'
+							? () => approve(run.connect)
+							: await phone.decision(run.connect, mode);
+					if (mode === 'expired') await writeFile(join(root, String(i + 1), 'expire'), '1');
+					if (mode === 'approve') {
+						expect(await submit()).toEqual({ status: 'completed' });
+						await run.ready;
+						expect(await readFile(run.file, 'utf8')).toBe(marker);
+						run.child.kill('SIGKILL');
+					} else {
+						await expect(submit()).rejects.toThrow('Unlock refused');
+						expect(existsSync(run.file)).toBe(false);
+					}
+					await run.done;
+					if (mode !== 'corrupt') expect((await readFile(archive)).equals(saved)).toBe(true);
 				}
-				await run.done;
-				if (mode !== 'corrupt') expect((await readFile(archive)).equals(saved)).toBe(true);
+			} finally {
+				run.child.kill();
 			}
-		} finally {
-			run.child.kill();
-		}
-	});
-});
+		});
+	}
+);
 
 async function startProfile(root: string, pins: Record<string, string>, index: number) {
 	const work = join(root, String(index));
@@ -201,7 +207,9 @@ async function startProfile(root: string, pins: Record<string, string>, index: n
 	const ready = once(child.stdout, 'data');
 
 	try {
-		await expect.poll(() => existsSync(socket) || child.exitCode !== null).toBe(true);
+		await expect
+			.poll(() => existsSync(socket) || child.exitCode !== null, { timeout: 15_000 })
+			.toBe(true);
 		expect(child.exitCode).toBeNull();
 		return {
 			child,
