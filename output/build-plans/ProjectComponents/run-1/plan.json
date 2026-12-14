@@ -2956,6 +2956,21 @@
         "notApplicable": "no pending approval state on this read-only list page"
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "src/pages/ProjectComponents.svelte",
+        "containerSelector": "nav.ex-crumb",
+        "slots": [
+          {
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "kind": "meta",
+            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "source": "parts2[0].projectName",
+            "emptyText": "Project"
+          }
+        ]
+      }
+    ]
   }
 }
