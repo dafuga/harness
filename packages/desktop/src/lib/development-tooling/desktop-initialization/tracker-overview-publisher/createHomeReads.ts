@@ -96,6 +96,18 @@ function selectedIds(list: HomeTasksBoardRead | HomeAgentsRead, items: TrackerIt
 	return [...ids];
 }
 
+async function readSelection(
+	fetcher: typeof fetch,
+	shared: SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>
+) {
+	const [index, activity, guard] = await Promise.all([
+		narrowItems(fetcher, TRACKER_GET_URLS.homeItems),
+		shared.read(),
+		readGuard(fetcher)
+	]);
+	return index && activity && guard && { items: index.items, activity, guard };
+}
+
 /** Select with the actual page and agent rules before loading notes or inferred task types. */
 async function withDetails<T extends HomeTasksBoardRead | HomeAgentsRead>(
 	fetcher: typeof fetch,
@@ -103,15 +115,12 @@ async function withDetails<T extends HomeTasksBoardRead | HomeAgentsRead>(
 	project: (data: {
 		sources: () => Promise<TrackerSources>;
 		now: () => number;
-	}) => Promise<HomeReadResult<T>>
+	}) => Promise<HomeReadResult<T>>,
+	retryBoard: boolean
 ): Promise<HomeReadResult<T>> {
-	const [index, activity, guard] = await Promise.all([
-		narrowItems(fetcher, TRACKER_GET_URLS.homeItems),
-		shared.read(),
-		readGuard(fetcher)
-	]);
-	if (!index || !activity || !guard) return { status: 'unavailable' };
-	const { items } = index;
+	const initial = await readSelection(fetcher, shared);
+	if (!initial) return { status: 'unavailable' };
+	const { items, activity, guard } = initial;
 	const time = Date.now();
 	const now = () => time;
 	const clean = guard.cleanSources({ ...activity, items }, time);
@@ -126,9 +135,11 @@ async function withDetails<T extends HomeTasksBoardRead | HomeAgentsRead>(
 	const checked = batch.guard.cleanSources({ ...activity, items: full }, time);
 	const result = await project({ sources: async () => checked, now });
 	// A change during the read could bring a different, incomplete card onto this page.
-	if (result.status === 'ready' && selectedIds(result, checked.items).some((id) => !byId.has(id)))
-		return { status: 'unavailable' };
-	return result;
+	if (result.status !== 'ready') return result;
+	if (selectedIds(result, checked.items).every((id) => byId.has(id))) return result;
+	if (!retryBoard) return { status: 'unavailable' };
+	shared.expire();
+	return withDetails(fetcher, shared, project, false);
 }
 
 /**
@@ -156,8 +167,11 @@ export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHom
 			readOpenAsks({ items: () => cleaned(readShownFlagged(fetcher)), now })
 		),
 		homeTasksBoard: handler(boardReadInput, (input) =>
-			withDetails(fetcher, shared, (data) =>
-				readTasksBoard(data, 'column' in input ? input : undefined)
+			withDetails(
+				fetcher,
+				shared,
+				(data) => readTasksBoard(data, 'column' in input ? input : undefined),
+				true
 			)
 		),
 		homeTaskDetail: handler(taskReadInput, ({ itemId }) =>
@@ -167,7 +181,7 @@ export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHom
 			readChiefMessages({ items: () => cleaned(readShownChat(fetcher)), now })
 		),
 		homeReminders: handler(plainReadInput, () => readReminders({ items, now })),
-		homeAgents: handler(plainReadInput, () => withDetails(fetcher, shared, readAgents)),
+		homeAgents: handler(plainReadInput, () => withDetails(fetcher, shared, readAgents, false)),
 		homePlans: handler(plainReadInput, () =>
 			readPlans({ items: () => cleaned(readShownPlans(fetcher)), now })
 		)
