@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-14T15:53:36.460Z","name":"wxe4fm","goal":"Prove identical private Hub replies without full Tracker reads on invented SQLite data","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-14T15:54:51.869Z","loop":"wxe4fm","step":"spec","evidence":"Linked list parity, privacy, limits and full-read exclusion on invented SQLite. Measure loopback JSON bytes and elapsed time."}
