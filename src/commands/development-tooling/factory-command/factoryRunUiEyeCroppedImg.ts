@@ -22,6 +22,11 @@ export function isExemptAvatarOrIconImg(
 	return isRoundBox(rawRadius, w, h) || AVATAR_OR_ICON_RE.test(hintText);
 }
 
+/** Narrow named exception: clickable preview thumbnail inside ExplorerCaptureGallery that opens the full picture on click. */
+export function isExemptExplorerGalleryThumb(inExplorerGalleryButton?: boolean): boolean {
+	return inExplorerGalleryButton === true;
+}
+
 /** Compute hidden percentage (> 3% = cropped) from object-fit: cover and ancestor overflow clipping. */
 export function computeCroppedImageMetrics(raw: {
 	selector: string;
@@ -29,6 +34,7 @@ export function computeCroppedImageMetrics(raw: {
 	objectFit: string;
 	borderRadius: string;
 	hintText: string;
+	inExplorerGalleryButton?: boolean;
 	naturalWidth: number;
 	naturalHeight: number;
 	boxWidth: number;
@@ -40,6 +46,7 @@ export function computeCroppedImageMetrics(raw: {
 	const { naturalWidth, naturalHeight, boxWidth, boxHeight, visibleWidth, visibleHeight } = raw;
 	if (naturalWidth <= 0 || naturalHeight <= 0 || boxWidth <= 0 || boxHeight <= 0) return undefined;
 	if (isExemptAvatarOrIconImg(raw.borderRadius, boxWidth, boxHeight, raw.hintText)) return undefined;
+	if (isExemptExplorerGalleryThumb(raw.inExplorerGalleryButton)) return undefined;
 
 	let coverHiddenPct = 0;
 	if (raw.objectFit === 'cover') {
@@ -115,12 +122,17 @@ export async function collectCroppedImagesMetrics(page: Page, part: string) {
 			const selfCls = clsList(img).slice(0, 2).join('.');
 			const self = `img${img.id ? '#' + img.id : ''}${selfCls ? '.' + selfCls : ''}`;
 			const pCls = clsList(img.parentElement)[0];
+			const inExplorerGalleryButton = Boolean(
+				img.closest('button.ex-gallery-shot') &&
+					img.closest('.ex-gallery-states, .ex-gallery-grid, .ex-gallery')
+			);
 			return [{
 				selector: img.parentElement && pCls ? `${img.parentElement.tagName.toLowerCase()}.${pCls} > ${self}` : self,
 				src: (img.getAttribute('src') ?? '').trim().slice(0, 120),
 				objectFit: cs.objectFit,
 				borderRadius: cs.borderRadius,
 				hintText: `${clsList(img).join(' ')} ${clsList(img.parentElement).join(' ')} ${img.getAttribute('alt') ?? ''}`,
+				inExplorerGalleryButton,
 				naturalWidth: Number(img.naturalWidth),
 				naturalHeight: Number(img.naturalHeight),
 				boxWidth: r.width,

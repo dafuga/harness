@@ -160,4 +160,63 @@ describe('Cropped-image hard eye check (> 3% hidden via object-fit: cover or anc
 			expect(fixed).not.toMatch(/object-fit:\s*cover/);
 		}
 	});
+
+	it('exempts clickable button.ex-gallery-shot thumbnails inside ExplorerCaptureGallery, but still rejects ProjectFactories 082000 crops', () => {
+		// Inside ExplorerCaptureGallery clickable preview button -> exempt
+		expect(
+			computeCroppedImageMetrics({
+				selector: 'button.ex-gallery-shot > img',
+				src: '/part-previews/sample-card-thumb.webp',
+				objectFit: 'fill',
+				borderRadius: '0px',
+				hintText: 'ex-gallery-shot',
+				inExplorerGalleryButton: true,
+				naturalWidth: 770,
+				naturalHeight: 770,
+				boxWidth: 397,
+				boxHeight: 397,
+				visibleWidth: 397,
+				visibleHeight: 300,
+				clippedByAncestor: true
+			})
+		).toBeUndefined();
+
+		// ProjectFactories 082000 tile preview (not inside ExplorerCaptureGallery button) -> still rejected
+		const factoryCrop = computeCroppedImageMetrics({
+			selector: 'div.tile-preview > img',
+			src: '/part-previews/flow.webp',
+			objectFit: 'cover',
+			borderRadius: '8px',
+			hintText: 'tile-preview',
+			inExplorerGalleryButton: false,
+			naturalWidth: 770,
+			naturalHeight: 770,
+			boxWidth: 397,
+			boxHeight: 300,
+			visibleWidth: 397,
+			visibleHeight: 300,
+			clippedByAncestor: false
+		});
+		expect(factoryCrop).toBeDefined();
+		expect(factoryCrop!.hiddenPct).toBeGreaterThan(3);
+
+		// button.ex-gallery-shot outside ExplorerCaptureGallery (inExplorerGalleryButton=false) -> still rejected
+		expect(
+			computeCroppedImageMetrics({
+				selector: 'button.ex-gallery-shot > img',
+				src: '/part-previews/sample-card-thumb.webp',
+				objectFit: 'fill',
+				borderRadius: '0px',
+				hintText: 'ex-gallery-shot',
+				inExplorerGalleryButton: false,
+				naturalWidth: 770,
+				naturalHeight: 770,
+				boxWidth: 397,
+				boxHeight: 397,
+				visibleWidth: 397,
+				visibleHeight: 300,
+				clippedByAncestor: true
+			})
+		).toBeDefined();
+	});
 });
