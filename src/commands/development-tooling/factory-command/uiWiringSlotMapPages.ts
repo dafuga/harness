@@ -1,6 +1,7 @@
 import { cardName, inferSlotKind } from './uiWiringSlotMapCards';
 import type { BindingLike, ComponentSlot, ComponentSlotMap } from './uiWiringSlotMap.types';
 import { hubPagesShellSlotMap, isHubPagesShellTarget } from './uiWiringShellStates';
+import { isTasksBoardTarget, tasksBoardSlotMap } from './uiWiringTasksBoardStates';
 
 function groupUncoveredFieldBindings(bindings: readonly BindingLike[], covered: ReadonlySet<string>): Map<string, BindingLike[]> {
 	const byComp = new Map<string, BindingLike[]>();
@@ -154,6 +155,11 @@ export function deriveSpecialComponentSlotMaps(
 	}
 	if (/^ChiefOfStaffWidget$/i.test(target) && bindings.some((b) => b.prop === 'computers')) {
 		const m = chiefWidgetSlotMap(bindings);
+		covered.add(m.component);
+		out.push(m);
+	}
+	if (isTasksBoardTarget(target)) {
+		const m = tasksBoardSlotMap();
 		covered.add(m.component);
 		out.push(m);
 	}

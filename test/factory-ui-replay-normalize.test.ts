@@ -454,4 +454,41 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		checkPageRootStaticCss('main { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; } .ny-grid { max-height: 520px; overflow-y: auto; }', '<main><PageHeading /></main>', badIssues);
 		expect(badIssues.some((i) => i.includes('inner scroll box'))).toBe(true);
 	});
+
+	test('normalizes TasksBoard with canonical states, distinct bindings, slotMap, and zero undeclared props', async () => {
+		const { deriveComponentSlotMaps, slotMapIssues } = await import('../src/commands/development-tooling/factory-command/uiWiringSlotMap');
+		const { planStateReachIssues } = await import('../src/commands/development-tooling/factory-command/factoryRunUiStateReach');
+		const raw: NormalizablePlan = {
+			target: 'TasksBoard',
+			kind: 'component',
+			design: [{ viewport: 'desktop', html: '<main><div class="tb-wrap"><div class="tb-cols"><section class="tb-col tb-col--needs"></section></div></div></main>', css: '' }],
+			bindings: [],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Board', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan } = normalizeProposalPlan(raw);
+		const comp = 'packages/reports/src/built/components/TasksBoard.svelte';
+		const declaredProps = new Set(plan.bindings.filter((b) => b.kind === 'field').map((b) => b.prop));
+		const fieldSelectors = plan.bindings.filter((b) => b.kind === 'field').map((b) => b.selector);
+		expect(new Set(fieldSelectors).size).toBe(fieldSelectors.length);
+		for (const st of plan.states) {
+			if (st.notApplicable) continue;
+			const props = (st.fixtureProps?.[comp] ?? {}) as Record<string, unknown>;
+			for (const key of Object.keys(props)) expect(declaredProps.has(key)).toBe(true);
+		}
+		const pop = plan.states.find((s) => s.name === 'populated');
+		const cols = ((pop?.fixtureProps?.[comp] as Record<string, unknown>)?.columns ?? []) as Array<{ id: string; items: unknown[]; total: number }>;
+		expect(cols.find((c) => c.id === 'blocked')?.items.length).toBe(6);
+		expect(cols.find((c) => c.id === 'done')?.items.length).toBe(6);
+		const unavail = plan.states.find((s) => s.name === 'columnsUnavailable');
+		const uCols = ((unavail?.fixtureProps?.[comp] as Record<string, unknown>)?.columns ?? []) as Array<{ id: string; status: string; unavailableReason?: string }>;
+		expect(uCols.find((c) => c.id === 'blocked')).toMatchObject({ status: 'unavailable', unavailableReason: 'noneLinked' });
+		expect(uCols.find((c) => c.id === 'done')).toMatchObject({ status: 'unavailable', unavailableReason: 'noAnswer' });
+		const partial = plan.states.find((s) => s.name === 'partialDone');
+		const pCols = ((partial?.fixtureProps?.[comp] as Record<string, unknown>)?.columns ?? []) as Array<{ id: string; partial?: boolean }>;
+		expect(pCols.find((c) => c.id === 'done')?.partial).toBe(true);
+		const slotMaps = deriveComponentSlotMaps(plan.target, plan.design ?? [], plan.bindings);
+		expect(slotMapIssues(slotMaps, plan.design ?? [], plan.states)).toEqual([]);
+		expect(planStateReachIssues(plan)).toEqual([]);
+	});
 });

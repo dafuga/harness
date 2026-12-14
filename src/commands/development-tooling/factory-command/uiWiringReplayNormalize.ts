@@ -15,6 +15,11 @@ import {
 	hubScheduledCalendarStates,
 	isHubScheduledTarget
 } from './uiWiringScheduledStates';
+import {
+	isTasksBoardTarget,
+	tasksBoardDefaultBindings,
+	tasksBoardStates
+} from './uiWiringTasksBoardStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -54,6 +59,10 @@ function normalizePlanStates(
 		const canonical = hubScheduledCalendarStates();
 		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
 	}
+	if (isTasksBoardTarget(plan.target)) {
+		const canonical = tasksBoardStates();
+		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
+	}
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let changed = false;
 	const states = plan.states.map((st) => {
@@ -91,7 +100,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				const sh = ensureHubPagesShellBindings(bindRes0.bindings);
 				return { bindings: sh.bindings, changed: bindRes0.changed || sh.changed };
 			})()
-		: bindRes0;
+		: isTasksBoardTarget(plan.target)
+			? (() => {
+					const canon = tasksBoardDefaultBindings();
+					const changed = JSON.stringify(bindRes0.bindings) !== JSON.stringify(canon);
+					return { bindings: canon, changed: bindRes0.changed || changed };
+				})()
+			: bindRes0;
 	const designRes = normalizePlanDesign(plan, pageComp);
 	const stateRes = normalizePlanStates(designRes.plan, pageComp, isTaskDetail, hasPageHeadingTitle);
 

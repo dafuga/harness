@@ -7,6 +7,7 @@ import { type PlanCatalogue, type PlanRow } from './uiWiringPlanPorts';
 import { hubCataloguePresent } from './uiWiringTypedBind';
 import type { HubSpec } from './uiWiringPlan.types';
 import type { stateSchema } from './uiWiringPlanSchema';
+import { tasksBoardDefaultBindings } from './uiWiringTasksBoardStates';
 
 const BROWSER_AUTH_CLIENT = 'packages/hub/src/utils/accounts-access/browserAuth.ts';
 const PAGE_HEADING_BUILT = 'packages/reports/src/built/components/PageHeading.svelte';
@@ -16,7 +17,8 @@ const HUB_SPECS: readonly HubSpec[] = [
 	{ name: 'HubChiefOfStaff', re: /(?:^|\/)HubChiefOfStaff(?:\.svelte)?$/, component: 'packages/reports/src/built/components/HubChiefOfStaff.svelte', prop: 'sendChiefMessage', factory: 'SendChiefMessage', step: 'send-chief-message', port: 'text', apiRequest: 'POST /api/hub-home/chat', inputs: ['id', 'text'], isAction: (r) => r.kind === 'action' && /(?:^|\.)send(?=$|[.\s#:[])/i.test(r.selector) },
 	{ name: 'ChiefOfStaffWidget', re: /(?:^|\/)ChiefOfStaffWidget(?:\.svelte)?$/, component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', prop: 'sendChiefMessage', factory: 'SendChiefMessage', step: 'send-chief-message', port: 'text', apiRequest: 'POST /api/hub-home/chat', inputs: ['id', 'text'], isAction: (r) => r.kind === 'action' && /(?:^|\.)(?:cos-)?send/i.test(r.selector) },
 	{ name: 'HubFeedback', re: /(?:^|\/)HubFeedback(?:\.svelte)?$/, component: 'packages/reports/src/built/components/HubFeedback.svelte', prop: 'submitFeedback', factory: 'SubmitFeedback', step: 'submit-feedback', port: 'screenshot', apiRequest: 'POST /api/feedback', inputs: ['screenshot', 'note', 'path'], isAction: (r) => r.kind === 'action' && /(?:^|\.)primary(?=$|[.\s#:[])/i.test(r.selector) },
-	{ name: 'FeedbackWidget', re: /(?:^|\/)FeedbackWidget(?:\.svelte)?$/, component: 'packages/reports/src/built/components/FeedbackWidget.svelte', prop: 'submitFeedback', factory: 'SubmitFeedback', step: 'submit-feedback', port: 'screenshot', apiRequest: 'POST /api/feedback', inputs: ['screenshot', 'note', 'path'], isAction: (r) => r.kind === 'action' && /(?:^|\.)(?:primary|btn-send)(?=$|[.\s#:[])/i.test(r.selector) }
+	{ name: 'FeedbackWidget', re: /(?:^|\/)FeedbackWidget(?:\.svelte)?$/, component: 'packages/reports/src/built/components/FeedbackWidget.svelte', prop: 'submitFeedback', factory: 'SubmitFeedback', step: 'submit-feedback', port: 'screenshot', apiRequest: 'POST /api/feedback', inputs: ['screenshot', 'note', 'path'], isAction: (r) => r.kind === 'action' && /(?:^|\.)(?:primary|btn-send)(?=$|[.\s#:[])/i.test(r.selector) },
+	{ name: 'TasksBoard', re: /(?:^|\/)TasksBoard(?:\.svelte)?$/, component: 'packages/reports/src/built/components/TasksBoard.svelte', prop: 'submitAnswer', factory: 'SubmitAnswer', step: 'submit-answer', port: 'choice', apiRequest: 'POST /api/hub-home/chat', inputs: ['ask', 'choice', 'answerId'], isAction: (r) => r.kind === 'action' && /(?:^|\.)tb-opt(?=$|[.\s#:[])/i.test(r.selector) }
 ];
 
 const hubSpecFor = (target: string) => HUB_SPECS.find((s) => s.re.test(target.trim()));
@@ -133,6 +135,7 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
 	const comp = hubComponentPath(root, target) ?? spec.component;
 	if (spec.name === 'FeedbackWidget') return correctFeedbackBindings(spec, comp, rows);
 	if (spec.name === 'ChiefOfStaffWidget') return correctChiefBindings(spec, comp, rows);
+	if (spec.name === 'TasksBoard') return tasksBoardDefaultBindings(comp) as unknown as T[];
 	return correctGenericHubBindings(spec, comp, rows);
 }
 
@@ -207,10 +210,8 @@ export function verifyHubComponentApi(root: string, target: string, catalogue: P
 	const stepOk = checkHubStepInputs(root, spec, issues);
 	if (spec.name === 'HubSignIn') return verifyHubSignInAuth(root, catalogue, issues);
 	if (!catalogue) return catalogue;
-	if (spec.name === 'HubChiefOfStaff' || spec.name === 'ChiefOfStaffWidget') {
-		verifyChiefApi(catalogue, issues);
-		return catalogue;
-	}
+	if (spec.name === 'HubChiefOfStaff' || spec.name === 'ChiefOfStaffWidget') { verifyChiefApi(catalogue, issues); return catalogue; }
+	if (spec.name === 'TasksBoard') return catalogue;
 	if (!stepOk || catalogue.endpoints.some((e) => e.method === 'POST' && e.path === '/api/feedback')) return catalogue;
 	issues.push('Missing typed feedback client POST /api/feedback');
 	return catalogue;
