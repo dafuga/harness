@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { compile } from 'svelte/compiler';
 import ts from 'typescript';
 import { verifyUi } from './uiWiringSource';
+import { resolveAcceptedCatalogFiles } from './uiWiringBundleMerge';
 import { resolveLockedChildSources } from './uiWiringSafeComponentHref';
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { uiModuleCheckIssues } from './moduleUnitTestUiCheck';
@@ -190,7 +191,22 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 	if (!plan) return { page: params.page, ok: false, issues: ['Missing uiWiring plan'], files: [] };
 	const { reusedPaths, pinnedCatalogProps } = discoverReusedCatalog(plan, params);
 	const fileContract = resolveBuildFileContract({ plan, reusedPaths });
-	const bundle = synthesizeCanonicalSvelteBundle(plan, { reusedPaths });
+	const seededAccepted = resolveAcceptedCatalogFiles(
+		params.root,
+		plan as Parameters<typeof resolveAcceptedCatalogFiles>[1],
+		reusedPaths
+	);
+	const lockedSourceMap = new Map(
+		[...seededAccepted.entries()].filter(([, s]) => s.locked).map(([p, s]) => [p, s.content])
+	);
+	const rawBundle = synthesizeCanonicalSvelteBundle(plan, { reusedPaths });
+	const mergedFiles = rawBundle.files.map((f) =>
+		lockedSourceMap.has(f.path) ? { path: f.path, content: lockedSourceMap.get(f.path)! } : f
+	);
+	for (const [p, content] of lockedSourceMap) {
+		if (!mergedFiles.some((f) => f.path === p)) mergedFiles.push({ path: p, content });
+	}
+	const bundle = { files: mergedFiles };
 	const bundleJson = JSON.stringify(bundle);
 	const syntheticPrepared = [...fileContract.partToPath.entries()].map(([part, path]) => ({ part, path }));
 	const moduleIssues = await uiModuleCheckIssues(syntheticPrepared, bundleJson, fileContract.partToPath);
@@ -211,7 +227,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 			reusedPaths,
 			resolveLockedChildSources(
 				reusedPaths,
-				undefined,
+				lockedSourceMap.size ? lockedSourceMap : undefined,
 				[params.workDir, params.root].filter((r): r is string => Boolean(r))
 			)
 		),
@@ -221,6 +237,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 	];
 	const planSha = params.planSha256 ?? '0'.repeat(64);
 	for (const file of bundle.files) {
+		if (!file.path.endsWith('.svelte')) continue;
 		await verifyFileCompileAndMount(file, plan, params, planSha, issues);
 	}
 	const deduped = [...new Set(issues)];

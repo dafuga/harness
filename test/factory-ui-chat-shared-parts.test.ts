@@ -17,6 +17,7 @@ import {
 	checkNoFixedAgentInChat
 } from '../src/commands/development-tooling/factory-command/uiWiringChatSharedParts';
 import { collectWiringConsistencyIssues } from '../src/commands/development-tooling/factory-command/uiWiringCountParity';
+import { runPinPreflight } from '../src/commands/development-tooling/factory-command/uiWiringPinPreflight';
 import type { PlanShape } from '../src/commands/development-tooling/factory-command/uiWiringPinPreflight.types';
 
 const CARD_PATH = 'packages/reports/src/built/components/DraftReplyCard.svelte';
@@ -283,6 +284,76 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 			expect(seeded.get(ACTION_BTN_PATH)?.locked).toBe(true);
 			expect(seeded.get(ACTION_BTN_PATH.replace('.svelte', '.types.ts'))?.locked).toBe(true);
 			expect(seeded.get(ACTION_BTN_PATH.replace('.svelte', '.types.ts'))?.content).toBe(abTypes);
+		} finally {
+			if (prevList === undefined) delete process.env.HARNESS_ACCEPTED_LIST_PATH; else process.env.HARNESS_ACCEPTED_LIST_PATH = prevList;
+			if (prevBuilds === undefined) delete process.env.HARNESS_ACCEPTED_BUILDS_DIR; else process.env.HARNESS_ACCEPTED_BUILDS_DIR = prevBuilds;
+			fs.rmSync(tmp, { recursive: true, force: true });
+		}
+	});
+
+	it('runPinPreflight accepts InlineNotice with locked guarded ActionButton and refuses without an accepted button', async () => {
+		const fs = require('node:fs');
+		const os = require('node:os');
+		const path = require('node:path');
+		const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'preflight-locked-ab-'));
+		const buildsDir = path.join(tmp, 'builds');
+		const runDir = path.join(buildsDir, '140700/ActionButton/resume-141610');
+		fs.mkdirSync(runDir, { recursive: true });
+		const abSvelte = `<script lang="ts">import type { ActionButtonProps } from './ActionButton.types'; let { label, variant, busyLabel, disabledReason, href, ariaLabel, onClick }: ActionButtonProps = $props();</script><div data-part="ActionButton">{#if typeof href === 'string' && (href.startsWith('https://') || (href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\\\')))}<a class="ab-btn--link" data-field="href" {href} target="_blank" rel="noopener noreferrer">{label}</a>{:else}<button type="button" class="ab-btn" data-field="label" data-variant={variant} data-busy={busyLabel} aria-label={ariaLabel} data-action="onClick" onclick={onClick}>{busyLabel ?? label}</button>{/if}{#if disabledReason}<p class="ab-reason" data-field="disabledReason">{disabledReason}</p>{/if}</div>`;
+		const abTypes = `export interface ActionButtonProps { label: unknown; variant: unknown; busyLabel: unknown; disabledReason: unknown; href: unknown; ariaLabel: unknown; onClick: () => void; }`;
+		fs.writeFileSync(
+			path.join(runDir, 'run-receipt.json'),
+			JSON.stringify({
+				status: 'passed',
+				actions: [{ action: 'module-tests:invoke', request: { part: JSON.stringify({ files: [{ path: ACTION_BTN_PATH, content: abSvelte }, { path: ACTION_BTN_PATH.replace('.svelte', '.types.ts'), content: abTypes }] }) } }]
+			})
+		);
+		const listWithBtn = path.join(tmp, 'v13.txt');
+		const listEmpty = path.join(tmp, 'empty.txt');
+		fs.writeFileSync(listWithBtn, 'ActionButton 140700/ActionButton/resume-141610 ff5db47611\n');
+		fs.writeFileSync(listEmpty, '');
+
+		const noticePath = 'packages/reports/src/built/components/InlineNotice.svelte';
+		const b = (component: string, kind: 'field' | 'action', selector: string, prop: string) => ({
+			kind, selector, label: prop, component, prop, factory: 'ui-local', step: prop, port: prop, apiRequest: 'local only', module: `output/built-factories/ui-local/steps/${prop}/${prop}.ts`
+		});
+		const approvedPlan = {
+			uiWiring: {
+				target: 'InlineNotice',
+				kind: 'component',
+				bindings: [
+					b(noticePath, 'field', 'div.in-notice', 'message'),
+					b(noticePath, 'field', 'div.in-notice[data-tone]', 'tone'),
+					b(noticePath, 'field', 'div.in-notice[aria-busy]', 'busy'),
+					b(noticePath, 'field', 'div.in-actions', 'actions'),
+					b(noticePath, 'action', 'button.in-act', 'onAction'),
+					b(ACTION_BTN_PATH, 'field', 'button.ab-btn', 'label'),
+					b(ACTION_BTN_PATH, 'field', 'button.ab-btn[data-variant]', 'variant'),
+					b(ACTION_BTN_PATH, 'field', 'button.ab-btn[data-busy]', 'busyLabel'),
+					b(ACTION_BTN_PATH, 'field', 'p.ab-reason', 'disabledReason'),
+					b(ACTION_BTN_PATH, 'field', 'a.ab-btn--link', 'href'),
+					b(ACTION_BTN_PATH, 'field', 'button.ab-btn[aria-label]', 'ariaLabel'),
+					b(ACTION_BTN_PATH, 'action', 'button.ab-btn', 'onClick')
+				],
+				states: [
+					{ name: 'populated', when: 'Ready', shows: 'Notice', fixtureProps: { [noticePath]: { message: 'Check Mac', tone: 'info', busy: false, actions: [{ id: 'retry', label: 'Try again', variant: 'secondary' }] } } }
+				],
+				issues: []
+			}
+		};
+
+		const prevList = process.env.HARNESS_ACCEPTED_LIST_PATH;
+		const prevBuilds = process.env.HARNESS_ACCEPTED_BUILDS_DIR;
+		process.env.HARNESS_ACCEPTED_BUILDS_DIR = buildsDir;
+		try {
+			process.env.HARNESS_ACCEPTED_LIST_PATH = listWithBtn;
+			const withLocked = await runPinPreflight({ root: process.cwd(), page: 'InlineNotice', approvedPlan });
+			expect(withLocked.issues.filter((i) => /Unsafe dynamic href/i.test(i))).toEqual([]);
+
+			process.env.HARNESS_ACCEPTED_LIST_PATH = listEmpty;
+			const withoutLocked = await runPinPreflight({ root: process.cwd(), page: 'InlineNotice', approvedPlan });
+			expect(withoutLocked.ok).toBe(false);
+			expect(withoutLocked.issues.some((i) => /Unsafe dynamic href/i.test(i))).toBe(true);
 		} finally {
 			if (prevList === undefined) delete process.env.HARNESS_ACCEPTED_LIST_PATH; else process.env.HARNESS_ACCEPTED_LIST_PATH = prevList;
 			if (prevBuilds === undefined) delete process.env.HARNESS_ACCEPTED_BUILDS_DIR; else process.env.HARNESS_ACCEPTED_BUILDS_DIR = prevBuilds;
