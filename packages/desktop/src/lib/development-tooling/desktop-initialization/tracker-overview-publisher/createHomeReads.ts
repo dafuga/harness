@@ -1,52 +1,77 @@
+// @harness-uid u_zzarmdgcjo
+import { z } from 'zod';
+import {
+	boardReadInput,
+	plainReadInput,
+	taskReadInput
+} from '$reports/lib/projects-sessions/hub-home/homeReadInputs';
 import { readAgents } from '$reports/lib/projects-sessions/hub-home/readAgents';
 import { readChiefMessages } from '$reports/lib/projects-sessions/hub-home/readChiefMessages';
 import { readOpenAsks } from '$reports/lib/projects-sessions/hub-home/readOpenAsks';
 import { readPlans } from '$reports/lib/projects-sessions/hub-home/readPlans';
 import { readReminders } from '$reports/lib/projects-sessions/hub-home/readReminders';
-import {
-	readShownItems,
-	readVisibleItems
-} from '$reports/lib/projects-sessions/hub-home/readShownItems';
-import { readShownSources } from '$reports/lib/projects-sessions/hub-home/readShownSources';
+import { readShownChat } from '$reports/lib/projects-sessions/hub-home/readShownChat';
+import { readShownFlagged } from '$reports/lib/projects-sessions/hub-home/readShownFlagged';
+import { readShownPlans } from '$reports/lib/projects-sessions/hub-home/readShownPlans';
+import { readShownTask } from '$reports/lib/projects-sessions/hub-home/readShownTask';
 import { readTaskDetail } from '$reports/lib/projects-sessions/hub-home/readTaskDetail';
 import { readTasksBoard } from '$reports/lib/projects-sessions/hub-home/readTasksBoard';
+import { shareSources } from '$reports/lib/projects-sessions/hub-home/shareSources';
+import { shownItems } from '$reports/lib/projects-sessions/hub-home/shownItems';
+import { visibleTrackerItems } from '$reports/lib/projects-sessions/hub-home/homeTrackerProjection';
+import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
 import { RemoteFailure } from '../../../../../../remote/src/index';
 import { homeReadVersion } from '../../../../../../remote/src/models/networking-security/RemoteValues';
 
-type Input = Record<string, unknown>;
-
-/** One thin handler: the request names the version and the fields it takes, then one operation runs. */
-function handler<T extends object>(operation: (input: Input) => Promise<T>, field?: string) {
-	const expected = [...(field ? [field] : []), 'version'].join();
-	return async (input: Input) => {
-		if (Object.keys(input).sort().join() !== expected) throw new RemoteFailure('invalid-message');
-		if (input.version !== homeReadVersion) throw new RemoteFailure('unknown-method');
-		return { version: homeReadVersion, ...(await operation(input)) };
+/** One thin handler: the input and its version are checked, then one operation runs. */
+function handler<S extends z.ZodType<{ version: number }>, T extends object>(
+	schema: S,
+	operation: (input: z.output<S>) => Promise<T>
+) {
+	return async (input: Record<string, unknown>) => {
+		const request = schema.safeParse(input);
+		if (!request.success) throw new RemoteFailure('invalid-message');
+		if (request.data.version !== homeReadVersion) throw new RemoteFailure('unknown-method');
+		return { version: homeReadVersion, ...(await operation(request.data)) };
 	};
 }
 
-function itemIdOf({ itemId }: Input): string {
-	if (typeof itemId !== 'string' || !/^[a-z0-9-]{1,200}$/i.test(itemId))
-		throw new RemoteFailure('invalid-message');
-	return itemId;
+/** The one full read that the board, agents and reminders share. */
+export function shareHomeSources(fetcher: typeof fetch = fetch) {
+	return shareSources(() => readTrackerSources(fetcher, true));
 }
 
 /**
  * The Home operations this Mac answers one at a time over the encrypted device connection. Each
- * reads the Tracker when asked and returns that operation's data only; nothing is stored.
+ * returns that operation's data only. Short lists are read when asked; nothing is stored.
  */
-export function createHomeReads(fetcher: typeof fetch = fetch) {
+export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHomeSources(fetcher)) {
 	const now = () => Date.now();
-	const shown = { items: () => readShownItems(fetcher), now };
-	const visible = { items: () => readVisibleItems(fetcher), now };
-	const live = { sources: () => readShownSources(fetcher), now };
+	const sources = async () => {
+		const all = await shared.read();
+		return all && { ...all, items: shownItems(all.items) };
+	};
+	const visible = async () => {
+		const all = await shared.read();
+		return all && visibleTrackerItems(all);
+	};
 	return {
-		homeOpenAsks: handler(() => readOpenAsks(shown)),
-		homeTasksBoard: handler(() => readTasksBoard(live)),
-		homeTaskDetail: handler(async (input) => readTaskDetail(live, itemIdOf(input)), 'itemId'),
-		homeChiefMessages: handler(() => readChiefMessages(shown)),
-		homeReminders: handler(() => readReminders(visible)),
-		homeAgents: handler(() => readAgents(live)),
-		homePlans: handler(() => readPlans(shown))
+		homeOpenAsks: handler(plainReadInput, () =>
+			readOpenAsks({ items: () => readShownFlagged(fetcher), now })
+		),
+		homeTasksBoard: handler(boardReadInput, (input) =>
+			readTasksBoard({ sources, now }, 'column' in input ? input : undefined)
+		),
+		homeTaskDetail: handler(taskReadInput, ({ itemId }) =>
+			readTaskDetail({ sources: () => readShownTask(fetcher, itemId), now })
+		),
+		homeChiefMessages: handler(plainReadInput, () =>
+			readChiefMessages({ items: () => readShownChat(fetcher), now })
+		),
+		homeReminders: handler(plainReadInput, () => readReminders({ items: visible, now })),
+		homeAgents: handler(plainReadInput, () => readAgents({ sources, now })),
+		homePlans: handler(plainReadInput, () =>
+			readPlans({ items: () => readShownPlans(fetcher), now })
+		)
 	};
 }

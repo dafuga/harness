@@ -16,7 +16,20 @@ const unavailable = z.object({ status: z.literal('unavailable') });
 const list = (most: number) => z.array(z.unknown()).max(most);
 
 const openAsksRead = z.object({ readAt: time, total, asks: list(100) });
-const boardRead = z.object({ ...stamp, total, cards: list(8000) });
+const boardRead = z.object({
+	...stamp,
+	notStarted: total,
+	columns: z
+		.array(
+			z.object({
+				column: boardCardPayload.shape.column,
+				cards: list(50),
+				offset: total,
+				total
+			})
+		)
+		.max(4)
+});
 const agentsRead = z.object({ ...stamp, total, agents: list(100) });
 const plansRead = z.object({ ...stamp, total, plans: list(100) });
 const remindersRead = z.object({ ...stamp, total, reminders: list(100) });
@@ -57,8 +70,13 @@ export function parseLinkedOpenAsks(value: unknown): Reads.LinkedOpenAsks | null
 export function parseTasksBoard(value: unknown): Reads.Checked<Reads.HomeTasksBoardRead> | null {
 	const read = answer(boardRead, value);
 	if (!read) return null;
-	const { good: cards, unreadable } = readable(boardCardPayload, read.cards);
-	return { ...read, cards, unreadable };
+	let unreadable = 0;
+	const columns = read.columns.map((part) => {
+		const cards = readable(boardCardPayload, part.cards);
+		unreadable += cards.unreadable;
+		return { ...part, cards: cards.good };
+	});
+	return { ...read, columns, unreadable };
 }
 
 export function parseTaskDetail(value: unknown): Reads.HomeTaskDetailRead | null {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
+import { shareSources } from '../../../reports/src/lib/projects-sessions/hub-home/shareSources';
 import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
 import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
 import { readTrackerSources } from '../../../reports/src/lib/projects-sessions/project-overview/projectOverviewTracker';
@@ -44,10 +45,24 @@ function mac(extra: Row[] = [], recorded = false) {
 	const tracker = recordedTracker();
 	const items = [...(recorded ? tracker.items : []), ...extra];
 	const answers = recordedTrackerFetch({ ...tracker, items } as typeof tracker);
+	/** The filters of the Tracker's own list and item addresses, as far as these reads use them. */
+	const listed = (search: URLSearchParams) =>
+		(items as Row[]).filter(
+			(item) =>
+				(!search.has('flagged') || (item.needs_daniel && !item.resolved)) &&
+				['kind', 'agent', 'parent'].every(
+					(key) => !search.has(key) || item[key] === search.get(key)
+				)
+		);
 	const asked: string[] = [];
 	const fetcher = (async (target: string | URL | Request) => {
-		const { pathname } = new URL(String(target));
-		asked.push(pathname);
+		const { pathname, search, searchParams } = new URL(String(target));
+		asked.push(pathname + search);
+		if (pathname === '/items') return Response.json(listed(searchParams));
+		if (pathname.startsWith('/items/')) {
+			const item = (items as Row[]).find(({ id }) => pathname === `/items/${id}`);
+			return item ? Response.json(item) : Response.json({ error: 'no item' }, { status: 404 });
+		}
 		if (pathname === '/autolaunch/preference') return new Response(null, { status: 404 });
 		return answers(target);
 	}) as typeof fetch;
@@ -76,14 +91,61 @@ test('every read method has a handler, and each refuses anything it does not kno
 		});
 });
 
-test.each(['homeOpenAsks', 'homeChiefMessages', 'homeReminders', 'homePlans'] as const)(
-	'%s reads the items and nothing else',
-	async (method) => {
-		const { ask, asked } = mac([], true);
-		expect(await ask(method)).toMatchObject({ version: 1, status: 'ready' });
-		expect(asked).toEqual(['/items']);
-	}
-);
+const all = '/items?status=all&limit=-1';
+test('each operation asks the Tracker for its own items, never for all of them', async () => {
+	const { ask, asked } = mac([task('seen'), task('plan1', { kind: 'plan' })]);
+	const reads = async (method: (typeof homeReadMethods)[number]) => {
+		asked.length = 0;
+		await ask(method, fieldsOf(method));
+		return asked.filter((path) => path.startsWith('/items'));
+	};
+	expect(await reads('homeOpenAsks')).toEqual(['/items?flagged=1&limit=-1']);
+	expect(await reads('homeTaskDetail')).toEqual(['/items/seen']);
+	expect(await reads('homeChiefMessages')).toEqual([
+		'/items?kind=plan&agent=cos&status=all&limit=-1'
+	]);
+	expect(await reads('homePlans')).toEqual([
+		'/items?kind=plan&status=all&limit=-1',
+		'/items?parent=plan1&status=all&limit=-1'
+	]);
+	expect(await reads('homeTasksBoard')).toEqual([all]);
+	expect(await reads('homeAgents')).toEqual([]);
+	expect(await reads('homeReminders')).toEqual([]);
+});
+
+test('the one full read is shared, let go after 30 seconds and after a write, never kept on failure', async () => {
+	vi.useRealTimers();
+	vi.useFakeTimers({ now, toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+	let works = true;
+	const read = vi.fn(async () => (works ? { items: [], runs: [], machines: [] } : null));
+	const shared = shareSources(read);
+	await Promise.all([shared.read(), shared.read()]);
+	await vi.advanceTimersByTimeAsync(29_000);
+	await shared.read();
+	expect(read).toHaveBeenCalledTimes(1);
+	await vi.advanceTimersByTimeAsync(1_000);
+	await shared.read();
+	expect(read).toHaveBeenCalledTimes(2);
+	shared.expire();
+	works = false;
+	expect(await shared.read()).toBeNull();
+	await shared.read();
+	expect(read).toHaveBeenCalledTimes(4);
+});
+
+test('a read that was under way when something was sent is not kept', async () => {
+	let finish: (value: null | { items: []; runs: []; machines: [] }) => void = () => undefined;
+	const read = vi.fn(
+		() => new Promise<{ items: []; runs: []; machines: [] } | null>((done) => (finish = done))
+	);
+	const shared = shareSources(read);
+	const before = shared.read();
+	shared.expire();
+	finish({ items: [], runs: [], machines: [] });
+	await before;
+	void shared.read();
+	expect(read).toHaveBeenCalledTimes(2);
+});
 
 test('a Tracker that cannot be read is said so by every operation', async () => {
 	const reads = createHomeReads((async () => {
@@ -140,19 +202,51 @@ test('a personal item is listed under reminders only', async () => {
 	expect(await ask('homeTaskDetail', { itemId: 'mine' })).toMatchObject({ task: null });
 });
 
-test('the board is the one Home shows, and the Hub can read all of it', async () => {
-	const { ask, fetcher } = mac(
-		[task('old', { status: 'done', updated_at: '2026-11-01T00:00:00.000Z' })],
-		true
-	);
+const columnIds = ['progress', 'blocked', 'done'] as const;
+test('the columns hold what Home shows, with the true number and the newest cards first', async () => {
+	const old = task('old', { status: 'done', updated_at: '2026-11-01T00:00:00.000Z' });
+	const { ask, fetcher } = mac([old], true);
 	const board = payload.parseTasksBoard(await ask('homeTasksBoard'));
 	const home = buildHomeLiveOverview(await readTrackerSources(fetcher, true), now).board;
-	expect(board?.cards).toEqual(JSON.parse(JSON.stringify(home?.cards)));
-	expect(board).toMatchObject({ total: home?.cards.length, unreadable: 0 });
-	expect(new Set(board?.cards.map((card) => card.column))).toEqual(
-		new Set(['todo', 'progress', 'blocked', 'done'])
+	expect(board?.unreadable).toBe(0);
+	expect(board?.columns.map(({ column }) => column)).toEqual(columnIds);
+	for (const { column, cards, total, offset } of board?.columns ?? []) {
+		const ids = home?.cards.filter((card) => card.column === column).map((card) => card.row.itemId);
+		expect(ids?.length).toBeGreaterThan(0);
+		expect(offset).toBe(0);
+		expect(total).toBe(ids?.length);
+		expect(cards).toHaveLength(Math.min(20, total));
+		expect(ids).toEqual(expect.arrayContaining(cards.map((card) => card.row.itemId)));
+		const times = cards.map((card) => card.row.updatedAt);
+		expect(times).toEqual([...times].sort().reverse());
+	}
+	expect(board?.notStarted).toBe(home?.cards.filter((card) => card.column === 'todo').length);
+	expect(JSON.stringify(board)).not.toContain('Invented old');
+});
+
+test('more of one column follows on from the first cards, without gaps or repeats', async () => {
+	const done = Array.from({ length: 65 }, (_, index) =>
+		task(`done${index}`, { status: 'done', updated_at: new Date(now - index * 1000).toISOString() })
 	);
-	expect(board?.cards.some((card) => card.row.itemId === 'old')).toBe(false);
+	const { ask } = mac([...done, task('waiting')]);
+	const first = payload.parseTasksBoard(await ask('homeTasksBoard'));
+	const start = first?.columns.find(({ column }) => column === 'done');
+	const page = { column: 'done', offset: 20, limit: 50 };
+	const more = payload.parseTasksBoard(await ask('homeTasksBoard', page));
+	expect(more?.columns).toMatchObject([{ column: 'done', offset: 20, total: 65 }]);
+	const ids = [start, more?.columns[0]].flatMap((part) =>
+		part?.cards.map((card) => card.row.itemId)
+	);
+	expect(ids).toEqual(done.map(({ id }) => id));
+	const todo = await ask('homeTasksBoard', { column: 'todo', offset: 0, limit: 20 });
+	expect(todo).toMatchObject({ notStarted: 1, columns: [{ total: 1, cards: [{}] }] });
+	for (const wrong of [
+		{ column: 'done' },
+		{ ...page, limit: 51 },
+		{ ...page, offset: -1 },
+		{ ...page, column: 'x' }
+	])
+		await expect(ask('homeTasksBoard', wrong)).rejects.toMatchObject({ code: 'invalid-message' });
 });
 
 test('a task is read with its newest notes and its open question', async () => {
@@ -250,8 +344,12 @@ test('plans come with their steps and counts, without their documents', async ()
 });
 
 test('a row this Hub cannot read is counted and the others stay', async () => {
-	const answer = await mac([task('seen'), task('other')]).ask('homeTasksBoard');
-	answer.cards[0].column = 'somewhere-new';
-	expect(payload.parseTasksBoard(answer)).toMatchObject({ total: 2, unreadable: 1, cards: [{}] });
+	const blocked = { status: 'blocked' };
+	const { ask } = mac([task('seen', blocked), task('other', blocked)]);
+	const answer = await ask('homeTasksBoard');
+	answer.columns[1].cards[0].row.state = 'somewhere-new';
+	const board = payload.parseTasksBoard(answer);
+	expect(board).toMatchObject({ unreadable: 1 });
+	expect(board?.columns[1]).toMatchObject({ column: 'blocked', total: 2, cards: [{}] });
 	expect(() => payload.parseTasksBoard({ version: 1, status: 'ready' })).toThrow();
 });

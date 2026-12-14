@@ -6,6 +6,10 @@ export const TRACKER_TIMEOUT_MS = 1500;
 /** The only tracker reads the overview may issue. Each is a fixed GET path on the local API. */
 export const TRACKER_GET_URLS = {
 	items: `${TRACKER_ORIGIN}/items?status=all&limit=-1`,
+	/** Open flags only. The full list is tens of megabytes, mostly old notes. */
+	flagged: `${TRACKER_ORIGIN}/items?flagged=1&limit=-1`,
+	plans: `${TRACKER_ORIGIN}/items?kind=plan&status=all&limit=-1`,
+	chiefChat: `${TRACKER_ORIGIN}/items?kind=plan&agent=cos&status=all&limit=-1`,
 	homeRuns: `${TRACKER_ORIGIN}/runs?limit=500&include_active=1`,
 	runs: `${TRACKER_ORIGIN}/runs?limit=500`,
 	machines: `${TRACKER_ORIGIN}/machines`,
@@ -13,6 +17,17 @@ export const TRACKER_GET_URLS = {
 	quotaUsage: `${TRACKER_ORIGIN}/quota-usage`,
 	providerPreference: `${TRACKER_ORIGIN}/autolaunch/preference`
 } as const;
+
+/** @pure The address of one item's own steps, or null for text that is no item id. */
+export function trackerStepsUrl(id: string): string | null {
+	const query = `parent=${id}&status=all&limit=-1`;
+	return trackerItemUrl(id) && `${TRACKER_ORIGIN}/items?${query}`;
+}
+
+/** @pure One item's own address, or null for text that is no item id. */
+export function trackerItemUrl(id: string): string | null {
+	return /^[a-z0-9-]{1,200}$/i.test(id) ? `${TRACKER_ORIGIN}/items/${id}` : null;
+}
 
 export const ITEM_STATUSES: ReadonlySet<string> = new Set([
 	'open',

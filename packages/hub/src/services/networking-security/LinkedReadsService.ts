@@ -1,6 +1,7 @@
 // @harness-uid u_rewihhv273
 import type {
 	HomeReadStamp,
+	HomeTasksPage,
 	LinkedOpenAsks,
 	LinkedRead
 } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
@@ -49,9 +50,10 @@ export class LinkedReadsService {
 		});
 	}
 
-	/** Every task by column. */
-	tasksBoard() {
-		return this.freshest({ method: 'homeTasksBoard', parse: payload.parseTasksBoard });
+	/** The first 20 cards of each column with its true total, or the part of one column named. */
+	tasksBoard(page?: HomeTasksPage) {
+		const fields = page;
+		return this.freshest({ method: 'homeTasksBoard', parse: payload.parseTasksBoard, fields });
 	}
 
 	/** One task; `task` is null when there is none the Hub may show. */
@@ -113,7 +115,7 @@ export class LinkedReadsService {
 		request: LinkedRequest<T>,
 		seen?: (hostId: string, value: T, first: boolean) => void
 	): Promise<LinkedRead<T>> {
-		return this.shared(`${request.method} ${request.fields?.itemId ?? ''}`, async () => {
+		return this.shared(request.method + JSON.stringify(request.fields ?? null), async () => {
 			const result = await this.computers.read(request);
 			if (result.state !== 'ready') return result;
 			const { linked, answers } = result;

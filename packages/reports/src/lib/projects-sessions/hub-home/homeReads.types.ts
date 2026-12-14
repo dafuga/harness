@@ -1,5 +1,5 @@
 // @harness-uid u_ih25ghqa4z
-import type { HomeBoardCard, HomeBoardNote } from './homeBoard.types';
+import type { HomeBoardCard, HomeBoardColumn, HomeBoardNote } from './homeBoard.types';
 import type { HomeAgent, HomeMessage, HomeOpenAsk, HomePlan, HomeReminder } from './hubHome.types';
 
 /** What a linked computer answers when asked for its open questions only. */
@@ -40,10 +40,27 @@ export interface HomeReadStamp {
 	changedAt: string;
 }
 
-/** Every task by column, most urgent first. `total` also counts cards a very long board leaves out. */
-export interface HomeTasksBoardRead extends HomeReadStamp {
+/** Part of one column, newest change first. `total` counts the whole column. */
+export interface HomeTasksColumn {
+	column: HomeBoardColumn;
 	cards: HomeBoardCard[];
+	offset: number;
 	total: number;
+}
+
+/** Which part of which column to read. Without it, the start of each column is read. */
+export interface HomeTasksPage {
+	column: HomeBoardColumn;
+	offset: number;
+	/** At most 50. */
+	limit: number;
+}
+
+/** Blocked, in progress and done of the last seven days; or the one column that was asked for. */
+export interface HomeTasksBoardRead extends HomeReadStamp {
+	columns: HomeTasksColumn[];
+	/** Tasks that have not started. They are counted, not listed, unless `todo` is asked for. */
+	notStarted: number;
 }
 
 /** One task. `notes` are the newest first, at most 20, without automated ones. */

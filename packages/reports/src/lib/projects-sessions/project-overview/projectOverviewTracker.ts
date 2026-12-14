@@ -12,6 +12,8 @@ import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
 import {
 	TRACKER_GET_URLS,
+	trackerItemUrl,
+	trackerStepsUrl,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
 	trackerMachineAgentsSchema,
@@ -51,12 +53,51 @@ export async function readTrackerSources(
 	};
 }
 
-/** The items alone, with their Home fields, for a read that needs neither runs nor computers. */
-export async function readTrackerItems(
-	fetcher: typeof fetch
+/** One short fixed list of items with their Home fields, instead of every item there is. */
+export async function readTrackerList(
+	fetcher: typeof fetch,
+	list: 'flagged' | 'plans' | 'chiefChat'
 ): Promise<Tracker.TrackerItemRecord[]> {
-	const items = await getTrackerJson(fetcher, TRACKER_GET_URLS.items, homeTrackerReadMs);
+	return readItems(fetcher, TRACKER_GET_URLS[list]);
+}
+
+/** The steps of one plan. None for text that is no item id. */
+export async function readTrackerSteps(
+	fetcher: typeof fetch,
+	planId: string
+): Promise<Tracker.TrackerItemRecord[]> {
+	const url = trackerStepsUrl(planId);
+	return url ? readItems(fetcher, url) : [];
+}
+
+async function readItems(fetcher: typeof fetch, url: string) {
+	const items = await getTrackerJson(fetcher, url, homeTrackerReadMs);
 	return asList(items, 'items').map((item) => parseItem(item, true));
+}
+
+/** One item with its Home fields. Null for text that is no id, or only the start of one. */
+export async function readTrackerItem(
+	fetcher: typeof fetch,
+	id: string
+): Promise<Tracker.TrackerItemRecord | null> {
+	const url = trackerItemUrl(id);
+	if (!url) return null;
+	const item = parseItem(await getTrackerJson(fetcher, url, homeTrackerReadMs), true);
+	return item.id === id ? item : null;
+}
+
+/** The runs and computers alone, for work whose items are already known. */
+export async function readTrackerActivity(
+	fetcher: typeof fetch
+): Promise<Pick<Tracker.TrackerSources, 'runs' | 'machines'>> {
+	const [runs, machines] = await Promise.all([
+		getTrackerJson(fetcher, TRACKER_GET_URLS.homeRuns, homeTrackerReadMs),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, homeTrackerReadMs)
+	]);
+	return {
+		runs: asList(runs, 'runs').map((run) => parseRun(run, true)),
+		machines: asList(machines, 'machines').map((machine) => parseMachine(machine, true))
+	};
 }
 
 function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {

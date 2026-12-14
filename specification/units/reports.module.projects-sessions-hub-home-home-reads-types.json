@@ -8,15 +8,8 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts"
-		],
-		"symbols": [
-			"HomeOpenAsksRead",
-			"LinkedOpenAsks",
-			"LinkedRead",
-			"HomeReadResult"
-		]
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts"],
+		"symbols": ["HomeOpenAsksRead", "LinkedOpenAsks", "LinkedRead", "HomeReadResult"]
 	},
 	"contract": {
 		"origin": "declared",

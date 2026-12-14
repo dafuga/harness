@@ -62,14 +62,12 @@
 			{
 				"name": "homeOpenAsksRead.items",
 				"type": "TrackerItemRecord[]",
-				"required": true,
-				"description": "Items that may be displayed."
+				"required": true
 			},
 			{
 				"name": "homeOpenAsksRead.now",
 				"type": "number",
-				"required": true,
-				"description": "The reading time in milliseconds."
+				"required": true
 			},
 			{
 				"name": "askChatAgents.agents",
@@ -130,8 +128,7 @@
 			},
 			{
 				"name": "homeOpenAsksRead",
-				"type": "HomeOpenAsksRead",
-				"description": "At most 100 questions, the count of all of them and the reading time."
+				"type": "HomeOpenAsksRead"
 			},
 			{
 				"name": "askChatAgents",
@@ -254,21 +251,18 @@
 					{
 						"name": "homeOpenAsksRead.items",
 						"type": "TrackerItemRecord[]",
-						"required": true,
-						"description": "Items that may be displayed."
+						"required": true
 					},
 					{
 						"name": "homeOpenAsksRead.now",
 						"type": "number",
-						"required": true,
-						"description": "The reading time in milliseconds."
+						"required": true
 					}
 				],
 				"outputs": [
 					{
 						"name": "homeOpenAsksRead",
-						"type": "HomeOpenAsksRead",
-						"description": "At most 100 questions, the count of all of them and the reading time."
+						"type": "HomeOpenAsksRead"
 					}
 				],
 				"errors": [],

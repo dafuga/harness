@@ -14,7 +14,8 @@
 		],
 		"symbols": [
 			"readTrackerSources",
-			"readTrackerItems",
+			"readFlaggedItems",
+			"readTrackerItem",
 			"TrackerItemStatus",
 			"TrackerNote",
 			"TrackerItemRecord",
@@ -42,9 +43,22 @@
 				"default": false
 			},
 			{
-				"name": "readTrackerItems.fetcher",
+				"name": "readFlaggedItems.fetcher",
 				"type": "typeof fetch",
-				"required": true
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerItem.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerItem.id",
+				"type": "string",
+				"required": true,
+				"description": "The exact item id; the start of one finds nothing."
 			}
 		],
 		"outputs": [
@@ -96,18 +110,46 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "readTrackerItems",
+				"name": "readFlaggedItems",
 				"inputs": [
 					{
-						"name": "readTrackerItems.fetcher",
+						"name": "readFlaggedItems.fetcher",
 						"type": "typeof fetch",
-						"required": true
+						"required": true,
+						"description": "Reads the local Tracker."
 					}
 				],
 				"outputs": [
 					{
-						"name": "readTrackerItems",
-						"type": "Promise<Tracker.TrackerItemRecord[]>"
+						"name": "readFlaggedItems",
+						"type": "Promise<Tracker.TrackerItemRecord[]>",
+						"description": "The validated flagged items. Rejects when the Tracker cannot be read or answers with malformed data."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerItem",
+				"inputs": [
+					{
+						"name": "readTrackerItem.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerItem.id",
+						"type": "string",
+						"required": true,
+						"description": "The exact item id; the start of one finds nothing."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerItem",
+						"type": "Promise<Tracker.TrackerItemRecord | null>",
+						"description": "The validated item, or null when the text is no exact id. Rejects when the Tracker cannot be read."
 					}
 				],
 				"errors": [],

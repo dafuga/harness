@@ -1,5 +1,8 @@
 // @harness-uid u_rewihhv273
-import type { LinkedRead } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
+import type {
+	HomeTasksPage,
+	LinkedRead
+} from '$reports/lib/projects-sessions/hub-home/homeReads.types';
 import type { RemoteMethod } from '../../../../remote/src/index';
 import type { BrowserComputerService } from './BrowserComputerService';
 
@@ -9,7 +12,7 @@ export type Connect = (hostId: string) => BrowserComputerService;
 export interface LinkedRequest<T> {
 	method: RemoteMethod;
 	parse: (value: unknown) => T | null;
-	fields?: { itemId: string };
+	fields?: { itemId: string } | HomeTasksPage;
 }
 
 /** What one computer answered: its data, or why there is none. */

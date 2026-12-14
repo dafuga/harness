@@ -11,9 +11,7 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts"
 		],
-		"symbols": [
-			"createHomeReads"
-		]
+		"symbols": ["createHomeReads"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -87,7 +85,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-read-shown-items",
+			"unit": "reports.module.projects-sessions-hub-home-read-shown-flagged",
 			"via": "import",
 			"origin": "derived"
 		}

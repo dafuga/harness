@@ -1,33 +1,29 @@
 {
 	"schemaVersion": 1,
-	"id": "reports.module.projects-sessions-hub-home-read-shown-items",
+	"id": "reports.module.projects-sessions-hub-home-read-shown-flagged",
 	"uid": "u_by4nz37ul2",
 	"kind": "module",
-	"title": "readShownItems",
-	"responsibility": "Reads the Tracker items the Hub may show, leaving out deleted, sensitive, ignored and personal ones.",
+	"title": "readShownFlagged",
+	"responsibility": "Reads the Tracker items with an open flag that the Hub may show, leaving out deleted, sensitive, ignored and personal ones.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/readShownItems.ts"
-		],
-		"symbols": [
-			"readShownItems"
-		]
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts"],
+		"symbols": ["readShownFlagged"]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
-				"name": "readShownItems.fetcher",
+				"name": "readShownFlagged.fetcher",
 				"type": "typeof fetch",
 				"required": true,
-				"description": "Reads the local Tracker’s fixed item address."
+				"description": "Reads the local Tracker’s fixed address for open flags."
 			}
 		],
 		"outputs": [
 			{
-				"name": "readShownItems",
+				"name": "readShownFlagged",
 				"type": "Promise<TrackerItemRecord[] | null>",
 				"description": "The displayable items, or null when the Tracker could not be read."
 			}
@@ -36,18 +32,18 @@
 		"errorStatus": "declared",
 		"operations": [
 			{
-				"name": "readShownItems",
+				"name": "readShownFlagged",
 				"inputs": [
 					{
-						"name": "readShownItems.fetcher",
+						"name": "readShownFlagged.fetcher",
 						"type": "typeof fetch",
 						"required": true,
-						"description": "Reads the local Tracker’s fixed item address."
+						"description": "Reads the local Tracker’s fixed address for open flags."
 					}
 				],
 				"outputs": [
 					{
-						"name": "readShownItems",
+						"name": "readShownFlagged",
 						"type": "Promise<TrackerItemRecord[] | null>",
 						"description": "The displayable items, or null when the Tracker could not be read."
 					}
@@ -77,11 +73,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownItems.ts",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownItems.ts"
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts"
 			}
 		]
 	},

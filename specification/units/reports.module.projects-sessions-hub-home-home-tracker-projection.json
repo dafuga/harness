@@ -8,14 +8,8 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": [
-			"packages/reports/src/lib/projects-sessions/hub-home/homeTrackerProjection.ts"
-		],
-		"symbols": [
-			"noProviders",
-			"visibleTrackerItems",
-			"buildHomeSnapshot"
-		]
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeTrackerProjection.ts"],
+		"symbols": ["noProviders", "visibleTrackerItems", "buildHomeSnapshot"]
 	},
 	"contract": {
 		"origin": "derived",
