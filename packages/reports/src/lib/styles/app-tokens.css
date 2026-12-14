@@ -22,6 +22,10 @@
 	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
 	--hx-color-primary-contrast: var(--hx-color-background);
 	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-primary-gold: #f3c33b;
+	--hx-color-primary-gold-ink: #0d1a26;
+	--hx-color-primary-gold-line: #d4a82a;
+	--hx-color-primary-gold-hover: #e8b72e;
 	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
 	--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
 	--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));

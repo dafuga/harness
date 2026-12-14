@@ -22,6 +22,7 @@ import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
 import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
+import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
 import { boundElementDataIssues } from './uiWiringBoundElement';
@@ -227,6 +228,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 					!draft && Array.isArray(input['prepared-targets'])
 						? await uiModuleCheckIssues(input['prepared-targets'], output['ui-part-code'])
 						: [];
+				const colorIssues = !draft ? uiColorTokenIssues(root, output['ui-part-code']) : [];
 				const unchangedIssues = reusedList.length ? verifyReusedUnchanged(root, reusedList) : [];
 				const issues = [
 					...verifyUi(
@@ -237,6 +239,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 						reusedPaths
 					),
 					...moduleIssues,
+					...colorIssues,
 					...apiIssues,
 					...fieldIssues,
 					...unchangedIssues
