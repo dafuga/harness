@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { LandingDecision } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue.types';
 import { assertPull, sameCheckout } from './trackerLandingRemoteCheck';
-import { ensureLandingChecked } from './trackerLandingCheck';
+import { ensureLandingChecked, requireFactoryChecks } from './trackerLandingCheck';
 
 /** Prepare and verify outside the exclusive merge slot; hold the hub slot only for final merge. */
 export async function trackerLandPull(
@@ -95,7 +95,7 @@ async function executeMerge(
 
 async function prepareLanding(
 	original: Checkout,
-	{ id, pr, direct }: LandingTarget,
+	{ id, pr, direct, attachFactoryReceipt }: LandingTarget,
 	{ common, queue, git }: { common: CommonTicket; queue: LandingPort; git: LandingGit }
 ) {
 	const baseBranch = await git.defaultBranch();
@@ -105,13 +105,18 @@ async function prepareLanding(
 	const base = await git.base(baseBranch);
 	const head = await git.rebase(base, original.sha, baseBranch);
 	await git.publish(original.branch, original.sha, head);
-	const factoryChanges = await git.factoryChanges(base, head);
-	if (!direct) await ensureLandingChecked(common, { id, head, base, factoryChanges }, queue, git);
-	else if (factoryChanges) await git.checkFactories(base, head);
+	const factories = await git.factoryChanges(base, head);
+	const tree = await git.tree(head);
+	let checks: string[] = [];
+	if (!direct)
+		checks = await ensureLandingChecked(common, { id, head, base, tree, factories }, queue, git);
+	else if (factories.length)
+		checks = requireFactoryChecks(factories, await git.checkFactories(base, head));
 	const checked = await git.checkout();
 	if (!sameCheckout(checked, { ...original, sha: head }) || (await git.base(baseBranch)) !== base)
 		throw new ExpectedCliError(`Checked candidate or ${baseBranch} moved during focused checks`);
 	assertPull(await git.pull(original.repo, pr), { ...original, sha: head }, baseBranch);
+	if (checks.length) await attachFactoryReceipt?.({ base, head, tree, checks });
 	return { base, head, baseBranch };
 }
 

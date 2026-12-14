@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"revision": "52b47b869fa61f4f9690a07668e95041a85981d1",
+	"bugClass": {
+		"id": "factory-check-receipt-authorization",
+		"title": "Factory checks accept unrelated or unbound evidence",
+		"cause": "Factory-changing authorization accepts a check receipt or successful command without proving that the evidence covers the intended factory and revision. This can occur when receipt validation is skipped, candidate receipts are not matched to the target, or direct command success bypasses required factory checks.",
+		"criteria": "Classify another site when a factory-changing authorization path can succeed using a check receipt for a different factory, a receipt not bound to the intended revision, or a direct command exit without validating the target and revision. Each is sufficient independently. Consider sibling authorization paths only; do not classify ordinary test execution without an authorization decision.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "factoryLiveChecked",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "verifyCheckReceipt",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "candidateTestFactoryChecks",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "hasCandidateReceipt",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "requireFactoryChecks",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "checkFactories",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "verifyCheckReceipt",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "checkFactories",
+				"weight": 5
+			},
+			{
+				"kind": "call",
+				"value": "hasCandidateReceipt",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "requireFactoryChecks",
+				"weight": 4
+			},
+			{
+				"kind": "call",
+				"value": "execSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "spawnSync",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "status",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"factory",
+			"receipt",
+			"revision",
+			"candidate",
+			"authorization",
+			"check"
+		],
+		"pathHints": [
+			{
+				"contains": "src/commands/",
+				"weight": 4
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": 4
+			},
+			{
+				"contains": "src/cli/",
+				"weight": 3
+			},
+			{
+				"contains": "src/services/",
+				"weight": 2
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 2
+			},
+			{
+				"contains": "specification/evidence/",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/units/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/scenarios/",
+				"weight": -2
+			},
+			{
+				"contains": "packages/remote/",
+				"weight": -1
+			}
+		]
+	}
+}

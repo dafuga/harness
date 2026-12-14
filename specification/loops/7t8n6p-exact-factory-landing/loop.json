@@ -1,0 +1,69 @@
+{
+	"name": "7t8n6p-exact-factory-landing",
+	"goal": "Require a passing TestFactory receipt for every new or changed factory on the exact Tracker landing candidate",
+	"createdAt": "2026-12-14T12:17:15.805Z",
+	"updatedAt": "2026-12-14T12:37:41.603Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-14T12:18:09.620Z",
+			"evidence": "Managed landing needs per-factory exact-tree results before merge authorization on both lanes, including versions changed only in approved plans."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-14T12:18:47.304Z",
+			"evidence": "Landing queue and routing matrices lacked incomplete, wrong-factory and stale gate output. Shared-check planning matrix only touched designs and built steps; it omitted plan-only updates."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-14T12:33:08.946Z",
+			"evidence": "At febb749261 both landing lanes accepted incomplete factory results, direct checks accepted stale proof, and plan-only changes escaped selection."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-14T12:33:45.348Z",
+			"evidence": "The gate checks every factory name against the candidate receipt and validates the direct result revision."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-14T12:34:21.534Z",
+			"evidence": "The unchanged regression suite passed 17 of 17 with the same sanitized environment at 6a43d694a2."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "complete",
+			"completedAt": "2026-12-14T12:37:41.603Z",
+			"evidence": "siblings-b4436cf0-9635-4ba2-96de-d77459108396.json"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

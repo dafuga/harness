@@ -1,6 +1,7 @@
 // @harness-uid u_r7qgepnoax
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { randomUUID } from 'node:crypto';
+import { factoryCheckId } from '../../../../scripts/shared-checks/checkTestFactory';
 import {
 	assertSharedCheckScript,
 	e2eRequiredHost,
@@ -52,27 +53,26 @@ export async function runLandingCheck(
 
 export async function ensureLandingChecked(
 	common: CommonTicket,
-	target: { id: string; head: string; base: string; factoryChanges: boolean },
+	target: { id: string; head: string; base: string; tree: string; factories: string[] },
 	queue: LandingPort,
 	git: LandingGit
-) {
-	const tree = await git.tree(target.head);
-	if (!target.factoryChanges) {
+): Promise<string[]> {
+	const { tree, factories } = target;
+	if (!factories.length) {
 		const existing = await queue({ ...common, action: 'lookup-receipt', base: target.base, tree });
 		if (
 			existing.allowed &&
 			existing.receipt?.base === target.base &&
 			existing.receipt.tree === tree
 		)
-			return;
+			return [];
 	}
 	const checked: CheckedReceipt = (await git.check(target.id, target.head, target.base)) ?? {
 		tree,
 		mode: 'focused',
 		checkCount: 1
 	};
-	if (target.factoryChanges && !checked.factoryLiveChecked)
-		await git.checkFactories(target.base, target.head);
+	const checks = requireFactoryChecks(factories, checked.factoryChecks ?? []);
 	await queue({
 		...common,
 		action: 'record-receipt',
@@ -82,6 +82,17 @@ export async function ensureLandingChecked(
 		mode: checked.mode,
 		checkCount: checked.checkCount
 	}).catch(() => {});
+	return checks;
+}
+
+export function requireFactoryChecks(factories: string[], observed: string[]): string[] {
+	const ids = new Set(observed);
+	const missing = factories.filter((factory) => !ids.has(factoryCheckId(factory, 'mock')));
+	if (missing.length)
+		throw new ExpectedCliError(`Passing TestFactory receipt required for ${missing.join(', ')}`);
+	return factories.flatMap((factory) =>
+		[factoryCheckId(factory, 'mock'), factoryCheckId(factory, 'live')].filter((id) => ids.has(id))
+	);
 }
 
 async function checkOnHost(

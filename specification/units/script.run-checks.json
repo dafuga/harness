@@ -143,6 +143,8 @@
 			"DEFAULT_TEST_FACTORY_BUDGET_USD",
 			"changedFactories",
 			"factoriesFromGitDiff",
+			"factoryCheckId",
+			"isTestFactoryCheck",
 			"testFactoryChecks",
 			"candidateTestFactoryChecks",
 			"validateTargetFactoryFile",
@@ -196,7 +198,10 @@
 				"required": true,
 				"description": "The step names to process in the supplied order; each is run sequentially and processing stops at the first nonzero result. An empty list returns 0 without invoking run.",
 				"examples": [
-					["typecheck", "lint"]
+					[
+						"typecheck",
+						"lint"
+					]
 				]
 			},
 			{
@@ -217,7 +222,10 @@
 				"required": true,
 				"description": "The command-line arguments. A leading --part and a name in checkParts selects that part; otherwise every step in checkSteps is planned. The remaining arguments are appended to check:game only.",
 				"examples": [
-					["--part", "e2e-1"]
+					[
+						"--part",
+						"e2e-1"
+					]
 				]
 			},
 			{
@@ -780,6 +788,23 @@
 				"required": true
 			},
 			{
+				"name": "factoryCheckId.name",
+				"type": "string",
+				"required": true,
+				"description": "Name of the factory being checked."
+			},
+			{
+				"name": "factoryCheckId.mode",
+				"type": "GateMode",
+				"required": true,
+				"description": "Mock or live execution mode."
+			},
+			{
+				"name": "isTestFactoryCheck.check",
+				"type": "SharedCheck",
+				"required": true
+			},
+			{
 				"name": "testFactoryChecks.changedPaths",
 				"type": "readonly string[]",
 				"required": true
@@ -990,7 +1015,11 @@
 				"name": "runSteps",
 				"type": "Promise<number>",
 				"description": "Resolves to 0 when every supplied step succeeds, or to the first nonzero status and stops there. A thrown report callback rejects the promise.",
-				"examples": [0, 1, 2]
+				"examples": [
+					0,
+					1,
+					2
+				]
 			},
 			{
 				"name": "checkParts",
@@ -999,7 +1028,10 @@
 				"examples": [
 					{
 						"e2e-1": {
-							"steps": ["build:kernel", "test:e2e"],
+							"steps": [
+								"build:kernel",
+								"test:e2e"
+							],
 							"vitestShard": "1/2"
 						}
 					}
@@ -1011,7 +1043,10 @@
 				"description": "The steps to run in order, and a function giving the bun arguments for a step, including the test:e2e shard of a sharded part.",
 				"examples": [
 					{
-						"steps": ["build:kernel", "test:e2e"]
+						"steps": [
+							"build:kernel",
+							"test:e2e"
+						]
 					}
 				]
 			}
@@ -1057,7 +1092,10 @@
 						"required": true,
 						"description": "The step names to process in the supplied order; each is run sequentially and processing stops at the first nonzero result. An empty list returns 0 without invoking run.",
 						"examples": [
-							["typecheck", "lint"]
+							[
+								"typecheck",
+								"lint"
+							]
 						]
 					},
 					{
@@ -1078,7 +1116,11 @@
 						"name": "runSteps",
 						"type": "Promise<number>",
 						"description": "Resolves to 0 when every supplied step succeeds, or to the first nonzero status and stops there. A thrown report callback rejects the promise.",
-						"examples": [0, 1, 2]
+						"examples": [
+							0,
+							1,
+							2
+						]
 					}
 				],
 				"errors": [
@@ -1099,7 +1141,10 @@
 						"required": true,
 						"description": "The command-line arguments. A leading --part and a name in checkParts selects that part; otherwise every step in checkSteps is planned. The remaining arguments are appended to check:game only.",
 						"examples": [
-							["--part", "e2e-1"]
+							[
+								"--part",
+								"e2e-1"
+							]
 						]
 					}
 				],
@@ -1110,7 +1155,10 @@
 						"description": "The steps to run in order, and a function giving the bun arguments for a step, including the test:e2e shard of a sharded part.",
 						"examples": [
 							{
-								"steps": ["build:kernel", "test:e2e"]
+								"steps": [
+									"build:kernel",
+									"test:e2e"
+								]
 							}
 						]
 					}
@@ -2512,6 +2560,50 @@
 					{
 						"name": "factoriesFromGitDiff",
 						"type": "string[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "factoryCheckId",
+				"inputs": [
+					{
+						"name": "factoryCheckId.name",
+						"type": "string",
+						"required": true,
+						"description": "Name of the factory being checked."
+					},
+					{
+						"name": "factoryCheckId.mode",
+						"type": "GateMode",
+						"required": true,
+						"description": "Mock or live execution mode."
+					}
+				],
+				"outputs": [
+					{
+						"name": "factoryCheckId",
+						"type": "string",
+						"description": "The TestFactory check ID used to match a factory and mode to its result."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "isTestFactoryCheck",
+				"inputs": [
+					{
+						"name": "isTestFactoryCheck.check",
+						"type": "SharedCheck",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isTestFactoryCheck",
+						"type": "boolean"
 					}
 				],
 				"errors": [],

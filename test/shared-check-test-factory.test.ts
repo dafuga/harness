@@ -55,7 +55,7 @@ function initFactoryFixtureRepo(): { repo: string; base: string } {
 	git(repo, 'config', 'user.email', 'test@harness.local');
 	git(repo, 'config', 'user.name', 'Test');
 	const units =
-		'{"schemaVersion":1,"workspaces":[{"name":"","root":"."}],"tests":["test/"],"global":[],"ignored":["designs/factories/","output/built-factories/"],"references":[]}';
+		'{"schemaVersion":1,"workspaces":[{"name":"","root":"."}],"tests":["test/"],"global":[],"ignored":["designs/factories/","output/build-plans/factories/","output/built-factories/"],"references":[]}';
 	writeFile(repo, 'package.json', '{"name":"fixture","type":"module"}');
 	writeFile(repo, 'harness.units.json', units);
 	writeFile(repo, 'designs/factories/TestFactory/factory.json', '{"name":"TestFactory"}');
@@ -80,11 +80,11 @@ describe('changedFactories and testFactoryChecks', () => {
 		'designs/factories/UIPlanFactory/factory.json'
 	]);
 
-	test('detects changed factories under designs/factories and output/built-factories', () => {
+	test('detects changes to factory designs, approved plans and built steps', () => {
 		const changed = [
 			'designs/factories/DesignFactory/factory.json',
 			'output/built-factories/DesignFactory/steps/read-brief/read-brief.ts',
-			'designs/factories/UIPlanFactory/prompts/plan.md',
+			'output/build-plans/factories/UIPlanFactory/plan.json',
 			'designs/factories/DeletedFactory/factory.json',
 			'src/cli/index.ts'
 		];
@@ -109,7 +109,7 @@ describe('changedFactories and testFactoryChecks', () => {
 test('checkPlan adds TestFactory checks for factory commits and omits them for non-factory commits', async () => {
 	const { repo, base } = initFactoryFixtureRepo();
 	vi.stubEnv('GITHUB_ACTIONS', undefined);
-	vi.stubEnv('HARNESS_TEST_FACTORY_MODEL', 'claude-haiku-5-5:max');
+	vi.stubEnv('HARNESS_TEST_FACTORY_MODEL', 'gpt-6-luna');
 	try {
 		writeFile(repo, 'src/value.ts', 'export const value = 2;\n');
 		git(repo, 'add', '.');
@@ -121,7 +121,7 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 		);
 		expect(p1.checks.some((c) => c.id.startsWith('test-factory:'))).toBe(false);
 
-		writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":2}');
+		writeFile(repo, 'output/build-plans/factories/DemoFactory/plan.json', '{"steps":[]}');
 		git(repo, 'add', '.');
 		git(repo, 'commit', '-qm', 'factory-change');
 		const c2 = git(repo, 'rev-parse', 'HEAD');
@@ -134,7 +134,7 @@ test('checkPlan adds TestFactory checks for factory commits and omits them for n
 			for (const id of ['mock', 'live'])
 				expect(ids, mode).toContain('test-factory:DemoFactory:' + id);
 			const live = plan.checks.find((check) => check.id.endsWith(':live'));
-			expect(live?.command).toContain('claude-haiku-5-5:max');
+			expect(live?.command).toContain('gpt-6-luna');
 		}
 		expect(factoriesFromGitDiff(repo, c1, c2)).toEqual(['DemoFactory']);
 	} finally {

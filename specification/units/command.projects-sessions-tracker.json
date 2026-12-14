@@ -139,9 +139,13 @@
 			"Checkout",
 			"LandingGit",
 			"CommonTicket",
+			"LandingTarget",
+			"FactoryLandingReceipt",
 			"PullSummary",
 			"CheckedReceipt",
 			"runLandingCheck",
+			"ensureLandingChecked",
+			"requireFactoryChecks",
 			"describeCommandFailure",
 			"trackerLandingGit",
 			"RemoteCheckTarget",
@@ -151,6 +155,7 @@
 			"CommandResult",
 			"LandingCheckRunner",
 			"verifyCheckReceipt",
+			"verifyFactoryCheckReceipt",
 			"e2eRequiredHost",
 			"remoteCheckInvocation",
 			"remoteCancelInvocation",
@@ -630,7 +635,8 @@
 			{
 				"name": "trackerLandPull.target",
 				"type": "{ id: string; pr: number }",
-				"required": true
+				"required": true,
+				"description": "Tracker item, pull request number, landing lane and receipt attachment for this candidate."
 			},
 			{
 				"name": "trackerLandPull.queue",
@@ -678,6 +684,42 @@
 				"required": false
 			},
 			{
+				"name": "ensureLandingChecked.common",
+				"type": "CommonTicket",
+				"required": true,
+				"description": "The repository, Tracker item, pull request and landing ticket."
+			},
+			{
+				"name": "ensureLandingChecked.target",
+				"type": "{ id: string; head: string; base: string; tree: string; factories: string[] }",
+				"required": true,
+				"description": "The item, exact head, base and tree, and factory names discovered between those commits."
+			},
+			{
+				"name": "ensureLandingChecked.queue",
+				"type": "LandingPort",
+				"required": true,
+				"description": "Tracker authority used to look up or record shared check results."
+			},
+			{
+				"name": "ensureLandingChecked.git",
+				"type": "LandingGit",
+				"required": true,
+				"description": "The runner that obtains the shared check result for the exact candidate."
+			},
+			{
+				"name": "requireFactoryChecks.factories",
+				"type": "string[]",
+				"required": true,
+				"description": "Names of the new or changed factories in the candidate tree."
+			},
+			{
+				"name": "requireFactoryChecks.observed",
+				"type": "string[]",
+				"required": true,
+				"description": "Successful TestFactory check IDs from the verified landing receipt."
+			},
+			{
 				"name": "describeCommandFailure.error",
 				"type": "CommandFailureInput",
 				"required": true
@@ -716,6 +758,30 @@
 				"name": "verifyCheckReceipt.expectedTree",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "verifyFactoryCheckReceipt.output",
+				"type": "string",
+				"required": true,
+				"description": "JSON emitted by the direct TestFactory run."
+			},
+			{
+				"name": "verifyFactoryCheckReceipt.base",
+				"type": "string",
+				"required": true,
+				"description": "Expected base commit of the prepared landing."
+			},
+			{
+				"name": "verifyFactoryCheckReceipt.head",
+				"type": "string",
+				"required": true,
+				"description": "Expected head commit of the prepared landing."
+			},
+			{
+				"name": "verifyFactoryCheckReceipt.tree",
+				"type": "string",
+				"required": true,
+				"description": "Expected Git tree object of the prepared landing."
 			},
 			{
 				"name": "e2eRequiredHost.stdout",
@@ -2310,7 +2376,8 @@
 					{
 						"name": "trackerLandPull.target",
 						"type": "{ id: string; pr: number }",
-						"required": true
+						"required": true,
+						"description": "Tracker item, pull request number, landing lane and receipt attachment for this candidate."
 					},
 					{
 						"name": "trackerLandPull.queue",
@@ -2409,6 +2476,82 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "ensureLandingChecked",
+				"inputs": [
+					{
+						"name": "ensureLandingChecked.common",
+						"type": "CommonTicket",
+						"required": true,
+						"description": "The repository, Tracker item, pull request and landing ticket."
+					},
+					{
+						"name": "ensureLandingChecked.target",
+						"type": "{ id: string; head: string; base: string; tree: string; factories: string[] }",
+						"required": true,
+						"description": "The item, exact head, base and tree, and factory names discovered between those commits."
+					},
+					{
+						"name": "ensureLandingChecked.queue",
+						"type": "LandingPort",
+						"required": true,
+						"description": "Tracker authority used to look up or record shared check results."
+					},
+					{
+						"name": "ensureLandingChecked.git",
+						"type": "LandingGit",
+						"required": true,
+						"description": "The runner that obtains the shared check result for the exact candidate."
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureLandingChecked",
+						"type": "Promise<string[]>",
+						"description": "Verified factory check IDs, or an empty list for a candidate without factory changes."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The shared check failed or its exact receipt omitted a required factory result."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "requireFactoryChecks",
+				"inputs": [
+					{
+						"name": "requireFactoryChecks.factories",
+						"type": "string[]",
+						"required": true,
+						"description": "Names of the new or changed factories in the candidate tree."
+					},
+					{
+						"name": "requireFactoryChecks.observed",
+						"type": "string[]",
+						"required": true,
+						"description": "Successful TestFactory check IDs from the verified landing receipt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requireFactoryChecks",
+						"type": "string[]",
+						"description": "Passing mock and any observed live check IDs for the required factories."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "A changed factory is missing a passing mock result."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
 				"name": "describeCommandFailure",
 				"inputs": [
 					{
@@ -2491,6 +2634,50 @@
 					}
 				],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "verifyFactoryCheckReceipt",
+				"inputs": [
+					{
+						"name": "verifyFactoryCheckReceipt.output",
+						"type": "string",
+						"required": true,
+						"description": "JSON emitted by the direct TestFactory run."
+					},
+					{
+						"name": "verifyFactoryCheckReceipt.base",
+						"type": "string",
+						"required": true,
+						"description": "Expected base commit of the prepared landing."
+					},
+					{
+						"name": "verifyFactoryCheckReceipt.head",
+						"type": "string",
+						"required": true,
+						"description": "Expected head commit of the prepared landing."
+					},
+					{
+						"name": "verifyFactoryCheckReceipt.tree",
+						"type": "string",
+						"required": true,
+						"description": "Expected Git tree object of the prepared landing."
+					}
+				],
+				"outputs": [
+					{
+						"name": "verifyFactoryCheckReceipt",
+						"type": "string[]",
+						"description": "Passing TestFactory check IDs bound to the exact landing revision."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The receipt is invalid or incomplete, identifies another revision, or records a paid mock call."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "e2eRequiredHost",
@@ -2972,6 +3159,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-run-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.run-checks",
 			"via": "import",
 			"origin": "derived"
 		},

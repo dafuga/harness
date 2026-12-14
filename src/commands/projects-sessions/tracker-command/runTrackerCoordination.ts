@@ -6,6 +6,7 @@ import type { TrackerNodeConfig } from '../../../services/projects-sessions/trac
 import { fetchNativeTracker } from './fetchNativeTracker';
 import { trackerLandingGit } from './trackerLandingGit';
 import { trackerLandPull, reconcileLanding } from './trackerLandPull';
+import type { FactoryLandingReceipt } from './trackerLandPull.types';
 
 export function isTrackerCoordinationCommand(verb: string) {
 	return verb === 'land' || verb === 'claim';
@@ -101,7 +102,13 @@ async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 	try {
 		console.log(
 			await (reconcile ? reconcileLanding : trackerLandPull)(
-				{ id, pr: Number(words[0]), direct },
+				{
+					id,
+					pr: Number(words[0]),
+					direct,
+					attachFactoryReceipt: (receipt) =>
+						attachFactoryReceipt(config, id, Number(words[0]), receipt)
+				},
 				(req) => send(config, 'landing', { ...req }),
 				trackerLandingGit(process.cwd(), controller.signal),
 				controller.signal
@@ -111,4 +118,19 @@ async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 		process.off('SIGINT', abort);
 		process.off('SIGTERM', abort);
 	}
+}
+
+async function attachFactoryReceipt(
+	config: TrackerNodeConfig,
+	id: string,
+	pr: number,
+	{ base, head, tree, checks }: FactoryLandingReceipt
+) {
+	const receipt = `PR #${pr} passed TestFactory at head ${head} (base ${base}, tree ${tree}). Checks: ${checks.join(', ')}`;
+	const response = await fetchNativeTracker(
+		config,
+		{ method: 'PATCH', path: '/items/' + encodeURIComponent(id), body: { append_note: receipt } },
+		config.node
+	);
+	if (!response.ok) throw new ExpectedCliError('Tracker could not attach the TestFactory receipt');
 }

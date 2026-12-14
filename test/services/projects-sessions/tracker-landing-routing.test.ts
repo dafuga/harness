@@ -10,7 +10,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
 import {
 	remoteCheckInvocation,
@@ -31,6 +31,12 @@ function routingFixture(sshReceipt: (base: string, head: string, tree: string) =
 	const repo = join(folder, 'repo');
 	const bin = join(folder, 'bin');
 	const sshLog = join(folder, 'ssh.log');
+	onTestFinished(() => {
+		vi.unstubAllEnvs();
+		rmSync(folder, { recursive: true, force: true });
+	});
+	vi.stubEnv('PATH', `${bin}:${process.env.PATH ?? ''}`);
+	vi.stubEnv('TRACKER_RUN_ID', undefined);
 	mkdirSync(repo, { recursive: true });
 	mkdirSync(bin, { recursive: true });
 	git(repo, 'init', '-q', '-b', 'main');
@@ -71,7 +77,7 @@ function routingFixture(sshReceipt: (base: string, head: string, tree: string) =
 		join(bin, 'ssh'),
 		`#!/bin/sh\nprintf '%s\\n' "$*" > '${sshLog}'\nprintf '%s\\n' '${passed}'\n`
 	);
-	return { folder, repo, bin, sshLog, base, head, tree };
+	return { repo, bin, sshLog, base, head, tree };
 }
 
 test('trackerLandingGit routes E2E-blocked focused checks to harbor-mbp-2 automatically', async () => {
@@ -85,23 +91,13 @@ test('trackerLandingGit routes E2E-blocked focused checks to harbor-mbp-2 automa
 		testedCommit: head,
 		tree
 	}));
-	const previousPath = process.env.PATH ?? '';
-	const previousRunId = process.env.TRACKER_RUN_ID;
-	process.env.PATH = `${fx.bin}:${previousPath}`;
-	delete process.env.TRACKER_RUN_ID;
-	try {
-		const landing = trackerLandingGit(fx.repo, new AbortController().signal);
-		await expect(landing.check('dx5w8d', fx.head, fx.base)).resolves.toBeDefined();
-		const sshInvocation = readFileSync(fx.sshLog, 'utf8');
-		expect(sshInvocation).toContain('BatchMode=yes');
-		expect(sshInvocation).toContain('harbor-mbp-2');
-		expect(sshInvocation).toContain(fx.head);
-		expect(sshInvocation).toContain('dx5w8d');
-	} finally {
-		process.env.PATH = previousPath;
-		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
-		rmSync(fx.folder, { recursive: true, force: true });
-	}
+	const landing = trackerLandingGit(fx.repo, new AbortController().signal);
+	await expect(landing.check('dx5w8d', fx.head, fx.base)).resolves.toBeDefined();
+	const sshInvocation = readFileSync(fx.sshLog, 'utf8');
+	expect(sshInvocation).toContain('BatchMode=yes');
+	expect(sshInvocation).toContain('harbor-mbp-2');
+	expect(sshInvocation).toContain(fx.head);
+	expect(sshInvocation).toContain('dx5w8d');
 });
 
 test('trackerLandingGit rejects routed remote receipt when tree or base does not match', async () => {
@@ -115,20 +111,36 @@ test('trackerLandingGit rejects routed remote receipt when tree or base does not
 		testedCommit: head,
 		tree: 'f'.repeat(40)
 	}));
-	const previousPath = process.env.PATH ?? '';
-	const previousRunId = process.env.TRACKER_RUN_ID;
-	process.env.PATH = `${fx.bin}:${previousPath}`;
-	delete process.env.TRACKER_RUN_ID;
-	try {
-		const landing = trackerLandingGit(fx.repo, new AbortController().signal);
-		await expect(landing.check('dx5w8d', fx.head, fx.base)).rejects.toThrow(
-			/Shared check did not verify the exact landing tree/
+	const landing = trackerLandingGit(fx.repo, new AbortController().signal);
+	await expect(landing.check('dx5w8d', fx.head, fx.base)).rejects.toThrow(
+		/Shared check did not verify the exact landing tree/
+	);
+});
+
+test('direct TestFactory evidence must be complete and match the Git candidate', async () => {
+	const fx = routingFixture(() => ({}));
+	const landing = trackerLandingGit(fx.repo, new AbortController().signal);
+	const revision = { base: fx.base, head: fx.head, tree: fx.tree };
+	const result = { factory: 'DesignFactory', mode: 'mock', passed: true, paidCalls: 0 };
+	const receipt = { revision, passed: true, results: [result] };
+	for (const response of [
+		{ ...receipt, results: [] },
+		{ ...receipt, results: [{ ...result, passed: false }] },
+		{ ...receipt, results: [{ ...result, paidCalls: 1 }] },
+		{ ...receipt, revision: { ...revision, tree: 'f'.repeat(40) } },
+		{ ...receipt, revision: { ...revision, head: fx.base } },
+		{ ...receipt, revision: { ...revision, base: fx.head } }
+	]) {
+		writeExecutable(
+			join(fx.bin, 'bun'),
+			`#!/bin/sh\nprintf '%s\n' '${JSON.stringify(response)}'\n`
 		);
-	} finally {
-		process.env.PATH = previousPath;
-		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
-		rmSync(fx.folder, { recursive: true, force: true });
+		await expect(landing.checkFactories(fx.base, fx.head)).rejects.toThrow(/TestFactory receipt/);
 	}
+	writeExecutable(join(fx.bin, 'bun'), `#!/bin/sh\nprintf '%s\n' '${JSON.stringify(receipt)}'\n`);
+	await expect(landing.checkFactories(fx.base, fx.head)).resolves.toEqual([
+		'test-factory:DesignFactory:mock'
+	]);
 });
 
 function remoteWorktreeFixture() {
