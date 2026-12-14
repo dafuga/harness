@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -9,6 +9,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryActionShapes';
 import { linkedOperationForPart } from '../src/commands/development-tooling/factory-command/factoryActionShapesCatalog';
 import { judgeFactoryStep } from '../src/commands/development-tooling/factory-command/factoryBuildRows';
+import { refreshLinkedBuiltFactory } from '../src/commands/development-tooling/factory-command/factoryBuildRefreshLinked';
 import { replayJudgeBuiltFactory } from '../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
 import {
 	deriveRowActionReplies,
@@ -166,6 +167,18 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 		// Missing call (0 outside actions) on a known linked op MUST fail!
 		expect(actionShapeReason([], {}, 'SubmitAnswerLinked')).toMatch(/Expected tracker:write call for linked operation "SubmitAnswerLinked"/);
 		expect(actionShapeReason([], {}, 'ReadAgentsLinked')).toMatch(/Expected tracker:read call for linked operation "ReadAgentsLinked"/);
+
+		// Multiple calls (>1) on a known linked op MUST fail!
+		expect(
+			actionShapeReason(
+				[
+					{ action: 'tracker:read', request: { operation: 'ReadAgentsLinked' } },
+					{ action: 'tracker:read', request: { operation: 'ReadAgentsLinked' } }
+				],
+				{},
+				'ReadAgentsLinked'
+			)
+		).toMatch(/Expected at most 1 tracker:read call.*got 2/);
 	});
 
 	it('runs real judgeFactoryStep and rejects generic {item,body}/{ok,item}, {item}/{content}, wrong action, and missing calls', async () => {
@@ -270,6 +283,140 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 		});
 		expect(replay.passed).toBe(true);
 		expect(replay.parts[0].verdicts[0].passed).toBe(true);
+	});
+
+	it('refreshLinkedBuiltFactory re-plans canonical projected replies into distinct dir (original RED, repaired GREEN, requiresApproval, 0 model calls)', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'refresh-linked-'));
+		tempDirs.push(root);
+		const fromDir = join(root, 'orig-build');
+		const outOrig = join(root, 'refreshed-orig');
+		const outFixed = join(root, 'refreshed-fixed');
+		const oldPlanPath = join(root, 'old-plan.json');
+		const designPath = join(root, 'factory.json');
+
+		const customUuid = '11111111-1111-4111-8111-111111111111';
+		const submitRow: FactoryJudgeRow = {
+			...makeCallRow('submit-answer-linked:call', ['id', 'agentId', 'itemId', 'question', 'text']),
+			actionReplies: { 'tracker:write': { ok: true, item: 'stale-old-generic' } }
+		};
+		const submitPart = makePart(
+			'SubmitAnswerLinked',
+			'submit-answer-linked',
+			'tracker:write',
+			['id', 'agentId', 'itemId', 'question', 'text'],
+			['id', 'status', 'messageId'],
+			[submitRow]
+		);
+		mkdirSync(join(fromDir, 'steps/submit-answer-linked'), { recursive: true });
+		writeFileSync(oldPlanPath, JSON.stringify({ name: 'SubmitAnswerLinked', parts: [submitPart] }));
+		writeFileSync(designPath, JSON.stringify({ steps: [{ id: 'submit-answer-linked', outsideActions: ['tracker:write'] }] }));
+		writeFileSync(join(fromDir, 'receipt.json'), JSON.stringify({ status: 'passed', original: true }));
+		writeFileSync(
+			join(fromDir, 'steps/submit-answer-linked/samples.json'),
+			JSON.stringify({
+				'submit-answer-linked:call': {
+					id: customUuid,
+					agentId: 'agent-1',
+					itemId: 'item-1',
+					question: 'Ship?',
+					text: 'Yes',
+					confirmed: true,
+					$actions: { 'tracker:write': { reply: { ok: true, item: 'stale-old-generic' } } }
+				}
+			})
+		);
+
+		// Refuses overwriting --from in place.
+		await expect(
+			refreshLinkedBuiltFactory('SubmitAnswerLinked', {
+				root,
+				fromDir,
+				outDir: fromDir,
+				planPath: oldPlanPath,
+				designPath
+			})
+		).rejects.toThrow(/must be a distinct new path/);
+
+		// 1. Original Ember step calling generic { item, body } -> RED under refreshed canonical judge!
+		const staleStep = `export async function executeSubmitAnswerLinked(input, deps) {
+			const res = await deps.tracker('write', { item: input.itemId, body: input.text });
+			return { id: input.id, status: res.ok ? 'sent' : 'refused', messageId: 'sample0001-01234567' };
+		}`;
+		writeFileSync(join(fromDir, 'steps/submit-answer-linked/submit-answer-linked.ts'), staleStep);
+		const redResult = await refreshLinkedBuiltFactory('SubmitAnswerLinked', {
+			root,
+			fromDir,
+			outDir: outOrig,
+			planPath: oldPlanPath,
+			designPath
+		});
+		expect(redResult.requiresApproval).toBe(true);
+		expect(existsSync(join(outOrig, 'approved.json'))).toBe(false);
+		expect(redResult.replay.passed).toBe(false);
+		expect(redResult.replay.parts[0].verdicts[0].reason).toMatch(/expected "SubmitAnswerLinked"/);
+		// Original receipt & samples preserved untouched!
+		expect(JSON.parse(readFileSync(join(fromDir, 'receipt.json'), 'utf8')).original).toBe(true);
+		expect(JSON.parse(readFileSync(join(outOrig, 'steps/submit-answer-linked/samples.json'), 'utf8'))['submit-answer-linked:call'].$actions['tracker:write'].reply.id).toBe(customUuid);
+
+		// 2. Repaired canonical step -> GREEN under refreshed canonical judge!
+		const repairedStep = `export async function executeSubmitAnswerLinked(input, deps) {
+			const req = { operation: 'SubmitAnswerLinked', id: input.id, agentId: input.agentId, itemId: input.itemId, question: input.question, text: input.text };
+			if (input.confirmed === true) req.confirmed = true;
+			return await deps.tracker('write', req);
+		}`;
+		writeFileSync(join(fromDir, 'steps/submit-answer-linked/submit-answer-linked.ts'), repairedStep);
+		const greenResult = await refreshLinkedBuiltFactory('SubmitAnswerLinked', {
+			root,
+			fromDir,
+			outDir: outFixed,
+			planPath: oldPlanPath,
+			designPath
+		});
+		expect(greenResult.requiresApproval).toBe(true);
+		expect(greenResult.replay.passed).toBe(true);
+
+		// 3. ReadTasksBoardLinked exact input projection: {} -> all 5 columns; { column: 'blocked', offset: 10 } -> 1 column
+		const boardFrom = join(root, 'board-from');
+		const boardOut = join(root, 'board-out');
+		const boardPlan = join(root, 'board-plan.json');
+		const boardDesign = join(root, 'board-design.json');
+		const boardPart = makePart(
+			'ReadTasksBoardLinked',
+			'read-tasks-board-linked',
+			'tracker:read',
+			[],
+			['status', 'columns', 'readAt', 'changedAt'],
+			[makeCallRow('board:all', []), makeCallRow('board:page', ['column', 'offset', 'limit'])]
+		);
+		mkdirSync(join(boardFrom, 'steps/read-tasks-board-linked'), { recursive: true });
+		writeFileSync(boardPlan, JSON.stringify({ name: 'ReadTasksBoardLinked', parts: [boardPart] }));
+		writeFileSync(boardDesign, JSON.stringify({ steps: [{ id: 'read-tasks-board-linked', outsideActions: ['tracker:read'] }] }));
+		writeFileSync(
+			join(boardFrom, 'steps/read-tasks-board-linked/samples.json'),
+			JSON.stringify({ 'board:all': {}, 'board:page': { column: 'blocked', offset: 10, limit: 20 } })
+		);
+		writeFileSync(
+			join(boardFrom, 'steps/read-tasks-board-linked/read-tasks-board-linked.ts'),
+			`export async function executeReadTasksBoardLinked(input, deps) {
+				const req = { operation: 'ReadTasksBoardLinked', ...(input.column ? { column: input.column, offset: input.offset, limit: input.limit } : {}) };
+				return await deps.tracker('read', req);
+			}`
+		);
+		const boardRes = await refreshLinkedBuiltFactory('ReadTasksBoardLinked', {
+			root,
+			fromDir: boardFrom,
+			outDir: boardOut,
+			planPath: boardPlan,
+			designPath: boardDesign
+		});
+		expect(boardRes.replay.passed).toBe(true);
+		const refreshedBoardSamples = JSON.parse(readFileSync(join(boardOut, 'steps/read-tasks-board-linked/samples.json'), 'utf8'));
+		expect(refreshedBoardSamples['board:all'].$actions['tracker:read'].reply.columns.map((c: { column: string }) => c.column)).toEqual([
+			'needs-you', 'blocked', 'progress', 'todo', 'done'
+		]);
+		expect(refreshedBoardSamples['board:page'].$actions['tracker:read'].reply.columns).toEqual([
+			{ column: 'blocked', cards: [], offset: 10, total: 0 }
+		]);
 	});
 
 	it('preserves default non-linked tracker:read ({item}->{content}) and tracker:write ({item,body}->{ok,item})', () => {

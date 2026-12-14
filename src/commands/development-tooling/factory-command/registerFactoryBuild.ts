@@ -12,6 +12,7 @@ import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
 import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
+import { refreshLinkedBuiltFactory } from './factoryBuildRefreshLinked';
 import { syncFactoryRegistryFromReceipts } from './factoryRegistrySync';
 import { assembleTasksApi, isTasksApiFactory } from './tasksApiAssembly';
 import { assembleOperationApi, isOperationApiFactory } from './operationApiAssembly';
@@ -80,6 +81,43 @@ export function registerFactoryBuild(build: Command): void {
 				}
 			}
 		});
+	build
+		.command('refresh-linked <name>')
+		.description('Deterministically re-plan canonical linked replies + samples into a distinct new dir and replay the judge (0 model calls, requires explicit new approval).')
+		.requiredOption('--from <dir>', 'Existing built factory folder (preserved untouched).')
+		.requiredOption('--plan <file>', 'Existing plan.json (preserved untouched).')
+		.requiredOption('--out <dir>', 'Distinct new output folder for refreshed plan, samples, and copied step.')
+		.option('--plan-out <file>', 'Distinct output path for refreshed plan.json (default: <out>/plan.json).')
+		.option('--design <file>', 'Path to factory.json (default: designs/factories/<name>/factory.json).')
+		.option('--json', 'Print the structured refresh + judge replay result as JSON.')
+		.action(
+			async (
+				name: string,
+				options: { from: string; plan: string; out: string; planOut?: string; design?: string; json?: boolean }
+			) => {
+				const result = await refreshLinkedBuiltFactory(name, {
+					root: process.cwd(),
+					fromDir: options.from,
+					outDir: options.out,
+					planPath: options.plan,
+					planOutPath: options.planOut,
+					designPath: options.design
+				});
+				if (!result.replay.passed) process.exitCode = 1;
+				if (options.json) {
+					console.log(JSON.stringify(result, null, 2));
+					return;
+				}
+				console.log(`Refreshed ${result.name} -> ${result.outDir} (planSha256=${result.planSha256.slice(0, 12)}, requiresApproval=true)`);
+				console.log(`Approve after commit: ${result.approvalCommand}`);
+				for (const p of result.replay.parts) {
+					console.log(`${p.stepId}: ${p.passed ? 'PASSED' : 'FAILED'}`);
+					for (const v of p.verdicts) {
+						console.log(`  [${v.passed ? 'PASS' : 'FAIL'}] ${v.rowId} (${v.lane}): ${v.reason}`);
+					}
+				}
+			}
+		);
 }
 
 function configureFactoryBuild(command: Command): void {

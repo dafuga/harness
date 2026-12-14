@@ -83,9 +83,14 @@ export function actionShapeReason(
 	scripts: Record<string, FactoryModelScript> = {},
 	operation?: string
 ): string | undefined {
-	if (operation && Object.hasOwn(LINKED_TRACKER_SHAPES, operation) && calls.length === 0) {
+	if (operation && Object.hasOwn(LINKED_TRACKER_SHAPES, operation)) {
 		const expected = LINKED_TRACKER_SHAPES[operation].action;
-		return `Expected ${expected} call for linked operation "${operation}", but no outside action was called.`;
+		if (calls.length === 0) {
+			return `Expected ${expected} call for linked operation "${operation}", but no outside action was called.`;
+		}
+		if (calls.length > 1) {
+			return `Expected at most 1 ${expected} call for linked operation "${operation}", got ${calls.length}.`;
+		}
 	}
 	for (const call of calls) {
 		const op =
