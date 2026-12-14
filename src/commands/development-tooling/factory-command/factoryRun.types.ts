@@ -180,6 +180,7 @@ export interface FactoryRunStepReceipt {
 	rungHistory?: FactoryRunRungRecord[];
 	judgeImageProof?: JudgeImageProof;
 	judgeImageProofs?: JudgeImageProof[];
+	judgePlanWarnings?: string[];
 	error?: string;
 	errorCode?: string;
 }

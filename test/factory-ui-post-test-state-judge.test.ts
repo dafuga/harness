@@ -8,6 +8,11 @@ import {
 	MAX_STATES_PER_JUDGE_CALL,
 	planStateJudgeBatches
 } from '../src/commands/development-tooling/factory-command/factoryRunUiStateJudgePlan';
+import {
+	classifyDuplicateAlias,
+	detectMissingStateSignalPlanFault,
+	isHostOwnedCloseOrExpectedReturn
+} from '../src/commands/development-tooling/factory-command/factoryRunUiStateJudgeClassify';
 
 const ROOT = process.cwd();
 
@@ -173,5 +178,87 @@ describe('post-run-test-factory multi-state eye judge', () => {
 		expect(res.passed).toBe(false);
 		expect(res.error).toContain('did not review all states');
 		expect(res.error).toContain('Unreviewed captured states remain');
+	});
+
+	it('distinguishes (a) host-owned close/expected return, (b) missing state-signal plan fault (non-blocking warning), and (c) builder fault (blocks)', async () => {
+		if (!existsSync(join(CALIBRATION_BUILDS.chief, 'proof-artifacts/index.json'))) return;
+		const cosPlan = loadPlan(CALIBRATION_BUILDS.chief)!;
+		const fbPlan = loadPlan(CALIBRATION_BUILDS.feedback)!;
+
+		// (a) Host-owned close (ChiefOfStaffWidget escapeCloses calls close() prop without expectClosedAfter) & FeedbackWidget reset==open -> expected-same
+		const cosEsc = cosPlan.uiWiring.states.find((s: { name: string }) => s.name === 'escapeCloses');
+		expect(isHostOwnedCloseOrExpectedReturn(cosEsc)).toMatch(/host-owned close/);
+		expect(
+			classifyDuplicateAlias(
+				{ part: 'FeedbackWidget', state: 'reset', viewport: 'desktop', sha256: 'x', identicalTo: 'FeedbackWidget/open/desktop' },
+				fbPlan.uiWiring.states
+			).kind
+		).toBe('expected-same');
+
+		// (b) Plan fault (ChiefOfStaffWidget error has no error/errorMessage/status prop) -> plan-fault, non-blocking warning
+		const cosErr = cosPlan.uiWiring.states.find((s: { name: string }) => s.name === 'error');
+		expect(detectMissingStateSignalPlanFault(cosErr)).toMatch(/no error\/errorMessage/);
+
+		// (c) Builder fault (ChiefOfStaffWidget sent ran fill+sendChiefMessage yet pixels equal populated) -> builder-fault
+		expect(
+			classifyDuplicateAlias(
+				{ part: 'ChiefOfStaffWidget', state: 'sent', viewport: 'desktop', sha256: 'y', identicalTo: 'ChiefOfStaffWidget/populated/desktop' },
+				cosPlan.uiWiring.states
+			).kind
+		).toBe('builder-fault');
+
+		// End-to-end: if judge ONLY complains about (a) escapeCloses and (b) error, build PASSES with planWarnings (0 repair rounds);
+		// if judge complains about (c) sent, build FAILS (blocks).
+		const nonBlockingRes = await runPostTestFactoryStateJudge({
+			outDir: CALIBRATION_BUILDS.chief,
+			approvedPlan: cosPlan,
+			priorReceipts: [],
+			callModel: async (_req, batch) => {
+				const vf: Array<{ part: string; state: string; viewport: string; selector: string; kind: 'wrong' | 'missing'; detail: string }> = [];
+				if (batch.states.some((s) => s.state === 'escapeCloses')) {
+					vf.push({ part: 'ChiefOfStaffWidget', state: 'escapeCloses', viewport: 'phone', selector: '.cos-widget', kind: 'wrong', detail: 'Still open' });
+				}
+				if (batch.states.some((s) => s.state === 'error')) {
+					vf.push({ part: 'ChiefOfStaffWidget', state: 'error', viewport: 'desktop', selector: '.cos-messages', kind: 'missing', detail: 'No error text' });
+				}
+				return {
+					model: 'muse-ember-1.1',
+					costUsd: 0.01,
+					data: {
+						eyeReviewPassed: vf.length === 0,
+						reviewedStates: batch.states.map((s) => s.state),
+						visibleDetails: batch.images.map((i) => `${i.part} ${i.state}`),
+						visualFailures: vf
+					}
+				};
+			}
+		});
+		expect(nonBlockingRes.passed).toBe(true);
+		expect(nonBlockingRes.failures).toEqual([]);
+		expect(nonBlockingRes.planWarnings.some((w) => w.includes('state="error"'))).toBe(true);
+		expect(nonBlockingRes.planWarnings.some((w) => w.includes('state="loading"'))).toBe(true);
+
+		const blockingRes = await runPostTestFactoryStateJudge({
+			outDir: CALIBRATION_BUILDS.chief,
+			approvedPlan: cosPlan,
+			priorReceipts: [],
+			callModel: async (_req, batch) => {
+				const hasSent = batch.states.some((s) => s.state === 'sent');
+				return {
+					model: 'muse-ember-1.1',
+					costUsd: 0.01,
+					data: {
+						eyeReviewPassed: !hasSent,
+						reviewedStates: batch.states.map((s) => s.state),
+						visibleDetails: batch.images.map((i) => `${i.part} ${i.state}`),
+						visualFailures: hasSent
+							? [{ part: 'ChiefOfStaffWidget', state: 'sent', viewport: 'desktop', selector: '.cos-messages', kind: 'missing', detail: 'Silent success: identical to populated' }]
+							: []
+					}
+				};
+			}
+		});
+		expect(blockingRes.passed).toBe(false);
+		expect(blockingRes.error).toContain('state="sent", viewport=desktop');
 	});
 });

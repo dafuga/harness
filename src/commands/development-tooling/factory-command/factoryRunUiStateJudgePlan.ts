@@ -9,6 +9,12 @@ import type {
 	StateJudgeDuplicateAlias,
 	StateJudgeStateRef
 } from './factoryRunUiStateJudge.types';
+import {
+	classifyDuplicateAlias,
+	detectMissingStateSignalPlanFault,
+	isHostOwnedCloseOrExpectedReturn,
+	type PlanStateWithReach
+} from './factoryRunUiStateJudgeClassify';
 import type { ComponentSlotMap } from './uiWiringSlotMap';
 
 export const MAX_STATES_PER_JUDGE_CALL = 4;
@@ -23,13 +29,6 @@ type ProofIndexEntry = {
 	viewport?: string;
 	path?: string;
 	sha256?: string;
-};
-
-type PlanStateLike = {
-	name?: string;
-	shows?: string;
-	notApplicable?: string;
-	fixtureProps?: Record<string, Record<string, unknown>>;
 };
 
 export function stateKey(part: string, state: string): string {
@@ -163,7 +162,7 @@ export function planStateJudgeBatches(opts: {
 /** Build the multimodal eye-review prompt for one batch of up to 4 captured states. */
 export function buildStateJudgeBatchPrompt(opts: {
 	batch: StateJudgeBatch;
-	states?: readonly PlanStateLike[];
+	states?: readonly PlanStateWithReach[];
 	slotMaps?: readonly ComponentSlotMap[];
 }): string {
 	const { batch, states, slotMaps } = opts;
@@ -171,19 +170,38 @@ export function buildStateJudgeBatchPrompt(opts: {
 	const lines: string[] = [
 		`Multi-state eye review batch #${batch.batchIndex + 1} covering states: ${stateNames}.`,
 		'Inspect EVERY attached screenshot (desktop, tablet, phone) and EVERY pixel-identical alias below against each state\'s planned fixtureProps and "shows" description.',
-		'Fail with structured visualFailures whenever a state shows broken layout, clipped/cropped controls or text, missing planned UI for that state, raw lowercase/underscore status words, or a state that looks identical to another state when its "shows" description requires a visible difference (e.g. sent identical to populated, or error identical to empty).'
+		'Fail with structured visualFailures whenever a state shows broken layout, clipped/cropped controls or text, missing planned UI for that state, raw lowercase/underscore status words, or a state marked [BUILDER FAULT CHECK] whose props/clicks differ but rendered pixels are identical.'
 	];
 	for (const ref of batch.states) {
 		const sec = buildStateFixtureJudgeSection(states, slotMaps, ref.state);
 		if (sec) lines.push(sec);
+		const entry = states?.find((s) => s.name === ref.state);
+		const hostClose = isHostOwnedCloseOrExpectedReturn(entry);
+		if (hostClose) {
+			lines.push(
+				`NOTE for ${ref.part} state="${ref.state}" [EXPECTED SAME — NOT A FAULT]: ${hostClose}. Do NOT fail this state for remaining open or looking identical to populated.`
+			);
+		}
+		const planFault = detectMissingStateSignalPlanFault(entry);
+		if (planFault) {
+			lines.push(
+				`NOTE for ${ref.part} state="${ref.state}" [PLAN FAULT — NON-BLOCKING]: ${planFault}. Do NOT fail the builder for missing a state-specific error/loading/offline notice here.`
+			);
+		}
 	}
 	if (batch.duplicateAliases.length) {
 		lines.push(
-			'PIXEL-IDENTICAL SCREENSHOTS (deduplicated by sha256 — NOT re-attached; check whether this state is SUPPOSED to match or MUST differ per its "shows" description):',
-			...batch.duplicateAliases.map(
-				(d) =>
-					`- ${d.part} state="${d.state}" (${d.viewport}) is pixel-identical (sha256=${d.sha256.slice(0, 12)}) to ${d.identicalTo}`
-			)
+			'PIXEL-IDENTICAL SCREENSHOTS (deduplicated by sha256 — NOT re-attached):',
+			...batch.duplicateAliases.map((d) => {
+				const cls = classifyDuplicateAlias(d, states);
+				const tag =
+					cls.kind === 'expected-same'
+						? '[EXPECTED SAME — NOT A FAULT]'
+						: cls.kind === 'plan-fault'
+							? '[PLAN FAULT — NON-BLOCKING]'
+							: '[BUILDER FAULT CHECK]';
+				return `- ${tag} ${d.part} state="${d.state}" (${d.viewport}) is pixel-identical (sha256=${d.sha256.slice(0, 12)}) to ${d.identicalTo} (${cls.reason})`;
+			})
 		);
 	}
 	if (batch.images.length) {

@@ -8,6 +8,11 @@ import type {
 	StateJudgeModelCaller
 } from './factoryRunUiStateJudge.types';
 import {
+	detectMissingStateSignalPlanFault,
+	isHostOwnedCloseOrExpectedReturn,
+	type PlanStateWithReach
+} from './factoryRunUiStateJudgeClassify';
+import {
 	buildStateJudgeBatchPrompt,
 	extractPriorEyeReviewCoverage,
 	planStateJudgeBatches,
@@ -36,12 +41,7 @@ const stateJudgeResponseSchema = z.object({
 type PlanLike = {
 	uiWiring?: {
 		slotMaps?: ComponentSlotMap[];
-		states?: Array<{
-			name?: string;
-			shows?: string;
-			notApplicable?: string;
-			fixtureProps?: Record<string, Record<string, unknown>>;
-		}>;
+		states?: PlanStateWithReach[];
 	};
 };
 
@@ -86,12 +86,26 @@ export async function runPostTestFactoryStateJudge(opts: {
 	const reviewedKeys = new Set<string>(alreadyReviewed);
 	const reviewedStates: string[] = [];
 	const failures: string[] = [];
+	const planWarnings: string[] = [];
 	let totalCostUsd = 0;
+	const planStates = opts.approvedPlan?.uiWiring?.states;
 
 	for (const batch of batches) {
+		const nonBlockingStates = new Set<string>();
+		for (const ref of batch.states) {
+			const entry = planStates?.find((s) => s.name === ref.state);
+			if (isHostOwnedCloseOrExpectedReturn(entry)) nonBlockingStates.add(ref.state.toLowerCase());
+			const planFault = detectMissingStateSignalPlanFault(entry);
+			if (planFault) {
+				nonBlockingStates.add(ref.state.toLowerCase());
+				planWarnings.push(
+					`Plan fault (non-blocking): ${ref.part} state="${ref.state}" cannot be distinguished by the builder (${planFault}); complete the plan fixtureProps/props.`
+				);
+			}
+		}
 		const prompt = buildStateJudgeBatchPrompt({
 			batch,
-			states: opts.approvedPlan?.uiWiring?.states,
+			states: planStates,
 			slotMaps: opts.approvedPlan?.uiWiring?.slotMaps
 		});
 		const callRes = await opts.callModel(
@@ -152,7 +166,17 @@ export async function runPostTestFactoryStateJudge(opts: {
 				reviewedStates.push(`${ref.part}:${ref.state}`);
 			}
 		}
-		for (const f of data.visualFailures) failures.push(formatFailure(f));
+		const blockingFailures = data.visualFailures.filter((f) => {
+			const lowerState = f.state.trim().toLowerCase();
+			if (!nonBlockingStates.has(lowerState)) return true;
+			const entry = planStates?.find((s) => s.name?.toLowerCase() === lowerState);
+			// Host-owned close (a) or missing state-signal plan fault (b): do not block builder
+			if (isHostOwnedCloseOrExpectedReturn(entry) || detectMissingStateSignalPlanFault(entry)) {
+				return false;
+			}
+			return true;
+		});
+		for (const f of blockingFailures) failures.push(formatFailure(f));
 		if (!data.eyeReviewPassed && !data.visualFailures.length) {
 			failures.push(
 				`Batch #${batch.batchIndex + 1} (${batch.states.map((s) => s.state).join(', ')}) returned eyeReviewPassed=false without visualFailures.`
@@ -173,6 +197,7 @@ export async function runPostTestFactoryStateJudge(opts: {
 		proofs,
 		reviewedStates,
 		failures,
+		planWarnings,
 		totalCostUsd,
 		...(passed ? {} : { error: `Eye review did not pass: ${failures.join(' / ')}` })
 	};

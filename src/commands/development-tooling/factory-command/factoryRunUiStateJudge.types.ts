@@ -55,6 +55,7 @@ export type PostTestFactoryStateJudgeResult = {
 	proofs: JudgeImageProof[];
 	reviewedStates: string[];
 	failures: string[];
+	planWarnings: string[];
 	totalCostUsd: number;
 	error?: string;
 };

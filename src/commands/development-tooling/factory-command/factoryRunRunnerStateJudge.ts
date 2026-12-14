@@ -71,6 +71,7 @@ export async function maybeRunPostTestFactoryStateJudge(args: {
 		...result.receipt,
 		costUsd: result.receipt.costUsd + judgeRes.totalCostUsd,
 		...(judgeRes.proofs.length ? { judgeImageProofs: judgeRes.proofs } : {}),
+		...(judgeRes.planWarnings.length ? { judgePlanWarnings: judgeRes.planWarnings } : {}),
 		...(judgeRes.passed
 			? {}
 			: { status: 'failed', error: judgeRes.error, errorCode: 'PART_REVIEW_FAILED' })
