@@ -2,7 +2,24 @@
 import type { AST } from 'svelte/compiler';
 import ts from 'typescript';
 
-const PURE_STRING_METHODS = new Set(['trim', 'slice', 'charAt', 'toUpperCase', 'toLowerCase']);
+const PURE_METHODS = new Set([
+	'trim', 'trimStart', 'trimEnd', 'slice', 'charAt', 'toUpperCase', 'toLowerCase',
+	'toLocaleUpperCase', 'toLocaleLowerCase', 'includes', 'startsWith', 'endsWith',
+	'replace', 'replaceAll', 'split', 'substring', 'padStart', 'padEnd', 'join',
+	'concat', 'at', 'indexOf', 'lastIndexOf', 'filter', 'map', 'find', 'some',
+	'every', 'flatMap', 'toString', 'toFixed', 'toLocaleString', 'toLocaleDateString',
+	'toLocaleTimeString', 'format', 'getTime', 'isNaN'
+]);
+const PURE_ARRAY_CALLBACK_METHODS = new Set(['filter', 'map', 'find', 'some', 'every', 'flatMap']);
+const PURE_GLOBAL_CALLS = new Set(['String', 'Number', 'Boolean', 'encodeURIComponent', 'decodeURIComponent']);
+const PURE_STATIC_CALLS: Record<string, ReadonlySet<string>> = {
+	Array: new Set(['isArray', 'from']),
+	Math: new Set(['max', 'min', 'round', 'floor', 'ceil', 'abs']),
+	Number: new Set(['isFinite', 'isNaN', 'isInteger']),
+	Date: new Set(['parse']),
+	Object: new Set(['keys', 'values', 'entries']),
+	Intl: new Set(['DateTimeFormat', 'NumberFormat'])
+};
 
 /** Allow `let <name> = $state(false)` (or `true`) for local UI toggles in shell components. */
 export function parseShellLocalToggleState(s: ts.Statement): string | undefined {
@@ -108,12 +125,53 @@ export function checkBoundFieldLiterals(
 	});
 }
 
-function isSafeStringMethodCall(node: Record<string, unknown>): boolean {
+function isSafePureCall(node: Record<string, unknown>): boolean {
 	if (node.type !== 'CallExpression') return false;
 	const callee = node.callee as Record<string, unknown> | undefined;
+	if (callee?.type === 'Identifier' && typeof callee.name === 'string') {
+		return PURE_GLOBAL_CALLS.has(callee.name);
+	}
 	if (callee?.type !== 'MemberExpression' || callee.computed === true) return false;
 	const prop = callee.property as Record<string, unknown> | undefined;
-	return prop?.type === 'Identifier' && typeof prop.name === 'string' && PURE_STRING_METHODS.has(prop.name);
+	if (prop?.type !== 'Identifier' || typeof prop.name !== 'string') return false;
+	const obj = callee.object as Record<string, unknown> | undefined;
+	if (obj?.type === 'Identifier' && typeof obj.name === 'string' && obj.name in PURE_STATIC_CALLS) {
+		return PURE_STATIC_CALLS[obj.name].has(prop.name);
+	}
+	return PURE_METHODS.has(prop.name);
+}
+
+function isSafePureNew(node: Record<string, unknown>): boolean {
+	if (node.type !== 'NewExpression') return false;
+	const callee = node.callee as Record<string, unknown> | undefined;
+	if (callee?.type === 'Identifier' && callee.name === 'Date') return true;
+	if (
+		callee?.type === 'MemberExpression' &&
+		callee.computed !== true &&
+		(callee.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		(callee.object as Record<string, unknown>).name === 'Intl' &&
+		(callee.property as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		PURE_STATIC_CALLS.Intl.has(String((callee.property as Record<string, unknown>).name))
+	)
+		return true;
+	return false;
+}
+
+/** Format a human-readable glue violation including the offending CallExpression callee name. */
+export function formatGlueIssue(node: Record<string, unknown>): string {
+	if (node.type === 'CallExpression') {
+		const callee = node.callee as Record<string, unknown> | undefined;
+		if (callee?.type === 'Identifier' && typeof callee.name === 'string') {
+			return `Hand-written glue: CallExpression (${callee.name})`;
+		}
+		if (
+			callee?.type === 'MemberExpression' &&
+			(callee.property as Record<string, unknown> | undefined)?.type === 'Identifier'
+		) {
+			return `Hand-written glue: CallExpression (.${String((callee.property as Record<string, unknown>).name)})`;
+		}
+	}
+	return 'Hand-written glue: ' + String(node.type);
 }
 
 function isToggleAssignment(expr: Record<string, unknown> | undefined, localStates: ReadonlySet<string>): boolean {
@@ -137,15 +195,37 @@ function isActionCall(expr: Record<string, unknown> | undefined, action: string)
 	return Array.isArray(inner.arguments) && inner.arguments.length === 0 ? inner : undefined;
 }
 
-/** Collect safe pure string-derivation calls and safe shell local toggle handlers (`moreOpen = !moreOpen`). */
+/** Collect safe pure formatting/collection calls, Date/Intl constructors, and shell local toggle handlers. */
 export function collectSafeShellNodes(
 	fragment: AST.Fragment,
 	localStates: ReadonlySet<string>,
 	expected: ReadonlySet<string>,
-	safe: { calls: Set<object>; arrows: Set<object>; events: Set<object>; assignments: Set<object> }
+	safe: {
+		calls: Set<object>;
+		arrows: Set<object>;
+		events: Set<object>;
+		assignments: Set<object>;
+		news?: Set<object>;
+	}
 ): void {
 	walkAst(fragment, (node) => {
-		if (isSafeStringMethodCall(node)) safe.calls.add(node);
+		if (isSafePureCall(node)) {
+			safe.calls.add(node);
+			const callee = node.callee as Record<string, unknown> | undefined;
+			const method =
+				callee?.type === 'MemberExpression'
+					? String((callee.property as Record<string, unknown> | undefined)?.name ?? '')
+					: '';
+			const args = Array.isArray(node.arguments) ? (node.arguments as Array<Record<string, unknown>>) : [];
+			if (
+				PURE_ARRAY_CALLBACK_METHODS.has(method) &&
+				args[0]?.type === 'ArrowFunctionExpression' &&
+				(args[0].body as Record<string, unknown> | undefined)?.type !== 'BlockStatement'
+			) {
+				safe.arrows.add(args[0]);
+			}
+		}
+		if (safe.news && isSafePureNew(node)) safe.news.add(node);
 		if (!localStates.size || node.type !== 'RegularElement') return;
 		const el = node as unknown as AST.RegularElement;
 		const action = attrLiteral(el, 'data-action');

@@ -6,6 +6,7 @@ import {
 	extractDesignSections
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
+import { repairUiCode } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
 import { assertUiTargetFields } from '../src/commands/development-tooling/factory-command/factoryRunUiTargetFields';
 import { stateFixtureIssues } from '../src/commands/development-tooling/factory-command/uiWiringStateFixtures';
 import { populatedPartFixture } from '../src/commands/development-tooling/factory-command/factoryRunCallFactory';
@@ -228,6 +229,15 @@ let { children, pathname, workScope, personalScope, account, chiefOfStaff, moreP
 	const listIssues = verifyUi(listPlan as never, JSON.stringify({ files: [{ path: listPath, content: listSrc }] }));
 	expect(listIssues.some((i) => /literal/i.test(i) || /ny-grid/.test(i))).toBe(false);
 
+	// Regression (Plans 000928): pure formatting/collection calls are allowed; fetch() is still refused with callee name.
+	const fmtSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; let { scheduled = [] }: HubScheduledPageProps = $props();</script><main data-part="HubScheduledPage"><ul class="ny-grid" data-field="scheduled">{#each (Array.isArray(scheduled) ? scheduled.filter((item) => Boolean(item)) : []) as row}<li>{row.name.trim()} · {new Date(row.updatedAt).toLocaleDateString('en-US')}</li>{/each}</ul></main>`;
+	const fmtIssues = verifyUi(listPlan as never, JSON.stringify({ files: [{ path: listPath, content: fmtSrc }] }));
+	expect(fmtIssues.some((i) => /Hand-written glue/.test(i))).toBe(false);
+
+	const fetchSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; let { scheduled = [] }: HubScheduledPageProps = $props();</script><main data-part="HubScheduledPage"><ul class="ny-grid" data-field="scheduled">{fetch('/api/scheduled')}{#each scheduled as row}<li>{row.name}</li>{/each}</ul></main>`;
+	const fetchIssues = verifyUi(listPlan as never, JSON.stringify({ files: [{ path: listPath, content: fetchSrc }] }));
+	expect(fetchIssues.some((i) => /Hand-written glue: CallExpression \(fetch\)/.test(i))).toBe(true);
+
 	const fixedSource = `<script lang="ts">
 import type { HubPagesShellProps } from './HubPagesShell.types';
 let { children, pathname, workScope, personalScope, account, chiefOfStaff, morePhone, accountIdentityNameAvatar, activeScopeWorkPersonal }: HubPagesShellProps = $props();
@@ -389,4 +399,26 @@ test('test-part-and-eye-review passes per-viewport design specs for desktop, tab
 	expect(byViewport?.phone?.buttons).toContain('Chief');
 	expect(byViewport?.desktop?.navItems).toContain('Vault');
 	expect(byViewport?.desktop?.buttons).toContain('Chief of Staff');
+});
+
+test('repairUiCode sends back both exact validation errors and previous generated source across 2 retries', async () => {
+	const seenPrompts: string[] = [];
+	const res = await repairUiCode(
+		'BASE PROMPT',
+		async (prompt) => {
+			seenPrompts.push(prompt);
+			const attempt = seenPrompts.length;
+			return {
+				output: { 'ui-part-code': `{"files":[{"path":"src/A.svelte","content":"v${attempt}"}]}` },
+				issues: attempt < 3 ? [`Error on attempt ${attempt}`] : []
+			};
+		},
+		2
+	);
+	expect(seenPrompts).toHaveLength(3);
+	expect(res.issues).toEqual([]);
+	expect(seenPrompts[1]).toContain('Error on attempt 1');
+	expect(seenPrompts[1]).toContain('"content":"v1"');
+	expect(seenPrompts[2]).toContain('Error on attempt 2');
+	expect(seenPrompts[2]).toContain('"content":"v2"');
 });

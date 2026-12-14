@@ -18,6 +18,7 @@ import { nonScalarFieldKinds } from './uiWiringPropShapes';
 import {
 	checkBoundFieldLiterals,
 	collectSafeShellNodes,
+	formatGlueIssue,
 	parseShellLocalToggleState
 } from './uiWiringShellRules';
 
@@ -257,6 +258,7 @@ function reads(node: AST.RegularElement, key: string) {
 	walk(node.fragment, (n) => {
 		if (n.type === 'ExpressionTag' && readsIdentifier(n.expression, key)) found = true;
 		if (n.type === 'EachBlock' && readsIdentifier(n.expression, key)) found = true;
+		if (n.type === 'IfBlock' && readsIdentifier(n.test, key)) found = true;
 	});
 	return found;
 }
@@ -560,6 +562,7 @@ function sourceBindings(
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();
 	const safeAssignments = new Set<object>();
+	const safeNews = new Set<object>();
 	const plannedRouteHrefs = new Set(routes.keys());
 	const nonScalar = nonScalarFieldKinds(context.plan, context.path);
 	walk(doc.fragment, (n) => {
@@ -589,7 +592,8 @@ function sourceBindings(
 		calls: safeCalls,
 		arrows: safeArrows,
 		events: safeEvents,
-		assignments: safeAssignments
+		assignments: safeAssignments,
+		news: safeNews
 	});
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
@@ -639,6 +643,7 @@ function sourceBindings(
 			!(n.type === 'CallExpression' && safeCalls.has(n)) &&
 			!(n.type === 'ArrowFunctionExpression' && safeArrows.has(n)) &&
 			!(n.type === 'AssignmentExpression' && safeAssignments.has(n)) &&
+			!(n.type === 'NewExpression' && safeNews.has(n)) &&
 			[
 				'OnDirective',
 				'SpreadAttribute',
@@ -662,7 +667,7 @@ function sourceBindings(
 				'TaggedTemplateExpression'
 			].includes(String(n.type))
 		)
-			issues.push('Hand-written glue: ' + n.type);
+			issues.push(formatGlueIssue(n));
 	});
 	const used = usedCatalogComponents(doc.fragment, walk);
 	for (const name of imported.keys())
