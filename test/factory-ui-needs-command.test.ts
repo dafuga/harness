@@ -425,3 +425,22 @@ test('inline list fixtures actually select an option and wait for the pending wr
 		{ prop: 'selectOption', expectedCalls: 1 }, { prop: 'submitAnswer', outcome: 'pending', expectedCalls: 1 }
 	] } });
 });
+
+test('inline approval states override notApplicable without mutating ordinary populated asks', async () => {
+	const { mergeManifestStates } = await import('../src/commands/development-tooling/factory-command/uiWiringManifestStates');
+	const ask = { itemId: 'sample', options: [{ label: 'First' }, { label: 'Second' }] };
+	const fixtureProps = { page: { asks: [ask, ask] }, card: { ask } };
+	const states = mergeManifestStates(process.cwd(), 'HubNeedsYouListPage', [
+		{ name: 'populated', when: 'open', shows: 'choices', fixtureProps },
+		{ name: 'pending approval', notApplicable: 'mistaken' },
+		{ name: 'disabled', notApplicable: 'mistaken' }
+	], []);
+	for (const state of states.slice(1, 3)) {
+		expect(state).not.toHaveProperty('notApplicable');
+		expect(state).toMatchObject({ fixtureProps: {
+			page: { asks: [{ ...ask, confirm: 'deploy' }] }, card: { ask: { ...ask, confirm: 'deploy' } }
+		} });
+	}
+	expect(ask).not.toHaveProperty('confirm');
+	expect(fixtureProps.page.asks).toHaveLength(2);
+});

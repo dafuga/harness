@@ -113,6 +113,30 @@ export function mergeManifestStates(
 		const fb = !seen.has(stateKey(name)) ? fallback.find((s) => s.name === name) : undefined;
 		if (fb) states.push(fb);
 	}
+	if (isNeedsListTarget(target)) {
+		const populated = states.find(s => stateKey(s.name) === 'populated' && 'fixtureProps' in s);
+		if (populated && 'fixtureProps' in populated && populated.fixtureProps) {
+			for (const [i, state] of states.entries()) {
+				const reach = inlineChoiceReach(state.name);
+				if (!reach) continue;
+				const base = 'fixtureProps' in state && state.fixtureProps ? state.fixtureProps : populated.fixtureProps;
+				const fixtureProps = JSON.parse(JSON.stringify(base));
+				for (const props of Object.values(fixtureProps)) {
+					if (!props || typeof props !== 'object') continue;
+					if ('asks' in props && Array.isArray(props.asks) && props.asks[0]) {
+						props.asks = [{ ...props.asks[0], confirm: 'deploy' }];
+					}
+					if ('ask' in props && props.ask && typeof props.ask === 'object') props.ask = { ...props.ask, confirm: 'deploy' };
+				}
+				const sending = stateKey(state.name) === 'disabled';
+				states[i] = {
+					name: state.name, fixtureProps, reach,
+					when: sending ? 'Confirm pressed and the answer is in flight' : 'First option pressed',
+					shows: sending ? 'Sending with repeat submission disabled' : 'Selected choice, effect, Confirm and Cancel'
+				};
+			}
+		}
+	}
 	if (/^ChiefOfStaffWidget$/i.test(target)) {
 		const pop = states.find((s) => stateKey(s.name) === 'populated' && 'fixtureProps' in s && s.fixtureProps);
 		const fp = (pop && 'fixtureProps' in pop ? pop.fixtureProps : undefined) as Record<string, Record<string, unknown>> | undefined;
