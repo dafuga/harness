@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubScheduledPage.svelte",
       "componentName": "HubScheduledPage",
-      "content": "HubScheduledPage\nscheduled -> ReadScheduled.read-scheduled\nall -> ReadScheduled.read-scheduled\nclaude -> ReadScheduled.read-scheduled\ntracker -> ReadScheduled.read-scheduled\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubScheduledPage\nscheduled -> ReadScheduled.read-scheduled\nall -> ui-local.filter-scheduled\nclaude -> ui-local.filter-scheduled\ntracker -> ui-local.filter-scheduled\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "HubScheduledPage",
       "sharedDependencies": [
         "ScheduledCard",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/built/components/ScheduledCard.svelte",
       "componentName": "ScheduledCard",
-      "content": "ScheduledCard\nrun -> ReadScheduled.read-scheduled\nopenChat -> OpenAgentChat.open-agent-chat\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "ScheduledCard\nrun -> ReadScheduled.read-scheduled\nopenChat -> OpenAgentChat.open-agent-chat\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "name": "ScheduledCard"
     },
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -102,7 +102,7 @@
       },
       {
         "kind": "field",
-        "selector": "h1#ny-title",
+        "selector": "main h1, h1#ny-title, h1",
         "label": "PageHeading",
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
@@ -120,13 +120,13 @@
         "label": "All",
         "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
         "prop": "all",
-        "factory": "ReadScheduled",
-        "step": "read-scheduled",
-        "port": "source",
-        "apiRequest": "GET /api/scheduled",
-        "module": "output/built-factories/ReadScheduled/steps/read-scheduled/read-scheduled.ts",
-        "moduleSha256": "9c93022310624bd8b822308a0760fa21c32b152b996c48ef0d5399970fbd2f88",
-        "definitionSha256": "4d1e001ae45e7d3e3e74875a577a9d8d467ae319feb8f72caca17e31158b62a9"
+        "factory": "ui-local",
+        "step": "filter-scheduled",
+        "port": "onAll",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/filter-scheduled/filter-scheduled.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       },
       {
         "kind": "action",
@@ -134,13 +134,13 @@
         "label": "Claude",
         "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
         "prop": "claude",
-        "factory": "ReadScheduled",
-        "step": "read-scheduled",
-        "port": "source",
-        "apiRequest": "GET /api/scheduled",
-        "module": "output/built-factories/ReadScheduled/steps/read-scheduled/read-scheduled.ts",
-        "moduleSha256": "9c93022310624bd8b822308a0760fa21c32b152b996c48ef0d5399970fbd2f88",
-        "definitionSha256": "4d1e001ae45e7d3e3e74875a577a9d8d467ae319feb8f72caca17e31158b62a9"
+        "factory": "ui-local",
+        "step": "filter-scheduled",
+        "port": "onClaude",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/filter-scheduled/filter-scheduled.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       },
       {
         "kind": "action",
@@ -162,13 +162,13 @@
         "label": "Tracker",
         "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
         "prop": "tracker",
-        "factory": "ReadScheduled",
-        "step": "read-scheduled",
-        "port": "source",
-        "apiRequest": "GET /api/scheduled",
-        "module": "output/built-factories/ReadScheduled/steps/read-scheduled/read-scheduled.ts",
-        "moduleSha256": "9c93022310624bd8b822308a0760fa21c32b152b996c48ef0d5399970fbd2f88",
-        "definitionSha256": "4d1e001ae45e7d3e3e74875a577a9d8d467ae319feb8f72caca17e31158b62a9"
+        "factory": "ui-local",
+        "step": "filter-scheduled",
+        "port": "onTracker",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/filter-scheduled/filter-scheduled.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -185,9 +185,9 @@
       {
         "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
         "actions": [
-          "all -> ReadScheduled.read-scheduled",
-          "claude -> ReadScheduled.read-scheduled",
-          "tracker -> ReadScheduled.read-scheduled"
+          "all -> ui-local.filter-scheduled",
+          "claude -> ui-local.filter-scheduled",
+          "tracker -> ui-local.filter-scheduled"
         ],
         "fields": [
           "scheduled -> ReadScheduled.read-scheduled"
@@ -225,6 +225,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 260,
               "y": 224,
@@ -244,6 +245,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 260,
               "y": 224,
@@ -255,7 +257,7 @@
             "index": 3,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -263,6 +265,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Scheduled",
             "box": {
               "x": 260,
               "y": 96,
@@ -277,11 +280,12 @@
             "selector": "button#pg-all",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "all",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onAll",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "All",
             "box": {
               "x": 1180,
               "y": 139,
@@ -296,11 +300,12 @@
             "selector": "button#pg-claude",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "claude",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onClaude",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Claude",
             "box": {
               "x": 1313,
               "y": 139,
@@ -320,6 +325,7 @@
             "port": "agentId",
             "apiRequest": "POST /api/hub-home/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 285,
               "y": 424,
@@ -334,11 +340,12 @@
             "selector": "button#pg-tracker",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "tracker",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onTracker",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tracker",
             "box": {
               "x": 1229,
               "y": 139,
@@ -612,6 +619,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 24,
               "y": 24,
@@ -631,6 +639,7 @@
             "port": "agentId",
             "apiRequest": "POST /api/hub-home/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 49,
               "y": 224,
@@ -784,6 +793,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 24,
               "y": 109,
@@ -798,11 +808,12 @@
             "selector": "button#pg-all",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "all",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onAll",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "All",
             "box": {
               "x": 944,
               "y": 24,
@@ -817,11 +828,12 @@
             "selector": "button#pg-claude",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "claude",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onClaude",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Claude",
             "box": {
               "x": 1077,
               "y": 24,
@@ -836,11 +848,12 @@
             "selector": "button#pg-tracker",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "tracker",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onTracker",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tracker",
             "box": {
               "x": 993,
               "y": 24,
@@ -1022,7 +1035,7 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1030,6 +1043,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Scheduled",
             "box": {
               "x": 24,
               "y": 24,
@@ -1074,6 +1088,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 246,
               "y": 255,
@@ -1093,6 +1108,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 246,
               "y": 255,
@@ -1104,7 +1120,7 @@
             "index": 3,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1112,6 +1128,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Scheduled",
             "box": {
               "x": 246,
               "y": 88,
@@ -1126,11 +1143,12 @@
             "selector": "button#pg-all",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "all",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onAll",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "All",
             "box": {
               "x": 251,
               "y": 184,
@@ -1145,11 +1163,12 @@
             "selector": "button#pg-claude",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "claude",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onClaude",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Claude",
             "box": {
               "x": 384,
               "y": 184,
@@ -1169,6 +1188,7 @@
             "port": "agentId",
             "apiRequest": "POST /api/hub-home/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 263,
               "y": 418,
@@ -1183,11 +1203,12 @@
             "selector": "button#pg-tracker",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "tracker",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onTracker",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tracker",
             "box": {
               "x": 299,
               "y": 184,
@@ -1461,6 +1482,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 24,
               "y": 24,
@@ -1480,6 +1502,7 @@
             "port": "agentId",
             "apiRequest": "POST /api/hub-home/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 41,
               "y": 187,
@@ -1633,6 +1656,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 24,
               "y": 95,
@@ -1647,11 +1671,12 @@
             "selector": "button#pg-all",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "all",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onAll",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "All",
             "box": {
               "x": 29,
               "y": 24,
@@ -1666,11 +1691,12 @@
             "selector": "button#pg-claude",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "claude",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onClaude",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Claude",
             "box": {
               "x": 162,
               "y": 24,
@@ -1685,11 +1711,12 @@
             "selector": "button#pg-tracker",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "tracker",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onTracker",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tracker",
             "box": {
               "x": 77,
               "y": 24,
@@ -1859,7 +1886,7 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1867,6 +1894,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Scheduled",
             "box": {
               "x": 24,
               "y": 24,
@@ -1911,6 +1939,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 32,
               "y": 214,
@@ -1930,6 +1959,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 32,
               "y": 214,
@@ -1941,7 +1971,7 @@
             "index": 3,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1949,6 +1979,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Scheduled",
             "box": {
               "x": 32,
               "y": 80,
@@ -1963,11 +1994,12 @@
             "selector": "button#pg-all",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "all",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onAll",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "All",
             "box": {
               "x": 37,
               "y": 149,
@@ -1982,11 +2014,12 @@
             "selector": "button#pg-claude",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "claude",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onClaude",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Claude",
             "box": {
               "x": 148,
               "y": 149,
@@ -2006,6 +2039,7 @@
             "port": "agentId",
             "apiRequest": "POST /api/hub-home/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 44,
               "y": 316,
@@ -2020,11 +2054,12 @@
             "selector": "button#pg-tracker",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "tracker",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onTracker",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tracker",
             "box": {
               "x": 83,
               "y": 149,
@@ -2268,6 +2303,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 24,
               "y": 24,
@@ -2287,6 +2323,7 @@
             "port": "agentId",
             "apiRequest": "POST /api/hub-home/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 36,
               "y": 126,
@@ -2440,6 +2477,7 @@
             "port": "runs",
             "apiRequest": "GET /api/scheduled",
             "missing": false,
+            "matchedText": "Tracker 09:00 · Lisbon Morning sync Repeats · 09:00 Open chat Claude 10:30 · Lisbon Review work Repeats · 10:30 Open chat Tracker 13:00 · Lisbon Afternoon check Repeats · 13:00 Open chat Claude 16:00 · Lisbon Weekly notes Repeats · 16:00 Open chat",
             "box": {
               "x": 24,
               "y": 89,
@@ -2454,11 +2492,12 @@
             "selector": "button#pg-all",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "all",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onAll",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "All",
             "box": {
               "x": 29,
               "y": 24,
@@ -2473,11 +2512,12 @@
             "selector": "button#pg-claude",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "claude",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onClaude",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Claude",
             "box": {
               "x": 140,
               "y": 24,
@@ -2492,11 +2532,12 @@
             "selector": "button#pg-tracker",
             "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
             "prop": "tracker",
-            "factory": "ReadScheduled",
-            "step": "read-scheduled",
-            "port": "source",
-            "apiRequest": "GET /api/scheduled",
+            "factory": "ui-local",
+            "step": "filter-scheduled",
+            "port": "onTracker",
+            "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tracker",
             "box": {
               "x": 75,
               "y": 24,
@@ -2666,7 +2707,7 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -2674,6 +2715,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Scheduled",
             "box": {
               "x": 24,
               "y": 24,
@@ -2721,130 +2763,166 @@
         "css": "html,body{margin:0;height:100%}\nmain,main *{box-sizing:border-box}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#eceef2;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-chip-grey:#e3e6eb;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-info:#1b5a99;--ny-gold:#f3c33b;--ny-bg:var(--hx-color-background);--ny-surface:var(--hx-color-surface);--ny-surface-raised:var(--hx-color-surface-raised);--ny-card:var(--hx-color-surface-card);--ny-card-line:var(--hx-color-surface-card-line);--ny-chip:var(--hx-color-chip-grey);--ny-selected:var(--hx-color-selected);--ny-text:var(--hx-color-text);--ny-text-supporting:var(--hx-color-text-supporting);--ny-text-muted:var(--hx-color-text-muted);--ny-border:var(--hx-color-border);--ny-border-strong:var(--hx-color-border-strong);--ny-gold-soft:var(--hx-color-primary-soft);--ny-gold-line:var(--hx-color-primary-line);--ny-gold-ink:var(--hx-color-primary-ink);--ny-info:var(--hx-color-info);color-scheme:light;position:relative;display:block;width:100%;min-height:100%;margin:0;padding:64px 0 160px;background:var(--ny-bg);color:var(--ny-text);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}\nmain :focus-visible{outline:2px solid var(--ny-info);outline-offset:2px}\nmain .ny-wrap{width:100%;max-width:390px;margin:0 auto;padding:0 16px}\nmain .ny-head{display:flex;flex-direction:column;gap:8px}\nmain .ny-title-row{display:flex;align-items:center;gap:12px}\nmain .ny-title{margin:0;font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;color:var(--ny-text)}\nmain .ny-summary{margin:0;font-size:15px;line-height:1.45;color:var(--ny-text-supporting)}\nmain .hx-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;height:30px;min-width:30px;padding:0 10px;border:1px solid var(--ny-gold-line);border-radius:999px;background:var(--ny-gold-soft);color:var(--ny-gold-ink);font-size:15px;font-weight:700;line-height:1;white-space:nowrap}\nmain .ny-filter{display:flex;width:100%;gap:2px;margin:16px 0 0;padding:4px;border:1px solid var(--ny-border);border-radius:999px;background:var(--ny-surface)}\nmain .ny-filter-btn{appearance:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:44px;margin:0;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ny-text-muted);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}\nmain .ny-filter-btn[aria-pressed=\"true\"]{background:var(--ny-card);color:var(--ny-text);box-shadow:0 0 0 1px var(--ny-card-line),0 1px 2px rgba(13,26,38,.08)}\nmain .ny-filter-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--ny-chip);color:var(--ny-text-supporting);font-size:12px;font-weight:700}\nmain .ny-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:0;list-style:none}\nmain .ny-grid>li{width:100%;max-width:171px;min-width:0;margin:0;padding:0;justify-self:start}\nmain .hx-card{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;aspect-ratio:1/1;padding:14px;border:1px solid var(--ny-card-line);border-radius:16px;background:var(--ny-card);box-shadow:0 1px 2px rgba(13,26,38,.05)}\nmain .hx-card.ny-tile--first{border-color:var(--ny-gold-line);background:linear-gradient(180deg,rgba(246,231,180,.75) 0%,var(--ny-card) 48%);box-shadow:inset 0 4px 0 var(--ny-gold),0 1px 2px rgba(13,26,38,.05)}\nmain .hx-card.ny-tile--calm{background:var(--ny-surface)}\nmain .hx-card.ny-tile--quiet{background:var(--ny-surface-raised)}\nmain .ny-tile-head{display:flex;align-items:center;gap:10px;min-width:0}\nmain .ny-glyph{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--ny-card-line);border-radius:10px;background:var(--ny-chip);color:var(--ny-text-supporting);font-size:0;overflow:hidden}\nmain .ny-glyph--mark{border-color:var(--ny-gold-line);background:var(--ny-card);color:var(--ny-text)}\nmain .ny-glyph--mark>svg{width:22px;height:22px}\nmain .ny-glyph--calm{background:var(--ny-selected)}\nmain .ny-glyph--quiet{background:var(--ny-card)}\nmain .ny-glyph .ny-glyph-ico{width:18px;height:18px}\nmain .ny-meta{display:flex;flex-direction:column;gap:2px;min-width:0}\nmain .ny-project{margin:0;font-size:15px;font-weight:600;line-height:1.25;color:var(--ny-text)}\nmain .ny-kind{display:flex;align-items:center;gap:5px;margin:0;font-size:12px;line-height:1.3;color:var(--ny-text-muted);white-space:nowrap}\nmain .ny-tile--first .ny-kind{color:var(--ny-gold-ink)}\nmain .ny-ico{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\nmain .ny-kind .ny-ico{width:12px;height:12px}\nmain .ny-q{margin:auto 0 12px;font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;color:var(--ny-text);text-wrap:balance}\nmain .ny-review{appearance:none;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;height:44px;margin:0;padding:0 14px 0 16px;border:1px solid var(--ny-border-strong);border-radius:999px;background:var(--ny-card);color:var(--ny-text);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}\nmain .ny-tile--first .ny-review{border-color:var(--ny-gold);background:var(--ny-gold)}\nmain .hx-notice{display:flex;align-items:flex-start;gap:12px;width:100%;margin:20px 0 0;padding:14px 16px;border:1px solid var(--ny-border);border-radius:14px;background:var(--ny-surface);color:var(--ny-text-supporting);font-size:14px;line-height:1.5}\nmain .hx-notice p{margin:0}\nmain .hx-notice .ny-notice-ico{width:18px;height:18px;margin-top:2px;color:var(--ny-info)}\nmain .ny-chat{position:fixed;right:16px;bottom:90px;z-index:20;display:inline-flex;align-items:center;gap:8px;height:46px;margin:0;padding:0 16px 0 14px;border:0;border-radius:999px;background:var(--ny-text);color:var(--ny-card);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 12px 28px rgba(13,26,38,.24);cursor:pointer}\nmain .ny-chat .ny-chat-ico{width:20px;height:20px;color:var(--ny-gold)}\nmain .ny-filter{margin-bottom:0}main .ny-grid{margin-top:36px}main .hx-card{aspect-ratio:1/1}main .ny-q{margin: auto 0 6px;font-size:21px}main .ny-recurrence{margin:0 0 10px;color:var(--ny-text-muted);font-size:13px;font-weight:600}main .ny-review{height:44px;min-height:44px}main .ny-tile--first .ny-review{background:var(--hx-color-primary,#f3c33b);border-color:var(--hx-color-primary,#f3c33b);color:var(--hx-color-text,#0d1a26)}@media(max-width:1000px){main{padding-top:32px}main .ny-wrap{padding:0 36px}main .ny-head{align-items:flex-start}main .ny-summary{font-size:15px}main .ny-filter{flex-wrap:wrap}main .ny-grid{margin-top:22px;gap:14px}main .hx-card{min-height:0;padding:16px}main .ny-q{font-size:19px}}@media(max-width:560px){main{padding-top:24px}main .ny-wrap{padding:0 16px}main .ny-title{font-size:30px}main .ny-head{gap:10px}main .ny-summary{font-size:13px}main .ny-filter{width:auto;max-width:100%;margin-top:2px}main .ny-filter-btn{height:32px;padding:0 9px;font-size:12px}main .ny-grid{margin-top:16px;gap:10px}main .hx-card{padding:11px;border-radius:14px}main .ny-tile-head{gap:7px}main .ny-glyph{width:28px;height:28px}main .ny-glyph .ny-glyph-ico{width:16px;height:16px}main .ny-project{font-size:12px;line-height:1.15}main .ny-kind{font-size:10px;gap:3px}main .ny-kind .ny-ico{display:none}main .ny-q{font-size:14px;margin-bottom:5px}main .ny-recurrence{font-size:10px;margin-bottom:7px}main .ny-review{height:44px;min-height:44px;padding:0 8px;font-size:11px;gap:4px}main .ny-review .ny-ico{width:12px;height:12px}}@media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{scroll-behavior:auto!important;transition:none!important}}\nmain .ny-wrap :is(button,a,input,select,[role=\"tab\"]){min-width:44px;min-height:44px}main .ny-wrap :is(.ny-open-project,.ny-open-chat,.ny-app-open,.ny-tabs button){font-family:inherit}main .ny-wrap :is(.ny-open-project,.ny-open-chat,.ny-app-open,.ny-tabs button){font-size:14px;font-weight:600}main .ny-wrap :is(.ny-open-project,.ny-open-chat){width:max-content;justify-self:start;padding-inline:14px;background:#f3c33b;color:#0d1a26}main .ny-wrap :is(.ny-review,.ny-back,.ny-home-link,.ny-open-project,.ny-open-chat,.ny-app-open,.ny-tabs button){transition:filter .15s ease,transform .15s ease}main .ny-wrap :is(.ny-review,.ny-back,.ny-home-link,.ny-open-project,.ny-open-chat,.ny-app-open,.ny-tabs button,.ny-filter button):active{filter:brightness(.94);transform:translateY(1px)}@media(min-width:720px) and (max-width:1099px){main{padding-top:24px}main .ny-wrap .ny-answer{min-height:150px}main .ny-wrap .ny-answer .ny-choice{min-height:148px}}@media(max-width:719px){main{padding-top:24px}main .ny-wrap .ny-back{margin-bottom:14px}main .ny-wrap .ny-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){main .ny-wrap :is(.ny-review,.ny-back,.ny-home-link,.ny-open-project,.ny-open-chat,.ny-app-open,.ny-tabs button){transition:none}main .ny-wrap :is(.ny-review,.ny-back,.ny-home-link,.ny-open-project,.ny-open-chat,.ny-app-open,.ny-tabs button,.ny-filter button):active{transform:none}}\nmain .ny-wrap .ny-grid .hx-card.ny-tile--first .ny-review{background:#f3c33b!important;border-color:#f3c33b!important;color:#0d1a26!important}\n@media (prefers-color-scheme: dark) {\n  main.ny {\n    --hx-color-background: inherit;\n    --hx-color-surface: inherit;\n    --hx-color-surface-raised: inherit;\n    --hx-color-surface-card: inherit;\n    --hx-color-surface-card-line: inherit;\n    --hx-color-chip-grey: inherit;\n    --hx-color-selected: inherit;\n    --hx-color-text: inherit;\n    --hx-color-text-supporting: inherit;\n    --hx-color-text-muted: inherit;\n    --hx-color-border: inherit;\n    --hx-color-border-strong: inherit;\n    --hx-color-primary-soft: inherit;\n    --hx-color-primary-line: inherit;\n    --hx-color-primary-ink: inherit;\n    --hx-color-info: inherit;\n    color-scheme: dark;\n  }\n\n  main.ny .hx-card.ny-tile--first {\n    background: linear-gradient(180deg, rgba(243, 195, 59, 0.12) 0%, var(--ny-card) 58%) !important;\n  }\n\n  main.ny .ny-tile--first .ny-kind {\n    color: var(--ny-text-supporting);\n  }\n\n  main.ny .ny-tile--first .ny-review,\n  main.ny .ny-new,\n  main.ny .ny-open-project,\n  main.ny .ny-open-chat {\n    background: #f3c33b;\n    border-color: #f3c33b;\n    color: #0d1a26;\n  }\n\n  main.ny:has(.ny-new) .ny-tile--first .ny-review {\n    background: var(--ny-card);\n    border-color: var(--ny-card-line);\n    color: var(--ny-text);\n  }\n\n  main.ny .ny-chat {\n    border: 0;\n    background: #111b2d;\n    color: #fff;\n    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 12px 28px rgba(0, 0, 0, 0.42);\n  }\n\n  main.ny .ny-chat .ny-chat-ico {\n    color: #f3c33b;\n  }\n}"
       }
     ],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/components/ScheduledCard.svelte",
+        "containerSelector": "article.hx-card",
+        "slots": [
+          {
+            "selector": "p.ny-project",
+            "kind": "label",
+            "source": "run.source",
+            "formatter": "capitalize"
+          },
+          {
+            "selector": "p.ny-kind",
+            "kind": "date",
+            "source": "run.dueAt",
+            "formatter": "timeLabel"
+          },
+          {
+            "selector": "h2.ny-q",
+            "kind": "title",
+            "source": "run.title"
+          },
+          {
+            "selector": "p.ny-recurrence",
+            "kind": "body",
+            "source": "run.recurrence",
+            "emptyText": "One-time run"
+          },
+          {
+            "selector": "button[data-action=\"openChat\"]",
+            "kind": "button",
+            "source": "fixed:Open chat"
+          }
+        ],
+        "tileVariantField": "run.source"
+      }
+    ],
     "states": [
       {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
-      },
-      {
-        "name": "empty",
-        "when": "ReadScheduled returns zero runs for the selected source",
-        "shows": "Empty-state line in place of the grid, heading and filters visible, count pill shows 0",
+        "name": "populated",
+        "when": "ReadScheduled returns a non-empty scheduled list",
+        "shows": "PageHeading title 'Scheduled', All Tracker and Claude filter buttons above the list, count derived from scheduled.length, and every scheduled run rendered as a ScheduledCard with Open chat, including at least two tracker runs and two claude",
         "fixtureProps": {
-          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
-            "scheduled": []
-          },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": null
+            "run": {
+              "id": "run-tracker-1",
+              "title": "Morning tracker digest",
+              "source": "tracker",
+              "dueState": "scheduled",
+              "dueAt": "2026-12-13T09:00:00.000Z",
+              "agent": "Sam Example",
+              "machine": "Example Mac",
+              "recurrence": "Daily",
+              "updatedAt": "2026-12-12T18:00:00.000Z",
+              "syncedAt": "2026-12-12T18:05:00.000Z"
+            }
+          },
+          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
+            "scheduled": [
+              {
+                "id": "run-tracker-1",
+                "title": "Morning tracker digest",
+                "source": "tracker",
+                "dueState": "scheduled",
+                "dueAt": "2026-12-13T09:00:00.000Z",
+                "agent": "Sam Example",
+                "machine": "Example Mac",
+                "recurrence": "Daily",
+                "updatedAt": "2026-12-12T18:00:00.000Z",
+                "syncedAt": "2026-12-12T18:05:00.000Z"
+              },
+              {
+                "id": "run-tracker-2",
+                "title": "Evening tracker review",
+                "source": "tracker",
+                "dueState": "scheduled",
+                "dueAt": "2026-12-13T17:00:00.000Z",
+                "agent": "Alex Rivera",
+                "machine": "Example Mac",
+                "recurrence": "Weekdays",
+                "updatedAt": "2026-12-12T18:10:00.000Z",
+                "syncedAt": "2026-12-12T18:15:00.000Z"
+              },
+              {
+                "id": "run-claude-1",
+                "title": "Claude build check",
+                "source": "claude",
+                "dueState": "scheduled",
+                "dueAt": "2026-12-13T11:00:00.000Z",
+                "agent": "Jordan Smith",
+                "machine": "Example Mac",
+                "recurrence": "Daily",
+                "updatedAt": "2026-12-12T18:20:00.000Z",
+                "syncedAt": "2026-12-12T18:25:00.000Z"
+              },
+              {
+                "id": "run-claude-2",
+                "title": "Claude weekly summary",
+                "source": "claude",
+                "dueState": "scheduled",
+                "dueAt": "2026-12-13T15:00:00.000Z",
+                "agent": "Taylor Lee",
+                "machine": "Example Mac",
+                "recurrence": "Weekly",
+                "updatedAt": "2026-12-12T18:30:00.000Z",
+                "syncedAt": "2026-12-12T18:35:00.000Z"
+              }
+            ]
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Scheduled"
           }
         }
+      },
+      {
+        "name": "empty",
+        "when": "ReadScheduled returns an empty scheduled list or the active local filter matches no runs",
+        "shows": "PageHeading title 'Scheduled' unchanged, All Tracker and Claude filter buttons, count derived as zero, and a visible sentence 'No scheduled runs yet.' with no cards",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ScheduledCard.svelte": {
+            "run": {
+              "id": "run-none",
+              "title": "No scheduled run selected",
+              "source": "tracker",
+              "dueState": "none",
+              "dueAt": "2026-12-13T09:00:00.000Z",
+              "agent": "Sam Example",
+              "machine": "Example Mac",
+              "recurrence": "None",
+              "updatedAt": "2026-12-12T18:00:00.000Z",
+              "syncedAt": "2026-12-12T18:05:00.000Z"
+            }
+          },
+          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
+            "scheduled": []
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Scheduled"
+          }
+        }
+      },
+      {
+        "name": "loading",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "error",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "populated",
-        "when": "ReadScheduled returns one or more runs for the selected source",
-        "shows": "One ScheduledCard per run rendering every row, heading with count pill derived from scheduled.length, filters above the list, open-chat action inside each card",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
-            "scheduled": [
-              {
-                "id": "run-1",
-                "title": "Morning briefing",
-                "source": "tracker",
-                "dueState": "due today",
-                "dueAt": "Today 09:00",
-                "agent": "Sam Example",
-                "machine": "Example Mac",
-                "recurrence": "Daily",
-                "updatedAt": "Today 08:00",
-                "syncedAt": "Today 08:05"
-              },
-              {
-                "id": "run-2",
-                "title": "Weekly review",
-                "source": "claude",
-                "dueState": "due Apr 14",
-                "dueAt": "Apr 14",
-                "agent": "Sam Example",
-                "machine": "Example Mac",
-                "recurrence": "Weekly",
-                "updatedAt": "Apr 12",
-                "syncedAt": "Apr 12"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": {
-              "id": "run-1",
-              "title": "Morning briefing",
-              "source": "tracker",
-              "dueState": "due today",
-              "dueAt": "Today 09:00",
-              "agent": "Sam Example",
-              "machine": "Example Mac",
-              "recurrence": "Daily",
-              "updatedAt": "Today 08:00",
-              "syncedAt": "Today 08:05"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Scheduled"
-          }
-        }
-      },
-      {
-        "name": "disabled",
-        "when": "A scheduled run is disabled or its agent cannot receive chat",
-        "shows": "Cards render as populated but the open-chat row action is quieted and disabled",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubScheduledPage.svelte": {
-            "scheduled": [
-              {
-                "id": "run-disabled",
-                "title": "Paused nightly check",
-                "source": "claude",
-                "dueState": "disabled",
-                "dueAt": "Apr 15",
-                "agent": "Sam Example",
-                "machine": "Example Mac",
-                "recurrence": "Daily",
-                "updatedAt": "Apr 11",
-                "syncedAt": "Apr 11"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/ScheduledCard.svelte": {
-            "run": {
-              "id": "run-disabled",
-              "title": "Paused nightly check",
-              "source": "claude",
-              "dueState": "disabled",
-              "dueAt": "Apr 15",
-              "agent": "Sam Example",
-              "machine": "Example Mac",
-              "recurrence": "Daily",
-              "updatedAt": "Apr 11",
-              "syncedAt": "Apr 11"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Scheduled"
-          }
-        }
-      },
-      {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
+        "name": "disabled",
+        "notApplicable": "No disabled input prop is planned for this page; Open chat is enabled when its run is present and filter buttons remain operable"
+      },
+      {
         "name": "pending approval",
-        "notApplicable": "No approval step exists in the inventory or registered bindings for listing scheduled runs or opening chat; sending still requires validation and explicit text."
+        "notApplicable": "This page only lists scheduled runs and opens chat; it has no approval workflow or pending-approval state"
       }
     ],
     "issues": []
