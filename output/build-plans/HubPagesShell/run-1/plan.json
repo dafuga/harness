@@ -276,7 +276,7 @@
       {
         "kind": "field",
         "selector": "div.scope",
-        "label": "Active scope (Work / Personal)",
+        "label": "Active scope state/attribute (aria-pressed on Work/Personal, no raw text)",
         "component": "packages/reports/src/built/components/HubPagesShell.svelte",
         "prop": "activeScopeWorkPersonal",
         "factory": "ui-local",
@@ -360,7 +360,7 @@
       {
         "kind": "field",
         "selector": "[data-sample-banner=\"true\"]",
-        "label": "Sample mode pill",
+        "label": "Sample mode flag/attribute (data-sample-banner, no raw text)",
         "component": "packages/reports/src/built/components/HubPagesShell.svelte",
         "prop": "sampleMode",
         "factory": "ui-local",
