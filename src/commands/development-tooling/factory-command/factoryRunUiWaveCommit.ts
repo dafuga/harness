@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { uiRegistryEvidence } from './factoryRunUiRegistryUpdate';
+import { privacyIssuesInText } from './uiWiringPrivacyCheck';
 import { writeBuildReceipt } from './factoryBuildReceipt';
 
 function coded(code: string, message: string): Error {
@@ -145,6 +146,10 @@ export function commitUiWaveParts(
 ): { commit: string; parent: string } {
 	const evidence = uiRegistryEvidence(bag);
 	const files = parseWaveFiles(String(bag['ui-part-code'] ?? ''));
+	for (const file of files) {
+		const privacyErrs = privacyIssuesInText(file.content, file.path, { root });
+		if (privacyErrs.length) throw coded('PRIVACY_VIOLATION', privacyErrs.join(' ; '));
+	}
 	const ref = 'refs/heads/' + branch;
 	const parent = git(root, ['show-ref', '--verify', '--hash', ref]).trim();
 	const entries = files.map((file) => {

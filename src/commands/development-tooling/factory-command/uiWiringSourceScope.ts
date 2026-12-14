@@ -135,17 +135,19 @@ export function checkTemplateScope(fragment: AST.Fragment, props: ReadonlySet<st
 	visit(fragment, new Set());
 }
 
-export function safeChildrenCall(render: Record<string, unknown>) {
+export function safeChildrenCall(render: Record<string, unknown>, allowTopbarActions = false) {
 	const inner = render.expression as Record<string, unknown> | undefined;
 	const call = inner?.type === 'ChainExpression' ? (inner.expression as Record<string, unknown>) : inner;
 	const callee = call?.callee as Record<string, unknown> | undefined;
+	const allowedName =
+		callee?.type === 'Identifier' &&
+		(callee.name === 'children' || (allowTopbarActions && callee.name === 'topbarActions'));
 	return call?.type === 'CallExpression' &&
 		call.optional === true &&
-		callee?.type === 'Identifier' &&
-		callee.name === 'children' &&
+		allowedName &&
 		Array.isArray(call.arguments) &&
 		call.arguments.length === 0
-		? call
+		? { call, name: String(callee.name) }
 		: undefined;
 }
 

@@ -5,9 +5,9 @@
 			"path": "/api/hub-home",
 			"response": {
 				"account": {
-					"id": "acct_daniel",
-					"name": "Daniel Fugere",
-					"email": "daniel@example.com",
+					"id": "acct_sam",
+					"name": "Sam Example",
+					"email": "sam@example.com",
 					"status": "active"
 				},
 				"hub": {

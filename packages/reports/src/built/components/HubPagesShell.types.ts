@@ -25,6 +25,7 @@ export interface HubShellNavItem {
  */
 export interface HubPagesShellProps {
 	children?: Snippet;
+	topbarActions?: Snippet;
 	pathname?: string;
 	workScope?: () => void;
 	personalScope?: () => void;

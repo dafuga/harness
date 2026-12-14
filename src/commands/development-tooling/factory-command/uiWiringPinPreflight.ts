@@ -8,6 +8,7 @@ import { uiProps } from './factoryUiProps';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { validateUiBuildRequestShape } from './factoryRunUiTargets';
+import { privacyIssuesInPlan } from './uiWiringPrivacyCheck';
 import type { PinPreflightParams, PinPreflightResult, PlanShape } from './uiWiringPinPreflight.types';
 import { synthesizeCanonicalSvelteBundle } from './uiWiringPinPreflightSynth';
 
@@ -142,6 +143,7 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 	const bundleJson = JSON.stringify(bundle);
 	const issues: string[] = [
 		...validateApprovedPlanShape(plan, params),
+		...privacyIssuesInPlan(plan, { root: params.root }),
 		...verifyUi(plan as Parameters<typeof verifyUi>[0], bundleJson, undefined, pinnedCatalogProps, reusedPaths),
 		...uiColorTokenIssues(params.root, bundleJson)
 	];

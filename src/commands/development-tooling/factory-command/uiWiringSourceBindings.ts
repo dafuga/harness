@@ -100,6 +100,7 @@ function checkBindingCompleteness(
 	}
 	if (shell) {
 		if (!dec.props.delete('children')) issues.push('Missing slot children');
+		dec.props.delete('topbarActions');
 		if (!dec.props.delete('pathname')) issues.push('Missing pathname');
 		else if (!pathnameUsed) issues.push('Unwired pathname');
 		if (slotRenders !== 1) issues.push('Slot render children?.() must appear exactly once');
@@ -154,8 +155,8 @@ function walkSourceTemplate(
 			else { forwardedProps(n, forwarded); checkComponentHrefAttr(name, attrs, plannedRouteHrefs, routes, seen, issues); }
 		}
 		if (n.type === 'RenderTag') {
-			const call = shell || wrapper ? safeChildrenCall(n) : undefined;
-			if (call) { safe.calls.add(call); stats.slotRenders++; } else issues.push('Hand-written glue: RenderTag');
+			const hit = shell || wrapper ? safeChildrenCall(n, shell) : undefined;
+			if (hit) { safe.calls.add(hit.call); if (hit.name === 'children') stats.slotRenders++; } else issues.push('Hand-written glue: RenderTag');
 		}
 		if (n.type === 'Identifier' && n.name === 'pathname') stats.pathnameUsed = true;
 		if (n.type === 'RegularElement') {

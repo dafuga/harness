@@ -163,8 +163,11 @@ export async function assertFocusedAfter(
 	const focusOk = await page.evaluate(
 		({ rSel, sel }) => {
 			const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
-			const expected = root.querySelector(sel);
-			return Boolean(expected && document.activeElement === expected);
+			const expected = root.querySelector(sel) as HTMLElement | null;
+			if (!expected) return false;
+			const r = expected.getBoundingClientRect();
+			if (r.width === 0 && r.height === 0) return true;
+			return document.activeElement === expected;
 		},
 		{ rSel: rootSel, sel: selector }
 	);

@@ -5,6 +5,7 @@ import { planStateReachIssues } from './factoryRunUiStateReach';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
+import { hubPagesShellStates, isHubPagesShellTarget } from './uiWiringShellStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -34,6 +35,10 @@ function normalizePlanStates(
 	}
 	if (isFeedbackWidgetTarget(plan.target)) {
 		const canonical = feedbackWidgetStates() as StateLike[];
+		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
+	}
+	if (isHubPagesShellTarget(plan.target)) {
+		const canonical = hubPagesShellStates();
 		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
 	}
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
