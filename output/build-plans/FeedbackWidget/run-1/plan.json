@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/FeedbackWidget.svelte",
       "componentName": "FeedbackWidget",
-      "content": "FeedbackWidget\nsampleMode -> ui-local.sample-mode\npath -> ui-local.path\ncropScreenshot -> ui-local.crop-screenshot\nonCancel -> ui-local.handle-on-cancel\nonClose -> ui-local.handle-on-close\nonNoteChange -> ui-local.handle-on-note-change\nonReset -> ui-local.handle-on-reset\nsubmitFeedback -> SubmitFeedback.submit-feedback\ncapturePage -> ui-local.capture-page\nStates: closed, open, populated, cropped, reset, empty, sending, sent, failed, sample, loading, error, disabled, offline, pending approval",
+      "content": "FeedbackWidget\nsampleMode -> ui-local.sample-mode\npath -> ui-local.path\ncropScreenshot -> ui-local.crop-screenshot\nonCancel -> ui-local.handle-on-cancel\nonClose -> ui-local.handle-on-close\nonNoteChange -> ui-local.handle-on-note-change\nonReset -> ui-local.handle-on-reset\nsubmitFeedback -> SubmitFeedback.submit-feedback\ncapturePage -> ui-local.capture-page\nStates: closed, open, populated, cropped, reset, empty, sending, sent, failed, escapeCloses, sample, loading, error, disabled, offline, pending approval",
       "id": "FeedbackWidget",
       "sharedDependencies": []
     }
@@ -1615,6 +1615,40 @@
               }
             }
           ]
+        }
+      },
+      {
+        "name": "escapeCloses",
+        "when": "User opens the feedback sheet and presses Escape",
+        "shows": "Pressing Escape closes the sheet and returns focus to the top-bar trigger button",
+        "fixtureProps": {
+          "packages/reports/src/built/components/FeedbackWidget.svelte": {
+            "sampleMode": false,
+            "path": "/preview/tasks"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button.trigger"
+            },
+            {
+              "selector": "textarea#feedback-note",
+              "press": "Escape"
+            }
+          ],
+          "actions": [
+            {
+              "prop": "capturePage",
+              "outcome": "resolves",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
+              "expectedCalls": 1
+            }
+          ],
+          "expectClosedAfter": [
+            "section.sheet"
+          ],
+          "expectFocusedAfter": "button.topbar-trigger"
         }
       },
       {
