@@ -1284,7 +1284,7 @@
       {
         "name": "open",
         "when": "User clicks Feedback trigger; capturePage() resolves with a real screenshot before the sheet opens",
-        "shows": "Send feedback dialog open with captured screenshot (/part-previews/95626fc157e7-thumb.webp), crop hint, empty Note textarea, single ready notice, Cancel and active Send feedback button; focus trapped inside dialog",
+        "shows": "Send feedback dialog open with captured screenshot (/part-previews/sample-page-thumb.webp), crop hint, empty Note textarea, single ready notice, Cancel and active Send feedback button; focus trapped inside dialog",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
             "sampleMode": false
@@ -1299,7 +1299,7 @@
           "action": {
             "prop": "capturePage",
             "outcome": "resolves",
-            "resolveValue": "/part-previews/95626fc157e7-thumb.webp"
+            "resolveValue": "/part-previews/sample-page-thumb.webp"
           },
           "expectedActionCalls": 1
         }
@@ -1307,7 +1307,7 @@
       {
         "name": "populated",
         "when": "User opens feedback, capturePage() resolves, and user types a note",
-        "shows": "Send feedback dialog open with captured screenshot (/part-previews/95626fc157e7-thumb.webp), drafted note text, single ready notice, Cancel and active Send feedback button",
+        "shows": "Send feedback dialog open with captured screenshot (/part-previews/sample-page-thumb.webp), drafted note text, single ready notice, Cancel and active Send feedback button",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
             "sampleMode": false
@@ -1326,7 +1326,7 @@
           "action": {
             "prop": "capturePage",
             "outcome": "resolves",
-            "resolveValue": "/part-previews/95626fc157e7-thumb.webp"
+            "resolveValue": "/part-previews/sample-page-thumb.webp"
           },
           "expectedActionCalls": 1
         }
@@ -1363,13 +1363,13 @@
             {
               "prop": "capturePage",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             },
             {
               "prop": "cropScreenshot",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             }
           ]
@@ -1410,13 +1410,13 @@
             {
               "prop": "capturePage",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             },
             {
               "prop": "cropScreenshot",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             }
           ]
@@ -1477,7 +1477,7 @@
             {
               "prop": "capturePage",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             },
             {
@@ -1490,7 +1490,7 @@
                 "path"
               ],
               "expectedPayloadValues": {
-                "screenshot": "/part-previews/95626fc157e7-thumb.webp"
+                "screenshot": "/part-previews/sample-page-thumb.webp"
               }
             }
           ],
@@ -1525,7 +1525,7 @@
             {
               "prop": "capturePage",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             },
             {
@@ -1538,7 +1538,7 @@
                 "path"
               ],
               "expectedPayloadValues": {
-                "screenshot": "/part-previews/95626fc157e7-thumb.webp"
+                "screenshot": "/part-previews/sample-page-thumb.webp"
               }
             }
           ]
@@ -1570,7 +1570,7 @@
             {
               "prop": "capturePage",
               "outcome": "resolves",
-              "resolveValue": "/part-previews/95626fc157e7-thumb.webp",
+              "resolveValue": "/part-previews/sample-page-thumb.webp",
               "expectedCalls": 1
             },
             {
@@ -1584,7 +1584,7 @@
                 "path"
               ],
               "expectedPayloadValues": {
-                "screenshot": "/part-previews/95626fc157e7-thumb.webp"
+                "screenshot": "/part-previews/sample-page-thumb.webp"
               }
             }
           ]
