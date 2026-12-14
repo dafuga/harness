@@ -110,3 +110,41 @@ extension BrokerClient {
         try await acknowledge(.importComplete, payload: JSONEncoder().encode(completion), sign: sign)
     }
 }
+
+/// The review limits authorization, not the arrival of a response already authorized.
+@available(iOS 17.0, *)
+struct VaultReviewWindow {
+    let opened: ContinuousClock.Instant
+    init(opened: ContinuousClock.Instant = .now) { self.opened = opened }
+
+    func current(at now: ContinuousClock.Instant = .now) -> Bool {
+        now < opened.advanced(by: .seconds(45))
+    }
+}
+
+/// Each broker has separate one-shot queues for adds and imports.
+@MainActor
+final class VaultClaimAttempts {
+    private var attempted: [String: Int64] = [:]
+
+    func prune(at now: Int64) { attempted = attempted.filter { $0.value > now } }
+    func contains(_ id: String) -> Bool { attempted[id] != nil }
+
+    func claim<T>(
+        _ id: String, until expiry: Int64, sign: BrokerClient.Sign,
+        validate: () throws -> Void, send: (BrokerClient.Sign) async throws -> T
+    ) async throws -> T {
+        guard !contains(id) else { throw BrokerError.expired }
+        return try await DecisionKeyRoute.attempt(onRejected: { attempted.removeValue(forKey: id) }) {
+            try await send { input in
+                try Task.checkCancellation()
+                try validate()
+                let signature = try sign(input)
+                try Task.checkCancellation()
+                try validate()
+                attempted[id] = expiry
+                return signature
+            }
+        }
+    }
+}

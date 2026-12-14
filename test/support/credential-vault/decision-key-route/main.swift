@@ -137,24 +137,25 @@ await check("cancelling Face ID during enrolment never falls back to the old key
 for queue in ["import", "add"] {
     for failEnrolment in [true, false] {
         await check("\(queue) can poll again after rejection then failed enrolment or challenge") {
-            var attempted = false
+            let attempts = VaultClaimAttempts()
             var calls = 0
             do {
                 try await DecisionKeyRoute.perform(
                     isConfirmed: { true }, confirm: {},
                     enrol: { if failEnrolment { throw FaceIDCancelled() } },
                     withDecisionKey: {
-                        try await DecisionKeyRoute.attempt(onRejected: { attempted = false }) {
+                        try await attempts.claim(queue, until: 100, sign: { $0 }, validate: {}) { sign in
                             calls += 1
                             if calls > 1 { throw FaceIDCancelled() }
-                            attempted = true
+                            _ = try sign(Data())
+                            guard attempts.contains(queue) else { throw BrokerError.invalidDevice }
                             throw BrokerError.http(401)
                         }
                     },
                     withSigningKey: { throw BrokerError.invalidDevice }
                 ) as Void
                 return false
-            } catch { return !attempted && calls == (failEnrolment ? 1 : 2) }
+            } catch { return !attempts.contains(queue) && calls == (failEnrolment ? 1 : 2) }
         }
     }
 }
@@ -169,6 +170,38 @@ await check("only certain non-delivery re-arms a signed claim") {
     }
     return true
 }
+
+@MainActor
+func timedClaim(retry: Bool) async throws -> Bool {
+    let attempts = VaultClaimAttempts()
+    let start = ContinuousClock.now
+    let window = VaultReviewWindow(opened: start)
+    var now = start.advanced(by: .seconds(44))
+    var signatures = 0
+    do {
+        let result = try await DecisionKeyRoute.perform(
+            isConfirmed: { true }, confirm: {},
+            enrol: { now = start.advanced(by: .seconds(46)) },
+            withDecisionKey: {
+                try await attempts.claim("add", until: 300, sign: { signatures += 1; return $0 }, validate: {
+                    guard window.current(at: now) else { throw VaultAddError.reviewExpired }
+                }) { sign in
+                    _ = try sign(Data())
+                    if retry { throw BrokerError.http(401) }
+                    now = start.advanced(by: .seconds(46))
+                    return "delivered"
+                }
+            },
+            withSigningKey: { throw BrokerError.invalidDevice }
+        )
+        return !retry && !window.current(at: now) && signatures == 1 && attempts.contains("add") && result == "delivered"
+    } catch VaultAddError.reviewExpired {
+        return retry && signatures == 1 && !attempts.contains("add")
+    }
+}
+
+await check("late re-enrollment cannot authorize a retry") { try await timedClaim(retry: true) }
+await check("the deadline does not discard an authorized response") { try await timedClaim(retry: false) }
 
 if !failures.isEmpty {
     FileHandle.standardError.write(Data((failures.joined(separator: "\n") + "\n").utf8))

@@ -57,22 +57,16 @@ extension VaultModel {
         in session: ImportSession
     ) async throws -> PasswordImportDelivery {
         let (api, context) = (session.api, session.context)
+        let attempts = connection.attemptedImports
+        defer { if attempts.contains(request.id) { connection.remove(request) } }
         do {
             guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
-                try await DecisionKeyRoute.attempt(onRejected: {
-                    connection.attemptedImports.removeValue(forKey: request.id)
-                }) {
-                    try await api.decideImport(decision, challengeSign: signer(for: connection)) { input in
-                        let signature = try decisionSign(input)
-                        connection.attemptedImports[request.id] = request.expiresAt
-                        connection.remove(request)
-                        return signature
-                    }
+                try await attempts.claim(request.id, until: request.expiresAt, sign: decisionSign, validate: {
+                    guard isCurrent(connection), connection.live(request) else { throw BrokerError.expired }
+                }) { sign in
+                    try await api.decideImport(decision, challengeSign: signer(for: connection), sign: sign)
                 }
-            }) else {
-                throw PasswordImportError.invalidBundle
-            }
-            if connection.live(request) { connection.remove(request) }
+            }) else { throw PasswordImportError.invalidBundle }
             return claimed
         } catch BrokerError.http(409) {
             throw BrokerError.expired

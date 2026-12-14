@@ -37,6 +37,7 @@ extension FixtureBroker {
               decision.ciphertextSha256 == importFixture.review.summary.ciphertextSha256 else {
             throw BrokerError.http(409)
         }
+        _ = try await sign(JSONEncoder().encode(decision))
         importDelivered = true
         return decision.decision == .approve ? importFixture.delivery : nil
     }
