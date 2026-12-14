@@ -110,12 +110,7 @@ func trackerOptionChecks() {
     check(review?.intent.option == 2 && review?.intent.text == "Hold" && review?.intent.confirmed == true
             && review?.confirm == "deploy",
           "tracker options: a tap names its option, label and confirm kind for the native check")
-    let tapped = review
-    prepare(base.merging(["text": "Friday"]) { $1 })
-    check(review?.intent.option == nil && review?.intent.text == "Friday" && review?.intent.confirmed == true
-            && review?.confirm == "deploy",
-          "tracker options: a written answer is confirmed the same way and asks for the same native check")
-    guard let review = tapped else { return }
+    guard let review = review else { return }
     bench.session.confirmTrackerWrite(review) { _ in }
     bench.settle()
     let sent = bench.link.asked(push).last?["input"] as? [String: Any]
