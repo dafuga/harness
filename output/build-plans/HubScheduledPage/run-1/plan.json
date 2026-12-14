@@ -95,11 +95,6 @@
       },
       {
         "kind": "action",
-        "selector": "button#pg-select-run",
-        "label": "Select run"
-      },
-      {
-        "kind": "action",
         "selector": "button#pg-close-detail",
         "label": "Close"
       },
@@ -112,46 +107,6 @@
         "kind": "action",
         "selector": "button#pg-open-chat",
         "label": "Open chat"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-2.cal-event.cal-block.cal-block--tracker",
-        "label": "button#pg-select-run-2.cal-event.cal-block.cal-block--tracker"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-3.cal-event.cal-block.cal-block--claude",
-        "label": "button#pg-select-run-3.cal-event.cal-block.cal-block--claude"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-4.cal-event.cal-block.cal-block--tracker",
-        "label": "button#pg-select-run-4.cal-event.cal-block.cal-block--tracker"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-5.cal-event.cal-block.cal-block--claude",
-        "label": "button#pg-select-run-5.cal-event.cal-block.cal-block--claude"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-2026-12-14-1.cal-event.cal-event--tracker",
-        "label": "button#pg-select-run-2026-12-14-1.cal-event.cal-event--tracker"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-2026-12-14-2.cal-event.cal-event--claude",
-        "label": "button#pg-select-run-2026-12-14-2.cal-event.cal-event--claude"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-2026-12-17-0.cal-event.cal-event--tracker",
-        "label": "button#pg-select-run-2026-12-17-0.cal-event.cal-event--tracker"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-select-run-2026-12-18-0.cal-event.cal-event--claude",
-        "label": "button#pg-select-run-2026-12-18-0.cal-event.cal-event--claude"
       },
       {
         "kind": "field",
@@ -172,6 +127,11 @@
         "kind": "field",
         "selector": "section.cal-board",
         "label": "Scheduled"
+      },
+      {
+        "kind": "action",
+        "selector": "button.cal-event",
+        "label": "Select run"
       }
     ],
     "bindings": [
