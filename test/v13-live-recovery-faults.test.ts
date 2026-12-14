@@ -147,8 +147,8 @@ describe('v13LiveRecovery fault handling & generated page wrapper wiring', () =>
 			const wrapperSrc = readFileSync(wrapperPath, 'utf8');
 			expect(wrapperSrc).toContain('createLiveReadRecovery');
 			expect(wrapperSrc).toContain('applyLiveRecoverySnapshot');
-			expect(wrapperSrc).toContain('linked.readOpenAsks()');
-			expect(wrapperSrc).toContain('linked.sendAnswer(');
+			expect(wrapperSrc).toContain('readFirstRealPageLive(');
+			expect(wrapperSrc).toContain('submitFirstRealPageAnswer(');
 			expect(wrapperSrc).not.toContain('const refreshTimer = setInterval(');
 			expect(wrapperSrc).not.toContain('let recoveryTimer:');
 		}
