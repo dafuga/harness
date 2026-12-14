@@ -428,6 +428,24 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		};
 	}
 
+	if (plan.target === 'FeedbackWidget' && Array.isArray(plan.design)) {
+		plan = {
+			...plan,
+			design: plan.design.map((vp) => {
+				const html = vp.html.replace(
+					/(<button\b[^>]*class=(["'])[^"']*(?:trigger|topbar-trigger)[^"']*\2[^>]*?)\baria-label=(["'])[^"']*\3/gi,
+					'$1aria-label="Feedback"'
+				);
+				const marker = '/* feedback-trigger-phone-640 */';
+				const css = vp.css.includes(marker)
+					? vp.css
+					: `${vp.css}\n${marker}\n@media (max-width: 640px) { button.trigger, button.topbar-trigger { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; } button.trigger > span:not(.mark), button.topbar-trigger > span:not(.mark) { display: none; } }`;
+				if (html !== vp.html || css !== vp.css) changed = true;
+				return { ...vp, html, css };
+			})
+		};
+	}
+
 	if (plan.target === 'ChiefOfStaffWidget' && Array.isArray(plan.design)) {
 		plan = {
 			...plan,
