@@ -1,8 +1,10 @@
 import ts from 'typescript';
 import {
 	approvedCatalogComponents,
+	bareRepoImportHint,
 	canonicalComponentPath,
-	matchCatalogImport
+	matchCatalogImport,
+	relativeImportSpecifier
 } from './uiWiringComposition';
 import { uiInstance } from './factoryUiProps';
 import { parseShellLocalToggleState } from './uiWiringShellRules';
@@ -66,10 +68,15 @@ function handleImportStatement(
 		for (const fn of fmtNames) formatHelpers.add(fn);
 		return;
 	}
+	if (ts.isStringLiteral(s.moduleSpecifier)) {
+		const bareHint = bareRepoImportHint(path, s.moduleSpecifier.text, allowed);
+		if (bareHint) scriptRuleError(file, s, bareHint);
+	}
 	const match = matchCatalogImport(s, path, allowed);
 	if (!match || imported.has(match.name)) {
-		const allowedNames = allowed.map((c) => c.name).join(', ') || 'none';
-		scriptRuleError(file, s, `unapproved or duplicate import; only type-only imports and approved catalog components [${allowedNames}] are allowed`);
+		const allowedWithPaths =
+			allowed.map((c) => `${c.name} ("${relativeImportSpecifier(path, c.component)}")`).join(', ') || 'none';
+		scriptRuleError(file, s, `unapproved or duplicate import; only type-only imports and approved catalog components [${allowedWithPaths}] are allowed`);
 	}
 	imported.set(match.name, canonicalComponentPath(match.component));
 }

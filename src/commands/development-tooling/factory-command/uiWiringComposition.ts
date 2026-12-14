@@ -216,15 +216,22 @@ export function compositionSourceIssues(target: string, paths: readonly string[]
 	);
 }
 
+/** Exact POSIX relative import specifier from `fromPath` to `toPath` (always starting with ./ or ../). */
+export function relativeImportSpecifier(fromPath: string, toPath: string): string {
+	const rel = posix.relative(posix.dirname(fromPath), canonicalComponentPath(toPath));
+	return rel.startsWith('.') ? rel : `./${rel}`;
+}
+
 /** Build prompt hook: compose catalog components, never a monolith page. */
-export function compositionPromptText(target: string): string {
+export function compositionPromptText(target: string, pagePath = `src/pages/${target}.svelte`): string {
 	const spec = compositionSpecFor(target);
 	if (!spec) return '';
+	const approved = approvedCatalogComponents(target);
 	return [
 		'Hub page composition (reuse-first; a monolith page that repeats catalog markup inline is rejected):',
-		...spec.required.map(
+		...approved.map(
 			(r) =>
-				`- Compose ${r.name} (${canonicalComponentPath(r.component)}) for ${r.role}; bind its planned props to ${r.name} and emit it as its own file in the bundle.`
+				`- Compose ${r.name} (${canonicalComponentPath(r.component)}) for ${r.role}; import using the exact relative path: import ${r.name} from '${relativeImportSpecifier(pagePath, r.component)}'; (NEVER use a bare "packages/..." or "src/..." specifier).`
 		),
 		'- The page file renders its heading and cards through those catalog components instead of repeating their markup. Reuse the catalog component; do not re-declare its region on the page component.'
 	].join('\n');
@@ -255,8 +262,20 @@ function resolveImportPath(fromPath: string, specifier: string): string | undefi
 	}
 	if (specifier.startsWith('$reports/'))
 		return canonicalComponentPath('packages/reports/src/' + specifier.slice('$reports/'.length));
-	if (specifier.startsWith('packages/')) return canonicalComponentPath(specifier);
 	return undefined;
+}
+
+/** Refuse bare repo paths ("packages/..." or "src/...") with the exact relative import specifier. */
+export function bareRepoImportHint(
+	fromPath: string,
+	specifier: string,
+	approved: readonly CompositionRequirement[]
+): string | undefined {
+	if (!specifier.startsWith('packages/') && !specifier.startsWith('src/')) return undefined;
+	const canonical = canonicalComponentPath(specifier);
+	const matched = approved.find((r) => canonicalComponentPath(r.component) === canonical);
+	const expected = relativeImportSpecifier(fromPath, matched ? matched.component : canonical);
+	return `bare repo-path import "${specifier}" fails in browser ESM (must start with "./", "../", or "$reports/"); use the exact relative import "${expected}"`;
 }
 /** Match a default runtime import against the target's exact approved catalog components. */
 export function matchCatalogImport(
