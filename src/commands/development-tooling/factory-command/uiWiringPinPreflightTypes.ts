@@ -71,13 +71,19 @@ export function relativeImport(fromPath: string, toPath: string): string {
 	return rel;
 }
 
-export function expandRouteHref(route: string, projectIdExpr: string, itemIdExpr: string): string {
+export function expandRouteHref(
+	route: string,
+	projectIdExpr: string,
+	itemIdExpr: string,
+	sampleRow?: Record<string, unknown>
+): string {
 	if (!/:[A-Za-z]\w*/.test(route)) return `"${route}"`;
 	let paramIdx = 0;
 	const replaced = route.replace(/:([A-Za-z]\w*)/g, (_m, name: string) => {
 		const isProjectParam = name === 'projectId' || (paramIdx === 0 && route.startsWith('/projects/:'));
 		paramIdx += 1;
-		const expr = isProjectParam ? projectIdExpr : itemIdExpr;
+		const rowField = !isProjectParam && sampleRow && name in sampleRow ? `row.${name}` : undefined;
+		const expr = isProjectParam ? projectIdExpr : (rowField ?? itemIdExpr);
 		return `\${encodeURIComponent(${expr})}`;
 	});
 	return `{\`${replaced}\`}`;

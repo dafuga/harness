@@ -77,7 +77,7 @@ export function renderFirstArraySection(
 		? cardChildren.map((cp) => renderChildTag(cp, 'row', byComponent, propTypes))
 		: [sampleRow ? `<div>${renderRecordFields('row', sampleRow, usesTimeLabel)}</div>` : '<div>{String(row)}</div>'];
 	for (const r of nonCrumbRoutes.filter((x) => /:[A-Za-z]\w*/.test(x.route ?? x.step))) {
-		inner.push(`<a href=${expandRouteHref(r.route ?? r.step, rowProjExpr, rowIdExpr)}>${r.label || 'Open'}</a>`);
+		inner.push(`<a href=${expandRouteHref(r.route ?? r.step, rowProjExpr, rowIdExpr, sampleRow)}>${r.label || 'Open'}</a>`);
 	}
 	const body = filterMatchField
 		? `{#if !localState || row.${filterMatchField} === localState}${inner.join('\n')}{/if}`

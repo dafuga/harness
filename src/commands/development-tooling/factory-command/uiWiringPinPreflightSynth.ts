@@ -110,8 +110,9 @@ function buildBodyLines(params: {
 	usesTimeLabel: { value: boolean };
 }): string[] {
 	const { compPath, plan, bindings, byComponent, childPaths, collected, isPage, isShell, fixtureValuesFor, usesTimeLabel } = params;
-	const firstArrayProp = [...new Set(collected.fieldProps)].find((p) => isArrayFixture(fixtureValuesFor(compPath, p)));
-	const firstObjProp = [...new Set(collected.fieldProps)].find((p) => isObjectFixture(fixtureValuesFor(compPath, p)));
+	const allFieldProps = [...new Set([...collected.fieldProps, ...collected.uiLocalFields])];
+	const firstArrayProp = allFieldProps.find((p) => isArrayFixture(fixtureValuesFor(compPath, p)));
+	const firstObjProp = allFieldProps.find((p) => isObjectFixture(fixtureValuesFor(compPath, p)));
 	const firstObjRec = firstObjProp ? firstObjectRecord(fixtureValuesFor(compPath, firstObjProp)) : undefined;
 	const projectIdExpr = resolveProjectIdExpr(collected.propTypes, firstObjProp, firstObjRec, firstArrayProp);
 	const itemIdSource = firstObjProp ? `${firstObjProp}.id` : 'id';
