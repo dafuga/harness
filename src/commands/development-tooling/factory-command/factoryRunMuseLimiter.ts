@@ -87,6 +87,8 @@ function createReleaseHandle(cfg: MuseLimiterConfig, slotId: string): () => Prom
 export interface AcquireBuildSlotOptions {
 	pool?: BuildSlotPool;
 	allowHydrogenOverflow?: boolean;
+	/** Apply memory-pressure brake (level 2 spacing / level 4 stop) only when starting a new build. */
+	isBuildStart?: boolean;
 	geminiQuotaCheck?: () => Promise<{ allowed: boolean; reason: string }>;
 	env?: Record<string, string | undefined>;
 }
@@ -108,7 +110,8 @@ async function acquirePoolSlot(cfg: MuseLimiterConfig, opts?: AcquireBuildSlotOp
 			const state = reconcileLimiterState(readLimiterState(cfg.stateDir, cfg, now), now, cfg);
 			const step = tryAcquireUnderLock(state, now, outageOrigin, cfg, {
 				pool: opts?.pool ?? 'ember',
-				allowHydrogenOverflow: canOverflow
+				allowHydrogenOverflow: canOverflow,
+				isBuildStart: opts?.isBuildStart
 			});
 			writeLimiterState(cfg.stateDir, state);
 			return step;

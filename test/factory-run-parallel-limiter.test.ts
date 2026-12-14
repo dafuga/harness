@@ -285,10 +285,10 @@ describe('parallel build concurrency limiter (Ember ramp + Hydrogen overflow + m
 		});
 	});
 
-	it('enforces machine memory pressure: blocks at level 4 and spaces starts by 60s at level 2', async () => {
+	it('applies memory brake ONLY to new build starts, never to running builds next calls (levels 2 and 4)', async () => {
 		await withTempDir('limiter-pressure-', async (dir) => {
 			let now = T0;
-			let pressure = 4;
+			let pressure = 2;
 			const cfg = {
 				stateDir: join(dir, 'state'),
 				initialConcurrency: 4,
@@ -301,32 +301,154 @@ describe('parallel build concurrency limiter (Ember ramp + Hydrogen overflow + m
 				now: () => now,
 				readMemoryPressure: () => pressure
 			};
-			let started = false;
-			const p1 = acquireMuseSlot(cfg).then((l) => {
-				started = true;
+
+			// At level 2: first new build starts; three running builds get their next calls immediately without 60s spacing.
+			const newBuild1 = await acquireMuseSlot(cfg, { isBuildStart: true });
+			const running1 = await acquireMuseSlot(cfg);
+			const running2 = await acquireMuseSlot(cfg);
+			const running3 = await acquireMuseSlot(cfg);
+			expect([running1, running2, running3].every((l) => l.pool === 'ember')).toBe(true);
+			await running1.release();
+			await running2.release();
+			await running3.release();
+
+			// Second new build within 60s at level 2 must wait.
+			let secondBuildStarted = false;
+			const p2 = acquireMuseSlot(cfg, { isBuildStart: true }).then((l) => {
+				secondBuildStarted = true;
 				return l;
 			});
 			await new Promise((r) => setTimeout(r, 45));
-			expect(started).toBe(false);
+			expect(secondBuildStarted).toBe(false);
 
-			pressure = 2; // drops to warn: first start succeeds immediately
-			const l1 = await p1;
-			expect(started).toBe(true);
+			now += MIN;
+			const newBuild2 = await p2;
+			expect(secondBuildStarted).toBe(true);
 
-			// Second start within 60s must wait under pressure level 2.
-			let secondStarted = false;
-			const p2 = acquireMuseSlot(cfg).then((l) => {
-				secondStarted = true;
+			// At level 4 (critical): running builds continue immediately, while a new build waits.
+			pressure = 4;
+			const runningAtCritical = await acquireMuseSlot(cfg);
+			expect(runningAtCritical.pool).toBe('ember');
+			await runningAtCritical.release();
+
+			let criticalNewStarted = false;
+			const p3 = acquireMuseSlot(cfg, { isBuildStart: true }).then((l) => {
+				criticalNewStarted = true;
 				return l;
 			});
 			await new Promise((r) => setTimeout(r, 45));
-			expect(secondStarted).toBe(false);
+			expect(criticalNewStarted).toBe(false);
 
-			now += MIN; // 60s elapsed -> allowed
-			const l2 = await p2;
-			expect(secondStarted).toBe(true);
-			await l1.release();
-			await l2.release();
+			pressure = 0;
+			const newBuild3 = await p3;
+			expect(criticalNewStarted).toBe(true);
+			await newBuild1.release();
+			await newBuild2.release();
+			await newBuild3.release();
+		});
+	});
+
+	it('supports mixed old + new builds sharing state.json without losing a slot or exceeding 4', async () => {
+		await withTempDir('limiter-mixed-', async (dir) => {
+			let now = T0;
+			const stateDir = join(dir, 'state');
+			mkdirSync(stateDir, { recursive: true });
+			// Old-version state.json: 2 active slots without `pool`, no `lastErrorWaveAt` / `lastStartAt`, effectiveLimit 3.
+			writeFileSync(
+				join(stateDir, 'state.json'),
+				JSON.stringify({
+					effectiveLimit: 3,
+					pauseUntil: 0,
+					nextBackoffMs: 30_000,
+					lastRateLimitAt: 0,
+					lastRecoveryAt: 0,
+					providerHealth: 'healthy',
+					downSince: 0,
+					nextProbeAt: 0,
+					probeSlotId: null,
+					recoveredAt: 0,
+					slots: [
+						{ id: 'old-1', pid: process.pid, startedAt: now, maxAgeMs: 60_000 },
+						{ id: 'old-2', pid: process.pid, startedAt: now, maxAgeMs: 60_000 }
+					]
+				})
+			);
+			const cfg = {
+				stateDir,
+				initialConcurrency: 3,
+				maxConcurrency: 4,
+				totalMaxConcurrency: 4,
+				pollMs: 15,
+				now: () => now,
+				readMemoryPressure: () => 2
+			};
+
+			// New build sees 2 old Ember slots -> acquires 3rd Ember slot, then 4th overflows to Hydrogen.
+			const new3 = await acquireMuseSlot(cfg, {
+				isBuildStart: true,
+				allowHydrogenOverflow: true,
+				geminiQuotaCheck: async () => ({ allowed: true, reason: 'ok' })
+			});
+			expect(new3.pool).toBe('ember');
+			const new4 = await acquireMuseSlot(cfg, {
+				allowHydrogenOverflow: true,
+				geminiQuotaCheck: async () => ({ allowed: true, reason: 'ok' })
+			});
+			expect(new4.pool).toBe('hydrogen');
+			expect((await inspectMuseLimiter(cfg)).slots).toHaveLength(4);
+
+			// 5th build must wait (total cap 4 never exceeded).
+			let fifthStarted = false;
+			const p5 = acquireMuseSlot(cfg).then((l) => {
+				fifthStarted = true;
+				return l;
+			});
+			await new Promise((r) => setTimeout(r, 45));
+			expect(fifthStarted).toBe(false);
+
+			// Simulate old build releasing `old-1` and rewriting state.json in OLD schema (drops lastStartAt/lastErrorWaveAt).
+			const beforeOldRelease = await inspectMuseLimiter(cfg);
+			writeFileSync(
+				join(stateDir, 'state.json'),
+				JSON.stringify({
+					effectiveLimit: 3,
+					pauseUntil: 0,
+					nextBackoffMs: 30_000,
+					lastRateLimitAt: 0,
+					lastRecoveryAt: 0,
+					providerHealth: 'healthy',
+					downSince: 0,
+					nextProbeAt: 0,
+					probeSlotId: null,
+					recoveredAt: 0,
+					slots: beforeOldRelease.slots.filter((s) => s.id !== 'old-1')
+				})
+			);
+
+			// 5th (running) build takes the freed 4th slot; all other 3 slots (old-2, new3, new4) remain intact!
+			const fifth = await p5;
+			expect(fifthStarted).toBe(true);
+			const after = await inspectMuseLimiter(cfg);
+			expect(after.slots.map((s) => s.id)).toContain('old-2');
+			expect(after.slots.map((s) => s.id)).toContain(new3.slotId);
+			expect(after.slots.map((s) => s.id)).toContain(new4.slotId);
+			expect(after.slots).toHaveLength(4);
+
+			await new3.release();
+			await new4.release();
+			await fifth.release();
+			// Even after old build stripped lastStartAt from state.json, last-start.json preserves level-2 start spacing.
+			let blockedNewStart = false;
+			const pStart = acquireMuseSlot(cfg, { isBuildStart: true }).then((l) => {
+				blockedNewStart = true;
+				return l;
+			});
+			await new Promise((r) => setTimeout(r, 45));
+			expect(blockedNewStart).toBe(false);
+			now += MIN;
+			const started = await pStart;
+			expect(blockedNewStart).toBe(true);
+			await started.release();
 		});
 	});
 

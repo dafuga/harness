@@ -1,12 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type {
-	AcquireStepOutcome,
-	BuildSlotPool,
-	MuseLimiterConfig,
-	MuseLimiterState
-} from './factoryRunMuseLimiter.types';
+import type { AcquireStepOutcome, BuildSlotPool, MuseLimiterConfig, MuseLimiterState } from './factoryRunMuseLimiter.types';
 import { readSystemMemoryPressure } from './factoryRunMuseLimiterConfig';
 import { isPidAlive } from './factoryRunMuseLimiterTrace';
 
@@ -168,52 +163,57 @@ export function makeProviderDownTimeoutError(downSince: number, maxWaitMs: numbe
 	return err;
 }
 
+function readLastStartAt(stateDir: string): number {
+	try {
+		const raw = JSON.parse(readFileSync(join(stateDir, 'last-start.json'), 'utf8')) as { at?: unknown };
+		return typeof raw.at === 'number' ? raw.at : 0;
+	} catch { return 0; }
+}
+
+function writeLastStartAt(stateDir: string, at: number): void {
+	const tmp = join(stateDir, `last-start.${process.pid}.${randomUUID().slice(0, 8)}.tmp`);
+	writeFileSync(tmp, JSON.stringify({ at }));
+	renameSync(tmp, join(stateDir, 'last-start.json'));
+}
+
 function memoryPressureWaitMs(state: MuseLimiterState, now: number, cfg: MuseLimiterConfig): number {
 	const level = (cfg.readMemoryPressure ?? readSystemMemoryPressure)();
 	if (level >= cfg.memoryPressureCriticalLevel) return cfg.pollMs;
-	if (level >= cfg.memoryPressureWarnLevel && state.lastStartAt > 0) {
-		const remaining = cfg.memoryPressureWarnSpacingMs - (now - state.lastStartAt);
+	const lastStart = Math.max(state.lastStartAt, readLastStartAt(cfg.stateDir));
+	if (level >= cfg.memoryPressureWarnLevel && lastStart > 0) {
+		const remaining = cfg.memoryPressureWarnSpacingMs - (now - lastStart);
 		if (remaining > 0) return Math.min(remaining, cfg.pollMs);
 	}
 	return 0;
 }
 
-function allocateSlot(
-	state: MuseLimiterState,
-	now: number,
-	cfg: MuseLimiterConfig,
-	pool: BuildSlotPool,
-	overflowReason?: string
-): AcquireStepOutcome {
+function allocateSlot(state: MuseLimiterState, now: number, cfg: MuseLimiterConfig, pool: BuildSlotPool, isBuildStart: boolean, overflowReason?: string): AcquireStepOutcome {
 	const slotId = randomUUID();
 	state.slots.push({ id: slotId, pid: process.pid, startedAt: now, maxAgeMs: cfg.slotMaxAgeMs, pool });
-	state.lastStartAt = now;
+	if (isBuildStart) {
+		state.lastStartAt = now;
+		writeLastStartAt(cfg.stateDir, now);
+	}
 	return { acquired: true, slotId, pool, isProbe: false, ...(overflowReason ? { overflowReason } : {}) };
 }
 
 export function tryAcquireUnderLock(
-	state: MuseLimiterState,
-	now: number,
-	outageOrigin: number,
-	cfg: MuseLimiterConfig,
-	opts?: { pool?: BuildSlotPool; allowHydrogenOverflow?: boolean }
+	state: MuseLimiterState, now: number, outageOrigin: number, cfg: MuseLimiterConfig,
+	opts?: { pool?: BuildSlotPool; allowHydrogenOverflow?: boolean; isBuildStart?: boolean }
 ): AcquireStepOutcome {
-	const wait = (waitMs: number): AcquireStepOutcome => ({
-		acquired: false,
-		expired: false,
-		waitingOutage: false,
-		downSince: 0,
-		waitMs
-	});
-	const pressureWait = memoryPressureWaitMs(state, now, cfg);
-	if (pressureWait > 0) return wait(pressureWait);
+	const wait = (waitMs: number): AcquireStepOutcome => ({ acquired: false, expired: false, waitingOutage: false, downSince: 0, waitMs });
+	const isBuildStart = Boolean(opts?.isBuildStart);
+	if (isBuildStart) {
+		const pressureWait = memoryPressureWaitMs(state, now, cfg);
+		if (pressureWait > 0) return wait(pressureWait);
+	}
 	if (state.slots.length >= cfg.totalMaxConcurrency) return wait(cfg.pollMs);
 	const wantPool: BuildSlotPool = opts?.pool ?? 'ember';
-	if (wantPool === 'hydrogen') return allocateSlot(state, now, cfg, 'hydrogen');
+	if (wantPool === 'hydrogen') return allocateSlot(state, now, cfg, 'hydrogen', isBuildStart);
 	if (now < state.pauseUntil) return wait(Math.min(state.pauseUntil - now, cfg.pollMs));
 	const emberCount = state.slots.filter((s) => (s.pool ?? 'ember') === 'ember').length;
-	if (emberCount < state.effectiveLimit) return allocateSlot(state, now, cfg, 'ember');
-	if (opts?.allowHydrogenOverflow) return allocateSlot(state, now, cfg, 'hydrogen', 'ember-slots-full');
+	if (emberCount < state.effectiveLimit) return allocateSlot(state, now, cfg, 'ember', isBuildStart);
+	if (opts?.allowHydrogenOverflow) return allocateSlot(state, now, cfg, 'hydrogen', isBuildStart, 'ember-slots-full');
 	void outageOrigin;
 	return wait(cfg.pollMs);
 }
