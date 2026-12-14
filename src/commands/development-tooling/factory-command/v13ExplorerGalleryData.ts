@@ -68,6 +68,16 @@ async function writeGalleryWebp(
 	return { webpName, bytesWritten: statSync(webpPath).size, filesWritten: 0 };
 }
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatReadableCaptureTime(iso: string): string {
+	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso.trim());
+	if (!m) return iso;
+	const mon = SHORT_MONTHS[Number(m[2]) - 1];
+	const day = Number(m[3]);
+	return mon && day >= 1 && day <= 31 ? `${mon} ${day}, ${m[4]}:${m[5]}` : iso;
+}
+
 /**
  * Build a real `ExplorerGalleryItem[]` via `buildExplorerGallery` from an accepted
  * receipt's actual `proof-artifacts/<partName>/<state>/{desktop,tablet,phone}.png` files.
@@ -88,6 +98,7 @@ export async function buildV13PartGallery(options: {
 	const proofDir = findProofDirUpResumeChain(options.receiptPath, hashFromBuildId);
 	const partDir = proofDir ? join(proofDir, options.partName) : null;
 	const captures: ExplorerProofCapture[] = [];
+	const rawBySlot = new Map<string, string>();
 	const discoveredStates = new Map<string, ExplorerGalleryState>(
 		options.declaredStates.map((s) => [s.id, s])
 	);
@@ -112,12 +123,13 @@ export async function buildV13PartGallery(options: {
 				const written = await writeGalleryWebp(rawPng, vp, options.outGalleryDir);
 				bytesWritten += written.bytesWritten;
 				filesWritten += written.filesWritten;
+				rawBySlot.set(`${stateId}|${vp}`, mtimeIso);
 				captures.push({
 					state: stateId,
 					viewport: vp,
 					url: `${prefix}/${written.webpName}`,
 					build: formatBuildLabel(mtimeIso),
-					capturedAt: mtimeIso
+					capturedAt: formatReadableCaptureTime(mtimeIso)
 				});
 			}
 		}
@@ -127,7 +139,12 @@ export async function buildV13PartGallery(options: {
 	if (states.length === 0) states.push({ id: 'populated', title: 'Populated' });
 	const gallery = buildExplorerGallery({ states, captures }).map((item) => ({
 		...item,
-		...(item.missing ? {} : { rawBuildId: options.buildId })
+		...(item.missing
+			? {}
+			: {
+					rawBuildId: options.buildId,
+					...(rawBySlot.has(item.id) ? { rawCapturedAt: rawBySlot.get(item.id) } : {})
+				})
 	}));
 	return { gallery, bytesWritten, filesWritten };
 }

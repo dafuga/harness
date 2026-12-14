@@ -904,11 +904,11 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				const galleryItems = buildExplorerGallery({
 					states: declaredStates.slice(0, 2).map((s) => ({ id: s.id, title: s.title })),
 					captures: [
-						{ state: 'populated', viewport: 'desktop', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' },
-						{ state: 'populated', viewport: 'tablet', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' },
-						{ state: 'populated', viewport: 'phone', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' }
+						{ state: 'populated', viewport: 'desktop', url: imgUrl, build: 'v12', capturedAt: 'Dec 13, 09:00' },
+						{ state: 'populated', viewport: 'tablet', url: imgUrl, build: 'v12', capturedAt: 'Dec 13, 09:00' },
+						{ state: 'populated', viewport: 'phone', url: imgUrl, build: 'v12', capturedAt: 'Dec 13, 09:00' }
 					]
-				});
+				}).map((item) => (item.missing ? item : { ...item, rawCapturedAt: '2026-12-13T09:00:00.000Z' }));
 				const curPart = (next.fixtureProps[pageComp].part ?? {}) as Record<string, unknown>;
 				const nextPart: Record<string, unknown> = {
 					...curPart,
