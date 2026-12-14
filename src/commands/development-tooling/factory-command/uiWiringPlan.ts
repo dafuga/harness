@@ -275,15 +275,23 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const needsRows = adjustment?.rows ?? data.bindings;
 	const effective = correctHubComponentBindings(root, target, homeBindings(target,correctCollectionBindings(target, needsRows)));
 	const heading = compositionSpecFor(target)?.required.find(r => r.name === 'PageHeading')?.component;
+	const detailRecord = /(?:Detail|DetailPage)$/i.test(target.trim())
+		? effective.find(r => r.kind === 'field' && r.component !== heading && r.factory !== 'ui-local' && r.factory !== 'route')
+		: undefined;
 	for (let i = 0; heading && i < effective.length; i++) {
 		const row = effective[i];
 		if (row.component === heading && row.prop === 'title' && /#account-btn|\.avatar|header\.topbar|\.sidebar|\.tabbar/i.test(row.selector))
 			effective[i] = { ...row, selector: 'main h1, h1#ny-title, h1' };
+		if (detailRecord && effective[i].component === heading && effective[i].prop === 'title' && effective[i].factory === 'ui-local')
+			effective[i] = { ...effective[i], factory: detailRecord.factory, step: detailRecord.step, port: detailRecord.port, apiRequest: detailRecord.apiRequest };
 	}
 	if (heading && data.states.some(s => 'fixtureProps' in s && s.fixtureProps?.[heading]?.title !== undefined)
 		&& !effective.some(row => row.component === heading && row.prop === 'title')) {
-		effective.push({ kind: 'field', component: heading, selector: 'main h1, h1#ny-title, h1', label: 'Title',
-			prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' });
+		effective.push({
+			kind: 'field', component: heading, selector: 'main h1, h1#ny-title, h1', label: 'Title', prop: 'title',
+			factory: detailRecord?.factory ?? 'ui-local', step: detailRecord?.step ?? 'title',
+			port: detailRecord?.port ?? 'title', apiRequest: detailRecord?.apiRequest ?? 'local only'
+		});
 	}
 	if (adjustment) issues.push(...adjustment.issues);
 	issues.push(...collectionsCommandIssues(target, needsRows), ...compositionIssues(target, effective));

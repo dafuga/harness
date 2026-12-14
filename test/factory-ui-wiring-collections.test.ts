@@ -277,7 +277,7 @@ test('Vault filter and review actions match artboard #pg- selectors and ProjectD
 	expect(detailRows.some((r) => r.prop === 'pillCount')).toBe(false);
 	expect(detailRows.some((r) => r.prop === 'project')).toBe(true);
 	expect(detailRows.some((r) => r.prop === 'apps')).toBe(false);
-	expect(detailRows.find((r) => r.prop === 'changeHistory')?.selector).toBe('button#pg-change-history');
+	expect(detailRows.some((r) => r.prop === 'changeHistory')).toBe(false);
 	const detailInv = correctCollectionInventory('HubProjectDetailPage', detailRows, [
 		{ kind: 'field', selector: 'main .ny-head .hx-pill', label: 'Count 3 apps' },
 		{ kind: 'route', selector: 'button#pg-open-project', label: 'Open project' },

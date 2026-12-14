@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { designCoverageIssues, type CoverageBinding } from '../src/commands/development-tooling/factory-command/uiWiringDesignCoverage';
+import { planUi } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 
 const vp = (html: string) => [{ viewport: 'desktop' as const, html, css: '' }];
 
@@ -74,4 +75,25 @@ test('refuses phantom bindings absent from design HTML and ui-local title on det
 	const issues = designCoverageIssues('HubProjectDetailPage', 'page', vp(html), bindings);
 	expect(issues.some((i) => i.includes('Phantom binding action "button#pg-change-history"'))).toBe(true);
 	expect(issues.some((i) => i.includes('Detail page HubProjectDetailPage PageHeading.title'))).toBe(true);
+});
+
+test('HubProjectDetailPage omits phantom changeHistory and binds PageHeading.title to ReadProject', () => {
+	const plan = planUi(
+		process.cwd(),
+		'HubProjectDetailPage',
+		{ domElements: [], artboardDataFields: [{ selector: 'main .ny-project', field: 'project', label: 'Project' }] },
+		{
+			bindings: [
+				{ kind: 'field', selector: 'main .ny-project', label: 'Project', component: 'packages/reports/src/built/pages/HubProjectDetailPage.svelte', prop: 'project', factory: 'ReadProject', step: 'read-project', port: 'project', apiRequest: 'GET /api/projects/:projectId' },
+				{ kind: 'field', selector: 'main h1, h1#ny-title, h1', label: 'Title', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' }
+			],
+			states: [
+				{ name: 'populated', when: 'Loaded', shows: 'Project', fixtureProps: { 'packages/reports/src/built/pages/HubProjectDetailPage.svelte': { project: { id: 'p1', name: 'Harbor Console' } }, 'packages/reports/src/built/components/PageHeading.svelte': { title: 'Harbor Console' } } }
+			]
+		}
+	);
+	expect(plan.bindings.some((b) => b.selector.includes('pg-change-history'))).toBe(false);
+	const titleBinding = plan.bindings.find((b) => b.component.endsWith('PageHeading.svelte') && b.prop === 'title');
+	expect(titleBinding?.factory).toBe('ReadProject');
+	expect(titleBinding?.apiRequest).toBe('GET /api/projects/:projectId');
 });

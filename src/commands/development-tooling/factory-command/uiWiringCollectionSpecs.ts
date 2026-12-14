@@ -170,15 +170,6 @@ export const collectionSpecs: CollectionSpec[] = [
 		step: 'read-project',
 		apiRequest: 'GET /api/projects/:projectId',
 		key: 'id',
-		filters: [
-			{
-				prop: 'changeHistory',
-				label: 'Change history',
-				port: 'onChangeHistory',
-				factory: 'ui-local',
-				step: 'select-tab'
-			}
-		],
 		drop: [/^apps?\d*/i, /^showApps$/i, /^open(?:App|Project|\d+)?$/i, /^count\d*/i]
 	}
 ];
