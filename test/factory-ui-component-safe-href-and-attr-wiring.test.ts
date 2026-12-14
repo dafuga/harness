@@ -23,81 +23,104 @@ function actionButtonPlan(kind: 'component' | 'page' = 'component'): UiWiringPla
 	} as unknown as UiWiringPlan;
 }
 
-describe('standalone component safe dynamic href guard and attribute-bound field wiring', () => {
-	it('allows guarded ActionButton href={href} and attribute-bound variant/href/ariaLabel with 0 findings', () => {
-		const clean = `<script lang="ts">
+const makeButton = (guard: string, rel = 'rel="noopener noreferrer"') => `<script lang="ts">
+	import type { ActionButtonProps } from './ActionButton.types';
+	let { label = '', variant = 'primary', href = '', ariaLabel = '', onClick = () => {} }: ActionButtonProps = $props();
+</script>
+<span data-part="ActionButton">
+	{#if ${guard}}
+		<a class="ab-btn" data-variant={variant} href={href} aria-label={ariaLabel} target="_blank" ${rel} data-field="label">{label}</a>
+	{:else}
+		<button type="button" class="ab-btn" data-variant={variant} aria-label={ariaLabel} data-action="onClick" onclick={onClick} data-field="label">{label}</button>
+	{/if}
+</span>`;
+
+describe('standalone component safe dynamic href implication check and non-content attribute wiring', () => {
+	it('allows full implication-safe ActionButton href guard (https:// or / without // and /\\) and non-content attr wiring', () => {
+		const validGuard = "typeof href === 'string' && (href.startsWith('https://') || (href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\\\')))";
+		const issues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: makeButton(validGuard) }] }));
+		expect(issues).toEqual([]);
+	});
+
+	it('refuses every boolean-logic bypass counter-example and {:else} anchor', () => {
+		const unsafeGuards = [
+			"href.startsWith('https://') || true",
+			"href.startsWith('https://') || variant === 'link'",
+			"href.startsWith('/') || !href.startsWith('//')",
+			"!(!href.startsWith('https://'))",
+			"href.startsWith('/') && !href.startsWith('//')",
+			"href.startsWith('javascript:')",
+			"href.startsWith('http://')",
+			"href"
+		];
+		for (const guard of unsafeGuards) {
+			const issues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: makeButton(guard) }] }));
+			expect(issues.some((i) => /Unsafe plain route on a:/i.test(i)), `Expected guard to fail: ${guard}`).toBe(true);
+		}
+
+		// Anchor inside {:else} of a valid guard MUST fail.
+		const elseAnchor = `<script lang="ts">
 			import type { ActionButtonProps } from './ActionButton.types';
 			let { label = '', variant = 'primary', href = '', ariaLabel = '', onClick = () => {} }: ActionButtonProps = $props();
 		</script>
 		<span data-part="ActionButton">
-			{#if typeof href === 'string' && (href.startsWith('https://') || (href.startsWith('/') && !href.startsWith('//')))}
-				<a class="ab-btn" data-variant={variant} href={href} aria-label={ariaLabel} target="_blank" rel="noopener noreferrer" data-field="label">{label}</a>
+			{#if href.startsWith('https://')}
+				<button type="button" data-variant={variant} aria-label={ariaLabel} data-action="onClick" onclick={onClick} data-field="label">{label}</button>
 			{:else}
-				<button type="button" class="ab-btn" data-variant={variant} aria-label={ariaLabel} data-action="onClick" onclick={onClick} data-field="label">{label}</button>
+				<a href={href} data-field="label">{label}</a>
 			{/if}
 		</span>`;
-		const issues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: clean }] }));
-		expect(issues).toEqual([]);
+		const elseIssues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: elseAnchor }] }));
+		expect(elseIssues.some((i) => /Unsafe plain route on a:/i.test(i))).toBe(true);
+
+		// Missing rel on target="_blank" fails.
+		const missingRel = verifyUi(
+			actionButtonPlan('component'),
+			JSON.stringify({ files: [{ path: BTN_PATH, content: makeButton("href.startsWith('https://')", '') }] })
+		);
+		expect(missingRel.some((i) => /target="_blank" requires rel="noopener noreferrer"/i.test(i))).toBe(true);
+
+		// Page target cannot use component-only dynamic href guard.
+		const pageIssues = verifyUi(
+			actionButtonPlan('page'),
+			JSON.stringify({ files: [{ path: BTN_PATH, content: makeButton("href.startsWith('https://')") }] })
+		);
+		expect(pageIssues.some((i) => /Unsafe plain route on a:/i.test(i))).toBe(true);
 	});
 
-	it('fails rejected/1-style unguarded href={href} (naming allowed form) and forbids hidden helper spans', () => {
-		const rejected1 = `<script lang="ts">
+	it('forbids hidden helper spans and requires visible text for content props (label, question, title) on components and pages', () => {
+		const hiddenSpan = `<script lang="ts">
 			import type { ActionButtonProps } from './ActionButton.types';
 			let { label = '', variant = 'primary', href = '', ariaLabel = '', onClick = () => {} }: ActionButtonProps = $props();
 		</script>
 		<span data-part="ActionButton">
 			<span hidden data-field="variant">{variant}</span>
-			{#if href}
-				<a class="ab-btn" href={href} aria-label={ariaLabel} data-field="label">{label}</a>
-			{:else}
-				<button type="button" class="ab-btn" data-action="onClick" onclick={onClick} data-field="label">{label}</button>
-			{/if}
+			<button type="button" data-action="onClick" onclick={onClick} data-field="label">{label}</button>
 		</span>`;
-		const issues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: rejected1 }] }));
-		expect(issues.some((i) => /Unsafe plain route on a:.*href=\{href\}.*startsWith\('https:\/\/'\)/i.test(i))).toBe(true);
-		expect(issues.some((i) => /Hidden helper element <span hidden data-field="variant"> is forbidden/i.test(i))).toBe(true);
-	});
+		const hiddenIssues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: hiddenSpan }] }));
+		expect(hiddenIssues.some((i) => /Hidden helper element <span hidden data-field="variant"> is forbidden/i.test(i))).toBe(true);
 
-	it('refuses unsafe counter-examples (javascript:, http:, unguarded //, missing rel on target=_blank, and page-kind dynamic href)', () => {
-		const make = (guard: string, rel = 'rel="noopener noreferrer"') => `<script lang="ts">
+		// Content prop `label` bound ONLY to title={label} / data-x={label} (never visible text) MUST fail!
+		const attrOnlyContent = `<script lang="ts">
 			import type { ActionButtonProps } from './ActionButton.types';
 			let { label = '', variant = 'primary', href = '', ariaLabel = '', onClick = () => {} }: ActionButtonProps = $props();
 		</script>
 		<span data-part="ActionButton">
-			{#if ${guard}}
-				<a class="ab-btn" data-variant={variant} href={href} aria-label={ariaLabel} target="_blank" ${rel} data-field="label">{label}</a>
-			{:else}
-				<button type="button" class="ab-btn" data-variant={variant} aria-label={ariaLabel} data-action="onClick" onclick={onClick} data-field="label">{label}</button>
-			{/if}
+			<button type="button" data-variant={variant} data-x={label} title={label} aria-label={ariaLabel} data-action="onClick" onclick={onClick}>Click</button>
 		</span>`;
+		const contentIssues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: attrOnlyContent }] }));
+		expect(contentIssues.some((i) => /Missing field label/i.test(i))).toBe(true);
 
-		const jsIssues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: make("href.startsWith('javascript:')") }] }));
-		expect(jsIssues.some((i) => /Unsafe plain route on a:/i.test(i))).toBe(true);
-
-		const httpIssues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: make("href.startsWith('http://')") }] }));
-		expect(httpIssues.some((i) => /Unsafe plain route on a:/i.test(i))).toBe(true);
-
-		const doubleSlashIssues = verifyUi(actionButtonPlan('component'), JSON.stringify({ files: [{ path: BTN_PATH, content: make("href.startsWith('/')") }] }));
-		expect(doubleSlashIssues.some((i) => /Unsafe plain route on a:/i.test(i))).toBe(true);
-
-		const missingRelIssues = verifyUi(
-			actionButtonPlan('component'),
-			JSON.stringify({ files: [{ path: BTN_PATH, content: make("href.startsWith('https://')", '') }] })
-		);
-		expect(missingRelIssues.some((i) => /target="_blank" requires rel="noopener noreferrer"/i.test(i))).toBe(true);
-
-		// A page target must NOT bypass planned route checks via the component-only href guard.
-		const pageIssues = verifyUi(
-			actionButtonPlan('page'),
-			JSON.stringify({ files: [{ path: BTN_PATH, content: make("href.startsWith('https://')") }] })
-		);
-		expect(pageIssues.some((i) => /Unsafe plain route on a:/i.test(i))).toBe(true);
+		// On a page, even `variant` in an attribute does NOT satisfy Missing field.
+		const pageAttrOnly = verifyUi(actionButtonPlan('page'), JSON.stringify({ files: [{ path: BTN_PATH, content: attrOnlyContent }] }));
+		expect(pageAttrOnly.some((i) => /Missing field variant/i.test(i))).toBe(true);
 	});
 
-	it('names the exact allowed dynamic href guard form in the first prompt for component plans declaring href', () => {
+	it('names the exact allowed dynamic href guard form including "/\\\\" in the first prompt', () => {
 		const text = plainRouteInstruction(actionButtonPlan('component'));
 		expect(text).toContain("href.startsWith('https://')");
 		expect(text).toContain("!href.startsWith('//')");
+		expect(text).toContain("!href.startsWith('/\\\\')");
 		expect(text).toContain('rel="noopener noreferrer"');
 	});
 });

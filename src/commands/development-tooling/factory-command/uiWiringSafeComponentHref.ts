@@ -1,81 +1,80 @@
 import type { AST } from 'svelte/compiler';
 import { literal, reference, walk } from './uiWiringSourceAst';
 
-const FORBIDDEN_SCHEME_RE = /^(?:http:|http:\/\/|javascript:|data:|vbscript:|blob:)/i;
-const BINDABLE_ATTR_RE = /^(?:class|href|disabled|title|type|value|src|alt|id|name|placeholder|target|rel|data-[a-z0-9_-]+|aria-[a-z0-9_-]+)$/i;
+const BINDABLE_ATTR_RE =
+	/^(?:class|href|disabled|title|type|value|src|alt|id|name|placeholder|target|rel|data-[a-z0-9_-]+|aria-[a-z0-9_-]+)$/i;
+const NON_CONTENT_ATTR_PROPS =
+	/^(?:href|url|variant|tone|size|ariaLabel|aria-label|disabled|busy|loading|selected|checked|active|open|expanded|pressed)$/i;
 
 export function formatSafeComponentHrefRule(prop: string): string {
 	return (
 		`for a component with planned prop "${prop}", guard the link with: ` +
-		`{#if typeof ${prop} === 'string' && (${prop}.startsWith('https://') || (${prop}.startsWith('/') && !${prop}.startsWith('//')))}<a href={${prop}} target="_blank" rel="noopener noreferrer">...</a>{/if} ` +
-		`(javascript:, data:, http: and "//" are refused)`
+		`{#if typeof ${prop} === 'string' && (${prop}.startsWith('https://') || (${prop}.startsWith('/') && !${prop}.startsWith('//') && !${prop}.startsWith('/\\\\')))}<a href={${prop}} target="_blank" rel="noopener noreferrer">...</a>{/if} ` +
+		`(javascript:, data:, http:, "//" and "/\\" are refused)`
 	);
 }
 
-function isStartsWithCall(node: Record<string, unknown>, prop: string): string | null {
-	if (node.type !== 'CallExpression') return null;
-	const callee = node.callee as Record<string, unknown> | undefined;
+function isStartsWithCall(node: unknown, prop: string): string | null {
+	if (!node || typeof node !== 'object') return null;
+	const n = node as Record<string, unknown>;
+	if (n.type !== 'CallExpression') return null;
+	const callee = n.callee as Record<string, unknown> | undefined;
 	if (callee?.type !== 'MemberExpression' || callee.computed) return null;
 	const obj = callee.object as Record<string, unknown> | undefined;
 	const method = callee.property as Record<string, unknown> | undefined;
 	if (obj?.type !== 'Identifier' || obj.name !== prop) return null;
 	if (method?.type !== 'Identifier' || method.name !== 'startsWith') return null;
-	const args = Array.isArray(node.arguments) ? (node.arguments as Array<Record<string, unknown>>) : [];
+	const args = Array.isArray(n.arguments) ? (n.arguments as Array<Record<string, unknown>>) : [];
 	if (args.length !== 1 || args[0]?.type !== 'Literal' || typeof args[0].value !== 'string') return null;
 	return args[0].value;
 }
 
+function isNegatedStartsWith(node: unknown, prop: string): string | null {
+	if (!node || typeof node !== 'object') return null;
+	const n = node as Record<string, unknown>;
+	if (n.type !== 'UnaryExpression' || n.operator !== '!') return null;
+	return isStartsWithCall(n.argument, prop);
+}
+
+function flattenAnd(node: unknown, out: unknown[]): void {
+	if (!node || typeof node !== 'object') return;
+	const n = node as Record<string, unknown>;
+	if (n.type === 'LogicalExpression' && n.operator === '&&') {
+		flattenAnd(n.left, out);
+		flattenAnd(n.right, out);
+		return;
+	}
+	out.push(node);
+}
+
 /**
- * Verify that an `{#if ...}` test strictly guards `prop` against an allow-list:
- * `https://` and/or single-slash relative `/` (with explicit `!prop.startsWith('//')`).
- * Refuses `http:`, `javascript:`, `data:`, `//`, or bare truthiness checks.
+ * Real boolean implication check for an `{#if ...}` href guard:
+ * - `||` is safe iff BOTH sides prove safe.
+ * - `&&` is safe iff ANY conjunct proves safe, OR the conjuncts together contain
+ *   `prop.startsWith('/')`, `!prop.startsWith('//')`, and `!prop.startsWith('/\\')`.
+ * - Base case: `prop.startsWith('https://')`.
+ * - Negations of anything else (e.g. `!(!prop.startsWith(...))`) and all unknown expressions are refused.
  */
 export function isSafeHrefGuardExpr(test: unknown, prop: string): boolean {
 	if (!test || typeof test !== 'object') return false;
-	let allowsHttps = false;
-	let allowsSlash = false;
-	let blocksDoubleSlash = false;
-	let allowsForbidden = false;
-
-	const inspect = (node: unknown, negated: boolean): void => {
-		if (!node || typeof node !== 'object') return;
-		if (Array.isArray(node)) {
-			for (const item of node) inspect(item, negated);
-			return;
-		}
-		const n = node as Record<string, unknown>;
-		if (n.type === 'UnaryExpression' && n.operator === '!') {
-			inspect(n.argument, !negated);
-			return;
-		}
-		const sw = isStartsWithCall(n, prop);
-		if (sw !== null) {
-			if (negated) {
-				if (sw === '//') blocksDoubleSlash = true;
-			} else if (sw === 'https://') {
-				allowsHttps = true;
-			} else if (sw === '/') {
-				allowsSlash = true;
-			} else if (sw === '//' || FORBIDDEN_SCHEME_RE.test(sw)) {
-				allowsForbidden = true;
-			}
-			return;
-		}
-		if (n.type === 'Literal' && typeof n.value === 'string' && !negated && FORBIDDEN_SCHEME_RE.test(n.value)) {
-			allowsForbidden = true;
-		}
-		for (const [k, v] of Object.entries(n)) {
-			if (!['loc', 'start', 'end', 'metadata', 'parent'].includes(k)) inspect(v, negated);
-		}
-	};
-
-	inspect(test, false);
-	if (allowsForbidden) return false;
-	if (allowsSlash && !blocksDoubleSlash) return false;
-	return allowsHttps || (allowsSlash && blocksDoubleSlash);
+	const n = test as Record<string, unknown>;
+	if (isStartsWithCall(n, prop) === 'https://') return true;
+	if (n.type === 'LogicalExpression' && n.operator === '||') {
+		return isSafeHrefGuardExpr(n.left, prop) && isSafeHrefGuardExpr(n.right, prop);
+	}
+	if (n.type === 'LogicalExpression' && n.operator === '&&') {
+		const conjuncts: unknown[] = [];
+		flattenAnd(n, conjuncts);
+		if (conjuncts.some((c) => isSafeHrefGuardExpr(c, prop))) return true;
+		const hasSlash = conjuncts.some((c) => isStartsWithCall(c, prop) === '/');
+		const blocksDoubleSlash = conjuncts.some((c) => isNegatedStartsWith(c, prop) === '//');
+		const blocksSlashBackslash = conjuncts.some((c) => isNegatedStartsWith(c, prop) === '/\\');
+		return hasSlash && blocksDoubleSlash && blocksSlashBackslash;
+	}
+	return false;
 }
 
-/** Collect every `<a href={prop}>` inside a safe allow-list `{#if}` block and its safe `startsWith` guard calls. */
+/** Collect every `<a href={prop}>` inside the consequent (never `{:else}`) of a safe allow-list `{#if}` block and its safe `startsWith` guard calls. */
 export function collectSafeGuardedHrefAnchors(
 	fragment: AST.Fragment,
 	allowedProps: ReadonlySet<string>
@@ -92,6 +91,7 @@ export function collectSafeGuardedHrefAnchors(
 				safeGuardCalls.add(t);
 			}
 		});
+		// Only walk `consequent` (never `alternate` / `{:else}`).
 		walk(node.consequent, (inner) => {
 			if (inner.type !== 'RegularElement' || inner.name !== 'a') return;
 			const attrs = Array.isArray(inner.attributes) ? (inner.attributes as AST.Attribute[]) : [];
@@ -111,31 +111,38 @@ export function hasSafeBlankRel(attrs: readonly AST.Attribute[]): boolean {
 	return tokens.includes('noopener') && tokens.includes('noreferrer');
 }
 
-/** Mark planned field props bound to real attributes (class, data-*, href, aria-*, disabled, etc.) as wired. */
+/**
+ * Mark non-content component props (href/url, variant/tone/size, ariaLabel, disabled/busy flags)
+ * bound to real attributes as wired. Only applies to `plan.kind === 'component'`;
+ * visible content props (label, title, text, question, etc.) and all page props must remain visible text.
+ */
 export function recordAttributeBoundFields(
 	node: AST.RegularElement,
 	expectedFields: ReadonlySet<string>,
 	seen: Set<string>,
+	planKind?: string,
 	statePropOrigin?: ReadonlyMap<string, string>,
 	derivedPropOrigins?: ReadonlyMap<string, ReadonlySet<string>>
 ): void {
+	if (planKind !== 'component') return;
 	const isHiddenHelper = node.attributes.some((a) => a.type === 'Attribute' && a.name === 'hidden');
 	if (isHiddenHelper) return;
+	const markIfAllowed = (name: string) => {
+		if (NON_CONTENT_ATTR_PROPS.test(name) && expectedFields.has(name)) seen.add('field ' + name);
+	};
 	for (const attr of node.attributes) {
 		if (attr.type === 'Attribute' && BINDABLE_ATTR_RE.test(attr.name)) {
 			walk(attr.value, (n) => {
 				if (n.type !== 'Identifier' || typeof n.name !== 'string') return;
-				if (expectedFields.has(n.name)) seen.add('field ' + n.name);
+				markIfAllowed(n.name);
 				const stOrigin = statePropOrigin?.get(n.name);
-				if (stOrigin && expectedFields.has(stOrigin)) seen.add('field ' + stOrigin);
-				for (const dOrigin of derivedPropOrigins?.get(n.name) ?? []) {
-					if (expectedFields.has(dOrigin)) seen.add('field ' + dOrigin);
-				}
+				if (stOrigin) markIfAllowed(stOrigin);
+				for (const dOrigin of derivedPropOrigins?.get(n.name) ?? []) markIfAllowed(dOrigin);
 			});
 		} else if (attr.type === 'ClassDirective') {
 			walk(attr.expression, (n) => {
 				if (n.type !== 'Identifier' || typeof n.name !== 'string') return;
-				if (expectedFields.has(n.name)) seen.add('field ' + n.name);
+				markIfAllowed(n.name);
 			});
 		}
 	}

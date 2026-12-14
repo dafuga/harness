@@ -168,6 +168,7 @@ function walkSourceTemplate(
 				n as unknown as AST.RegularElement,
 				expectedFields,
 				seen,
+				context.plan.kind,
 				dec.interactiveInfo.statePropOrigin,
 				dec.interactiveInfo.derivedPropOrigins
 			);
