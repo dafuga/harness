@@ -20,6 +20,7 @@ export const componentSlotSchema = z.strictObject({
 	source: z.string().min(1).max(200).optional(),
 	formatter: z.string().min(1).max(80).optional(),
 	emptyText: z.string().min(1).max(160).optional(),
+	optional: z.boolean().optional(),
 	droppedReason: z.string().min(1).max(200).optional()
 });
 
@@ -125,7 +126,7 @@ function mapVaultSlot(raw: RawSlot): ComponentSlot {
 	if (/\bny-card-scope\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'body', droppedReason: 'VaultRequestSummary has no description field; scope is shown in .ny-scope-chip' };
 	if (/\bny-scope-chip\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'chip', source: 'request.safeOutcome' };
+		return { selector: raw.selector, kind: 'chip', source: 'request.safeOutcome', optional: true };
 	if (raw.tag === 'span' && raw.selector.includes('last-child'))
 		return { selector: raw.selector, kind: 'date', source: 'request.requestedAt', formatter: 'timeLabel' };
 	if (raw.tag === 'button')
@@ -197,7 +198,7 @@ function inferSlotKind(selector: string, prop: string): ComponentSlot['kind'] {
 	return 'meta';
 }
 
-function deriveExplorerBreadcrumbSlotMap(bindings: readonly BindingLike[]): ComponentSlotMap | null {
+function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly BindingLike[]): ComponentSlotMap | null {
 	const projectCrumb = bindings.find((b) => b.selector.includes('nav.ex-crumb') && b.selector.includes('a:nth-of-type(2)'));
 	if (!projectCrumb) return null;
 	const comp = projectCrumb.component;
@@ -223,11 +224,12 @@ function deriveExplorerBreadcrumbSlotMap(bindings: readonly BindingLike[]): Comp
 	];
 	const partCrumb = bindings.find((b) => b.component === comp && b.selector.includes('nav.ex-crumb') && b.selector.includes('a:nth-of-type(5)'));
 	if (hasPart || partCrumb) {
+		const partLabelField = /ProjectFactoryDetail/i.test(target) ? 'part.name' : 'part.title';
 		slots.push({
 			selector: 'nav.ex-crumb span[aria-current="page"]',
 			kind: 'meta',
-			label: 'Current part (span aria-current="page" with part.title, no <a>)',
-			source: 'part.title',
+			label: `Current part (span aria-current="page" with ${partLabelField}, no <a>)`,
+			source: partLabelField,
 			emptyText: 'Part'
 		});
 	}
@@ -327,7 +329,7 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 					selector: '.row-projects .row-value',
 					kind: 'date',
 					label: 'Projects (one empty sentence only)',
-					source: 'projects[0].updatedAt',
+					source: 'projects[0].createdAt',
 					formatter: 'timeLabel',
 					emptyText: 'No projects yet.'
 				}
@@ -413,7 +415,7 @@ export function deriveComponentSlotMaps(
 			}
 		}
 	}
-	const crumbMap = deriveExplorerBreadcrumbSlotMap(bindings);
+	const crumbMap = deriveExplorerBreadcrumbSlotMap(target, bindings);
 	if (crumbMap) out.push(crumbMap);
 	const pageSlotMaps = deriveHomeAndSettingsSlotMaps(target, bindings);
 	for (const m of pageSlotMaps) {
@@ -432,7 +434,7 @@ export function deriveComponentSlotMaps(
 				{ selector: 'header.cos-widget-header .cos-actor', kind: 'label', droppedReason: 'Do not show signed-in person in header as computer owner' },
 				{ selector: 'span.cos-widget-status', kind: 'meta', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
 				{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', source: 'messages[0].time', formatter: 'timeLabel' },
-				{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff' },
+				{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff', optional: true },
 				{ selector: 'button.cos-send-btn', kind: 'button', source: 'fixed:Send' }
 			]
 		});
@@ -481,9 +483,65 @@ function dateLabelMismatchIssue(component: string, slot: ComponentSlot): string 
 	return `Slot ${slot.selector} on ${component} labels date as "${label}" but binds "${slot.source}"; relabel the slot to match the field or bind a matching date field`;
 }
 
-export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: readonly DesignView[]): string[] {
+type StateFixtureLike = {
+	name: string;
+	notApplicable?: string;
+	fixtureProps?: Record<string, Record<string, unknown>>;
+};
+
+function resolvePathInRecord(record: Record<string, unknown>, expr: string): { found: boolean; value: unknown } {
+	const tokens = expr.match(/[^.[\]]+/g);
+	if (!tokens?.length) return { found: false, value: undefined };
+	if (!(tokens[0] in record)) return { found: false, value: undefined };
+	let cur: unknown = record[tokens[0]];
+	for (let i = 1; i < tokens.length; i++) {
+		if (cur === null || cur === undefined || typeof cur !== 'object') return { found: false, value: undefined };
+		const key = tokens[i];
+		if (Array.isArray(cur)) {
+			const idx = Number(key);
+			if (!Number.isInteger(idx) || idx < 0 || idx >= cur.length) return { found: false, value: undefined };
+			cur = cur[idx];
+		} else {
+			if (!(key in (cur as Record<string, unknown>))) return { found: false, value: undefined };
+			cur = (cur as Record<string, unknown>)[key];
+		}
+	}
+	return { found: true, value: cur };
+}
+
+function isNonEmptyFixtureValue(v: unknown): boolean {
+	if (v === null || v === undefined) return false;
+	if (typeof v === 'string') return v.trim().length > 0;
+	if (Array.isArray(v)) return v.length > 0;
+	return true;
+}
+
+function resolveSlotTokenInFixtures(
+	component: string,
+	token: string,
+	fixtureProps: Record<string, Record<string, unknown>>
+): { found: boolean; value: unknown } {
+	const own = fixtureProps[component];
+	if (own) {
+		const hit = resolvePathInRecord(own, token);
+		if (hit.found) return hit;
+	}
+	for (const rec of Object.values(fixtureProps)) {
+		if (!rec || typeof rec !== 'object') continue;
+		const hit = resolvePathInRecord(rec, token);
+		if (hit.found) return hit;
+	}
+	return { found: false, value: undefined };
+}
+
+export function slotMapIssues(
+	slotMaps: readonly ComponentSlotMap[],
+	design: readonly DesignView[],
+	states?: readonly StateFixtureLike[]
+): string[] {
 	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html ?? '';
 	const hasVariants = VARIANT_CLASS_RE.test(html);
+	const populatedProps = states?.find((s) => s.name === 'populated' && !s.notApplicable)?.fixtureProps;
 	const issues: string[] = [];
 	for (const map of slotMaps) {
 		const usedFields = new Set<string>();
@@ -494,11 +552,19 @@ export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: rea
 			const dateIssue = dateLabelMismatchIssue(map.component, slot);
 			if (dateIssue) issues.push(dateIssue);
 			if (slot.source && !slot.source.startsWith('fixed:')) {
-				for (const field of slot.source.split(/[,·]/).map((f) => f.trim()).filter(Boolean)) {
+				for (const field of slot.source.split(/[,·+]/).map((f) => f.trim()).filter(Boolean)) {
 					if (usedFields.has(field)) {
 						issues.push(`Slot map for ${map.component} maps field "${field}" more than once; each field may appear at most once per card`);
 					}
 					usedFields.add(field);
+					if (populatedProps && !slot.droppedReason && !slot.optional) {
+						const resolved = resolveSlotTokenInFixtures(map.component, field, populatedProps);
+						if (!resolved.found || !isNonEmptyFixtureValue(resolved.value)) {
+							issues.push(
+								`Slot ${slot.selector} on ${map.component} maps "${field}" which is missing or empty in populated fixtureProps (fix source field or mark optional: true)`
+							);
+						}
+					}
 				}
 			}
 		}

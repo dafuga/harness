@@ -207,4 +207,47 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(remMaps[0].slots.map((s) => s.source)).toEqual(['reminder.title', 'reminder.dueAt', 'reminder.receiptState']);
 		expect(slotMapIssues(remMaps, design)).toEqual([]);
 	});
+
+	it('ProjectFactoryDetail uses part.name and slotMapIssues refuses missing/empty populated fixture sources unless optional', () => {
+		const design = [{ viewport: 'desktop', html: '<main><nav class="ex-crumb"></nav></main>' }];
+		const factoryMaps = deriveComponentSlotMaps('ProjectFactoryDetail', design, [
+			{ kind: 'route', component: 'src/pages/ProjectFactoryDetail.svelte', selector: 'nav.ex-crumb a:nth-of-type(2)', prop: 'project' },
+			{ kind: 'field', component: 'src/pages/ProjectFactoryDetail.svelte', selector: 'main', prop: 'part' }
+		]);
+		expect(factoryMaps[0].slots[1].source).toBe('part.name');
+
+		const states = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'src/pages/ProjectFactoryDetail.svelte': {
+						part: { name: 'ReadTasks', projectName: 'Example Project' }
+					}
+				}
+			}
+		];
+		expect(slotMapIssues(factoryMaps, design, states)).toEqual([]);
+
+		const badMaps = [
+			{
+				...factoryMaps[0],
+				slots: [
+					factoryMaps[0].slots[0],
+					{ selector: 'nav.ex-crumb span[aria-current="page"]', kind: 'meta' as const, source: 'part.title' }
+				]
+			}
+		];
+		expect(slotMapIssues(badMaps, design, states).join('\n')).toContain('part.title');
+
+		const optMaps = [
+			{
+				...factoryMaps[0],
+				slots: [
+					factoryMaps[0].slots[0],
+					{ selector: 'nav.ex-crumb span[aria-current="page"]', kind: 'meta' as const, source: 'part.title', optional: true }
+				]
+			}
+		];
+		expect(slotMapIssues(optMaps, design, states)).toEqual([]);
+	});
 });

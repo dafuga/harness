@@ -136,7 +136,7 @@ async function resolvePlan(
 	const ownerIssues = bindingOwnerContainmentIssues(target, kind, design, base.bindings);
 	const headerDupIssues = headerDuplicateFieldIssues(target, kind, design);
 	const slotMaps = deriveComponentSlotMaps(target, design, base.bindings);
-	const slotIssues = slotMapIssues(slotMaps, design);
+	const slotIssues = slotMapIssues(slotMaps, design, states);
 	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues, ...ownerIssues, ...headerDupIssues, ...slotIssues];
 	return wiring.parse({
 		...base,
