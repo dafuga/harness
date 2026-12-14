@@ -121,10 +121,14 @@ test.each([
 		put(repo.root, workspace, 'body{color:untrusted}');
 		const html = await documentFor(repo, { ...req, uiTheme: undefined });
 		expect(html).toContain('class="hs-content"');
-		expect(html).toContain('class="po-page hh-page"');
-		expect(html).toContain('class="hs-sidebar"');
-		expect(html).toContain('class="hs-page-head"');
-		expect(html.includes('class="hs-scope"')).toBe(!name.includes('Vault'));
+		expect(html).toContain('data-page-slot');
+		expect(html).toContain(`data-page-scope="${name.includes('Vault') ? 'unscoped' : 'scoped'}"`);
+		expect(html).not.toContain('class="hs-sidebar"');
+		expect(html).not.toContain('class="hs-page-head"');
+		expect(html).not.toContain('class="hh-topbar"');
+		expect(html).toContain('padding:44px 52px 104px');
+		expect(html).toContain('padding:32px 28px 104px');
+		expect(html).toContain('padding:24px 16px 96px');
 		if (path.startsWith('packages/reports/src/built/')) {
 			expect(html).toContain('data-theme="light"');
 		}
@@ -155,7 +159,9 @@ test('rejects mismatched plan name for a built reports Hub page', () =>
 test('a shared plan row cannot opt into the page wrapper', () =>
 	withTempRepo(async (repo) => {
 		const req = prepare(repo, 'Tasks', page, true);
-		expect(await documentFor(repo, req)).not.toContain('class="hs-content"');
+		const html = await documentFor(repo, req);
+		expect(html).not.toContain('class="hs-content"');
+		expect(html).not.toContain('padding:44px 52px 104px');
 	}));
 test.each([workspace, shell, overview + '-responsive.css'])(
 	'rejects broken pinned geometry %s',

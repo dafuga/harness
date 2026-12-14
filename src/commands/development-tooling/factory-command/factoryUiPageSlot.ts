@@ -86,8 +86,21 @@ function scopeFor(shell: string, name: string) {
 		.includes(name.toLowerCase());
 }
 
-// Reuse the pinned rules for a busy shell with one line of alerts. No product text,
-// controls or painted chrome. Only the component inside hs-content is visible.
+/**
+ * Exact content-area geometry from HubPagesShell.layout.css (.hub-shell .content)
+ * so rendered page screenshots start top-left with real shell padding instead of
+ * being shifted right/down by invisible legacy chrome.
+ */
+export const PAGE_SLOT_LAYOUT_CSS = [
+	'html:has(body[data-hub-page]),body[data-hub-page]{margin:0;padding:0;min-height:100%}',
+	'body[data-hub-page] [data-page-slot]{box-sizing:border-box;width:100%;min-height:100vh;margin:0;padding:44px 52px 104px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:22px}',
+	'@media (max-width:1024px){body[data-hub-page] [data-page-slot]{padding:32px 28px 104px}}',
+	'@media (max-width:760px){body[data-hub-page] [data-page-slot]{padding:24px 16px 96px}}'
+].join('\n');
+
+// Verify pinned HubPagesShell markers, then mount only the clean top-left content
+// area ([data-page-slot]) with real HubPagesShell content padding — no invisible
+// sidebar/topbar spacers shifting desktop or phone captures.
 export function pageSlot(files: Map<string, string>, name: string) {
 	const shell = source(files, shared + 'HubPagesShell.svelte');
 	for (const role of [
@@ -104,17 +117,8 @@ export function pageSlot(files: Map<string, string>, name: string) {
 	requireSlot(
 		shell.includes("from './HubHomeDashboard.svelte'") && shell.includes('<HubHomeDashboard')
 	);
-	const scope = scopeFor(shell, name)
-		? '<div class="hs-scope"><div class="hs-scope-segment"></div></div>'
-		: '';
+	const scoped = scopeFor(shell, name);
 	return (
-		'<div class="hh-topbar" style="visibility:hidden"></div>' +
-		'<main class="po-page hh-page" style="visibility:hidden"><div class="hs-shell">' +
-		'<div class="hs-sidebar"></div><div class="hs-main">' +
-		'<div class="hs-topbar"><div class="hs-alerts">&nbsp;</div></div>' +
-		'<div class="hs-page-head"><div class="hs-page-title">&nbsp;</div>' +
-		scope +
-		'</div>' +
-		'<div class="hs-content" data-page-slot style="visibility:visible"></div></div></div></main>'
+		`<div class="hs-content" data-page-slot data-page-scope="${scoped ? 'scoped' : 'unscoped'}" style="visibility:visible"></div>`
 	);
 }

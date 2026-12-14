@@ -9,6 +9,7 @@ import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { render, renderBatch } from './factoryRunUiBrowser';
 import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
+import { PAGE_SLOT_LAYOUT_CSS } from './factoryUiPageSlot';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import {
@@ -335,5 +336,6 @@ function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
 	if (!styles) return '<!doctype html>' + security + runtime + '<body>' + mount;
 	const scope = styles.shared ? ' class="home-scheme"' : '';
 	const page = styles.shared ? ' class="home-page hh-home"' : '';
-	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
+	const css = styles.slot ? `${styles.css}\n${PAGE_SLOT_LAYOUT_CSS}` : styles.css;
+	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${css}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
 }
