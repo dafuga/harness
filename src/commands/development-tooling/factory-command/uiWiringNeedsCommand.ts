@@ -84,8 +84,8 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 		readField(component, 'main', 'Open ask', 'ask'),
 		readField(PAGE_HEADING_COMPONENT, 'main h1, h1#ny-title, h1', 'Question title', 'title'),
 		readField(ASK_ANSWER_FORM_COMPONENT, 'p.ask-question, p.ny-summary', 'Question', 'question'),
-		readField(ASK_ANSWER_FORM_COMPONENT, 'ul.ask-options, ul.ny-answer-grid', 'Answer options', 'options'),
-		readField(ASK_ANSWER_FORM_COMPONENT, 'div#ny-confirm, .ask-confirm', 'Confirm warning', 'confirm'),
+		readField(ASK_ANSWER_FORM_COMPONENT, 'ul.ask-options, ul.ny-answer-grid, [role="radio"]', 'Answer options', 'options'),
+		readField(ASK_ANSWER_FORM_COMPONENT, 'div#ny-confirm, .ask-confirm, button[data-action="confirmSubmit"]', 'Confirm warning', 'confirm'),
 		submitAction(component)
 	];
 }

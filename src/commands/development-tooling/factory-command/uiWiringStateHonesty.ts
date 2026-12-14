@@ -195,7 +195,7 @@ function checkTitleConsistency(
 			continue;
 		}
 		if (typeof compProps.title !== 'string') continue;
-		if (stateName.toLowerCase() === 'empty' && dataBoundTitles.has(compPath)) continue;
+		if (dataBoundTitles.has(compPath)) continue;
 		const title = compProps.title.trim();
 		if (!title) continue;
 		const first = titleByComponent.get(compPath);
