@@ -70,7 +70,7 @@ export function createHomeReads(
 	};
 	return {
 		homeOpenAsks: handler(plainReadInput, () =>
-			readOpenAsks({ items: () => readShownFlagged(fetcher), now })
+			readOpenAsks({ items: () => cleaned(readShownFlagged(fetcher)), now })
 		),
 		homeTasksBoard: handler(boardReadInput, (input) =>
 			readTasksBoard({ sources, now }, 'column' in input ? input : undefined)

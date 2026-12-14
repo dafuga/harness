@@ -33,7 +33,8 @@ function mac(items: unknown[] | Error) {
 		const { pathname, search } = new URL(String(target));
 		asked.push(pathname + search);
 		if (items instanceof Error) throw items;
-		return Response.json(items);
+		if (pathname === '/autolaunch/preference') return new Response(null, { status: 404 });
+		return Response.json(pathname === '/items' ? items : []);
 	}) as typeof fetch;
 	const read = createHomeReads(fetcher).homeOpenAsks;
 	return {
@@ -42,11 +43,15 @@ function mac(items: unknown[] | Error) {
 	};
 }
 
-test('the Mac answers with its open questions only, and reads only flagged items', async () => {
+test('the Mac answers with its open questions only', async () => {
 	const { asked, read } = mac(trackerOf(2));
 	const answer = await read({ version: 1 });
 	expect(Object.keys(answer).sort()).toEqual(['asks', 'readAt', 'status', 'total', 'version']);
-	expect(asked).toEqual(['/items?flagged=1&limit=-1']);
+	// The second read, shared with the other lists, says which names are hidden.
+	expect(asked.filter((path) => path.startsWith('/items'))).toEqual([
+		'/items?flagged=1&limit=-1',
+		'/items?status=all&limit=-1'
+	]);
 	const parsed = parseLinkedOpenAsks(answer);
 	expect(parsed).toMatchObject({ total: 2, unreadable: 0 });
 	expect(parsed?.asks.map((ask) => ask.itemId)).toEqual(['ask0', 'ask1']);
