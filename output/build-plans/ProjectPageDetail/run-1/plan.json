@@ -208,8 +208,8 @@
         "port": "part",
         "apiRequest": "GET /api/projects/:projectId/parts/pages/:partId",
         "module": "output/built-factories/ReadPartDetail/steps/read-part-detail/read-part-detail.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "moduleSha256": "d668cb9ade124ef1e07fa0d7e24f2ff521626612e14329f477ce3327ce7619a5",
+        "definitionSha256": "fcb2e29a00a114fbc6edb13d0e2aadca290fd10003dc6131fd79c281efe65c8e"
       },
       {
         "kind": "field",
@@ -222,8 +222,8 @@
         "port": "part",
         "apiRequest": "GET /api/projects/:projectId/parts/pages/:partId",
         "module": "output/built-factories/ReadPartDetail/steps/read-part-detail/read-part-detail.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "moduleSha256": "d668cb9ade124ef1e07fa0d7e24f2ff521626612e14329f477ce3327ce7619a5",
+        "definitionSha256": "fcb2e29a00a114fbc6edb13d0e2aadca290fd10003dc6131fd79c281efe65c8e"
       },
       {
         "kind": "field",
@@ -236,8 +236,8 @@
         "port": "part",
         "apiRequest": "GET /api/projects/:projectId/parts/pages/:partId",
         "module": "output/built-factories/ReadPartDetail/steps/read-part-detail/read-part-detail.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "moduleSha256": "d668cb9ade124ef1e07fa0d7e24f2ff521626612e14329f477ce3327ce7619a5",
+        "definitionSha256": "fcb2e29a00a114fbc6edb13d0e2aadca290fd10003dc6131fd79c281efe65c8e"
       },
       {
         "kind": "route",
@@ -305,9 +305,7 @@
           "history -> ui-local.read-part-history",
           "projectId -> route.route-param"
         ],
-        "missingFactories": [
-          "ReadPartDetail"
-        ]
+        "missingFactories": []
       },
       {
         "component": "packages/reports/src/built/components/PageHeading.svelte",
@@ -315,9 +313,7 @@
         "fields": [
           "title -> ReadPartDetail.read-part-detail"
         ],
-        "missingFactories": [
-          "ReadPartDetail"
-        ]
+        "missingFactories": []
       },
       {
         "component": "packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte",
@@ -325,9 +321,7 @@
         "fields": [
           "items -> ReadPartDetail.read-part-detail"
         ],
-        "missingFactories": [
-          "ReadPartDetail"
-        ]
+        "missingFactories": []
       }
     ],
     "views": [
