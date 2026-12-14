@@ -44,8 +44,7 @@ function makeRecord(opts: {
 		planSha256: 'p'.repeat(64),
 		buildId: opts.buildId ?? 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd',
 		projectId: opts.projectId ?? 'hub',
-		capturedAt: '2026-12-14T09:00:00.000Z',
-		source: 'playwright'
+		capturedAt: '2026-12-14T09:00:00.000Z'
 	};
 }
 
@@ -130,8 +129,8 @@ describe('E1: sameViewAs reach-state screenshot parity', () => {
 				{ name: 'pending approval', notApplicable: 'no pending' }
 			]
 		};
-		const { plan: normalized } = normalizeProposalPlan(plan as never);
-		const pending = (normalized.states as Array<Record<string, unknown>>).find((s) => s.name === 'pending approval');
+		const { plan: normalized } = normalizeProposalPlan(plan as unknown as Parameters<typeof normalizeProposalPlan>[0]);
+		const pending = ((normalized.states ?? []) as Array<Record<string, unknown>>).find((s) => s.name === 'pending approval');
 		expect(pending?.sameViewAs).toBe('populated');
 	});
 });
