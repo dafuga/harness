@@ -410,3 +410,18 @@ test('inline choices expose only a named confirmation action and an Other reply 
 		name: 'pending approval', shows: expect.stringContaining('Cancel')
 	}));
 });
+
+test('inline list fixtures actually select an option and wait for the pending writer', async () => {
+	const { mergeManifestStates } = await import('../src/commands/development-tooling/factory-command/uiWiringManifestStates');
+	const states = mergeManifestStates(process.cwd(), 'HubNeedsYouListPage',
+		['pending approval', 'disabled'].map(name => ({ name, when: 'test', shows: 'selected', fixtureProps: {} })), []);
+	const select = { selector: 'button.ask-option', nth: 0 };
+	const submit = { selector: 'button[data-action="submitAnswer"]' };
+	expect(needsListBindings().find(row => row.prop === 'submitAnswer')?.selector).toBe(submit.selector);
+	expect(states[0]).toMatchObject({ reach: { clicks: [select], actions: [
+		{ prop: 'selectOption', expectedCalls: 1 }, { prop: 'submitAnswer', expectedCalls: 0 }
+	] } });
+	expect(states[1]).toMatchObject({ reach: { clicks: [select, submit], actions: [
+		{ prop: 'selectOption', expectedCalls: 1 }, { prop: 'submitAnswer', outcome: 'pending', expectedCalls: 1 }
+	] } });
+});

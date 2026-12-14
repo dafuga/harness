@@ -6,7 +6,7 @@ import { compositionSpecFor } from './uiWiringComposition';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
 import { gallerySpecFor } from './uiWiringGallery';
 import { rebindComponentPath } from './uiWiringInventory';
-import { type correctNeedsBindings, isNeedsAnswerTarget } from './uiWiringNeedsCommand';
+import { type correctNeedsBindings, isNeedsAnswerTarget, isNeedsListTarget } from './uiWiringNeedsCommand';
 import { needsAnswerCanonicalReach } from './uiWiringNeedsStates';
 import { buildNeedsAnswerExtraStates } from './uiWiringNeedsExtraStates';
 import {
@@ -29,6 +29,20 @@ export function rebindTargetComponent(root: string, target: string, rawComponent
 	return rebindComponentPath(root, rawComponent, allowUninstalled);
 }
 
+function inlineChoiceReach(name: string) {
+	const sending = stateKey(name) === 'disabled';
+	if (!sending && stateKey(name) !== 'pendingapproval') return undefined;
+	const select = { selector: 'button.ask-option', nth: 0 };
+	const confirm = { selector: 'button[data-action="submitAnswer"]' };
+	return {
+		clicks: sending ? [select, confirm] : [select],
+		actions: [
+			{ prop: 'selectOption', outcome: 'resolves' as const, expectedCalls: 1 },
+			{ prop: 'submitAnswer', outcome: 'pending' as const, expectedCalls: sending ? 1 : 0 }
+		]
+	};
+}
+
 function normalizeState(raw: unknown, root: string, target: string) {
 	const s = record.safeParse(raw).data;
 	const name = s ? clip(s.name) : '';
@@ -43,7 +57,8 @@ function normalizeState(raw: unknown, root: string, target: string) {
 				? { clicks: [{ selector: 'button#pg-history' }] }
 				: undefined;
 		const parsedReach = stateReach.safeParse(s.reach);
-		const reach = canonicalReach ?? (parsedReach.success ? parsedReach.data : undefined);
+		const listReach = isNeedsListTarget(target) ? inlineChoiceReach(name) : undefined;
+		const reach = listReach ?? canonicalReach ?? (parsedReach.success ? parsedReach.data : undefined);
 		const props = record.safeParse(s.fixtureProps).data;
 		if (!props) return { name, when, shows, ...(reach ? { reach } : {}) };
 		const fixtureProps = Object.fromEntries(

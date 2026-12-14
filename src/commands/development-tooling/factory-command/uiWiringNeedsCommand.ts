@@ -123,7 +123,7 @@ export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): Nee
 		readField(component, 'main ul.asks-list, section#ny-list', 'Open asks', 'asks'),
 		listLocal('selectOption', 'Choose an option'),
 		listLocal('cancelConfirm', 'Cancel'),
-		{ ...submitAction(ASK_CARD_COMPONENT), selector: 'main ul.asks-list button[data-action="confirmSubmit"]', label: 'Confirm' },
+		{ ...submitAction(ASK_CARD_COMPONENT), selector: 'button[data-action="submitAnswer"]', label: 'Confirm' },
 		readField(ASK_CARD_COMPONENT, 'main ul.asks-list > li:first-child', 'Open ask card', 'ask'),
 		{
 			kind: 'route',
