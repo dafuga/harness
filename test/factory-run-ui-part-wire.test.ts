@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
@@ -7,6 +7,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
 import {
 	formatUiPartRemoteFailure,
+	parseUiPartRemoteArgs,
 	runUiPartRemoteStage
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemote';
 import { createTrackerUiPartRunner } from '../src/commands/development-tooling/factory-command/factoryRunUiPartLocalRunner';
@@ -268,3 +269,62 @@ test.each(['input', 'proof', 'bundle', 'compile', 'render'] as const)(
 		expect(line).not.toContain(secret);
 	}
 );
+
+test('parseUiPartRemoteArgs and runUiPartRemoteStage enforce exact ${runId}-${attemptId} when attemptId is passed', async () => {
+	const attemptId = 'a1b2c3d4e5f6';
+	const parsed = parseUiPartRemoteArgs([
+		'--stage', '/tmp/x', '--plan-commit', 'a'.repeat(40), '--part', 'P', '--target', 'src/P.svelte',
+		'--attempt-id', attemptId
+	]);
+	expect(parsed.attemptId).toBe(attemptId);
+	expect(() =>
+		parseUiPartRemoteArgs([
+			'--stage', '/tmp/x', '--plan-commit', 'a'.repeat(40), '--part', 'P', '--target', 'src/P.svelte',
+			'--attempt-id', '../bad'
+		])
+	).toThrow(/attempt id refused/i);
+
+	const { dir: baseStage, manifest } = stageWireRemote(root, remoteHome);
+	const remoteStage = `${baseStage}-${attemptId}`;
+	renameSync(baseStage, remoteStage);
+	const input = transportFixture();
+	const repoRoot = root;
+	// Without attemptId, ${runId}-${attemptId} must be refused (guard not loosened!)
+	await expect(
+		runUiPartRemoteStage({
+			stageDir: remoteStage,
+			repoRoot,
+			planCommit: input.planCommit,
+			part: input.part,
+			target: input.target,
+			isTesterHost: () => true,
+			tester: async () => ({ ok: true, passed: true })
+		})
+	).rejects.toThrow(/Stage run id mismatch/i);
+	// With wrong attemptId, refused
+	await expect(
+		runUiPartRemoteStage({
+			stageDir: remoteStage,
+			repoRoot,
+			planCommit: input.planCommit,
+			part: input.part,
+			target: input.target,
+			attemptId: 'ffffffffffff',
+			isTesterHost: () => true,
+			tester: async () => ({ ok: true, passed: true })
+		})
+	).rejects.toThrow(/Stage run id mismatch/i);
+	// With matching attemptId, accepted!
+	expect(manifest.runId).toMatch(/^part-[a-f0-9]{12}$/);
+	const out = await runUiPartRemoteStage({
+		stageDir: remoteStage,
+		repoRoot,
+		planCommit: input.planCommit,
+		part: input.part,
+		target: input.target,
+		attemptId,
+		isTesterHost: () => true,
+		tester: fakeWireTesterSpy()
+	});
+	expect(out.ok).toBe(true);
+});

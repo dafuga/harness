@@ -42,18 +42,23 @@ export type UiPartRemoteArgs = {
 	planCommit: string;
 	part: string;
 	target: string;
+	attemptId?: string;
 };
 
 const flags: Record<string, keyof UiPartRemoteArgs> = {
 	'--stage': 'stageDir',
 	'--plan-commit': 'planCommit',
 	'--part': 'part',
-	'--target': 'target'
+	'--target': 'target',
+	'--attempt-id': 'attemptId'
 };
 
 /** Parse the exact fixed CLI pins. Unknown, duplicate or missing flags refuse. */
 export function parseUiPartRemoteArgs(argv: string[]): UiPartRemoteArgs {
-	requireRemote(Array.isArray(argv) && argv.length === 8, 'Remote arguments refused');
+	requireRemote(
+		Array.isArray(argv) && (argv.length === 8 || argv.length === 10),
+		'Remote arguments refused'
+	);
 	const out = {} as UiPartRemoteArgs;
 	for (let index = 0; index < argv.length; index += 2) {
 		const key = flags[argv[index]];
@@ -67,6 +72,13 @@ export function parseUiPartRemoteArgs(argv: string[]): UiPartRemoteArgs {
 		);
 		out[key] = value;
 	}
+	requireRemote(
+		Boolean(out.stageDir && out.planCommit && out.part && out.target),
+		'Remote arguments refused'
+	);
+	if (out.attemptId !== undefined) {
+		requireRemote(/^[a-f0-9]{8,32}$/.test(out.attemptId), 'Remote attempt id refused');
+	}
 	return out;
 }
 
@@ -77,6 +89,7 @@ export async function runUiPartRemoteStage(options: {
 	planCommit: string;
 	part: string;
 	target: string;
+	attemptId?: string;
 	tester: UiPartRemoteTester;
 	env?: Record<string, string | undefined>;
 	isTesterHost?: () => boolean;

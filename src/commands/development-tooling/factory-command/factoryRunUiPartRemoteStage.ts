@@ -75,10 +75,15 @@ function checkPlainFile(path: string, label: string) {
 	);
 }
 
-function checkStageDir(stageDir: string, runId: string): string {
+function checkStageDir(stageDir: string, runId: string, attemptId?: string): string {
 	const resolved = resolve(stageDir);
 	const [cache, root] = UI_PART_REMOTE_STAGE_ROOT.split('/');
-	requireRemote(basename(resolved) === runId, 'Stage run id mismatch');
+	if (attemptId !== undefined) {
+		requireRemote(/^[a-f0-9]{8,32}$/.test(attemptId), 'Stage attempt id refused');
+		requireRemote(basename(resolved) === `${runId}-${attemptId}`, 'Stage run id mismatch');
+	} else {
+		requireRemote(basename(resolved) === runId, 'Stage run id mismatch');
+	}
 	requireRemote(basename(dirname(resolved)) === root, 'Stage root refused');
 	requireRemote(basename(dirname(dirname(resolved))) === cache, 'Stage root refused');
 	const stats = lstatSync(resolved, { throwIfNoEntry: false });
@@ -122,14 +127,14 @@ function transportInput(request: Record<string, unknown>): UiPartTransportInput 
 /** Load and hash-verify bundle+manifest+request from the isolated stage. */
 export function loadUiPartRemoteStage(
 	stageDir: string,
-	pins: { planCommit: string; part: string; target: string }
+	pins: { planCommit: string; part: string; target: string; attemptId?: string }
 ) {
 	const resolved = resolve(stageDir);
 	const manifestRaw = readJson(join(resolved, 'manifest.json'), 'Manifest');
 	const runId = String(manifestRaw['runId'] ?? '');
 	requireRemote(/^part-[a-f0-9]{12}$/.test(runId), 'Manifest run id refused');
 	const manifest = checkManifest(manifestRaw, runId);
-	const stage = checkStageDir(resolved, runId);
+	const stage = checkStageDir(resolved, runId, pins.attemptId);
 	for (const name of ['bundle.json', 'manifest.json', 'request.json'])
 		checkPlainFile(join(stage, name), name);
 	const request = readJson(join(stage, 'request.json'), 'Request');

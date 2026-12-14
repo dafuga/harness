@@ -95,7 +95,8 @@ export function buildUiPartTransportPlan(
 	const remoteRun =
 		`cd "$HOME/${remoteRepoDir}" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
-		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}`;
+		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}` +
+		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
 	const cleanup = `git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} && rm -rf -- ${homeStage}`;
 	const steps: UiPartTransportStep[] = [
 		{ id: 'mkdir-remote', argv: hostWork([...ssh, mkdirCmd]) },
