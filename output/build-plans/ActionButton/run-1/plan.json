@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/ActionButton.svelte",
       "componentName": "ActionButton",
-      "content": "ActionButton\nlabel -> ui-local.btn-label\nvariant -> ui-local.btn-variant\nbusyLabel -> ui-local.btn-busy\ndisabledReason -> ui-local.btn-reason\nhref -> ui-local.btn-href\nonClick -> ui-local.btn-click\nStates: populated, secondary, destructive, busy, disabledReason, linkForm, loading, empty, error, disabled, offline, pending approval",
+      "content": "ActionButton\nlabel -> ui-local.btn-label\nvariant -> ui-local.btn-variant\nbusyLabel -> ui-local.btn-busy\ndisabledReason -> ui-local.btn-reason\nhref -> ui-local.btn-href\nariaLabel -> ui-local.btn-aria-label\nonClick -> ui-local.btn-click\nStates: populated, secondary, destructive, busy, disabledReason, linkForm, iconLabel, loading, empty, error, disabled, offline, pending approval",
       "id": "ActionButton",
       "sharedDependencies": []
     }
@@ -100,6 +100,20 @@
         "definitionSha256": null
       },
       {
+        "kind": "field",
+        "selector": "button.ab-btn[aria-label]",
+        "label": "Accessible name (required when label has no letters, e.g. \"Back\", \"Close chat\")",
+        "component": "packages/reports/src/built/components/ActionButton.svelte",
+        "prop": "ariaLabel",
+        "factory": "ui-local",
+        "step": "btn-aria-label",
+        "port": "ariaLabel",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/btn-aria-label/btn-aria-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
         "kind": "action",
         "selector": "button.ab-btn",
         "label": "Click handler",
@@ -125,7 +139,8 @@
           "variant -> ui-local.btn-variant",
           "busyLabel -> ui-local.btn-busy",
           "disabledReason -> ui-local.btn-reason",
-          "href -> ui-local.btn-href"
+          "href -> ui-local.btn-href",
+          "ariaLabel -> ui-local.btn-aria-label"
         ],
         "missingFactories": []
       }
@@ -795,7 +810,8 @@
             "variant": "primary",
             "busyLabel": null,
             "disabledReason": null,
-            "href": null
+            "href": null,
+            "ariaLabel": null
           }
         }
       },
@@ -809,7 +825,8 @@
             "variant": "secondary",
             "busyLabel": null,
             "disabledReason": null,
-            "href": null
+            "href": null,
+            "ariaLabel": null
           }
         }
       },
@@ -823,7 +840,8 @@
             "variant": "destructive",
             "busyLabel": null,
             "disabledReason": null,
-            "href": null
+            "href": null,
+            "ariaLabel": null
           }
         }
       },
@@ -837,7 +855,8 @@
             "variant": "primary",
             "busyLabel": "Sending…",
             "disabledReason": null,
-            "href": null
+            "href": null,
+            "ariaLabel": null
           }
         }
       },
@@ -851,7 +870,8 @@
             "variant": "primary",
             "busyLabel": null,
             "disabledReason": "Connect Gmail on your Mac to send.",
-            "href": null
+            "href": null,
+            "ariaLabel": null
           }
         }
       },
@@ -865,7 +885,23 @@
             "variant": "link",
             "busyLabel": null,
             "disabledReason": null,
-            "href": "https://example.com/mail/1"
+            "href": "https://example.com/mail/1",
+            "ariaLabel": null
+          }
+        }
+      },
+      {
+        "name": "iconLabel",
+        "when": "Symbol-only label (\"×\") with readable accessible name",
+        "shows": "Secondary button displaying \"×\" with aria-label=\"Close chat\"",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ActionButton.svelte": {
+            "label": "×",
+            "variant": "secondary",
+            "busyLabel": null,
+            "disabledReason": null,
+            "href": null,
+            "ariaLabel": "Close chat"
           }
         }
       },
