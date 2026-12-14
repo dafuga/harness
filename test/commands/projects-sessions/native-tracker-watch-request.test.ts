@@ -76,19 +76,7 @@ it('tracker watch CLI and Local API handles /watches routes end-to-end in Tracke
 	const watches = new TrackerWatchService(store, items, repo, { now });
 	const api = new TrackerLocalApiService(store, items, { now, watches });
 
-	await withTrackerCliChannel(async ({ run, offline }) => {
-		expect(await run('watch', 'list')).toEqual({
-			code: 1,
-			out: 'tracker: inbound watches unavailable'
-		});
-		offline();
-		expect(await run('watch', 'list')).toMatchObject({
-			code: 3,
-			out: expect.stringContaining('native service unavailable')
-		});
-		vi.stubGlobal('fetch', () => api.handle(new Request('http://127.0.0.1/watches')));
-		expect(await run('watch', 'list')).toEqual({ code: 0, out: '[]' });
-	});
+	await checkWatchOutput(api);
 
 	store.appendLocal({
 		itemId: 'xbzn1r0000',
@@ -139,3 +127,19 @@ it('tracker watch CLI and Local API handles /watches routes end-to-end in Tracke
 	);
 	expect(removeRes.status).toBe(200);
 });
+
+async function checkWatchOutput(api: TrackerLocalApiService) {
+	await withTrackerCliChannel(async ({ run, offline }) => {
+		expect(await run('watch', 'list')).toEqual({
+			code: 1,
+			out: 'tracker: inbound watches unavailable'
+		});
+		offline();
+		expect(await run('watch', 'list')).toMatchObject({
+			code: 3,
+			out: expect.stringContaining('native service unavailable')
+		});
+		vi.stubGlobal('fetch', () => api.handle(new Request('http://127.0.0.1/watches')));
+		expect(await run('watch', 'list')).toEqual({ code: 0, out: '[]' });
+	});
+}
