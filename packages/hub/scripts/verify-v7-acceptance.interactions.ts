@@ -21,7 +21,7 @@ export async function checkNoNoopButtons(page: Page, baseUrl: string, route: str
 			.filter((b) => b.visible && !b.disabled && !b.pressedFilter)
 	);
 	const countVisibleDialogs = () =>
-		page.locator('[role="dialog"], [data-v7-chief-drawer="true"]').evaluateAll((els) =>
+		page.locator('[role="dialog"], [data-part="ChiefOfStaffWidget"]').evaluateAll((els) =>
 			els.filter((el) => {
 				const r = el.getBoundingClientRect();
 				return r.width > 10 && r.height > 10;
@@ -68,7 +68,7 @@ export async function checkNoNoopButtons(page: Page, baseUrl: string, route: str
 			});
 		}
 		if (afterDialogs > beforeDialogs) {
-			const closeBtn = page.locator('[data-v7-chief-drawer="true"] button[aria-label*="Close"], [data-v7-chief-drawer="true"] button.cos-close-btn, [role="dialog"] button[aria-label*="Close"], [role="dialog"] button.cos-close-btn').first();
+			const closeBtn = page.locator('[data-part="ChiefOfStaffWidget"] button[aria-label*="Close"], [data-part="ChiefOfStaffWidget"] button.cos-close-btn, [role="dialog"] button[aria-label*="Close"], [role="dialog"] button.cos-close-btn').first();
 			if ((await closeBtn.count()) > 0 && (await closeBtn.isVisible().catch(() => false))) {
 				await closeBtn.click({ timeout: 1500 }).catch(() => {});
 			} else {
