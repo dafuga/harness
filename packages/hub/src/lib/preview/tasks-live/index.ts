@@ -1,3 +1,5 @@
+import { executeReadTasksBoardLinked } from '../../../../../../output/built-factories/ReadTasksBoardLinked/steps/read-tasks-board-linked/read-tasks-board-linked';
+import { executeReadTaskDetailLinked } from '../../../../../../output/built-factories/ReadTaskDetailLinked/steps/read-task-detail-linked/read-task-detail-linked';
 import type { LinkedReadsService } from '../../../services/networking-security/LinkedReadsService';
 import type { HomeTaskColumn } from '$reports/lib/projects-sessions/hub-home/homeTaskCards.types';
 import type { LinkedRead } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
@@ -25,15 +27,6 @@ async function attempt<T>(read: () => Promise<LinkedRead<T>>): Promise<LinkedRea
 	}
 }
 
-function matchesPage(
-	columns: { column: HomeTaskColumn; offset: number }[],
-	page: { column: HomeTaskColumn; offset: number }
-) {
-	return (
-		columns.length === 1 && columns[0].column === page.column && columns[0].offset === page.offset
-	);
-}
-
 function boardSession(client: TasksClient, resolve: StatusResolver) {
 	let generation = 0;
 	let loading = false;
@@ -46,7 +39,7 @@ function boardSession(client: TasksClient, resolve: StatusResolver) {
 		const version = ++generation;
 		paging.clear();
 		loading = true;
-		const read = await attempt(() => client.tasksBoard());
+		const read = await attempt(() => executeReadTasksBoardLinked(undefined, client));
 		if (version !== generation) return;
 		loading = false;
 		if (read.state !== 'ready') {
@@ -61,15 +54,11 @@ function boardSession(client: TasksClient, resolve: StatusResolver) {
 		const version = generation;
 		paging.add(column);
 		const page = { column, offset: part.offset, limit: pageSize };
-		const read = await attempt(() => client.tasksBoard(page));
+		const read = await attempt(() => executeReadTasksBoardLinked(page, client));
 		if (version !== generation || !good) return;
 		paging.delete(column);
 		if (read.state !== 'ready') {
 			board = failed(read.state, good);
-			return;
-		}
-		if (!matchesPage(read.value.columns, page)) {
-			board = failed('tracker-unreadable', good);
 			return;
 		}
 		board = good = boardView(read, resolve, good);
@@ -99,7 +88,7 @@ function detailSession(client: TasksClient, resolve: StatusResolver) {
 		const version = ++revision;
 		if (selected !== itemId) current = good = undefined;
 		selected = itemId;
-		const read = await attempt(() => client.taskDetail(itemId));
+		const read = await attempt(() => executeReadTaskDetailLinked(itemId, client));
 		if (version !== revision) return;
 		if (read.state !== 'ready') {
 			current = failed(read.state, good ?? empty);

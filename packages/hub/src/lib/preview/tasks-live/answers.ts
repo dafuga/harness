@@ -1,3 +1,5 @@
+import { executeReadOpenAsks } from '../../../../../../output/built-factories/ReadOpenAsksLinked/steps/read-open-asks/read-open-asks';
+import { executeSubmitAnswerLinked } from '../../../../../../output/built-factories/SubmitAnswerLinked/steps/submit-answer-linked/submit-answer-linked';
 import type {
 	HomeChatInput,
 	HomeOpenAsk
@@ -58,7 +60,7 @@ function prepare(source: HomeOpenAsk, choice: number | string, id: string): Draf
 }
 
 async function preflight(client: TasksClient, ask: HomeOpenAsk): Promise<AnswerError | undefined> {
-	const read = await client.openAsks();
+	const read = await executeReadOpenAsks(client);
 	if (read.state !== 'ready') return read.state;
 	const matches = read.value.asks.filter((entry) => entry.itemId === ask.itemId);
 	if (!matches.length && read.value.unreadable) return 'unreadable';
@@ -78,7 +80,7 @@ async function deliver(client: TasksClient, draft: Draft, valid: () => boolean) 
 			return;
 		}
 		attempted = true;
-		const receipt = await client.send({ ...draft.message });
+		const receipt = await executeSubmitAnswerLinked(draft.message, draft.ask, client);
 		if (!valid()) return;
 		if (!receipt) {
 			draft.phase = 'refused';
