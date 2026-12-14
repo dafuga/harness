@@ -320,7 +320,7 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 			owner = { factory: 'unresolved', step: 'unresolved', port: 'unresolved' };
 			apiRequest = 'unresolved';
 		} else if (
-			/^(?:ReadPartsOverview|ReadPartsList|ReadPartDetail|ReadSession|ReadDevices|ReadComputers|SignOut)$/.test(
+			/^(?:ReadPartsOverview|ReadPartsList|ReadPartDetail|ReadSession|ReadDevices|ReadComputers|ReadQuota|ReadOverviewStatus|SignOut)$/.test(
 				owner.factory
 			)
 		) {
