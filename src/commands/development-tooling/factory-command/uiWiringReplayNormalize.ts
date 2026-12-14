@@ -388,6 +388,19 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		}
 	}
 
+	if (plan.target === 'ProjectFactoryDetail' && Array.isArray(plan.design)) {
+		plan = {
+			...plan,
+			design: plan.design.map((vp) => {
+				let html = vp.html
+					.replace(/[^.<>]*to produce the task list[^.<>]*\.?/gi, 'What runs, in order.')
+					.replace(/[^.<>]*sample tasks[^.<>]*\.?/gi, 'In mock mode the same steps run on sample data, so the result can be checked without live data.');
+				if (html !== vp.html) changed = true;
+				return { ...vp, html };
+			})
+		};
+	}
+
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (plan.target === 'HubPageStateFrame') {
@@ -560,11 +573,15 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				if (curPart && typeof curPart === 'object') {
 					const updatedPart = {
 						...curPart,
-						title: curPart.title ?? 'Read tasks',
-						plainSummary: curPart.plainSummary ?? 'Loads the workspace task list with live status and assignment.',
-						group: curPart.group ?? 'hub-operations',
-						stepNames: curPart.stepNames ?? ['read-tasks', 'format-status'],
-						preview: curPart.preview ?? {
+						id: 'BuildFactory',
+						name: 'BuildFactory',
+						title: 'Build factory',
+						summary: 'Builds verified modules from an approved plan.',
+						plainSummary: 'Builds verified modules from an approved plan.',
+						group: 'build-pipeline',
+						status: 'built',
+						stepNames: ['verify-plan', 'code-part', 'test-states'],
+						preview: {
 							scenario: 'plan-sheet',
 							state: 'plan-sheet',
 							viewport: 'sheet',
@@ -572,14 +589,16 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 							fullUrl: '/part-previews/sample-factory-full.webp'
 						}
 					};
-					const wanted = 'PageHeading title and plainSummary at top, optional steps preview, followed by technical summary, steps contract, mock/live mode, consumers, and tests further down';
+					const wanted = 'BuildFactory title + plainSummary (>=16px gap to own flow preview; null -> no box), status pill once (built=green), neutral Steps/Mock copy, join(", "), Consumers "Name — kind" (link only with id), stacked steps <=900px';
+					const phKey = 'packages/reports/src/built/components/PageHeading.svelte';
 					changed = true;
 					next = {
 						...next,
 						shows: wanted,
 						fixtureProps: {
 							...next.fixtureProps,
-							[pageComp]: { ...next.fixtureProps[pageComp], part: updatedPart }
+							[pageComp]: { ...next.fixtureProps[pageComp], part: updatedPart },
+							...(next.fixtureProps[phKey] ? { [phKey]: { ...next.fixtureProps[phKey], title: 'Build factory' } } : {})
 						}
 					};
 				}

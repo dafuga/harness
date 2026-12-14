@@ -254,13 +254,13 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 				{
 					selector: 'main .ex-plain-summary',
 					kind: 'body',
-					label: 'Plain summary (fallback summary; technical text below)',
+					label: 'Plain summary (>=16px gap to preview; status pill once, built=green)',
 					source: 'part.plainSummary'
 				},
 				{
 					selector: 'main .ex-factory-preview',
 					kind: 'preview',
-					label: 'Optional preview thumb (steps sheet top; else quiet step names)',
+					label: 'Own factory flow preview only; if null render no box & no No screenshot yet',
 					source: 'part.preview.thumbUrl',
 					optional: true
 				}
