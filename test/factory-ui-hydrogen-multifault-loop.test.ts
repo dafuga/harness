@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { repairUiCode } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
+import { buildInstructions } from '../src/commands/development-tooling/factory-command/uiWiringRunPrompts';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 
 const ROOT = process.cwd();
@@ -162,5 +163,64 @@ describe('Hydrogen multi-fault static collection and progress-aware repair loop'
 		const rBroken = verifyUi(plan, brokenBundle, undefined, undefined, reused);
 		expect(rBroken.some((i) => /Unwired field tasks/.test(i))).toBe(true);
 		expect(rBroken.some((i) => /Missing field tasks/.test(i))).toBe(true);
+	});
+
+	it('includes unbulleted list reset, control-only 44px touch targets (height-only for text links), and spaced inline separators in buildInstructions for all pages', () => {
+		const nonInteractivePlan = {
+			version: 1 as const,
+			target: 'ProjectPageDetail',
+			kind: 'page' as const,
+			inventory: [],
+			bindings: [
+				{
+					kind: 'field' as const,
+					label: 'title',
+					selector: 'h1',
+					component: 'src/pages/ProjectPageDetail.svelte',
+					prop: 'part',
+					factory: 'ReadProjectPart',
+					step: 'read',
+					port: 'out'
+				}
+			],
+			components: [
+				{
+					component: 'src/pages/ProjectPageDetail.svelte',
+					actions: [],
+					fields: ['part -> ReadProjectPart.read'],
+					missingFactories: []
+				}
+			],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Page detail' }],
+			issues: []
+		};
+		const prompt = buildInstructions(nonInteractivePlan, false);
+		expect(prompt).toContain('list-style: none; margin: 0; padding: 0;');
+		expect(prompt).toContain('ONLY to real interactive controls (<a>, <button>, <input>)');
+		expect(prompt).toContain('set ONLY `min-height: 44px` (height, NOT `min-width: 44px`)');
+		expect(prompt).toContain('status labels, pills, badges and chips keep their normal compact height');
+		expect(prompt).toContain('following dash or dot separator in one text run with a space on both sides');
+
+		// Interactive prompt must not contradict the text-link height-only rule
+		const interactivePlan = {
+			...nonInteractivePlan,
+			target: 'NeedsYouAnswer',
+			bindings: [
+				...nonInteractivePlan.bindings,
+				{
+					kind: 'action' as const,
+					label: 'Select',
+					selector: 'button#opt',
+					component: 'src/pages/ProjectPageDetail.svelte',
+					prop: 'selectOpt',
+					factory: 'ui-local',
+					step: 'local',
+					port: 'in'
+				}
+			]
+		};
+		const interactivePrompt = buildInstructions(interactivePlan, false);
+		expect(interactivePrompt).toContain('height only, NOT `min-width: 44px`');
+		expect(interactivePrompt).not.toContain('MUST have min-width: 44px; min-height: 44px');
 	});
 });

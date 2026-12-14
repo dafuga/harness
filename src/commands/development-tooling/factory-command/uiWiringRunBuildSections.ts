@@ -147,13 +147,22 @@ export function stateFixtureAndDateRules(plan: z.infer<typeof wiring>): string {
 	return parts.join(' ');
 }
 
+export function generalMarkupAndTouchPromptLines(): string {
+	return [
+		'General markup, list, touch-target and separator rules (apply to EVERY page and component):',
+		'- UNBULLETED LISTS (<ul>/<ol>): Every <ul> or <ol> without visible bullets MUST set `list-style: none; margin: 0; padding: 0;` so its items align flush with the heading or other values (never leave browser default bullet indent).',
+		'- TOUCH TARGETS (44px): Apply 44px touch sizing ONLY to real interactive controls (<a>, <button>, <input>). For inline text links (breadcrumbs, back links, action links), set ONLY `min-height: 44px` (height, NOT `min-width: 44px`). Reserve `min-width: 44px; min-height: 44px` for icon-only buttons. Non-interactive status labels, pills, badges and chips keep their normal compact height.',
+		'- INLINE SEPARATORS (· / — / -): Keep text and a following dash or dot separator in one text run with a space on both sides (e.g. `{a} · {b}` or `{a} — {b}`), never glued to the word.'
+	].join('\n');
+}
+
 export function interactiveComponentPromptSection(plan: z.infer<typeof wiring>): string {
 	if (!isInteractiveComponent(plan)) return '';
 	return [
 		'Interactive component <script lang="ts"> rules (allowed because this plan has reach states or ui-local actions):',
 		'- ALLOWED in <script>: $props() destructuring; let x = $state(<literal or prop>); const y = $derived(...); named functions (including async function handleSubmit() { if (sending) return; sending = true; try { await actionProp({ ... }); ... } catch (err) { ... } finally { sending = false; } }); $effect only to reset local state on changed id or focus a bind:this element; bind:value={stateVar} on inputs/textareas.',
 		'- STILL REFUSED: fetch/network, localStorage/sessionStorage, setTimeout/setInterval, unapproved imports, window/document access outside focus/Escape, undeclared calls, or custom date formatting (use timeLabel).',
-		'- PHONE TOUCH TARGETS (>= 44x44px): At <= 760px, every interactive <a> and <button> (especially back links like #pg-needs-you/#pg-tasks/#pg-projects and breadcrumb links like nav.ex-crumb a) MUST have min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0;. Enlarge the clickable area without changing text size and without shifting the text left edge.',
+		'- PHONE TOUCH TARGETS (44px): At <= 760px, apply 44px touch sizing ONLY to real controls (<a>, <button>, <input>). For inline text links (such as back links #pg-needs-you/#pg-tasks/#pg-projects and breadcrumb links nav.ex-crumb a), set `min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0;` (height only, NOT `min-width: 44px`). Status labels keep their normal height.',
 		'- ESCAPE CLOSES DIALOGS + RETURNS FOCUS: Every dialog, sheet, or drawer (role="dialog" or component with a close/onCancel action) MUST handle Escape keydown (onkeydown) to close (calling close() / closing internal state) and return focus to the button that opened it.',
 		'- Short allowed patterns:',
 		'  (a) NeedsYouAnswer: let selected = $state<number | null>(null); let confirming = $state(false); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); async function handleSubmit() { if (sending || selected === null || !ask) return; if (ask.confirm && !confirming) { confirming = true; return; } sending = true; errorMsg = null; try { await submitAnswer({ itemId: ask.itemId, option: selected, ...(ask.confirm ? { confirmed: true } : {}) }); sent = true; confirming = false; } catch (e) { errorMsg = e instanceof Error ? e.message : "Failed"; } finally { sending = false; } }',
