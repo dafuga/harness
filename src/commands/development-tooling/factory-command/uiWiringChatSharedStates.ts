@@ -18,34 +18,40 @@ const loc = (comp: string, kind: 'field' | 'action', selector: string, label: st
 
 export function chatBlockDefaultBindings(name: ChatBlockName): BindingLike[] {
 	const c = compOf(name);
-	if (name === 'ActionButton') return [
-		loc(c, 'field', 'button.ab-btn', 'Button label', 'label', 'btn-label'),
-		loc(c, 'field', 'button.ab-btn[data-variant]', 'Button variant (primary/secondary/destructive/link)', 'variant', 'btn-variant'),
-		loc(c, 'field', 'button.ab-btn[data-busy]', 'Busy label while in flight', 'busyLabel', 'btn-busy'),
-		loc(c, 'field', 'p.ab-reason', 'Disabled reason text', 'disabledReason', 'btn-reason'),
-		loc(c, 'field', 'a.ab-btn--link', 'Optional external href (via linkSegments)', 'href', 'btn-href'),
-		loc(c, 'field', 'button.ab-btn[aria-label]', 'Accessible name (required when label has no letters, e.g. "Back", "Close chat")', 'ariaLabel', 'btn-aria-label'),
-		loc(c, 'action', 'button.ab-btn', 'Click handler', 'onClick', 'btn-click')
-	];
-	if (name === 'StatusPill') return [
-		loc(c, 'field', 'span.sp-pill', 'Short status word', 'label', 'pill-label'),
-		loc(c, 'field', 'span.sp-pill[data-tone]', 'Tone (neutral/info/success/warning/error/recommended)', 'tone', 'pill-tone')
-	];
+	const actionButtonBindings = (): BindingLike[] => {
+		const ab = compOf('ActionButton');
+		return [
+			loc(ab, 'field', 'button.ab-btn', 'Button label', 'label', 'btn-label'),
+			loc(ab, 'field', 'button.ab-btn[data-variant]', 'Button variant (primary/secondary/destructive/link)', 'variant', 'btn-variant'),
+			loc(ab, 'field', 'button.ab-btn[data-busy]', 'Busy label while in flight', 'busyLabel', 'btn-busy'),
+			loc(ab, 'field', 'p.ab-reason', 'Disabled reason text', 'disabledReason', 'btn-reason'),
+			loc(ab, 'field', 'a.ab-btn--link', 'Optional external href (via linkSegments)', 'href', 'btn-href'),
+			loc(ab, 'field', 'button.ab-btn[aria-label]', 'Accessible name (required when label has no letters, e.g. "Back", "Close chat")', 'ariaLabel', 'btn-aria-label'),
+			loc(ab, 'action', 'button.ab-btn', 'Click handler', 'onClick', 'btn-click')
+		];
+	};
+	const statusPillBindings = (): BindingLike[] => {
+		const sp = compOf('StatusPill');
+		return [
+			loc(sp, 'field', 'span.sp-pill', 'Short status word', 'label', 'pill-label'),
+			loc(sp, 'field', 'span.sp-pill[data-tone]', 'Tone (neutral/info/success/warning/error/recommended)', 'tone', 'pill-tone')
+		];
+	};
+	if (name === 'ActionButton') return actionButtonBindings();
+	if (name === 'StatusPill') return statusPillBindings();
 	if (name === 'SourceHeader') return [
 		loc(c, 'field', 'div.sh-row', 'App name (Gmail, Slack, Telegram, or custom)', 'appName', 'source-app'),
 		loc(c, 'field', 'div.sh-acct', 'Account identifier', 'account', 'source-account'),
 		loc(c, 'field', 'span.sh-status', 'Status label passed to locked StatusPill', 'statusLabel', 'source-status'),
 		loc(c, 'field', 'span.sh-status[data-tone]', 'Status tone passed to locked StatusPill', 'statusTone', 'source-tone'),
-		loc(compOf('StatusPill'), 'field', 'span.sp-pill', 'Locked StatusPill label', 'label', 'pill-label'),
-		loc(compOf('StatusPill'), 'field', 'span.sp-pill[data-tone]', 'Locked StatusPill tone', 'tone', 'pill-tone')
+		...statusPillBindings()
 	];
 	if (name === 'QuotedMessage') return [
 		loc(c, 'field', 'span.qm-sender', 'Optional sender name', 'sender', 'quote-sender'),
 		loc(c, 'field', 'p.qm-text', 'Quoted message text', 'text', 'quote-text'),
 		loc(c, 'field', 'div.qm-box[data-truncated]', 'Truncated flag for Show more', 'truncated', 'quote-truncated'),
 		loc(c, 'action', 'button.qm-more', 'Expand quoted message via ActionButton', 'onShowMore', 'quote-more'),
-		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
-		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
+		...actionButtonBindings()
 	];
 	if (name === 'RecipientRows') return [
 		loc(c, 'field', 'div.rr-list', 'To/Cc/Bcc recipient lists', 'to', 'rec-to'),
@@ -53,8 +59,7 @@ export function chatBlockDefaultBindings(name: ChatBlockName): BindingLike[] {
 		loc(c, 'field', 'div.rr-bcc', 'Bcc recipient list', 'bcc', 'rec-bcc'),
 		loc(c, 'field', 'span.rr-new', 'Highlighted new recipients not in original thread', 'newRecipients', 'rec-new'),
 		loc(c, 'action', 'button.rr-more', 'Open full recipient list via ActionButton', 'onShowAll', 'rec-more'),
-		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
-		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
+		...actionButtonBindings()
 	];
 	if (name === 'InlineNotice') return [
 		loc(c, 'field', 'div.in-notice', 'Notice message text', 'message', 'notice-msg'),
@@ -62,15 +67,13 @@ export function chatBlockDefaultBindings(name: ChatBlockName): BindingLike[] {
 		loc(c, 'field', 'div.in-notice[aria-busy]', 'Loading/busy flag (sets aria-busy="true" when reading live data)', 'busy', 'notice-busy'),
 		loc(c, 'field', 'div.in-actions', 'Zero, one, or two ActionButton definitions', 'actions', 'notice-actions'),
 		loc(c, 'action', 'button.in-act', 'Invoke notice action via ActionButton', 'onAction', 'notice-action'),
-		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
-		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
+		...actionButtonBindings()
 	];
 	if (name === 'UndoBar') return [
 		loc(c, 'field', 'div.ub-bar', 'Status text ("Discarding.")', 'message', 'undo-msg'),
 		loc(c, 'field', 'div.ub-bar[data-state]', 'State (running or undone; clock owned by wrapper)', 'state', 'undo-state'),
 		loc(c, 'action', 'button.ub-undo', 'Undo action via locked ActionButton', 'onUndo', 'undo-click'),
-		loc(compOf('ActionButton'), 'field', 'button.ab-btn', 'Locked ActionButton label', 'label', 'btn-label'),
-		loc(compOf('ActionButton'), 'action', 'button.ab-btn', 'Locked ActionButton click', 'onClick', 'btn-click')
+		...actionButtonBindings()
 	];
 	return [
 		loc(c, 'field', 'article.ccs-card', 'Card title', 'title', 'shell-title'),
