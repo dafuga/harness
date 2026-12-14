@@ -18,7 +18,7 @@ export {
 } from './v13ExplorerContractsData';
 
 const HTTP_REQ_RE = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[A-Za-z0-9_/:.-]+)/;
-const STALE_D1_HUB_RE = /\b(?:D1\s+table|D1\s+hub_[a-z_]+|hub_(?:tasks|needs_you|agents|reminders|scheduled|plans|quota|vault_requests|overview|sync)|SyncHubTables(?:Data)?)\b/gi;
+const STALE_D1_HUB_RE = /\b(?:D1\s+tables?|D1\s+hub_[a-z_]+|hub_(?:tasks|needs_you|agents|reminders|scheduled|plans|quota|vault_requests|overview|sync)|SyncHubTables(?:Data)?)\b/gi;
 
 const FACTORY_TO_READ_METHOD: Record<string, string> = {
 	ReadOpenAsks: 'openAsks',
@@ -159,7 +159,7 @@ export function buildV13FactoryDetails(
 			id: item.id,
 			name: item.name,
 			title: item.title,
-			summary: String(raw.summary ?? item.summary),
+			summary: String(raw.summary ?? item.summary).replace(STALE_D1_HUB_RE, deviceWireMethod ? `Linked Mac, encrypted (${deviceWireMethod})` : 'Linked Mac, encrypted'),
 			plainSummary: item.summary,
 			projectName: 'Reports Portal',
 			group: item.group,

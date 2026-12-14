@@ -75,11 +75,14 @@ export function toPlainWords(name: string): string {
 }
 
 const SENSITIVE_OR_LOCAL_RE = /(?:\/(?:Users|private|tmp)\/[^\s,;]+|C:\\[^\s,;]+|sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|AKIA[A-Z0-9]{16})/g;
+const STALE_D1_HUB_RE =
+	/\b(?:D1\s+tables?|D1\s+hub_[a-z_]+|hub_(?:tasks|needs_you|agents|reminders|scheduled|plans|quota|vault_requests|overview|sync)|SyncHubTables(?:Data)?)\b/gi;
 
 export function sanitizeOneSentence(raw: string, fallbackTitle: string): string {
 	const cleaned = raw
 		.replace(/`+/g, '')
 		.replace(SENSITIVE_OR_LOCAL_RE, '')
+		.replace(STALE_D1_HUB_RE, 'Linked Mac, encrypted')
 		.replace(/\s+/g, ' ')
 		.trim();
 	if (!cleaned) return `${fallbackTitle} operation.`;
