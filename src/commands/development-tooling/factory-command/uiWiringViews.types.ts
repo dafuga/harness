@@ -25,6 +25,7 @@ export interface AnnotatedCallout {
 	route?: string;
 	apiRequest?: string;
 	missing: boolean;
+	matchedText?: string;
 	box: CalloutBox;
 }
 
@@ -77,7 +78,7 @@ export type WiringBinding = z.infer<typeof wiring>['bindings'][number];
 export type PlanState = z.infer<typeof wiring>['states'][number];
 
 export interface MeasureResult {
-	matched: Array<{ bindingIndex: number; box: CalloutBox }>;
+	matched: Array<{ bindingIndex: number; box: CalloutBox; matchedText?: string }>;
 	unmatched: number[];
 }
 

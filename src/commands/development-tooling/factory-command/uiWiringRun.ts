@@ -24,6 +24,7 @@ import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './fac
 import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
+import { boundElementDataIssues } from './uiWiringBoundElement';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { fixtureRowShapeIssues } from './uiWiringPropShapes';
 import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
@@ -117,9 +118,11 @@ async function resolvePlan(
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	const design = resolveUiWiringDesign(ctx.root, input, target);
 	const framingIssues = designFramingIssues(target, kind, design);
+	const boundIssues = boundElementDataIssues(captured.views);
+	const extraIssues = [...framingIssues, ...boundIssues];
 	return wiring.parse({
 		...base,
-		...(framingIssues.length ? { issues: [...base.issues, ...framingIssues] } : {}),
+		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),
 		...(design.length ? { design } : {}),
 		...(captured.views.length ? { views: captured.views } : {}),
 		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})

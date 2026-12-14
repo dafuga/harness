@@ -1,0 +1,99 @@
+// @harness-uid u_kw7hf3onif
+import type { AnnotatedCallout, AnnotatedView } from './uiWiringViews.types';
+
+const CHROME_SELECTOR_RE =
+	/#account-btn|\.acct-btn|\.avatar|\.chief-btn|header\.topbar|\.sidebar|\.tabbar/i;
+
+const SYNONYMS: Record<string, readonly string[]> = {
+	overview: ['overview', 'status', 'needs', 'blocked', 'progress', 'agents', 'summary', 'count'],
+	computers: ['computer', 'computers', 'host', 'hosts', 'machine', 'machines', 'linked'],
+	quota: ['quota', 'usage', 'remaining', 'limit', 'credits', 'plan'],
+	session: ['session', 'account', 'signed', 'email', 'google', 'example'],
+	devices: ['device', 'devices', 'browser', 'phone', 'connected'],
+	projects: ['project', 'projects', 'repo', 'repository', 'commit'],
+	tasks: ['task', 'tasks', 'blocked', 'progress', 'active', 'work'],
+	asks: ['ask', 'asks', 'needs', 'inbox', 'question', 'choice'],
+	agents: ['agent', 'agents', 'model', 'online', 'working'],
+	reminders: ['reminder', 'reminders', 'due', 'agenda', 'schedule'],
+	plans: ['plan', 'plans', 'step', 'steps'],
+	scheduled: ['scheduled', 'run', 'runs', 'cron', 'claude', 'tracker'],
+	requests: ['request', 'requests', 'vault', 'approval', 'pending', 'history'],
+	part: ['part', 'parts', 'page', 'pages', 'component', 'components', 'factory', 'factories'],
+	parts: ['part', 'parts', 'page', 'pages', 'component', 'components', 'factory', 'factories']
+};
+
+function normWords(text: string): string[] {
+	return text
+		.replace(/([a-z])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, ' ')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean);
+}
+
+/** Word-safe candidate text match for callout fallback; never matches 1-2 char chrome like "a". */
+export function matchesCandidateText(candidateText: string, label: string): boolean {
+	const cand = normWords(candidateText).join(' ');
+	const needle = normWords(label).join(' ');
+	if (!cand || !needle) return false;
+	if (cand === needle || cand.includes(needle)) return true;
+	if (cand.length < 3) return false;
+	const escaped = cand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	return new RegExp(`(?:^|\\s)${escaped}(?:\\s|$)`).test(needle);
+}
+
+function expectedTokens(callout: Pick<AnnotatedCallout, 'label' | 'prop' | 'port'>): Set<string> {
+	const base = [...normWords(callout.label), ...normWords(callout.prop), ...normWords(callout.port)];
+	const out = new Set(base);
+	for (const token of base) {
+		for (const syn of SYNONYMS[token] ?? []) out.add(syn);
+	}
+	return out;
+}
+
+function isDataOpField(c: { kind: string; factory: string }): boolean {
+	return c.kind === 'field' && c.factory !== 'ui-local' && c.factory !== 'route';
+}
+
+function mismatchReason(callout: AnnotatedCallout): string | undefined {
+	if (CHROME_SELECTOR_RE.test(callout.selector)) {
+		return `Operation field ${callout.prop} (${callout.factory}) cannot bind to shell chrome (${callout.selector})`;
+	}
+	const raw = callout.matchedText?.trim();
+	if (!raw) return undefined;
+	const words = normWords(raw);
+	const joined = words.join(' ');
+	if (joined.length <= 2 && !/\d/.test(joined)) {
+		return `Operation field ${callout.prop} (${callout.factory}) is bound to element "${raw}" which does not show ${callout.label} data`;
+	}
+	if (words.length <= 5) {
+		const expected = expectedTokens(callout);
+		const overlap = words.some((w) => expected.has(w));
+		if (!overlap) {
+			return `Operation field ${callout.prop} (${callout.factory}) is bound to element "${raw}" which does not show ${callout.label} data`;
+		}
+	}
+	return undefined;
+}
+
+/** Refuse operation fields bound to missing elements or elements whose text does not show their data. */
+export function boundElementDataIssues(views: readonly AnnotatedView[]): string[] {
+	const pageView =
+		views.find((v) => v.scope === 'page' && v.viewport === 'desktop') ??
+		views.find((v) => v.scope === 'page');
+	if (!pageView) return [];
+	const issues: string[] = [];
+	for (const u of pageView.unmatched ?? []) {
+		if (!isDataOpField(u)) continue;
+		issues.push(
+			`Operation field ${u.prop} (${u.factory}) selector "${u.selector}" does not match any element in the design`
+		);
+	}
+	for (const c of pageView.callouts) {
+		if (!isDataOpField(c)) continue;
+		const reason = mismatchReason(c);
+		if (reason) issues.push(reason);
+	}
+	return [...new Set(issues)];
+}

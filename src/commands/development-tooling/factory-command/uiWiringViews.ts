@@ -35,6 +35,7 @@ export const annotatedCalloutSchema = z.strictObject({
 	route: label.optional(),
 	apiRequest: label.optional(),
 	missing: z.boolean(),
+	matchedText: z.string().max(400).optional(),
 	box: calloutBoxSchema
 });
 

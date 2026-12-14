@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { Browser, Page } from '@playwright/test';
+import { matchesCandidateText } from './uiWiringBoundElement';
 import { pngDimensions, toDataUri } from './uiWiringViews';
 import type {
 	AnnotatedCallout,
@@ -68,7 +69,7 @@ export async function captureStateThumbnails(
 function queryDirectBoxes(
 	root: Element,
 	items: Array<{ kind: string; selector: string; prop: string }>
-): Array<CalloutBox | null> {
+): Array<{ box: CalloutBox; text: string } | null> {
 	const doc = root.ownerDocument;
 	const view = doc.defaultView!;
 	return items.map((item) => {
@@ -84,11 +85,24 @@ function queryDirectBoxes(
 		}
 		const r = el?.getBoundingClientRect();
 		if (!r || r.width <= 0 || r.height <= 0) return null;
+		const text = (
+			((el as HTMLElement).innerText ||
+				el!.getAttribute('aria-label') ||
+				el!.getAttribute('title') ||
+				el!.getAttribute('placeholder') ||
+				'')
+		)
+			.replace(/\s+/g, ' ')
+			.trim()
+			.slice(0, 300);
 		return {
-			x: Math.max(0, Math.round(r.left + view.scrollX)),
-			y: Math.max(0, Math.round(r.top + view.scrollY)),
-			width: Math.max(1, Math.round(r.width)),
-			height: Math.max(1, Math.round(r.height))
+			text,
+			box: {
+				x: Math.max(0, Math.round(r.left + view.scrollX)),
+				y: Math.max(0, Math.round(r.top + view.scrollY)),
+				width: Math.max(1, Math.round(r.width)),
+				height: Math.max(1, Math.round(r.height))
+			}
 		};
 	});
 }
@@ -131,20 +145,15 @@ function matchCandidateByText(
 	candidates: Array<{ text: string; box: CalloutBox }>,
 	label: string,
 	usedKeys: Set<string>
-): CalloutBox | null {
-	const needle = label
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, ' ')
-		.trim();
-	if (!needle) return null;
+): { box: CalloutBox; text: string } | null {
 	const hits = candidates
 		.filter((c) => !usedKeys.has(`${c.box.x},${c.box.y},${c.box.width},${c.box.height}`))
-		.filter((c) => c.text.includes(needle) || needle.includes(c.text))
+		.filter((c) => matchesCandidateText(c.text, label))
 		.sort((a, b) => a.box.width * a.box.height - b.box.width * b.box.height);
 	const hit = hits[0];
 	if (!hit) return null;
 	usedKeys.add(`${hit.box.x},${hit.box.y},${hit.box.width},${hit.box.height}`);
-	return hit.box;
+	return hit;
 }
 
 export async function measureBindings(
@@ -153,7 +162,7 @@ export async function measureBindings(
 ): Promise<MeasureResult> {
 	const specs = bindings.map(({ kind, selector, prop }) => ({ kind, selector, prop }));
 	const direct = await page.locator(':root').evaluate(queryDirectBoxes, specs);
-	const needText = direct.some((box) => box === null);
+	const needText = direct.some((hit) => hit === null);
 	const actionCand = needText
 		? await page.locator(':root').evaluate(collectVisibleCandidates, ACTION_SEL)
 		: [];
@@ -161,14 +170,14 @@ export async function measureBindings(
 		? await page.locator(':root').evaluate(collectVisibleCandidates, FIELD_SEL)
 		: [];
 	const usedKeys = new Set(
-		direct.filter(Boolean).map((b) => `${b!.x},${b!.y},${b!.width},${b!.height}`)
+		direct.filter(Boolean).map((h) => `${h!.box.x},${h!.box.y},${h!.box.width},${h!.box.height}`)
 	);
 	const matched: MeasureResult['matched'] = [];
 	const unmatched: number[] = [];
 	bindings.forEach((b, i) => {
 		const cand = b.kind === 'field' ? fieldCand : actionCand;
-		const box = direct[i] ?? matchCandidateByText(cand, b.label, usedKeys);
-		if (box) matched.push({ bindingIndex: i, box });
+		const hit = direct[i] ?? matchCandidateByText(cand, b.label, usedKeys);
+		if (hit) matched.push({ bindingIndex: i, box: hit.box, matchedText: hit.text || undefined });
 		else unmatched.push(i);
 	});
 	return { matched, unmatched };
@@ -179,7 +188,7 @@ export function buildCalloutLists(
 	measured: MeasureResult,
 	offset = { x: 0, y: 0 }
 ): { callouts: AnnotatedCallout[]; unmatched: UnmatchedCallout[] } {
-	const callouts = measured.matched.map(({ bindingIndex, box }, idx) => {
+	const callouts = measured.matched.map(({ bindingIndex, box, matchedText }, idx) => {
 		const b = bindings[bindingIndex];
 		return {
 			index: idx + 1,
@@ -193,6 +202,7 @@ export function buildCalloutLists(
 			port: b.port,
 			...(b.route ? { route: b.route } : {}),
 			...(b.apiRequest ? { apiRequest: b.apiRequest } : {}),
+			...(matchedText ? { matchedText } : {}),
 			missing: b.factory !== 'route' && b.factory !== 'ui-local' && (!b.moduleSha256 || !b.definitionSha256),
 			box: {
 				x: Math.max(0, box.x - offset.x),
