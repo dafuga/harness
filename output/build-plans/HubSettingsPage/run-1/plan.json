@@ -192,7 +192,6 @@
       {
         "component": "packages/reports/src/built/pages/HubSettingsPage.svelte",
         "actions": [
-          "openProjects -> route /projects",
           "signOut -> SignOut.sign-out"
         ],
         "fields": [
@@ -1815,7 +1814,7 @@
       {
         "name": "empty",
         "when": "no session configured and devices, computers, quota and projects lists are empty",
-        "shows": "heading and empty sections with no sample rows, sign out and projects link still present",
+        "shows": "PageHeading title Settings, Account with Sign out, and one empty sentence per section (\"No linked devices yet.\", \"No linked computers yet.\", \"No usage data yet.\", \"No projects yet.\")",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubSettingsPage.svelte": {
             "session": {
@@ -1839,12 +1838,18 @@
       {
         "name": "populated",
         "when": "session, devices, computers, quota and projects data are available",
-        "shows": "heading, session row, devices row, computers row, quota row, projects row with Open projects link, and Sign out button",
+        "shows": "Full-width card (width:100%, max-width:880px), Account with Sign out wired to SignOut, Usage showing Claude: 71% left, separate name/status/time columns (timeLabel + explicit status map), one empty sentence per section",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubSettingsPage.svelte": {
             "session": {
               "configured": true,
-              "clientId": "hub-client"
+              "clientId": "hub-client",
+              "actor": {
+                "id": "user-1",
+                "name": "Sam Example",
+                "email": "sam@example.com",
+                "role": "owner"
+              }
             },
             "devices": [
               {
@@ -1862,7 +1867,20 @@
             ],
             "quota": [
               {
-                "id": "subscription-1"
+                "id": "quota-claude-example",
+                "provider": "Claude",
+                "plan": "Max",
+                "account": "Sam Example",
+                "readAt": "2026-12-13T09:00:00.000Z",
+                "limits": [
+                  {
+                    "label": "Session",
+                    "remainingPercent": 71,
+                    "resetAt": "2026-12-13T14:00:00.000Z"
+                  }
+                ],
+                "history": [],
+                "agents": []
               }
             ],
             "projects": [
@@ -1895,6 +1913,58 @@
         "notApplicable": "no approval flow on this settings page, so no pending approval state applies"
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/pages/HubSettingsPage.svelte",
+        "containerSelector": "section.card (width:100%; max-width:880px)",
+        "slots": [
+          {
+            "selector": ".row-account .row-value",
+            "kind": "body",
+            "label": "Account",
+            "source": "session.actor.name"
+          },
+          {
+            "selector": "button#pg-sign-out",
+            "kind": "button",
+            "label": "Sign out",
+            "source": "fixed:Sign out"
+          },
+          {
+            "selector": ".row-devices .row-value",
+            "kind": "date",
+            "label": "Devices: separate name/time columns (1 empty line)",
+            "source": "devices[0].lastSeenAt",
+            "formatter": "timeLabel",
+            "emptyText": "No linked devices yet."
+          },
+          {
+            "selector": ".row-computers .row-value",
+            "kind": "meta",
+            "label": "Computers: separate name/status columns (explicit map; 1 empty)",
+            "source": "computers[0].name",
+            "formatter": "explicitStatusMap",
+            "emptyText": "No linked computers yet."
+          },
+          {
+            "selector": ".row-usage .row-value",
+            "kind": "meta",
+            "label": "Usage: Provider + % left (never subscription-1; 1 empty line)",
+            "source": "quota[0].provider + quota[0].limits[0].remainingPercent",
+            "formatter": "capitalizeProviderPercentLeft",
+            "emptyText": "No usage data yet."
+          },
+          {
+            "selector": ".row-projects .row-value",
+            "kind": "date",
+            "label": "Projects (one empty sentence only)",
+            "source": "projects[0].createdAt",
+            "formatter": "timeLabel",
+            "emptyText": "No projects yet."
+          }
+        ]
+      }
+    ]
   }
 }
