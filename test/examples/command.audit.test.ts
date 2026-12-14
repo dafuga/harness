@@ -150,7 +150,7 @@ test('registerAuditCommand added the audit command and its options', () => {
 	);
 	expect(audit.arguments).toEqual([{ name: 'path', required: false }]);
 	expect(audit.options.map((option) => option.flags).join(' ')).toBe(
-		'--loop <name> --step <id> --task <id> --agent-model <name> --report <id> --coverage --profile <profile> --json --clean-code --gate --dry-run --refresh'
+		'--loop <name> --step <id> --task <id> --agent-model <name> --report <id> --coverage --profile <profile> --json --update-baseline --clean-code --gate --dry-run --refresh'
 	);
 	expect(audit.options).toContainEqual({ flags: '--profile <profile>', default: 'auto' });
 	expect(outcomeOf(beside).programCommands).toEqual(['status', 'audit']);

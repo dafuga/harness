@@ -8,6 +8,10 @@ export function registerAuditCommand(program: Command): void {
 		.option('--coverage', 'Show adapter coverage and unknown file types.')
 		.option('--profile <profile>', 'Audit profile: auto, app, dapp, or lib.', 'auto')
 		.option('--json', 'Print structured audit results.')
+		.option(
+			'--update-baseline',
+			'Record the known findings once, then only remove or lower entries that were fixed.'
+		)
 		.option('--clean-code', 'Enable advisory Jev Clean Code review.')
 		.option('--gate', 'Enable Jev review and fail on confident violations.')
 		.option('--dry-run', 'Preview enabled Clean Code review without API calls.')
