@@ -4449,6 +4449,21 @@
         "notApplicable": "Detail page has no approval action; approval is only displayed as part status"
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "src/pages/ProjectFactoryDetail.svelte",
+        "containerSelector": "nav.ex-crumb",
+        "slots": [
+          {
+            "selector": "nav.ex-crumb a:nth-of-type(2)",
+            "kind": "meta",
+            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "source": "part.projectName",
+            "emptyText": "Project"
+          }
+        ]
+      }
+    ]
   }
 }
