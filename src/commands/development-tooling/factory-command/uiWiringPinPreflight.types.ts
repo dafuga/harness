@@ -1,0 +1,47 @@
+export type PinPreflightResult = {
+	page: string;
+	ok: boolean;
+	issues: string[];
+	files: string[];
+};
+
+export type PlanBinding = {
+	kind: 'action' | 'field' | 'route';
+	selector: string;
+	label: string;
+	component: string;
+	prop: string;
+	factory: string;
+	step: string;
+	port: string;
+	route?: string;
+};
+
+export type PlanState = {
+	name: string;
+	notApplicable?: boolean;
+	fixtureProps?: Record<string, Record<string, unknown>>;
+	reach?: unknown;
+};
+
+export type PlanShape = {
+	target: string;
+	kind?: 'page' | 'component';
+	issues: string[];
+	bindings: PlanBinding[];
+	states: PlanState[];
+	design?: Array<{ viewport: string; html: string; css?: string }>;
+};
+
+export type PinPreflightParams = {
+	root: string;
+	page: string;
+	planCommit?: string;
+	planSha256?: string;
+	planDir?: string;
+	planPath?: string;
+	approvedPlan?: Record<string, unknown>;
+	workDir?: string;
+	reusedPaths?: ReadonlySet<string>;
+	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>;
+};
