@@ -73,7 +73,7 @@ function normalizeChiefLoadingOrError(st: StateLike, plan: NormalizablePlan): St
 			when: isLoad ? 'loading prop is true while fetching computers, messages, and session' : 'loadError prop carries a conversation load failure message',
 			shows: isLoad
 				? 'Calm loading status ("Loading Chief of Staff…") with composer disabled until ready; never wipes existing messages on refresh'
-				: 'Plain-word error notice ("Could not load chat right now. Try again in a moment.") visible without scrolling at 1440/768/390; composer stays safe',
+				: 'Plain-word error notice ("Could not load chat right now. Try again in a moment.") with "Try again" button (button.cos-retry-btn, 44px on phone) calling onRetry once',
 			fixtureProps: {
 				...pop.fixtureProps,
 				[COS_COMP_KEY]: {
@@ -86,7 +86,16 @@ function normalizeChiefLoadingOrError(st: StateLike, plan: NormalizablePlan): St
 					loadError: isLoad ? null : 'Could not load chat right now. Try again in a moment.',
 					...(isLoad ? { session: { actor: null, configured: false, clientId: null, emailProof: null } } : {})
 				}
-			}
+			},
+			...(isLoad
+				? {}
+				: {
+						reach: {
+							clicks: [{ selector: 'button.cos-retry-btn' }],
+							action: { prop: 'onRetry', outcome: 'resolves', expectedCalls: 1 },
+							expectedActionCalls: 1
+						}
+					})
 		}
 	};
 }
