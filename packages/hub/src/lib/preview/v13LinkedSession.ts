@@ -104,7 +104,7 @@ export function createLinkedReadsSession(client: LinkedBatchClient) {
 		return { ok: false, status: 'refused', id: receipt.id, message: 'Not delivered.', keepDraft: true };
 	}
 
-	async function sendReminderAction(payload: Record<string, unknown>): Promise<LinkedSendReceipt | null> {
+	async function sendReminderAction(payload: Parameters<LinkedReadsClient['send']>[0]): Promise<LinkedSendReceipt | null> {
 		if (!hasReadReminders) await readReminders();
 		return client.send(payload);
 	}

@@ -143,7 +143,7 @@ describe('v13LinkedSession (Wave 2 rules & backend-endpoints section 6)', () => 
 		expect(await submitScopeSwitch(okFetch, 'personal')).toEqual({ ok: true });
 		expect(JSON.parse(bodies[0])).toEqual({ action: 'set-scope', scope: 'personal' });
 
-		const failFetch = (async () => new Response('{"error":"unavailable"}', { status: 503 })) as typeof fetch;
+		const failFetch = (async () => new Response('{"error":"unavailable"}', { status: 503 })) as unknown as typeof fetch;
 		const failed = await submitScopeSwitch(failFetch, 'work');
 		expect(failed.ok).toBe(false);
 
