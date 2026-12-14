@@ -1,5 +1,7 @@
 # Hub web build: handover to the Astra coordinator
 
+**Update 15:56:** the Scheduled approval and the changed approve command are now committed (`e804bb282d3`, untested, not reviewed by me). Section 4 still describes the state before that. First page: package script still photographing pages, no red step, browser test not started.
+
 Written 14 Dec 2026, 15:54 Lisbon, by the Opus coordinator (tmux `hub-opus-coord`, primary Mac). Daniel decided the change; Chief of Staff (CoS) relayed it. I stay available for questions and steer only the first page's package until CoS says stop.
 
 Goal: the whole Harness web app, built only from parts, components and factories through the harness pipeline, showing Daniel's real data, shipped as previews. Daniel's order: (1) real data, (2) Tasks board with answers on the cards, (3) Scheduled calendar, (4) chat with any agent plus cards, (5) new page frame, (6) private browser pages, (7) remove old code as each piece is replaced.
