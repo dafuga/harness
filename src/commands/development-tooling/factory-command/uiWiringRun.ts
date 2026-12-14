@@ -25,6 +25,7 @@ import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
 import { readReusedTargetApis, readUiTargetApis, uiTargetApiIssues } from './factoryRunUiTargetApis';
 import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
 import { uiColorTokenIssues } from './uiColorTokenCheck';
+import { runPinPreflight } from './uiWiringPinPreflight';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
 import {
@@ -236,6 +237,23 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 			input._uiVisualRepair && typeof input._uiVisualRepair === 'object'
 				? (input._uiVisualRepair as UiVisualRepairBrief)
 				: undefined;
+		if (!cfg.mock && !draft && !visualRepair) {
+			const preflight = await runPinPreflight({
+				root,
+				page: promptPlan.target,
+				planCommit: typeof input.planCommit === 'string' ? input.planCommit : undefined,
+				planSha256: typeof input.planSha256 === 'string' ? input.planSha256 : undefined,
+				approvedPlan: { uiWiring: promptPlan },
+				reusedPaths,
+				pinnedCatalogProps
+			});
+			if (!preflight.ok) {
+				throw Object.assign(
+					new Error(`PLAN_CONTRADICTS_CHECKS: ${preflight.issues.slice(0, 6).join(' / ')}`),
+					{ code: 'PLAN_CONTRADICTS_CHECKS', issues: preflight.issues }
+				);
+			}
+		}
 		const { output, issues, repairAttempts } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),

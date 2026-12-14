@@ -101,9 +101,16 @@ function relativeImport(fromPath: string, toPath: string): string {
 	return rel;
 }
 
-function expandRouteHref(route: string, idExpr: string): string {
+function expandRouteHref(route: string, projectIdExpr: string, itemIdExpr: string): string {
 	if (!/:[A-Za-z]\w*/.test(route)) return `"${route}"`;
-	const replaced = route.replace(/:[A-Za-z]\w*/g, `\${${idExpr}}`);
+	let paramIdx = 0;
+	const replaced = route.replace(/:([A-Za-z]\w*)/g, (_m, name: string) => {
+		const isProjectParam =
+			name === 'projectId' || (paramIdx === 0 && route.startsWith('/projects/:'));
+		paramIdx += 1;
+		const expr = isProjectParam ? projectIdExpr : itemIdExpr;
+		return `\${encodeURIComponent(${expr})}`;
+	});
 	return `{\`${replaced}\`}`;
 }
 
@@ -289,16 +296,25 @@ export function synthesizeCanonicalSvelteBundle(
 		const nonCrumbRoutes = isExplorer
 			? routeBindings.filter((r) => !/ex-crumb/.test(r.selector))
 			: routeBindings;
+		const firstObjRec = firstObjProp ? firstObjectRecord(fixtureValuesFor(compPath, firstObjProp)) : undefined;
+		const projectIdExpr = propTypes.has('projectId')
+			? 'projectId'
+			: propTypes.has('overview')
+				? 'overview.projectId'
+				: propTypes.has('part')
+					? 'part.projectId'
+					: firstObjProp && firstObjRec && 'projectId' in firstObjRec
+						? `${firstObjProp}.projectId`
+						: firstObjProp
+							? `${firstObjProp}.id`
+							: firstArrayProp
+								? `${firstArrayProp}[0].projectId`
+								: 'projectId';
+		const itemIdSource = firstObjProp ? `${firstObjProp}.id` : 'id';
+
 		if (crumbRoutes.length) {
 			const hasOverview = propTypes.has('overview');
 			const hasPart = propTypes.has('part');
-			const idExpr = hasOverview
-				? 'overview.projectId'
-				: hasPart
-					? 'part.projectId'
-					: firstArrayProp
-						? `${firstArrayProp}[0].projectId`
-						: 'projectId';
 			const nameExpr = hasOverview
 				? "overview?.projectName || 'Project'"
 				: hasPart
@@ -306,21 +322,12 @@ export function synthesizeCanonicalSvelteBundle(
 					: "'Project'";
 			const links = crumbRoutes.map((r, idx) => {
 				const route = r.route ?? r.step;
-				const href = expandRouteHref(route, idExpr);
+				const href = expandRouteHref(route, projectIdExpr, itemIdSource);
 				const label = idx === 1 ? `{${nameExpr}}` : r.label || 'Link';
 				return `<a href=${href}>${label}</a>`;
 			});
 			bodyLines.push(`<nav class="ex-crumb" aria-label="Breadcrumb">${links.join('')}</nav>`);
 		}
-
-		const idSource =
-			propTypes.has('overview')
-				? 'overview.projectId'
-				: propTypes.has('part')
-					? 'part.projectId'
-					: firstObjProp
-						? `${firstObjProp}.id`
-						: 'id';
 
 		// Non-reused non-PageHeading child components on page
 		const cardChildren = childPaths.filter((p) => basename(p, '.svelte') !== 'PageHeading');
@@ -340,6 +347,12 @@ export function synthesizeCanonicalSvelteBundle(
 		if (firstArrayProp) {
 			const sampleRow = firstArrayRecord(fixtureValuesFor(compPath, firstArrayProp));
 			const rowIdExpr = sampleRow && 'id' in sampleRow ? 'row.id' : 'row.projectId';
+			const rowProjExpr =
+				propTypes.has('projectId')
+					? 'projectId'
+					: sampleRow && 'projectId' in sampleRow
+						? 'row.projectId'
+						: projectIdExpr;
 			const inner: string[] = [];
 			if (cardChildren.length) {
 				for (const cp of cardChildren) {
@@ -361,7 +374,7 @@ export function synthesizeCanonicalSvelteBundle(
 			}
 			for (const r of nonCrumbRoutes.filter((x) => /:[A-Za-z]\w*/.test(x.route ?? x.step))) {
 				const route = r.route ?? r.step;
-				inner.push(`<a href=${expandRouteHref(route, rowIdExpr)}>${r.label || 'Open'}</a>`);
+				inner.push(`<a href=${expandRouteHref(route, rowProjExpr, rowIdExpr)}>${r.label || 'Open'}</a>`);
 			}
 			bodyLines.push(
 				`<div data-field="${firstArrayProp}">{#each ${firstArrayProp} as row}${inner.join('\n')}{/each}</div>`
@@ -374,7 +387,7 @@ export function synthesizeCanonicalSvelteBundle(
 			if (isArrayFixture(vals)) {
 				const rec = firstArrayRecord(vals);
 				const inner = rec ? renderRecordFields('item', rec, usesTimeLabel) : '{String(item)}';
-				bodyLines.push(`<div data-field="${fp}">{#each ${fp} ?? [] as item}<div>${inner}</div>{/each}</div>`);
+				bodyLines.push(`<div data-field="${fp}">{#each ${fp} as item}<div>${inner}</div>{/each}</div>`);
 			} else if (isObjectFixture(vals)) {
 				const rec = firstObjectRecord(vals);
 				const inner = rec ? renderRecordFields(fp, rec, usesTimeLabel) : `{${fp} ? 'loaded' : ''}`;
@@ -390,7 +403,8 @@ export function synthesizeCanonicalSvelteBundle(
 		for (const r of nonCrumbRoutes) {
 			const route = r.route ?? r.step;
 			if (firstArrayProp && /:[A-Za-z]\w*/.test(route)) continue;
-			bodyLines.push(`<a href=${expandRouteHref(route, idSource)}>${r.label || 'Open'}</a>`);
+			if (isOverview && /:(?:partId|pageId|componentId|factoryId)\b/.test(route)) continue;
+			bodyLines.push(`<a href=${expandRouteHref(route, projectIdExpr, itemIdSource)}>${r.label || 'Open'}</a>`);
 		}
 
 		for (const ap of [...new Set([...actionProps, ...uiLocalActions])]) {
@@ -400,9 +414,15 @@ export function synthesizeCanonicalSvelteBundle(
 		}
 
 		if (isOverview) {
-			bodyLines.push(`<section id="pages"><p>No pages yet</p></section>`);
-			bodyLines.push(`<section id="components"><p>No components yet</p></section>`);
-			bodyLines.push(`<section id="factories"><p>No factories yet</p></section>`);
+			const partDetailLinks = nonCrumbRoutes
+				.filter((r) => /:(?:partId|pageId|componentId|factoryId)\b/.test(r.route ?? r.step))
+				.map((r) => `<a href=${expandRouteHref(r.route ?? r.step, 'overview.projectId', 'row.id')}>{row.title}</a>`)
+				.join('');
+			for (const kind of ['pages', 'components', 'factories'] as const) {
+				bodyLines.push(
+					`<section id="${kind}">{#if overview?.changedParts?.length}{#each overview.changedParts as row}${partDetailLinks}{/each}{:else}<p>No ${kind} yet</p>{/if}</section>`
+				);
+			}
 		}
 		if (isShell) {
 			bodyLines.push(`<main class="content" data-pathname={pathname}>{@render children?.()}</main>`);
@@ -447,6 +467,8 @@ export async function runPinPreflight(params: {
 	planPath?: string;
 	approvedPlan?: Record<string, unknown>;
 	workDir?: string;
+	reusedPaths?: ReadonlySet<string>;
+	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>;
 }): Promise<PinPreflightResult> {
 	const planRaw = params.approvedPlan
 		? (params.approvedPlan as { uiWiring?: PlanShape }).uiWiring
@@ -460,10 +482,13 @@ export async function runPinPreflight(params: {
 	}
 
 	const catalogRoot = params.workDir && existsSync(params.workDir) ? params.workDir : params.root;
-	const reusedPaths = new Set<string>();
+	const reusedPaths = new Set<string>(params.reusedPaths ?? []);
 	const pinnedCatalogProps = new Map<string, Set<string>>();
+	if (params.pinnedCatalogProps) {
+		for (const [k, v] of params.pinnedCatalogProps) pinnedCatalogProps.set(k, new Set(v));
+	}
 	const isPagePlan = plan.kind !== 'component' && plan.target !== 'HubPagesShell';
-	if (isPagePlan) {
+	if (isPagePlan && !params.reusedPaths) {
 		const compPaths = [...new Set(plan.bindings.map((b) => b.component))];
 		for (const cp of compPaths) {
 			if (cp.includes('/pages/') || /Page\.svelte$/i.test(cp)) continue;
