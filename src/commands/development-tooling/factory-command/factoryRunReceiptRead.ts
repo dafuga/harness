@@ -20,8 +20,14 @@ export interface ReceiptCorrectionFile {
 	fields: Record<string, ReceiptFieldCorrection>;
 }
 
-/** A receipt with buildHost set MUST have a matching ranOn host name; otherwise it is invalid. */
+/** A smoke report can never be used as accepted build proof; a buildHost receipt requires matching ranOn. */
 export function assertReceiptHostIdentity(receipt: Partial<FactoryRunReceipt>): void {
+	if (receipt.status === 'smoke') {
+		throw Object.assign(
+			new Error('E_SMOKE_NOT_PROOF: smoke report (status="smoke") cannot be used as build proof'),
+			{ code: 'E_SMOKE_NOT_PROOF' }
+		);
+	}
 	if (receipt.buildHost && receipt.ranOn !== receipt.buildHost) {
 		throw Object.assign(
 			new Error(

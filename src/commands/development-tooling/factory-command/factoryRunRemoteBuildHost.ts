@@ -649,9 +649,10 @@ export async function smokeRemoteBuildHost(
 			parsed?.smokeStop?.passedSteps ??
 			(parsed?.steps ?? []).filter((s) => s.status === 'passed').map((s) => s.stepId);
 		const failedStep = (parsed?.steps ?? []).find((s) => s.status === 'failed');
-		const ok = smokeRes.code === 0 && parsed?.status === 'passed' && Boolean(parsed?.smokeStop);
+		const ok = smokeRes.code === 0 && parsed?.status === 'smoke' && Boolean(parsed?.smokeStop);
 		return {
 			ok,
+			status: ok ? 'smoke' : 'failed',
 			host,
 			ranOn: probe.ranOn,
 			commit: expectedCommit,

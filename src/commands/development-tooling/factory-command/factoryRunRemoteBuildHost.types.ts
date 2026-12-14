@@ -74,6 +74,7 @@ export interface RemoteBuildHostRunOptions {
 
 export interface RemoteBuildHostSmokeResult {
 	ok: boolean;
+	status: 'smoke' | 'failed';
 	host: string;
 	ranOn: string;
 	commit: string;

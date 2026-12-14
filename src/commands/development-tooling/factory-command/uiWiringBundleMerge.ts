@@ -114,8 +114,10 @@ function readBundleFromReceipt(receiptPath: string): UiBundleFile[] | null {
 	if (!existsSync(receiptPath)) return null;
 	try {
 		const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as {
+			status?: string;
 			actions?: Array<{ action?: string; request?: { part?: unknown } }>;
 		};
+		if (receipt.status === 'smoke') return null;
 		const actions = receipt.actions ?? [];
 		for (let i = actions.length - 1; i >= 0; i--) {
 			const act = actions[i];

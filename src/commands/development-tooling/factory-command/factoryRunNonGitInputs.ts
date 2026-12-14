@@ -119,8 +119,8 @@ function stageReusablePartsPins(
 		if (isUiBuild) missingInput('reusable-parts', pinsDir);
 		return false;
 	}
-	const files = readdirSync(pinsDir).filter((f) => f.endsWith('.input.json'));
-	if (!files.length) {
+	const files = readdirSync(pinsDir).filter((f) => f.endsWith('.input.json') || f === 'index.json');
+	if (!files.some((f) => f.endsWith('.input.json'))) {
 		if (isUiBuild) missingInput('reusable-parts', `${pinsDir}/*.input.json (0 files)`);
 		return false;
 	}
@@ -249,7 +249,7 @@ export function stageNonGitBuildInputs(options: {
 	let hasPriorResume = false;
 	if (options.resume) {
 		const priorDir = join(localStage, 'prior');
-		for (const file of ['resume-state.json', 'run-receipt.json', 'plans.bundle']) {
+		for (const file of ['resume-state.json', 'run-receipt.json']) {
 			const src = join(options.outDir, file);
 			if (!existsSync(src)) continue;
 			mkdirSync(priorDir, { recursive: true });

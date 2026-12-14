@@ -3,12 +3,14 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { resolveAcceptedReceiptCode } from '../src/commands/development-tooling/factory-command/acceptedReceiptChain';
 import {
 	buildStagedInputEnvExports,
 	NON_GIT_BUILD_INPUT_SPEC,
 	stageNonGitBuildInputs
 } from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
 import { readReceiptWithCorrection } from '../src/commands/development-tooling/factory-command/factoryRunReceiptRead';
+import { parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
 import {
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
@@ -700,7 +702,7 @@ describe('remote --build-host and --probe', () => {
 							code: 0,
 							stdout: Buffer.from(
 								JSON.stringify({
-									status: 'passed',
+									status: 'smoke',
 									steps: [
 										{ stepId: 'validate-build-request', status: 'passed' },
 										{ stepId: 'resolve-tracker-item', status: 'passed' }
@@ -720,6 +722,7 @@ describe('remote --build-host and --probe', () => {
 				}
 			});
 			expect(res.ok).toBe(true);
+			expect(res.status).toBe('smoke');
 			expect(res.ranOn).toBe('harbor-mbp-2');
 			expect(res.cliEntry).toBe('src/cli/index.ts');
 			expect(res.passedSteps).toEqual(['validate-build-request', 'resolve-tracker-item']);
@@ -753,6 +756,8 @@ describe('remote --build-host and --probe', () => {
 					planSha256: 'a'.repeat(64)
 				})
 			);
+			writeFileSync(join(localSource, 'output', 'ember', 'opus', 'pins', 'index.json'), '{"parts":["ActionButton"]}\n');
+			writeFileSync(join(localSource, 'output', 'ember', 'opus', 'pins', 'plans.bundle'), 'BIG-BUNDLE-DO-NOT-COPY');
 
 			// RED without staging: clean checkout has no output/ -> missing locally refuses, reusable catalogue is empty
 			expect(() =>
@@ -775,6 +780,9 @@ describe('remote --build-host and --probe', () => {
 			try {
 				expect(staged.hasReusableParts).toBe(true);
 				expect(staged.manifestFiles.some((f) => f.path === 'reusable-parts/ActionButton.input.json')).toBe(true);
+				expect(staged.manifestFiles.some((f) => f.path === 'reusable-parts/index.json')).toBe(true);
+				expect(staged.manifestFiles.some((f) => f.path.includes('plans.bundle'))).toBe(false);
+				expect(existsSync(join(staged.localStage, 'reusable-parts', 'plans.bundle'))).toBe(false);
 				const exports = buildStagedInputEnvExports('.cache/harness-remote-builds/build-111111111111-222222222222', staged);
 				expect(exports.some((e) => e.startsWith('export HARNESS_REUSABLE_PARTS_DIR='))).toBe(true);
 				const found = loadReusableParts(cleanCheckout, {
@@ -947,6 +955,49 @@ describe('remote --build-host and --probe', () => {
 					exec: async () => ({ code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' })
 				})
 			).rejects.toMatchObject({ code: 'E_BASE_PLAN_SHA_MISMATCH' });
+		});
+	});
+
+	test('smoke status is refused as proof by receipt reader, accepted receipt chain, and preview packaging', async () => {
+		await withTempDir('smoke-not-proof-', async (dir) => {
+			// 1. Folder with only smoke-report.json (no run-receipt.json, no resume-state.json)
+			const smokeOnlyDir = join(dir, 'smoke-only');
+			mkdirSync(smokeOnlyDir, { recursive: true });
+			writeFileSync(
+				join(smokeOnlyDir, 'smoke-report.json'),
+				JSON.stringify({ status: 'smoke', modelCalls: 0, steps: [] })
+			);
+			const onlyRes = resolveAcceptedReceiptCode(smokeOnlyDir);
+			expect(onlyRes.ok).toBe(false);
+			if (!onlyRes.ok) expect(onlyRes.code).toBe('SWEEP_SMOKE_NOT_PROOF');
+
+			// 2. Folder with status="smoke" inside run-receipt.json is refused everywhere
+			const fakeReceiptDir = join(dir, 'fake-smoke-receipt');
+			mkdirSync(fakeReceiptDir, { recursive: true });
+			const fakeReceiptPath = join(fakeReceiptDir, 'run-receipt.json');
+			writeFileSync(
+				fakeReceiptPath,
+				JSON.stringify({
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					status: 'smoke',
+					modelCalls: 0,
+					actions: [
+						{
+							stepId: 'run-module-unit-tests',
+							action: 'module-tests:invoke',
+							request: { part: JSON.stringify({ files: [{ path: 'src/a.svelte', content: '<div/>' }] }) }
+						}
+					]
+				})
+			);
+			expect(() => readReceiptWithCorrection(fakeReceiptPath)).toThrow(/E_SMOKE_NOT_PROOF/);
+			const chainRes = resolveAcceptedReceiptCode(fakeReceiptDir);
+			expect(chainRes.ok).toBe(false);
+			if (!chainRes.ok) expect(chainRes.code).toBe('SWEEP_SMOKE_NOT_PROOF');
+			expect(() => parseVerifiedReceipt('ActionButton', fakeReceiptPath, '123456', true)).toThrow(
+				/E_SMOKE_NOT_PROOF/
+			);
 		});
 	});
 });

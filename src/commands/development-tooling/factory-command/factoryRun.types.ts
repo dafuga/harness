@@ -203,7 +203,7 @@ export interface FactoryRunReceipt {
 	name: string;
 	flow: string;
 	mode: 'mock' | 'live';
-	status: 'passed' | 'failed' | 'command fault';
+	status: 'passed' | 'failed' | 'command fault' | 'smoke';
 	stoppedAt?: string;
 	buildHost?: string;
 	ranOn?: string;

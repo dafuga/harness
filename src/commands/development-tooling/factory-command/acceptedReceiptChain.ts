@@ -15,7 +15,7 @@ export type ResolvedAcceptedCode =
 	  }
 	| {
 			ok: false;
-			code: 'SWEEP_NO_CODE' | 'SWEEP_HASH_MISMATCH';
+			code: 'SWEEP_NO_CODE' | 'SWEEP_HASH_MISMATCH' | 'SWEEP_SMOKE_NOT_PROOF';
 			reason: string;
 			entryReceiptPath: string;
 			chainWalked: string[];
@@ -143,10 +143,28 @@ export function resolveAcceptedReceiptCode(pageDir: string, expectedHash?: strin
 	const entryReceipt = readJsonSafe(entryReceiptPath);
 	const chain = buildReceiptChain(pageDir);
 	if (!entryReceipt) {
+		if (existsSync(resolve(join(pageDir, 'smoke-report.json')))) {
+			return {
+				ok: false,
+				code: 'SWEEP_SMOKE_NOT_PROOF',
+				reason: `Refused smoke-report.json at ${pageDir}: smoke runs are not accepted build proof`,
+				entryReceiptPath,
+				chainWalked: chain
+			};
+		}
 		return {
 			ok: false,
 			code: 'SWEEP_NO_CODE',
 			reason: `Missing entry run-receipt.json at ${entryReceiptPath}`,
+			entryReceiptPath,
+			chainWalked: chain
+		};
+	}
+	if (entryReceipt.status === 'smoke') {
+		return {
+			ok: false,
+			code: 'SWEEP_SMOKE_NOT_PROOF',
+			reason: `Refused smoke receipt (status="smoke") at ${entryReceiptPath}: smoke runs are not accepted build proof`,
 			entryReceiptPath,
 			chainWalked: chain
 		};
@@ -174,6 +192,15 @@ export function resolveAcceptedReceiptCode(pageDir: string, expectedHash?: strin
 	for (const receiptPath of chain) {
 		const rec = receiptPath === entryReceiptPath ? entryReceipt : readJsonSafe(receiptPath);
 		if (!rec) continue;
+		if (rec.status === 'smoke') {
+			return {
+				ok: false,
+				code: 'SWEEP_SMOKE_NOT_PROOF',
+				reason: `Refused smoke receipt (status="smoke") in chain at ${receiptPath}: smoke runs are not accepted build proof`,
+				entryReceiptPath,
+				chainWalked: chain
+			};
+		}
 		const extracted = extractPartFromReceipt(rec);
 		if (!extracted) continue;
 		if (!requiredHash || hashMatches(extracted.codeSha256, requiredHash)) {

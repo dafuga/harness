@@ -1,5 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import type { FactoryRunOptions, FactoryRunStepSpec } from './factoryRun.types';
@@ -225,15 +227,28 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const stoppedReceipt = stoppedAt
 		? [...ctx.receipts].reverse().find((r) => r.stepId === stoppedAt)
 		: undefined;
-	if (smokeStop) {
-		const receipt = writeRunReceipt(cfg, {
+	if (options.stopBeforeModel || smokeStop) {
+		mkdirSync(cfg.outDir, { recursive: true });
+		const smokeReportPath = join(cfg.outDir, 'smoke-report.json');
+		const smokeReceipt: FactoryRunReceipt = {
 			name,
 			flow: flow.name,
-			stoppedAt,
-			receipts: ctx.receipts,
-			tally: ctx.tally
-		});
-		return { ...receipt, smokeStop };
+			mode: cfg.mock ? 'mock' : 'live',
+			status: stoppedAt ? 'failed' : 'smoke',
+			...(stoppedAt ? { stoppedAt } : {}),
+			...(cfg.model ? { model: cfg.model } : {}),
+			...(cfg.modelReason ? { modelReason: cfg.modelReason } : {}),
+			...(cfg.modelHistory?.length ? { modelHistory: cfg.modelHistory } : {}),
+			steps: ctx.receipts,
+			costUsd: 0,
+			paidCalls: 0,
+			modelCalls: 0,
+			actions: ctx.tally.actions,
+			...(smokeStop ? { smokeStop } : {}),
+			receiptPath: smokeReportPath
+		};
+		writeFileSync(smokeReportPath, JSON.stringify(smokeReceipt, null, 2) + '\n', 'utf8');
+		return smokeReceipt;
 	}
 	if (stoppedAt && isResumableStepFailure(name, stoppedReceipt)) {
 		const priorReceipts = ctx.receipts.filter(
