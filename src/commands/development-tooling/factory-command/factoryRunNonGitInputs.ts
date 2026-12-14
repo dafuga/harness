@@ -151,7 +151,7 @@ function requiredLockedCatalogParts(inputs?: Record<string, unknown>): string[] 
 	const approved = inputs?.approvedPlan as { uiWiring?: { target?: string; bindings?: Array<{ component?: string; kind?: string }> } } | undefined;
 	const wiring = approved?.uiWiring ?? (inputs?.uiWiring as { target?: string; bindings?: Array<{ component?: string; kind?: string }> } | undefined);
 	if (!wiring?.target || !Array.isArray(wiring.bindings)) return [];
-	const catalog = approvedCatalogComponents(wiring.target);
+	const catalog = approvedCatalogComponents(wiring.target, wiring.bindings);
 	if (!catalog.length) return [];
 	const boundPaths = new Set(wiring.bindings.filter((b) => b.kind !== 'route' && b.component).map((b) => b.component!));
 	return catalog

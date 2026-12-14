@@ -6,6 +6,7 @@ import { approvedCatalogComponents } from '../src/commands/development-tooling/f
 import { adoptAcceptedPartsInPlan } from '../src/commands/development-tooling/factory-command/uiWiringPlanAdoptParts';
 import { normalizeUnknownHubTokens, uiColorTokenIssues } from '../src/commands/development-tooling/factory-command/uiColorTokenCheck';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
+import type { UiWiringPlan } from '../src/commands/development-tooling/factory-command/uiWiringSource.types';
 
 const tempDirs: string[] = [];
 afterEach(() => {
@@ -52,11 +53,25 @@ function writePin(pinsDir: string, name: string, props: Array<{ kind: 'field' | 
 }
 
 describe('adoptAcceptedPartsInPlan + HubScheduledPage locked parts', () => {
-	it('includes ActionButton, InlineNotice and StatusPill in HubScheduledPage approved catalog', () => {
-		const names = approvedCatalogComponents('HubScheduledPage').map((c) => c.name);
-		expect(names).toEqual(
-			expect.arrayContaining(['PageHeading', 'ScheduledCalendar', 'ScheduledCard', 'ActionButton', 'InlineNotice', 'StatusPill'])
-		);
+	it('keeps unadopted HubScheduledPage at 3 base parts and adds adopted shared blocks only when present in plan bindings', () => {
+		expect(approvedCatalogComponents('HubScheduledPage').map((c) => c.name)).toEqual([
+			'PageHeading',
+			'ScheduledCalendar',
+			'ScheduledCard'
+		]);
+		const adoptedBindings = [
+			{ component: `${COMP_ROOT}ActionButton.svelte` },
+			{ component: `${COMP_ROOT}InlineNotice.svelte` },
+			{ component: `${COMP_ROOT}StatusPill.svelte` }
+		];
+		expect(approvedCatalogComponents('HubScheduledPage', adoptedBindings).map((c) => c.name)).toEqual([
+			'PageHeading',
+			'ScheduledCalendar',
+			'ScheduledCard',
+			'ActionButton',
+			'InlineNotice',
+			'StatusPill'
+		]);
 	});
 
 	it('deterministically adds accepted parts and exact bindings while preserving states and calendar controls', () => {
@@ -179,8 +194,9 @@ describe('adoptAcceptedPartsInPlan + HubScheduledPage locked parts', () => {
 		).toThrow(/not listed in accepted list/);
 	});
 
-	it('skips byte-for-byte unchanged locked StatusPill in color token and verifyUi checks without mutating it', () => {
+	it('skips byte-for-byte unchanged locked StatusPill while still flagging unlocked files and tampered locked files', () => {
 		const statusPillPath = `${COMP_ROOT}StatusPill.svelte`;
+		const unlockedPagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
 		const acceptedStatusPill = [
 			'<script lang="ts">',
 			"import type { StatusPillProps } from './StatusPill.types';",
@@ -189,28 +205,100 @@ describe('adoptAcceptedPartsInPlan + HubScheduledPage locked parts', () => {
 			'{#if label}<span class="sp-pill" data-part="StatusPill" data-field="label" data-tone={tone}>{label}<span data-field="tone" hidden>{tone}</span></span>{/if}',
 			'<style>.sp-pill[data-tone="info"]{background:var(--hx-color-info-soft,#eaf3fc);color:var(--hx-color-info,#1b5a99);}</style>'
 		].join('\n');
-		const bundleJson = JSON.stringify({ files: [{ path: statusPillPath, content: acceptedStatusPill }] });
+		const unlockedBadTokenPage = '<main>hi</main><style>main{color:var(--hx-color-made-up);}</style>';
+		const lockedOnlyBundle = JSON.stringify({ files: [{ path: statusPillPath, content: acceptedStatusPill }] });
+		const mixedBundle = JSON.stringify({
+			files: [
+				{ path: statusPillPath, content: acceptedStatusPill },
+				{ path: unlockedPagePath, content: unlockedBadTokenPage }
+			]
+		});
 		const lockedPaths = new Set([statusPillPath]);
 		const lockedMap = new Map([[statusPillPath, acceptedStatusPill]]);
 
-		expect(uiColorTokenIssues(process.cwd(), bundleJson, lockedPaths)).toEqual([]);
-		const norm = normalizeUnknownHubTokens(process.cwd(), bundleJson, lockedPaths);
-		expect(norm.normalizations).toEqual([]);
-		expect(norm.normalizedJson).toBe(bundleJson);
+		expect(uiColorTokenIssues(process.cwd(), lockedOnlyBundle, lockedPaths)).toEqual([]);
+		const lockedNorm = normalizeUnknownHubTokens(process.cwd(), lockedOnlyBundle, lockedPaths);
+		expect(lockedNorm.normalizations).toEqual([]);
+		expect(lockedNorm.normalizedJson).toBe(lockedOnlyBundle);
 
-		const plan = {
-			version: 1 as const,
+		// Unlocked file still gets color token findings and normalization, while locked file is untouched.
+		const mixedIssues = uiColorTokenIssues(process.cwd(), mixedBundle, lockedPaths);
+		expect(mixedIssues.some((i) => i.includes(unlockedPagePath) && i.includes('--hx-color-made-up'))).toBe(true);
+		expect(mixedIssues.some((i) => i.includes(statusPillPath))).toBe(false);
+		const mixedNorm = normalizeUnknownHubTokens(process.cwd(), mixedBundle, lockedPaths);
+		expect(mixedNorm.normalizations.some((n) => n.path === unlockedPagePath && n.from === '--hx-color-made-up')).toBe(true);
+		expect(mixedNorm.normalizations.some((n) => n.path === statusPillPath)).toBe(false);
+
+		const plan: UiWiringPlan = {
+			version: 1,
 			target: 'StatusPill',
-			kind: 'component' as const,
+			kind: 'component',
 			inventory: [],
 			bindings: [
-				{ kind: 'field' as const, selector: 'span.sp-pill', label: 'Label', component: statusPillPath, prop: 'label', factory: 'ui-local', step: 'l', port: 'label', apiRequest: 'local only' },
-				{ kind: 'field' as const, selector: 'span.sp-pill[data-tone]', label: 'Tone', component: statusPillPath, prop: 'tone', factory: 'ui-local', step: 't', port: 'tone', apiRequest: 'local only' }
+				{
+					kind: 'field',
+					selector: 'span.sp-pill',
+					label: 'Label',
+					component: statusPillPath,
+					prop: 'label',
+					factory: 'ui-local',
+					step: 'l',
+					port: 'label',
+					apiRequest: 'local only',
+					module: 'output/built-factories/ui-local/steps/l/l.ts',
+					moduleSha256: null,
+					definitionSha256: null
+				},
+				{
+					kind: 'field',
+					selector: 'span.sp-pill[data-tone]',
+					label: 'Tone',
+					component: statusPillPath,
+					prop: 'tone',
+					factory: 'ui-local',
+					step: 't',
+					port: 'tone',
+					apiRequest: 'local only',
+					module: 'output/built-factories/ui-local/steps/t/t.ts',
+					moduleSha256: null,
+					definitionSha256: null
+				}
 			],
+			components: [],
 			states: [],
 			issues: []
 		};
-		expect(verifyUi(plan, bundleJson, undefined, undefined, undefined, lockedMap)).toEqual([]);
+		expect(verifyUi(plan, lockedOnlyBundle, undefined, undefined, undefined, lockedMap)).toEqual([]);
+
+		// Missing an adopted part in a bundle still fails with Missing component.
+		const missingPartIssues = verifyUi(
+			{
+				...plan,
+				bindings: [
+					...plan.bindings,
+					{
+						kind: 'field',
+						selector: 'button.ab-btn',
+						label: 'Action',
+						component: `${COMP_ROOT}ActionButton.svelte`,
+						prop: 'label',
+						factory: 'ui-local',
+						step: 'a',
+						port: 'label',
+						apiRequest: 'local only',
+						module: 'output/built-factories/ui-local/steps/a/a.ts',
+						moduleSha256: null,
+						definitionSha256: null
+					}
+				]
+			},
+			lockedOnlyBundle,
+			undefined,
+			undefined,
+			undefined,
+			lockedMap
+		);
+		expect(missingPartIssues).toContain(`Missing component ${COMP_ROOT}ActionButton.svelte`);
 
 		// Tampering with locked StatusPill content still triggers checks.
 		const tamperedJson = JSON.stringify({

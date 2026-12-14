@@ -61,7 +61,7 @@ export function resolveBuildFileContract(input: BuildFileContractInput): BuildFi
 		if (typeof b.component === 'string') addPath(b.component);
 	}
 	if (input.plan?.target) {
-		for (const c of approvedCatalogComponents(input.plan.target)) {
+		for (const c of approvedCatalogComponents(input.plan.target, input.plan.bindings)) {
 			addPath(c.component, c.name);
 		}
 	}

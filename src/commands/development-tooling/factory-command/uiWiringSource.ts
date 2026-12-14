@@ -37,13 +37,14 @@ const wave = z.strictObject({
 
 function collectParentPassedInfo(
 	files: ReadonlyArray<{ path: string; content: string }>,
-	target: string
+	target: string,
+	planBindings?: ReadonlyArray<{ component?: string }>
 ): ParentPassedInfo {
 	const parentPassedByChild = new Map<string, Set<string>>();
 	const parentPassedHrefsByChild = new Map<string, Set<string>>();
 	const parentHasDynamicHrefByChild = new Set<string>();
 	const directImportsByFile = new Map<string, Set<string>>();
-	const allowedCatalog = approvedCatalogComponents(target);
+	const allowedCatalog = approvedCatalogComponents(target, planBindings);
 	for (const { path, content } of files) {
 		if (!path.endsWith('.svelte')) continue;
 		const ownerKey = canonicalComponentPath(path);
@@ -195,7 +196,7 @@ export function verifyUi(
 	const allPaths = [...files.map((f) => f.path), ...(reusedPaths ?? [])];
 	issues.push(...compositionSourceIssues(plan.target, allPaths));
 	issues.push(...gallerySourceIssues(plan.target, allPaths));
-	const parentInfo = collectParentPassedInfo(files, plan.target);
+	const parentInfo = collectParentPassedInfo(files, plan.target, plan.bindings);
 	const resolvedLockedSources = resolveLockedChildSources(reusedPaths, lockedChildSources);
 	const { companionCssByOwner, svelteFiles } = partitionCompanionFiles(files, new Set(paths), seen, issues);
 	for (const file of svelteFiles) {

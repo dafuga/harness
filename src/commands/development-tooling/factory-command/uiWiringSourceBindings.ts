@@ -203,7 +203,7 @@ export function sourceBindings(source: string, expected: Set<string>, routes: Ma
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
 	const allowLocal = planNeedsLocalUiState(context.plan, context.path);
-	const dec = declared(source, context.path, context.plan.target, Boolean(context.pinnedProps), shell, allowLocal);
+	const dec = declared(source, context.path, context.plan.target, Boolean(context.pinnedProps), shell, allowLocal, context.plan.bindings);
 	const seen = new Set<string>();
 	const issues: string[] = [...dec.scriptIssues];
 	const scopeIds = new Set([...dec.props, ...dec.localStates, ...dec.interactiveInfo.derivedNames, ...dec.interactiveInfo.localHandlers.keys(), ...dec.interactiveInfo.bindRefs, ...dec.formatHelpers, ...dec.shellNavConsts.keys(), ...dec.shellHelpers, ...dec.shellDerivedNames]);

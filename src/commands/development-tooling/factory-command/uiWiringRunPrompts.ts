@@ -95,7 +95,7 @@ export function buildInstructions(
 	root?: string,
 	reusedPaths?: ReadonlySet<string>
 ) {
-	const catalog = approvedCatalogComponents(plan.target);
+	const catalog = approvedCatalogComponents(plan.target, plan.bindings);
 	const composed = catalog.length > 0;
 	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
 	const designSection = designPromptSection(plan.design, plan.target);
@@ -105,7 +105,7 @@ export function buildInstructions(
 		slotMapPromptSection(plan.slotMaps),
 		filterRulesPromptSection(plan),
 		needsPromptForTarget(plan.target),
-		compositionPromptText(plan.target, pagePath),
+		compositionPromptText(plan.target, pagePath, plan.bindings),
 		layoutInstructions(plan.target),
 		taskDetailRules(plan.target),
 		navigationEvidencePrompt(plan.target),

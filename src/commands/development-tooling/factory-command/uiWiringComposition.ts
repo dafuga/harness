@@ -89,10 +89,14 @@ export function relativeImportSpecifier(fromPath: string, toPath: string): strin
 }
 
 /** Build prompt hook: compose catalog components, never a monolith page. */
-export function compositionPromptText(target: string, pagePath = `src/pages/${target}.svelte`): string {
+export function compositionPromptText(
+	target: string,
+	pagePath = `src/pages/${target}.svelte`,
+	planBindings?: ReadonlyArray<{ component?: string }>
+): string {
 	const spec = compositionSpecFor(target);
 	if (!spec) return '';
-	const approved = approvedCatalogComponents(target);
+	const approved = approvedCatalogComponents(target, planBindings);
 	return [
 		'Hub page composition (reuse-first; a monolith page that repeats catalog markup inline is rejected):',
 		...approved.map(
@@ -103,8 +107,11 @@ export function compositionPromptText(target: string, pagePath = `src/pages/${ta
 	].join('\n');
 }
 
-/** Exact approved catalog components for a target across Hub, gallery, and chat shared-parts specs. */
-export function approvedCatalogComponents(target: string): CompositionRequirement[] {
+/** Exact approved catalog components for a target across Hub, gallery, chat shared-parts, and adopted plan bindings. */
+export function approvedCatalogComponents(
+	target: string,
+	planBindings?: ReadonlyArray<{ component?: string }>
+): CompositionRequirement[] {
 	if (typeof target !== 'string' || !target.trim()) return [];
 	const chatBlocks =
 		CHAT_SHARED_CARD_RULES[target]?.blocks ??
@@ -114,10 +121,23 @@ export function approvedCatalogComponents(target: string): CompositionRequiremen
 		component: BUILT_COMPONENTS_ROOT + `${name}.svelte`,
 		role: `shared chat building block ${name}`
 	}));
+	const adoptedBlocks: CompositionRequirement[] = [];
+	for (const b of planBindings ?? []) {
+		if (typeof b?.component !== 'string') continue;
+		const name = posix.basename(b.component, '.svelte');
+		if (name !== target && isChatSharedBuildingBlock(name)) {
+			adoptedBlocks.push({
+				name,
+				component: canonicalComponentPath(b.component),
+				role: `adopted shared building block ${name}`
+			});
+		}
+	}
 	const base = [
 		...(compositionSpecFor(target)?.required ?? []),
 		...(gallerySpecFor(target)?.required ?? []),
-		...chatRequirements
+		...chatRequirements,
+		...adoptedBlocks
 	];
 	const items = base.flatMap((item) =>
 		item.alt ? [item, { name: item.alt.name, component: item.alt.component, role: item.role }] : [item]

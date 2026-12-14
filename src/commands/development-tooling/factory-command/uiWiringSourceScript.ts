@@ -153,10 +153,11 @@ export function declared(
 	target: string,
 	allowDefaults = false,
 	shell = false,
-	allowPlannedLocalState = false
+	allowPlannedLocalState = false,
+	planBindings?: ReadonlyArray<{ component?: string }>
 ): DeclaredScriptInfo {
 	const file = uiInstance(source);
-	const allowed = approvedCatalogComponents(target);
+	const allowed = approvedCatalogComponents(target, planBindings);
 	const localStates = new Set<string>();
 	const interactiveInfo: InteractiveScriptInfo = {
 		localStates,

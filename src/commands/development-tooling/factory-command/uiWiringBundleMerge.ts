@@ -149,7 +149,7 @@ export function requiredBundlePaths(
 	for (const b of plan.bindings) {
 		if (b.component && !reusedPaths?.has(b.component)) paths.add(b.component);
 	}
-	for (const c of approvedCatalogComponents(plan.target)) {
+	for (const c of approvedCatalogComponents(plan.target, plan.bindings)) {
 		if (c.component && !reusedPaths?.has(c.component)) paths.add(c.component);
 	}
 	return [...paths];
@@ -165,7 +165,7 @@ export function resolveAcceptedCatalogFiles(
 	reusedPaths?: ReadonlySet<string>
 ): Map<string, AcceptedCatalogSeed> {
 	const seeded = new Map<string, AcceptedCatalogSeed>();
-	const catalogPaths = approvedCatalogComponents(plan.target)
+	const catalogPaths = approvedCatalogComponents(plan.target, plan.bindings)
 		.map((c) => c.component)
 		.filter((p) => !reusedPaths?.has(p));
 	if (!catalogPaths.length) return seeded;
