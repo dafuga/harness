@@ -100,4 +100,40 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(prompt).toContain(slotMapPromptSection(slotMaps));
 		expect(eyeReviewGuidance('code-part', {})).toBe('');
 	});
+
+	it('refuses date slots whose visible label disagrees with the bound field (e.g. Updated -> createdAt)', () => {
+		const bad = slotMapIssues(
+			[
+				{
+					component: 'packages/reports/src/built/components/ProjectCard.svelte',
+					containerSelector: 'article.project-card',
+					slots: [
+						{ selector: 'dl .meta-row[data-label="Updated"] dd', kind: 'date', label: 'Updated', source: 'project.createdAt', formatter: 'timeLabel' },
+						{ selector: 'dl .meta-row[data-label="Due"] dd', kind: 'date', source: 'run.createdAt', formatter: 'timeLabel' },
+						{ selector: 'dl .meta-row[data-label="Last run"] dd', kind: 'date', source: 'run.updatedAt', formatter: 'timeLabel' }
+					]
+				}
+			],
+			[{ viewport: 'desktop', html: '<main><article class="project-card"></article></main>' }]
+		);
+		expect(bad.some((i) => i.includes('"Updated"') && i.includes('project.createdAt'))).toBe(true);
+		expect(bad.some((i) => i.includes('"Due"') && i.includes('run.createdAt'))).toBe(true);
+		expect(bad.some((i) => i.includes('"Last run"') && i.includes('run.updatedAt'))).toBe(true);
+
+		const good = slotMapIssues(
+			[
+				{
+					component: 'packages/reports/src/built/components/ProjectCard.svelte',
+					containerSelector: 'article.project-card',
+					slots: [
+						{ selector: 'dl .meta-row[data-label="Created"] dd', kind: 'date', label: 'Created', source: 'project.createdAt', formatter: 'timeLabel' },
+						{ selector: 'dl .meta-row[data-label="Due"] dd', kind: 'date', source: 'run.dueAt', formatter: 'timeLabel' },
+						{ selector: 'dl .meta-row[data-label="Last run"] dd', kind: 'date', source: 'run.lastRunAt', formatter: 'timeLabel' }
+					]
+				}
+			],
+			[{ viewport: 'desktop', html: '<main><article class="project-card"></article></main>' }]
+		);
+		expect(good).toEqual([]);
+	});
 });

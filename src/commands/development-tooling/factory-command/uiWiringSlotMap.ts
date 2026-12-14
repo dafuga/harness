@@ -16,6 +16,7 @@ export const slotKindSchema = z.enum([
 export const componentSlotSchema = z.strictObject({
 	selector: z.string().min(1).max(200),
 	kind: slotKindSchema,
+	label: z.string().min(1).max(80).optional(),
 	source: z.string().min(1).max(200).optional(),
 	formatter: z.string().min(1).max(80).optional(),
 	emptyText: z.string().min(1).max(160).optional(),
@@ -158,7 +159,7 @@ function mapProjectSlot(raw: RawSlot): ComponentSlot {
 	if (raw.tag === 'dd' && /^repository$/i.test(raw.text))
 		return { selector: raw.selector, kind: 'meta', source: 'project.sourceRepository', emptyText: 'Not linked' };
 	if (raw.tag === 'dd' && /^(?:updated|created)$/i.test(raw.text))
-		return { selector: raw.selector, kind: 'date', source: 'project.createdAt', formatter: 'timeLabel' };
+		return { selector: raw.selector, kind: 'date', label: raw.text, source: 'project.createdAt', formatter: 'timeLabel' };
 	if (raw.tag === 'dd' && /^commit$/i.test(raw.text))
 		return { selector: raw.selector, kind: 'meta', source: 'project.collaborationCommit', emptyText: 'No commit yet' };
 	if (raw.tag === 'a' || /\bopen-project\b/.test(raw.cls))
@@ -199,6 +200,31 @@ export function deriveComponentSlotMaps(
 	});
 }
 
+const DATE_LABEL_RULES: ReadonlyArray<{ labelRe: RegExp; fieldRe: RegExp }> = [
+	{ labelRe: /^(?:last\s+)?(?:updated|modified)$/i, fieldRe: /(?:updated|modified)At$/i },
+	{ labelRe: /^(?:created|added)$/i, fieldRe: /(?:created|added)At$/i },
+	{ labelRe: /^(?:due|next\s+run|scheduled)$/i, fieldRe: /(?:due|nextRun|scheduled)At$/i },
+	{ labelRe: /^(?:last\s+run|last\s+ran)$/i, fieldRe: /(?:lastRun|ran)At$/i },
+	{ labelRe: /^(?:requested|asked)$/i, fieldRe: /(?:requested|asked|created)At$/i },
+	{ labelRe: /^(?:synced|last\s+sync)$/i, fieldRe: /syncedAt$/i }
+];
+
+function dateSlotLabel(slot: ComponentSlot): string | undefined {
+	if (slot.label) return slot.label.trim();
+	return /data-label\s*=\s*["']([^"']+)["']/i.exec(slot.selector)?.[1]?.trim();
+}
+
+function dateLabelMismatchIssue(component: string, slot: ComponentSlot): string | null {
+	if (slot.kind !== 'date' || !slot.source || slot.source.startsWith('fixed:')) return null;
+	const label = dateSlotLabel(slot);
+	if (!label) return null;
+	const rule = DATE_LABEL_RULES.find((r) => r.labelRe.test(label));
+	if (!rule) return null;
+	const field = slot.source.split('.').pop()?.trim() ?? slot.source;
+	if (rule.fieldRe.test(field)) return null;
+	return `Slot ${slot.selector} on ${component} labels date as "${label}" but binds "${slot.source}"; relabel the slot to match the field or bind a matching date field`;
+}
+
 export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: readonly DesignView[]): string[] {
 	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html ?? '';
 	const hasVariants = VARIANT_CLASS_RE.test(html);
@@ -209,6 +235,8 @@ export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: rea
 			if (!slot.source && !slot.droppedReason) {
 				issues.push(`Slot ${slot.selector} (${slot.kind}) on ${map.component} must map to a field/fixed text or provide droppedReason`);
 			}
+			const dateIssue = dateLabelMismatchIssue(map.component, slot);
+			if (dateIssue) issues.push(dateIssue);
 			if (slot.source && !slot.source.startsWith('fixed:')) {
 				for (const field of slot.source.split(/[,·]/).map((f) => f.trim()).filter(Boolean)) {
 					if (usedFields.has(field)) {
