@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubTasksPage.svelte",
       "componentName": "HubTasksPage",
-      "content": "HubTasksPage\ntasks -> ReadTasks.read-tasks\ninitialStatus -> ui-local.initialStatus\nStates: populated, empty, loading, error, offline, disabled, pending approval, blocked",
+      "content": "HubTasksPage\ntasks -> ReadTasks.read-tasks\ninitialStatus -> route.route-param\nStates: populated, empty, loading, error, offline, disabled, pending approval, blocked",
       "id": "HubTasksPage",
       "sharedDependencies": [
         "TaskCard",
@@ -115,11 +115,11 @@
         "label": "Initial status filter",
         "component": "packages/reports/src/built/pages/HubTasksPage.svelte",
         "prop": "initialStatus",
-        "factory": "ui-local",
-        "step": "initialStatus",
-        "port": "initialStatus",
+        "factory": "route",
+        "step": "route-param",
+        "port": "route-param",
         "apiRequest": "local only",
-        "module": "ui-local initialStatus",
+        "module": "route-param",
         "moduleSha256": null,
         "definitionSha256": null
       }
@@ -130,7 +130,7 @@
         "actions": [],
         "fields": [
           "tasks -> ReadTasks.read-tasks",
-          "initialStatus -> ui-local.initialStatus"
+          "initialStatus -> route.route-param"
         ],
         "missingFactories": []
       },
