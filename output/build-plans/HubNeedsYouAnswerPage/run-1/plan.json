@@ -178,7 +178,7 @@
       },
       {
         "kind": "field",
-        "selector": "main",
+        "selector": "main .ny-card, main",
         "label": "Sample mode flag",
         "component": "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte",
         "prop": "sampleMode",
