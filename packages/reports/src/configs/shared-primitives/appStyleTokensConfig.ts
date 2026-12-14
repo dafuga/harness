@@ -53,18 +53,10 @@ export const appStyleTokensConfig = {
 					'Primary actions, Option B gold action buttons, the current navigation item and tab, checked switches, focused fields, the brand mark, selected map nodes and Desktop focus rings.',
 				base: '--hx-color-primary',
 				tokens: [
-					'--hx-color-primary-soft',
-					'--hx-color-primary-line',
-					'--hx-color-primary-ink',
-					'--hx-color-primary-tint',
-					'--hx-color-primary-wash',
-					'--hx-color-primary-light',
-					'--hx-color-primary-contrast',
-					'--hx-color-primary-gold',
-					'--hx-color-primary-gold-ink',
-					'--hx-color-primary-gold-line',
-					'--hx-color-primary-gold-hover',
-					'--hx-color-direct'
+					'--hx-color-primary-soft', '--hx-color-primary-line', '--hx-color-primary-ink',
+					'--hx-color-primary-tint', '--hx-color-primary-wash', '--hx-color-primary-light',
+					'--hx-color-primary-contrast', '--hx-color-primary-gold', '--hx-color-primary-gold-ink',
+					'--hx-color-primary-gold-line', '--hx-color-primary-gold-hover', '--hx-color-direct'
 				]
 			},
 			{
