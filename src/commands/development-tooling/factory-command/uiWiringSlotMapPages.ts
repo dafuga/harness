@@ -4,6 +4,7 @@ import { hubPagesShellSlotMap, isHubPagesShellTarget } from './uiWiringShellStat
 import { isTasksBoardTarget, tasksBoardSlotMap } from './uiWiringTasksBoardStates';
 import { draftReplyCardSlotMap, isDraftReplyCardTarget } from './uiWiringDraftReplyStates';
 import { draftEditorSlotMap, isDraftEditorTarget } from './uiWiringDraftEditorStates';
+import { agentChatSlotMap, isAgentChatTarget } from './uiWiringAgentChatStates';
 
 function groupUncoveredFieldBindings(bindings: readonly BindingLike[], covered: ReadonlySet<string>): Map<string, BindingLike[]> {
 	const byComp = new Map<string, BindingLike[]>();
@@ -172,6 +173,11 @@ export function deriveSpecialComponentSlotMaps(
 	}
 	if (isDraftEditorTarget(target)) {
 		const m = draftEditorSlotMap();
+		covered.add(m.component);
+		out.push(m);
+	}
+	if (isAgentChatTarget(target)) {
+		const m = agentChatSlotMap();
 		covered.add(m.component);
 		out.push(m);
 	}
