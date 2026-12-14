@@ -4584,7 +4584,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the projectId, kind component and partId",
-        "shows": "PageHeading title, summary and pills, inputs outputs errors states tables, used-in list with consumer links, and capture gallery with Captured from build captions",
+        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (no duplicate page h2); real sample WebP preview with width/height",
         "fixtureProps": {
           "src/pages/ProjectComponentDetail.svelte": {
             "projectId": "example-project",
@@ -4649,9 +4649,11 @@
                 "design": [
                   {
                     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                    "url": "/captures/component-card-1-populated-desktop.png",
+                    "url": "/part-previews/sample-card-full.webp",
                     "state": "populated",
-                    "viewport": "desktop"
+                    "viewport": "desktop",
+                    "width": 770,
+                    "height": 770
                   }
                 ],
                 "recorded": null
@@ -4673,7 +4675,9 @@
               "preview": {
                 "scenario": "populated",
                 "state": "populated",
-                "viewport": "desktop"
+                "viewport": "desktop",
+                "thumbUrl": "/part-previews/sample-card-thumb.webp",
+                "fullUrl": "/part-previews/sample-card-full.webp"
               }
             }
           },
@@ -4684,11 +4688,13 @@
             "items": [
               {
                 "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "url": "/captures/component-card-1-populated-desktop.png",
+                "url": "/part-previews/sample-card-full.webp",
                 "scenario": "populated",
                 "state": "populated",
                 "viewport": "desktop",
-                "caption": "Captured from build"
+                "caption": "Captured from build",
+                "width": 770,
+                "height": 770
               }
             ]
           }
@@ -4781,9 +4787,11 @@
                 "design": [
                   {
                     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-                    "url": "/captures/component-card-1-pending-approval-desktop.png",
+                    "url": "/part-previews/sample-card-full.webp",
                     "state": "pending-approval",
-                    "viewport": "desktop"
+                    "viewport": "desktop",
+                    "width": 770,
+                    "height": 770
                   }
                 ],
                 "recorded": null
@@ -4805,7 +4813,9 @@
               "preview": {
                 "scenario": "pending-approval",
                 "state": "pending-approval",
-                "viewport": "desktop"
+                "viewport": "desktop",
+                "thumbUrl": "/part-previews/sample-card-thumb.webp",
+                "fullUrl": "/part-previews/sample-card-full.webp"
               }
             }
           },
@@ -4816,11 +4826,13 @@
             "items": [
               {
                 "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-                "url": "/captures/component-card-1-pending-approval-desktop.png",
+                "url": "/part-previews/sample-card-full.webp",
                 "scenario": "pending-approval",
                 "state": "pending-approval",
                 "viewport": "desktop",
-                "caption": "Captured from build"
+                "caption": "Captured from build",
+                "width": 770,
+                "height": 770
               }
             ]
           }
@@ -4846,6 +4858,11 @@
             "label": "Current part (span aria-current=\"page\" with part.title, no <a>)",
             "source": "part.title",
             "emptyText": "Part"
+          },
+          {
+            "selector": "section[aria-labelledby=\"screenshots-heading\"] > h2#screenshots-heading",
+            "kind": "label",
+            "droppedReason": "ExplorerCaptureGallery owns the Screenshots heading; do not render a second page h2"
           }
         ]
       }
