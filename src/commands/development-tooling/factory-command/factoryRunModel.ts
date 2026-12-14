@@ -7,6 +7,11 @@ import { isMuseModel, museSubscription, withMuseSchemaRetry } from './factoryRun
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import {
+	buildJudgeVisionPromptSection,
+	collectJudgeImagesFromFacts,
+	verifyJudgeVisionProof
+} from './factoryRunUiJudgeImages';
+import {
 	eyeReviewGuidance,
 	partMarkers,
 	stepPrompt,
@@ -242,7 +247,18 @@ export function paidStepModel(
 		const text = request.outputMode === 'text';
 		const schema = text ? z.string() : fields.schema;
 		const basePrompt = buildPaidStepBasePrompt(ctx.spec.name, step, request, model, shapeExample);
-		const data = await withMuseSchemaRetry(model, text, basePrompt, (prompt) =>
+		const isEyeReview = ctx.spec.name === 'UIBuildFactory' && step.id === 'test-part-and-eye-review';
+		const vision = isEyeReview ? collectJudgeImagesFromFacts(request.facts) : undefined;
+		if (isEyeReview && !vision?.imagePaths.length) {
+			throw Object.assign(
+				new Error('EYE_REVIEW_NO_IMAGES: Eye review judge received 0 images; failing closed.'),
+				{ code: 'EYE_REVIEW_NO_IMAGES' }
+			);
+		}
+		const finalPrompt = vision
+			? basePrompt + buildJudgeVisionPromptSection(vision.images, vision.layoutHints)
+			: basePrompt;
+		const data = await withMuseSchemaRetry(model, text, finalPrompt, (prompt) =>
 			callModelOnce(ctx, step, rung, {
 				systemPrompt: request.systemPrompt,
 				outputMode: request.outputMode,
@@ -251,9 +267,14 @@ export function paidStepModel(
 				model,
 				effort: effectiveEffort,
 				prompt,
-				schema
+				schema,
+				...(vision?.imagePaths.length ? { imagePaths: vision.imagePaths } : {})
 			})
 		);
-		return text ? data : fields.restore(data);
+		const restored = text ? data : fields.restore(data);
+		if (isEyeReview && vision) {
+			verifyJudgeVisionProof({ model, images: vision.images, data: restored, knownTexts: vision.knownTexts });
+		}
+		return restored;
 	};
 }

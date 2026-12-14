@@ -92,12 +92,14 @@ export async function museSubscription(
 ) {
 	const model = request.model;
 	const effort = museReasoningEffort(request.effort);
+	const hasImages = Boolean(request.imagePaths?.length);
 	const runOpts: MuseRunOptions = {
 		bin: opts?.bin?.trim() || process.env.HARNESS_MUSE_BIN?.trim() || 'muse',
 		timeoutMs: museTimeoutMsForStep(request.stepId, opts?.timeoutMs),
-		...(opts?.limiter ? { limiter: opts.limiter } : {})
+		...(opts?.limiter ? { limiter: opts.limiter } : {}),
+		...(hasImages ? { imagePaths: request.imagePaths } : {})
 	};
-	const firstOutput = await runMuse(cwd, model, effort, buildMusePrompt(prompt), runOpts);
+	const firstOutput = await runMuse(cwd, model, effort, buildMusePrompt(prompt, '', hasImages), runOpts);
 	try {
 		return { model, costUsd: 0, data: decodeMuseReply(request, firstOutput) };
 	} catch {
@@ -107,7 +109,8 @@ export async function museSubscription(
 			effort,
 			buildMusePrompt(
 				prompt,
-				'Previous output failed JSON schema validation. Return ONLY a valid JSON object matching the exact top-level schema keys.'
+				'Previous output failed JSON schema validation. Return ONLY a valid JSON object matching the exact top-level schema keys.',
+				hasImages
 			),
 			runOpts
 		);

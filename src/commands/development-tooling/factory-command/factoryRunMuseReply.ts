@@ -41,7 +41,12 @@ export function museTimeoutMsForStep(stepId?: string, overrideMs?: number): numb
 	return stepId === 'code-part' ? MUSE_CODE_PART_TIMEOUT_MS : MUSE_DEFAULT_TIMEOUT_MS;
 }
 
-export function museExecArgs(model: string, effort: string, promptFile: string): string[] {
+export function museExecArgs(
+	model: string,
+	effort: string,
+	promptFile: string,
+	imagePaths: readonly string[] = []
+): string[] {
 	return [
 		'exec',
 		'--model',
@@ -50,6 +55,7 @@ export function museExecArgs(model: string, effort: string, promptFile: string):
 		'empty',
 		'--reasoning-effort',
 		museReasoningEffort(effort),
+		...imagePaths.flatMap((img) => ['--image', img]),
 		'--prompt-file',
 		promptFile
 	];
@@ -59,9 +65,10 @@ function scrubBase64Png(text: string): string {
 	return text.replace(/iVBORw0KGgo[A-Za-z0-9+/=]{200,}/g, '[png-base64-omitted]');
 }
 
-export function buildMusePrompt(prompt: string, retryNote = ''): string {
-	const guard =
-		'Do NOT call any tools or inspect the filesystem. Binary PNG fields are omitted in text mode: verify completeness and accuracy from the supplied DOM inventory, dimensions, sections, crops, and plan text, and return ONLY the required JSON object.';
+export function buildMusePrompt(prompt: string, retryNote = '', hasImages = false): string {
+	const guard = hasImages
+		? 'Inspect EVERY attached screenshot image carefully. Do NOT call any tools or inspect the filesystem. Return ONLY the required JSON object.'
+		: 'Do NOT call any tools or inspect the filesystem. Binary PNG fields are omitted in text mode: verify completeness and accuracy from the supplied DOM inventory, dimensions, sections, crops, and plan text, and return ONLY the required JSON object.';
 	return [guard, scrubBase64Png(prompt), retryNote].filter(Boolean).join('\n\n');
 }
 

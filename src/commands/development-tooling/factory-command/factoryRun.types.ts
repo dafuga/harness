@@ -37,6 +37,7 @@ export interface FactoryRunModelRequest {
 	maxTokens?: number;
 	temperature?: number;
 	outputMode?: MuseOutputMode;
+	imagePaths?: readonly string[];
 }
 
 export type FactoryRunModelCaller = (

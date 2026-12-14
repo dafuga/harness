@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { dirname } from 'node:path';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type { FactoryRunModelRequest } from './factoryRun.types';
@@ -115,13 +116,21 @@ export function decodeGeminiReply(request: FactoryRunModelRequest, stdout: strin
 }
 
 function buildPrompt(request: FactoryRunModelRequest, prompt: string, retryNote = ''): string {
-	const guard =
-		'Do NOT call any tools or inspect the filesystem. Binary PNG fields are omitted in text mode: verify completeness and accuracy from the supplied DOM inventory, dimensions, sections, crops, and plan text, and return ONLY the required JSON object.';
+	const hasImages = Boolean(request.imagePaths?.length);
+	const guard = hasImages
+		? 'You MUST call read_file on EVERY attached screenshot image path listed below to inspect the actual pixels before judging. Do NOT read, edit, or inspect any other files. Return ONLY the required JSON object.'
+		: 'Do NOT call any tools or inspect the filesystem. Binary PNG fields are omitted in text mode: verify completeness and accuracy from the supplied DOM inventory, dimensions, sections, crops, and plan text, and return ONLY the required JSON object.';
 	return [guard, scrubBase64Png(prompt), retryNote].filter(Boolean).join('\n\n');
 }
 
-async function runAgy(cwd: string, agyModel: string, prompt: string) {
+async function runAgy(
+	cwd: string,
+	agyModel: string,
+	prompt: string,
+	imagePaths: readonly string[] = []
+) {
 	const command = new BoundedCommandAdapter();
+	const imageDirs = [...new Set(imagePaths.map((p) => dirname(p)))];
 	const args = [
 		'--model',
 		agyModel,
@@ -130,6 +139,7 @@ async function runAgy(cwd: string, agyModel: string, prompt: string) {
 		'--disable-slash-commands',
 		'--settings',
 		'{"useG1Credits":false}',
+		...imageDirs.flatMap((dir) => ['--add-dir', dir]),
 		'--print',
 		prompt
 	];
@@ -155,7 +165,7 @@ export async function geminiSubscription(
 	prompt: string
 ) {
 	const agyModel = agyModelName(request.model, request.effort);
-	const firstOutput = await runAgy(cwd, agyModel, buildPrompt(request, prompt));
+	const firstOutput = await runAgy(cwd, agyModel, buildPrompt(request, prompt), request.imagePaths);
 	request.onUsage?.(agyModel, cliUsage('gemini', firstOutput));
 	try {
 		return { model: agyModel, costUsd: 0, data: decodeGeminiReply(request, firstOutput) };
@@ -167,7 +177,8 @@ export async function geminiSubscription(
 				request,
 				prompt,
 				'Previous output failed JSON schema validation. Return ONLY a valid JSON object matching the exact top-level schema keys.'
-			)
+			),
+			request.imagePaths
 		);
 		request.onUsage?.(agyModel, cliUsage('gemini', retryOutput));
 		return { model: agyModel, costUsd: 0, data: decodeGeminiReply(request, retryOutput) };

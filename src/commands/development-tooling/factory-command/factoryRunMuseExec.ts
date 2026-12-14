@@ -27,6 +27,7 @@ export type MuseRunOptions = {
 	bin: string;
 	timeoutMs: number;
 	limiter?: Partial<MuseLimiterConfig>;
+	imagePaths?: readonly string[];
 };
 
 async function handleSpawnFailure(
@@ -93,7 +94,7 @@ export async function runMuseOnce(
 	let result;
 	try {
 		const command = new BoundedCommandAdapter();
-		const args = museExecArgs(model, effort, promptFile);
+		const args = museExecArgs(model, effort, promptFile, opts.imagePaths);
 		try {
 			result = await command.run(opts.bin, args, {
 				cwd,
