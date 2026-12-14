@@ -6,25 +6,73 @@ import Foundation
 /// is away it is refused as offline. A change names the epoch of the attach it was asked under,
 /// so that a computer that restarted meanwhile refuses it instead of running it a second time.
 extension RemoteSession {
-    func request(method: String, input: [String: Any], done: @escaping Reply) {
+    typealias HomeOwnerCheck = (String, @escaping (Bool) -> Void) -> Void
+
+    func request(method: String, input: [String: Any], owner: HomeOwnerCheck? = nil, done: @escaping Reply) {
         queue.async {
-            guard method != Self.trackerMethod, method != Self.trackerWriteMethod, RemoteMethods.allowed(method),
-                self.record?.methods?.contains(method) == true else {
-                return done(.failure(.denied))
+            if method == "homeChat", input["kind"] as? String == "answer" {
+                self.reviewHomeAnswer(input, owner: owner, done: done)
+            } else {
+                self.forward(method, input, done)
             }
-            guard self.state == "online", let link = self.link else { return done(self.kept(method, input)) }
-            let asked = self.scope
-            var sent = input
-            if RemoteMethods.changes.contains(method) { sent["epoch"] = self.record?.epoch }
-            let answered: RemoteRequests.Done = { [weak self] result in
-                if method != "homeSnapshot", case .success(let value) = result {
-                    self?.store(asked, method, input, value)
+        }
+    }
+
+    private func forward(_ method: String, _ input: [String: Any], _ done: @escaping Reply) {
+        guard method != Self.trackerMethod, method != Self.trackerWriteMethod, RemoteMethods.allowed(method),
+            record?.methods?.contains(method) == true else { return done(.failure(.denied)) }
+        guard state == "online", let link = link else { return done(kept(method, input)) }
+        let asked = scope
+        var sent = input
+        if RemoteMethods.changes.contains(method) { sent["epoch"] = record?.epoch }
+        let answered: RemoteRequests.Done = { [weak self] result in
+            if method != "homeSnapshot", case .success(let value) = result {
+                self?.store(asked, method, input, value)
+            }
+            done(result.map { RemoteAnswer(value: $0, cachedAt: nil) })
+        }
+        switch requests.add(method: method, input: sent, done: answered) {
+        case .failure(let failure): done(.failure(failure))
+        case .success(let message): if !link.send(message) { lose(nil) }
+        }
+    }
+
+    /// Read the risk from the paired Mac. The page cannot choose whether to authenticate.
+    private func reviewHomeAnswer(_ input: [String: Any], owner: HomeOwnerCheck?, done: @escaping Reply) {
+        guard record?.methods?.contains("homeChat") == true else { return done(.failure(.denied)) }
+        guard let link = link, let epoch = record?.epoch, let scope = scope else { return done(.failure(.offline)) }
+        let current = { self.link === link && self.record?.epoch == epoch && self.scope == scope }
+        forward("homeSnapshot", [:]) { result in
+            guard current(), let ask = Self.homeAsk(result, input) else { return done(.failure(.superseded)) }
+            guard let risk = ask["confirm"] else {
+                guard input["confirmed"] == nil else { return done(.failure(.superseded)) }
+                return self.forward("homeChat", input, done)
+            }
+            guard let kind = risk as? String, ["deploy", "money", "secret"].contains(kind),
+                let confirmed = input["confirmed"] as? NSNumber, CFGetTypeID(confirmed) == CFBooleanGetTypeID(),
+                confirmed.boolValue, let owner = owner else { return done(.failure(.denied)) }
+            let once = HomeOwnerDecision()
+            owner(kind) { allowed in
+                self.queue.async {
+                    guard once.take() else { return }
+                    guard allowed, current() else { return done(.failure(.denied)) }
+                    self.forward("homeSnapshot", [:]) { fresh in
+                        guard current(), let latest = Self.homeAsk(fresh, input), (ask as NSDictionary).isEqual(to: latest)
+                        else { return done(.failure(.superseded)) }
+                        self.forward("homeChat", input, done)
+                    }
                 }
-                done(result.map { RemoteAnswer(value: $0, cachedAt: nil) })
             }
-            switch self.requests.add(method: method, input: sent, done: answered) {
-            case .failure(let failure): done(.failure(failure))
-            case .success(let message): if !link.send(message) { self.lose(nil) }
+        }
+    }
+
+    private static func homeAsk(_ result: Result<RemoteAnswer, RemoteFailure>, _ input: [String: Any]) -> [String: Any]? {
+        guard case .success(let reply) = result, let home = reply.value as? [String: Any],
+            let asks = home["openAsks"] as? [[String: Any]] else { return nil }
+        return asks.first { ask in
+            ["itemId", "agentId", "question"].allSatisfy { key in
+                guard let value = input[key] as? String else { return false }
+                return ask[key] as? String == value
             }
         }
     }
@@ -41,5 +89,14 @@ extension RemoteSession {
     private func store(_ asked: String?, _ method: String, _ input: [String: Any], _ value: Any) {
         guard let asked = asked, asked == scope else { return }
         cache.save(scope: asked, method: method, input: input, value: value)
+    }
+}
+
+/// Consumed on the session queue. A repeated callback cannot send a second answer.
+private final class HomeOwnerDecision {
+    private var pending = true
+    func take() -> Bool {
+        defer { pending = false }
+        return pending
     }
 }
