@@ -1,52 +1,42 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { observeHome, readHubHome } from '../scripts/hub-home-monitor';
+import { observeHome, readHubHome, shouldSkipCheck } from '../scripts/hub-home-monitor';
 import type { HomeCheck } from '../scripts/hub-home-monitor.types';
+import { automationChromeTab } from '../scripts/needs-you-canary/automationChromeTab';
+import type * as CdpModule from '../scripts/needs-you-canary/cdpConnection';
 
-const { sendMock, closeMock } = vi.hoisted(() => ({
+const { sendMock, closeMock, openHiddenMock } = vi.hoisted(() => ({
 	sendMock: vi.fn(),
-	closeMock: vi.fn()
+	closeMock: vi.fn(async () => {}),
+	openHiddenMock: vi.fn()
 }));
 
-vi.mock('../scripts/needs-you-canary/cdpConnection', () => ({
-	cdpConnection: vi.fn(async () => ({ send: sendMock, close: closeMock }))
-}));
+vi.mock('../scripts/needs-you-canary/cdpConnection', async (importOriginal) => {
+	const actual = await importOriginal<typeof CdpModule>();
+	return {
+		...actual,
+		openHiddenTarget: openHiddenMock
+	};
+});
 
 afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	sendMock.mockReset();
 	closeMock.mockReset();
+	closeMock.mockImplementation(async () => {});
+	openHiddenMock.mockReset();
 });
 
-function stubBrowser(evaluate: (elapsedMs: number) => HomeCheck | Error) {
+function stubHiddenTarget(evaluate: (elapsedMs: number) => HomeCheck | Error) {
 	vi.useFakeTimers();
 	const start = Date.now();
-	const closed: string[] = [];
-	vi.stubGlobal('Bun', {
-		sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
-	});
-	vi.stubGlobal(
-		'fetch',
-		vi.fn(async (input: string) => {
-			if (input.includes('/json/new')) {
-				return new Response(
-					JSON.stringify({
-						id: 'tab-1',
-						webSocketDebuggerUrl: 'ws://127.0.0.1:9333/devtools/page/1'
-					})
-				);
-			}
-			closed.push(input);
-			return new Response('Target is closing');
-		})
-	);
+	openHiddenMock.mockResolvedValue({ send: sendMock, close: closeMock });
 	sendMock.mockImplementation(async (method: string) => {
 		if (method === 'Page.navigate') return {};
 		const outcome = evaluate(Date.now() - start);
 		if (outcome instanceof Error) throw outcome;
 		return { result: { value: outcome } };
 	});
-	return { closed };
 }
 
 test('alerts Chief of Staff for a persistent stale read, once until recovery', async () => {
@@ -68,6 +58,35 @@ test('alerts Chief of Staff for a persistent stale read, once until recovery', a
 		['stale', start],
 		['stale', start + 480_000]
 	]);
+});
+
+test('alerts once for signed-out Hub, backs off checks exponentially, and resets on recovery', async () => {
+	const notify = vi.fn(async () => {});
+	const start = Date.parse('2026-12-14T13:00:00Z');
+
+	const first = await observeHome(undefined, 'signed-out', start, notify);
+	expect(first.alerted).toBe(true);
+	expect(first.backoffStep).toBe(1);
+	expect(first.nextCheckAt).toBe(start + 10 * 60_000);
+	expect(notify).toHaveBeenCalledExactlyOnceWith('signed-out', start);
+	expect(shouldSkipCheck(first, start + 9 * 60_000)).toBe(true);
+	expect(shouldSkipCheck(first, start + 10 * 60_000)).toBe(false);
+
+	const secondAt = start + 10 * 60_000;
+	const second = await observeHome(first, 'signed-out', secondAt, notify);
+	expect(notify).toHaveBeenCalledTimes(1);
+	expect(second.backoffStep).toBe(2);
+	expect(second.nextCheckAt).toBe(secondAt + 30 * 60_000);
+
+	const thirdAt = secondAt + 30 * 60_000;
+	const third = await observeHome(second, 'signed-out', thirdAt, notify);
+	expect(third.backoffStep).toBe(3);
+	expect(third.nextCheckAt).toBe(thirdAt + 60 * 60_000);
+
+	const recovered = await observeHome(third, 'current', thirdAt + 60 * 60_000, notify);
+	expect(recovered.alerted).toBe(false);
+	expect(recovered.nextCheckAt).toBeUndefined();
+	expect(shouldSkipCheck(recovered, thirdAt + 60 * 60_000)).toBe(false);
 });
 
 test('alerts after three consecutive unverified reads and retries undelivered alerts', async () => {
@@ -99,28 +118,35 @@ test('alerts after three consecutive unverified reads and retries undelivered al
 	expect(notify).toHaveBeenCalledTimes(2);
 });
 
-test('polls until current instead of sampling inside the 20s periodic refresh window', async () => {
-	const { closed } = stubBrowser((elapsed) => {
+test('polls until current using a hidden target and closes it without calling /json/new', async () => {
+	stubHiddenTarget((elapsed) => {
 		if (elapsed < 3_500) return 'unverified';
 		if (elapsed >= 20_500 && elapsed < 23_000) return 'unverified';
 		return 'current';
 	});
 	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(25_000)]);
 	expect(result).toBe('current');
+	expect(openHiddenMock).toHaveBeenCalledExactlyOnceWith('http://127.0.0.1:9333');
 	expect(closeMock).toHaveBeenCalledTimes(1);
-	expect(closed).toEqual(['http://127.0.0.1:9333/json/close/tab-1']);
+});
+
+test('returns signed-out immediately without waiting for the settle deadline', async () => {
+	stubHiddenTarget(() => 'signed-out');
+	const result = await readHubHome();
+	expect(result).toBe('signed-out');
+	expect(closeMock).toHaveBeenCalledTimes(1);
 });
 
 test('returns stale once linked computers time out and the alert appears', async () => {
-	const { closed } = stubBrowser((elapsed) => (elapsed < 16_000 ? 'unverified' : 'stale'));
+	stubHiddenTarget((elapsed) => (elapsed < 16_000 ? 'unverified' : 'stale'));
 	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(25_000)]);
 	expect(result).toBe('stale');
-	expect(closed).toHaveLength(1);
+	expect(closeMock).toHaveBeenCalledTimes(1);
 });
 
 test('retries past transient navigation evaluation errors until settled', async () => {
 	let calls = 0;
-	stubBrowser((elapsed) => {
+	stubHiddenTarget((elapsed) => {
 		calls += 1;
 		if (calls === 1) return new Error('Execution context was destroyed');
 		return elapsed >= 1_500 ? 'current' : 'unverified';
@@ -130,8 +156,22 @@ test('retries past transient navigation evaluation errors until settled', async 
 });
 
 test('returns unverified after the settle deadline when Home never becomes ready', async () => {
-	const { closed } = stubBrowser(() => 'unverified');
+	stubHiddenTarget(() => 'unverified');
 	const [result] = await Promise.all([readHubHome(), vi.advanceTimersByTimeAsync(30_000)]);
 	expect(result).toBe('unverified');
-	expect(closed).toHaveLength(1);
+	expect(closeMock).toHaveBeenCalledTimes(1);
+});
+
+test('automationChromeTab opens a hidden target and closes it cleanly', async () => {
+	vi.useFakeTimers();
+	openHiddenMock.mockResolvedValue({ send: sendMock, close: closeMock });
+	sendMock.mockResolvedValue({ result: { value: true } });
+	const [web] = await Promise.all([
+		automationChromeTab('http://127.0.0.1:9333', 'https://dafuga-harness.pages.dev'),
+		vi.advanceTimersByTimeAsync(5_000)
+	]);
+	expect(openHiddenMock).toHaveBeenCalledExactlyOnceWith('http://127.0.0.1:9333');
+	expect(await web.signedIn()).toBe(true);
+	await web.close();
+	expect(closeMock).toHaveBeenCalledTimes(1);
 });
