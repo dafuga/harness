@@ -3,12 +3,12 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "b28b39bcd0f7fe338f7e4a9ab05a7bdd869dfbd4dd25ee57b1936c376527a3fe",
+    "sha256": "b1c6cc084a13c506db47fc539427294a9175fe3aff13ef55051a90f3dda1b202",
     "receiptSha256": "38f489410a4a15029f3253e13be6bc8a0e0ffbc8862183434cf2004966461c1e",
     "runId": "024557",
     "commit": "c9e8830855",
-    "thumbUrl": "/part-previews/b28b39bcd0f7-thumb.webp",
-    "fullUrl": "/part-previews/b28b39bcd0f7-full.webp"
+    "thumbUrl": "/part-previews/b1c6cc084a13-thumb.webp",
+    "fullUrl": "/part-previews/b1c6cc084a13-full.webp"
   },
   "AskCard": {
     "scenario": "populated",
@@ -328,11 +328,11 @@
     "scenario": "populated",
     "state": "populated",
     "viewport": "desktop",
-    "sha256": "904947c477eb53f103b7775a6e8148f7c225c5860a72b86ffe940ce9765b0d52",
+    "sha256": "3afc69722d8d44bd24198a027fcd6172a873eb2ac9b0b903bd39c2f55ac255e4",
     "receiptSha256": "72f33bf22032678c7075577d4cbce9391f5982f314da7995ad6c86896b6dc973",
     "runId": "013933",
-    "thumbUrl": "/part-previews/904947c477eb-thumb.webp",
-    "fullUrl": "/part-previews/904947c477eb-full.webp"
+    "thumbUrl": "/part-previews/3afc69722d8d-thumb.webp",
+    "fullUrl": "/part-previews/3afc69722d8d-full.webp"
   },
   "TestFactory": {
     "scenario": "plan-sheet",

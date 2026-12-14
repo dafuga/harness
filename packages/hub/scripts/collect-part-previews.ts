@@ -357,7 +357,29 @@ async function renderComponentClipsFromAcceptedPages(
 						};
 						const r = el.getBoundingClientRect();
 						if (r.width < 12 || r.height < 12) return null;
-						return { x: r.left, y: r.top, width: r.width, height: r.height };
+						let minL = r.left;
+						let minT = r.top;
+						let maxR = r.right;
+						let maxB = r.bottom;
+						for (const desc of Array.from(el.querySelectorAll('*'))) {
+							const cs = getComputedStyle(desc);
+							if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) continue;
+							const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+							const hasBorder =
+								parseFloat(cs.borderTopWidth) > 0 ||
+								parseFloat(cs.borderRightWidth) > 0 ||
+								parseFloat(cs.borderBottomWidth) > 0 ||
+								parseFloat(cs.borderLeftWidth) > 0;
+							const tag = desc.tagName.toLowerCase();
+							if (!hasBg && !hasBorder && tag !== 'img' && tag !== 'svg' && tag !== 'button') continue;
+							const dr = desc.getBoundingClientRect();
+							if (dr.width <= 0 || dr.height <= 0) continue;
+							if (dr.left < minL) minL = dr.left;
+							if (dr.top < minT) minT = dr.top;
+							if (dr.right > maxR) maxR = dr.right;
+							if (dr.bottom > maxB) maxB = dr.bottom;
+						}
+						return { x: minL, y: minT, width: maxR - minL, height: maxB - minT };
 					}, comp);
 					if (!box) {
 						await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
