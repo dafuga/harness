@@ -40,8 +40,8 @@
    - **Redeploy required (Cloudflare Pages env vars apply only to new deployments):** redeploy the exact same frozen `v13-live1` package (zero rebuild):
      ```sh
      cd /Users/danielfugere/projects/harness-hub-preview &&
-     echo '7d83c006b2ad3a0200f8ab3facbcf418c6396f6f4fe5bc03e0328f65885dde5e  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
-     ./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 70529b63b8a4361d45c05f7b655d595028799f72 --commit-message "Hub v13-live1 enable live mode" --commit-dirty=true
+     echo 'fe36b82a931c6b1e09ba15c89b8ea19a0695fdac57471f9e35a538ca0e143d36  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
+     ./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 2fb04ff4f6b874372aaf188b7f06f7f0a6218070 --commit-message "Hub v13-live1 enable live mode" --commit-dirty=true
      ```
    - **Verify Production is unchanged:** confirm `Production` deployment remains `09c83f2c`, `Production` Variables and Secrets has no `HUB_PREVIEW_DATA_MODE`, and production Hub loads normally.
    - **Post-Step-4 live check (do NOT write down or photograph any real content):** open `https://hub-fmpprv.dafuga-harness.pages.dev/preview/needs-you` and confirm only: list is visible (or retries automatically if Tracker is still warming up), no `Sample data` pill, question count is plausible, no personal items appear.
@@ -114,12 +114,12 @@ Project `dafuga-harness` on Cloudflare Pages, nonproduction branch `hub-fmpprv`.
 
 ## Deploy from the primary Mac
 
-Artifact frozen from commit `70529b63b8a4361d45c05f7b655d595028799f72`. Do not rebuild.
+Artifact frozen from commit `2fb04ff4f6b874372aaf188b7f06f7f0a6218070`. Do not rebuild.
 
 ```sh
 cd /Users/danielfugere/projects/harness-hub-preview &&
-echo '7d83c006b2ad3a0200f8ab3facbcf418c6396f6f4fe5bc03e0328f65885dde5e  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
-./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 70529b63b8a4361d45c05f7b655d595028799f72 --commit-message "Hub v13-live1 verified Ember pages" --commit-dirty=true
+echo 'fe36b82a931c6b1e09ba15c89b8ea19a0695fdac57471f9e35a538ca0e143d36  preview-artifacts/v13-live1/build.tgz' | shasum -a 256 -c - &&
+./node_modules/.bin/wrangler pages deploy preview-artifacts/v13-live1/cloudflare --project-name dafuga-harness --branch hub-fmpprv --commit-hash 2fb04ff4f6b874372aaf188b7f06f7f0a6218070 --commit-message "Hub v13-live1 verified Ember pages" --commit-dirty=true
 ```
 
 ## Verify before sharing
