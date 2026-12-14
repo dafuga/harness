@@ -12,7 +12,7 @@
     {
       "path": "src/pages/ProjectComponentDetail.svelte",
       "componentName": "ProjectComponentDetail",
-      "content": "ProjectComponentDetail\npart -> ReadPartDetail.read-part-detail\nprojectId -> route.route-param\npartCrumb -> route /projects/:id/parts/components\ncomponents -> route /projects/:id/parts/components\ncomponents2 -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nopenConsumer -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nproject -> route /projects/:id\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "ProjectComponentDetail\npart -> ReadPartDetail.read-part-detail\nprojectId -> route.route-param\ncomponents -> route /projects/:id/parts/components\ncomponents2 -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nopenConsumer -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nproject -> route /projects/:id\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "ProjectComponentDetail",
       "sharedDependencies": [
         "ExplorerCaptureGallery",
@@ -142,21 +142,6 @@
       }
     ],
     "bindings": [
-      {
-        "kind": "route",
-        "selector": "nav.ex-crumb a:nth-of-type(5)",
-        "label": "Part",
-        "component": "src/pages/ProjectComponentDetail.svelte",
-        "prop": "partCrumb",
-        "factory": "route",
-        "step": "/projects/:id/parts/components",
-        "port": "navigate",
-        "route": "/projects/:id/parts/components",
-        "apiRequest": "local only",
-        "module": "route /projects/:id/parts/components",
-        "moduleSha256": null,
-        "definitionSha256": null
-      },
       {
         "kind": "route",
         "selector": "nav.ex-crumb a:nth-of-type(4)",
@@ -4712,40 +4697,14 @@
       {
         "name": "empty",
         "when": "ReadPartDetail returns no part or an empty part record",
-        "shows": "Neutral fallback heading and a visible sentence stating there is nothing yet, with No screenshot yet in the gallery and no sample card",
+        "shows": "PageHeading title \"Part not found\" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card",
         "fixtureProps": {
           "src/pages/ProjectComponentDetail.svelte": {
             "projectId": "example-project",
-            "part": {
-              "id": "",
-              "title": "",
-              "summary": "",
-              "responsibility": "",
-              "projectName": "",
-              "lifecycle": "",
-              "hasPlan": false,
-              "planned": false,
-              "changed": "",
-              "latestVersion": "",
-              "approvedVersion": "",
-              "verification": null,
-              "verificationNote": "",
-              "inputs": [],
-              "outputs": [],
-              "errors": [],
-              "states": [],
-              "usage": [],
-              "screenshots": {
-                "design": [],
-                "recorded": null
-              },
-              "factories": [],
-              "declaredTests": [],
-              "preview": null
-            }
+            "part": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Component not found"
+            "title": "Part not found"
           },
           "packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte": {
             "items": []
@@ -4877,14 +4836,14 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "part.projectName",
             "emptyText": "Project"
           },
           {
-            "selector": "nav.ex-crumb a:nth-of-type(5)",
+            "selector": "nav.ex-crumb span[aria-current=\"page\"]",
             "kind": "meta",
-            "label": "Current part (aria-current=\"page\", do not link to list)",
+            "label": "Current part (span aria-current=\"page\" with part.title, no <a>)",
             "source": "part.title",
             "emptyText": "Part"
           }
