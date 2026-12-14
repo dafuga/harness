@@ -513,6 +513,65 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					};
 				}
 			}
+			if (plan.target === 'HubVaultPage' && st.name === 'pending approval') {
+				const pop = plan.states.find((s) => s.name === 'populated');
+				if (pop?.fixtureProps) {
+					changed = true;
+					next = {
+						name: 'pending approval',
+						when: 'Pending tab active with approval requests waiting for user decision',
+						shows: 'Pending filter selected (aria-pressed="true"), showing pending VaultRequestCards with amber pending badge and requested time via timeLabel',
+						fixtureProps: pop.fixtureProps,
+						reach: { clicks: [{ selector: 'button#pg-pending' }] }
+					} as StateLike;
+				}
+			}
+			if (plan.target === 'HubSettingsPage' && st.name === 'disabled' && pageComp) {
+				const pop = plan.states.find((s) => s.name === 'populated');
+				if (pop?.fixtureProps?.[pageComp]) {
+					changed = true;
+					next = {
+						name: 'disabled',
+						when: 'Hub is running in Sample mode (Sign out disabled)',
+						shows: 'PageHeading title Settings, Sample mode notice ("Sample mode: Sign out is disabled."), and button#pg-sign-out disabled',
+						fixtureProps: {
+							...pop.fixtureProps,
+							[pageComp]: {
+								...pop.fixtureProps[pageComp],
+								session: { configured: false, clientId: null, actor: null }
+							}
+						}
+					};
+				}
+			}
+			if (plan.target === 'ChiefOfStaffWidget' && (st.name === 'loading' || st.name === 'error')) {
+				const pop = plan.states.find((s) => s.name === 'populated');
+				const cosComp = 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte';
+				if (pop?.fixtureProps?.[cosComp]) {
+					changed = true;
+					if (st.name === 'loading') {
+						next = {
+							name: 'loading',
+							when: 'Initial load of computers, messages, and session before first data arrives',
+							shows: 'Calm loading status ("Loading Chief of Staff…") with composer disabled until ready; never wipes existing messages on refresh',
+							fixtureProps: {
+								...pop.fixtureProps,
+								[cosComp]: { ...pop.fixtureProps[cosComp], computers: [], messages: [] }
+							}
+						};
+					} else {
+						next = {
+							name: 'error',
+							when: 'Reading computers or chat history fails',
+							shows: 'Plain-word error notice ("Could not load chat right now. Try again in a moment.") without status codes or URLs; composer stays safe',
+							fixtureProps: {
+								...pop.fixtureProps,
+								[cosComp]: { ...pop.fixtureProps[cosComp], computers: [], messages: [], draft: 'Checking status' }
+							}
+						};
+					}
+				}
+			}
 			if (plan.target === 'HubAgentsPage' && st.name === 'populated' && !st.notApplicable) {
 				const wanted = 'Centred grid on tablet/phone (1 column at 390px), status line with space both sides of dot ("Active · Primary Mac"), >=12px gap before task title, and Open chat button';
 				if (st.shows !== wanted) {

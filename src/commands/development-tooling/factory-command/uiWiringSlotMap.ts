@@ -518,6 +518,22 @@ export function deriveComponentSlotMaps(
 		covered.add(m.component);
 		out.push(m);
 	}
+	if (/^HubPageStateFrame$/i.test(target)) {
+		const comp =
+			bindings.find((b) => /HubPageStateFrame\.svelte$/i.test(b.component))?.component ??
+			'packages/reports/src/built/components/HubPageStateFrame.svelte';
+		covered.add(comp);
+		out.push({
+			component: comp,
+			containerSelector: 'main',
+			slots: [
+				{ selector: 'main h1', kind: 'title', label: 'Page heading stays visible in every state', source: 'title' },
+				{ selector: 'main .state-loading', kind: 'meta', label: 'Loading card ONLY when !hasData (refresh keeps old content)', source: 'status' },
+				{ selector: 'main .state-error', kind: 'body', label: 'Plain-word error (no status codes or URLs)', source: 'errorMessage', optional: true },
+				{ selector: 'button.btn-retry', kind: 'button', label: 'Retry (1 call even on double click; disabled while retrying)', source: 'fixed:Retry' }
+			]
+		});
+	}
 	if (/^ChiefOfStaffWidget$/i.test(target) && bindings.some((b) => b.prop === 'computers')) {
 		const comp =
 			bindings.find((b) => /ChiefOfStaffWidget\.svelte$/i.test(b.component))?.component ??
