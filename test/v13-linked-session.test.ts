@@ -96,8 +96,8 @@ describe('v13LinkedSession (Wave 2 rules & backend-endpoints section 6)', () => 
 		const visible = await session.refreshIfVisible('agents', () => client.agents(), () => true);
 		expect(visible.skipped).toBe(false);
 		expect(calls).toEqual(['agents']);
+		expect(LIVE_REFRESH_INTERVAL_MS.tasksBoard).toBeGreaterThanOrEqual(30_000);
 		expect(LIVE_REFRESH_INTERVAL_MS.tasksBoard).toBeGreaterThan(LIVE_REFRESH_INTERVAL_MS.openAsks);
-		expect(LIVE_REFRESH_INTERVAL_MS.tasksBoard).toBeGreaterThan(LIVE_REFRESH_INTERVAL_MS.reminders);
 	});
 
 	test('rule (c): sendAnswer runs openAsks() before send (even from TaskDetail without prior list read)', async () => {

@@ -13,7 +13,7 @@ export interface ExplorerFactoryTile {
 
 export interface ExplorerFactoryExclusion {
 	name: string;
-	reason: 'legacy-page-shaped-factory';
+	reason: 'legacy-page-shaped-factory' | 'retired-factory';
 }
 
 export interface ExplorerFactoryCatalog {

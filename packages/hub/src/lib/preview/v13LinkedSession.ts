@@ -32,7 +32,7 @@ export const LIVE_REFRESH_INTERVAL_MS = {
 	reminders: 30_000,
 	agents: 30_000,
 	plans: 30_000,
-	tasksBoard: 120_000
+	tasksBoard: 30_000
 } as const;
 
 export function formatStaleAsOfNotice(isoTimestamp: string): string {
