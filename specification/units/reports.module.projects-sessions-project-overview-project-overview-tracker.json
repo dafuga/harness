@@ -14,6 +14,7 @@
 		],
 		"symbols": [
 			"readTrackerSources",
+			"readTrackerItems",
 			"TrackerItemStatus",
 			"TrackerNote",
 			"TrackerItemRecord",
@@ -39,6 +40,11 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "readTrackerItems.fetcher",
+				"type": "typeof fetch",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -88,6 +94,24 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "readTrackerItems",
+				"inputs": [
+					{
+						"name": "readTrackerItems.fetcher",
+						"type": "typeof fetch",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerItems",
+						"type": "Promise<Tracker.TrackerItemRecord[]>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

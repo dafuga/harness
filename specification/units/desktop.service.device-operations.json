@@ -21,6 +21,7 @@
 			"DeviceOperationsOptions",
 			"DeviceOperationsOptions",
 			"Fields",
+			"HomeReads",
 			"Operation",
 			"DeviceOperationsService"
 		]
@@ -395,6 +396,11 @@
 			"unit": "remote.entry.index",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "remote.model.remote-types",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {
@@ -407,7 +413,10 @@
 			}
 		]
 	},
-	"scenarios": ["desktop-recorded-evidence", "remote-desktop-boundaries"],
+	"scenarios": [
+		"desktop-recorded-evidence",
+		"remote-desktop-boundaries"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

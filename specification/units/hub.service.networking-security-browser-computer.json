@@ -8,12 +8,15 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/services/networking-security/BrowserComputerService.ts"],
+		"source": [
+			"packages/hub/src/services/networking-security/BrowserComputerService.ts"
+		],
 		"symbols": [
 			"BrowserComputerService",
 			"BrowserComputerService.constructor",
 			"BrowserComputerService.connect",
 			"BrowserComputerService.home",
+			"BrowserComputerService.request",
 			"BrowserComputerService.chat",
 			"BrowserComputerService.readDocument",
 			"BrowserComputerService.close"
@@ -53,6 +56,30 @@
 				"required": true
 			},
 			{
+				"name": "BrowserComputerService.request.hostId",
+				"type": "string",
+				"required": true,
+				"description": "The linked computer to ask."
+			},
+			{
+				"name": "BrowserComputerService.request.method",
+				"type": "RemoteMethod",
+				"required": true,
+				"description": "The wire method of one operation."
+			},
+			{
+				"name": "BrowserComputerService.request.input",
+				"type": "{ version: number }",
+				"required": true,
+				"description": "The operation’s input, at least its version."
+			},
+			{
+				"name": "BrowserComputerService.request.lost",
+				"type": "() => void",
+				"required": true,
+				"description": "Called when the connection ends without being closed here."
+			},
+			{
 				"name": "BrowserComputerService.chat.message",
 				"type": "object",
 				"required": true
@@ -76,6 +103,11 @@
 			{
 				"name": "BrowserComputerService.home",
 				"type": "Promise<unknown>"
+			},
+			{
+				"name": "BrowserComputerService.request",
+				"type": "Promise<unknown>",
+				"description": "The computer’s untrusted answer. Rejects with the computer’s refusal or a lost connection."
 			},
 			{
 				"name": "BrowserComputerService.chat",
@@ -139,6 +171,44 @@
 					{
 						"name": "BrowserComputerService.home",
 						"type": "Promise<unknown>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "BrowserComputerService.request",
+				"inputs": [
+					{
+						"name": "BrowserComputerService.request.hostId",
+						"type": "string",
+						"required": true,
+						"description": "The linked computer to ask."
+					},
+					{
+						"name": "BrowserComputerService.request.method",
+						"type": "RemoteMethod",
+						"required": true,
+						"description": "The wire method of one operation."
+					},
+					{
+						"name": "BrowserComputerService.request.input",
+						"type": "{ version: number }",
+						"required": true,
+						"description": "The operation’s input, at least its version."
+					},
+					{
+						"name": "BrowserComputerService.request.lost",
+						"type": "() => void",
+						"required": true,
+						"description": "Called when the connection ends without being closed here."
+					}
+				],
+				"outputs": [
+					{
+						"name": "BrowserComputerService.request",
+						"type": "Promise<unknown>",
+						"description": "The computer’s untrusted answer. Rejects with the computer’s refusal or a lost connection."
 					}
 				],
 				"errors": [],

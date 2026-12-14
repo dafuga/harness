@@ -1,0 +1,78 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.service.networking-security-merge-linked-open-asks",
+	"uid": "u_szoskcxokx",
+	"kind": "service",
+	"title": "mergeLinkedOpenAsks",
+	"responsibility": "Combines the open questions several linked computers report into one list without repeating a synced question.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/services/networking-security/mergeLinkedOpenAsks.ts"
+		],
+		"symbols": [
+			"mergeLinkedOpenAsks"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "mergeLinkedOpenAsks.reads",
+				"type": "LinkedOpenAsks[]",
+				"required": true,
+				"description": "At least one computer’s checked open questions."
+			}
+		],
+		"outputs": [
+			{
+				"name": "mergeLinkedOpenAsks",
+				"type": "LinkedOpenAsks",
+				"description": "Each question once as its newest copy, oldest first, with the highest counts and the oldest reading time."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "mergeLinkedOpenAsks",
+				"inputs": [
+					{
+						"name": "mergeLinkedOpenAsks.reads",
+						"type": "LinkedOpenAsks[]",
+						"required": true,
+						"description": "At least one computer’s checked open questions."
+					}
+				],
+				"outputs": [
+					{
+						"name": "mergeLinkedOpenAsks",
+						"type": "LinkedOpenAsks",
+						"description": "Each question once as its newest copy, oldest first, with the highest counts and the oldest reading time."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/services/networking-security/mergeLinkedOpenAsks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/services/networking-security/mergeLinkedOpenAsks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
