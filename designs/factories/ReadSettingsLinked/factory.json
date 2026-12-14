@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadSettingsLinked",
+  "summary": "Read-only Hub Settings browser projection counting visible linked devices and visible projects through homeProjectDirectory.",
+  "context": {
+    "app": "hub-settings",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "linkedComputers",
+      "homeProjectDirectory"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "projects:read",
+      "scope": "visible-projects",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-settings-linked",
+      "summary": "On the Mac, strictly validate empty input, check the current device grant before and after, read authenticated linked computers and visible projects only via app 5 homeProjectDirectory from current hosts deduped by host and id, pass every read and answer through guardHidden, and return an encrypted ready, unavailable, or update-app result with no writes or fallback reads.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "result"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "fixture",
+        "refusePaidCalls": true
+      },
+      "outsideActions": [
+        "projects:read"
+      ],
+      "failurePolicy": "stop"
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "object",
+        "description": "Encrypted Mac-to-browser result: {status:'ready',deviceCount,projectCount} only when all replies validate, otherwise {status:'unavailable'} or {status:'update-app'} with no extra fields."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAVAILABLE",
+        "when": "Input is invalid, a grant check fails, privacy rules are missing, a reply is missing or invalid, or guardHidden fails closed."
+      },
+      {
+        "code": "UPDATE_APP",
+        "when": "A reply reports an unsupported version."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "update-app"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a strict empty-input Settings read request."
+      },
+      {
+        "id": "ready",
+        "description": "All replies validated and counts were taken after guardHidden."
+      },
+      {
+        "id": "unavailable",
+        "description": "The read could not validate; no count is presented as zero."
+      },
+      {
+        "id": "update-app",
+        "description": "A reply reported an unsupported version."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "all-current-host replies validate and guardHidden passes"
+      },
+      {
+        "from": "waiting",
+        "to": "unavailable",
+        "on": "validation, grant, privacy, reply, or guardHidden failure"
+      },
+      {
+        "from": "waiting",
+        "to": "update-app",
+        "on": "unsupported version reply"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-settings-linked",
+      "steps": [
+        "read-settings-linked"
+      ],
+      "description": "Perform the single Mac read and return only the validated ready counts or an unavailable or update-app status to the browser."
+    }
+  ],
+  "failures": [
+    {
+      "action": "projects:read",
+      "failure": "Hidden, personal, descendant, quoted, or unknown items appear in reads or counts.",
+      "handling": "Pass every read and answer through guardHidden, count only after it, give hidden-item answers the same reply as unknown items, and fail closed when privacy rules are missing."
+    },
+    {
+      "action": "read-settings-linked",
+      "failure": "A current host reply is missing, invalid, or uses an unsupported version, or the input is not strictly empty.",
+      "handling": "Return unavailable without counting missing replies as zero, or map unsupported version to update-app; perform no fallback read, invented default, log, or storage."
+    },
+    {
+      "action": "read-settings-linked",
+      "failure": "The current device grant fails before or after the read.",
+      "handling": "Stop and return unavailable with no device or project counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "result",
+      "owner": "browser",
+      "fields": [
+        "status",
+        "deviceCount",
+        "projectCount"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
