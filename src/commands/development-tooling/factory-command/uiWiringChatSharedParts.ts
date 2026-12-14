@@ -3,6 +3,7 @@ import { parse, type AST } from 'svelte/compiler';
 import {
 	CHAT_SHARED_CARD_RULES,
 	isChatSharedBuildingBlock,
+	isGenericChatComponent,
 	type ChatSharedBlockName
 } from '../../../configs/agents-providers/chatSharedPartsConfig';
 import { attrLiteral, walkAst } from './uiWiringShellFieldLiterals';
@@ -193,4 +194,62 @@ export function checkChatSharedParts(
 
 	const unique = [...new Set(findings)];
 	return rule.mode === 'report-only' ? { issues: [], warnings: unique } : { issues: unique, warnings: [] };
+}
+
+const FIXED_AGENT_NAME_RE = /\bchief\s+of\s+staff\b/i;
+const FIXED_AGENT_PROP_RE = /^chiefOfStaff/i;
+const FIXED_AGENT_ID_ATTRS = new Set(['id', 'agentid', 'data-agent', 'data-agent-id', 'data-item-id', 'itemid']);
+
+/**
+ * AST-only check for dock, AgentChat, and MessageCard: fixed agent names/ids ("Chief of Staff",
+ * "cos", `chiefOfStaff*` props/identifiers) are a hard finding in component code.
+ * Sample data and the single config value `DEFAULT_CHAT_AGENT_NAME` in chatSharedPartsConfig are exempt.
+ */
+export function checkNoFixedAgentInChat(filePath: string, source: string): string[] {
+	const componentName = basename(filePath, '.svelte');
+	if (!isGenericChatComponent(componentName)) return [];
+	let doc: ReturnType<typeof parse>;
+	try {
+		doc = parse(source, { modern: true });
+	} catch {
+		return [];
+	}
+	const findings: string[] = [];
+	walkAst(doc.instance, (node) => {
+		if (node.type === 'Identifier' && typeof node.name === 'string' && FIXED_AGENT_PROP_RE.test(node.name)) {
+			findings.push(`${filePath} — Fixed agent prop/identifier "${node.name}" is forbidden in ${componentName}; pass agent data generically`);
+		} else if (node.type === 'Literal' && typeof node.value === 'string') {
+			if (FIXED_AGENT_NAME_RE.test(node.value)) {
+				findings.push(`${filePath} — Fixed agent name "${node.value.slice(0, 40)}" is forbidden in ${componentName}; read agent.name or DEFAULT_CHAT_AGENT_NAME`);
+			} else if (node.value.trim().toLowerCase() === 'cos') {
+				findings.push(`${filePath} — Fixed agent id "cos" is forbidden in ${componentName}; pass agent.id from data`);
+			}
+		} else if (node.type === 'TemplateElement') {
+			const val = (node.value as { cooked?: string; raw?: string } | undefined)?.cooked ?? '';
+			if (FIXED_AGENT_NAME_RE.test(val)) {
+				findings.push(`${filePath} — Fixed agent name in template literal is forbidden in ${componentName}`);
+			}
+		}
+	});
+	walkAst(doc.fragment, (node) => {
+		if (node.type === 'Text' && typeof node.data === 'string' && FIXED_AGENT_NAME_RE.test(node.data)) {
+			findings.push(`${filePath} — Fixed agent name "${node.data.trim().slice(0, 40)}" in template is forbidden in ${componentName}; render {agent.name}`);
+		} else if (node.type === 'Attribute' && typeof node.name === 'string') {
+			if (FIXED_AGENT_PROP_RE.test(node.name)) {
+				findings.push(`${filePath} — Fixed agent attribute/prop "${node.name}" is forbidden in ${componentName}`);
+			}
+			const attrVal = Array.isArray(node.value)
+				? node.value
+						.filter((v: Record<string, unknown>) => v?.type === 'Text' && typeof v.data === 'string')
+						.map((v: Record<string, unknown>) => String(v.data))
+						.join('')
+				: '';
+			if (FIXED_AGENT_NAME_RE.test(attrVal)) {
+				findings.push(`${filePath} — Fixed agent name in ${node.name}="${attrVal.slice(0, 40)}" is forbidden in ${componentName}`);
+			} else if (FIXED_AGENT_ID_ATTRS.has(node.name.toLowerCase()) && attrVal.trim().toLowerCase() === 'cos') {
+				findings.push(`${filePath} — Fixed agent id "cos" in ${node.name}="cos" is forbidden in ${componentName}`);
+			}
+		}
+	});
+	return [...new Set(findings)];
 }

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	CHAT_SHARED_BUILDING_BLOCKS,
 	CHAT_SHARED_CARD_RULES,
+	DEFAULT_CHAT_AGENT_NAME,
 	dependentsOfChatBuildingBlock
 } from '../src/configs/agents-providers/chatSharedPartsConfig';
 import {
@@ -12,7 +13,10 @@ import {
 	mergeUiBundleFiles,
 	type AcceptedCatalogSeed
 } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
-import { checkChatSharedParts } from '../src/commands/development-tooling/factory-command/uiWiringChatSharedParts';
+import {
+	checkChatSharedParts,
+	checkNoFixedAgentInChat
+} from '../src/commands/development-tooling/factory-command/uiWiringChatSharedParts';
 
 const ROOT = process.cwd();
 const OLD_DRAFT_REPLY_CARD = join(
@@ -101,16 +105,52 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		expect(res.issues.some((i) => /custom pill style "\.custom-badge"/i.test(i))).toBe(true);
 	});
 
-	it('exempts building blocks themselves and reports (does not fail) ChiefOfStaffWidget', () => {
+	it('exempts building blocks themselves and retires ChiefOfStaffWidget while enforcing MessageCard and AnswerOptionsCard', () => {
 		const blockSrc = `<button type="button">OK</button><span class="pill">Ready</span><style>.pill{border-radius:999px;padding:2px 8px;}</style>`;
 		for (const block of CHAT_SHARED_BUILDING_BLOCKS) {
 			const res = checkChatSharedParts(`packages/reports/src/built/components/${block}.svelte`, blockSrc);
 			expect(res.issues).toEqual([]);
 		}
 
-		const cosRes = checkChatSharedParts('packages/reports/src/built/components/ChiefOfStaffWidget.svelte', blockSrc);
-		expect(cosRes.issues).toEqual([]);
-		expect(cosRes.warnings.length).toBeGreaterThan(0);
+		// ChiefOfStaffWidget is retired (no conversion to building blocks).
+		expect('ChiefOfStaffWidget' in CHAT_SHARED_CARD_RULES).toBe(false);
+		expect(CHAT_SHARED_CARD_RULES.MessageCard?.mode).toBe('enforce');
+		expect(CHAT_SHARED_CARD_RULES.AnswerOptionsCard?.mode).toBe('enforce');
+
+		expect(checkChatSharedParts('packages/reports/src/built/components/MessageCard.svelte', blockSrc).issues.length).toBeGreaterThan(0);
+		expect(checkChatSharedParts('packages/reports/src/built/components/AnswerOptionsCard.svelte', blockSrc).issues.length).toBeGreaterThan(0);
+	});
+
+	it('rejects fixed agent names/ids ("Chief of Staff", "cos", chiefOfStaff prop) in dock, AgentChat, and MessageCard', () => {
+		expect(DEFAULT_CHAT_AGENT_NAME).toBe('Chief of Staff');
+
+		const badChat = `<script lang="ts">
+			let { chiefOfStaff = false, agentId = 'cos' } = $props();
+			const title = 'Chief of Staff';
+		</script>
+		<section data-agent-id="cos"><h2>Chief of Staff</h2><input placeholder="Message Chief of Staff" /></section>`;
+
+		for (const path of [
+			'packages/reports/src/built/components/AgentChat.svelte',
+			'packages/reports/src/built/components/MessageCard.svelte',
+			'packages/reports/src/built/components/AgentDock.svelte'
+		]) {
+			const issues = checkNoFixedAgentInChat(path, badChat);
+			expect(issues.some((i) => /chiefOfStaff/i.test(i))).toBe(true);
+			expect(issues.some((i) => /Chief of Staff/i.test(i))).toBe(true);
+			expect(issues.some((i) => /"cos"/i.test(i))).toBe(true);
+		}
+
+		const cleanChat = `<script lang="ts">
+			import { DEFAULT_CHAT_AGENT_NAME } from '../../../configs/agents-providers/chatSharedPartsConfig';
+			let { agents = [], selectedAgent = null, openDock = () => {} } = $props();
+			const initial = agents.find((a: { name: string }) => a.name === DEFAULT_CHAT_AGENT_NAME) ?? agents[0];
+		</script>
+		<section data-agent-id={selectedAgent?.id}><h2>{selectedAgent?.name}</h2></section>`;
+		expect(checkNoFixedAgentInChat('packages/reports/src/built/components/AgentChat.svelte', cleanChat)).toEqual([]);
+		expect(checkNoFixedAgentInChat('packages/reports/src/built/components/AgentDock.svelte', cleanChat)).toEqual([]);
+		// Stopgap ChiefOfStaffWidget is not checked by the generic chat rule.
+		expect(checkNoFixedAgentInChat('packages/reports/src/built/components/ChiefOfStaffWidget.svelte', badChat)).toEqual([]);
 	});
 
 	it('locks accepted building blocks on merge: ignores model edits and reports violation with hash', () => {
@@ -142,7 +182,10 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		expect(actionDeps.affectedBlocks).toEqual(['InlineNotice', 'UndoBar']);
 		expect(actionDeps.affectedCards).toContain('DraftReplyCard');
 		expect(actionDeps.affectedCards).toContain('AgentChat');
-		expect(actionDeps.affectedCards).toHaveLength(8);
+		expect(actionDeps.affectedCards).toContain('MessageCard');
+		expect(actionDeps.affectedCards).toContain('AnswerOptionsCard');
+		expect(actionDeps.affectedCards).not.toContain('ChiefOfStaffWidget');
+		expect(actionDeps.affectedCards).toHaveLength(9);
 
 		const headerDeps = dependentsOfChatBuildingBlock('SourceHeader');
 		expect(headerDeps.affectedBlocks).toEqual([]);
@@ -150,6 +193,6 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 
 		const pillDeps = dependentsOfChatBuildingBlock('StatusPill');
 		expect(pillDeps.affectedBlocks).toEqual(['SourceHeader']);
-		expect(pillDeps.affectedCards).toHaveLength(8);
+		expect(pillDeps.affectedCards).toHaveLength(9);
 	});
 });

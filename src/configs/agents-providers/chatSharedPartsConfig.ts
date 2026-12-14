@@ -1,3 +1,6 @@
+/** Single config value for the default agent name in the chat dock (chat-model.md rule 1). */
+export const DEFAULT_CHAT_AGENT_NAME = 'Chief of Staff';
+
 export const CHAT_SHARED_BUILDING_BLOCKS = [
 	'ActionButton',
 	'StatusPill',
@@ -55,11 +58,22 @@ export const CHAT_SHARED_CARD_RULES: Readonly<Record<string, ChatSharedCardRule>
 		mode: 'enforce',
 		blocks: ['ActionButton', 'StatusPill', 'InlineNotice']
 	},
-	ChiefOfStaffWidget: {
-		mode: 'report-only',
+	MessageCard: {
+		mode: 'enforce',
 		blocks: ['ActionButton', 'StatusPill', 'InlineNotice']
+	},
+	AnswerOptionsCard: {
+		mode: 'enforce',
+		blocks: ['ActionButton', 'StatusPill', 'InlineNotice', 'ChatCardShell']
 	}
 };
+
+const GENERIC_CHAT_RE = /^(?:AgentChat|MessageCard|(?:Agent|Chat|Hub)?Dock)$/i;
+
+/** True for generic chat, renderer, and dock components that must never hardcode a specific agent name or id. */
+export function isGenericChatComponent(name: string): boolean {
+	return GENERIC_CHAT_RE.test(name);
+}
 
 /** Building blocks that themselves compose lower-level building blocks. */
 export const CHAT_SHARED_BLOCK_DEPS: Readonly<Partial<Record<ChatSharedBlockName, readonly ChatSharedBlockName[]>>> = {
