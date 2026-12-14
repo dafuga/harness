@@ -40,6 +40,9 @@ export type RenderedDomSnapshot = {
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;
+	busyIndicators?: Array<{ el: string; text: string }>;
+	hasSuccessNotice?: boolean;
+	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;
 };
 
 export type EyeReviewExpectation = {
@@ -443,6 +446,23 @@ export function auditRenderedDomIssues(
 		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 		issues.push(
 			`Glued words or number+word without separator on ${g.el} at ${vp} ("${g.text.slice(0, 40)}"); insert an explicit space or " · " separator`
+		);
+	}
+	const resolvedState = /^(?:sent|sentdirect|saved|submitted|done|complete|completed)$/i.test(
+		(spec?.state ?? '').trim()
+	);
+	if (snap.busyIndicators?.length && (resolvedState || snap.hasSuccessNotice)) {
+		const b = snap.busyIndicators[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Busy indicator still visible after completion on ${b.el} at ${vp} ("${b.text.slice(0, 32)}"); end the busy state or hide/update the submit button once resolved`
+		);
+	}
+	if (snap.tightFormSiblingGaps?.length) {
+		const t = snap.tightFormSiblingGaps[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Form/card sibling blocks touch or are too close (${t.prev} -> ${t.next}, gap=${t.gap}px < 12px) at ${vp}; add at least 12px vertical spacing between controls, strips, notices, and status text`
 		);
 	}
 	issues.push(...countAndGapIssues(snap, spec));
@@ -1114,6 +1134,74 @@ export async function collectRenderedDomSnapshot(
 					}
 				}
 			}
+			const BUSY_TEXT_RE = /\b(?:sending|saving|loading|submitting)\s*(?:\.\.\.|…)/i;
+			const SUCCESS_TEXT_RE = /\b(?:answer sent|feedback sent|message sent|saved|submitted)\b/i;
+			const busyIndicators: Array<{ el: string; text: string }> = [];
+			let hasSuccessNotice = false;
+			for (const el of Array.from(root.querySelectorAll('button,[role="button"],[aria-busy="true"],p,div,span')).filter(vis)) {
+				const t = txt(el);
+				const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+				const tag = `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`;
+				const isAriaBusy = el.getAttribute('aria-busy') === 'true';
+				const isButton = el.matches('button,[role="button"]');
+				if (isAriaBusy || (isButton && BUSY_TEXT_RE.test(t))) {
+					if (busyIndicators.length < 4) busyIndicators.push({ el: tag, text: (t || 'aria-busy=true').slice(0, 40) });
+				} else if (!isButton && el.children.length === 0 && BUSY_TEXT_RE.test(t)) {
+					if (busyIndicators.length < 4) busyIndicators.push({ el: tag, text: t.slice(0, 40) });
+				}
+				if (!isButton && el.children.length <= 1 && SUCCESS_TEXT_RE.test(t)) {
+					hasSuccessNotice = true;
+				}
+			}
+			const tightFormSiblingGaps: Array<{ prev: string; next: string; gap: number }> = [];
+			const describeBlock = (el: Element) => {
+				const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+				return `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`;
+			};
+			const isFormNoticeOrAction = (el: Element): boolean => {
+				if (el.matches('[role="alert"],[role="status"],.ask-confirm,.ny-actions,.error-note,.sent-note,.sent-link,.notice,.banner,.confirm,.actions')) {
+					return true;
+				}
+				if (el.matches('button,form,[data-part]')) return true;
+				if (el.querySelector('button,[role="button"],[role="alert"],[role="status"]')) return true;
+				const cs = getComputedStyle(el);
+				const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+				const hasBorder = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
+				return hasBg && hasBorder;
+			};
+			const isNoticeOrStatusBlock = (el: Element): boolean => {
+				if (el.matches('[role="alert"],[role="status"],.ask-confirm,.error-note,.sent-note,.notice,.banner,.confirm')) {
+					return true;
+				}
+				const cs = getComputedStyle(el);
+				const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+				const hasBorder = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
+				if (hasBg && hasBorder && !el.matches('article,li,ul,ol')) return true;
+				return el.matches('p,div') && SUCCESS_TEXT_RE.test(txt(el));
+			};
+			for (const container of Array.from(root.querySelectorAll('form,section.ny-card,section[data-field],article,[data-part] > section,[data-part] > form')).filter(vis)) {
+				if (tightFormSiblingGaps.length >= 4) break;
+				const kids = Array.from(container.children).filter((c) => {
+					if (!vis(c)) return false;
+					const r = c.getBoundingClientRect();
+					return r.width >= 40 && r.height >= 12;
+				});
+				for (let i = 0; i + 1 < kids.length && tightFormSiblingGaps.length < 4; i += 1) {
+					const prev = kids[i];
+					const next = kids[i + 1];
+					const prevActive = isFormNoticeOrAction(prev);
+					const nextActive = isFormNoticeOrAction(next);
+					if (!(prevActive && nextActive)) continue;
+					if (!isNoticeOrStatusBlock(prev) && !isNoticeOrStatusBlock(next)) continue;
+					const pr = prev.getBoundingClientRect();
+					const nr = next.getBoundingClientRect();
+					if (nr.top < pr.bottom - 2) continue;
+					const gap = Math.round(nr.top - pr.bottom);
+					if (gap < 12) {
+						tightFormSiblingGaps.push({ prev: describeBlock(prev), next: describeBlock(next), gap });
+					}
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -1150,7 +1238,10 @@ export async function collectRenderedDomSnapshot(
 				brokenImages,
 				roundedBoxOverflows,
 				asymmetricMargins,
-				gluedTexts
+				gluedTexts,
+				busyIndicators,
+				hasSuccessNotice,
+				tightFormSiblingGaps
 			};
 		},
 		{ partName: part, shell: isShell }
