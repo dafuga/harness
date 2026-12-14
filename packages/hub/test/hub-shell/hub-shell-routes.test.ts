@@ -93,9 +93,9 @@ describe('hub shell scope and identity', () => {
 	});
 
 	test('populated identity shows only after a loaded non-empty name', () => {
-		expect(hubAccountIdentityVisible('loaded', 'Daniel')).toBe(true);
-		expect(hubAccountIdentityVisible('loading', 'Daniel')).toBe(false);
-		expect(hubAccountIdentityVisible('error', 'Daniel')).toBe(false);
+		expect(hubAccountIdentityVisible('loaded', 'Sam Example')).toBe(true);
+		expect(hubAccountIdentityVisible('loading', 'Sam Example')).toBe(false);
+		expect(hubAccountIdentityVisible('error', 'Sam Example')).toBe(false);
 		expect(hubAccountIdentityVisible('loaded', '  ')).toBe(false);
 		expect(hubAccountIdentityVisible('loaded', null)).toBe(false);
 	});

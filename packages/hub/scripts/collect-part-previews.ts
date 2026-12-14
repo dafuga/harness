@@ -433,6 +433,41 @@ async function renderComponentClipsFromAcceptedPages(
 }
 
 /** Collect accepted page/component previews & factory plan sheets, remove stale unused WebPs. */
+/**
+ * Resolve the proof-artifacts directory for a receipt, preferring the retaken
+ * `<build>/proof-artifacts-topleft` sidecar when its `index.json` `bundleSha256`
+ * matches the accepted bundle hash; otherwise falls back to `proof-artifacts`.
+ */
+export function resolveProofDirForReceipt(receiptPath: string, acceptedHash?: string): string {
+	const want = (acceptedHash ?? '').trim().toLowerCase();
+	const checkSidecar = (dir: string): string | null => {
+		const sidecar = join(dir, 'proof-artifacts-topleft');
+		const indexPath = join(sidecar, 'index.json');
+		if (!want || want.length < 8 || !existsSync(indexPath)) return null;
+		try {
+			const idx = JSON.parse(readFileSync(indexPath, 'utf8')) as { bundleSha256?: string };
+			const got = (idx.bundleSha256 ?? '').trim().toLowerCase();
+			if (got.length >= 8 && (got.startsWith(want) || want.startsWith(got))) return sidecar;
+		} catch {
+			return null;
+		}
+		return null;
+	};
+	let curDir = dirname(receiptPath);
+	let fallback = '';
+	while (true) {
+		const sidecar = checkSidecar(curDir);
+		if (sidecar) return sidecar;
+		const candidate = join(curDir, 'proof-artifacts');
+		if (!fallback && existsSync(candidate)) fallback = candidate;
+		if (!basename(curDir).startsWith('resume-')) break;
+		const parent = dirname(curDir);
+		if (parent === curDir) break;
+		curDir = parent;
+	}
+	return fallback;
+}
+
 export async function collectPartPreviews(
 	options: {
 		root?: string;
@@ -516,19 +551,7 @@ export async function collectPartPreviews(
 		if (!chosen) continue;
 		const receiptSha256 = sha256(chosen.rawBytes);
 		const commit = build.commit ?? chosen.parsed.landedCommit ?? chosen.parsed.commit;
-		let proofDir = '';
-		let curDir = dirname(chosen.path);
-		while (true) {
-			const candidate = join(curDir, 'proof-artifacts');
-			if (existsSync(candidate)) {
-				proofDir = candidate;
-				break;
-			}
-			if (!basename(curDir).startsWith('resume-')) break;
-			const parent = dirname(curDir);
-			if (parent === curDir) break;
-			curDir = parent;
-		}
+		const proofDir = resolveProofDirForReceipt(chosen.path, chosen.verified?.codeSha256 ?? build.commit);
 		if (!proofDir || !existsSync(proofDir)) continue;
 
 		for (const part of readdirSync(proofDir).sort()) {
