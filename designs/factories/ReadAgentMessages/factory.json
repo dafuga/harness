@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadAgentMessages",
+  "summary": "Reads messages for one visible agent over the encrypted device connection on the Mac, returning { messages, readAt, conversation: 'ready' | 'none' }. Never reads cloud D1 tables, never names a specific agent, never leaks private/ignored agents (returns UNKNOWN_AGENT), and never delivers thinking, tool names, commands, or file paths.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readAgentMessages(agentId, after)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readAgentMessages",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-agent-messages",
+      "summary": "Validate required nonempty agentId and optional after cursor (reject missing/invalid/unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadAgentMessages', agentId, after }), and return { messages, readAt, conversation } where conversation is 'ready' when a chat thread exists or 'none' when the agent has no conversation yet. Return UNKNOWN_AGENT identically for nonexistent, private, or ignored agents. Never include thinking, tool names, commands, or file paths.",
+      "kind": "code",
+      "inputs": [
+        "agentId",
+        "after"
+      ],
+      "outputs": [
+        "messages",
+        "readAt",
+        "conversation"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "agentId",
+        "type": "string",
+        "description": "Required opaque identifier of the selected agent; no default agent id is hard-coded in the factory."
+      },
+      {
+        "name": "after",
+        "type": "string | undefined",
+        "description": "Optional cursor or message id to read messages strictly after."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "messages",
+        "type": "AgentMessage[]",
+        "description": "Ordered user-visible text or typed card messages; thinking, tool names, commands, and file paths are never included."
+      },
+      {
+        "name": "readAt",
+        "type": "string",
+        "description": "ISO-8601 timestamp when the Mac read the agent conversation."
+      },
+      {
+        "name": "conversation",
+        "type": "'ready' | 'none'",
+        "description": "'ready' when the agent has a conversation item on the Mac; 'none' when no conversation exists yet."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "agentId is missing or blank, after has an invalid type, or unexpected keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the device connection."
+      },
+      {
+        "code": "UNKNOWN_AGENT",
+        "when": "The agent does not exist, or is private/ignored (identical error with no existence hint)."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection or Tracker could not be read."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a ReadAgentMessages request with agentId and optional after."
+      },
+      {
+        "id": "reading",
+        "description": "Reading the visible agent conversation from Tracker on the linked Mac."
+      },
+      {
+        "id": "completed",
+        "description": "Returned { messages, readAt, conversation } with redacted user-visible messages only."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated call, unknown/hidden agent, or unreachable Mac."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-agent-messages"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "conversation-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "error"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-agent-messages",
+      "steps": [
+        "read-agent-messages"
+      ],
+      "description": "Device handler invokes executeReadAgentMessages({ agentId, after }, { tracker }) on the Mac; Hub uses a generated transport over LinkedReadsService.agentMessages(agentId, after)."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Invalid input, unauthenticated caller, unknown/private/ignored agent, or unreachable Mac/Tracker.",
+      "handling": "Return the exact declared error code without fabricating messages, leaking hidden agent existence, or exposing internal work details."
+    }
+  ],
+  "data": [
+    {
+      "name": "readAgentMessages",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readAgentMessages.ts",
+      "fields": [
+        "messages",
+        "readAt",
+        "conversation"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

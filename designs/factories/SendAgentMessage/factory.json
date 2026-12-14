@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "name": "SendAgentMessage",
+  "summary": "Sends one idempotent text message to a visible agent over the encrypted device connection on the Mac, returning { messageId, state: 'waiting' | 'delivered' | 'not-delivered', reason? }. Never reads or writes cloud D1 tables, never names a specific agent, never confirms delivery the Mac did not confirm, and treats private/ignored agents identically to UNKNOWN_AGENT.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "sendAgentMessage(agentId, text, messageId)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:write",
+      "scope": "sendAgentMessage",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "send-agent-message",
+      "summary": "Validate required nonempty agentId, trimmed text (1..2000 chars), and UUID messageId (reject invalid or unexpected keys as INVALID_INPUT), invoke deps.tracker('write', { operation: 'SendAgentMessage', agentId, text, messageId }), and return { messageId, state, reason? }. Same messageId twice is idempotent and creates one message. Return UNKNOWN_AGENT identically for nonexistent, private, or ignored agents. Never return 'waiting' or 'delivered' unless confirmed by the Mac.",
+      "kind": "code",
+      "inputs": [
+        "agentId",
+        "text",
+        "messageId"
+      ],
+      "outputs": [
+        "messageId",
+        "state",
+        "reason"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "agentId",
+        "type": "string",
+        "description": "Required opaque identifier of the target agent; no default agent id is hard-coded in the factory."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Required trimmed plain-text message body, 1 to 2000 characters."
+      },
+      {
+        "name": "messageId",
+        "type": "string",
+        "description": "Required client-generated UUID idempotency key; resending the same messageId never creates a duplicate."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "messageId",
+        "type": "string",
+        "description": "Echoed UUID of the message."
+      },
+      {
+        "name": "state",
+        "type": "'waiting' | 'delivered' | 'not-delivered'",
+        "description": "Mac-confirmed delivery state; never 'waiting' or 'delivered' without Mac confirmation."
+      },
+      {
+        "name": "reason",
+        "type": "string | undefined",
+        "description": "Optional machine-readable reason when state is 'not-delivered'."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "agentId is missing/blank, text is empty/whitespace-only or exceeds 2000 chars, messageId is not a valid UUID, or unexpected keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the device connection."
+      },
+      {
+        "code": "UNKNOWN_AGENT",
+        "when": "The agent does not exist, or is private/ignored (identical error with no existence hint)."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection; caller keeps message text for manual retry without claiming queued."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "confirmed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a SendAgentMessage request with agentId, text, and messageId."
+      },
+      {
+        "id": "sending",
+        "description": "Delivering the idempotent message to the visible agent on the linked Mac."
+      },
+      {
+        "id": "confirmed",
+        "description": "Mac confirmed { messageId, state, reason? }."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated call, unknown/hidden agent, or unreachable Mac."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "sending",
+        "on": "send-agent-message"
+      },
+      {
+        "from": "sending",
+        "to": "confirmed",
+        "on": "mac-confirmed"
+      },
+      {
+        "from": "sending",
+        "to": "failed",
+        "on": "error"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "send-agent-message",
+      "steps": [
+        "send-agent-message"
+      ],
+      "description": "Device handler invokes executeSendAgentMessage({ agentId, text, messageId }, { tracker }) on the Mac; Hub uses a generated transport over LinkedReadsService.sendAgentMessage(agentId, text, messageId)."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:write",
+      "failure": "Invalid input, unauthenticated caller, unknown/private/ignored agent, ended session, or unreachable Mac.",
+      "handling": "Return declared error or Mac-confirmed 'not-delivered' state with reason; never fabricate queued/delivered status or leak hidden agent existence."
+    }
+  ],
+  "data": [
+    {
+      "name": "sendAgentMessage",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/sendAgentMessage.ts",
+      "fields": [
+        "messageId",
+        "state",
+        "reason"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
