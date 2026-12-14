@@ -1,0 +1,229 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { publishUiScreenshotIndex, UI_SCREENSHOT_INDEX_PATH } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProofPublish';
+import type { UiScreenshotPublishedIndex, UiScreenshotRecord } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof.types';
+import { verifyReachPixelDiff } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCaptureReuse';
+import { normalizeProposalPlan } from '../src/commands/development-tooling/factory-command/uiWiringReplayNormalize';
+
+const tmpDirs: string[] = [];
+function makeTmp(): string {
+	const dir = mkdtempSync(join(tmpdir(), 'harness-e1-e2-'));
+	tmpDirs.push(dir);
+	return dir;
+}
+
+afterEach(() => {
+	while (tmpDirs.length) rmSync(tmpDirs.pop()!, { recursive: true, force: true });
+});
+
+function makeRecord(opts: {
+	targetId: string;
+	target: string;
+	state: string;
+	viewport: 'desktop' | 'tablet' | 'phone';
+	path: string;
+	sha256: string;
+	buildId?: string;
+	projectId?: string;
+}): UiScreenshotRecord {
+	const dims = opts.viewport === 'desktop' ? [1440, 900] : opts.viewport === 'tablet' ? [768, 1024] : [390, 844];
+	return {
+		targetId: opts.targetId,
+		target: opts.target,
+		targetKind: 'page',
+		state: opts.state,
+		viewport: opts.viewport,
+		width: dims[0],
+		height: dims[1],
+		path: opts.path,
+		sha256: opts.sha256,
+		codeSha256: 'c'.repeat(64),
+		planSha256: 'p'.repeat(64),
+		buildId: opts.buildId ?? 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd',
+		projectId: opts.projectId ?? 'hub',
+		capturedAt: '2026-12-14T09:00:00.000Z',
+		source: 'playwright'
+	};
+}
+
+function makePublished(targetId: string, target: string, stateShas: Record<string, string>): UiScreenshotPublishedIndex {
+	const entries: UiScreenshotRecord[] = [];
+	for (const [state, shaPrefix] of Object.entries(stateShas)) {
+		for (const viewport of ['desktop', 'tablet', 'phone'] as const) {
+			entries.push(makeRecord({
+				targetId,
+				target,
+				state,
+				viewport,
+				path: `proof-artifacts/${targetId}/${state.replace(/\s+/g, '-')}/${viewport}.png`,
+				sha256: `${shaPrefix}-${viewport}`.padEnd(64, '0')
+			}));
+		}
+	}
+	return { indexPath: UI_SCREENSHOT_INDEX_PATH, entries };
+}
+
+describe('E1: sameViewAs reach-state screenshot parity', () => {
+	const target = { part: 'HubVaultPage', path: 'packages/hub/src/routes/vault/+page.svelte' };
+
+	it('passes when a state declares sameViewAs="populated" and renders identical screenshots', () => {
+		const entries = new Map<string, Record<string, unknown>>([
+			['populated', { name: 'populated' }],
+			['pending approval', { name: 'pending approval', reach: { clicks: [{ selector: 'button#pg-pending' }] }, sameViewAs: 'populated' }]
+		]);
+		const published = makePublished(target.part, target.path, {
+			populated: 'same-hash',
+			'pending approval': 'same-hash'
+		});
+		expect(() => verifyReachPixelDiff(
+			{ outDir: '/tmp/unused', targets: [target], plan: {} } as never,
+			published,
+			new Map([[target.part, ['populated', 'pending approval']]]),
+			entries
+		)).not.toThrow();
+	});
+
+	it('fails when a state declares sameViewAs="populated" but renders different screenshots', () => {
+		const entries = new Map<string, Record<string, unknown>>([
+			['populated', { name: 'populated' }],
+			['pending approval', { name: 'pending approval', reach: { clicks: [{ selector: 'button#pg-pending' }] }, sameViewAs: 'populated' }]
+		]);
+		const published = makePublished(target.part, target.path, {
+			populated: 'hash-a',
+			'pending approval': 'hash-b'
+		});
+		expect(() => verifyReachPixelDiff(
+			{ outDir: '/tmp/unused', targets: [target], plan: {} } as never,
+			published,
+			new Map([[target.part, ['populated', 'pending approval']]]),
+			entries
+		)).toThrow(/declares sameViewAs="populated" but rendered different screenshots/);
+	});
+
+	it('still fails when a reach state without sameViewAs renders identical screenshots to populated', () => {
+		const otherTarget = { part: 'HubTasksPage', path: 'packages/hub/src/routes/tasks/+page.svelte' };
+		const entries = new Map<string, Record<string, unknown>>([
+			['populated', { name: 'populated' }],
+			['filterBlocked', { name: 'filterBlocked', reach: { clicks: [{ selector: 'button#f-blocked' }] } }]
+		]);
+		const published = makePublished(otherTarget.part, otherTarget.path, {
+			populated: 'same-hash',
+			filterBlocked: 'same-hash'
+		});
+		expect(() => verifyReachPixelDiff(
+			{ outDir: '/tmp/unused', targets: [otherTarget], plan: {} } as never,
+			published,
+			new Map([[otherTarget.part, ['populated', 'filterBlocked']]]),
+			entries
+		)).toThrow(/has a reach sequence but rendered identical screenshots to "populated"/);
+	});
+
+	it('declares sameViewAs="populated" on HubVaultPage pending approval during replay normalization', () => {
+		const plan = {
+			target: 'HubVaultPage',
+			bindings: [{ kind: 'field', component: 'packages/hub/src/routes/vault/+page.svelte', field: 'requests' }],
+			states: [
+				{ name: 'populated', when: 'Vault has pending requests', shows: 'Pending requests', fixtureProps: { 'packages/hub/src/routes/vault/+page.svelte': { requests: [] } } },
+				{ name: 'pending approval', notApplicable: 'no pending' }
+			]
+		};
+		const { plan: normalized } = normalizeProposalPlan(plan as never);
+		const pending = (normalized.states as Array<Record<string, unknown>>).find((s) => s.name === 'pending approval');
+		expect(pending?.sameViewAs).toBe('populated');
+	});
+});
+
+describe('E2: same-run proof-artifacts replacement vs different-run refusal', () => {
+	function writeShot(outDir: string, relPath: string, payload: string): string {
+		const full = join(outDir, ...relPath.split('/'));
+		mkdirSync(join(full, '..'), { recursive: true });
+		const buf = Buffer.from(payload, 'utf8');
+		writeFileSync(full, buf);
+		return createHash('sha256').update(buf).digest('hex');
+	}
+
+	it('archives the entire old proof-artifacts/ dir on same-run retry and publishes a clean complete set without mixing', () => {
+		const outDir = makeTmp();
+		const oldSha = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'attempt-1-png');
+		const oldExtraSha = writeShot(outDir, 'screenshots/HubVaultPage/extra/desktop.png', 'attempt-1-extra');
+		publishUiScreenshotIndex({
+			outDir,
+			buildId: 'ui-build:fed349179e5c:111111111111:2fba352b6a0f',
+			projectId: 'hub',
+			now: new Date('2026-12-14T09:27:00.000Z'),
+			records: [
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: oldSha, buildId: 'ui-build:fed349179e5c:111111111111:2fba352b6a0f' }),
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'extra', viewport: 'desktop', path: 'screenshots/HubVaultPage/extra/desktop.png', sha256: oldExtraSha, buildId: 'ui-build:fed349179e5c:111111111111:2fba352b6a0f' })
+			],
+			replaceSameRun: true
+		});
+
+		const newSha = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'attempt-2-png');
+		const second = publishUiScreenshotIndex({
+			outDir,
+			buildId: 'ui-build:fed349179e5c:222222222222:2fba352b6a0f',
+			projectId: 'hub',
+			now: new Date('2026-12-14T09:30:00.000Z'),
+			records: [
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: 'ui-build:fed349179e5c:222222222222:2fba352b6a0f' })
+			],
+			replaceSameRun: true
+		});
+
+		expect(second.entries).toHaveLength(1);
+		expect(second.entries[0].sha256).toBe(newSha);
+		// Old extra PNG must NOT remain mixed into active proof-artifacts/
+		expect(existsSync(join(outDir, 'proof-artifacts/HubVaultPage/extra/desktop.png'))).toBe(false);
+		expect(readFileSync(join(outDir, 'proof-artifacts/HubVaultPage/populated/desktop.png'), 'utf8')).toBe('attempt-2-png');
+
+		const idx = JSON.parse(readFileSync(join(outDir, UI_SCREENSHOT_INDEX_PATH), 'utf8'));
+		expect(idx.buildId).toBe('ui-build:fed349179e5c:222222222222:2fba352b6a0f');
+		expect(idx.replacedProofs).toHaveLength(1);
+		const archivedDir = join(outDir, idx.replacedProofs[0]);
+		expect(readFileSync(join(archivedDir, 'HubVaultPage/populated/desktop.png'), 'utf8')).toBe('attempt-1-png');
+		expect(readFileSync(join(archivedDir, 'HubVaultPage/extra/desktop.png'), 'utf8')).toBe('attempt-1-extra');
+		expect(existsSync(join(archivedDir, 'index.json'))).toBe(true);
+	});
+
+	it('still refuses a DIFFERENT run (different planSha12, outDir12, or projectId) even when replaceSameRun is true', () => {
+		const outDir = makeTmp();
+		const sha1 = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'run-1-png');
+		publishUiScreenshotIndex({
+			outDir,
+			buildId: 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd',
+			projectId: 'hub',
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha1, buildId: 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd' })],
+			replaceSameRun: true
+		});
+
+		const sha2 = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'run-2-png');
+		// Different planSha12
+		expect(() => publishUiScreenshotIndex({
+			outDir,
+			buildId: 'ui-build:bbbbbbbbbbbb:222222222222:dddddddddddd',
+			projectId: 'hub',
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: 'ui-build:bbbbbbbbbbbb:222222222222:dddddddddddd' })],
+			replaceSameRun: true
+		})).toThrow(/artifact index already published differently/);
+
+		// Different projectId
+		expect(() => publishUiScreenshotIndex({
+			outDir,
+			buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd',
+			projectId: 'other-project',
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd', projectId: 'other-project' })],
+			replaceSameRun: true
+		})).toThrow(/artifact index already published differently/);
+
+		// Default replaceSameRun omitted refuses even same run
+		expect(() => publishUiScreenshotIndex({
+			outDir,
+			buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd',
+			projectId: 'hub',
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd' })]
+		})).toThrow(/artifact index already published differently/);
+	});
+});

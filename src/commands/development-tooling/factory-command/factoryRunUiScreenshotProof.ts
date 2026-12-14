@@ -227,6 +227,7 @@ export function gateUiScreenshotProofs(input: UiScreenshotGateInput) {
 		records,
 		buildId,
 		projectId,
-		now: input.now
+		now: input.now,
+		replaceSameRun: true
 	});
 }

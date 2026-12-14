@@ -69,7 +69,8 @@ export const stateSchema = z.union([
 		when: label,
 		shows: label,
 		fixtureProps: z.record(component, z.record(identifier, z.json())).optional(),
-		reach: stateReach.optional()
+		reach: stateReach.optional(),
+		sameViewAs: label.optional()
 	}),
 	z.strictObject({ name: label, notApplicable: label })
 ]);

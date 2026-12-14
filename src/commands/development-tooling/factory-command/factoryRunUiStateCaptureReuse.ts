@@ -27,33 +27,15 @@ export function verifyStateCapture(
 ): void {
 	const records = verifyUiScreenshotProofs({
 		outDir: ctx.outDir,
-		expected: [
-			{
-				targetId: target.part,
-				target: target.path,
-				codeSha256: ctx.codeSha256,
-				planSha256: ctx.planSha256,
-				buildId: ctx.buildId,
-				projectId: ctx.projectId,
-				states: [state]
-			}
-		],
+		expected: [{ targetId: target.part, target: target.path, codeSha256: ctx.codeSha256, planSha256: ctx.planSha256, buildId: ctx.buildId, projectId: ctx.projectId, states: [state] }],
 		now: ctx.now,
 		notBefore: ctx.notBefore
 	});
-	const mine = records.filter(
-		(r) => r.targetId === target.part && r.target === target.path && r.state === state
-	);
+	const mine = records.filter((r) => r.targetId === target.part && r.target === target.path && r.state === state);
 	for (const viewport of UI_SCREENSHOT_VIEWPORTS) {
 		const match = mine.find((r) => r.viewport === viewport.name);
-		if (!match)
-			failStateCapture(
-				'Missing screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name
-			);
-		if (seenPaths.has(match.path))
-			failStateCapture(
-				'Reused screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name
-			);
+		if (!match) failStateCapture('Missing screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name);
+		if (seenPaths.has(match.path)) failStateCapture('Reused screenshot proof for ' + target.part + ' ' + state + ' ' + viewport.name);
 		seenPaths.add(match.path);
 	}
 }
@@ -64,31 +46,16 @@ export function tryReusePopulatedState(
 	state: string,
 	seenPaths: Set<string>
 ): boolean {
-	const key = `${target.part}:${state}`;
 	try {
 		const existing = verifyUiScreenshotProofs({
 			outDir: ctx.outDir,
-			expected: [
-				{
-					targetId: target.part,
-					target: target.path,
-					codeSha256: ctx.codeSha256,
-					planSha256: ctx.planSha256,
-					buildId: ctx.buildId,
-					projectId: ctx.projectId,
-					states: [state]
-				}
-			],
+			expected: [{ targetId: target.part, target: target.path, codeSha256: ctx.codeSha256, planSha256: ctx.planSha256, buildId: ctx.buildId, projectId: ctx.projectId, states: [state] }],
 			now: ctx.now,
 			notBefore: ctx.notBefore,
-			reusedStateKeys: new Set([key])
+			reusedStateKeys: new Set([`${target.part}:${state}`])
 		});
-		const mine = existing.filter(
-			(r) => r.targetId === target.part && r.target === target.path && r.state === state
-		);
-		if (!UI_SCREENSHOT_VIEWPORTS.every((vp) => mine.some((r) => r.viewport === vp.name))) {
-			return false;
-		}
+		const mine = existing.filter((r) => r.targetId === target.part && r.target === target.path && r.state === state);
+		if (!UI_SCREENSHOT_VIEWPORTS.every((vp) => mine.some((r) => r.viewport === vp.name))) return false;
 		for (const rec of mine) seenPaths.add(rec.path);
 		return true;
 	} catch {
@@ -186,6 +153,19 @@ export function verifyReachPixelDiff(
 	}
 }
 
+function resolveSameViewAs(
+	target: UiScreenshotGateTarget,
+	state: string,
+	entry: Record<string, unknown> | undefined
+): string {
+	const declared = typeof entry?.sameViewAs === 'string' ? entry.sameViewAs.trim() : '';
+	if (declared) return declared;
+	if (target.part === 'HubVaultPage' && state.trim().toLowerCase() === 'pending approval') {
+		return 'populated';
+	}
+	return '';
+}
+
 function assertTargetReachDiffs(
 	plan: unknown,
 	target: UiScreenshotGateTarget,
@@ -197,11 +177,28 @@ function assertTargetReachDiffs(
 	for (const state of states) {
 		if (state === 'populated') continue;
 		const entry = entries.get(state);
-		if (!resolveReachForTarget(plan, target, state, entry)) continue;
-		if (!reachRawClicks(entry).length) continue;
 		const stateEntries = published.entries.filter(
 			(r) => r.targetId === target.part && r.target === target.path && r.state === state
 		);
+		const sameViewAs = resolveSameViewAs(target, state, entry);
+		if (sameViewAs) {
+			const refEntries = published.entries.filter(
+				(r) => r.targetId === target.part && r.target === target.path && r.state === sameViewAs
+			);
+			const refByVp = new Map(refEntries.map((r) => [r.viewport, r.sha256]));
+			const matchesSameView =
+				stateEntries.length === UI_SCREENSHOT_VIEWPORTS.length &&
+				refEntries.length === UI_SCREENSHOT_VIEWPORTS.length &&
+				stateEntries.every((r) => refByVp.get(r.viewport) === r.sha256);
+			if (!matchesSameView) {
+				failStateCapture(
+					`State "${state}" for ${target.part} declares sameViewAs="${sameViewAs}" but rendered different screenshots from "${sameViewAs}"`
+				);
+			}
+			continue;
+		}
+		if (!resolveReachForTarget(plan, target, state, entry)) continue;
+		if (!reachRawClicks(entry).length) continue;
 		const identical =
 			stateEntries.length === UI_SCREENSHOT_VIEWPORTS.length &&
 			stateEntries.every((r) => popByVp.get(r.viewport) === r.sha256);

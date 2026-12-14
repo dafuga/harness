@@ -51,6 +51,7 @@ export type UiScreenshotPublishInput = {
 	buildId: string;
 	projectId: string;
 	now?: Date;
+	replaceSameRun?: boolean;
 };
 
 export type UiSkippedStateRecord = {
