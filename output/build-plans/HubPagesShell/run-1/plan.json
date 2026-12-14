@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/HubPagesShell.svelte",
       "componentName": "HubPagesShell",
-      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, loading, empty, error, disabled, offline",
+      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, loading, empty, error, disabled, offline, pending approval",
       "id": "HubPagesShell",
       "sharedDependencies": []
     }
@@ -1705,6 +1705,10 @@
       },
       {
         "name": "offline",
+        "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
+      },
+      {
+        "name": "pending approval",
         "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
       }
     ],
