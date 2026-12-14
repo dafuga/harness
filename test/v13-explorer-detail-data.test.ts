@@ -133,4 +133,49 @@ describe('v13ExplorerDetailData', () => {
 			rmSync(tmpOut, { recursive: true, force: true });
 		}
 	});
+
+	test('delivers distinct full per-viewport captures for component/page detail galleries and rejects cropped or duplicated gallery URLs', async () => {
+		const manifestPath = resolve(ROOT, 'packages/hub/src/lib/generated/partPreviewManifest.json');
+		const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+		const agentPreview = toV13DetailPreview(manifest.AgentCard);
+		expect(agentPreview?.thumbUrl).toBe(manifest.AgentCard?.fullUrl);
+		expect(String(agentPreview?.thumbUrl ?? '')).not.toMatch(/-thumb\.webp$/);
+
+		// Gate must be RED on cropped -thumb.webp inside gallery AND on duplicated desktop/tablet/phone URLs
+		const galleryBad = validateV13DetailData({
+			components: [
+				{
+					id: 'AgentCard',
+					title: 'Agent card',
+					preview: agentPreview,
+					gallery: [
+						{ id: 'populated|desktop', state: 'populated', device: 'desktop', missing: false, url: '/part-previews/b1c6cc084a13-thumb.webp' },
+						{ id: 'populated|tablet', state: 'populated', device: 'tablet', missing: false, url: '/part-previews/b1c6cc084a13-full.webp' },
+						{ id: 'populated|phone', state: 'populated', device: 'phone', missing: false, url: '/part-previews/b1c6cc084a13-full.webp' }
+					]
+				}
+			]
+		});
+		expect(galleryBad.some((e) => e.includes('cropped thumbnail'))).toBe(true);
+		expect(galleryBad.some((e) => e.includes('reuses tablet image'))).toBe(true);
+
+		// Real accepted AgentCard proof-artifacts yield 3 distinct uncropped per-viewport URLs
+		const receiptPath = resolve(ROOT, 'output/ember/opus/builds/024557/Agents/run-receipt.json');
+		if (!existsSync(receiptPath)) return;
+		const { gallery } = await buildV13PartGallery({
+			receiptPath,
+			partName: 'AgentCard',
+			buildId: '024557:c9e88308555d',
+			releaseLabel: 'v13',
+			declaredStates: [{ id: 'populated', title: 'Populated' }]
+		});
+		const present = gallery.filter((g) => !g.missing);
+		expect(present.map((g) => g.device).sort()).toEqual(['desktop', 'phone', 'tablet']);
+		expect(new Set(present.map((g) => g.url)).size).toBe(3);
+		expect(
+			validateV13DetailData({
+				components: [{ id: 'AgentCard', title: 'Agent card', preview: agentPreview, gallery: present }]
+			})
+		).toEqual([]);
+	});
 });

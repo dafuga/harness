@@ -149,8 +149,21 @@ function checkDetailPreviews(scope: string, item: Record<string, any>, isFactory
 	checkDetailPreviewUrl(`${scope}.preview.thumbUrl`, item.preview?.thumbUrl, isFactory, errors);
 	checkDetailPreviewUrl(`${scope}.preview.fullUrl`, item.preview?.fullUrl, isFactory, errors);
 	checkDetailPreviewUrl(`${scope}.screenshots.recorded.thumbUrl`, item.screenshots?.recorded?.thumbUrl, isFactory, errors);
+	const seenByState = new Map<string, Map<string, string>>();
 	for (const g of item.gallery ?? []) {
-		if (!g?.missing) checkDetailPreviewUrl(`${scope}.gallery.${g.id ?? 'item'}`, g.url, false, errors);
+		if (g?.missing) continue;
+		checkDetailPreviewUrl(`${scope}.gallery.${g.id ?? 'item'}`, g.url, false, errors);
+		const url = typeof g.url === 'string' ? g.url.trim() : '';
+		const state = String(g.state ?? '');
+		const device = String(g.device ?? '');
+		if (!url || !state || !device) continue;
+		const map = seenByState.get(state) ?? new Map<string, string>();
+		const prevDevice = map.get(url);
+		if (prevDevice && prevDevice !== device) {
+			errors.push(`${scope}.gallery.${state}: ${device} reuses ${prevDevice} image (${url}); use distinct per-viewport captures or omit missing sizes`);
+		}
+		map.set(url, device);
+		seenByState.set(state, map);
 	}
 }
 
