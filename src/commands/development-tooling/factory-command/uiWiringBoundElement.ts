@@ -246,7 +246,10 @@ export function bindingOwnerContainmentIssues(
 	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html;
 	if (!html) return [];
 	const cardBindings = bindings.filter(
-		(b) => b.kind === 'field' && /(?:Card|Tile)\.svelte$/i.test(b.component)
+		(b) =>
+			b.kind === 'field' &&
+			/(?:Card|Tile)\.svelte$/i.test(b.component) &&
+			!/\/StatusCard\.svelte$/i.test(b.component)
 	);
 	if (!cardBindings.length) return [];
 	const cardMarkups = cardBindings.map((cb) => ({
