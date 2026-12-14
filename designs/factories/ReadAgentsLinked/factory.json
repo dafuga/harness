@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadAgentsLinked",
+  "summary": "Reads visible agents on Daniel's Mac via shownItems + readAgents over the encrypted device connection. Runs ONLY on the Mac (read, filter out deleted/sensitive/ignored/personal agents with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readAgents(sources)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readAgents",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-agents-linked",
+      "summary": "Validate empty input (reject unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadAgentsLinked' }) on the Mac (backed by shownItems + readAgents, filtering private/sensitive/ignored/personal items on the Mac with zero count or hint), and return { status: 'ready' | 'unavailable', agents?, total?, readAt?, changedAt? }. Security boundary: runs ONLY on Mac and browser; NEVER reachable from web server (+server.ts, hooks, Relay Worker) and NEVER sends plaintext to the web server or D1.",
+      "kind": "code",
+      "inputs": [],
+      "outputs": [
+        "status",
+        "agents",
+        "total",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when Tracker loaded on the Mac, 'unavailable' when Tracker could not be read."
+      },
+      {
+        "name": "agents",
+        "type": "HomeAgentSummary[] | undefined",
+        "description": "Visible agent summaries (private/ignored/personal excluded on Mac with no count or hint)."
+      },
+      {
+        "name": "total",
+        "type": "number | undefined",
+        "description": "Total count of visible agents only."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 timestamp when the Mac read Tracker."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 latest change timestamp."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "Unexpected input keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the encrypted device connection."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an encrypted homeAgents request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading filtered agents via shownItems + readAgents on the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', agents, total, readAt, changedAt }."
+      },
+      {
+        "id": "unavailable",
+        "description": "Mac could not read Tracker; returned { status: 'unavailable' }."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated caller, or unreachable Mac."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-agents-linked"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "agents-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "tracker-null"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-agents-linked",
+      "steps": [
+        "read-agents-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeReadAgentsLinked via createHomeReads; browser decrypts and shapes via LinkedReadsService.agents(). Zero plaintext reaches web server or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Tracker unreadable or unreachable Mac.",
+      "handling": "Return { status: 'unavailable' } or MAC_UNREACHABLE without fabricating agents or exposing hidden agent counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "readAgents",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readAgents.ts",
+      "fields": [
+        "status",
+        "agents",
+        "total",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

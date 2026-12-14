@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadTasksBoardLinked",
+  "summary": "Reads the 5-column paginated Tasks board on Daniel's Mac via shownItems + readTasksBoard over the encrypted device connection. Runs ONLY on the Mac (read, filter out deleted/sensitive/ignored/personal items with no count or hint, paginate) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readTasksBoard(sources, page)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readTasksBoard",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-tasks-board-linked",
+      "summary": "Validate optional page { column, offset, limit } (reject invalid/extra keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadTasksBoardLinked', column, offset, limit }) on the Mac (backed by shownItems + readTasksBoard, filtering private/sensitive/ignored/personal items on the Mac with zero count or hint), and return { status: 'ready' | 'unavailable', columns?, readAt?, changedAt? }. Security boundary: runs ONLY on Mac and browser; NEVER reachable from web server (+server.ts, hooks, Relay Worker) and NEVER sends plaintext to the web server or D1.",
+      "kind": "code",
+      "inputs": [
+        "column",
+        "offset",
+        "limit"
+      ],
+      "outputs": [
+        "status",
+        "columns",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "column",
+        "type": "string | undefined",
+        "description": "Optional single column id (needs, todo, progress, waiting, done) when paging one column."
+      },
+      {
+        "name": "offset",
+        "type": "number | undefined",
+        "description": "Optional non-negative integer card offset."
+      },
+      {
+        "name": "limit",
+        "type": "number | undefined",
+        "description": "Optional integer page size."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when Tracker loaded on the Mac, 'unavailable' when Tracker could not be read."
+      },
+      {
+        "name": "columns",
+        "type": "HomeBoardColumn[] | undefined",
+        "description": "Filtered, paginated board columns with true visible totals (private/ignored/personal items excluded on Mac with no count or hint)."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 timestamp when the Mac read Tracker."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 latest change timestamp."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "column, offset, or limit is invalid or unexpected keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the encrypted device connection."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an encrypted homeTasksBoard request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading shownItems and projecting paginated columns on the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', columns, readAt, changedAt }."
+      },
+      {
+        "id": "unavailable",
+        "description": "Mac could not read Tracker; returned { status: 'unavailable' } without fabricating cards."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated caller, or unreachable Mac."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-tasks-board-linked"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "board-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "tracker-null"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-tasks-board-linked",
+      "steps": [
+        "read-tasks-board-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeReadTasksBoardLinked via createHomeReads; browser decrypts and shapes via LinkedReadsService.tasksBoard(). Zero plaintext reaches web server or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Tracker unreadable or unreachable Mac.",
+      "handling": "Return { status: 'unavailable' } or MAC_UNREACHABLE without fabricating cards or exposing filtered private item counts."
+    }
+  ],
+  "data": [
+    {
+      "name": "readTasksBoard",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readTasksBoard.ts",
+      "fields": [
+        "status",
+        "columns",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

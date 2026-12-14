@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadTaskDetailLinked",
+  "summary": "Reads one visible task's detail on Daniel's Mac via readShownTask + readTaskDetail over the encrypted device connection. Runs ONLY on the Mac (read, filter private/sensitive/ignored/personal items returning task: null with no hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "readTaskDetail(sources)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:read",
+      "scope": "readTaskDetail",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-task-detail-linked",
+      "summary": "Validate required nonempty itemId (reject invalid/extra keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadTaskDetailLinked', itemId }) on the Mac (backed by readShownTask + readTaskDetail, returning task: null identically for missing, private, sensitive, ignored, or personal items with no hint), and return { status: 'ready' | 'unavailable', task?, readAt?, changedAt? }. Security boundary: runs ONLY on Mac and browser; NEVER reachable from web server (+server.ts, hooks, Relay Worker) and NEVER sends plaintext to the web server or D1.",
+      "kind": "code",
+      "inputs": [
+        "itemId"
+      ],
+      "outputs": [
+        "status",
+        "task",
+        "readAt",
+        "changedAt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "itemId",
+        "type": "string",
+        "description": "Required Tracker item identifier."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "status",
+        "type": "'ready' | 'unavailable'",
+        "description": "'ready' when Tracker responded, 'unavailable' when Tracker could not be read."
+      },
+      {
+        "name": "task",
+        "type": "HomeTaskDetail | null | undefined",
+        "description": "Visible task detail, or null when missing or filtered out as private/sensitive/ignored/personal (no hint)."
+      },
+      {
+        "name": "readAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 timestamp when the Mac read Tracker."
+      },
+      {
+        "name": "changedAt",
+        "type": "string | undefined",
+        "description": "ISO-8601 latest change timestamp."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "itemId is missing/blank or unexpected keys are supplied."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the encrypted device connection."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an encrypted homeTaskDetail request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading one filtered task via readShownTask on the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Returned { status: 'ready', task, readAt, changedAt }."
+      },
+      {
+        "id": "unavailable",
+        "description": "Mac could not read Tracker; returned { status: 'unavailable' }."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated caller, or unreachable Mac."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "read-task-detail-linked"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "task-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "unavailable",
+        "on": "tracker-null"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-task-detail-linked",
+      "steps": [
+        "read-task-detail-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeReadTaskDetailLinked via createHomeReads; browser decrypts and shapes via LinkedReadsService.taskDetail(itemId). Zero plaintext reaches web server or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:read",
+      "failure": "Tracker unreadable, private/missing item, or unreachable Mac.",
+      "handling": "Return task: null for missing/private items with zero hint; return { status: 'unavailable' } or MAC_UNREACHABLE on read failure."
+    }
+  ],
+  "data": [
+    {
+      "name": "readTaskDetail",
+      "owner": "packages/reports/src/lib/projects-sessions/hub-home/readTaskDetail.ts",
+      "fields": [
+        "status",
+        "task",
+        "readAt",
+        "changedAt"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

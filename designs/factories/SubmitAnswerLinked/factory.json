@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "name": "SubmitAnswerLinked",
+  "summary": "Submits an answer (chosen option or free-text own reply, with explicit confirm when required) to an open structured ask over the encrypted device connection. Runs ONLY on Daniel's Mac (validate against live Tracker item, filter private/ignored items, write idempotently by message id) and in the browser (encrypt/decrypt/shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext question, title, or answer. Returns { id, status: 'sent' | 'refused' | 'unconfirmed', outcome? }; never reports 'sent' without Mac confirmation; sending the same id twice never answers twice.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "deliverHomeChat(message, home, fetcher, origin)"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "tracker:write",
+      "scope": "deliverHomeChat",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "submit-answer-linked",
+      "summary": "Validate required UUID id, agentId, itemId, exact question, trimmed text (1..2000 chars), optional 1-based option integer, and optional confirmed: true (never false; reject invalid/extra keys as INVALID_INPUT). Invoke deps.tracker('write', { operation: 'SubmitAnswerLinked', id, agentId, itemId, question, text, option, confirmed }) on the Mac only (filtering private/sensitive/ignored/personal items on the Mac with no count or hint, enforcing confirm-required and idempotency by id so sending twice never answers twice). Return { id, status: 'sent' | 'refused' | 'unconfirmed', outcome? }. Never report 'sent' without Mac confirmation. Security boundary: NEVER reachable from web server (+server.ts, hooks, Relay Worker) and NEVER transmits plaintext question/title/answer in any HTTP request to the web server.",
+      "kind": "code",
+      "inputs": [
+        "id",
+        "agentId",
+        "itemId",
+        "question",
+        "text",
+        "option",
+        "confirmed"
+      ],
+      "outputs": [
+        "id",
+        "status",
+        "outcome"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "tracker:write"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Required client-generated UUID idempotency key; sending the same id twice never answers twice."
+      },
+      {
+        "name": "agentId",
+        "type": "string",
+        "description": "Identifier of the agent that asked the question."
+      },
+      {
+        "name": "itemId",
+        "type": "string",
+        "description": "Identifier of the Tracker item holding the open ask."
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "description": "Exact open question text being answered."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "description": "Chosen option label or trimmed free-text own reply (1..2000 chars)."
+      },
+      {
+        "name": "option",
+        "type": "number | undefined",
+        "description": "Optional 1-based option index when answering via a listed choice; omitted for free-text reply."
+      },
+      {
+        "name": "confirmed",
+        "type": "true | undefined",
+        "description": "Must be true only after explicit user confirmation when the ask has confirm; never false."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "Echoed UUID of the answer submission."
+      },
+      {
+        "name": "status",
+        "type": "'sent' | 'refused' | 'unconfirmed'",
+        "description": "Mac-confirmed result; never 'sent' without explicit Mac confirmation."
+      },
+      {
+        "name": "outcome",
+        "type": "string | undefined",
+        "description": "Optional outcome code (stored, already-answered, question-closed, question-changed, confirm-required, invalid-option, refused)."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "Any required field is missing/blank, confirmed is false, option is invalid, or unexpected keys are present."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified owner session is present on the encrypted device connection."
+      },
+      {
+        "code": "MAC_UNREACHABLE",
+        "when": "No linked Mac answered over the encrypted device connection; never fall back to POST /api/hub-home/chat or D1."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an explicit answer tap/submit over the encrypted device connection."
+      },
+      {
+        "id": "delivering",
+        "description": "Validating against live Tracker state on the Mac and writing idempotently by id."
+      },
+      {
+        "id": "completed",
+        "description": "Mac confirmed { id, status: 'sent' | 'refused' | 'unconfirmed', outcome? }."
+      },
+      {
+        "id": "failed",
+        "description": "Rejected invalid input, unauthenticated caller, or unreachable Mac without claiming sent."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "delivering",
+        "on": "submit-answer-linked"
+      },
+      {
+        "from": "delivering",
+        "to": "completed",
+        "on": "mac-confirmed"
+      },
+      {
+        "from": "delivering",
+        "to": "failed",
+        "on": "error"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "INVALID_INPUT"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "submit-answer-linked",
+      "steps": [
+        "submit-answer-linked"
+      ],
+      "description": "Mac-and-browser-only encrypted flow: Mac runs executeSubmitAnswerLinked via createHomeChatWriter; browser encrypts/decrypts via LinkedReadsService.send(). Zero plaintext reaches web server or D1."
+    }
+  ],
+  "failures": [
+    {
+      "action": "tracker:write",
+      "failure": "Duplicate id, confirm missing, question closed/changed, invalid option, hidden/private item, or unreachable Mac.",
+      "handling": "Return refused/unconfirmed or declared error without double-answering, without claiming sent, without leaking private items, and without falling back to cloud HTTP/D1."
+    }
+  ],
+  "data": [
+    {
+      "name": "createHomeChatWriter",
+      "owner": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter.ts",
+      "fields": [
+        "id",
+        "status",
+        "outcome"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
