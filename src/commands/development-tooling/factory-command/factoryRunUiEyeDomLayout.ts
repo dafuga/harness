@@ -102,13 +102,13 @@ async function collectPreH1AndGlyphs(page: Page, part: string) {
 }
 
 function computePreH1Metrics(preData: Awaited<ReturnType<typeof collectPreH1AndGlyphs>>) {
-	const sortedPre = [...preData.preRects].sort((a, b) => a.top - b.top);
+	const sortedPre = [...(preData?.preRects ?? [])].sort((a, b) => a.top - b.top);
 	let maxPreH1Gap = 0;
 	for (let i = 1; i < sortedPre.length; i += 1) maxPreH1Gap = Math.max(maxPreH1Gap, Math.round(sortedPre[i].top - sortedPre[i - 1].bottom));
-	if (sortedPre.length && preData.h1Top !== null) maxPreH1Gap = Math.max(maxPreH1Gap, Math.round(preData.h1Top - sortedPre[sortedPre.length - 1].bottom));
+	if (sortedPre.length && preData?.h1Top != null) maxPreH1Gap = Math.max(maxPreH1Gap, Math.round(preData.h1Top - sortedPre[sortedPre.length - 1].bottom));
 	let headingRowLeft: number | null = null;
-	if (preData.h1Box) {
-		for (const gr of preData.glyphRects) {
+	if (preData?.h1Box) {
+		for (const gr of preData.glyphRects ?? []) {
 			if (gr.left < preData.h1Box.left - 4 && gr.right <= preData.h1Box.left + 20 && gr.bottom > preData.h1Box.top - 16 && gr.top < preData.h1Box.bottom + 16) {
 				headingRowLeft = Math.min(headingRowLeft ?? gr.left, gr.left);
 			}
@@ -123,20 +123,21 @@ export async function collectHeadingAndGapMetrics(page: Page, part: string, isSh
 		collectBelowHeadingElements(page, part, isShell),
 		collectPreH1AndGlyphs(page, part)
 	]);
-	const sortedBelow = [...belowData.below].sort((a, b) => a.box.top - b.box.top);
-	const h1r = primary.h1Rect;
+	const sortedBelow = [...(belowData?.below ?? [])].sort((a, b) => a.box.top - b.box.top);
+	const h1r = primary?.h1Rect ?? null;
 	const hit = h1r
 		? sortedBelow.find((item) => Math.min(item.box.right, h1r.right) - Math.max(item.box.left, h1r.left) > 2 && item.box.top < h1r.bottom - 1)
 		: undefined;
-	const firstBelow = belowData.headingBottom !== null ? sortedBelow.find((item) => item.box.top >= belowData.headingBottom! - 2) : undefined;
+	const headingBottom = belowData?.headingBottom ?? null;
+	const firstBelow = headingBottom !== null ? sortedBelow.find((item) => item.box.top >= headingBottom - 2) : undefined;
 	const { maxPreH1Gap, headingRowLeft } = computePreH1Metrics(preData);
 	return {
-		h1Rect: primary.h1Rect,
+		h1Rect: h1r,
 		headingRowLeft,
-		firstContentRect: primary.firstContentRect,
-		titleToContentGap: firstBelow && belowData.headingBottom !== null ? Math.round(firstBelow.box.top - belowData.headingBottom) : null,
+		firstContentRect: primary?.firstContentRect ?? null,
+		titleToContentGap: firstBelow && headingBottom !== null ? Math.round(firstBelow.box.top - headingBottom) : null,
 		h1OverlapElement: hit?.tag ?? null,
-		firstVisibleTopGap: primary.firstVisibleTopGap,
+		firstVisibleTopGap: primary?.firstVisibleTopGap ?? null,
 		maxPreH1Gap
 	};
 }

@@ -8,6 +8,7 @@ import type {
 } from '../../src/commands/development-tooling/factory-command/factoryRun.types';
 import { readRunSpec } from '../../src/commands/development-tooling/factory-command/factoryRunLoad';
 import { liveModelCaller } from '../../src/commands/development-tooling/factory-command/factoryRunModel';
+import { runFactory } from '../../src/commands/development-tooling/factory-command/factoryRunRunner';
 
 import type {
 	TestFactoryGateEntry,
@@ -66,7 +67,7 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 					outDir: join(target.outDir, 'target')
 				}
 			: undefined;
-	const receipt = await target.runner(target.name, {
+	const receipt = await runFactory(target.name, {
 		root: target.root,
 		outDir: join(target.outDir, 'target'),
 		mock: target.mock,

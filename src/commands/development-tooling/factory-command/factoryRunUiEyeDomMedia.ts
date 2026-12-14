@@ -59,7 +59,7 @@ export async function collectContrastMetrics(page: Page, part: string) {
 			});
 	}, part);
 	const lowContrastControls: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }> = [];
-	for (const item of raw) {
+	for (const item of Array.isArray(raw) ? raw : []) {
 		const fgRaw = item.text && item.opacity >= 0.85 ? parseRgba(item.color) : null;
 		if (!fgRaw) continue;
 		const bgRgb = effectiveBgRgb(item.bgs);
@@ -107,7 +107,7 @@ export async function collectBrokenImagesMetrics(page: Page, part: string) {
 			};
 		});
 	}, part);
-	const brokenImages = raw
+	const brokenImages = (Array.isArray(raw) ? raw : [])
 		.filter((img) => !img.hidden)
 		.flatMap((img) => {
 			const reason = brokenImageReason(img);
@@ -131,7 +131,7 @@ function scoreRoundedAndMargins(raw: {
 	blocks: Array<{ el: string; l: number; r: number; w: number; h: number }>;
 }) {
 	const roundedBoxOverflows: Array<{ el: string; text: string; textW: number; boxW: number }> = [];
-	for (const c of raw.roundedCandidates) {
+	for (const c of raw?.roundedCandidates ?? []) {
 		if (c.sr || c.br.w > 260 || !c.rects.length || !isCircleOrPill(c.rawR, c.br.w, c.br.h)) continue;
 		const minL = Math.min(...c.rects.map((g) => g.l)), maxR = Math.max(...c.rects.map((g) => g.r));
 		const minT = Math.min(...c.rects.map((g) => g.t)), maxB = Math.max(...c.rects.map((g) => g.b));
@@ -140,12 +140,14 @@ function scoreRoundedAndMargins(raw: {
 			if (roundedBoxOverflows.length >= 4) break;
 		}
 	}
-	const cWidth = Math.max(1, raw.cRight - raw.cLeft);
-	const wide = raw.blocks.filter((b) => b.w >= cWidth * 0.5 && b.h > 12);
+	const cLeft = raw?.cLeft ?? 0;
+	const cRight = raw?.cRight ?? 0;
+	const cWidth = Math.max(1, cRight - cLeft);
+	const wide = (raw?.blocks ?? []).filter((b) => b.w >= cWidth * 0.5 && b.h > 12);
 	const maxW = wide.length ? Math.max(...wide.map((b) => b.w)) : 0;
 	const asymmetricMargins = wide
 		.filter((b) => b.w >= maxW - 24)
-		.map((b) => ({ el: b.el, leftMargin: Math.round(b.l - raw.cLeft), rightMargin: Math.round(raw.cRight - b.r) }))
+		.map((b) => ({ el: b.el, leftMargin: Math.round(b.l - cLeft), rightMargin: Math.round(cRight - b.r) }))
 		.filter((m) => Math.abs(m.leftMargin - m.rightMargin) > 4)
 		.slice(0, 4);
 	return { roundedBoxOverflows, asymmetricMargins };

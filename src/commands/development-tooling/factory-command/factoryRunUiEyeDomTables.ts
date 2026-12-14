@@ -89,7 +89,7 @@ export async function collectTableAndStatusMetrics(page: Page, part: string) {
 		return { tables, inlineNodes, cards };
 	}, part);
 	return {
-		...scoreEmptyTables(raw.tables),
-		duplicateStatusWords: scoreDuplicateStatuses(raw.inlineNodes, raw.cards)
+		...scoreEmptyTables(raw?.tables ?? []),
+		duplicateStatusWords: scoreDuplicateStatuses(raw?.inlineNodes ?? [], raw?.cards ?? [])
 	};
 }

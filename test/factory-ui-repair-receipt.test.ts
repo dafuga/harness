@@ -9,7 +9,8 @@ test('repairUiCode records every internal attempt with status and error', async 
 	const failed = await repairUiCode(
 		'base',
 		async (_prompt, attempt) => ({ output: { attempt }, issues: [`err-${attempt}`] }),
-		2
+		2,
+		3
 	);
 	expect(failed.repairAttempts).toEqual([
 		{ attempt: 0, status: 'failed', error: 'UI wiring failed: err-0' },

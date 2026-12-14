@@ -20,26 +20,26 @@ function summarizeNavCounts(raw: {
 	visibleButtons: string[];
 	activeNavItems: string[];
 }) {
-	const clippedTexts = raw.clippedCandidates
+	const clippedTexts = (raw?.clippedCandidates ?? [])
 		.filter((c) => {
 			const clipped = c.ox === 'hidden' || c.ox === 'clip';
 			const sr = c.pos === 'absolute' && c.cw <= 1 && c.ch <= 1 && clipped;
 			return !sr && Boolean(c.text) && clipped && c.sw > c.cw + 2;
 		})
 		.map((c) => ({ text: c.text, scrollW: Math.round(c.sw), clientW: Math.round(c.cw) }));
-	const countLabels = raw.countCandidates.flatMap((c) => {
+	const countLabels = (raw?.countCandidates ?? []).flatMap((c) => {
 		const n = parseCountLabel(c.text, c.isPill);
 		return n !== null ? [{ text: c.text, count: n }] : [];
 	});
 	return {
-		looseIconsOrButtons: raw.looseIconsOrButtons,
+		looseIconsOrButtons: raw?.looseIconsOrButtons ?? 0,
 		clippedTexts,
 		countLabels,
-		visibleItemCount: raw.visibleItemCount,
-		sectionTexts: raw.sectionTexts,
-		visibleNavItems: raw.visibleNavItems,
-		visibleButtons: raw.visibleButtons,
-		activeNavItems: raw.activeNavItems
+		visibleItemCount: raw?.visibleItemCount ?? 0,
+		sectionTexts: raw?.sectionTexts ?? [],
+		visibleNavItems: raw?.visibleNavItems ?? [],
+		visibleButtons: raw?.visibleButtons ?? [],
+		activeNavItems: raw?.activeNavItems ?? []
 	};
 }
 
@@ -173,8 +173,8 @@ export async function collectStyleAndHrefMetrics(page: Page, part: string) {
 		return { optCandidates, links, bodyFontFamily: rStyle.fontFamily || getComputedStyle(document.body).fontFamily || '', tokenVals };
 	}, part);
 	const skipTags = new Set(['input', 'textarea', 'select', 'svg', 'img', 'main', 'ul', 'ol']);
-	const emptyOptionalElements = raw.optCandidates.filter((c) => !skipTags.has(c.tag) && !c.hasContent && !c.sr && c.styled).map((c) => c.label);
-	const invalidHrefs = raw.links.filter((l) => l.href && (INVALID_PARAM_RE.test(l.href) || INVALID_NULL_RE.test(l.href))).slice(0, 4);
-	const unresolvedHxTokens = Object.entries(raw.tokenVals).filter(([, ok]) => !ok).map(([tok]) => tok);
-	return { emptyOptionalElements, invalidHrefs, bodyFontFamily: raw.bodyFontFamily, unresolvedHxTokens };
+	const emptyOptionalElements = (raw?.optCandidates ?? []).filter((c) => !skipTags.has(c.tag) && !c.hasContent && !c.sr && c.styled).map((c) => c.label);
+	const invalidHrefs = (raw?.links ?? []).filter((l) => l.href && (INVALID_PARAM_RE.test(l.href) || INVALID_NULL_RE.test(l.href))).slice(0, 4);
+	const unresolvedHxTokens = Object.entries(raw?.tokenVals ?? {}).filter(([, ok]) => !ok).map(([tok]) => tok);
+	return { emptyOptionalElements, invalidHrefs, bodyFontFamily: raw?.bodyFontFamily ?? '', unresolvedHxTokens };
 }

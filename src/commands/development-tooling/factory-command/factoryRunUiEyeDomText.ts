@@ -156,7 +156,7 @@ function scoreBusyAndGaps(raw: {
 }) {
 	const busyIndicators: Array<{ el: string; text: string }> = [];
 	let hasSuccessNotice = false;
-	for (const n of raw.busyNodes) {
+	for (const n of raw?.busyNodes ?? []) {
 		if (n.ariaBusy || (n.isBtn && BUSY_RE.test(n.text))) {
 			if (busyIndicators.length < 4) busyIndicators.push({ el: n.el, text: (n.text || 'aria-busy=true').slice(0, 40) });
 		} else if (!n.isBtn && n.childCount === 0 && BUSY_RE.test(n.text) && busyIndicators.length < 4) {
@@ -165,7 +165,7 @@ function scoreBusyAndGaps(raw: {
 		if (!n.isBtn && n.childCount <= 1 && SUCCESS_RE.test(n.text)) hasSuccessNotice = true;
 	}
 	const tightFormSiblingGaps: Array<{ prev: string; next: string; gap: number }> = [];
-	for (const kids of raw.groups) {
+	for (const kids of raw?.groups ?? []) {
 		for (let i = 0; i + 1 < kids.length && tightFormSiblingGaps.length < 4; i += 1) {
 			const a = kids[i], b = kids[i + 1];
 			const noteA = a.isNote || (a.isPDiv && SUCCESS_RE.test(a.text));

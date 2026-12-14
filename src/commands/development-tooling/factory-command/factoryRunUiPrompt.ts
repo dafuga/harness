@@ -148,6 +148,7 @@ export async function repairUiCode<T>(
 	};
 	let result = await runWithParseRepair(base, 0);
 	let best = result;
+	let lastIssues = result.issues;
 	let fixedAllPrevious = false;
 	const maxAttempts = repairs > 0 ? Math.max(repairs + 1, maxTotalAttempts) : 1;
 	for (const issue of result.issues) allEverBroken.add(issue);
@@ -193,8 +194,9 @@ export async function repairUiCode<T>(
 			attempt
 		);
 		for (const issue of result.issues) allEverBroken.add(issue);
-		fixedAllPrevious = fixedAllReportedFaults(reportedIssues, result.issues);
-		if (result.issues.length < best.issues.length || fixedAllPrevious) best = result;
+		fixedAllPrevious = fixedAllReportedFaults(lastIssues, result.issues);
+		lastIssues = result.issues;
+		if (result.issues.length < best.issues.length) best = result;
 		repairAttempts.push({
 			attempt,
 			status: result.issues.length ? 'failed' : 'passed',

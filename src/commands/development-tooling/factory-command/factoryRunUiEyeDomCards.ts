@@ -50,7 +50,7 @@ export async function collectCardMetrics(page: Page, part: string) {
 			};
 		});
 	}, part);
-	return { cards: rawCards.map(evaluateCardOverflow) };
+	return { cards: Array.isArray(rawCards) ? rawCards.map(evaluateCardOverflow) : [] };
 }
 
 function evaluateCardOverflow(card: {

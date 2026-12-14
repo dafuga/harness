@@ -9,7 +9,7 @@ const norm = (s: string) => s.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
 const normPath = (p: string) => p.replace(/:[A-Za-z]\w*/g, ':param');
 
 function fixtureSample(plan: WiringPlan, component: string, prop: string): unknown {
-	const ordered = [...plan.states].sort((a, b) => (a.name === 'populated' ? -1 : b.name === 'populated' ? 1 : 0));
+	const ordered = [...(plan.states ?? [])].sort((a, b) => (a.name === 'populated' ? -1 : b.name === 'populated' ? 1 : 0));
 	let fallback: unknown;
 	for (const state of ordered) {
 		if (!('fixtureProps' in state) || !state.fixtureProps) continue;
