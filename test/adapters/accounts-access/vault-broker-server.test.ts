@@ -163,13 +163,14 @@ async function servedPrivateOffer() {
 async function verifyPrivateOffer() {
 	const { run, gate, offer } = await servedPrivateOffer();
 	const challengePath = '/v1/private-browser/challenge';
-	const signRoute = async (path: string, body?: object) => {
+	const signRoute = async (path: string, body?: object, polling = false) => {
 		const start = run.phone.prove(origin, challengePath, randomNonce(), {
 			path,
 			expiresAt: run.clock.now + 30_000
 		});
 		const { nonce } = await run.client.call<{ nonce: string }>(challengePath, start);
 		await expect(run.client.call(challengePath, start)).rejects.toMatchObject({ status: 401 });
+		if (path === submitPath && !polling) return run.phone.proveDecision(origin, path, nonce, body);
 		return run.phone.prove(origin, path, nonce, body);
 	};
 	const offerPath = '/v1/private-browser/offer';
@@ -193,6 +194,8 @@ async function verifyPrivateOffer() {
 	await expect(run.client.call(offerPath, copied)).rejects.toMatchObject({ status: 400 });
 	const { runnerPublicKey, ...scope } = response.offer;
 	const sealed = run.seal.seal(runnerPublicKey, scope.requestId, Buffer.from(canary.password));
+	const wrongKey = await signRoute(submitPath, { ...scope, sealed }, true);
+	await expect(run.client.call(submitPath, wrongKey)).rejects.toMatchObject({ status: 401 });
 	const submission = await signRoute(submitPath, { ...scope, sealed });
 	expect(await run.client.call(submitPath, submission)).toEqual({ status: 'completed' });
 	expect(gate.receipt()).toEqual({ requestId: scope.requestId, outcome: 'completed' });
