@@ -2,7 +2,7 @@
 	"name": "rdg33q-watch-list",
 	"goal": "Render successful watch lists and distinguish disabled watches from transport failure",
 	"createdAt": "2026-12-14T21:47:38.968Z",
-	"updatedAt": "2026-12-14T21:47:55.366Z",
+	"updatedAt": "2026-12-14T21:51:31.033Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T21:51:21.908Z",
+			"evidence": "1664b009de7 recorded watch list exit 3 for an empty successful response."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T21:51:26.417Z",
+			"evidence": "ee7136ce4e4 formats watch results using an allowlist of operational fields."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T21:51:31.033Z",
+			"evidence": "ee7136ce4e4 recorded the same passing CLI test. Source CLI against running service returned [] and exited 0."
 		},
 		{
 			"id": "siblings",
