@@ -38,5 +38,5 @@ export async function googleButton(element: HTMLElement, options: GoogleButton):
 		callback: (response) => options.credential(response.credential),
 		ux_mode: 'popup'
 	});
-	identity.renderButton(element, { theme: 'filled_black', size: 'large', text: 'signin_with' });
+	identity.renderButton(element, { theme: 'outline', size: 'large', text: 'signin_with' });
 }
