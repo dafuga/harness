@@ -71,18 +71,19 @@ export function renderFirstArraySection(
 	usesTimeLabel: { value: boolean },
 	filterMatchField?: string
 ): string {
-	const rowIdExpr = sampleRow && 'id' in sampleRow ? 'row.id' : 'row.projectId';
+	const rowAlias = firstArrayProp === 'entries' ? 'entry' : 'row';
+	const rowIdExpr = sampleRow && 'id' in sampleRow ? `${rowAlias}.id` : `${rowAlias}.projectId`;
 	const rowProjExpr = rowProjectExpr(propTypes, sampleRow, projectIdExpr);
 	const inner: string[] = cardChildren.length
-		? cardChildren.map((cp) => renderChildTag(cp, 'row', byComponent, propTypes))
-		: [sampleRow ? `<div>${renderRecordFields('row', sampleRow, usesTimeLabel)}</div>` : '<div>{String(row)}</div>'];
+		? cardChildren.map((cp) => renderChildTag(cp, rowAlias, byComponent, propTypes))
+		: [sampleRow ? `<div>${renderRecordFields(rowAlias, sampleRow, usesTimeLabel)}</div>` : `<div>{String(${rowAlias})}</div>`];
 	for (const r of nonCrumbRoutes.filter((x) => /:[A-Za-z]\w*/.test(x.route ?? x.step))) {
-		inner.push(`<a href=${expandRouteHref(r.route ?? r.step, rowProjExpr, rowIdExpr, sampleRow)}>${r.label || 'Open'}</a>`);
+		inner.push(`<a href=${expandRouteHref(r.route ?? r.step, rowProjExpr, rowIdExpr, sampleRow, rowAlias)}>${r.label || 'Open'}</a>`);
 	}
 	const body = filterMatchField
-		? `{#if !localState || row.${filterMatchField} === localState}${inner.join('\n')}{/if}`
+		? `{#if !localState || ${rowAlias}.${filterMatchField} === localState}${inner.join('\n')}{/if}`
 		: inner.join('\n');
-	return `<div data-field="${firstArrayProp}">{#each ${firstArrayProp} as row}${body}{/each}</div>`;
+	return `<div data-field="${firstArrayProp}">{#each ${firstArrayProp} as ${rowAlias}}${body}{/each}</div>`;
 }
 
 export function renderRemainingField(fp: string, vals: unknown[], usesTimeLabel: { value: boolean }): string {
@@ -144,12 +145,15 @@ export function renderStandaloneRoutes(
 
 export function renderActionButtons(
 	actionNames: readonly string[],
-	bindings: readonly PlanBinding[]
+	bindings: readonly PlanBinding[],
+	recordProp?: string
 ): string[] {
 	const out: string[] = [];
 	for (const ap of new Set(actionNames)) {
 		const b = bindings.find((x) => x.kind === 'action' && x.prop === ap);
-		if (b) out.push(`<button type="button" data-action="${ap}" onclick={${ap}}>${b.label || ap}</button>`);
+		if (!b) continue;
+		const handler = recordProp ? `() => ${ap}(${recordProp})` : ap;
+		out.push(`<button type="button" data-action="${ap}" onclick={${handler}}>${b.label || ap}</button>`);
 	}
 	return out;
 }

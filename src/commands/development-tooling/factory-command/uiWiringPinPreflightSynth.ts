@@ -138,7 +138,7 @@ function buildBodyLines(params: {
 		if (fp !== firstArrayProp) bodyLines.push(renderRemainingField(fp, fixtureValuesFor(compPath, fp), usesTimeLabel));
 	}
 	bodyLines.push(...renderStandaloneRoutes(nonCrumbRoutes, firstArrayProp, plan.target === 'ProjectParts', projectIdExpr, itemIdSource));
-	bodyLines.push(...renderActionButtons([...collected.actionProps, ...collected.uiLocalActions], bindings));
+	bodyLines.push(...renderActionButtons([...collected.actionProps, ...collected.uiLocalActions], bindings, isPage ? undefined : firstObjProp));
 	if (plan.target === 'ProjectParts') bodyLines.push(...renderOverviewSections(nonCrumbRoutes));
 	if (isShell) bodyLines.push(`<main class="content" data-pathname={pathname}>{@render children?.()}</main>`);
 	return bodyLines;

@@ -75,14 +75,15 @@ export function expandRouteHref(
 	route: string,
 	projectIdExpr: string,
 	itemIdExpr: string,
-	sampleRow?: Record<string, unknown>
+	sampleRow?: Record<string, unknown>,
+	rowAlias = 'row'
 ): string {
 	if (!/:[A-Za-z]\w*/.test(route)) return `"${route}"`;
 	let paramIdx = 0;
 	const replaced = route.replace(/:([A-Za-z]\w*)/g, (_m, name: string) => {
 		const isProjectParam = name === 'projectId' || (paramIdx === 0 && route.startsWith('/projects/:'));
 		paramIdx += 1;
-		const rowField = !isProjectParam && sampleRow && name in sampleRow ? `row.${name}` : undefined;
+		const rowField = !isProjectParam && sampleRow && name in sampleRow ? `${rowAlias}.${name}` : undefined;
 		const expr = isProjectParam ? projectIdExpr : (rowField ?? itemIdExpr);
 		return `\${encodeURIComponent(${expr})}`;
 	});
