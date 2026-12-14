@@ -68,6 +68,9 @@ function mismatchReason(callout: AnnotatedCallout): string | undefined {
 		return `Operation field ${callout.prop} (${callout.factory}) is bound to element "${raw}" which does not show ${callout.label} data`;
 	}
 	if (words.length <= 5) {
+		const isHeadingValue =
+			/^(?:title|name|heading)$/i.test(callout.prop) && /\bh1\b/i.test(callout.selector);
+		if (isHeadingValue) return undefined;
 		const expected = expectedTokens(callout);
 		const overlap = words.some((w) => expected.has(w));
 		if (!overlap) {

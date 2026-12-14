@@ -132,6 +132,20 @@ describe('bound element data verification and framing guards', () => {
 				missing: false,
 				matchedText: '3 linked computers · 72% quota remaining',
 				box: { x: 40, y: 400, width: 320, height: 24 }
+			},
+			{
+				index: 4,
+				kind: 'field',
+				label: 'Question title',
+				selector: 'main h1, h1#ny-title, h1',
+				component: 'packages/reports/src/built/components/PageHeading.svelte',
+				prop: 'title',
+				factory: 'ReadOpenAsks',
+				step: 'read-open-asks',
+				port: 'asks',
+				missing: false,
+				matchedText: 'Approve production deploy',
+				box: { x: 40, y: 60, width: 420, height: 42 }
 			}
 		]);
 
