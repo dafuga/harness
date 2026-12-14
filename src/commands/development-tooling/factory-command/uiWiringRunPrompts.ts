@@ -14,6 +14,7 @@ import { pinnedBindingRows, plannedFixtureTargets, rawFixtureDiagnostics, type F
 import { designPromptSection } from './uiWiringDesign';
 import { exampleFieldMarkup, fieldPropShape, operationRowShapesPrompt, perFileOwnershipSection, propShapesPromptSection } from './uiWiringPropShapes';
 import { baseElementRulesPromptLines } from './uiBaseStylesheetRules';
+import { isInteractiveComponent } from './uiInteractiveScriptRules';
 import { slotMapPromptSection } from './uiWiringSlotMap';
 
 type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
@@ -216,6 +217,19 @@ function stateFixtureAndDateRules(plan: z.infer<typeof wiring>): string {
 	return parts.join(' ');
 }
 
+function interactiveComponentPromptSection(plan: z.infer<typeof wiring>): string {
+	if (!isInteractiveComponent(plan)) return '';
+	return [
+		'Interactive component <script lang="ts"> rules (allowed because this plan has reach states or ui-local actions):',
+		'- ALLOWED in <script>: $props() destructuring; let x = $state(<literal or prop>); const y = $derived(...); named functions (including async function handleSubmit() { if (sending) return; sending = true; try { await actionProp({ ... }); ... } catch (err) { ... } finally { sending = false; } }); $effect only to reset local state on changed id or focus a bind:this element; bind:value={stateVar} on inputs/textareas.',
+		'- STILL REFUSED: fetch/network, localStorage/sessionStorage, setTimeout/setInterval, unapproved imports, window/document access outside focus/Escape, undeclared calls, or custom date formatting (use timeLabel).',
+		'- Short allowed patterns:',
+		'  (a) NeedsYouAnswer: let selected = $state<number | null>(null); let confirming = $state(false); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); async function handleSubmit() { if (sending || selected === null || !ask) return; if (ask.confirm && !confirming) { confirming = true; return; } sending = true; errorMsg = null; try { await submitAnswer({ itemId: ask.itemId, option: selected, ...(ask.confirm ? { confirmed: true } : {}) }); sent = true; confirming = false; } catch (e) { errorMsg = e instanceof Error ? e.message : "Failed"; } finally { sending = false; } }',
+		'  (b) ChiefOfStaffWidget: let draftText = $state(draft); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); let pendingId = $state(""); async function handleSend() { if (sending || !draftText.trim()) return; sending = true; errorMsg = null; pendingId = pendingId || "msg-" + String(messages.length + 1); try { await sendChiefMessage({ id: pendingId, text: draftText.trim() }); sent = true; draftText = ""; pendingId = ""; } catch (e) { errorMsg = e instanceof Error ? e.message : "Send failed"; } finally { sending = false; } }',
+		'  (c) FeedbackWidget: let note = $state(""); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); async function handleSubmit() { if (sending) return; sending = true; errorMsg = null; try { await submitFeedback({ screenshot, note: note.trim() || "Screenshot feedback", path }); sent = true; } catch (e) { errorMsg = e instanceof Error ? e.message : "Failed"; } finally { sending = false; } }'
+	].join('\n');
+}
+
 export function buildInstructions(
 	plan: z.infer<typeof wiring>,
 	draft: boolean,
@@ -259,6 +273,7 @@ export function buildInstructions(
 	return [
 		`${runtimeRule} Route props are not listed in the destructuring. Every identifier referenced in the template (including props passed to child components) must be declared in $props() or an enclosing {#each}. Never draw an empty pill, badge, chip, or optional field element when its value is empty—guard optional elements with {#if value} so nothing is rendered when absent. On a failed/error load show one clear error notice (with Retry if a retry action is planned) and no blank data card; on loading or empty states show a clear status notice and no blank data card (never render a data <article> card when its record is null/missing or its title and fields are empty). When a page composes <PageHeading>, it renders the page's single <h1>—never render a second raw <h1> in the page template. When a page composes a catalog component for a collection, pass the planned rows prop to that component and do NOT draw the list or cards a second time on the page (passing the prop satisfies the field binding). Wrapper components such as CardFrame may destructure children and render {@render children?.()} once to wrap page content; never render an empty CardFrame above content. Never add elements that the approved design lacks. Wire each action with a literal data-action="propName" and either exactly one direct event such as onclick={propName} or, inside an {#each ... as row} loop, the safe row action form onclick={() => propName(row)} or onclick={() => propName(row.id)}; no other inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. For scalar props only: Display each field directly as {propName} on an element with a literal data-field="propName". For array props put data-field="propName" on the list element and loop with {#each propName as row}; for object props put data-field="propName" on the container and display its fields (never render an array or object prop directly as {propName}). Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, set aria-current on each planned route anchor from pathname (with /home also current for / only), and drive scope toggle aria-pressed from activeScopeWorkPersonal on div.scope (aria-pressed={activeScopeWorkPersonal !== 'personal'} on #scope-work and aria-pressed={activeScopeWorkPersonal === 'personal'} on #scope-personal, never static aria-pressed="true"/"false"). Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined. Color tokens: for Option B gold action buttons, use ONLY background: var(--hx-color-primary-gold); color: var(--hx-color-primary-gold-ink); border-color: var(--hx-color-primary-gold-line); (hover: var(--hx-color-primary-gold-hover)). Never use var(--hx-color-primary) as a button background with dark text (in light theme --hx-color-primary is dark brown #755200 for white var(--hx-color-primary-contrast) text), never pair a --hx-color-* fill with a text token from another family, and never write a literal hex fallback inside var(--hx-color-*, #...) that differs from the light-theme token value.`,
 		shellSpecificInstructions(plan),
+		interactiveComponentPromptSection(plan),
 		baseElementRulesPromptLines(root),
 		stateFixtureAndDateRules(plan),
 		designSection,

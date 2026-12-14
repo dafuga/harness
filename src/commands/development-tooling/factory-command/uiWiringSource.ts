@@ -28,6 +28,13 @@ import { checkExplorerSource } from './uiWiringExplorerChecks';
 import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './uiBaseStylesheetRules';
 import { checkComponentStaticCss } from './uiComponentCssChecks';
 import { checkHollowFormBundle } from './uiHollowFormChecks';
+import {
+	collectSafeInteractiveTemplateNodes,
+	isInteractiveComponent,
+	parseInteractiveScriptStatement,
+	validateInteractiveStatements,
+	type InteractiveScriptInfo
+} from './uiInteractiveScriptRules';
 
 const wave = z.strictObject({
 	files: z
@@ -269,14 +276,7 @@ function matchFormatTimeImport(s: ts.ImportDeclaration): string[] | undefined {
 }
 
 function planNeedsLocalUiState(plan: z.infer<typeof wiring>, path: string): boolean {
-	return plan.bindings.some(
-		(b) =>
-			b.component === path &&
-			((b.kind === 'action' &&
-				(b.factory === 'ui-local' ||
-					/^(?:toggle|expand|collapse|all|tracker|claude|pending|history|submitAnswer)/i.test(b.prop))) ||
-				(b.kind === 'field' && /^(?:options|confirm)$/i.test(b.prop)))
-	);
+	return isInteractiveComponent(plan, path);
 }
 
 function declared(
@@ -294,6 +294,15 @@ function declared(
 	const props = new Set<string>();
 	const defaulted = new Set<string>();
 	const localStates = new Set<string>();
+	const interactiveInfo: InteractiveScriptInfo = {
+		localStates,
+		derivedNames: new Set<string>(),
+		localHandlers: new Map<string, Set<string>>(),
+		bindRefs: new Set<string>(),
+		statePropOrigin: new Map<string, string>()
+	};
+	const interactiveStmts: ts.Statement[] = [];
+	const onErr = (node: ts.Node, message: string): never => scriptRuleError(file!, node, message);
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
@@ -314,12 +323,17 @@ function declared(
 			imported.set(match.name, canonicalComponentPath(match.component));
 			continue;
 		}
-		if (shell || allowPlannedLocalState) {
-			const stateName = parseShellLocalToggleState(s, !shell);
+		if (shell) {
+			const stateName = parseShellLocalToggleState(s, false);
 			if (stateName) {
 				if (localStates.has(stateName) || props.has(stateName))
 					scriptRuleError(file!, s, `duplicate local state "${stateName}"`);
 				localStates.add(stateName);
+				continue;
+			}
+		} else if (allowPlannedLocalState) {
+			if (parseInteractiveScriptStatement(file!, s, interactiveInfo, onErr)) {
+				interactiveStmts.push(s);
 				continue;
 			}
 		}
@@ -330,7 +344,15 @@ function declared(
 			if (hasDefault) defaulted.add(key);
 		}
 	}
-	return { props, imported, defaulted, localStates, formatHelpers };
+	if (allowPlannedLocalState && interactiveStmts.length > 0 && file) {
+		const allowedCallees = new Set([
+			...props,
+			...interactiveInfo.localHandlers.keys(),
+			...formatHelpers
+		]);
+		validateInteractiveStatements(file, interactiveStmts, allowedCallees, onErr);
+	}
+	return { props, imported, defaulted, localStates, formatHelpers, interactiveInfo };
 }
 function literal(attr: AST.Attribute | undefined) {
 	const val = attr?.value;
@@ -764,8 +786,10 @@ function controls(
 		taskLink,
 		dynamicRoute,
 		safeEvents,
+		safeBinds,
 		expectedFields,
-		eachAliases
+		eachAliases,
+		statePropOrigin
 	}: {
 		routes: Map<string, string[]>;
 		plannedRouteHrefs: ReadonlySet<string>;
@@ -773,8 +797,10 @@ function controls(
 		taskLink: boolean;
 		dynamicRoute?: string;
 		safeEvents: Set<object>;
+		safeBinds?: ReadonlySet<object>;
 		expectedFields: ReadonlySet<string>;
 		eachAliases?: ReadonlyMap<string, EachAliasBinding>;
+		statePropOrigin?: ReadonlyMap<string, string>;
 	}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
@@ -793,7 +819,20 @@ function controls(
 	} else if (
 		[action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)
 	) {
-		if (!wiredEvent(action, events, attrs, safeEvents))
+		const isLocalInteractiveSelection =
+			!action &&
+			events.length === 1 &&
+			safeEvents.has(events[0]) &&
+			(roles.has(literal(attr('role'))) ||
+				attrs.some((a) => a.name === 'aria-pressed' || a.name === 'aria-checked' || a.name === 'aria-selected'));
+		const isLocalBoundInput =
+			!action &&
+			events.length === 0 &&
+			['input', 'textarea', 'select'].includes(node.name) &&
+			node.attributes.some((a) => a.type === 'BindDirective' && safeBinds?.has(a));
+		if (isLocalInteractiveSelection || isLocalBoundInput) {
+			// Local interactive selection control or bind:value input handled by local $state.
+		} else if (!wiredEvent(action, events, attrs, safeEvents))
 			issues.push('Unwired action or hand-written handler on ' + node.name);
 		else mark(seen, 'action ' + action, issues);
 	}
@@ -812,7 +851,13 @@ function controls(
 				attrs.some(
 					(a) =>
 						['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field
-				))
+				) ||
+				node.attributes.some((a) => {
+					if (a.type !== 'BindDirective' || !['value', 'checked'].includes(a.name)) return false;
+					const expr = a.expression as unknown as Record<string, unknown>;
+					const ref = expr?.type === 'Identifier' ? String(expr.name ?? '') : '';
+					return ref === field || statePropOrigin?.get(ref) === field;
+				}))
 		) {
 			mark(seen, 'field ' + field, issues);
 		} else {
@@ -1152,7 +1197,7 @@ function sourceBindings(
 	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const { props, imported, defaulted, localStates, formatHelpers } = declared(
+	const { props, imported, defaulted, localStates, formatHelpers, interactiveInfo } = declared(
 		source,
 		context.path,
 		context.plan.target,
@@ -1162,7 +1207,14 @@ function sourceBindings(
 	);
 	const seen = new Set<string>();
 	const issues: string[] = [];
-	const scopeIds = new Set([...props, ...localStates, ...formatHelpers]);
+	const scopeIds = new Set([
+		...props,
+		...localStates,
+		...interactiveInfo.derivedNames,
+		...interactiveInfo.localHandlers.keys(),
+		...interactiveInfo.bindRefs,
+		...formatHelpers
+	]);
 	checkTemplateScope(doc.fragment, scopeIds, issues);
 	checkStaticDataLiterals(doc.fragment, issues);
 	checkHollowUiSource({
@@ -1179,6 +1231,8 @@ function sourceBindings(
 	const safeEvents = new Set<object>();
 	const safeAssignments = new Set<object>();
 	const safeNews = new Set<object>();
+	const safeBinds = new Set<object>();
+	const handlerActionBindings = new Map<object, string>();
 	const plannedRouteHrefs = new Set(routes.keys());
 	const expectedFields = new Set(
 		[...expected].filter((k) => k.startsWith('field ')).map((k) => k.slice('field '.length))
@@ -1226,6 +1280,16 @@ function sourceBindings(
 		assignments: safeAssignments,
 		news: safeNews
 	});
+	if (planNeedsLocalUiState(context.plan, context.path)) {
+		collectSafeInteractiveTemplateNodes(doc.fragment, interactiveInfo, props, {
+			calls: safeCalls,
+			arrows: safeArrows,
+			events: safeEvents,
+			assignments: safeAssignments,
+			binds: safeBinds,
+			handlerActionBindings
+		});
+	}
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
 	const usedRouteProps = new Set<string>();
@@ -1300,8 +1364,10 @@ function sourceBindings(
 				taskLink: taskLinks.has(n),
 				dynamicRoute: dynamicRoutes.get(n),
 				safeEvents,
+				safeBinds,
 				expectedFields,
-				eachAliases: elementEachAliases.get(n)
+				eachAliases: elementEachAliases.get(n),
+				statePropOrigin: interactiveInfo.statePropOrigin
 			});
 		}
 		if (
@@ -1309,6 +1375,7 @@ function sourceBindings(
 			!(n.type === 'ArrowFunctionExpression' && safeArrows.has(n)) &&
 			!(n.type === 'AssignmentExpression' && safeAssignments.has(n)) &&
 			!(n.type === 'NewExpression' && safeNews.has(n)) &&
+			!(n.type === 'BindDirective' && safeBinds.has(n)) &&
 			[
 				'OnDirective',
 				'SpreadAttribute',
