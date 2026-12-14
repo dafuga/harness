@@ -10,6 +10,7 @@ export type UiFilterRule = {
 	matchField: string;
 	allowedValues: UiFilterAllowedValues;
 	emptyText?: string;
+	initial?: boolean;
 };
 
 export type PlanBindingLike = {

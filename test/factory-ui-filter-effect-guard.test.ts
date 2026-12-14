@@ -307,15 +307,32 @@ describe('UI local filter effect guard (Tasks 063441 regression + general contra
 			'filterDone'
 		]);
 
-		// Unified active filter resolution: reach > initialStatus > default (Vault starts on pending; Tasks/Scheduled default to all)
+		// Unified active filter resolution: reach > initialStatus > explicit initial: true (Vault names pending; missing initial without All = COMMAND_FAULT)
 		expect(matchFilterRuleForState(rules!, undefined, { initialStatus: 'blocked' })?.actionProp).toBe('filterBlocked');
 		expect(matchFilterRuleForState(rules!, undefined, { initialStatus: 'all' })).toBeUndefined();
-		const vaultRules: UiFilterRule[] = [
+		const vaultRulesExplicit: UiFilterRule[] = [
+			{ selector: 'button#pg-pending', actionProp: 'pending', collectionProp: 'requests', matchField: 'status', allowedValues: ['pending'], initial: true },
+			historyRule
+		];
+		expect(matchFilterRuleForState(vaultRulesExplicit, undefined, {})?.actionProp).toBe('pending');
+		expect(matchFilterRuleForState(vaultRulesExplicit, { clicks: [{ selector: 'button#pg-history' }] }, {})?.actionProp).toBe('history');
+		// Vault plan derivation explicitly marks pending as initial: true
+		const vaultDerived = resolvePlanFilterRules({
+			target: 'HubVaultPage',
+			bindings: [
+				{ kind: 'field', selector: 'ul.ny-grid', component: 'packages/reports/src/built/pages/HubVaultPage.svelte', prop: 'requests', factory: 'ReadVault', step: 'requests' },
+				{ kind: 'action', selector: 'button#pg-pending', component: 'packages/reports/src/built/pages/HubVaultPage.svelte', prop: 'pending', factory: 'ui-local', step: 'pending' },
+				{ kind: 'action', selector: 'button#pg-history', component: 'packages/reports/src/built/pages/HubVaultPage.svelte', prop: 'history', factory: 'ui-local', step: 'history' }
+			],
+			states: [{ name: 'populated', fixtureProps: { 'packages/reports/src/built/pages/HubVaultPage.svelte': { requests: [{ id: 'v1', taskLabel: 'Key', status: 'pending' }] } } }]
+		});
+		expect(vaultDerived.find((r) => r.actionProp === 'pending')?.initial).toBe(true);
+		// Missing initial filter when no All (*) rule exists throws COMMAND_FAULT (no guessing)
+		const uninitialRules: UiFilterRule[] = [
 			{ selector: 'button#pg-pending', actionProp: 'pending', collectionProp: 'requests', matchField: 'status', allowedValues: ['pending'] },
 			historyRule
 		];
-		expect(matchFilterRuleForState(vaultRules, undefined, {})?.actionProp).toBe('pending');
-		expect(matchFilterRuleForState(vaultRules, { clicks: [{ selector: 'button#pg-history' }] }, {})?.actionProp).toBe('history');
+		expect(() => matchFilterRuleForState(uninitialRules, undefined, {})).toThrow(/COMMAND_FAULT:/);
 
 		// Missing filterRules on a page with filter buttons is a loud COMMAND_FAULT (never recoded, stops immediately)
 		const cmdFault = 'COMMAND_FAULT: Page "HubTasksPage" renders local filter control(s) without filterRules';

@@ -93,7 +93,8 @@ const filterRuleSchema = z.strictObject({
 		z.array(label).min(1).max(40),
 		z.strictObject({ notIn: z.array(label).min(1).max(40) })
 	]),
-	emptyText: label.optional()
+	emptyText: label.optional(),
+	initial: z.boolean().optional()
 });
 
 export const wiring = z.strictObject({

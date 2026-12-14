@@ -111,13 +111,17 @@ export function resolvePlanFilterRules(plan: FilterablePlanLike): UiFilterRule[]
 		const allowed = fallbackAllowedValues(b.prop!);
 		if (!col || !allowed) continue;
 		const emptyText = extractEmptyTextHint(plan, b.prop!);
+		const isVaultInitial =
+			/^(?:Hub)?Vault(?:Page)?$/i.test((plan.target ?? '').trim()) &&
+			b.prop!.toLowerCase() === 'pending';
 		resolved.push({
 			selector: b.selector!,
 			actionProp: b.prop!,
 			collectionProp: col.collectionProp,
 			matchField: col.matchField,
 			allowedValues: allowed,
-			...(emptyText ? { emptyText } : {})
+			...(emptyText ? { emptyText } : {}),
+			...(isVaultInitial ? { initial: true } : {})
 		});
 		seenSelectors.add(b.selector!);
 	}

@@ -53,7 +53,7 @@ export async function sweepFilterButtonsOnPage(
 	return issues;
 }
 
-/** Match the active filterRule for a state from its reach clicks/steps, initialStatus/initialFilter/activeFilter prop, or default initial filter (e.g. Vault pending when no All rule exists). */
+/** Match the active filterRule for a state from its reach clicks/steps, initialStatus/initialFilter/activeFilter prop, or explicit plan initial rule. Missing initial filter when no All (*) rule exists is a COMMAND_FAULT. */
 export function matchFilterRuleForState(
 	filterRules: readonly UiFilterRule[],
 	reach?: { clicks?: readonly { selector?: string }[]; steps?: readonly { click?: string }[] },
@@ -79,9 +79,15 @@ export function matchFilterRuleForState(
 			(r) => Array.isArray(r.allowedValues) && r.allowedValues.some((v) => v.toLowerCase() === initial)
 		);
 	}
-	// If the page has no "All" ('*') filter (e.g. Vault starts on Pending), default to its first positive-value filter.
+	const explicitInitial = filterRules.find((r) => r.initial === true);
+	if (explicitInitial) return explicitInitial;
 	if (!filterRules.some((r) => r.allowedValues === '*')) {
-		return filterRules.find((r) => Array.isArray(r.allowedValues) && r.allowedValues.length > 0);
+		throw Object.assign(
+			new Error(
+				'COMMAND_FAULT: filterRules has no "All" (*) rule and no rule declares initial: true; name the initial filter in the plan.'
+			),
+			{ code: 'PART_REVIEW_FAILED', stage: 'input' }
+		);
 	}
 	return undefined;
 }
