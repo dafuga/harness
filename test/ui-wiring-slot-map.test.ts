@@ -234,12 +234,28 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 				name: 'populated',
 				fixtureProps: {
 					'src/pages/ProjectFactoryDetail.svelte': {
-						part: { name: 'ReadTasks', plainSummary: 'Loads workspace tasks.', projectName: 'Example Project' }
+						part: {
+							name: 'ReadTasks',
+							plainSummary: 'Loads workspace tasks.',
+							projectName: 'Example Project',
+							preview: { thumbUrl: '/part-previews/sample-factory-thumb.webp' }
+						}
 					}
 				}
 			}
 		];
 		expect(slotMapIssues(factoryMaps, design, states)).toEqual([]);
+		const noPreviewStates = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'src/pages/ProjectFactoryDetail.svelte': {
+						part: { name: 'ReadTasks', plainSummary: 'Loads workspace tasks.', projectName: 'Example Project', preview: null }
+					}
+				}
+			}
+		];
+		expect(slotMapIssues(factoryMaps, design, noPreviewStates).join('\n')).toContain('at least one existing preview image');
 
 		const badMaps = [
 			{

@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 // Canonical interactive states and typed reach for FeedbackWidget.
-// Only `sampleMode` comes from outside; `phase`, `note`, `screenshot`, and `crop` are inner widget state.
+// Only `sampleMode` and `path` (from the shell) come from outside; `phase`, `note`, `screenshot`, and `crop` are inner widget state.
 
 const FEEDBACK_COMPONENT = 'packages/reports/src/built/components/FeedbackWidget.svelte';
 const SAMPLE_PREVIEW = '/part-previews/sample-page-thumb.webp';
@@ -10,7 +10,7 @@ export function isFeedbackWidgetTarget(target: string): boolean {
 }
 
 function props(sampleMode: boolean) {
-	return { [FEEDBACK_COMPONENT]: { sampleMode } };
+	return { [FEEDBACK_COMPONENT]: { sampleMode, path: '/preview/tasks' } };
 }
 
 export function feedbackWidgetStates() {
@@ -101,7 +101,7 @@ export function feedbackWidgetStates() {
 						outcome: 'pending',
 						expectedCalls: 1,
 						expectedPayloadKeys: ['screenshot', 'note', 'path'],
-						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW }
+						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW, path: '/preview/tasks' }
 					}
 				],
 				expectDisabledAfter: ['button.btn.btn-send']
@@ -121,7 +121,7 @@ export function feedbackWidgetStates() {
 						outcome: 'resolves',
 						expectedCalls: 1,
 						expectedPayloadKeys: ['screenshot', 'note', 'path'],
-						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW }
+						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW, path: '/preview/tasks' }
 					}
 				]
 			}
@@ -141,7 +141,7 @@ export function feedbackWidgetStates() {
 						rejectMessage: 'Could not send feedback. Check your connection and try a smaller area.',
 						expectedCalls: 1,
 						expectedPayloadKeys: ['screenshot', 'note', 'path'],
-						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW }
+						expectedPayloadValues: { screenshot: SAMPLE_PREVIEW, path: '/preview/tasks' }
 					}
 				]
 			}

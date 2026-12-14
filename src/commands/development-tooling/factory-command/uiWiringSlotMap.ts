@@ -697,6 +697,22 @@ export function slotMapIssues(
 			issues.push(`Slot map for ${map.component} must map tileVariantField because the design uses tile variant classes`);
 		}
 	}
+	const hasPreviewSlot = slotMaps.some((m) =>
+		m.slots.some((s) => s.kind === 'preview' && !s.droppedReason && (!s.source || !s.source.startsWith('fixed:')))
+	);
+	if (hasPreviewSlot && populatedProps) {
+		const popRefs: Array<{ key: string; url: string }> = [];
+		collectImageRefs(populatedProps, popRefs);
+		const staticRoot = join(root, 'packages', 'hub', 'static');
+		const hasRealImage = popRefs.some(({ url }) =>
+			/^data:image\//i.test(url) || (url.startsWith('/') && existsSync(join(staticRoot, url.replace(/^\/+/, ''))))
+		);
+		if (!hasRealImage) {
+			issues.push(
+				'Populated fixtureProps must include at least one existing preview image (e.g. /part-previews/sample-page-thumb.webp) when the plan has a preview slot'
+			);
+		}
+	}
 	return [...new Set(issues)];
 }
 

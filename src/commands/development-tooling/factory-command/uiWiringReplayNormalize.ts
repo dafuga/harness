@@ -345,6 +345,32 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		}
 	}
 
+	if (plan.target === 'FeedbackWidget') {
+		const fwComp =
+			bindings.find((b) => /FeedbackWidget\.svelte$/i.test(b.component))?.component ??
+			'packages/reports/src/built/components/FeedbackWidget.svelte';
+		if (!bindings.some((b) => b.component === fwComp && b.prop === 'path')) {
+			changed = true;
+			bindings = [
+				...bindings,
+				{
+					kind: 'field',
+					selector: 'main .shot-bar, main',
+					label: 'Current path',
+					component: fwComp,
+					prop: 'path',
+					factory: 'ui-local',
+					step: 'path',
+					port: 'path',
+					apiRequest: 'local only',
+					module: 'output/built-factories/ui-local/steps/path/path.ts',
+					moduleSha256: null,
+					definitionSha256: null
+				}
+			];
+		}
+	}
+
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (isFeedbackWidgetTarget(plan.target)) {
@@ -483,6 +509,35 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 						fixtureProps: {
 							...next.fixtureProps,
 							[pageComp]: { ...next.fixtureProps[pageComp], part: updatedPart }
+						}
+					};
+				}
+			}
+			if (plan.target === 'ProjectParts' && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const ov = next.fixtureProps[pageComp].overview as { changedParts?: Array<Record<string, unknown>> } | undefined;
+				if (ov && Array.isArray(ov.changedParts) && ov.changedParts.length > 0) {
+					const total = ov.changedParts.length;
+					const nextParts = ov.changedParts.map((row, idx) => {
+						if (total > 1 && idx === total - 1) return { ...row, preview: null };
+						const kind = String(row.kind ?? '').toLowerCase();
+						const prefix = kind.includes('factor') ? 'sample-factory' : kind.includes('component') ? 'sample-card' : 'sample-page';
+						return {
+							...row,
+							preview: {
+								scenario: 'populated',
+								state: 'populated',
+								viewport: 'desktop',
+								thumbUrl: `/part-previews/${prefix}-thumb.webp`,
+								fullUrl: `/part-previews/${prefix}-full.webp`
+							}
+						};
+					});
+					changed = true;
+					next = {
+						...next,
+						fixtureProps: {
+							...next.fixtureProps,
+							[pageComp]: { ...next.fixtureProps[pageComp], overview: { ...ov, changedParts: nextParts } }
 						}
 					};
 				}

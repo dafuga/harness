@@ -138,6 +138,7 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
 			if (!mapped.some((r) => r.prop === row.prop)) mapped.push(row as T);
 		};
 		ensure({ kind: 'field', selector: 'main', label: 'Sample mode', component: comp, prop: 'sampleMode', factory: 'ui-local', step: 'sample-mode', port: 'sampleMode', apiRequest: 'local only' });
+		ensure({ kind: 'field', selector: 'main .shot-bar, main', label: 'Current path', component: comp, prop: 'path', factory: 'ui-local', step: 'path', port: 'path', apiRequest: 'local only' });
 		ensure({ kind: 'action', selector: 'button.trigger', label: 'Capture page', component: comp, prop: 'capturePage', factory: 'ui-local', step: 'capture-page', port: 'capturePage', apiRequest: 'local only' });
 		ensure({ kind: 'action', selector: '.shot', label: 'Crop screenshot', component: comp, prop: 'cropScreenshot', factory: 'ui-local', step: 'crop-screenshot', port: 'cropScreenshot', apiRequest: 'local only' });
 		return mapped;
