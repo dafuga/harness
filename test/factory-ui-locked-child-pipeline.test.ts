@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -329,7 +329,7 @@ describe('locked child building blocks across module-tests, part-tester, registr
 			ACTION_BTN_TYPES_PATH
 		]);
 
-		const manifest = verifyUiPartProof(transportInput, { host: 'test-host' });
+		const manifest = verifyUiPartProof(transportInput, { host: 'test-render-worker' });
 		expect(manifest.lockedFilesSha256).toMatch(/^[a-f0-9]{64}$/);
 		expect(manifest.files.map((f) => f.path)).toEqual([
 			NOTICE_PATH,
@@ -340,28 +340,35 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		// Stage & reload on a remote host where accepted/v13.txt is completely absent.
 		const stageRoot = mkdtempSync(join(tmpdir(), 'locked-transport-stage-'));
 		dirs.push(stageRoot);
-		const stageParent = join(stageRoot, '.cache', 'ui-part-tester');
-		mkdirSync(stageParent, { recursive: true });
-		const stageDir = join(stageParent, manifest.runId);
 		const staged = stageUiPartBundle(transportInput, {
 			localRepoRoot: root,
 			remoteRepoDir: '/remote/no-accepted-dir',
-			stageDir,
-			host: 'test-host'
+			host: 'test-render-worker'
 		});
+		dirs.push(staged.stageDir);
+		const remoteStageDir = join(stageRoot, '.cache', 'ui-part-tester', manifest.runId);
+		mkdirSync(join(stageRoot, '.cache', 'ui-part-tester'), { recursive: true });
+		cpSync(staged.stageDir, remoteStageDir, { recursive: true });
 		delete process.env.HARNESS_ACCEPTED_LIST_PATH;
 		delete process.env.HARNESS_ACCEPTED_BUILDS_DIR;
 
-		const loaded = loadUiPartRemoteStage(staged.stageDir, {
-			expectedHost: 'test-host',
+		const loaded = loadUiPartRemoteStage(remoteStageDir, {
+			planCommit: bag.planCommit,
+			part: 'InlineNotice',
+			target: NOTICE_PATH,
 			allowVitestTesterFallback: true
 		});
 		expect(loaded.manifest.lockedFilesSha256).toBe(manifest.lockedFilesSha256);
 		expect(Array.isArray(loaded.request.lockedFiles)).toBe(true);
 
-		// Missing accepted list on parent fails closed with a clear error (never silent empty map).
-		expect(() =>
-			uiPartTransportInputFromBag(bagWithMod, { part: 'InlineNotice', target: NOTICE_PATH }, stageRoot)
-		).toThrow(/Unresolved locked building block/);
+		// Missing accepted list on parent fails closed with a clear secret-safe error (no home/root path).
+		let unresolvedMsg = '';
+		try {
+			uiPartTransportInputFromBag(bagWithMod, { part: 'InlineNotice', target: NOTICE_PATH }, stageRoot);
+		} catch (err) {
+			unresolvedMsg = err instanceof Error ? err.message : String(err);
+		}
+		expect(unresolvedMsg).toMatch(/Unresolved locked building block/);
+		expect(unresolvedMsg).not.toContain(stageRoot);
 	});
 });

@@ -100,7 +100,8 @@ async function handleStepFailure(params: {
 	rungHistory: FactoryRunRungRecord[];
 }) {
 	const { step, tally } = params.run.deps;
-	if (step.kind === 'ai' && tally.modelCalls === params.beforeModelCalls) {
+	const code = errorCode(params.error);
+	if (step.kind === 'ai' && tally.modelCalls === params.beforeModelCalls && code !== 'PART_REVIEW_FAILED') {
 		return failedReceipt({
 			stepId: step.id,
 			attempt: 0,

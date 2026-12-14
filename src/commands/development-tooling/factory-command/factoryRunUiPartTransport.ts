@@ -201,11 +201,21 @@ function checkBundle(
 		);
 	}
 	for (const path of wanted) requireTransport(seen.has(path), 'Missing bundle file');
-	return files.map((file) => ({
-		path: file.path,
-		sha256: sha256(file.content),
-		bytes: Buffer.byteLength(file.content)
-	}));
+	const byPath = new Map(files.map((file) => [file.path, file.content]));
+	const extras = files
+		.filter((file) => !wanted.has(file.path))
+		.sort((a, b) => a.path.localeCompare(b.path));
+	return [
+		...prepared.map((row) => {
+			const content = byPath.get(row.path)!;
+			return { path: row.path, sha256: sha256(content), bytes: Buffer.byteLength(content) };
+		}),
+		...extras.map((file) => ({
+			path: file.path,
+			sha256: sha256(file.content),
+			bytes: Buffer.byteLength(file.content)
+		}))
+	];
 }
 
 function boundTextDigest(value: unknown, label: string): string | undefined {

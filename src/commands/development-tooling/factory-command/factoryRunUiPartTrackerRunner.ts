@@ -103,17 +103,20 @@ function resolveTransportLockedFiles(
 	const prepared = Array.isArray(inputs['prepared-targets'])
 		? (inputs['prepared-targets'] as Array<{ path?: unknown }>)
 		: [];
-	if (typeof code === 'string' && prepared.length > 0) {
+	const validPrepared =
+		prepared.length > 0 &&
+		prepared.every((r) => Boolean(r && typeof r === 'object' && typeof r.path === 'string' && r.path.length > 0));
+	if (typeof code === 'string' && validPrepared) {
 		try {
 			const parsed = JSON.parse(code) as { files?: Array<{ path?: unknown }> };
-			const targetPaths = new Set(prepared.map((r) => String(r.path ?? '')).filter(Boolean));
+			const targetPaths = new Set(prepared.map((r) => String(r.path)));
 			const lockedPaths = new Set(out.map((f) => f.path));
 			for (const f of parsed.files ?? []) {
 				const p = typeof f?.path === 'string' ? f.path : '';
 				if (!p || targetPaths.has(p) || lockedPaths.has(p) || companionOwnerSveltePath(p, targetPaths)) continue;
 				requireTransport(
 					false,
-					`Unresolved locked building block "${p}": present in ui-part-code but missing from accepted builds under ${root}`
+					`Unresolved locked building block "${p}": present in ui-part-code but missing from accepted builds`
 				);
 			}
 		} catch (error) {
