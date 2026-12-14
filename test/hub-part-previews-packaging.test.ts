@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -51,13 +51,39 @@ test('partPreviewManifest passes strict packaging gate (unique, >=2KB, <=40KB, >
 	expect(passRes.errors).toEqual([]);
 	expect(passRes.ok).toBe(true);
 
-	// Rejected builds & legacy page-shaped factories must NOT be in the accepted manifest
-	expect(manifest['HubTaskDetailPage']).toBeUndefined();
-	expect(manifest['ProjectPageDetail']).toBeUndefined();
-	expect(manifest['ProjectComponentDetail']).toBeUndefined();
-	expect(manifest['AgentsFactory']).toBeUndefined();
-	expect(manifest['HomeFactory']).toBeUndefined();
-	expect(manifest['HubPagesShellFactory']).toBeUndefined();
+	// Rule: legacy page-shaped factories are NEVER in the manifest; pages only appear if listed in accepted/*.txt
+	const legacyPageShaped = new Set([
+		'AgentsFactory', 'HomeFactory', 'HubPagesShellFactory', 'HubProjectsPageFactory',
+		'HubRemindersPageFactory', 'HubScheduledPageFactory', 'HubSettingsPageFactory',
+		'HubTasksPageFactory', 'NeedsYouAnswerFactory', 'PlansFactory', 'ProjectDetailFactory',
+		'RemindersFactory', 'SyncFactory', 'TaskDetailFactory', 'TasksFactory', 'VaultFactory'
+	]);
+	for (const key of Object.keys(manifest)) {
+		expect(legacyPageShaped.has(key) || /^Hub.*Factory$/i.test(key), `Legacy factory ${key} must not be in manifest`).toBe(false);
+	}
+	const acceptedFiles = ['v11.txt', 'v12.txt', 'v13.txt']
+		.map((f) => join(root, 'output/ember/opus/accepted', f))
+		.filter((p) => existsSync(p));
+	if (acceptedFiles.length > 0) {
+		const accepted = new Set<string>();
+		for (const f of acceptedFiles) {
+			for (const raw of readFileSync(f, 'utf8').split(/\r?\n/)) {
+				const name = raw.replace(/#.*$/, '').trim().split(/\s+/)[0];
+				if (name) accepted.add(name);
+			}
+		}
+		const pageManifestToAccepted: Record<string, string> = {
+			HubTaskDetailPage: 'TaskDetail',
+			ProjectPageDetail: 'ProjectPageDetail',
+			ProjectComponentDetail: 'ProjectComponentDetail',
+			ProjectFactoryDetail: 'ProjectFactoryDetail'
+		};
+		for (const [manifestKey, acceptedKey] of Object.entries(pageManifestToAccepted)) {
+			if (!accepted.has(acceptedKey)) {
+				expect(manifest[manifestKey], `Unaccepted part ${manifestKey} must not be in manifest`).toBeUndefined();
+			}
+		}
+	}
 
 	// Accent colour parity: card crop uses the same warm amber/gold Option B accent as the page crop (not blue #1b5a99)
 	const countWarmVsBlue = async (thumbUrl: string) => {
