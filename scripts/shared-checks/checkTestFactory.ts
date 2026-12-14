@@ -20,9 +20,10 @@ export function configuredTestFactoryModel(env = process.env): string | undefine
 	);
 }
 
-const FACTORY_PATH_PATTERNS = [
-	/^designs\/factories\/([^/]+)\//,
-	/^output\/built-factories\/([^/]+)\//
+const FACTORY_DIRECTORIES = [
+	'designs/factories/',
+	'output/build-plans/factories/',
+	'output/built-factories/'
 ] as const;
 
 /** Extract unique sorted factory names touched by paths whose factory still exists at head. */
@@ -40,16 +41,35 @@ export function changedFactories(
 
 /** Discover changed factories from git diff between base and head. */
 export function factoriesFromGitDiff(root: string, base: string, head: string): string[] {
-	const changed = checkGit(root, ['diff', '--name-only', '--no-renames', base, head])
-		.split('\n')
+	const changed = changedFactoryPaths(root, base, head);
+	return changed.length ? changedFactories(changed, treePaths(root, head)) : [];
+}
+
+function changedFactoryPaths(root: string, base: string, head: string): string[] {
+	return checkGit(root, [
+		'diff',
+		'--name-only',
+		'-z',
+		'--no-renames',
+		base,
+		head,
+		'--',
+		...FACTORY_DIRECTORIES
+	])
+		.split('\0')
 		.filter(Boolean);
-	return changedFactories(changed, treePaths(root, head));
 }
 
 function treePaths(root: string, commit: string): ReadonlySet<string> {
 	return new Set(
-		checkGit(root, ['ls-tree', '-r', '--name-only', commit]).split('\n').filter(Boolean)
+		checkGit(root, ['ls-tree', '-rz', '--name-only', commit, '--', 'designs/factories/'])
+			.split('\0')
+			.filter(Boolean)
 	);
+}
+
+export function factoryCheckId(name: string, mode: GateMode): string {
+	return `test-factory:${name}:${mode}`;
 }
 
 export function isTestFactoryCheck(check: SharedCheck): boolean {
@@ -69,13 +89,13 @@ export function testFactoryChecks(
 	return changedFactories(changedPaths, headPaths).flatMap((name) => {
 		const checks: SharedCheck[] = [
 			{
-				id: `test-factory:${name}:mock`,
+				id: factoryCheckId(name, 'mock'),
 				command: ['bun', 'scripts/check-test-factory.ts', '--factory', name, '--mode', 'mock']
 			}
 		];
 		if (includeLive) {
 			checks.push({
-				id: `test-factory:${name}:live`,
+				id: factoryCheckId(name, 'live'),
 				command: [
 					'bun',
 					'scripts/check-test-factory.ts',
@@ -102,18 +122,7 @@ export function candidateTestFactoryChecks(
 	const parent =
 		base === commit ? checkGit(repo, ['show', '-s', '--format=%P', commit]).split(' ')[0] : base;
 	if (!parent) return [];
-	const changed = checkGit(repo, [
-		'diff',
-		'--name-only',
-		'--no-renames',
-		parent,
-		commit,
-		'--',
-		'designs/factories/',
-		'output/built-factories/'
-	])
-		.split('\n')
-		.filter(Boolean);
+	const changed = changedFactoryPaths(repo, parent, commit);
 	return changed.length ? testFactoryChecks(changed, headPaths ?? treePaths(repo, commit)) : [];
 }
 
@@ -137,9 +146,11 @@ export function validateTargetFactoryFile(root: string, targetPath: string): str
 }
 
 function factoryNameFromPath(path: string): string | undefined {
-	for (const pattern of FACTORY_PATH_PATTERNS) {
-		const match = pattern.exec(path);
-		if (match?.[1]) return match[1];
+	for (const directory of FACTORY_DIRECTORIES) {
+		if (!path.startsWith(directory)) continue;
+		const relative = path.slice(directory.length);
+		const separator = relative.indexOf('/');
+		if (separator > 0) return relative.slice(0, separator);
 	}
 	return undefined;
 }

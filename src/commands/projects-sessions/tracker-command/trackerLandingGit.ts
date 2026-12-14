@@ -6,12 +6,14 @@ import { z } from 'zod';
 import {
 	extractCommandStdout,
 	isCheckTimeoutError,
-	repositoryName
+	repositoryName,
+	verifyFactoryCheckReceipt
 } from './trackerLandingRemoteCheck';
 import { runLandingCheck } from './trackerLandingCheck';
 import type { LandingOptions } from './trackerLandingRemote.types';
 import { isConnectionLost } from './trackerLandingRemoteRetry';
 import { describeCommandFailure } from './trackerLandingFailure';
+import { factoriesFromGitDiff } from '../../../../scripts/shared-checks/checkTestFactory';
 const exec = promisify(execFile);
 const oid = z.string().regex(/^[a-f0-9]{40}$/);
 const pull = z.object({
@@ -42,7 +44,7 @@ export function trackerLandingGit(cwd: string, signal: AbortSignal, options?: La
 				throw new ExpectedCliError('Fetch and push must address the same repository');
 			return { branch, repo: fetch, sha: oid.parse(await git('rev-parse', 'HEAD')) };
 		},
-		...landingGitRefs(git),
+		...landingGitRefs(cwd, git),
 		...landingCommands(runner, options)
 	};
 }
@@ -51,7 +53,7 @@ function fetchOriginBranch(git: (...args: string[]) => Promise<string>, branch: 
 	return git('fetch', '--no-tags', 'origin', `refs/heads/${branch}:refs/remotes/origin/${branch}`);
 }
 
-function landingGitRefs(git: (...args: string[]) => Promise<string>) {
+function landingGitRefs(cwd: string, git: (...args: string[]) => Promise<string>) {
 	return {
 		async defaultBranch() {
 			const output = await git('ls-remote', '--symref', 'origin', 'HEAD');
@@ -67,8 +69,7 @@ function landingGitRefs(git: (...args: string[]) => Promise<string>) {
 			return oid.parse(await git('rev-parse', sha + '^{tree}'));
 		},
 		async factoryChanges(base: string, head: string) {
-			const paths = ['designs/factories/', 'output/built-factories/'];
-			return Boolean(await git('diff', '--name-only', base, head, '--', ...paths));
+			return factoriesFromGitDiff(cwd, base, head);
 		},
 		async rebase(base: string, original: string, branch = 'main') {
 			await fetchOriginBranch(git, branch);
@@ -124,12 +125,13 @@ function landingCommands(runner: ReturnType<typeof landingRunner>, options?: Lan
 		check: (id: string, head: string, base: string) =>
 			runLandingCheck(runner, { id, head, base }, options),
 		async checkFactories(base: string, head: string) {
+			const tree = await runner.command('git', ['rev-parse', head + '^{tree}']);
 			const output = await runner.command(
 				'bun',
-				['scripts/check-test-factory.ts', '--base', base, '--head', head],
+				['scripts/check-test-factory.ts', '--base', base, '--head', head, '--json'],
 				options?.checkTimeoutMs ?? 3_600_000
 			);
-			if (output) console.log(output);
+			return verifyFactoryCheckReceipt(output, { base, head, tree });
 		},
 		merge(repo: string, pr: number, head: string) {
 			return runner.command('gh', [

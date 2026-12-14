@@ -82,10 +82,7 @@ function parseBudget(value: string | undefined): number {
 }
 
 function matchesCheckout(root: string, head: string): boolean {
-	return (
-		checkCommit(root, head) === checkCommit(root, 'HEAD') &&
-		!checkGit(root, ['status', '--porcelain'])
-	);
+	return head === checkCommit(root, 'HEAD') && !checkGit(root, ['status', '--porcelain']);
 }
 
 async function runCli(): Promise<number> {
@@ -103,13 +100,26 @@ async function runCli(): Promise<number> {
 		}
 	});
 	const root = process.cwd();
-	if (values.head && !matchesCheckout(root, values.head))
+	const pinnedHead = values.head && checkCommit(root, values.head);
+	if (pinnedHead && !matchesCheckout(root, pinnedHead))
 		throw new ExpectedCliError('Check out the requested factory gate head before running it.');
+	const revision =
+		values.base && pinnedHead
+			? {
+					base: checkCommit(root, values.base),
+					head: pinnedHead,
+					tree: checkGit(root, ['rev-parse', pinnedHead + '^{tree}'])
+				}
+			: undefined;
 	const factories = values.all
 		? discoverAllFactories(root)
 		: values.factory?.length
 			? [...new Set(values.factory)].sort()
-			: factoriesFromGitDiff(root, values.base ?? 'origin/main', values.head ?? 'HEAD');
+			: factoriesFromGitDiff(
+					root,
+					revision?.base ?? values.base ?? 'origin/main',
+					pinnedHead || 'HEAD'
+				);
 	const model = values['max-model'] ?? configuredTestFactoryModel();
 	const summary = await runTestFactoryGate({
 		root,
@@ -118,7 +128,9 @@ async function runCli(): Promise<number> {
 		maxModel: model,
 		budgetUsd: parseBudget(values['budget-usd'])
 	});
-	if (values.json) console.log(JSON.stringify(summary, null, 2));
+	if (revision && !matchesCheckout(root, revision.head))
+		throw new ExpectedCliError('Factory gate checkout changed while testing.');
+	if (values.json) console.log(JSON.stringify({ ...summary, revision }, null, 2));
 	else printSummary(summary);
 	return summary.passed ? 0 : 1;
 }

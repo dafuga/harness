@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { factoryCheckId } from '../../../../scripts/shared-checks/checkTestFactory';
 import { remoteCancelScript, remoteCheckScript } from './trackerLandingRemoteScript';
 import type { RemoteCheckTarget } from './trackerLandingRemote.types';
 import type { CheckedReceipt, Checkout, PullSummary } from './trackerLandPull.types';
@@ -23,6 +24,21 @@ const passedReceipt = z.object({
 	commit: oid,
 	testedCommit: oid,
 	tree: oid
+});
+
+const passedFactoryReceipt = z.object({
+	passed: z.literal(true),
+	revision: z.object({ base: oid, head: oid, tree: oid }),
+	results: z
+		.array(
+			z.object({
+				factory: z.string().min(1),
+				mode: z.enum(['mock', 'live']),
+				passed: z.literal(true),
+				paidCalls: z.int().nonnegative()
+			})
+		)
+		.min(1)
 });
 
 const blockedReceipt = z.object({
@@ -50,8 +66,23 @@ export function verifyCheckReceipt(
 		mode: receipt.mode,
 		checkCount: receipt.checks.length,
 		tree: receipt.tree,
-		factoryLiveChecked: receipt.checks.some(({ id }) => /^test-factory:.+:live$/.test(id))
+		factoryChecks: receipt.checks.map(({ id }) => id).filter((id) => id.startsWith('test-factory:'))
 	};
+}
+
+export function verifyFactoryCheckReceipt(
+	output: string,
+	{ base, head, tree }: { base: string; head: string; tree: string }
+): string[] {
+	const parsed = passedFactoryReceipt.safeParse(parseReceiptJson(output, 'TestFactory receipt'));
+	if (!parsed.success)
+		throw new ExpectedCliError('TestFactory receipt has no complete passing results');
+	const { revision, results } = parsed.data;
+	if (revision.base !== base || revision.head !== head || revision.tree !== tree)
+		throw new ExpectedCliError('TestFactory receipt did not verify the exact landing tree');
+	if (results.some(({ mode, paidCalls }) => mode === 'mock' && paidCalls !== 0))
+		throw new ExpectedCliError('TestFactory receipt reported paid calls in mock mode');
+	return results.map(({ factory, mode }) => factoryCheckId(factory, mode));
 }
 
 export function e2eRequiredHost(stdout: string): string | undefined {
@@ -120,9 +151,9 @@ function sshInvocation(
 	return { bin: 'ssh', args: sshArgs };
 }
 
-function parseReceiptJson(output: string): unknown {
+function parseReceiptJson(output: string, label = 'Shared check receipt'): unknown {
 	const trimmed = output.trim();
-	if (!trimmed) throw new ExpectedCliError('Shared check produced no receipt output');
+	if (!trimmed) throw new ExpectedCliError(`${label} is missing`);
 	try {
 		return JSON.parse(trimmed);
 	} catch {
@@ -130,7 +161,7 @@ function parseReceiptJson(output: string): unknown {
 		for (let i = lines.length - 1; i >= 0; i--) {
 			if (lines[i].startsWith('{')) return JSON.parse(lines[i]);
 		}
-		throw new ExpectedCliError('Shared check produced invalid JSON receipt');
+		throw new ExpectedCliError(`${label} contains invalid JSON`);
 	}
 }
 
