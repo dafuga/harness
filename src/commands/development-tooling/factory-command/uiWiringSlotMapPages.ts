@@ -6,6 +6,7 @@ import { draftReplyCardSlotMap, isDraftReplyCardTarget } from './uiWiringDraftRe
 import { draftEditorSlotMap, isDraftEditorTarget } from './uiWiringDraftEditorStates';
 import { agentChatSlotMap, isAgentChatTarget } from './uiWiringAgentChatStates';
 import { sessionCardName, sessionCardSlotMap } from './uiWiringSessionCardStates';
+import { chatBlockName, chatBlockSlotMap } from './uiWiringChatSharedStates';
 
 function groupUncoveredFieldBindings(bindings: readonly BindingLike[], covered: ReadonlySet<string>): Map<string, BindingLike[]> {
 	const byComp = new Map<string, BindingLike[]>();
@@ -180,6 +181,8 @@ export function deriveSpecialComponentSlotMaps(
 	if (isAgentChatTarget(target)) { const m = agentChatSlotMap(); covered.add(m.component); out.push(m); }
 	const sc = sessionCardName(target);
 	if (sc) { const m = sessionCardSlotMap(sc); covered.add(m.component); out.push(m); }
+	const cb = chatBlockName(target);
+	if (cb) { const m = chatBlockSlotMap(cb); covered.add(m.component); out.push(m); }
 	const projectDetailComp = bindings.find((b) => b.component.endsWith('/HubProjectDetailPage.svelte'))?.component;
 	if (projectDetailComp && !covered.has(projectDetailComp)) {
 		covered.add(projectDetailComp);

@@ -47,6 +47,22 @@ export function taskDetailRules(target: string) {
 		return 'MapCard is a session card inside AgentChat and ChiefOfStaffWidget (from designs/session-cards): renders real sample image files from /part-previews/ (with alt text, NOT drawn colour areas) and providerName from data; links to Maps open in a new tab (target="_blank" rel="noopener noreferrer" via linkSegments). Modes: places (map image + numbered open/closed places + "Show all" + "Open in Maps"), place (single place with hours/closed badge), route (origin to destination travel time + mode pills Walk/Bike/Transit + "Open in Maps"), expanded larger map with Close, noMapImage fallback (list/address without broken image). Loading and error states keep the finished card min-height so chat does not jump.';
 	if (/^PictureCard$/i.test(target))
 		return 'PictureCard is a session card inside AgentChat and ChiefOfStaffWidget (from designs/session-cards): renders real sample image files from /part-previews/ (with alt text, NOT drawn colour areas). Modes: one (single 4:3 picture + Open full screen), many (grid + "See all"), pick (choices with "Agent\'s pick" badge + "Look closer" + "Use picture N"), expanded full-screen lightbox viewer (Previous/Next, Zoom, Escape closes & returns focus, "Use picture N" in pick mode), removed ("This picture could not be loaded or was removed."). Loading and error states keep the finished card min-height so chat does not jump.';
+	if (/^ActionButton$/i.test(target))
+		return 'ActionButton is the shared chat card button built on shared-primitives/atoms/HtmlButton (+ linkSegments for optional external link form like "Open in Gmail"): variants primary, secondary, destructive, link; states normal, busy (with busyLabel), disabled (with visible plain disabledReason); >=44px high on phone; colours ONLY from shared app tokens (--hx-*).';
+	if (/^StatusPill$/i.test(target))
+		return 'StatusPill is the shared chat status pill built on explorer-ui/explorer-kit/Pill (variant="compact"): tones neutral, info, success, warning, error, recommended; colours ONLY from shared app tokens (--hx-*).';
+	if (/^SourceHeader$/i.test(target))
+		return 'SourceHeader shows app icon (Gmail, Slack, Telegram, or first letter for unknown app), app name, account (ellipsized when long), and StatusPill on the right. Composes StatusPill — never defines its own pill.';
+	if (/^QuotedMessage$/i.test(target))
+		return 'QuotedMessage is a new shared molecule (no quote primitive exists in explorer-kit): renders optional sender and quoted text; supports short, long with "Show more" ActionButton, and no-sender mode (for kept text in DraftEditor).';
+	if (/^RecipientRows$/i.test(target))
+		return 'RecipientRows is a new shared molecule (no recipient-list primitive exists in explorer-kit): renders To, Cc, and Bcc rows so no recipient is ever hidden; supports one, several, "and N more" button, none ("No recipient set"), and highlighted new recipients not in the original thread.';
+	if (/^InlineNotice$/i.test(target))
+		return 'InlineNotice is built on explorer-ui/explorer-kit/Notice + ActionButton: tones error, warning, info, success; supports 0, 1, or 2 ActionButtons — never defines its own button.';
+	if (/^UndoBar$/i.test(target))
+		return 'UndoBar composes ActionButton ("Discarding." + Undo) with states running and undone. The 6-second clock comes from the wrapper — ZERO timers inside UndoBar.';
+	if (/^ChatCardShell$/i.test(target))
+		return 'ChatCardShell is built on explorer-ui/explorer-kit/Card: frame, title, subtitle, content, and button row; variants normal, highlighted, loading, failed — loading and failed keep the SAME min-height as the finished card so the chat does not jump.';
 	return '';
 }
 

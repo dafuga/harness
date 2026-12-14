@@ -24,6 +24,7 @@ import { draftReplyCardDefaultBindings, draftReplyCardStates, isDraftReplyCardTa
 import { draftEditorDefaultBindings, draftEditorStates, isDraftEditorTarget } from './uiWiringDraftEditorStates';
 import { agentChatDefaultBindings, agentChatStates, isAgentChatTarget } from './uiWiringAgentChatStates';
 import { isSessionCardTarget, sessionCardDefaultBindings, sessionCardName, sessionCardStates } from './uiWiringSessionCardStates';
+import { chatBlockDefaultBindings, chatBlockName, chatBlockStates } from './uiWiringChatSharedStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -82,6 +83,8 @@ function normalizePlanStates(
 	}
 	const sc = sessionCardName(plan.target);
 	if (sc) { const c = sessionCardStates(sc); return { states: c, changed: JSON.stringify(plan.states) !== JSON.stringify(c) }; }
+	const cb = chatBlockName(plan.target);
+	if (cb) { const c = chatBlockStates(cb); return { states: c, changed: JSON.stringify(plan.states) !== JSON.stringify(c) }; }
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let changed = false;
 	const states = plan.states.map((st) => {
@@ -124,7 +127,9 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					? agentChatDefaultBindings()
 					: sessionCardName(plan.target)
 						? sessionCardDefaultBindings(sessionCardName(plan.target)!)
-						: null;
+						: chatBlockName(plan.target)
+							? chatBlockDefaultBindings(chatBlockName(plan.target)!)
+							: null;
 	const bindRes = isHubPagesShellTarget(plan.target)
 		? (() => { const sh = ensureHubPagesShellBindings(bindRes0.bindings); return { bindings: sh.bindings, changed: bindRes0.changed || sh.changed }; })()
 		: canonBindings
@@ -137,7 +142,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const withParams = ensureRouteParamBindings(cleaned.plan);
 	const finalPlan = withParams.plan as T;
 	let filterChanged = normalizeScheduledPlan(finalPlan, pageComp);
-	if ((isTasksBoardTarget(finalPlan.target) || isDraftReplyCardTarget(finalPlan.target) || isDraftEditorTarget(finalPlan.target) || isAgentChatTarget(finalPlan.target) || isSessionCardTarget(finalPlan.target)) && Array.isArray(finalPlan.inventory)) {
+	if ((isTasksBoardTarget(finalPlan.target) || isDraftReplyCardTarget(finalPlan.target) || isDraftEditorTarget(finalPlan.target) || isAgentChatTarget(finalPlan.target) || isSessionCardTarget(finalPlan.target) || Boolean(chatBlockName(finalPlan.target))) && Array.isArray(finalPlan.inventory)) {
 		const allowed = new Set(finalPlan.bindings.map((b) => b.selector));
 		const filtered = finalPlan.inventory.filter((i) => allowed.has(i.selector));
 		if (filtered.length !== finalPlan.inventory.length) {
