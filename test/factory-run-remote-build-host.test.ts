@@ -6,7 +6,8 @@ import { describe, expect, test } from 'vitest';
 import { readReceiptWithCorrection } from '../src/commands/development-tooling/factory-command/factoryRunReceiptRead';
 import {
 	probeRemoteBuildHost,
-	runFactoryOnBuildHost
+	runFactoryOnBuildHost,
+	smokeRemoteBuildHost
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost';
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
@@ -561,8 +562,10 @@ describe('remote --build-host and --probe', () => {
 				GIT_COMMITTER_EMAIL: 'test@example.com'
 			};
 			execFileSync('git', ['-C', refRepo, 'init', '--quiet'], { env: gitEnv });
+			mkdirSync(join(refRepo, 'src', 'cli'), { recursive: true });
+			writeFileSync(join(refRepo, 'src', 'cli', 'index.ts'), 'export {};\n');
 			writeFileSync(join(refRepo, 'file.txt'), 'v1\n');
-			execFileSync('git', ['-C', refRepo, 'add', 'file.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', refRepo, 'add', 'file.txt', 'src/cli/index.ts'], { env: gitEnv });
 			execFileSync('git', ['-C', refRepo, 'commit', '-m', 'v1', '--quiet'], { env: gitEnv });
 			const baseCommit = execFileSync('git', ['-C', refRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
@@ -635,6 +638,47 @@ describe('remote --build-host and --probe', () => {
 			expect(foreignErr).toContain('foreign content in repo, not made by --prepare-host');
 			expect(foreignErr).toContain('foreign-file.txt');
 			expect(readFileSync(join(foreignAbs, 'foreign-file.txt'), 'utf8')).toBe('do-not-delete\n');
+		});
+	});
+
+	test('smokeRemoteBuildHost verifies src/cli/index.ts, isUiPartTesterHost, trackerItem, and 0 model calls', async () => {
+		await withTempDir('remote-build-smoke-', async (dir) => {
+			const seenScripts: string[] = [];
+			const res = await smokeRemoteBuildHost({
+				host: 'harbor-mbp-2',
+				factoryName: 'UIBuildFactory',
+				outDir: join(dir, 'builds', 'ActionButton'),
+				expectedCommit: EXPECTED_COMMIT,
+				trackerItem: '292g3r',
+				inputs: { page: 'ActionButton', trackerItem: '292g3r' },
+				env: { TRACKER_RUN_ID: '4127' },
+				exec: async (_p, args) => {
+					const joined = args.join(' ');
+					seenScripts.push(joined);
+					if (joined.includes('AGY_SIGNED_IN=')) {
+						return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
+					}
+					if (joined.includes('CLI_OK=')) {
+						return {
+							code: 0,
+							stdout: Buffer.from(
+								'RAN_ON=harbor-mbp-2\nCLI_OK=1\nTESTER_OK=1\nSPEC_OK=1\nMANIFEST_OK=1\nTRACKER_OK=1\n'
+							),
+							stderr: ''
+						};
+					}
+					return { code: 0, stdout: Buffer.from(''), stderr: '' };
+				}
+			});
+			expect(res.ok).toBe(true);
+			expect(res.ranOn).toBe('harbor-mbp-2');
+			expect(res.cliEntry).toBe('src/cli/index.ts');
+			expect(res.cliEntryOk).toBe(true);
+			expect(res.isTesterHost).toBe(true);
+			expect(res.trackerItem).toBe('292g3r');
+			expect(res.trackerItemOk).toBe(true);
+			expect(res.modelCalls).toBe(0);
+			expect(seenScripts.some((s) => s.includes('src/cli/index.ts') && s.includes('292g3r'))).toBe(true);
 		});
 	});
 });

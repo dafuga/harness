@@ -7,7 +7,11 @@ import type {
 	FactoryRunOptions,
 	FactoryRunReceipt
 } from './factoryRun.types';
-import { probeRemoteBuildHost, runFactoryOnBuildHost } from './factoryRunRemoteBuildHost';
+import {
+	probeRemoteBuildHost,
+	runFactoryOnBuildHost,
+	smokeRemoteBuildHost
+} from './factoryRunRemoteBuildHost';
 import { prepareRemoteBuildHost } from './factoryRunRemotePrepareHost';
 import {
 	parseRemoteReleaseCheckNames,
@@ -75,6 +79,7 @@ export function registerFactoryRun(build: Command): void {
 		.option('--commit <full-hash>', 'Explicit full 40/64-char commit hash for --build-host or --prepare-host (default: released ref slot-fix/combined-4).')
 		.option('--dry-run', 'With --prepare-host: list what would be written without touching the remote host.')
 		.option('--probe', 'Read-only check of --build-host under one lease (status only, no account data).')
+		.option('--smoke', 'With --build-host: verify remote CLI, commit, tester host, staged files, and tracker item with 0 model calls.')
 		.option('--flow <name>', 'Flow to run (default: the first flow).')
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
 		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
@@ -124,6 +129,29 @@ export function registerFactoryRun(build: Command): void {
 				console.log(JSON.stringify(result, null, 2));
 				return;
 			}
+			if (options.smoke) {
+				if (!options.buildHost) {
+					throw new ExpectedCliError('--smoke requires --build-host <host>.');
+				}
+				const isResume = options.resume === true;
+				const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
+				const result = await smokeRemoteBuildHost({
+					host: options.buildHost,
+					factoryName: name,
+					outDir: options.out ?? process.cwd(),
+					expectedCommit: options.commit,
+					planPath: options.plan,
+					findingsFile: options.findingsFile,
+					baseDir: options.base,
+					trackerItem: options.trackerItem,
+					resume: isResume,
+					inputs: runInputs(inputOptions),
+					cwd: process.cwd()
+				});
+				if (!result.ok) process.exitCode = 1;
+				console.log(JSON.stringify(result, null, 2));
+				return;
+			}
 			if (!options.out) {
 				throw new ExpectedCliError("required option '--out <dir>' not specified");
 			}
@@ -145,6 +173,7 @@ export function registerFactoryRun(build: Command): void {
 					stepsDir: options.steps,
 					findingsFile: options.findingsFile,
 					baseDir: options.base,
+					trackerItem: options.trackerItem,
 					resume: isResume,
 					resumeFrom: isResume ? options.from : undefined,
 					budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,

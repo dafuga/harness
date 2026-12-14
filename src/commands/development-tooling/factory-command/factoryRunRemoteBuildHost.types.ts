@@ -52,6 +52,7 @@ export interface RemoteBuildHostRunOptions {
 	stepsDir?: string;
 	findingsFile?: string;
 	baseDir?: string;
+	trackerItem?: string;
 	resume?: boolean;
 	resumeFrom?: string;
 	budgetUsd?: number;
@@ -68,6 +69,23 @@ export interface RemoteBuildHostRunOptions {
 	poolStateDir?: string;
 	retryDelaysMs?: readonly number[];
 	sleep?: (ms: number) => Promise<void>;
+}
+
+export interface RemoteBuildHostSmokeResult {
+	ok: boolean;
+	host: string;
+	ranOn: string;
+	commit: string;
+	cliEntry: string;
+	cliEntryOk: boolean;
+	isTesterHost: boolean;
+	agySignedIn: boolean;
+	trackerItem?: string;
+	trackerItemOk: boolean;
+	factorySpecOk: boolean;
+	stagedFiles: number;
+	load1: number;
+	modelCalls: 0;
 }
 
 export type RemoteBuildHostReceipt = FactoryRunReceipt & {

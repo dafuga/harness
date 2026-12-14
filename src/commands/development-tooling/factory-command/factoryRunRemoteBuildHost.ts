@@ -28,6 +28,7 @@ import {
 	buildSafeRemoteBuildCleanupCmd,
 	buildSafeRemoteBuildRsyncArgv,
 	parseRemoteBuildProbeOutput,
+	REMOTE_BUILD_CLI_ENTRY,
 	REMOTE_BUILD_DEFAULT_REPO_DIR,
 	REMOTE_BUILD_LOAD_LIMIT,
 	REMOTE_BUILD_STAGE_ROOT,
@@ -39,7 +40,8 @@ import type {
 	RemoteBuildHostProbeOptions,
 	RemoteBuildHostProbeResult,
 	RemoteBuildHostReceipt,
-	RemoteBuildHostRunOptions
+	RemoteBuildHostRunOptions,
+	RemoteBuildHostSmokeResult
 } from './factoryRunRemoteBuildHost.types';
 import { acquireTestHostSlot } from './factoryRunTestHostPool';
 import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
@@ -229,9 +231,12 @@ function buildRemoteRunFactoryCmd(
 	const remoteOut = staged.hasPriorResume
 		? `"$HOME/${remoteRunDir}/prior-work"`
 		: `"$HOME/${remoteRunDir}/out"`;
+	const trackerItemId =
+		options.trackerItem?.trim() ||
+		(typeof options.inputs?.trackerItem === 'string' ? options.inputs.trackerItem.trim() : '');
 	const args = [
 		'bun',
-		'src/cli.ts',
+		quoted(REMOTE_BUILD_CLI_ENTRY),
 		'build',
 		'run-factory',
 		quoted(options.factoryName),
@@ -245,6 +250,7 @@ function buildRemoteRunFactoryCmd(
 	if (options.flow) args.push('--flow', quoted(options.flow));
 	if (options.planPath) args.push('--plan', quoted(options.planPath));
 	if (options.stepsDir) args.push('--steps', quoted(options.stepsDir));
+	if (trackerItemId) args.push('--tracker-item', quoted(trackerItemId));
 	if (options.resume) args.push('--resume');
 	if (options.resumeFrom) args.push('--from', quoted(options.resumeFrom));
 	if (options.budgetUsd !== undefined) args.push('--budget-usd', String(options.budgetUsd));
@@ -252,6 +258,15 @@ function buildRemoteRunFactoryCmd(
 	if (staged.findingsBase)
 		args.push('--findings-file', `"$HOME/${remoteRunDir}/in/${staged.findingsBase}"`);
 	if (staged.hasBaseDir) args.push('--base', `"$HOME/${remoteRunDir}/in/base"`);
+	const localRootAbs = resolve(options.cwd ?? process.cwd());
+	const localOutAbs = resolve(options.outDir);
+	const translatePriorLines = staged.hasPriorResume
+		? [
+				`mkdir -p "$HOME/${remoteRunDir}/prior-work"`,
+				`cp -R "$HOME/${remoteRunDir}/in/prior/." "$HOME/${remoteRunDir}/prior-work/"`,
+				`bun -e 'import { existsSync, readFileSync, writeFileSync } from "node:fs"; const [dir, localOut, localRoot, remOut, remRoot] = process.argv.slice(1); for (const f of ["resume-state.json", "run-receipt.json"]) { const p = dir + "/" + f; if (!existsSync(p)) continue; const raw = readFileSync(p, "utf8"); const next = raw.split(localOut).join(remOut).split(localRoot).join(remRoot); if (next !== raw) writeFileSync(p, next, "utf8"); }' "$HOME/${remoteRunDir}/prior-work" ${quoted(localOutAbs)} ${quoted(localRootAbs)} "$HOME/${remoteRunDir}/prior-work" "$WORK_REPO"`
+			]
+		: [];
 	const lines = [
 		'set -u',
 		...buildRemoteHostIdentityGuardLines(options.host),
@@ -275,15 +290,11 @@ function buildRemoteRunFactoryCmd(
 		'remote_head=$(git -C "$WORK_REPO" rev-parse HEAD 2>/dev/null || true)',
 		`[ "$remote_head" = ${quoted(expectedCommit)} ] || { echo "E_COMMIT_MISMATCH: expected=${expectedCommit} remote=$remote_head" >&2; exit 2; }`,
 		'[ -z "$(git -C "$WORK_REPO" --no-optional-locks status --porcelain 2>/dev/null)" ] || { echo "E_REMOTE_REPO_DIRTY: $WORK_REPO has uncommitted changes" >&2; exit 3; }',
+		`[ -f "$WORK_REPO/${REMOTE_BUILD_CLI_ENTRY}" ] || { echo "E_CLI_ENTRY_MISSING: $WORK_REPO/${REMOTE_BUILD_CLI_ENTRY} not found" >&2; exit 5; }`,
 		`printf "%s\\n" "$actual_host" > "$HOME/${remoteRunDir}/out/.ran-on"`,
 		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
 		'cd "$WORK_REPO"',
-		...(staged.hasPriorResume
-			? [
-					`mkdir -p "$HOME/${remoteRunDir}/prior-work"`,
-					`cp -R "$HOME/${remoteRunDir}/in/prior/." "$HOME/${remoteRunDir}/prior-work/"`
-				]
-			: []),
+		...translatePriorLines,
 		'rc=0',
 		'set -m',
 		`${args.join(' ')} &`,
@@ -580,5 +591,149 @@ export async function runFactoryOnBuildHost(
 	} finally {
 		for (const sig of signals) process.off(sig, onSignal);
 		options.signal?.removeEventListener('abort', onSignal);
+	}
+}
+
+/**
+ * End-to-end remote smoke check with ZERO model calls: verifies host identity (exit 97),
+ * exact commit, clean repo, CLI entry file loads, isUiPartTesterHost() is true on MB2
+ * (no self-lease), agy sign-in status, staged inputs, factory spec, and optional tracker item.
+ */
+export async function smokeRemoteBuildHost(
+	options: Omit<RemoteBuildHostRunOptions, 'model'> & { model?: string }
+): Promise<RemoteBuildHostSmokeResult> {
+	const env = options.env ?? process.env;
+	const host = assertSafeRemoteBuildHost(options.host, env);
+	const runId = requireHostWorkLeaseRunId(env);
+	const cwd = options.cwd ?? process.cwd();
+	const exec = options.exec ?? defaultExec();
+	const remoteRepoDir = assertSafeRemoteBuildRepoDir(
+		options.remoteRepoDir ?? REMOTE_BUILD_DEFAULT_REPO_DIR
+	);
+	const expectedCommit = resolveExpectedRemoteCommit(cwd, options.expectedCommit);
+	const staged = stageRemoteBuildInputs({ ...options, model: options.model ?? 'gemini-4-hydrogen:medium' });
+	const remoteRunId = `build-${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}`;
+	const remoteRunFolder = assertSafeRemoteBuildRunFolder(`${REMOTE_BUILD_STAGE_ROOT}/${remoteRunId}`);
+	const trackerItemId =
+		options.trackerItem?.trim() ||
+		(typeof options.inputs?.trackerItem === 'string' ? options.inputs.trackerItem.trim() : '');
+	const planFile = options.planPath ?? `designs/factories/${options.factoryName}/factory.json`;
+	let createdRemote = false;
+	try {
+		const probe = await probeRemoteBuildHost(host, {
+			remoteRepoDir,
+			cwd,
+			env,
+			exec,
+			retryDelaysMs: options.retryDelaysMs,
+			sleep: options.sleep
+		});
+		if (probe.repoHead !== expectedCommit) {
+			throw Object.assign(
+				new Error(`E_COMMIT_MISMATCH: ${host} repoHead=${probe.repoHead} != expected=${expectedCommit}`),
+				{ code: 'E_COMMIT_MISMATCH' }
+			);
+		}
+		if (!probe.repoClean) {
+			throw Object.assign(
+				new Error(`E_REMOTE_REPO_DIRTY: ${host} ${remoteRepoDir} has uncommitted changes`),
+				{ code: 'E_REMOTE_REPO_DIRTY' }
+			);
+		}
+		const mkdirCmd = `/bin/bash -c ${quoted(
+			[
+				...buildRemoteHostIdentityGuardLines(host),
+				`mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}" && mkdir "$HOME/${remoteRunFolder}" && mkdir "$HOME/${remoteRunFolder}/in"`
+			].join('\n')
+		)}`;
+		const mkRes = await runUnderLease(buildHostWorkSshArgv(host, mkdirCmd), { cwd, runId, exec });
+		if (mkRes.code !== 0) throw new Error(`Smoke mkdir failed on ${host}: ${mkRes.stderr.trim()}`);
+		createdRemote = true;
+		const pushRes = await runUnderLease(
+			buildSafeRemoteBuildRsyncArgv(host, staged.localStage + sep, `${host}:${remoteRunFolder}/in/`),
+			{ cwd, runId, exec }
+		);
+		if (pushRes.code !== 0) throw new Error(`Smoke stage copy failed on ${host}: ${pushRes.stderr.trim()}`);
+
+		const smokeLines = [
+			'set -u',
+			...buildRemoteHostIdentityGuardLines(host),
+			`WORK_REPO="$HOME/${remoteRepoDir}"`,
+			'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
+			'cd "$WORK_REPO"',
+			'cli_ok=0',
+			`if [ -f ${quoted(REMOTE_BUILD_CLI_ENTRY)} ] && bun ${quoted(REMOTE_BUILD_CLI_ENTRY)} build run-factory --help >/dev/null 2>&1; then cli_ok=1; fi`,
+			'tester_ok=0',
+			'if bun -e "import { isUiPartTesterHost } from \'./src/commands/development-tooling/factory-command/factoryRunUiPartHost\'; process.exit(isUiPartTesterHost() ? 0 : 1)" >/dev/null 2>&1; then tester_ok=1; fi',
+			`spec_ok=0; if [ -f ${quoted(planFile)} ]; then spec_ok=1; fi`,
+			'manifest_ok=0',
+			`if [ -f "$HOME/${remoteRunFolder}/in/stage-manifest.json" ]; then manifest_ok=1; fi`,
+			...(trackerItemId
+				? [
+						'tracker_ok=0',
+						`if tracker show ${quoted(trackerItemId)} >/dev/null 2>&1; then tracker_ok=1; fi`
+					]
+				: ['tracker_ok=1']),
+			'printf "RAN_ON=%s\\nCLI_OK=%s\\nTESTER_OK=%s\\nSPEC_OK=%s\\nMANIFEST_OK=%s\\nTRACKER_OK=%s\\n" "$actual_host" "$cli_ok" "$tester_ok" "$spec_ok" "$manifest_ok" "$tracker_ok"'
+		];
+		const smokeRes = await runUnderLease(
+			buildHostWorkSshArgv(host, `/bin/bash -c ${quoted(smokeLines.join('\n'))}`),
+			{ cwd, runId, exec, timeoutMs: 60_000 }
+		);
+		if (smokeRes.code !== 0) {
+			throw Object.assign(
+				new Error(`Smoke check failed on ${host} (exit ${smokeRes.code}): ${smokeRes.stderr.trim()}`),
+				{ code: smokeRes.code === 97 ? 'E_WRONG_REMOTE_HOST' : 'E_SMOKE_FAILED', exitCode: smokeRes.code }
+			);
+		}
+		const kv = new Map<string, string>();
+		for (const line of smokeRes.stdout.toString('utf8').split(/\r?\n/)) {
+			const idx = line.indexOf('=');
+			if (idx > 0) kv.set(line.slice(0, idx).trim(), line.slice(idx + 1).trim());
+		}
+		const ranOn = kv.get('RAN_ON') ?? '';
+		if (ranOn !== host) {
+			throw Object.assign(new Error(`E_WRONG_REMOTE_HOST: smoke ran on "${ranOn}" instead of "${host}"`), {
+				code: 'E_WRONG_REMOTE_HOST',
+				exitCode: 97
+			});
+		}
+		const cliEntryOk = kv.get('CLI_OK') === '1';
+		const isTesterHost = kv.get('TESTER_OK') === '1';
+		const factorySpecOk = kv.get('SPEC_OK') === '1';
+		const manifestOk = kv.get('MANIFEST_OK') === '1';
+		const trackerItemOk = kv.get('TRACKER_OK') === '1';
+		return {
+			ok:
+				cliEntryOk &&
+				isTesterHost &&
+				probe.agySignedIn &&
+				probe.loadBelow15 &&
+				factorySpecOk &&
+				manifestOk &&
+				trackerItemOk,
+			host,
+			ranOn,
+			commit: expectedCommit,
+			cliEntry: REMOTE_BUILD_CLI_ENTRY,
+			cliEntryOk,
+			isTesterHost,
+			agySignedIn: probe.agySignedIn,
+			...(trackerItemId ? { trackerItem: trackerItemId } : {}),
+			trackerItemOk,
+			factorySpecOk,
+			stagedFiles: staged.manifestFiles.length,
+			load1: probe.load1,
+			modelCalls: 0
+		};
+	} finally {
+		if (createdRemote) {
+			const cleanupArgv = buildHostWorkSshArgv(
+				host,
+				`/bin/bash -c ${quoted([...buildRemoteHostIdentityGuardLines(host), buildSafeRemoteBuildCleanupCmd(remoteRunFolder)].join('\n'))}`
+			);
+			await runUnderLease(cleanupArgv, { cwd, runId, exec, retryDelaysMs: [] }).catch(() => undefined);
+		}
+		rmSync(staged.localStage, { recursive: true, force: true });
 	}
 }

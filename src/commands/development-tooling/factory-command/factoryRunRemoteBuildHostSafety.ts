@@ -8,6 +8,7 @@ import type { RemoteBuildHostProbeResult } from './factoryRunRemoteBuildHost.typ
 
 export const REMOTE_BUILD_STAGE_ROOT = '.cache/harness-remote-builds';
 export const REMOTE_BUILD_DEFAULT_REPO_DIR = '.cache/harness-remote-builds/repo';
+export const REMOTE_BUILD_CLI_ENTRY = 'src/cli/index.ts';
 export const REMOTE_BUILD_RELEASED_REF = 'refs/heads/slot-fix/combined-4';
 export const REMOTE_BUILD_LOAD_LIMIT = 15;
 
@@ -227,7 +228,8 @@ export function buildRemoteBuildProbeScript(
 		'if [ -d "$slot_dir" ]; then slot_exists=1; slot_entries=$(ls -1A "$slot_dir" 2>/dev/null | wc -l | tr -d " "); fi',
 		`repo_head=$(git -C "$HOME/${repo}" rev-parse HEAD 2>/dev/null || echo missing)`,
 		`repo_clean=0; if [ "$repo_head" != "missing" ] && [ -z "$(git -C "$HOME/${repo}" --no-optional-locks status --porcelain 2>/dev/null)" ]; then repo_clean=1; fi`,
-		'printf "RAN_ON=%s\\nAGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\nREPO_CLEAN=%s\\n" "$actual_host" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head" "$repo_clean"'
+		`cli_entry_ok=0; if [ -f "$HOME/${repo}/${REMOTE_BUILD_CLI_ENTRY}" ]; then cli_entry_ok=1; fi`,
+		'printf "RAN_ON=%s\\nAGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\nREPO_CLEAN=%s\\nCLI_ENTRY_OK=%s\\n" "$actual_host" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head" "$repo_clean" "$cli_entry_ok"'
 	].join('\n');
 	return `/bin/bash -c ${quoted(script)}`;
 }

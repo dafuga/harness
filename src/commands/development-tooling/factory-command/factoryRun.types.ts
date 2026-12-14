@@ -362,5 +362,6 @@ export interface FactoryRunCliOptions extends Pick<
 	commit?: string;
 	dryRun?: boolean;
 	probe?: boolean;
+	smoke?: boolean;
 	json?: boolean;
 }

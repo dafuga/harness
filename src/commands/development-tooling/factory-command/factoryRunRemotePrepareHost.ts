@@ -12,6 +12,7 @@ import {
 	buildHostWorkSshArgv,
 	buildRemoteHostIdentityGuardLines,
 	buildSafeRemoteBuildRsyncArgv,
+	REMOTE_BUILD_CLI_ENTRY,
 	REMOTE_BUILD_DEFAULT_REPO_DIR,
 	REMOTE_BUILD_STAGE_ROOT,
 	requireHostWorkLeaseRunId
@@ -144,6 +145,7 @@ export function buildPrepareApplyScript(options: {
 		`git -C "$REPO_DIR" checkout --force --detach ${quoted(commit)}`,
 		'got_head=$(git -C "$REPO_DIR" rev-parse HEAD)',
 		`[ "$got_head" = ${quoted(commit)} ] || { echo "E_COMMIT_MISMATCH: expected=${commit} got=$got_head" >&2; exit 2; }`,
+		`[ -f "$REPO_DIR/${REMOTE_BUILD_CLI_ENTRY}" ] || { echo "E_CLI_ENTRY_MISSING: $REPO_DIR/${REMOTE_BUILD_CLI_ENTRY} not found" >&2; exit 5; }`,
 		'now_iso=$(date -u +"%Y-%m-%dT%H:%M:%SZ")',
 		'printf "{\\"createdBy\\":\\"--prepare-host\\",\\"commit\\":\\"%s\\",\\"updatedAt\\":\\"%s\\"}\\n" "$got_head" "$now_iso" > "$MARKER"',
 		...(skipInstall ? [] : ['cd "$REPO_DIR" && bun install --frozen-lockfile']),
