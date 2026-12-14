@@ -357,5 +357,35 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			}
 		];
 		expect(slotMapIssues(partsMaps, design, partsBadPopulatedStates).join('\n')).toContain('at least one existing preview image');
+
+		const badAskOptions = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'packages/reports/src/built/components/AskAnswerForm.svelte': {
+						question: 'Approve?',
+						options: [{ id: 'ask-1', options: [{ label: 'Approve plan' }, { label: 'Ask for changes' }] }],
+						confirm: 'deploy'
+					}
+				}
+			}
+		];
+		expect(slotMapIssues([], design, badAskOptions).join('\n')).toContain('prop "options"[0] must have a non-empty string "label"');
+		const goodAskOptions = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'packages/reports/src/built/components/AskAnswerForm.svelte': {
+						question: 'Approve?',
+						options: [
+							{ label: 'Approve plan', effect: 'Continues build', recommended: true },
+							{ label: 'Ask for changes', effect: 'Sends back' }
+						],
+						confirm: 'deploy'
+					}
+				}
+			}
+		];
+		expect(slotMapIssues([], design, goodAskOptions)).toEqual([]);
 	});
 });

@@ -551,8 +551,8 @@ export function deriveComponentSlotMaps(
 			component: comp,
 			containerSelector: 'main',
 			slots: [
-				{ selector: 'main h1', kind: 'title', label: 'Dark #0d1a26 page heading (no eyebrow/intro)', source: 'title' },
-				{ selector: 'section.card', kind: 'meta', label: 'One state = one card (Loading... only when !hasData, no chip)', source: 'status' },
+				{ selector: 'main h1', kind: 'title', label: 'Dark #0d1a26 heading ONLY when !hasData (with data render children only)', source: 'title' },
+				{ selector: 'section.card', kind: 'meta', label: 'One card when !hasData; offline+hasData = children + thin line, no card', source: 'status' },
 				{ selector: 'section.card p', kind: 'body', label: 'Plain-word error/offline text (no status codes or URLs)', source: 'errorMessage', optional: true },
 				{ selector: 'button.btn-retry', kind: 'button', label: 'Try again / Trying... (1 call even on double click)', source: 'fixed:Try again' }
 			]
@@ -790,6 +790,28 @@ export function slotMapIssues(
 			issues.push(
 				'Populated fixtureProps must include at least one existing preview image (e.g. /part-previews/sample-page-thumb.webp) when the plan has a preview slot'
 			);
+		}
+	}
+	if (states?.length) {
+		for (const st of states) {
+			if (st.notApplicable || !st.fixtureProps) continue;
+			for (const [comp, props] of Object.entries(st.fixtureProps)) {
+				if (!props || typeof props !== 'object') continue;
+				const opts = (props as Record<string, unknown>).options;
+				if (!Array.isArray(opts) || opts.length === 0) continue;
+				opts.forEach((entry, idx) => {
+					const obj = entry && typeof entry === 'object' ? (entry as Record<string, unknown>) : null;
+					const hasLabel =
+						obj &&
+						((typeof obj.label === 'string' && obj.label.trim().length > 0) ||
+							(typeof obj.text === 'string' && obj.text.trim().length > 0));
+					if (!hasLabel) {
+						issues.push(
+							`State "${st.name}" component "${comp}" prop "options"[${idx}] must have a non-empty string "label" (found unlabelled or nested record)`
+						);
+					}
+				});
+			}
 		}
 	}
 	return [...new Set(issues)];

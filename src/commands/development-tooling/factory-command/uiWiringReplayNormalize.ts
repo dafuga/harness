@@ -396,25 +396,25 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			{
 				name: 'populated',
 				when: 'Route data is ready (status="ready", hasData=true)',
-				shows: 'Dark #0d1a26 PageHeading title stays visible at top (no eyebrow/intro) and route children content renders normally',
+				shows: 'Renders ONLY the route children (NO frame heading; child page owns its PageHeading)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'ready', hasData: true, errorMessage: null, retrying: false } }
 			},
 			{
 				name: 'loading',
 				when: 'Initial load with no data yet (status="loading", hasData=false)',
-				shows: 'Dark PageHeading title and one single loading card showing only "Loading..." with skeleton (no chip, no builder copy)',
+				shows: 'Dark #0d1a26 frame heading (only when !hasData) and one loading card showing only "Loading..." with skeleton (no chip)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'loading', hasData: false, errorMessage: null, retrying: false } }
 			},
 			{
 				name: 'refreshing',
 				when: 'Background refresh while previous data is already on screen (status="loading", hasData=true)',
-				shows: 'Dark PageHeading title and existing route content stay visible without wiping to a full-page loading card',
+				shows: 'Renders ONLY the existing route children (NO frame heading, no loading card)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'loading', hasData: true, errorMessage: null, retrying: false } }
 			},
 			{
 				name: 'error',
 				when: 'Initial load failed (status="error", hasData=false); user double-clicks Try again',
-				shows: 'Dark PageHeading title and one error card: "We could not load this page." (no status codes/URLs) + "Try again" button making 1 onRetry call even on double click',
+				shows: 'Dark #0d1a26 frame heading (!hasData) and one error card: "We could not load this page." (no status codes/URLs) + "Try again" button (1 onRetry call even on double click)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'error', hasData: false, errorMessage: 'We could not load this page.', retrying: false } },
 				reach: {
 					clicks: [{ selector: 'button.btn-retry', doubleClick: true }],
@@ -425,7 +425,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			{
 				name: 'offline',
 				when: 'Device is offline (status="offline", hasData=false); user clicks Try again',
-				shows: 'Dark PageHeading title and one offline card: "You are offline. Pages you already opened stay readable." + "Try again" button (1 onRetry call)',
+				shows: 'Dark #0d1a26 frame heading (!hasData) and one offline card: "You are offline. Pages you already opened stay readable." + "Try again" (with hasData=true: children stay + one thin line, no card, no heading)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'offline', hasData: false, errorMessage: null, retrying: false } },
 				reach: {
 					clicks: [{ selector: 'button.btn-retry' }],
@@ -435,8 +435,8 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			},
 			{
 				name: 'disabled',
-				when: 'Retry request is in flight (status="error", retrying=true)',
-				shows: 'Dark PageHeading title and one error card: "We could not load this page." with disabled "Trying..." button (aria-disabled="true")',
+				when: 'Retry request is in flight (status="error", hasData=false, retrying=true)',
+				shows: 'Dark #0d1a26 frame heading (!hasData) and one error card: "We could not load this page." with disabled "Trying..." button (aria-disabled="true")',
 				fixtureProps: { [comp]: { title: 'Home', status: 'error', hasData: false, errorMessage: 'We could not load this page.', retrying: true } }
 			},
 			{ name: 'empty', notApplicable: 'Empty collection/null-record state is owned by the child page rendered inside HubPageStateFrame' },
@@ -582,6 +582,23 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 							[pageComp]: { ...next.fixtureProps[pageComp], part: updatedPart }
 						}
 					};
+				}
+			}
+			if (/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(plan.target) && !st.notApplicable && next.fixtureProps) {
+				const formKey = 'packages/reports/src/built/components/AskAnswerForm.svelte';
+				const formProps = next.fixtureProps[formKey];
+				if (formProps && Array.isArray(formProps.options) && formProps.options.length === 1) {
+					const first = formProps.options[0] as Record<string, unknown> | undefined;
+					if (first && typeof first === 'object' && Array.isArray(first.options) && first.options.length > 0) {
+						changed = true;
+						next = {
+							...next,
+							fixtureProps: {
+								...next.fixtureProps,
+								[formKey]: { ...formProps, options: first.options }
+							}
+						};
+					}
 				}
 			}
 			if (plan.target === 'HubVaultPage' && st.name === 'pending approval') {
