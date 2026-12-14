@@ -4,10 +4,13 @@ import { classifyDuplicateAlias } from '../src/commands/development-tooling/fact
 describe('state judge identical-state classification symmetry', () => {
 	it('classifies populated == escapeCloses as expected-same regardless of state order', () => {
 		const states = [
-			{ name: 'populated', fixtureProps: { open: true } },
+			{
+				name: 'populated',
+				fixtureProps: { 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte': { open: true } }
+			},
 			{
 				name: 'escapeCloses',
-				fixtureProps: { open: true },
+				fixtureProps: { 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte': { open: true } },
 				reach: { clicks: [], action: { prop: 'onClose', outcome: 'resolves' as const } }
 			}
 		];
