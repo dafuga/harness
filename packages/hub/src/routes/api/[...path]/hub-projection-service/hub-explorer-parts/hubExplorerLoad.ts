@@ -22,6 +22,7 @@ const namedField = z.object({ name: z.string(), type: z.string() }).passthrough(
 const factoryStepSchema = z
 	.object({
 		id: z.string(),
+		name: z.string().optional(),
 		summary: z.string().optional().default(''),
 		kind: z.string().optional().default(''),
 		inputs: z.array(z.string()).optional().default([]),
@@ -36,6 +37,7 @@ const factoryDocSchema = z
 	.object({
 		name: z.string(),
 		summary: z.string().optional().default(''),
+		context: z.object({ environment: z.string().optional() }).passthrough().optional(),
 		steps: z.array(factoryStepSchema).optional().default([]),
 		interface: z
 			.object({
@@ -84,7 +86,8 @@ const buildRegistrySchema = z
 /** Load the full parts projection for one project at the context's pinned commit. */
 export async function hubExplorerParts(
 	context: HubSourceContext,
-	projectId: string
+	projectId: string,
+	projectName?: string
 ): Promise<ExplorerPartsData> {
 	const catalog = await hubCatalog(context);
 	const [scenarios, factories, parts] = await Promise.all([
@@ -103,7 +106,8 @@ export async function hubExplorerParts(
 			parts
 		},
 		projectId,
-		context.commit
+		context.commit,
+		projectName ?? context.repository.name
 	);
 }
 
@@ -112,9 +116,10 @@ export async function hubExplorerPart(
 	context: HubSourceContext,
 	projectId: string,
 	kind: ExplorerPartKind,
-	partId: string
+	partId: string,
+	projectName?: string
 ): Promise<ExplorerPartDetail> {
-	return findExplorerPart(await hubExplorerParts(context, projectId), kind, partId);
+	return findExplorerPart(await hubExplorerParts(context, projectId, projectName), kind, partId);
 }
 
 async function loadScenarios(context: HubSourceContext): Promise<ScenarioManifest[]> {
@@ -159,12 +164,17 @@ async function factorySourceOf(
 		return null;
 	}
 	if (parsed.name !== folder) return null;
+	const envMode = parsed.context?.environment?.trim().toLowerCase();
+	const mode: 'mock' | 'live' | null =
+		envMode === 'live' ? 'live' : envMode === 'mock' ? 'mock' : null;
 	return {
 		name: parsed.name,
 		summary: parsed.summary,
 		approved: paths.has(`designs/factories/${folder}/approved.json`),
+		mode,
 		steps: parsed.steps.map((step) => ({
 			id: step.id,
+			name: step.name ?? null,
 			summary: step.summary,
 			kind: step.kind,
 			inputs: [...step.inputs],

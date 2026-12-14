@@ -93,7 +93,9 @@ export class HubProjectionService {
 	}
 	/** Project parts at one pinned commit; load() enforces per-project membership. */
 	async explorerParts(actor: Actor, projectId: string, commit: string) {
-		return hubExplorerParts(await this.load(actor, projectId, commit), projectId);
+		const project = await this.context.api.getProject(actor, projectId);
+		const context = await hubSource({ ...this.context, actor, project, ref: commit });
+		return hubExplorerParts(context, projectId, project.name);
 	}
 	async explorerPart(
 		actor: Actor,
@@ -102,7 +104,9 @@ export class HubProjectionService {
 		kind: ExplorerPartKind,
 		partId: string
 	) {
-		return hubExplorerPart(await this.load(actor, projectId, commit), projectId, kind, partId);
+		const project = await this.context.api.getProject(actor, projectId);
+		const context = await hubSource({ ...this.context, actor, project, ref: commit });
+		return hubExplorerPart(context, projectId, kind, partId, project.name);
 	}
 	proofCatalog(actor: Actor, projectId: string, query: ProofQuery): Promise<ExplorerProofCatalog> {
 		return this.proofs.catalog(actor, projectId, query);

@@ -75,12 +75,17 @@ test('component detail carries contract, usage, ownership and screenshot metadat
 	expect(detail.screenshots.recorded?.viewport).toBe('tablet');
 });
 
-test('factory detail carries steps, consumers, tests, mock mode and last run', () => {
+test('factory detail carries steps, consumers, tests, mock mode, mode and projectName', () => {
 	const detail = findExplorerPart(data, 'factories', 'HomeFactory');
 	if (!('steps' in detail)) throw new Error('factory detail expected');
+	expect(detail.projectName).toBe(data.projectId);
+	expect(detail.mode).toBe('mock');
 	expect(detail.steps).toEqual([
 		expect.objectContaining({
 			id: 'load-value',
+			name: null,
+			inputs: ['hubHome'],
+			outputs: ['value'],
 			apiRequest: 'GET /api/hub-home',
 			mockMode: 'local-fake',
 			placement: 'server'
@@ -93,6 +98,10 @@ test('factory detail carries steps, consumers, tests, mock mode and last run', (
 		expect.objectContaining({ testId: 'home-load-value', scenarioId: 'home-factory-check' })
 	]);
 	expect(detail.lastRun).toEqual({ status: 'passed', steps: [{ id: 'load-value', passed: true }] });
+	expect(data.overview.projectName).toBe(data.projectId);
+	expect(data.pages[0]?.projectName).toBe(data.projectId);
+	expect(data.components[0]?.projectName).toBe(data.projectId);
+	expect(data.factories[0]?.projectName).toBe(data.projectId);
 });
 
 test('unknown, traversal and cross-kind ids are not found', () => {

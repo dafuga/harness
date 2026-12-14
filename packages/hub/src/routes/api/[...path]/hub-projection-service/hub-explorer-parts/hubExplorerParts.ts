@@ -39,22 +39,29 @@ import { baseFields, indexInventory, routeOf, type ExplorerIndexes } from './hub
 export function buildExplorerParts(
 	inventory: ExplorerInventory,
 	projectId: string,
-	commit: string
+	commit: string,
+	projectName?: string
 ): ExplorerPartsData {
+	const resolvedProjectName = projectName?.trim() || projectId;
 	const ix = indexInventory(inventory);
 	const listedPages = inventory.listed.filter((item) => item.category === 'pages');
 	const listedComponents = inventory.listed.filter((item) => item.category === 'components');
 	const changedParts = inventory.listed
 		.filter((item) => item.changed)
-		.map((item) => ({
-			id: item.id,
-			title: item.title,
-			kind: item.kind,
-			category: item.category
-		}));
+		.map((item) => {
+			const preview = resolveStaticPartPreview(item, ix.units.get(item.id)?.preview ?? null);
+			return {
+				id: item.id,
+				title: item.title,
+				kind: item.kind,
+				category: item.category,
+				...(preview ? { preview } : {})
+			};
+		});
 	const overview: ExplorerOverview = {
 		schema: 1,
 		projectId,
+		projectName: resolvedProjectName,
 		commit,
 		status:
 			listedPages.length + listedComponents.length + inventory.factories.length ? 'ready' : 'empty',
@@ -68,20 +75,22 @@ export function buildExplorerParts(
 		},
 		changedParts
 	};
-	const factoryDetails = inventory.factories.map((factory) =>
-		factoryDetailOf(factory, ix, inventory)
-	);
+	const factoryDetails = inventory.factories.map((factory) => ({
+		...factoryDetailOf(factory, ix, inventory),
+		projectName: resolvedProjectName
+	}));
 	return {
 		schema: 1,
 		projectId,
+		projectName: resolvedProjectName,
 		commit,
 		overview,
-		pages: listedPages.map((item) => pageSummaryOf(item, ix)),
-		components: listedComponents.map((item) => componentSummaryOf(item, ix)),
+		pages: listedPages.map((item) => ({ ...pageSummaryOf(item, ix), projectName: resolvedProjectName })),
+		components: listedComponents.map((item) => ({ ...componentSummaryOf(item, ix), projectName: resolvedProjectName })),
 		factories: factoryDetails.map(factorySummaryOf),
 		details: {
-			pages: listedPages.map((item) => pageDetailOf(item, ix, inventory)),
-			components: listedComponents.map((item) => componentDetailOf(item, ix, inventory)),
+			pages: listedPages.map((item) => ({ ...pageDetailOf(item, ix, inventory), projectName: resolvedProjectName })),
+			components: listedComponents.map((item) => ({ ...componentDetailOf(item, ix, inventory), projectName: resolvedProjectName })),
 			factories: factoryDetails
 		}
 	};
@@ -124,6 +133,8 @@ function factorySummaryOf(detail: ExplorerFactoryDetail): ExplorerFactorySummary
 		id: detail.id,
 		name: detail.name,
 		summary: detail.summary,
+		...(detail.projectName ? { projectName: detail.projectName } : {}),
+		mode: detail.mode ?? null,
 		stepCount: detail.stepCount,
 		apiRequests: detail.apiRequests,
 		mockModes: detail.mockModes,
