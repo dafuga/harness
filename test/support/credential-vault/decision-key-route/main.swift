@@ -85,6 +85,19 @@ await check("a broker rolled back and upgraded again is enrolled again") {
     try await broker.decide()
     return broker.enrolments == 2 && broker.used == ["face-id", "face-id"]
 }
+await check("an unavailable private request proves no key after a conflict or retry") {
+    for status in [409, 404] {
+        var confirmed = false
+        let accepted = try await DecisionKeyRoute.perform(
+            isConfirmed: { false }, confirm: { confirmed = true },
+            enrol: { throw BrokerError.http(status) },
+            withDecisionKey: { false },
+            withSigningKey: { throw BrokerError.http(401) }
+        )
+        guard !accepted, !confirmed else { return false }
+    }
+    return true
+}
 await check("a conflicting key is not confirmed by a 409 alone") {
     let broker = Broker()
     broker.enrolFailure = BrokerError.http(409)
