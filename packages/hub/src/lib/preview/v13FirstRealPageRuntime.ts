@@ -2,11 +2,19 @@
 // Used directly by the generated preview wrapper AND proven by unit tests.
 import type { HomeOpenAsk, LinkedOpenAsks, LinkedSendResult } from './v13LinkedReadsAdapter';
 import type { SessionReadOutcome } from './v13LinkedSession';
+import {
+	checkConfirmAuthorization,
+	CONFIRM_TOKEN_TTL_MS,
+	issueConfirmToken,
+	isValidConfirmToken,
+	type ConfirmApprovalToken,
+	type SensitiveConfirmKind
+} from './v13ConfirmToken';
 
+export { CONFIRM_TOKEN_TTL_MS, issueConfirmToken, isValidConfirmToken, type ConfirmApprovalToken, type SensitiveConfirmKind };
 export const FIRST_REAL_LIVE_PAGES: ReadonlySet<string> = new Set(['NeedsYouList', 'NeedsYouAnswer']);
 /** Flip to true once the Mac app enforces confirmed on typed answers for confirm questions. */
 export const typedAnswersForConfirm = false;
-
 export const CONFIRM_TYPED_BLOCKED_MESSAGE = 'Please answer this one on your Mac or phone';
 
 export function shouldShowConfirmTypedNotice(
@@ -105,6 +113,7 @@ export interface AnswerSubmitOutcome {
 	message: string;
 	keepDraft: boolean;
 	pending: PendingAnswerState;
+	confirmToken: null;
 }
 
 function extractAnswerFields(payload: AnswerSubmitPayload | null | undefined) {
@@ -139,14 +148,17 @@ export async function submitFirstRealPageAnswer(input: {
 	payload: AnswerSubmitPayload | null | undefined;
 	linked: Pick<LinkedSessionReader, 'sendAnswer'> | null | undefined;
 	pending: PendingAnswerState;
+	confirmToken?: ConfirmApprovalToken | null;
+	now?: number;
 	allowTypedForConfirm?: boolean;
 }): Promise<AnswerSubmitOutcome> {
 	if (!input.linked) {
-		return { ok: false, status: 'not-sent', message: 'Not connected here yet', keepDraft: true, pending: input.pending };
+		return { ok: false, status: 'not-sent', message: 'Not connected here yet', keepDraft: true, pending: input.pending, confirmToken: null };
 	}
 	const { optionIndex, freeText, confirmed } = extractAnswerFields(input.payload);
 	const { isTyped, effectiveOptionIndex, effectiveFreeText } = classifyTypedAnswer(input.ask, optionIndex, freeText);
-	const needsConfirm = Boolean(input.ask?.confirm);
+	const confirmKind = input.ask?.confirm as SensitiveConfirmKind | undefined;
+	const needsConfirm = Boolean(confirmKind);
 	const allowTyped = input.allowTypedForConfirm ?? typedAnswersForConfirm;
 	if (needsConfirm && isTyped && !allowTyped) {
 		return {
@@ -154,16 +166,29 @@ export async function submitFirstRealPageAnswer(input: {
 			status: 'confirm-required',
 			message: CONFIRM_TYPED_BLOCKED_MESSAGE,
 			keepDraft: true,
-			pending: input.pending
+			pending: input.pending,
+			confirmToken: null
 		};
 	}
-	if (needsConfirm && !confirmed) {
+	if (
+		!checkConfirmAuthorization({
+			confirmKind,
+			confirmed,
+			isTyped,
+			allowTyped,
+			itemId: String(input.ask?.itemId ?? ''),
+			optionIndex: effectiveOptionIndex,
+			token: input.confirmToken,
+			now: input.now
+		})
+	) {
 		return {
 			ok: false,
 			status: 'confirm-required',
 			message: 'This one needs a second confirmation. Please confirm before sending.',
 			keepDraft: true,
-			pending: input.pending
+			pending: input.pending,
+			confirmToken: null
 		};
 	}
 	const ansKey = `${String(input.ask?.itemId ?? input.itemIdFallback ?? '')}:${effectiveOptionIndex ?? effectiveFreeText ?? ''}`;
@@ -175,7 +200,7 @@ export async function submitFirstRealPageAnswer(input: {
 		id: reuseId
 	});
 	if (sendRes.ok) {
-		return { ok: true, status: 'sent', id: sendRes.id, message: sendRes.message, keepDraft: false, pending: { key: '', id: null } };
+		return { ok: true, status: 'sent', id: sendRes.id, message: sendRes.message, keepDraft: false, pending: { key: '', id: null }, confirmToken: null };
 	}
 	return {
 		ok: false,
@@ -183,6 +208,7 @@ export async function submitFirstRealPageAnswer(input: {
 		id: sendRes.id,
 		message: sendRes.message,
 		keepDraft: true,
-		pending: { key: ansKey, id: sendRes.id ?? reuseId ?? null }
+		pending: { key: ansKey, id: sendRes.id ?? reuseId ?? null },
+		confirmToken: null
 	};
 }

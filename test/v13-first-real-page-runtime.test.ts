@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { createLinkedReadsSession, type LinkedBatchClient } from '../packages/hub/src/lib/preview/v13LinkedSession';
 import {
 	CONFIRM_TYPED_BLOCKED_MESSAGE,
+	issueConfirmToken,
 	readFirstRealPageLive,
 	resolvePreviewDataMode,
 	shouldShowConfirmTypedNotice,
@@ -85,12 +86,13 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 		expect(falseFlag.status).toBe('confirm-required');
 		expect(sentPayloads).toHaveLength(0);
 
-		// Exact accepted NeedsYouAnswer (100240) payload for a tapped option: { itemId, option: 0, confirmed: true }
+		// Exact accepted NeedsYouAnswer (100240) payload for a tapped option: { itemId, option: 0, confirmed: true } + fresh single-use confirmToken
 		const confirmed = await submitFirstRealPageAnswer({
 			ask: ASK_CONFIRM,
 			payload: { itemId: ASK_CONFIRM.itemId, option: 0, confirmed: true } as any,
 			linked: session,
-			pending
+			pending,
+			confirmToken: issueConfirmToken({ itemId: ASK_CONFIRM.itemId, confirm: 'deploy', optionIndex: 0 })
 		});
 		expect(confirmed.ok).toBe(true);
 		expect(confirmed.status).toBe('sent');
@@ -98,12 +100,13 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 		// Mac counts from 1 (options[option-1]): first option arrives as option:1 with its own label, not neighbour
 		expect(sentPayloads[0]).toMatchObject({ option: 1, text: 'Deploy now', confirmed: true });
 
-		// Option + matching label is still a tap (allowed); option + DIFFERENT text on confirm question is refused
+		// Option + matching label is still a tap (allowed with fresh token); option + DIFFERENT text on confirm question is refused
 		const withMatchingLabel = await submitFirstRealPageAnswer({
 			ask: ASK_CONFIRM,
 			payload: { option: 1, text: 'Hold release', confirmed: true },
 			linked: session,
-			pending
+			pending,
+			confirmToken: issueConfirmToken({ itemId: ASK_CONFIRM.itemId, confirm: 'deploy', optionIndex: 1 })
 		});
 		expect(withMatchingLabel.ok).toBe(true);
 		expect(sentPayloads[1]).toMatchObject({ option: 2, text: 'Hold release', confirmed: true });
