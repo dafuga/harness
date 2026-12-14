@@ -13,6 +13,7 @@ import { validateUiBuildRequestShape } from './factoryRunUiTargets';
 import { privacyIssuesInPlan } from './uiWiringPrivacyCheck';
 import type { PinPreflightParams, PinPreflightResult, PlanShape } from './uiWiringPinPreflight.types';
 import { synthesizeCanonicalSvelteBundle } from './uiWiringPinPreflightSynth';
+import { checkDemandedFixtureProps, checkMinimalSamplePreflight } from './uiWiringPinPreflightChecks';
 
 export type { PinPreflightResult } from './uiWiringPinPreflight.types';
 export { synthesizeCanonicalSvelteBundle } from './uiWiringPinPreflightSynth';
@@ -188,6 +189,8 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 		...validateApprovedPlanShape(plan, params),
 		...checkExistingTargetContracts(plan, params, reusedPaths),
 		...privacyIssuesInPlan(plan, { root: params.root }),
+		...checkDemandedFixtureProps(plan),
+		...checkMinimalSamplePreflight(plan, params, pinnedCatalogProps, reusedPaths),
 		...verifyUi(plan as Parameters<typeof verifyUi>[0], bundleJson, undefined, pinnedCatalogProps, reusedPaths),
 		...uiColorTokenIssues(params.root, bundleJson)
 	];

@@ -24,13 +24,25 @@ export type PlanState = {
 	reach?: unknown;
 };
 
+export type PlanContextProp = {
+	component: string;
+	prop: string;
+	reason?: string;
+};
+
 export type PlanShape = {
 	target: string;
 	kind?: 'page' | 'component';
 	issues: string[];
 	bindings: PlanBinding[];
+	contextProps?: PlanContextProp[];
 	states: PlanState[];
 	design?: Array<{ viewport: string; html: string; css?: string }>;
+};
+
+export type PinMinimalSample = {
+	files: Array<{ path: string; content: string }>;
+	reused?: string[];
 };
 
 export type PinPreflightParams = {
@@ -44,4 +56,6 @@ export type PinPreflightParams = {
 	workDir?: string;
 	reusedPaths?: ReadonlySet<string>;
 	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>;
+	minimalSample?: PinMinimalSample;
+	requireMinimalSample?: boolean;
 };

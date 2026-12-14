@@ -111,16 +111,16 @@ export const CHIEF_OF_STAFF_MINIMAL_SAMPLE = `<script lang="ts">
 		}
 	}
 </script>
-<section class="cos-widget" role="dialog" aria-label="Chief of Staff chat" tabindex="-1" onkeydown={handleKeydown}>
+<section class="cos-widget" role="dialog" aria-label="Chief of Staff chat" data-field="sampleMode" data-sample={sampleMode ? 'true' : undefined} tabindex="-1" onkeydown={handleKeydown}>
 	<header class="cos-widget-header" data-actor={session?.actor ?? ''}>
 		<h2>Chief of Staff</h2>
-		<span class="cos-widget-status">
+		<span class="cos-widget-status" data-field="computers">
 			<span class="cos-status-dot" class:online={!sampleMode && !loading && !loadError && Boolean(primaryComputer?.online)}></span>
 			{#if loading}Checking your computer...{:else if loadError}Connection unknown{:else if !primaryComputer}No computer linked{:else if sampleMode}Sample {' · '} {primaryComputer.name}{:else}{primaryComputer.name}{' · '}{primaryComputer.online ? 'linked' : 'offline'}{/if}
 		</span>
 		<button type="button" class="cos-close-btn" data-action="close" onclick={close}>×</button>
 	</header>
-	<div class="cos-messages" bind:this={listEl}>
+	<div class="cos-messages" data-field="messages" bind:this={listEl}>
 		{#if allMessages.length > 0}
 			<div class="cos-date-divider">{timeLabel(allMessages[0].time)}</div>
 			{#each allMessages as m (m.id)}
@@ -138,9 +138,9 @@ export const CHIEF_OF_STAFF_MINIMAL_SAMPLE = `<script lang="ts">
 		{/if}
 	</div>
 	{#if loading}
-		<div class="cos-status-banner" data-status="loading">Loading Chief of Staff…</div>
+		<div class="cos-status-banner" data-status="loading" data-field="loading">{loading ? 'Loading Chief of Staff…' : ''}</div>
 	{:else if loadError}
-		<div class="cos-status-banner" data-status="error">
+		<div class="cos-status-banner" data-status="error" data-field="loadError">
 			<span>{loadError}</span>
 			<button type="button" class="cos-retry-btn" data-action="onRetry" onclick={onRetry}>Try again</button>
 		</div>
@@ -151,10 +151,10 @@ export const CHIEF_OF_STAFF_MINIMAL_SAMPLE = `<script lang="ts">
 	{:else if sampleMode}
 		<div class="cos-status-banner" data-status="sample">Sample mode: nothing will be sent.</div>
 	{/if}
-	<form class="cos-composer" onsubmit={handleSend}>
-		<textarea class="cos-composer-input" data-field="draft" data-action="onDraftChange" value={draftText} oninput={handleInput} onkeydown={handleComposerKeydown} disabled={loading || sending} placeholder="Message Chief of Staff"></textarea>
-		<button type="submit" class="cos-send-btn" data-action="sendChiefMessage" disabled={!canSend}>Send</button>
-	</form>
+	<div class="cos-composer">
+		<textarea class="cos-composer-input" data-field="draft" data-action="onDraftChange" value={draft} oninput={handleInput} onkeydown={handleComposerKeydown} disabled={loading || sending} placeholder="Message Chief of Staff"></textarea>
+		<button type="button" class="cos-send-btn" data-action="sendChiefMessage" disabled={!canSend} onclick={handleSend}>Send</button>
+	</div>
 </section>
 <style>
 	.cos-widget { width: 100%; display: flex; flex-direction: column; }
@@ -188,7 +188,7 @@ export const NEEDS_YOU_ANSWER_FORM_SAMPLE = `<script lang="ts">
 <div class="ask-form">
 	<p class="ask-question" data-field="question">
 		{#each linkSegments(question) as seg}
-			{#if seg.href}<a href={seg.href} rel="noopener noreferrer">{seg.text}</a>{:else}{seg.text}{/if}
+			{#if seg.href}<a href={seg.href} target="_blank" rel="noopener noreferrer">{seg.text}</a>{:else}{seg.text}{/if}
 		{/each}
 	</p>
 	<ul class="ask-options" data-field="options">
@@ -198,7 +198,7 @@ export const NEEDS_YOU_ANSWER_FORM_SAMPLE = `<script lang="ts">
 					{opt.label}
 				</button>
 				{#each linkSegments(opt.effect ?? '') as seg}
-					{#if seg.href}<a class="ask-opt-link" href={seg.href} rel="noopener noreferrer">{seg.text}</a>{/if}
+					{#if seg.href}<a class="ask-opt-link" href={seg.href} target="_blank" rel="noopener noreferrer">{seg.text}</a>{/if}
 				{/each}
 			</li>
 		{/each}
@@ -317,6 +317,30 @@ export type PinMinimalSampleEntry = {
 	reused?: string[];
 };
 
+export const NEEDS_YOU_ANSWER_PAGE_SAMPLE = `<script lang="ts">
+	import PageHeading from '../components/PageHeading.svelte';
+	import AskAnswerForm from '../components/AskAnswerForm.svelte';
+	let {
+		ask = null,
+		sampleMode = false,
+		submitAnswer = () => {}
+	}: {
+		ask?: { title?: string; question?: string; options?: Array<{ label: string; effect?: string }>; confirm?: string | null } | null;
+		sampleMode?: boolean;
+		submitAnswer?: (payload: { answer: string }) => void;
+	} = $props();
+</script>
+<main class="ny" data-part="HubNeedsYouAnswerPage" data-field="ask" data-sample={sampleMode ? 'true' : undefined}>
+	<a id="pg-needs-you" href="/needs-you" data-route="needsYou">Needs you</a>
+	<PageHeading title={ask?.title ?? 'Answer'} />
+	<div class="ny-card" data-field="sampleMode">
+		{#if sampleMode}<p>Sample mode: nothing will be sent.</p>{/if}
+		<AskAnswerForm question={ask?.question ?? ''} options={ask?.options ?? []} confirm={ask?.confirm ?? null} />
+		<button id="pg-submit-answer" type="button" data-action="submitAnswer" onclick={() => submitAnswer({ answer: 'ok' })}>Submit</button>
+	</div>
+</main>
+<style>.ny { width: 100%; display: flex; flex-direction: column; gap: 16px; }</style>`;
+
 export const PIN_MINIMAL_SAMPLES: Record<string, PinMinimalSampleEntry> = {
 	HubPagesShell: {
 		files: [{ path: 'packages/reports/src/built/components/HubPagesShell.svelte', content: HUB_PAGES_SHELL_MINIMAL_SAMPLE }]
@@ -325,7 +349,10 @@ export const PIN_MINIMAL_SAMPLES: Record<string, PinMinimalSampleEntry> = {
 		files: [{ path: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', content: CHIEF_OF_STAFF_MINIMAL_SAMPLE }]
 	},
 	NeedsYouAnswer: {
-		files: [{ path: 'packages/reports/src/built/components/AskAnswerForm.svelte', content: NEEDS_YOU_ANSWER_FORM_SAMPLE }],
+		files: [
+			{ path: 'packages/reports/src/built/components/AskAnswerForm.svelte', content: NEEDS_YOU_ANSWER_FORM_SAMPLE },
+			{ path: 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte', content: NEEDS_YOU_ANSWER_PAGE_SAMPLE }
+		],
 		reused: ['packages/reports/src/built/components/PageHeading.svelte']
 	}
 };

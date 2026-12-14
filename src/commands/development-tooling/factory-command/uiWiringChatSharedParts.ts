@@ -94,13 +94,19 @@ function isCssPillRule(
 
 function collectDemandedBlocks(
 	cardName: string,
-	plan?: { bindings?: ReadonlyArray<{ component?: string; label?: string; prop?: string }>; components?: ReadonlyArray<string> }
+	plan?: {
+		bindings?: ReadonlyArray<{ component?: string; label?: string; prop?: string }>;
+		components?: ReadonlyArray<string | { component?: string }>;
+	}
 ): ChatSharedBlockName[] {
 	const rule = CHAT_SHARED_CARD_RULES[cardName];
 	if (!rule) return [];
 	if (!plan) return [...rule.blocks];
 	const mentioned = new Set<string>();
-	for (const c of plan.components ?? []) mentioned.add(basename(c, '.svelte'));
+	for (const c of plan.components ?? []) {
+		const compPath = typeof c === 'string' ? c : c?.component;
+		if (compPath) mentioned.add(basename(compPath, '.svelte'));
+	}
 	for (const b of plan.bindings ?? []) {
 		if (b.component) mentioned.add(basename(b.component, '.svelte'));
 	}
@@ -116,7 +122,10 @@ function collectDemandedBlocks(
 export function checkChatSharedParts(
 	filePath: string,
 	source: string,
-	plan?: { bindings?: ReadonlyArray<{ component?: string; kind?: string; prop?: string; label?: string }>; components?: ReadonlyArray<string> }
+	plan?: {
+		bindings?: ReadonlyArray<{ component?: string; kind?: string; prop?: string; label?: string }>;
+		components?: ReadonlyArray<string | { component?: string }>;
+	}
 ): ChatSharedPartsCheckResult {
 	const componentName = basename(filePath, '.svelte');
 	if (isChatSharedBuildingBlock(componentName)) return { issues: [], warnings: [] };

@@ -98,6 +98,12 @@ const filterRuleSchema = z.strictObject({
 	initial: z.boolean().optional()
 });
 
+const contextPropSchema = z.strictObject({
+	component,
+	prop: identifier,
+	reason: label.optional()
+});
+
 export const wiring = z.strictObject({
 	version: z.literal(1),
 	target: label,
@@ -105,6 +111,7 @@ export const wiring = z.strictObject({
 	model: z.string().trim().min(1).max(160).optional(),
 	inventory: z.array(z.object({ kind: z.enum(['action', 'field', 'route']), selector: label, label })).max(1000),
 	bindings: z.array(binding.extend({ module: z.string().min(1).max(512), moduleSha256: sha.nullable(), definitionSha256: sha.nullable() })).max(500),
+	contextProps: z.array(contextPropSchema).max(40).optional(),
 	components: z.array(componentSummary).max(200).optional(),
 	views: z.array(annotatedViewSchema).max(60).optional(),
 	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(),
