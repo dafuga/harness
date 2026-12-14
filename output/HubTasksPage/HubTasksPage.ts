@@ -34,6 +34,7 @@ export function pageFor(live: TasksLive) {
 	sessions.set(live, reviews);
 	const loading = new Set<Column>();
 	let refreshing = false;
+	const hidden = new Set<string>();
 	const listeners = new Set<() => void>();
 	function publish() {
 		for (const listener of listeners) listener();
@@ -57,7 +58,7 @@ export function pageFor(live: TasksLive) {
 				const ask = column === 'needs-you' && !task.held && released.get(task.id);
 				if (ask) {
 					const review = reviews.get(task.id);
-					if (review?.phase === 'sent' && same(ask, review.ask)) {
+					if ((hidden.has(task.id) || review?.phase === 'sent') && same(ask, review?.ask ?? ask)) {
 						sent++;
 						return false;
 					}
@@ -173,11 +174,41 @@ export function pageFor(live: TasksLive) {
 		}
 		publish();
 	}
+	async function answerNow(ask: Ask, choice: number | string, confirmedBy?: MouseEvent) {
+		const id = ask.itemId;
+		if (!valid(ask) || hidden.has(id)) return;
+		if (ask.confirm && (!confirmedBy?.isTrusted || !confirmedBy.eventPhase || typeof choice !== 'number')) return;
+		if (typeof choice === 'number' ? !ask.options[choice] : !choice.trim() || choice.length > 2000) return;
+		const prior = reviewFor(ask);
+		if (prior && prior.phase !== 'refused' && prior.phase !== 'unconfirmed') return;
+		if (prior?.phase === 'unconfirmed' && prior.choice !== choice) return;
+		const actions = live.answers;
+		const review: Review = { ask, choice, phase: 'sending' };
+		reviews.set(id, review);
+		hidden.add(id);
+		publish();
+		try {
+			if (prior?.choice === choice) await actions.retry(id);
+			else await actions.submit(ask, choice);
+			const draft = actions.get(id);
+			if (ask.confirm && draft?.phase === 'pending' && draft.option === Number(choice) + 1)
+				await actions.confirm(id);
+			const phase = actions.get(id)?.phase;
+			review.phase = phase === 'sent' || phase === 'refused' ? phase : 'unconfirmed';
+		} catch {
+			review.phase = 'unconfirmed';
+		} finally {
+			hidden.delete(id);
+			publish();
+		}
+		return review.phase;
+	}
 	function snapshot() {
 		return { ...board(), reviews: new Map([...reviews].map(([id, r]) => [id, { ...r }])) };
 	}
 	return {
 		read,
+		answerNow,
 		stage,
 		cancel,
 		retry,

@@ -1042,7 +1042,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		}, closeChat);
 		let tasks: ReturnType<typeof createTasksLive> | undefined;
 		return {
-			taskSession: () => tasks ??= createTasksLive(client, (status) => String(status).replaceAll('_', ' ')),
+			taskSession: () => tasks ??= createTasksLive(client, (status) => status === 'open' ? 'To do' : String(status).replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())),
 			clearTasks: () => tasks?.signOut(),
 			actor, session: answers, lists: createLiveLists(client), home, coverage: () => coverage, chat
 		};
@@ -1111,7 +1111,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 				const owner = String(ask.agentName ?? '').trim();
 				const readable = owner && !/^agent[-_:]|^[a-f0-9-]{12,}$/i.test(owner) &&
 					(owner !== ask.agentId || owner.includes(' '));
-				return { ...ask, createdAt: age, agentId: readable ? owner : 'Team' };
+				return { ...ask, createdAt: age, agentName: readable ? owner : 'Team' };
 			});
 			return { ...result, value: { ...result.value, asks } };
 		}
@@ -1417,7 +1417,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 					{#if disconnected}
 						<p role="status">Reload to reconnect.</p>
 					{:else if logicalPath === '/tasks' && allowed('Tasks')}
-						<LiveTasks live={linked().taskSession()} />
+						<LiveTasks live={linked().taskSession()} questionId={page.url.searchParams.get('question')} />
 					{:else}
 						{@render children()}
 					{/if}
@@ -1629,6 +1629,19 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	for (const p of resolvedPages) {
 		const routeDir = join(previewDir, p.spec.svelteDir);
 		mkdirSync(routeDir, { recursive: true });
+		if (p.spec.page === 'NeedsYouList' || p.spec.page === 'NeedsYouAnswer') {
+			writeFileSync(join(routeDir, '+page.ts'), `import { redirect } from '@sveltejs/kit';
+export function load({ params, url }: { params: Record<string, string>; url: URL }) {
+	const search = new URLSearchParams({ column: 'needs-you' });
+	if (params.itemId) search.set('question', params.itemId);
+	const mode = url.searchParams.get('data');
+	if (mode === 'sample' || mode === 'live') search.set('data', mode);
+	redirect(307, '/preview/tasks?' + search.toString());
+}
+`);
+			writeFileSync(join(routeDir, '+page.svelte'), '<p>Opening Tasks…</p>');
+			continue;
+		}
 		if (!p.ready || !p.entryImport) {
 			if (p.spec.page === 'Home') {
 				const readyLinks = resolvedPages
@@ -1951,62 +1964,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		throw new Error(\`\${label} is not connected for live writes yet.\`);
 	}
 
-	// Inline answers share the detail writer. Bind a real choice click to one current card.
-	const choices = new WeakMap<Element, { ask: any; index: number; at: number }>();
-	const inFlight = new Set<string>();
-	const pendingByAsk = new Map<string, PendingAnswerState>();
-	const sent = new Set<string>();
-	function rememberChoice(event: MouseEvent, target: Element) {
-		const card = target.closest('[data-part="AskCard"]');
-		if (!card || !hostEl) return;
-		const button = target.closest('button');
-		if (!button || button.disabled || button.dataset.action === 'submitAnswer') return;
-		choices.delete(card);
-		if (!event.isTrusted || button.dataset.action !== 'selectOption') return;
-		const row = Array.from(hostEl.querySelectorAll('[data-part="AskCard"]')).indexOf(card);
-		const index = Array.from(card.querySelectorAll('button[data-action="selectOption"]')).indexOf(button);
-		const ask = liveProps?.asks?.[row];
-		if (ask?.options?.[index] && !staleNotice && !loadError)
-			choices.set(card, { ask, index, at: Date.now() });
-	}
-
-	async function submitInline(ask: any, index: number, event: MouseEvent) {
-		if (effectiveMode !== 'live') throw Error('Sample mode: nothing was sent.');
-		const button = event?.target instanceof Element ? event.target.closest('button') : null;
-		const card = button?.closest('[data-part="AskCard"]');
-		const pick = card && choices.get(card);
-		const label = ask?.options?.[index]?.label;
-		const id = ask?.itemId;
-		if (!card || !button || !pick || pick.ask !== ask || pick.index !== index ||
-			!id || !label || !ask.since || !ask.question || !liveProps?.asks?.includes(ask) ||
-			!event.isTrusted || !event.eventPhase || !hostEl?.contains(card) || button.disabled ||
-			button.dataset.action !== 'submitAnswer' || !button.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
-			!button.getClientRects().length || !card.querySelector<HTMLElement>('.confirm-text')?.innerText.includes(label) ||
-			Date.now() - pick.at > 60000 || staleNotice || loadError || inFlight.has(id) || sent.has(id))
-			throw Error('Choose an option again before confirming.');
-		choices.delete(card);
-		inFlight.add(id);
-		try {
-			const token = ask.confirm ? issueConfirmToken({
-				itemId: id, question: ask.question, version: String(ask.since), confirm: ask.confirm,
-				optionIndex: index, optionLabel: label.trim(), event
-			}) : null;
-			const result = await submitFirstRealPageAnswer({
-				ask, payload: { optionIndex: index, confirmed: Boolean(token) }, confirmToken: token,
-				linked: hubSync?.getLinkedSession?.(), pending: pendingByAsk.get(id) ?? { key: '', id: null }
-			});
-			pendingByAsk.set(id, result.pending);
-			if (!result.ok) throw Error(result.message);
-			sent.add(id);
-			setTimeout(() => {
-				if (!liveProps?.asks) return;
-				liveProps = { ...liveProps, asks: liveProps.asks.filter((row: any) =>
-					row.itemId !== id || row.since !== ask.since || row.question !== ask.question) };
-				sent.delete(id);
-			}, 3500);
-		} finally { inFlight.delete(id); }
-	}
-
 	onMount(() => {
 		const recovery = createLiveReadRecovery<Record<string, any>>({
 			read: loadLive,
@@ -2035,7 +1992,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		liveRecovery = recovery;
 		const onCaptureClick = (event: MouseEvent) => {
 			if (!hostEl || !event.target || !(event.target instanceof Element) || !hostEl.contains(event.target)) return;
-			if (PAGE_NAME === 'NeedsYouList') return rememberChoice(event, event.target);
 			const formEl = hostEl.querySelector('[data-part="AskAnswerForm"]');
 			if (!formEl || !formEl.contains(event.target)) return;
 			if (event.target.closest('[data-action="selectOption"], [data-action="selectOther"], [data-action="cancelConfirm"]')) {
@@ -2180,7 +2136,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			)
 		].join(',\n\t\t')}
 	};
-	if (PAGE_NAME === 'NeedsYouList') actionHandlers.submitAnswer = submitInline;
 	for (const act of Object.keys(DISABLED_ACTIONS)) {
 		if (!(act in actionHandlers)) {
 			actionHandlers[act] = () => {};
@@ -3153,7 +3108,7 @@ function stageLive2Source(head: string) {
 		writeFileSync(destination, bytes);
 		return { path, sha256: createHash('sha256').update(readFileSync(destination)).digest('hex') };
 	});
-	for (const file of ['HubTasksPage.svelte', 'HubTasksPage.ts', 'HubTasksPage.types.ts']) {
+	for (const file of ['HubTasksPage.svelte', 'AskCard.svelte', 'HubTasksPage.ts', 'HubTasksPage.types.ts']) {
 		const path = 'output/HubTasksPage/' + file;
 		files.push({ path, sha256: createHash('sha256').update(readFileSync(join(WORKTREE_DIR, path))).digest('hex') });
 	}
@@ -3732,6 +3687,7 @@ async function main() {
 		}
 	}
 
+	if (process.argv.includes('--proof-only')) return;
 	const tgzPath = join(OUT_DIR, 'build.tgz');
 	execFileSync('tar', ['-czf', tgzPath, '-C', OUT_DIR, 'cloudflare', 'cloudflare-tmp', 'output'], { stdio: 'inherit' });
 	const tarSha = createHash('sha256').update(readFileSync(tgzPath)).digest('hex');

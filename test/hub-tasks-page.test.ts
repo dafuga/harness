@@ -207,3 +207,22 @@ test('sending the last visible ask preserves the next source page', async () => 
 	await page.read(lane.column);
 	assert.deepEqual(pages, ['needs-you']);
 });
+
+test('instant choice disappears before delivery and comes back in place after refusal', async () => {
+	const { page, ask, sends } = fixture(undefined);
+	const pending = page.answerNow(ask, 0);
+	assert.equal(page.snapshot().columns[0].cards.length, 0);
+	await page.answerNow(ask, 0);
+	await pending;
+	assert.equal(sends.length, 1);
+	assert.equal(page.snapshot().columns[0].cards[0].id, ask.itemId);
+	assert.equal(page.reviewFor(ask)?.phase, 'refused');
+});
+
+test('instant choice cannot directly send a sensitive answer or a changed question', async () => {
+	const { page, ask, sends } = fixture('deploy');
+	await page.answerNow(ask, 0);
+	await page.answerNow({ ...ask, confirm: undefined }, 0);
+	assert.equal(sends.length, 0);
+	assert.equal(page.snapshot().columns[0].cards.length, 1);
+});

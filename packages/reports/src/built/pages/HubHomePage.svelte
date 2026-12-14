@@ -8,7 +8,7 @@ let { overview = {}, quota = [], computers = [] }: HubHomePageProps = $props();
   <div class="page-shell">
     <div class="heading-wrap"><PageHeading title="Home" subtitle="Your work, at a glance" countLabel="" /></div>
     <ul class="status-grid" data-field="overview">
-      <li class="status-card"><StatusCard title="Needs you" /><p class="status-card-count">{overview.needsYouCount}</p><p class="status-card-action"><a id="pg-open-inbox" href="/needs-you">Open inbox</a></p></li>
+      <li class="status-card"><StatusCard title="Needs you" /><p class="status-card-count"><a href="/tasks?column=needs-you" aria-label="Open questions in Tasks">{overview.needsYouCount}</a></p><p class="status-card-action"><a id="pg-open-inbox" href="/tasks?column=needs-you">Open inbox</a></p></li>
       <li class="status-card"><StatusCard title="Blocked" /><p class="status-card-count">{overview.blockedTasksCount}</p><p class="status-card-action"><a id="pg-view-blocked" href="/tasks?status=blocked">View blocked</a></p></li>
       <li class="status-card"><StatusCard title="In progress" /><p class="status-card-count">{overview.activeTasksCount}</p><p class="status-card-action"><a id="pg-view-tasks" href="/tasks">View tasks</a></p></li>
       <li class="status-card"><StatusCard title="Agents" /><p class="status-card-count">{overview.activeAgentsCount}</p><p class="status-card-action"><a id="pg-view-agents" href="/agents">View agents</a></p></li>

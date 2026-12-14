@@ -7,7 +7,7 @@ import { createHomeLive } from '../packages/hub/src/lib/preview/home-live';
 import { createChatLive } from '../packages/hub/src/lib/preview/chat-live';
 import { createLinkedReadsSession } from '../packages/hub/src/lib/preview/v13LinkedSession';
 import { describeLinkedReadState } from '../packages/hub/src/lib/preview/v13LinkedReadsAdapter';
-import { issueConfirmToken, submitFirstRealPageAnswer, readFirstRealPageLive } from '../packages/hub/src/lib/preview/v13FirstRealPageRuntime';
+import { readFirstRealPageLive } from '../packages/hub/src/lib/preview/v13FirstRealPageRuntime';
 
 const network = vi.fn(() => { throw Error('MOCK forbids network'); });
 beforeEach(() => {
@@ -265,45 +265,17 @@ test('MOCK Tasks uses its scoped adapter with a trusted confirm button', () => {
 });
 
 
-test('MOCK inline confirm matches a visible current selection and consumes it once', async () => {
-	const ask = { itemId: 'q1', question: 'Publish fixture?', since: stamp, confirm: 'deploy', options: [{ label: 'Publish' }] };
-	const sendAnswer = vi.fn(async () => ({ ok: true, status: 'sent', message: 'Sent' }));
-	const liveProps = { asks: [ask] };
-	let visible = true;
-	class Control {
-		constructor(readonly dataset: { action: string }) {}
-		closest(name: string) { return name === 'button' ? this : card; }
-		getClientRects() { return [{}]; }
-		checkVisibility() { return visible; }
+test('MOCK both obsolete inbox routes redirect inside the signed-in preview', () => {
+	const start = source.indexOf("'+page.ts'), \`import { redirect }");
+	const code = source.slice(source.indexOf('export function load(', start), source.indexOf('\n\`);', start))
+		.replace('export function load', 'function load');
+	const redirect = vi.fn();
+	const load = evaluate(code + '\nreturn load;', { redirect, URLSearchParams });
+	for (const id of [undefined, 'a&data=sample']) {
+		load({ params: { itemId: id }, url: new URL('https://example.invalid/preview/needs-you?data=live&extra=drop') });
+		expect(redirect).toHaveBeenLastCalledWith(307, '/preview/tasks?column=needs-you' +
+			(id ? '&question=a%26data%3Dsample' : '') + '&data=live');
 	}
-	const option = new Control({ action: 'selectOption' });
-	const button = new Control({ action: 'submitAnswer' });
-	const card = { querySelectorAll: () => [option], querySelector: () => ({ innerText: 'Send “Publish”?' }) };
-	const block = source.slice(source.indexOf('// Inline answers share'), source.indexOf('onMount(() => {', source.indexOf('// Inline answers share')));
-	const api = evaluate(block + '\nreturn { rememberChoice, submitInline };', {
-		issueConfirmToken, submitFirstRealPageAnswer, Element: Control, liveProps,
-		hostEl: { querySelectorAll: () => [card], contains: (value: unknown) => value === card },
-		hubSync: { getLinkedSession: () => ({ sendAnswer }) }, effectiveMode: 'live',
-		staleNotice: null, loadError: null, setTimeout: vi.fn()
-	});
-	const click = { isTrusted: true, eventPhase: 2, target: button };
-	const submit = (event = click) => api.submitInline(ask, 0, event);
-	await expect(submit()).rejects.toThrow();
-	api.rememberChoice(click, option);
-	await expect(submit({ ...click, isTrusted: false })).rejects.toThrow();
-	await expect(submit({ ...click, eventPhase: 0 })).rejects.toThrow();
-	visible = false;
-	await expect(submit()).rejects.toThrow();
-	visible = true;
-	liveProps.asks = [{ ...ask, since: 'later' }];
-	await expect(submit()).rejects.toThrow();
-	expect(sendAnswer).not.toHaveBeenCalled();
-	liveProps.asks = [ask];
-	api.rememberChoice(click, option);
-	await submit();
-	await expect(submit()).rejects.toThrow();
-	expect(sendAnswer).toHaveBeenCalledOnce();
-	expect(sendAnswer).toHaveBeenCalledWith(ask, expect.objectContaining({ optionIndex: 0, confirmed: true }));
 });
 
 test('MOCK displays the owner and age without changing the signed question version', async () => {
@@ -311,7 +283,7 @@ test('MOCK displays the owner and age without changing the signed question versi
 	const since = new Date(Date.now() - 25 * 60000).toISOString();
 	client.openAsks.mockResolvedValueOnce(ready({ asks: [{ itemId: 'a', since, agentName: 'Example team' }] }));
 	expect((await wrapper.readPage('NeedsYouList')).value.asks[0]).toMatchObject({
-		since, agentId: 'Example team', createdAt: '25 min ago'
+		since, agentName: 'Example team', createdAt: '25 min ago'
 	});
 });
 
@@ -320,6 +292,6 @@ test('MOCK an agent id cannot substitute for an owner name', async () => {
 	const since = new Date(Date.now() - 121 * 60000).toISOString();
 	client.openAsks.mockResolvedValueOnce(ready({ asks: [{ itemId: 'a', since, agentId: 'agent-bot-id' }] }));
 	expect((await wrapper.readPage('NeedsYouList')).value.asks[0]).toMatchObject({
-		since, agentId: 'Team', createdAt: '2 h ago'
+		since, agentId: 'agent-bot-id', agentName: 'Team', createdAt: '2 h ago'
 	});
 });

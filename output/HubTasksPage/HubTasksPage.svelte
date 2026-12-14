@@ -1,11 +1,15 @@
 <script lang="ts">
-	import { fade } from 'svelte/transition';
-	import type { Component } from 'svelte';
-	import type { Ask, BoardProps, Column, Review, TasksLive } from './HubTasksPage.types';
+	import { tick } from 'svelte';
+	import AskCard from './AskCard.svelte';
+	import type { Ask, Column, TasksLive } from './HubTasksPage.types';
 	import { labels, notice, order, pageFor } from './HubTasksPage';
 
 	export let live: TasksLive;
-	export let TasksBoard: Component<BoardProps> | undefined = undefined;
+	export let questionId: string | null = null;
+	let addressed: string | null = null;
+	let board: HTMLElement;
+	let toast = '';
+	let lastTap: { x: number; y: number; at: number } | null = null;
 	let active: Column = 'needs-you';
 	let selected: string | undefined;
 	let reply = '';
@@ -23,14 +27,73 @@
 	$: tasks = columns.flatMap((c) => c.cards);
 	$: task = tasks.find((t) => t.id === selected);
 	$: ask = selected ? $page.asks.get(selected) : undefined;
-	$: review = ask && current(ask, $page.reviews);
+	$: hasQuestions = columns.some(
+		(c) => c.column === 'needs-you' && (c.cards.length || c.offset < c.total)
+	);
+	$: lanes = order.filter((key) => key !== 'needs-you' || hasQuestions);
+	$: if (!hasQuestions && $page.data && active === 'needs-you') active = 'blocked';
+	$: if (!questionId) addressed = null;
+	$: if (
+		questionId &&
+		questionId !== addressed &&
+		$page.data &&
+		!$page.refreshing &&
+		!$page.loading.size
+	) {
+		if ($page.asks.has(questionId)) {
+			addressed = questionId;
+			active = 'needs-you';
+			void reveal(questionId);
+		} else {
+			const lane = columns.find((c) => c.column === 'needs-you');
+			if (lane && lane.offset < lane.total && !$page.data.loadError) void page.read('needs-you');
+			else {
+				addressed = questionId;
+				toast = 'This question is no longer open.';
+			}
+		}
+	}
 	$: if (selected && (!task || (JSON.stringify(ask) ?? '') !== openedQuestion)) close();
 	$: locked = $page.refreshing || !!$page.data?.stale || !!$page.data?.loadError;
 	$: message = notice($page.data?.state);
 
-	function current(question: Ask, reviews: Map<string, Review>) {
-		const entry = reviews.get(question.itemId);
-		return entry && JSON.stringify(entry.ask) === JSON.stringify(question) ? entry : undefined;
+	async function reveal(id: string) {
+		await tick();
+		const card = board?.querySelector<HTMLElement>('[data-id="' + CSS.escape(id) + '"]');
+		card?.scrollIntoView({ block: 'center' });
+		card?.querySelector('button')?.focus({ preventScroll: true });
+	}
+	function guardClicks(node: HTMLElement) {
+		node.addEventListener('click', guard, true);
+		return {destroy: () => node.removeEventListener('click', guard, true)};
+	}
+	function guard(event: MouseEvent) {
+		if (!event.isTrusted || !event.detail || !lastTap || Date.now() - lastTap.at >= 400) return;
+		if (Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 24) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+		}
+	}
+	async function answer(q: Ask, choice: number | string, event: MouseEvent) {
+		if (!event.isTrusted || !event.eventPhase || locked || !page.valid(q)) return;
+		if (event.detail) lastTap = { x: event.clientX, y: event.clientY, at: Date.now() };
+		const row = [...$page.asks.keys()].indexOf(q.itemId);
+		const current = page;
+		const pending = current.answerNow(q, choice, event);
+		if (selected === q.itemId) close();
+		await tick();
+		if (page !== current) return;
+		const cards = board.querySelectorAll<HTMLElement>('[data-part="AskCard"]');
+		const next = cards[row] ?? cards[row - 1];
+		(next?.querySelector('button') ?? board.querySelector('h1'))?.focus({ preventScroll: true });
+		const result = await pending;
+		if (page !== current) return;
+		toast =
+			result === 'sent'
+				? 'Sent: ' + (typeof choice === 'string' ? 'Reply' : q.options[choice].label)
+				: result === 'refused'
+					? 'Not sent. The question may have changed. Check it and try again.'
+					: 'Delivery not confirmed. Check before retrying the same answer.';
 	}
 	function close() {
 		sequence++;
@@ -48,65 +111,23 @@
 		await session.detail(id);
 		if (request === sequence && session === live) detail = session.current;
 	}
-	function submitAnswer(id: string, index: number) {
-		const question = $page.asks.get(id);
-		if (!question || locked) return;
-		if (selected !== id) void openDrawer(id);
-		void page.stage(question, index);
-	}
 	function modal(node: HTMLDialogElement) {
 		node.showModal();
+		node.querySelector('textarea')?.focus();
 		return { destroy: () => node.close() };
 	}
-	function answerText(r: Review) {
-		return typeof r.choice === 'number' ? r.ask.options[r.choice].label : r.choice;
+	function plain(text: string) {
+		return text
+			.replace(/^Reply to Hub message [^:]+:\s*/i, '')
+			.replace(/^Hub message [^:]+:\s*/i, '');
 	}
-	function pending(r: Review | undefined) {
-		if (r?.phase !== 'pending') return null;
-		const text = answerText(r);
-		return {
-			itemId: r.ask.itemId,
-			label: text,
-			text,
-			option: typeof r.choice === 'number' ? r.choice + 1 : undefined
-		};
-	}
-	function undo(id: string) {
-		const q = $page.asks.get(id);
-		if (q) page.cancel(q);
-	}
-	function dismiss() {
-		if (ask) undo(ask.itemId);
-		close();
-	}
-	$: boardProps = {
-		columns,
-		tasks,
-		asks: [...$page.asks.values()],
-		loading: !$page.data,
-		loadError: $page.data?.loadError ?? null,
-		unreadable: $page.data?.unreadable ?? 0,
-		sampleMode: false,
-		cardPhases: Object.fromEntries(
-			[...$page.reviews]
-				.filter(([id]) => $page.asks.has(id) && current($page.asks.get(id)!, $page.reviews))
-				.map(([id, r]) => [id, r.phase])
-		),
-		pendingAnswer: pending(review),
-		showMore: page.read,
-		selectTab: (key: Column) => (active = key),
-		onRetry: () => page.read(),
-		openDrawer,
-		submitAnswer,
-		closeDrawer: dismiss,
-		drawerKeydown: (event: KeyboardEvent) => {
-			if (event.key === 'Escape') dismiss();
-		},
-		undo
-	} satisfies BoardProps;
 </script>
 
-<main aria-label="Tasks">
+<main aria-label="Tasks" bind:this={board} use:guardClicks>
+	<h1 tabindex="-1">Tasks</h1>
+	{#if toast}<aside class="toast" role="status">
+			<span>{toast}</span><button on:click={() => (toast = '')}>Dismiss</button>
+		</aside>{/if}
 	{#if message}
 		<aside role="status">
 			<span
@@ -116,20 +137,18 @@
 			<button disabled={$page.refreshing} on:click={() => page.read()}>Try again</button>
 		</aside>
 	{/if}
-	{#if TasksBoard}
-		<svelte:component this={TasksBoard} {...boardProps} />
-	{:else if !$page.data}
+	{#if !$page.data}
 		<p role="status">Loading tasks…</p>
 	{:else if columns.length}
 		<div class="tabs" role="group" aria-label="Task columns">
-			{#each order as key}
+			{#each lanes as key (key)}
 				<button aria-pressed={active === key} on:click={() => (active = key)}
 					>{labels[key]} <span>{columns.find((c) => c.column === key)?.total ?? '—'}</span></button
 				>
 			{/each}
 		</div>
 		<div class="lanes">
-			{#each order as key}
+			{#each lanes as key (key)}
 				{@const lane = columns.find((c) => c.column === key)}
 				<section class:active={active === key} data-column={key} aria-label={labels[key]}>
 					<h2>{labels[key]} <span>{lane?.total ?? '—'}</span></h2>
@@ -137,43 +156,23 @@
 					{:else}
 						{#each lane.cards as card (card.id)}
 							{@const question = $page.asks.get(card.id)}
-							{@const entry = question && current(question, $page.reviews)}
-							<article
-								out:fade={{ duration: $page.reviews.get(card.id)?.phase === 'sent' ? 180 : 0 }}
-							>
-								<small>{card.project}</small>
-								<button class="title" on:click={() => openDrawer(card.id)}>{card.title}</button>
+							<article class:ask-card={!!question}>
 								{#if question}
-									<p>{question.question}</p>
-									{#if entry}
-										<button on:click={() => openDrawer(card.id)}
-											>{entry.phase === 'pending'
-												? 'Review answer'
-												: entry.phase === 'sending'
-													? 'Sending…'
-													: entry.phase === 'refused'
-														? 'Refused · Review'
-														: 'Unconfirmed · Review'}</button
-										>
-									{:else}
-										<div class="choices">
-											{#each question.options.slice(0, 2) as option, index}
-												<button
-													disabled={locked}
-													on:click={() => submitAnswer(card.id, index)}
-													title={option.label}
-												>
-													<strong>{option.label}</strong>{#if option.recommended}<em>Recommended</em
-														>{/if}
-												</button>
-											{/each}
-										</div>
-										<button class="link" on:click={() => openDrawer(card.id)}
-											>{question.confirm ? 'View options' : 'Other reply'}</button
-										>
+									{#key JSON.stringify(question)}
+										<AskCard ask={question} {locked} submitAnswer={answer} {openDrawer} />
+									{/key}
+									{#if $page.reviews.get(card.id)?.phase === 'refused'}
+										<p role="alert">Not sent. Refresh to check whether the question has changed.</p>
+										<button on:click={() => page.read()}>Refresh</button>
+									{:else if $page.reviews.get(card.id)?.phase === 'unconfirmed'}
+										<p role="alert">Delivery could not be confirmed. Check before retrying.</p>
 									{/if}
 								{:else}
-									{#if card.now}<p class="summary">{card.now}</p>{/if}
+									<small>{card.project}</small>
+									<button class="title" on:click={() => openDrawer(card.id)}
+										>{plain(card.title)}</button
+									>
+									{#if card.now}<p class="summary">{plain(card.now)}</p>{/if}
 									<small>{card.rest ?? card.status}{card.owner ? ' · ' + card.owner : ''}</small>
 								{/if}
 							</article>
@@ -192,63 +191,28 @@
 		</div>
 	{/if}
 	{#if task}
-		<dialog use:modal aria-labelledby="task-title" on:cancel|preventDefault={dismiss}>
-			<header><small>{task.project}</small><button on:click={dismiss}>Close</button></header>
-			<h2 id="task-title">{task.title}</h2>
-			{#if ask}
+		<dialog use:modal aria-labelledby="task-title" on:cancel|preventDefault={close}>
+			<header><small>{task.project}</small><button on:click={close}>Close</button></header>
+			<h2 id="task-title">{plain(task.title)}</h2>
+			{#if ask && !ask.confirm}
 				<p>{ask.question}</p>
-				{#if review}
-					<div class="review" aria-live="polite">
-						<b>{answerText(review)}</b>
-						{#if typeof review.choice === 'number'}<p>{ask.options[review.choice].effect}</p>{/if}
-						{#if review.phase === 'pending'}
-							<p>
-								{ask.confirm ? 'Confirm this ' + ask.confirm + ' decision?' : 'Send this answer?'}
-							</p>
-							<div class="choices">
-								<button class="primary" disabled={locked} on:click={(event) => { if (event.isTrusted && event.currentTarget.closest("dialog")?.open && event.currentTarget.getClientRects().length) void page.confirm(ask!); }}
-									>Confirm</button
-								>
-								<button on:click={() => page.cancel(ask!)}>Cancel</button>
-							</div>
-						{:else if review.phase === 'sending'}Sending…
-						{:else if review.phase === 'refused' || review.phase === 'unconfirmed'}
-							<p>
-								{review.phase === 'refused'
-									? 'Refused. The answer was not accepted.'
-									: 'Unconfirmed. Delivery could not be verified.'}
-							</p>
-							<button disabled={locked} on:click={() => page.retry(ask!)}>Retry</button>
-						{/if}
-					</div>
-				{:else}
-					<div class="choices">
-						{#each ask.options as option, index}
-							<button disabled={locked} on:click={() => submitAnswer(ask!.itemId, index)}
-								><b>{option.label}</b>
-								{#if option.recommended}<em>Recommended</em>{/if}<span>{option.effect}</span
-								></button
-							>
-						{/each}
-					</div>
-					{#if !ask.confirm}
-						<label
-							>Other reply<textarea rows="4" maxlength="2000" disabled={locked} bind:value={reply}
-							></textarea></label
-						>
-						<button disabled={locked || !reply.trim()} on:click={() => page.stage(ask!, reply)}
-							>Review answer</button
-						>
-					{/if}
-				{/if}
+				<label
+					>Other reply<textarea rows="6" maxlength="2000" disabled={locked} bind:value={reply}
+					></textarea></label
+				>
+				<button
+					class="primary"
+					disabled={locked || !reply.trim()}
+					on:click={(event) => ask && answer(ask, reply.trim(), event)}>Send reply</button
+				>
 			{/if}
 			{#if !detail}<p role="status">Loading details…</p>
 			{:else if detail.loadError}<p>
 					{detail.stale ? 'Showing older details. ' : ''}{notice(detail.state)}
 				</p>
 			{:else if detail.card?.id === task.id}
-				{#if detail.card.now}<p>{detail.card.now}</p>{/if}
-				{#each detail.notes as note}<p>{note.text}</p>{/each}
+				{#if detail.card.now}<p>{plain(detail.card.now)}</p>{/if}
+				{#each detail.notes as note}<p>{plain(note.text)}</p>{/each}
 			{:else}<p>Details unavailable.</p>{/if}
 		</dialog>
 	{/if}
@@ -276,18 +240,16 @@
 		box-sizing: border-box;
 	}
 	.lanes,
-	.choices,
 	.tabs {
 		display: grid;
 		gap: 12px;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 	.tabs {
 		display: none;
 	}
 	section,
-	article,
-	.review {
+	article {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
@@ -343,8 +305,7 @@
 		background: var(--hx-color-surface-raised);
 	}
 	article,
-	aside,
-	.review {
+	aside {
 		padding: 16px;
 		border: 1px solid var(--line);
 		border-radius: 14px;
@@ -354,16 +315,35 @@
 		gap: 8px;
 		box-shadow: 0 2px 4px var(--hx-color-shadow);
 	}
-	[data-column='needs-you'] article,
-	.review,
+	h1 {
+		margin: 0 0 20px;
+		font-size: 28px;
+	}
+	[data-column='needs-you'] {
+		grid-column: 1 / -1;
+		margin-bottom: 16px;
+	}
+	.ask-card {
+		padding: 20px;
+	}
+	.toast {
+		position: fixed;
+		bottom: 96px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 20;
+		max-width: 90vw;
+		width: max-content;
+	}
+
 	aside {
-		background: linear-gradient(140deg, var(--hx-color-primary-soft), transparent 70%), var(--paper);
+		background:
+			linear-gradient(140deg, var(--hx-color-primary-soft), transparent 70%), var(--paper);
 		border-color: var(--hx-color-primary-line);
 	}
 	small,
 	section > p,
-	.summary,
-	dialog button span {
+	.summary {
 		color: var(--muted);
 		font-size: 13px;
 	}
@@ -403,8 +383,7 @@
 		opacity: 0.6;
 		cursor: default;
 	}
-	.title,
-	.link {
+	.title {
 		border: none;
 		background: transparent;
 		text-align: left;
@@ -414,33 +393,6 @@
 		font-size: 16px;
 		line-height: 1.3;
 		letter-spacing: -0.01em;
-	}
-	.link {
-		text-align: center;
-		color: var(--hx-color-primary-ink);
-	}
-	.choices {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr));
-		gap: 8px;
-	}
-	.choices button {
-		display: grid;
-		align-content: center;
-		justify-items: center;
-		gap: 4px;
-	}
-	strong {
-		max-width: 100%;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-	em {
-		font: 600 11px/1.4 system-ui;
-		background: var(--hx-color-primary-soft);
-		color: var(--hx-color-primary-ink);
-		border-radius: 6px;
-		padding: 2px 4px;
 	}
 	.primary,
 	[aria-pressed='true'] {
@@ -477,26 +429,19 @@
 		font-size: 22px;
 	}
 	dialog > p,
-	dialog > .choices,
-	dialog > .review,
 	label {
 		margin-block: 16px;
 	}
 	label {
 		display: block;
 	}
-	dialog > .choices {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
 	textarea {
 		display: block;
 		resize: vertical;
 		width: 100%;
 		margin-top: 8px;
 	}
-	@container (max-width:1120px) {
+	@container (max-width:860px) {
 		.lanes {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			row-gap: 24px;
@@ -526,6 +471,16 @@
 		}
 	}
 	@media (max-width: 640px) {
+		dialog {
+			margin: auto 0 0;
+			width: 100%;
+			height: auto;
+			max-height: 85dvh;
+			border-radius: 16px 16px 0 0;
+		}
+		.ask-card {
+			padding: 14px;
+		}
 		main,
 		dialog {
 			padding: 16px;

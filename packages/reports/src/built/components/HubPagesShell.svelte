@@ -18,12 +18,6 @@
 			icon: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'
 		},
 		{
-			id: 'needs-you',
-			href: '/needs-you',
-			label: 'Needs you',
-			icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>'
-		},
-		{
 			id: 'reminders',
 			href: '/reminders',
 			label: 'Reminders',
@@ -92,7 +86,7 @@
 		const raw = pathname ?? routePathname();
 		if (raw === undefined) return null;
 		const path = raw.split(/[?#]/)[0].replace(/^\/preview(?=\/|$)/, '');
-		if (/^\/needs-you(?:\/[^/]+)?\/?$/.test(path)) return 'needs-you';
+		if (/^\/needs-you(?:\/[^/]+)?\/?$/.test(path)) return 'tasks';
 		const segment = path.split('/').filter(Boolean)[0];
 		if (!segment) return 'home';
 		if (segment === 'needs-you') return null;
