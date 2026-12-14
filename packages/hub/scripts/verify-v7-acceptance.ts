@@ -18,6 +18,98 @@ const VIEWPORTS = [
 	{ name: 'phone', width: 390, height: 844 }
 ] as const;
 
+const CHROME_OVERLAP_VIEWPORTS = [
+	{ name: 'desktop', width: 1440, height: 900 },
+	{ name: 'tablet', width: 768, height: 1024 },
+	{ name: 'phone-390', width: 390, height: 844 },
+	{ name: 'phone-360', width: 360, height: 800 },
+	{ name: 'phone-320', width: 320, height: 640 }
+] as const;
+
+async function checkChromeClickableOverlap(
+	page: Page,
+	route: string,
+	vp: { name: string; width: number; height: number }
+): Promise<AcceptanceFailure[]> {
+	await page.setViewportSize({ width: vp.width, height: vp.height });
+	await page.waitForTimeout(80);
+	const overlaps = await page.evaluate(() => {
+		const selector = [
+			'header.topbar a[href]',
+			'header.topbar button',
+			'header.topbar [role="button"]',
+			'.v7-topbar-feedback button',
+			'.v7-topbar-feedback a[href]',
+			'.v7-topbar-feedback [role="button"]',
+			'nav.tabbar a[href]',
+			'nav.tabbar button',
+			'nav.tabbar [role="button"]',
+			'#chief-btn',
+			'button.chief-btn'
+		].join(', ');
+		const seen = new Set<Element>();
+		const items: Array<{ el: Element; label: string; rect: DOMRect }> = [];
+		for (const el of document.querySelectorAll(selector)) {
+			if (seen.has(el)) continue;
+			seen.add(el);
+			const cs = getComputedStyle(el);
+			if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) continue;
+			const rect = el.getBoundingClientRect();
+			if (rect.width < 4 || rect.height < 4) continue;
+			const label =
+				(el.getAttribute('aria-label') || el.textContent || el.id || el.tagName)
+					.replace(/\s+/g, ' ')
+					.trim()
+					.slice(0, 32);
+			items.push({ el, label, rect });
+		}
+		const hits: string[] = [];
+		for (let i = 0; i < items.length; i += 1) {
+			for (let j = i + 1; j < items.length; j += 1) {
+				const a = items[i]!;
+				const b = items[j]!;
+				if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+				const ox = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+				const oy = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+				if (ox >= 2 && oy >= 2) {
+					hits.push(
+						`"${a.label}" [${Math.round(a.rect.left)}..${Math.round(a.rect.right)}] overlaps "${b.label}" [${Math.round(b.rect.left)}..${Math.round(b.rect.right)}] by ${Math.round(ox)}x${Math.round(oy)}px`
+					);
+				}
+			}
+		}
+		return hits;
+	});
+	return overlaps.map((detail) => ({
+		check: 'chrome-clickable-overlap',
+		route,
+		viewport: `${vp.name}(${vp.width}x${vp.height})`,
+		owner: 'hub-neon-builder',
+		detail
+	}));
+}
+
+async function waitForPageImages(page: Page): Promise<void> {
+	await page.evaluate(async () => {
+		const imgs = Array.from(document.querySelectorAll('img'));
+		for (const img of imgs) {
+			if (img.loading === 'lazy') img.loading = 'eager';
+		}
+		await Promise.all(
+			imgs.map((img) =>
+				img.complete
+					? img.decode?.().catch(() => undefined)
+					: new Promise<void>((resolve) => {
+							const done = () => resolve();
+							img.addEventListener('load', done, { once: true });
+							img.addEventListener('error', done, { once: true });
+							setTimeout(done, 2500);
+						})
+			)
+		);
+	});
+}
+
 interface CliArgs {
 	baseUrl: string;
 	deployDoc: string;
@@ -721,30 +813,15 @@ async function runAcceptance(args: CliArgs) {
 				for (const vp of VIEWPORTS) {
 					failures.push(...(await checkViewportLayoutAndButtons(page, concreteRoute, vp)));
 					failures.push(...(await checkOverlayClearance(page, concreteRoute, vp)));
-					await page.evaluate(async () => {
-						const imgs = Array.from(document.querySelectorAll('img'));
-						for (const img of imgs) {
-							if (img.loading === 'lazy') img.loading = 'eager';
-						}
-						await Promise.all(
-							imgs.map(
-								(img) =>
-									img.complete
-										? img.decode?.().catch(() => undefined)
-										: new Promise<void>((resolve) => {
-												const done = () => resolve();
-												img.addEventListener('load', done, { once: true });
-												img.addEventListener('error', done, { once: true });
-												setTimeout(done, 2500);
-											})
-							)
-						);
-					});
+					await waitForPageImages(page);
 					if (picturesDir) {
 						const file = join(picturesDir, `${spec.page}-${vp.width}.png`);
 						await page.screenshot({ path: file, animations: 'disabled' });
 						shotsByWidth.get(vp.width)!.push({ label: `${spec.page} (${spec.dataMode}) ${vp.width}px`, file });
 					}
+				}
+				for (const cvp of CHROME_OVERLAP_VIEWPORTS) {
+					failures.push(...(await checkChromeClickableOverlap(page, concreteRoute, cvp)));
 				}
 				if (spec.dataMode !== 'coming-soon') {
 					failures.push(...(await checkNoNoopButtons(page, args.baseUrl, concreteRoute)));
@@ -812,6 +889,85 @@ async function runAcceptance(args: CliArgs) {
 						owner: 'hub-neon-builder',
 						detail: `Crawled link ${targetPath} failed (status=${status}, validSurface=${hasValidSurface}, pageErrors=${linkErrors.join('; ')})`
 					});
+				}
+			}
+			// Fixed extra detail & widget picture captures (1440/768/390) when mounted (not coming-soon)
+			if (picturesDir) {
+				const readySet = new Set(deploySpecs.filter((s) => s.dataMode !== 'coming-soon').map((s) => s.page));
+				const extraRoutes: Array<{ name: string; label: string; route: string; requiredPage: string }> = [
+					{
+						name: 'ProjectPageDetail',
+						label: 'ProjectPageDetail (HubHomePage)',
+						route: '/preview/projects/reports-portal/parts/pages/HubHomePage',
+						requiredPage: 'ProjectPageDetail'
+					},
+					{
+						name: 'ProjectComponentDetail-with-gallery',
+						label: 'ProjectComponentDetail (AgentCard)',
+						route: '/preview/projects/reports-portal/parts/components/AgentCard',
+						requiredPage: 'ProjectComponentDetail'
+					},
+					{
+						name: 'ProjectComponentDetail-with-missing',
+						label: 'ProjectComponentDetail (HubPagesShell)',
+						route: '/preview/projects/reports-portal/parts/components/HubPagesShell',
+						requiredPage: 'ProjectComponentDetail'
+					},
+					{
+						name: 'ProjectFactoryDetail-with-preview',
+						label: 'ProjectFactoryDetail (BuildFactory)',
+						route: '/preview/projects/reports-portal/parts/factories/BuildFactory',
+						requiredPage: 'ProjectFactoryDetail'
+					},
+					{
+						name: 'ProjectFactoryDetail-no-preview',
+						label: 'ProjectFactoryDetail (ReadTasks)',
+						route: '/preview/projects/reports-portal/parts/factories/ReadTasks',
+						requiredPage: 'ProjectFactoryDetail'
+					}
+				];
+				for (const item of extraRoutes) {
+					if (!readySet.has(item.requiredPage)) continue;
+					await page.goto(`${args.baseUrl}${item.route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+					await page.waitForTimeout(450);
+					await waitForPageImages(page);
+					for (const vp of VIEWPORTS) {
+						await page.setViewportSize({ width: vp.width, height: vp.height });
+						await page.waitForTimeout(150);
+						const file = join(picturesDir, `${item.name}-${vp.width}.png`);
+						await page.screenshot({ path: file, animations: 'disabled' });
+						shotsByWidth.get(vp.width)!.push({ label: `${item.label} ${vp.width}px`, file });
+					}
+				}
+				// FeedbackWidget open and after-send states at 1440/768/390 (when mounted)
+				await page.goto(`${args.baseUrl}/preview/home`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+				await page.waitForTimeout(400);
+				const fbTrigger = page.locator('.v7-topbar-feedback button, button:has-text("Feedback")').first();
+				if ((await fbTrigger.count()) > 0 && (await fbTrigger.isVisible().catch(() => false))) {
+					for (const vp of VIEWPORTS) {
+						await page.setViewportSize({ width: vp.width, height: vp.height });
+						await page.goto(`${args.baseUrl}/preview/home`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+						await page.waitForTimeout(350);
+						await page.locator('.v7-topbar-feedback button, button:has-text("Feedback")').first().click({ force: true });
+						await page.waitForTimeout(450);
+						const openFile = join(picturesDir, `FeedbackWidget-open-${vp.width}.png`);
+						await page.screenshot({ path: openFile, animations: 'disabled' });
+						shotsByWidth.get(vp.width)!.push({ label: `FeedbackWidget open ${vp.width}px`, file: openFile });
+
+						const noteInput = page.locator('textarea#feedback-note, textarea').first();
+						if ((await noteInput.count()) > 0 && (await noteInput.isVisible().catch(() => false))) {
+							await noteInput.fill('Sample feedback note for preview verification.');
+							await page.waitForTimeout(120);
+						}
+						const sendBtn = page.locator('button.btn-send, button:has-text("Send feedback")').first();
+						if ((await sendBtn.count()) > 0 && (await sendBtn.isVisible().catch(() => false)) && (await sendBtn.isEnabled().catch(() => false))) {
+							await sendBtn.click();
+							await page.waitForTimeout(250);
+						}
+						const afterFile = join(picturesDir, `FeedbackWidget-after-send-${vp.width}.png`);
+						await page.screenshot({ path: afterFile, animations: 'disabled' });
+						shotsByWidth.get(vp.width)!.push({ label: `FeedbackWidget after-send ${vp.width}px`, file: afterFile });
+					}
 				}
 			}
 			const liveSpecs = deploySpecs.filter((s) => s.dataMode === 'live');
