@@ -323,6 +323,50 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 	return out;
 }
 
+function deriveNeedsYouAnswerSlotMaps(target: string, bindings: readonly BindingLike[]): ComponentSlotMap[] {
+	if (!/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(target)) return [];
+	const out: ComponentSlotMap[] = [];
+	const pageComp = bindings.find((b) => b.component.includes('/pages/'))?.component;
+	const formComp = bindings.find((b) => b.component.endsWith('/AskAnswerForm.svelte'))?.component;
+	if (pageComp) {
+		out.push({
+			component: pageComp,
+			containerSelector: 'main',
+			slots: [
+				{
+					selector: 'h1#ny-title',
+					kind: 'title',
+					label: 'PageHeading title',
+					source: 'ask.title',
+					emptyText: 'Question not found'
+				}
+			]
+		});
+	}
+	if (formComp) {
+		out.push({
+			component: formComp,
+			containerSelector: '[data-part="AskAnswerForm"]',
+			slots: [
+				{ selector: 'p.ask-question', kind: 'body', label: 'Question', source: 'question' },
+				{
+					selector: 'ul.ask-options',
+					kind: 'body',
+					label: 'Options (option.label, option.effect, option.recommended badge)',
+					source: 'options'
+				},
+				{
+					selector: '#ny-confirm',
+					kind: 'body',
+					label: 'Confirm text per category (deploy/money/secret, confirming phase only)',
+					source: 'confirm'
+				}
+			]
+		});
+	}
+	return out;
+}
+
 export function deriveComponentSlotMaps(
 	target: string,
 	design: readonly DesignView[],
@@ -330,6 +374,10 @@ export function deriveComponentSlotMaps(
 ): ComponentSlotMap[] {
 	const out: ComponentSlotMap[] = [];
 	const covered = new Set<string>();
+	for (const m of deriveNeedsYouAnswerSlotMaps(target, bindings)) {
+		covered.add(m.component);
+		out.push(m);
+	}
 	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html;
 	if (html) {
 		const card = extractFirstCardHtml(html);

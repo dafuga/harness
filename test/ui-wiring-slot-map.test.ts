@@ -188,5 +188,16 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(fullCos[0].slots.find((s) => s.selector === 'span.cos-widget-status')?.source).toBe('computers[0].name · computers[0].online');
 		expect(fullCos[0].slots.find((s) => s.kind === 'date')).toMatchObject({ source: 'messages[0].time', formatter: 'timeLabel' });
 		expect(slotMapIssues(fullCos, design)).toEqual([]);
+
+		const nyaMaps = deriveComponentSlotMaps('HubNeedsYouAnswerPage', design, [
+			{ kind: 'field', component: 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte', selector: 'main', prop: 'ask' },
+			{ kind: 'field', component: 'packages/reports/src/built/components/AskAnswerForm.svelte', selector: 'p.ask-question', prop: 'question' },
+			{ kind: 'field', component: 'packages/reports/src/built/components/AskAnswerForm.svelte', selector: 'ul.ask-options', prop: 'options' },
+			{ kind: 'field', component: 'packages/reports/src/built/components/AskAnswerForm.svelte', selector: '#ny-confirm', prop: 'confirm' }
+		]);
+		expect(nyaMaps).toHaveLength(2);
+		expect(nyaMaps[0].slots[0]).toMatchObject({ selector: 'h1#ny-title', source: 'ask.title', emptyText: 'Question not found' });
+		expect(nyaMaps[1].slots.map((s) => s.source)).toEqual(['question', 'options', 'confirm']);
+		expect(slotMapIssues(nyaMaps, design)).toEqual([]);
 	});
 });

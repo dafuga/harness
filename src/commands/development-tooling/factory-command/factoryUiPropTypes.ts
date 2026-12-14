@@ -8,8 +8,12 @@ export type Scope = {
 };
 type Declaration = ts.InterfaceDeclaration | ts.TypeAliasDeclaration;
 export type PropFields = { name: string; type: string; optional: boolean }[];
-export function unsupported(): never {
-	throw new Error('Unsupported or ambiguous Svelte prop contract');
+export function unsupported(detail?: string): never {
+	throw new Error(
+		detail
+			? `Unsupported or ambiguous Svelte prop contract: ${detail}`
+			: 'Unsupported or ambiguous Svelte prop contract'
+	);
 }
 export function identifier(node: ts.Node): string {
 	if (!ts.isIdentifier(node) || !/^[A-Za-z_$][\w$]{0,79}$/.test(node.text)) unsupported();
@@ -106,8 +110,18 @@ function members(nodes: ts.NodeArray<ts.TypeElement>, scope: Scope, depth: numbe
 			const type = functionType(n.parameters, n.type, scope, depth);
 			return { name: key, type, optional: !!n.questionToken };
 		}
-		if (!n.type) unsupported();
-		return { name: key, type: signature(n.type, scope, depth), optional: !!n.questionToken };
+		if (!n.type) unsupported(`${scope.path} prop "${key}" has no type annotation`);
+		try {
+			return { name: key, type: signature(n.type, scope, depth), optional: !!n.questionToken };
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : '';
+			if (msg.includes(`prop "${key}"`)) throw err;
+			const compName = (scope.path.split('/').pop() ?? scope.path).replace(/\.svelte$/i, '');
+			const rawType = n.type.getText(scope.file).replace(/\s+/g, ' ').trim().slice(0, 100);
+			unsupported(
+				`${scope.path} prop "${key}": ${rawType} is not allowed; declare concrete field types (no any/unknown) or import ${compName}Props from './${compName}.types'`
+			);
+		}
 	});
 }
 function declarations(file: ts.SourceFile, key: string) {

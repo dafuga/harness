@@ -1109,15 +1109,31 @@ export function checkStateFixturePropTypes(
 	issues: string[]
 ) {
 	if (!path.includes('/pages/')) return;
-	let fields: ReturnType<typeof uiProps> | undefined;
-	try {
-		fields = uiProps(source);
-	} catch {
-		fields = undefined;
-	}
 	const usesImportedPropsType = /import\s+type\s+\{[^}]*Props\b[^}]*\}\s+from\s+['"]\.\/[\w.-]+\.types(?:\.ts)?['"]/.test(
 		source
 	);
+	let fields: ReturnType<typeof uiProps> | undefined;
+	try {
+		fields = uiProps(source, false, undefined, path);
+	} catch (err) {
+		fields = undefined;
+		if (!usesImportedPropsType) {
+			const detail = err instanceof Error && err.message.trim() ? err.message.trim() : 'Unsupported or ambiguous Svelte prop contract';
+			issues.push(detail);
+		}
+	}
+	if (fields) {
+		const compName = (path.split('/').pop() ?? path).replace(/\.svelte$/i, '');
+		for (const field of fields) {
+			const hasForbiddenAny = /\bany\b/.test(field.type);
+			const hasForbiddenUnknown = /\bunknown\b/.test(field.type) && !field.type.includes('=>');
+			if (hasForbiddenAny || hasForbiddenUnknown) {
+				issues.push(
+					`Unsupported or ambiguous Svelte prop contract: ${path} prop "${field.name}": ${field.type} is not allowed; declare concrete field types (no any/unknown) or import ${compName}Props from './${compName}.types'`
+				);
+			}
+		}
+	}
 	for (const st of plan.states ?? []) {
 		if ('notApplicable' in st || !st.fixtureProps) continue;
 		const stateProps = st.fixtureProps[path];
