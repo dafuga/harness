@@ -38,7 +38,7 @@
         "total",
         "readAt"
       ],
-      "placement": "device",
+      "placement": "server",
       "mock": {
         "mode": "fixture"
       },
@@ -157,7 +157,7 @@
         "askedAt",
         "updated_at"
       ],
-      "persistence": "device-tracker"
+      "persistence": "external"
     }
   ]
 }
