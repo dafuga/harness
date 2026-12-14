@@ -196,7 +196,7 @@ export function interpretChatReceipt(
 		(typeof body?.error === 'string' && body.error.trim()) ||
 		'';
 	if (httpStatus >= 400 || status === 'refused' || Boolean(body?.error)) {
-		const why = reason || `HTTP ${httpStatus}`;
+		const why = reason || 'service unavailable';
 		return { state: 'refused', label: 'Not delivered', detail: `Not delivered (${why}).` };
 	}
 	if (status === 'sent') {
@@ -206,4 +206,12 @@ export function interpretChatReceipt(
 		return { state: 'queued', label: 'Queued', detail: 'Queued — waiting for delivery…' };
 	}
 	return { state: 'unconfirmed', label: 'Not delivered', detail: `Not delivered (${reason || 'unconfirmed'}).` };
+}
+
+export function classifyLiveUnavailableError(status: number, bodyText: string, isProjectRoute: boolean): string | null {
+	const lower = bodyText.toLowerCase();
+	if (isProjectRoute && (lower.includes('collaboration-disabled') || (status === 503 && lower.includes('collaboration')))) return 'Projects are not connected here';
+	const cacheMissing = lower.includes('cache') && (status === 503 || /missing|not configured|unavailable|binding/.test(lower));
+	if (status === 403 || lower.includes('no such table') || lower.includes('owner-only') || lower.includes('owner_only') || cacheMissing) return 'Live data is not connected here yet';
+	return null;
 }

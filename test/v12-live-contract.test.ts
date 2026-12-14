@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
 	buildAnswerChatPayload,
 	buildChiefChatPayload,
+	classifyLiveUnavailableError,
 	emptyLiveBase,
 	epochToIso,
 	formatLiveStatus,
@@ -112,7 +113,12 @@ describe('v12LiveContract', () => {
 		expect(unconf.state).toBe('unconfirmed');
 		expect(unconf.label).toBe('Not delivered');
 
-		expect(interpretChatReceipt(500, { error: 'DB unavailable' }).state).toBe('refused');
+		const err500 = interpretChatReceipt(500, { error: 'DB unavailable' });
+		expect(err500.state).toBe('refused');
+		expect(err500.detail).not.toMatch(/HTTP\s+\d{3}/i);
+		const bare500 = interpretChatReceipt(500, null);
+		expect(bare500.detail).not.toMatch(/HTTP\s+\d{3}/i);
+		expect(bare500.detail).toContain('service unavailable');
 	});
 
 	test('unreadable count formatting for NeedsYouList and NeedsYouAnswer', () => {
@@ -135,5 +141,13 @@ describe('v12LiveContract', () => {
 		expect(formatLiveStatus('custom_wait_state')).toBe('Custom wait state');
 		const mapped = mapLivePageResponse('Tasks', { tasks: [{ id: 't1', title: 'T', status: 'in_progress' }] }, { tasks: [] }, {}, 'tasks');
 		expect((mapped.tasks as any[])[0].status).toBe('In progress');
+	});
+
+	test('classifyLiveUnavailableError distinguishes missing live bindings and disabled collaboration', () => {
+		expect(classifyLiveUnavailableError(500, '{"error":"D1_ERROR: no such table: hub_tasks"}', false)).toBe('Live data is not connected here yet');
+		expect(classifyLiveUnavailableError(403, '{"error":"owner-only"}', false)).toBe('Live data is not connected here yet');
+		expect(classifyLiveUnavailableError(503, '{"error":"CACHE binding missing"}', false)).toBe('Live data is not connected here yet');
+		expect(classifyLiveUnavailableError(503, '{"error":"collaboration-disabled"}', true)).toBe('Projects are not connected here');
+		expect(classifyLiveUnavailableError(500, '{"error":"transient"}', false)).toBeNull();
 	});
 });
