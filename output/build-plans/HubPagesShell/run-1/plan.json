@@ -401,7 +401,7 @@
       },
       {
         "kind": "field",
-        "selector": "button#dock-btn .dock-label",
+        "selector": "button#chief-btn.chief-btn .dock-label",
         "label": "Active dock agent name (from data)",
         "component": "packages/reports/src/built/components/HubPagesShell.svelte",
         "prop": "agentName",
@@ -415,7 +415,7 @@
       },
       {
         "kind": "field",
-        "selector": "button#dock-btn .dock-unread",
+        "selector": "button#chief-btn.chief-btn .dock-unread",
         "label": "Unread chat count badge (from data)",
         "component": "packages/reports/src/built/components/HubPagesShell.svelte",
         "prop": "unread",
@@ -429,7 +429,7 @@
       },
       {
         "kind": "action",
-        "selector": "button#dock-btn",
+        "selector": "button#chief-btn.chief-btn",
         "label": "Open chat dock for selected agent",
         "component": "packages/reports/src/built/components/HubPagesShell.svelte",
         "prop": "openDock",
