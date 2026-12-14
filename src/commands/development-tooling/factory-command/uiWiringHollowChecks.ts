@@ -127,6 +127,7 @@ export function checkHollowUiSource(params: {
 	const childActionProps = new Map<string, Set<string>>();
 	for (const b of bindings) {
 		if (b.kind !== 'action' || b.component === path) continue;
+		if (b.factory === 'ui-local' && /^(?:toggle|expand|collapse)/i.test(b.prop)) continue;
 		const compName = (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
 		const set = childActionProps.get(compName) ?? new Set<string>();
 		set.add(b.prop);

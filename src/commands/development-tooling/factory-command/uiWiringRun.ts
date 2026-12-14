@@ -30,6 +30,7 @@ import { wireDesignStep } from './uiDesignRun';
 import { boundElementDataIssues, pageOwnDataPropIssues } from './uiWiringBoundElement';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
+import { planLocalToggleAndFontIssues, uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
 import { fixtureRowShapeIssues } from './uiWiringPropShapes';
 import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
@@ -123,9 +124,10 @@ async function resolvePlan(
 	const design = resolveUiWiringDesign(ctx.root, input, target);
 	const framingIssues = designFramingIssues(target, kind, design);
 	const coverageIssues = designCoverageIssues(target, kind, design, base.bindings);
+	const fontPlanIssues = planLocalToggleAndFontIssues({ bindings: base.bindings, design });
 	const boundIssues = boundElementDataIssues(captured.views);
 	const pageDataIssues = pageOwnDataPropIssues(target, kind, base.bindings);
-	const extraIssues = [...framingIssues, ...coverageIssues, ...boundIssues, ...pageDataIssues];
+	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues];
 	return wiring.parse({
 		...base,
 		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),
@@ -230,6 +232,8 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 				'For every parameterized route in the plan (containing :param such as /projects/:id, /projects/:id/parts, /projects/:id/parts/pages/:partid, /needs-you/:itemId), NEVER emit a literal ":param" in href; build the href from the fixed route segments with each :param wrapped in encodeURIComponent(...). Segment mapping: /projects/:id ALWAYS uses encodeURIComponent(projectId) (or encodeURIComponent(project.id) on ProjectDetail / encodeURIComponent(overview.projectId) on ProjectParts — NEVER row.id of a part!); /:partid uses encodeURIComponent(row.id) (e.g. href={`/projects/${encodeURIComponent(projectId)}/parts/pages/${encodeURIComponent(row.id)}`}).',
 				'When a child card component has a bound action in the plan (e.g. openChat on AgentCard/ScheduledCard, review on VaultRequestCard), the parent page MUST declare that action in $props() and pass it to the child (e.g. <AgentCard agent={row} openChat={openChat} />), and the card button MUST invoke it with the record (e.g. onclick={() => openChat(agent)}), never omitting it or falling back to an empty () => {}.',
 				'Explorer rules: (1) mark active/aria-current="page" ONLY on the link whose route equals this page own route (on ProjectParts overview, NO tab in nav.ex-tabs is active; at most one active link per nav); (2) on ProjectParts, every section (#pages, #components, #factories) MUST render its own empty sentence ("No pages yet", "No components yet", "No factories yet") when empty; (3) in breadcrumbs, NEVER hardcode "Harness" or "Card" — render {projectId} (or {overview.projectId} / {project?.name} via GET /api/projects/:projectId) for the project crumb and {part?.title ?? part?.name} for the part crumb.',
+				'Local ui-local toggles (e.g. toggleSteps on PlanCard): own open/closed state inside that component with $state(false), set aria-expanded and aria-controls on the toggle button, and render the toggled content (e.g. plan.steps list plus a short empty sentence when there are none).',
+				'Typography rule: pages and components MUST NEVER set a generic or custom font-family (never font-family: sans-serif, serif, or -apple-system); use only font-family: inherit or an app font token (var(--hx-font-sans), or var(--hx-font-mono) for ids and commits).',
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
 				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''
 			]
@@ -252,6 +256,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 						? await uiModuleCheckIssues(input['prepared-targets'], output['ui-part-code'])
 						: [];
 				const colorIssues = !draft ? uiColorTokenIssues(root, output['ui-part-code']) : [];
+				const toggleFontIssues = !draft ? uiLocalToggleAndFontIssues(promptPlan, output['ui-part-code']) : [];
 				const unchangedIssues = reusedList.length ? verifyReusedUnchanged(root, reusedList) : [];
 				const issues = [
 					...verifyUi(
@@ -263,6 +268,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 					),
 					...moduleIssues,
 					...colorIssues,
+					...toggleFontIssues,
 					...apiIssues,
 					...fieldIssues,
 					...unchangedIssues
