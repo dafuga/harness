@@ -19,7 +19,9 @@ export type PlanBinding = {
 
 export type PlanState = {
 	name: string;
-	notApplicable?: boolean;
+	when?: string;
+	shows?: string;
+	notApplicable?: boolean | string;
 	fixtureProps?: Record<string, Record<string, unknown>>;
 	reach?: unknown;
 };
