@@ -19,10 +19,22 @@ export function walkAst(value: unknown, visit: (node: Record<string, unknown>) =
 	}
 }
 
-function exprReadsProp(value: unknown, prop: string): boolean {
+function exprReadsProp(
+	value: unknown,
+	prop: string,
+	derivedPropOrigins?: ReadonlyMap<string, ReadonlySet<string>>,
+	statePropOrigin?: ReadonlyMap<string, string>
+): boolean {
 	let found = false;
 	walkAst(value, (n) => {
-		if (n.type === 'Identifier' && n.name === prop) found = true;
+		if (n.type !== 'Identifier' || typeof n.name !== 'string') return;
+		if (
+			n.name === prop ||
+			statePropOrigin?.get(n.name) === prop ||
+			Boolean(derivedPropOrigins?.get(n.name)?.has(prop))
+		) {
+			found = true;
+		}
 	});
 	return found;
 }
@@ -147,7 +159,9 @@ export function checkBoundFieldLiterals(
 	bindings: ReadonlyArray<{ kind: string; selector: string; component: string; prop: string }>,
 	path: string,
 	issues: string[],
-	states?: ReadonlyArray<{ notApplicable?: unknown; fixtureProps?: Record<string, Record<string, unknown>> }>
+	states?: ReadonlyArray<{ notApplicable?: unknown; fixtureProps?: Record<string, Record<string, unknown>> }>,
+	derivedPropOrigins?: ReadonlyMap<string, ReadonlySet<string>>,
+	statePropOrigin?: ReadonlyMap<string, string>
 ): void {
 	const fieldBindings = bindings.filter(
 		(b) => b.component === path && b.kind === 'field' && b.selector.trim() && !isBooleanFlagInPlan(b.prop, path, states)
@@ -157,15 +171,26 @@ export function checkBoundFieldLiterals(
 		for (const b of fieldBindings) {
 			const selectors = b.selector.split(',').map((s) => s.trim()).filter(Boolean);
 			if (!selectors.some((sel) => matchesTargetSelector(el, sel, pos))) continue;
+			// Fixed action buttons (e.g. button[data-action="selectOther"] "Other / reply" or
+			// button[data-action="confirmSubmit"] "Confirm") inside a compound field selector carry
+			// fixed UI labels rather than the bound data field; radio/option buttons stay checked.
+			if (
+				el.name.toLowerCase() === 'button' &&
+				attrLiteral(el, 'data-action') !== '' &&
+				attrLiteral(el, 'data-field') !== b.prop &&
+				attrLiteral(el, 'role') !== 'radio'
+			) {
+				continue;
+			}
 			const staticTexts: string[] = [];
 			collectRenderedStaticText(el.fragment, staticTexts);
 			if (!staticTexts.length) continue;
 			let hasDynamicProp = false;
 			walkAst(el, (child) => {
 				if (
-					(child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop)) ||
-					(child.type === 'EachBlock' && exprReadsProp(child.expression, b.prop)) ||
-					(child.type === 'IfBlock' && exprReadsProp(child.test, b.prop))
+					(child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop, derivedPropOrigins, statePropOrigin)) ||
+					(child.type === 'EachBlock' && exprReadsProp(child.expression, b.prop, derivedPropOrigins, statePropOrigin)) ||
+					(child.type === 'IfBlock' && exprReadsProp(child.test, b.prop, derivedPropOrigins, statePropOrigin))
 				) {
 					hasDynamicProp = true;
 				}

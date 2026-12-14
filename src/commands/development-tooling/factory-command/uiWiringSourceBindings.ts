@@ -106,7 +106,7 @@ function checkBindingCompleteness(
 	if (context.path.endsWith('/ChiefOfStaffWidget.svelte')) dec.props.delete('session');
 	const importedPaths = new Set(dec.imported.values());
 	for (const prop of dec.props) {
-		if (!context.pinnedProps?.has(prop) && !context.parentPassedProps?.has(prop) && !forwardedSafeActions.has(prop) && !isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps)) {
+		if (!context.pinnedProps?.has(prop) && !context.parentPassedProps?.has(prop) && !forwardedSafeActions.has(prop) && !isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps, context.descendantPaths)) {
 			issues.push('Unmapped prop ' + prop);
 		}
 	}
@@ -198,7 +198,7 @@ export function sourceBindings(source: string, expected: Set<string>, routes: Ma
 	const allDeclaredActionProps = new Set(context.plan.bindings.filter((b) => b.kind === 'action' && dec.props.has(b.prop)).map((b) => b.prop));
 	const forwardedSafeActions = new Set<string>();
 	checkDesignStyling(source, doc, context, issues);
-	checkBoundFieldLiterals(doc.fragment, context.plan.bindings, context.path, issues);
+	checkBoundFieldLiterals(doc.fragment, context.plan.bindings, context.path, issues, context.plan.states, dec.interactiveInfo.derivedPropOrigins, dec.interactiveInfo.statePropOrigin);
 	collectSafeRowActions(doc.fragment, expected, { calls: safe.calls, arrows: safe.arrows, events: safe.events, forwardedActions: forwardedSafeActions }, expectedFields, allDeclaredActionProps);
 	collectSafeShellNodes(doc.fragment, dec.localStates, expected, { calls: safe.calls, arrows: safe.arrows, events: safe.events, assignments: safe.assignments, news: safe.news });
 	if (allowLocal) collectSafeInteractiveTemplateNodes(doc.fragment, dec.interactiveInfo, dec.props, { calls: safe.calls, arrows: safe.arrows, events: safe.events, assignments: safe.assignments, binds: safe.binds, handlerActionBindings });
