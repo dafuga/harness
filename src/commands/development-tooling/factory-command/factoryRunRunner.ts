@@ -138,7 +138,7 @@ function hydrateSavedResume(
 export async function runFactory(name: string, options: FactoryRunOptions): Promise<FactoryRunReceipt> {
 	const baseCfg = parseRunConfig(name, options);
 	const flow = pickFlow(baseCfg.spec, options.flow);
-	const coordinatorFindingsMeta = loadCoordinatorFindingsMeta(options.findingsFile);
+	const coordinatorFindingsMeta = loadCoordinatorFindingsMeta(options.reviewFindings ?? options.findingsFile);
 	const coordinatorFindings = coordinatorFindingsMeta?.text;
 	const saved =
 		options.resume === true
@@ -158,7 +158,8 @@ export async function runFactory(name: string, options: FactoryRunOptions): Prom
 		ctx.bag._coordinatorFindings = coordinatorFindingsMeta.text;
 		ctx.tally.findingsFile = {
 			file: coordinatorFindingsMeta.file,
-			sha256: coordinatorFindingsMeta.sha256
+			sha256: coordinatorFindingsMeta.sha256,
+			source: 'coordinator'
 		};
 		ctx.tally.findingsInPrompts = [];
 	}

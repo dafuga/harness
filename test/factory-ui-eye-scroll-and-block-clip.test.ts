@@ -69,7 +69,30 @@ describe('eye checks: hidden scroll-area content without hint, vertically clippe
 		expect(issues.filter((i) => /Content hidden in scroll area|Text cut off vertically/i.test(i))).toEqual([]);
 	});
 
-	it('injects --findings-file coordinator findings alongside browser findings into the visual repair prompt', () => {
+	it('fails when phone buttons are under 44px (e.g. < and > arrows at 24px wide on 390x844)', () => {
+		const issues = auditRenderedDomIssues(
+			baseSnap({
+				viewport: { width: 390, height: 844 },
+				undersizedPhoneButtons: [
+					{ el: 'button.cal-nav-prev', label: '<', width: 24, height: 44, isIcon: true },
+					{ el: 'button.cal-nav-next', label: '>', width: 24, height: 44, isIcon: true }
+				]
+			})
+		);
+		expect(issues.some((i) => /Phone button too small on <button\.cal-nav-prev> at 390x844 \("<", 24x44px\):.*44x44px/i.test(i))).toBe(true);
+		expect(issues.some((i) => /Phone button too small on <button\.cal-nav-next> at 390x844 \(">", 24x44px\):.*44x44px/i.test(i))).toBe(true);
+
+		// Desktop viewport is not flagged by phone button check.
+		const desktopIssues = auditRenderedDomIssues(
+			baseSnap({
+				viewport: { width: 1440, height: 900 },
+				undersizedPhoneButtons: [{ el: 'button.cal-nav-prev', label: '<', width: 24, height: 44, isIcon: true }]
+			})
+		);
+		expect(desktopIssues.filter((i) => /Phone button too small/i.test(i))).toEqual([]);
+	});
+
+	it('injects --review-findings / --findings-file coordinator findings alongside browser findings into the visual repair prompt', () => {
 		const prompt = buildVisualRepairPrompt({
 			round: 1,
 			triggerStep: 'test-part-and-eye-review',

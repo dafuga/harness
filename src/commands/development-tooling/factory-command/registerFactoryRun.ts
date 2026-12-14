@@ -98,7 +98,7 @@ export function remoteBuildOptions(
 		flow: options.flow,
 		planPath: options.plan,
 		stepsDir: options.steps,
-		findingsFile: options.findingsFile,
+		findingsFile: options.reviewFindings ?? options.findingsFile,
 		baseDir: options.base,
 		trackerItem: options.trackerItem,
 		resume: isResume,
@@ -129,6 +129,7 @@ export function registerFactoryRun(build: Command): void {
 		.option('--mock', 'Fake model and recorded outside actions: 0 paid calls, nothing changed.')
 		.option('--resume', 'Resume from a stopped or finished run without re-running prior passed steps.')
 		.option('--findings-file <path>', 'Coordinator review findings file injected verbatim into the first repair round when resuming.')
+		.option('--review-findings <file>', 'Coordinator review findings file applied together with browser findings on --resume (marked source: coordinator in receipt).')
 		.option('--budget-usd <amount>', 'Maximum model spend for the run.')
 		.option('--goal <text>', 'Brief text.')
 		.option('--spec <file>', 'Brief file.')
@@ -210,7 +211,8 @@ export function registerFactoryRun(build: Command): void {
 				resume: isResume,
 				resumeFrom: isResume ? options.from : undefined,
 				baseDir: options.base,
-				findingsFile: options.findingsFile,
+				findingsFile: options.reviewFindings ?? options.findingsFile,
+				reviewFindings: options.reviewFindings,
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				model: factoryCommandModel(options),
 				modelReason: options.modelReason,

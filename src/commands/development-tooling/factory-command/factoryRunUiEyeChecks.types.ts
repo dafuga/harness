@@ -49,6 +49,14 @@ export type VerticallyClippedBlockRecord = {
 	clientH: number;
 };
 
+export type UndersizedPhoneButtonRecord = {
+	el: string;
+	label: string;
+	width: number;
+	height: number;
+	isIcon: boolean;
+};
+
 export type RenderedDomSnapshot = {
 	isShell: boolean;
 	viewport: { width: number; height: number };
@@ -86,6 +94,7 @@ export type RenderedDomSnapshot = {
 	croppedImages?: CroppedImageRecord[];
 	hiddenScrollAreas?: HiddenScrollAreaRecord[];
 	verticallyClippedBlocks?: VerticallyClippedBlockRecord[];
+	undersizedPhoneButtons?: UndersizedPhoneButtonRecord[];
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;

@@ -3,13 +3,15 @@ import type {
 	EyeReviewExpectation,
 	HiddenScrollAreaRecord,
 	RenderedDomSnapshot,
+	UndersizedPhoneButtonRecord,
 	VerticallyClippedBlockRecord
 } from './factoryRunUiEyeChecks.types';
 
-/** Collect scrollable containers hiding items below the fold without a visible hint, and blocks clipping text vertically. */
+/** Collect scrollable containers hiding items below the fold without a visible hint, blocks clipping text vertically, and undersized phone buttons (<44px). */
 export async function collectScrollAndBlockClipMetrics(page: Page, part: string): Promise<{
 	hiddenScrollAreas: HiddenScrollAreaRecord[];
 	verticallyClippedBlocks: VerticallyClippedBlockRecord[];
+	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
 }> {
 	return page.evaluate((partName) => {
 		const root =
@@ -28,11 +30,30 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 
 		const hiddenScrollAreas: HiddenScrollAreaRecord[] = [];
 		const verticallyClippedBlocks: VerticallyClippedBlockRecord[] = [];
+		const undersizedPhoneButtons: UndersizedPhoneButtonRecord[] = [];
+		const isPhone = window.innerWidth <= 480;
 
 		for (const el of Array.from(root.querySelectorAll('*')) as HTMLElement[]) {
 			if (el === root || el === document.body || !vis(el)) continue;
 			const cs = getComputedStyle(el);
 			const oy = cs.overflowY;
+
+			// 0. Undersized phone buttons (<44px height for any button, <44px width for icon/short-symbol buttons like < and >).
+			if (isPhone && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button')) {
+				const r = el.getBoundingClientRect();
+				const labelText = txt(el);
+				const aria = el.getAttribute('aria-label')?.trim() ?? '';
+				const isIcon = labelText.length <= 2;
+				if ((r.height < 43.5 || (isIcon && r.width < 43.5)) && undersizedPhoneButtons.length < 8) {
+					undersizedPhoneButtons.push({
+						el: tagOf(el),
+						label: (labelText || aria || '(button)').slice(0, 32),
+						width: Math.round(r.width),
+						height: Math.round(r.height),
+						isIcon
+					});
+				}
+			}
 
 			// 1. Scrollable container hiding items below the fold without a visible scroll/more hint.
 			if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 12 && el.clientHeight > 40) {
@@ -77,11 +98,11 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 				}
 			}
 		}
-		return { hiddenScrollAreas, verticallyClippedBlocks };
+		return { hiddenScrollAreas, verticallyClippedBlocks, undersizedPhoneButtons };
 	}, part);
 }
 
-/** Audit hidden scroll-area content and vertically clipped text blocks. */
+/** Audit hidden scroll-area content, vertically clipped text blocks, and undersized phone buttons (<44px). */
 export function auditScrollAndBlockClipIssues(
 	snap: RenderedDomSnapshot,
 	_spec: EyeReviewExpectation | undefined,
@@ -98,6 +119,14 @@ export function auditScrollAndBlockClipIssues(
 		issues.push(
 			`Text cut off vertically in <${blk.el}> at ${vp} ("${blk.text.slice(0, 48)}"): content height ${blk.scrollH}px exceeds box height ${blk.clientH}px; increase block min-height or row height so all text fits`
 		);
+	}
+	if (snap.viewport.width <= 480) {
+		for (const btn of snap.undersizedPhoneButtons ?? []) {
+			const need = btn.isIcon ? '44x44px' : '44px high';
+			issues.push(
+				`Phone button too small on <${btn.el}> at ${vp} ("${btn.label}", ${btn.width}x${btn.height}px): interactive buttons must be at least ${need} on phone`
+			);
+		}
 	}
 	return issues;
 }

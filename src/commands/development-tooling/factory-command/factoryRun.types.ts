@@ -119,6 +119,8 @@ export interface FactoryRunOptions {
 	baseDir?: string;
 	/** Path to coordinator review findings file injected verbatim into the first repair round. */
 	findingsFile?: string;
+	/** Explicit --review-findings <file> alias for resume rounds (marked source: 'coordinator' in receipt). */
+	reviewFindings?: string;
 	budgetUsd?: number;
 	/** Initial run inputs (goal, spec, from, trackerItem, ...). */
 	inputs?: Record<string, unknown>;
@@ -255,6 +257,7 @@ export interface FactoryRunReceipt {
 	findingsFile?: {
 		file: string;
 		sha256: string;
+		source?: 'coordinator';
 	};
 	findingsInPrompts?: Array<'code-part' | 'eye-review' | 'run-test-factory'>;
 	callersToBeUpdated?: Array<{
@@ -351,7 +354,7 @@ export interface FactoryStepDepsContext extends Pick<
 
 export interface FactoryRunCliOptions extends Pick<
 	FactoryRunOptions,
-	'flow' | 'mock' | 'resume' | 'findingsFile' | 'model' | 'modelReason' | 'maxModel'
+	'flow' | 'mock' | 'resume' | 'findingsFile' | 'reviewFindings' | 'model' | 'modelReason' | 'maxModel'
 > {
 	steps?: string;
 	plan?: string;
