@@ -3566,7 +3566,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the project and page identifiers",
-        "shows": "Single Screenshots heading (ExplorerCaptureGallery: object-position:top, full width visible, one-line caption, capitalized Desktop/Tablet/Phone); real part.composition.level; Declared states once",
+        "shows": "Pictured states first (object-position:top, 1-line caption, Desktop/Tablet/Phone), then one line \"No pictures yet: Empty, Loading, Error\" from part.missingStates",
         "fixtureProps": {
           "src/pages/ProjectPageDetail.svelte": {
             "part": {
@@ -3683,30 +3683,6 @@
                   "capturedAt": "2026-12-13T09:00:00.000Z",
                   "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
                   "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
-                },
-                {
-                  "id": "empty|desktop",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "desktop",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at desktop."
-                },
-                {
-                  "id": "empty|tablet",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "tablet",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at tablet."
-                },
-                {
-                  "id": "empty|phone",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "phone",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at phone."
                 }
               ],
               "composition": {
@@ -3716,7 +3692,12 @@
                   "ExplorerCaptureGallery",
                   "HubPageStateFrame"
                 ]
-              }
+              },
+              "missingStates": [
+                "Empty",
+                "Loading",
+                "Error"
+              ]
             },
             "projectId": "example-project"
           },
@@ -3760,30 +3741,6 @@
                 "capturedAt": "2026-12-13T09:00:00.000Z",
                 "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
                 "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
-              },
-              {
-                "id": "empty|desktop",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "desktop",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at desktop."
-              },
-              {
-                "id": "empty|tablet",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "tablet",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at tablet."
-              },
-              {
-                "id": "empty|phone",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "phone",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at phone."
               }
             ]
           }
@@ -3844,6 +3801,13 @@
             "kind": "meta",
             "label": "Label \"Declared states\" ONCE; render part.states as a list",
             "source": "part.states[0].title"
+          },
+          {
+            "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-missing-states",
+            "kind": "meta",
+            "label": "One line at end: \"No pictures yet: ...\" (no empty boxes)",
+            "source": "part.missingStates",
+            "optional": true
           }
         ]
       }
