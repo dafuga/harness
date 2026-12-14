@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -196,6 +196,80 @@ describe('finish-build reusedComponents partition and post-land --resume', () =>
 			expect((loaded.bag['landed-parts'] as Record<string, unknown>).parts).toEqual(['HubTaskDetailPage']);
 			expect((loaded.bag['test-factory-result'] as Record<string, unknown>).passed).toBe(true);
 			expect(loaded.bag.reusedComponents).toHaveLength(1);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	test('loadLimitResumeState resumes 003732/Reminders from run-test-factory using a temp copy without carrying old pictures or touching original', async () => {
+		const { loadLimitResumeState } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunResume'
+		);
+		const srcDir = join(process.cwd(), 'output/ember/opus/builds/003732/Reminders');
+		if (!existsSync(join(srcDir, 'run-receipt.json'))) return;
+
+		const dir = mkdtempSync(join(tmpdir(), 'ui-resume-003732-'));
+		try {
+			copyFileSync(join(srcDir, 'run-receipt.json'), join(dir, 'run-receipt.json'));
+			copyFileSync(join(srcDir, 'summary.txt'), join(dir, 'summary.txt'));
+			const flowSteps = [
+				'validate-build-request',
+				'resolve-tracker-item',
+				'write-initial-receipt',
+				'verify-plan-and-settle-parts',
+				'prepare-targets-and-judge',
+				'group-dependency-waves',
+				'queue-wave-work',
+				'code-part',
+				'run-module-unit-tests',
+				'test-part-and-eye-review',
+				'land-wave',
+				'run-test-factory',
+				'finish-build'
+			];
+			const planCommit = 'b880cd8af3739579521d007420d19b12399460f4';
+			const planSha256 = sha('reminders-plan-sha');
+
+			const loaded = loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+				planCommit,
+				planSha256
+			});
+			expect(loaded.stoppedAt).toBe('run-test-factory');
+			expect(loaded.oldCommit).toBe('f7c113066fd3badbae80ef2443b536b1b6d0b331');
+			expect(loaded.resumeReason).toContain('run-test-factory');
+			expect(typeof loaded.bag['ui-part-code']).toBe('string');
+			expect((loaded.bag['ui-part-code'] as string)).toContain('HubRemindersPage.svelte');
+			expect((loaded.bag['ui-part-code'] as string)).toContain('ReminderCard.svelte');
+			expect(loaded.bag['test-factory-result']).toBeUndefined();
+			expect(loaded.bag['part-review-result']).toBeUndefined();
+			expect((loaded.bag['landed-parts'] as Record<string, unknown>).parts).toEqual([
+				'HubRemindersPage',
+				'ReminderCard'
+			]);
+			expect(Array.isArray(loaded.bag['prepared-targets'])).toBe(true);
+			expect((loaded.bag['prepared-targets'] as unknown[])).toHaveLength(2);
+			expect((loaded.bag['module-test-result'] as Record<string, unknown>).codeSha256).toBe(
+				sha(loaded.bag['ui-part-code'] as string)
+			);
+
+			// Pin mismatch -> refuses
+			expect(() =>
+				loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+					planCommit: '0'.repeat(40),
+					planSha256
+				})
+			).toThrow(/mismatch/i);
+
+			// Missing ui-part-code in record -> refuses
+			const stripped = JSON.parse(readFileSync(join(dir, 'run-receipt.json'), 'utf8'));
+			stripped.actions = stripped.actions.filter((a: { action: string }) => a.action !== 'module-tests:invoke');
+			writeFileSync(join(dir, 'run-receipt.json'), JSON.stringify(stripped));
+			expect(() =>
+				loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+					planCommit,
+					planSha256
+				})
+			).toThrow(/Cannot resume/i);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

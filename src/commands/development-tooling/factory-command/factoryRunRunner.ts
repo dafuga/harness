@@ -2,6 +2,7 @@
 import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
@@ -219,9 +220,20 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		startIndex = flow.steps.indexOf(saved.stoppedAt);
 		Object.assign(ctx.bag, saved.bag, options.inputs);
 		ctx.receipts.push(...saved.receipts);
+		if (Array.isArray(saved.bag.reusedComponents) && saved.bag.reusedComponents.length) {
+			ctx.tally.reusedComponents = saved.bag.reusedComponents as typeof ctx.tally.reusedComponents;
+		}
+		let newCommit: string | undefined;
+		try {
+			newCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: cfg.root, encoding: 'utf8' }).trim();
+		} catch {
+			/* best effort */
+		}
 		ctx.tally.resumed = {
 			fromStep: saved.stoppedAt,
 			reason: saved.resumeReason ?? `resumed from ${saved.stoppedAt}`,
+			...(saved.oldCommit ? { oldCommit: saved.oldCommit } : {}),
+			...(newCommit ? { newCommit } : {}),
 			...(saved.hashes ? { verifiedHashes: saved.hashes } : {})
 		};
 	}

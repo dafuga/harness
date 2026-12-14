@@ -1,7 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryRunReceipt, FactoryRunStepReceipt } from './factoryRun.types';
@@ -24,6 +24,7 @@ export interface FactoryLimitResumeState {
 	stoppedAt: string;
 	errorCode: string;
 	resumeReason?: string;
+	oldCommit?: string;
 	hashes?: FactoryResumeHashes;
 	receipts: FactoryRunStepReceipt[];
 	bag: FactoryJsonRecord;
@@ -140,11 +141,66 @@ function verifyResumeHashes(
 	}
 }
 
-function reconstructFinishBuildFromReceipt(
+function readSummaryCliCommit(outDir: string): string | undefined {
+	const summaryPath = join(outDir, 'summary.txt');
+	if (!existsSync(summaryPath)) return undefined;
+	try {
+		const m = /^CliCommit:\s*([a-f0-9]{7,64})/m.exec(readFileSync(summaryPath, 'utf8'));
+		return m?.[1];
+	} catch {
+		return undefined;
+	}
+}
+
+function buildPreparedTargetsFromCode(
+	lastCode: string,
+	planSha256: string,
+	landedPartNames: readonly string[]
+) {
+	let files: Array<{ path?: string; content?: string }>;
+	try {
+		const parsed = JSON.parse(lastCode) as { files?: Array<{ path?: string; content?: string }> };
+		files = Array.isArray(parsed.files) ? parsed.files : [];
+	} catch {
+		return undefined;
+	}
+	if (!files.length) return undefined;
+	const prepared = files
+		.filter((f): f is { path: string; content: string } => typeof f.path === 'string' && typeof f.content === 'string')
+		.map((f) => {
+			const componentName = basename(f.path, '.svelte');
+			const part = landedPartNames.find((p) => p === componentName) ?? componentName;
+			return {
+				part,
+				target: f.path,
+				path: f.path,
+				componentName,
+				content: part,
+				sharedDependencies: [] as string[],
+				planSha256
+			};
+		});
+	if (!prepared.length) return undefined;
+	const judgeRows = prepared.map((row) => ({ ...row, status: 'pending-review' }));
+	const moduleTestResult = {
+		ok: true,
+		passed: true,
+		status: 'passed',
+		refused: false,
+		codeSha256: sha256(lastCode),
+		paths: prepared.map((r) => r.path),
+		parts: prepared.map((r) => r.part),
+		planSha256
+	};
+	return { prepared, judgeRows, moduleTestResult };
+}
+
+function reconstructPostLandFromReceipt(
 	outDir: string,
 	name: string,
 	flow: string,
-	flowSteps: readonly string[]
+	flowSteps: readonly string[],
+	expectedInputs?: Record<string, unknown>
 ): FactoryLimitResumeState | undefined {
 	if (name !== 'UIBuildFactory') return undefined;
 	const receiptFile = join(outDir, 'run-receipt.json');
@@ -155,12 +211,15 @@ function reconstructFinishBuildFromReceipt(
 	} catch {
 		return undefined;
 	}
-	if (receipt.name !== name || receipt.flow !== flow || receipt.stoppedAt !== 'finish-build') return undefined;
+	const stoppedAt = receipt.stoppedAt;
+	if (receipt.name !== name || receipt.flow !== flow || !stoppedAt || !POST_LAND_RESUME_STEPS.has(stoppedAt))
+		return undefined;
 	const steps = Array.isArray(receipt.steps) ? receipt.steps : [];
 	const latestByStep = new Map<string, FactoryRunStepReceipt>();
 	for (const s of steps) latestByStep.set(s.stepId, s);
-	const finishIdx = flowSteps.indexOf('finish-build');
-	const priorStepIds = flowSteps.slice(0, finishIdx);
+	const stopIdx = flowSteps.indexOf(stoppedAt);
+	if (stopIdx <= 0) return undefined;
+	const priorStepIds = flowSteps.slice(0, stopIdx);
 	for (const id of priorStepIds) {
 		const st = latestByStep.get(id);
 		if (!st || st.status !== 'passed') return undefined;
@@ -175,27 +234,51 @@ function reconstructFinishBuildFromReceipt(
 	const initialPlan = (prepReq?.plan ?? {}) as Record<string, unknown>;
 	const planCommit = typeof validateReq?.branch === 'string' ? validateReq.branch : typeof initialPlan.from === 'string' ? initialPlan.from : undefined;
 	if (!initialPlan.item || !landedPartNames.length || !lastCode) return undefined;
+	const planSha256 =
+		typeof expectedInputs?.planSha256 === 'string' && expectedInputs.planSha256
+			? expectedInputs.planSha256
+			: undefined;
+	const rebuilt = buildPreparedTargetsFromCode(lastCode, planSha256 ?? '0'.repeat(64), landedPartNames);
+	const pagePath = rebuilt?.prepared.find((r) => r.path.includes('/pages/'))?.path ?? rebuilt?.prepared[0]?.path;
 	const bag: FactoryJsonRecord = {
 		...(planCommit ? { planCommit } : {}),
+		...(planSha256 ? { planSha256 } : {}),
 		'ui-part-code': lastCode,
 		'initial-receipt': initialPlan,
+		'validated-request': {
+			item: initialPlan.item,
+			branch: initialPlan.branch ?? `build/${String(initialPlan.item)}`,
+			target: initialPlan.target ?? 'page',
+			mock: false
+		},
 		'landed-parts': {
 			branch: initialPlan.branch ?? `build/${String(initialPlan.item)}`,
 			remote: 'origin',
-			target: initialPlan.target ?? 'page',
+			target: pagePath ?? initialPlan.target ?? 'page',
 			parts: landedPartNames,
 			updated: landedPartNames.length
 		},
-		'test-factory-result': { ok: true, passed: true, status: 'passed' },
+		...(rebuilt
+			? {
+					'prepared-targets': rebuilt.prepared,
+					'judge-rows': rebuilt.judgeRows,
+					'module-test-result': rebuilt.moduleTestResult
+				}
+			: {}),
+		...(stoppedAt === 'finish-build'
+			? { 'test-factory-result': { ok: true, passed: true, status: 'passed' } }
+			: {}),
 		...(receipt.reusedComponents?.length ? { reusedComponents: receipt.reusedComponents } : {})
 	};
+	const oldCommit = readSummaryCliCommit(outDir) ?? planCommit;
 	return {
 		version: 1,
 		name,
 		flow,
-		stoppedAt: 'finish-build',
+		stoppedAt,
 		errorCode: 'POST_LAND_RESUME',
-		resumeReason: 'resumed from finish-build via verified run-receipt.json (all earlier steps passed)',
+		resumeReason: `resumed from ${stoppedAt} via verified run-receipt.json (land-wave and all earlier steps passed; no old screenshots reused)`,
+		...(oldCommit ? { oldCommit } : {}),
 		hashes: extractHashes(bag),
 		receipts: priorStepIds.map((id) => latestByStep.get(id)!),
 		bag
@@ -211,7 +294,7 @@ export function loadLimitResumeState(
 ): FactoryLimitResumeState {
 	const file = join(outDir, RESUME_STATE_FILE);
 	if (!existsSync(file)) {
-		const reconstructed = reconstructFinishBuildFromReceipt(outDir, name, flow, flowSteps);
+		const reconstructed = reconstructPostLandFromReceipt(outDir, name, flow, flowSteps, expectedInputs);
 		if (reconstructed) {
 			verifyResumeHashes(name, reconstructed, expectedInputs);
 			return reconstructed;

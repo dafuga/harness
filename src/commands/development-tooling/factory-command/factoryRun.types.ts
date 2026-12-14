@@ -215,6 +215,8 @@ export interface FactoryRunReceipt {
 	resumed?: {
 		fromStep: string;
 		reason: string;
+		oldCommit?: string;
+		newCommit?: string;
 		verifiedHashes?: { planSha256?: string; planCommit?: string; codeSha256?: string };
 	};
 	receiptPath: string;
