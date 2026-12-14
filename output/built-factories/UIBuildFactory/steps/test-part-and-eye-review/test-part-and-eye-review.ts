@@ -171,6 +171,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
+const eyeReviewVerdictCache = new Map<string, Record<string, unknown>>();
+
+function buildJudgeCacheKey(
+	tests: Record<string, unknown>,
+	testerResults: Array<Record<string, unknown>>,
+	designByViewport: Record<string, unknown>,
+	omittedElements: string[],
+	lastAccepted: string | undefined
+): string | undefined {
+	const codeSha256 = typeof tests.codeSha256 === 'string' ? tests.codeSha256 : '';
+	const planSha256 = typeof tests.planSha256 === 'string' ? tests.planSha256 : '';
+	if (!codeSha256 || !planSha256) return undefined;
+	const shotKeys: string[] = [];
+	for (const row of testerResults) {
+		const shots = Array.isArray(row.screenshots) ? row.screenshots : [];
+		if (!shots.length) return undefined;
+		for (const shot of shots) {
+			if (!isRecord(shot) || typeof shot.sha256 !== 'string' || !shot.sha256) return undefined;
+			shotKeys.push(`${row.part}:${shot.state ?? ''}:${shot.viewport ?? shot.width ?? ''}:${shot.sha256}`);
+		}
+	}
+	shotKeys.sort();
+	return JSON.stringify({
+		codeSha256,
+		planSha256,
+		shotKeys,
+		designByViewport,
+		omittedElements,
+		lastAccepted: lastAccepted ?? null
+	});
+}
+
 export async function executeTestPartAndEyeReview(
 	input: Record<string, unknown>,
 	deps: {
@@ -191,26 +223,42 @@ export async function executeTestPartAndEyeReview(
 	if (typeof code !== 'string' || !code.trim() || !Array.isArray(judge) || !judge.length)
 		fail('Missing code or judge rows', 'INVALID_BUILD_REQUEST');
 	const rows = judge.map(record);
-	const testerResults = [];
 	for (const { part, target } of rows) {
 		if (typeof part !== 'string' || !part.trim() || typeof target !== 'string' || !target.trim())
 			fail('Missing judge row part or target', 'INVALID_BUILD_REQUEST');
+	}
+	const request = input['validated-request'] as Record<string, unknown> | undefined;
+	const isMock = request?.mock === true;
+	const runOnePart = async ({ part, target }: Record<string, unknown>) => {
 		const result = record(await deps['part-tester']('run', { part, target }));
 		if (!passed(result)) fail('Part tester did not pass');
 		const domAudit = isRecord(result.domAudit) ? result.domAudit : undefined;
 		if (Array.isArray(domAudit?.issues) && domAudit.issues.length) {
 			fail(`Eye review hard DOM check failed for ${part}: ${domAudit.issues.slice(0, 4).join(' / ')}`);
 		}
-		testerResults.push({
+		return {
 			part,
 			target,
 			ok: result.ok,
 			passed: result.passed,
 			...(result.screenshots ? { screenshots: result.screenshots } : {}),
 			...(domAudit ? { domAudit } : {})
-		});
+		};
+	};
+	const testerResults: Array<Record<string, unknown>> = [];
+	if (isMock || rows.length <= 1) {
+		for (const row of rows) testerResults.push(await runOnePart(row));
+	} else {
+		testerResults.push(...(await Promise.all(rows.map(runOnePart))));
 	}
 	const { design, designSections, designByViewport, omittedElements, lastAccepted } = designReviewContext(input);
+	const cacheKey = isMock
+		? undefined
+		: buildJudgeCacheKey(tests, testerResults, designByViewport, omittedElements, lastAccepted);
+	const cached = cacheKey ? eyeReviewVerdictCache.get(cacheKey) : undefined;
+	if (cached) {
+		return { 'part-review-result': cached };
+	}
 	const reply = await deps.model({
 		prompt:
 			'Compare EVERY built screenshot and DOM audit at EVERY viewport (desktop, tablet, phone) against (a) the approved design for THAT EXACT viewport (using design-by-viewport navItems, buttons, and sections), and (b) the last accepted picture for that page if provided. Fail (eyeReviewPassed: false and non-empty visualFailures) on: missing navigation items at any viewport (e.g. phone tabbar missing Home/Tasks/Reminders/Agents/More), mismatched button labels for that viewport (e.g. Chief of Staff where phone design shows Chief), no active navigation item marked on the shell, hardcoded avatar/data literal, no <h1> with the page title (for pages), the title shown twice, an empty page or content area, cards without a title, raw ISO dates, cut-off text, icons or buttons outside their card, a count that does not match the visible items, missing design sections, or a large layout shift / empty gap above content. Elements explicitly listed in omitted-elements were left out on purpose because no operation exists and do NOT count as missing. Return part-review-result with overall verdict and per-part testerPassed and eyeReviewPassed.',
@@ -226,6 +274,7 @@ export async function executeTestPartAndEyeReview(
 			...(lastAccepted ? { 'last-accepted-screenshot': lastAccepted } : {})
 		}
 	});
-	const request = input['validated-request'] as Record<string, unknown> | undefined;
-	return { 'part-review-result': checkResults(record(reply), rows, request?.mock === true) };
+	const checked = checkResults(record(reply), rows, isMock);
+	if (cacheKey) eyeReviewVerdictCache.set(cacheKey, checked);
+	return { 'part-review-result': checked };
 }

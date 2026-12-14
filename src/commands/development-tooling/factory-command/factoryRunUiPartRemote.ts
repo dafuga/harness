@@ -34,6 +34,7 @@ export type UiPartRemoteOutcome = {
 	rowSha256: string;
 	visualFixtureSha256?: string;
 	stateSha256?: string;
+	stateBatchSha256?: string;
 	projectIdSha256?: string;
 	screenshots: UiPartRemoteShot[];
 };
@@ -124,6 +125,7 @@ export async function runUiPartRemoteStage(options: {
 		rowSha256: manifest.rowSha256,
 		...(manifest.visualFixtureSha256 ? { visualFixtureSha256: manifest.visualFixtureSha256 } : {}),
 		...(manifest.stateSha256 ? { stateSha256: manifest.stateSha256 } : {}),
+		...(manifest.stateBatchSha256 ? { stateBatchSha256: manifest.stateBatchSha256 } : {}),
 		...(manifest.projectIdSha256 ? { projectIdSha256: manifest.projectIdSha256 } : {}),
 		screenshots: relativizeUiPartRemoteShots(outDir, result['screenshots'])
 	};

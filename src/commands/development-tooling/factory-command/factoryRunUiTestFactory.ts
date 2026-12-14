@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { bindUiPartTester, runBoundUiPartTester } from './factoryRunUiPartTester';
 import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
-import type { UiStateRenderRequest } from './factoryRunUiStateCapture';
+import type {
+	UiStateRenderRequest,
+	UiStatesBatchRenderRequest
+} from './factoryRunUiStateCapture';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { runUiTestFactory } from './factoryRunUiModuleTests';
 import type { UiTestFactoryDeps } from './factoryRunUiModuleTests';
@@ -25,7 +28,9 @@ export async function runBoundUiTestFactory(
 	if (!Object.getOwnPropertySymbols(request).length)
 		throw coded('E_ACTION_NOT_WIRED', 'test-factory:invoke has no live adapter');
 	return runUiTestFactory(root, request, outDir, {
-		renderState: deps.renderState ?? renderPlannedState
+		...(deps.renderState
+			? { renderState: deps.renderState }
+			: { renderStates: deps.renderStates ?? renderPlannedStates })
 	});
 }
 
@@ -43,6 +48,23 @@ export async function renderPlannedState(req: UiStateRenderRequest) {
 	const bound = { part, target, state, planSha256, props, designBindingSha256 };
 	const visualFixture = { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) };
 	const inputs = { ...req.inputs, planSha256, state, projectId, visualFixture };
+	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
+}
+
+/** Render all plan states for one target in a single transport and browser session. */
+export async function renderPlannedStates(req: UiStatesBatchRenderRequest) {
+	const { part, path: target } = req.target;
+	const { planSha256, projectId } = req;
+	const stateBatch = req.states.map(({ state, visualFixture }) => {
+		const { entry, props } = resolvePlannedState({ target: req.target, state, visualFixture });
+		const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+		const bound = { part, target, state, planSha256, props, designBindingSha256 };
+		return {
+			state,
+			visualFixture: { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) }
+		};
+	});
+	const inputs = { ...req.inputs, planSha256, projectId, stateBatch };
 	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
 }
 

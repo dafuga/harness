@@ -32,6 +32,24 @@ export type UiStateRenderRequest = {
 
 export type UiStateRenderCallback = (request: UiStateRenderRequest) => Promise<unknown> | unknown;
 
+export type UiStatesBatchRenderRequest = {
+	root: string;
+	outDir: string;
+	target: UiScreenshotGateTarget;
+	states: Array<{ state: string; visualFixture: Record<string, unknown> }>;
+	codeSha256: string;
+	planSha256: string;
+	planCommit?: string;
+	projectId: string;
+	buildId: string;
+	viewports: readonly UiScreenshotViewport[];
+	inputs?: Record<string, unknown>;
+};
+
+export type UiStatesBatchRenderCallback = (
+	request: UiStatesBatchRenderRequest
+) => Promise<unknown> | unknown;
+
 export type UiStateCaptureInput = {
 	root: string;
 	outDir: string;
@@ -51,6 +69,7 @@ export type UiStateCaptureInput = {
 
 export type UiStateCaptureDeps = {
 	renderState?: UiStateRenderCallback;
+	renderStates?: UiStatesBatchRenderCallback;
 };
 
 type VerifyCtx = {
@@ -164,7 +183,7 @@ export async function captureAndVerifyUiPlanStates(
 ): Promise<UiScreenshotPublishedIndex> {
 	if (!input.targets.length) fail('Missing landed targets for screenshot proof');
 	const states = resolveStates(input);
-	if (typeof deps.renderState !== 'function')
+	if (typeof deps.renderState !== 'function' && typeof deps.renderStates !== 'function')
 		fail('Missing live render callback for UI state capture');
 	const { root, outDir, codeSha256, planSha256, planCommit, now } = input;
 	const buildId = uiScreenshotBuildId({ planCommit, planSha256, codeSha256 });
@@ -174,28 +193,62 @@ export async function captureAndVerifyUiPlanStates(
 	const seenPaths = new Set<string>();
 	const ctx: VerifyCtx = { outDir, codeSha256, planSha256, buildId, projectId, now, notBefore };
 	const failures: Array<{ error: unknown; message: string }> = [];
-	for (const target of input.targets) {
-		for (const state of states) {
-			const visualFixture = buildStateFixture(input, target, state, entries);
-			try {
-				await deps.renderState({
-					root,
-					outDir,
-					target,
+	if (typeof deps.renderStates === 'function') {
+		const renderBatch = deps.renderStates;
+		await Promise.all(
+			input.targets.map(async (target) => {
+				const batch = states.map((state) => ({
 					state,
-					visualFixture,
-					codeSha256,
-					planSha256,
-					planCommit,
-					projectId,
-					buildId,
-					viewports: UI_SCREENSHOT_VIEWPORTS,
-					inputs: input.testerInputs
-				});
-				verifyStateCapture(ctx, target, state, seenPaths);
-			} catch (error) {
-				const msg = error instanceof Error ? error.message : String(error);
-				failures.push({ error, message: `[${target.part} state=${state}] ${msg}` });
+					visualFixture: buildStateFixture(input, target, state, entries)
+				}));
+				try {
+					await renderBatch({
+						root,
+						outDir,
+						target,
+						states: batch,
+						codeSha256,
+						planSha256,
+						planCommit,
+						projectId,
+						buildId,
+						viewports: UI_SCREENSHOT_VIEWPORTS,
+						inputs: input.testerInputs
+					});
+					for (const state of states) {
+						verifyStateCapture(ctx, target, state, seenPaths);
+					}
+				} catch (error) {
+					const msg = error instanceof Error ? error.message : String(error);
+					failures.push({ error, message: `[${target.part}] ${msg}` });
+				}
+			})
+		);
+	} else {
+		const renderSingle = deps.renderState!;
+		for (const target of input.targets) {
+			for (const state of states) {
+				const visualFixture = buildStateFixture(input, target, state, entries);
+				try {
+					await renderSingle({
+						root,
+						outDir,
+						target,
+						state,
+						visualFixture,
+						codeSha256,
+						planSha256,
+						planCommit,
+						projectId,
+						buildId,
+						viewports: UI_SCREENSHOT_VIEWPORTS,
+						inputs: input.testerInputs
+					});
+					verifyStateCapture(ctx, target, state, seenPaths);
+				} catch (error) {
+					const msg = error instanceof Error ? error.message : String(error);
+					failures.push({ error, message: `[${target.part} state=${state}] ${msg}` });
+				}
 			}
 		}
 	}

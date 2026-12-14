@@ -14,7 +14,7 @@ import {
 	readFileSync,
 	writeFileSync
 } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import {
 	isUiPartTransportRecord,
@@ -132,6 +132,7 @@ export function uiPartTransportInputFromBag(
 	const pick = (key: string) => (request[key] !== undefined ? request[key] : inputs[key]);
 	const visualFixture = pick('visualFixture');
 	const state = pick('state');
+	const stateBatch = pick('stateBatch');
 	const projectId = pick('projectId');
 	return {
 		part: request.part as string,
@@ -148,6 +149,9 @@ export function uiPartTransportInputFromBag(
 		] as UiPartTransportInput['module-test-result'],
 		...(visualFixture !== undefined ? { visualFixture } : {}),
 		...(state !== undefined ? { state: state as string } : {}),
+		...(stateBatch !== undefined
+			? { stateBatch: stateBatch as UiPartTransportInput['stateBatch'] }
+			: {}),
 		...(projectId !== undefined ? { projectId: projectId as string } : {})
 	};
 }
@@ -189,9 +193,24 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 	const returned = join(plan.stageDir, 'returned');
 	mkdirSync(outDir, { recursive: true });
 	requireTransport(lstatSync(outDir).isDirectory(), 'Run directory is unsafe');
-	const dir = mkdtempSync(join(outDir, 'part-'));
 	const raw = proof['screenshots'];
 	requireTransport(Array.isArray(raw) && raw.length > 0, 'Returned proof lacks screenshots');
+	const base = {
+		part: proof['part'],
+		target: proof['target'],
+		planSha256: proof['planSha256'],
+		codeSha256: proof['codeSha256'],
+		rowSha256: proof['rowSha256'],
+		...(plan.manifest.visualFixtureSha256
+			? { visualFixtureSha256: plan.manifest.visualFixtureSha256 }
+			: {}),
+		...(plan.manifest.stateSha256 ? { stateSha256: plan.manifest.stateSha256 } : {}),
+		...(plan.manifest.stateBatchSha256
+			? { stateBatchSha256: plan.manifest.stateBatchSha256 }
+			: {}),
+		...(plan.manifest.projectIdSha256 ? { projectIdSha256: plan.manifest.projectIdSha256 } : {})
+	};
+	const groups = new Map<string, { dir: string; shots: ReturnedShot[] }>();
 	const screenshots: ReturnedShot[] = raw.map((shot) => {
 		requireTransport(isUiPartTransportRecord(shot), 'Returned screenshot is malformed');
 		checkShotBoundMeta(shot, plan.manifest);
@@ -205,36 +224,32 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 		);
 		const bytes = readFileSync(join(returned, path));
 		requireTransport(sha256(bytes) === shotHash, 'Returned screenshot digest mismatch');
-		const dest = join(dir, basename(path));
+		const groupKey = dirname(path);
+		let group = groups.get(groupKey);
+		if (!group) {
+			group = { dir: mkdtempSync(join(outDir, 'part-')), shots: [] };
+			groups.set(groupKey, group);
+		}
+		const dest = join(group.dir, basename(path));
 		writeFileSync(dest, bytes, { flag: 'wx' });
 		requireTransport(sha256(readFileSync(dest)) === shotHash, 'Copied screenshot digest mismatch');
-		return {
+		const copied: ReturnedShot = {
 			...returnedShotMeta(shot),
 			path: dest,
 			width,
 			height,
 			sha256: String(shotHash)
 		};
+		group.shots.push(copied);
+		return copied;
 	});
-	const base = {
-		part: proof['part'],
-		target: proof['target'],
-		planSha256: proof['planSha256'],
-		codeSha256: proof['codeSha256'],
-		rowSha256: proof['rowSha256'],
-		...(plan.manifest.visualFixtureSha256
-			? { visualFixtureSha256: plan.manifest.visualFixtureSha256 }
-			: {}),
-		...(plan.manifest.stateSha256 ? { stateSha256: plan.manifest.stateSha256 } : {}),
-		...(plan.manifest.projectIdSha256 ? { projectIdSha256: plan.manifest.projectIdSha256 } : {})
-	};
-	writeFileSync(
-		join(dir, basename(String(base.target), '.svelte') + '.json'),
-		JSON.stringify({ ...base, screenshots }, null, 2),
-		{
-			flag: 'wx'
-		}
-	);
+	for (const group of groups.values()) {
+		writeFileSync(
+			join(group.dir, basename(String(base.target), '.svelte') + '.json'),
+			JSON.stringify({ ...base, screenshots: group.shots }, null, 2),
+			{ flag: 'wx' }
+		);
+	}
 	return { ok: true as const, passed: true as const, ...base, screenshots };
 }
 

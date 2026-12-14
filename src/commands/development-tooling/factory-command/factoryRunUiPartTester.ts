@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { compile } from 'svelte/compiler';
 import { z } from 'zod';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
-import { render } from './factoryRunUiBrowser';
+import { render, renderBatch } from './factoryRunUiBrowser';
 import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import { hubStyles } from './factoryUiHubCss';
 import { uiPartMount } from './factoryRunUiFixtureMount';
@@ -212,9 +212,40 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 		const selected = input.files.find((f) => f.path === input.proof.target);
 		requireProof(selected, 'bundle');
 		stage = 'render';
-		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 		const styles = hubStyles(root, request, input.proof);
 		const resolvedFields = facts.find((f) => f.path === input.proof.target)?.props;
+		const imports = await uiRuntime(outDir, modules);
+		modules.set('/', documentHtml(imports, styles));
+		const designSpecs = loadApprovedDesignSpecs(root, request.planCommit, input.proof.part, request.planPath);
+		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
+		const projectId = uiScreenshotProjectId(root, request.projectId);
+		const rawBatch = Array.isArray(request.stateBatch) && request.stateBatch.length
+			? (request.stateBatch as Array<{ state: string; visualFixture: Record<string, unknown> }>)
+			: undefined;
+		if (rawBatch) {
+			const stateMounts = [];
+			for (const entry of rawBatch) {
+				const st = typeof entry.state === 'string' && entry.state.trim() ? entry.state.trim() : 'default';
+				const mounted = await uiPartMount(
+					{ ...request, state: st, visualFixture: entry.visualFixture },
+					input.proof.target,
+					selected.content,
+					!!styles?.slot,
+					resolvedFields
+				);
+				stateMounts.push({ state: st, mounted });
+			}
+			const batchShots = await renderBatch(root, modules, input.proof.part, stateMounts, designSpecs);
+			stage = 'proof';
+			const screenshots = batchShots.flatMap(({ state: st, shots }) =>
+				saveUiPart(outDir, shots, {
+					...input.proof, state: st, buildId, projectId,
+					capturedAt: new Date().toISOString(), capturedHost: UI_SCREENSHOT_HOST
+				})
+			);
+			return { ok: true, passed: true, ...input.proof, screenshots };
+		}
+		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 		const mounted = await uiPartMount(
 			request,
 			input.proof.target,
@@ -222,15 +253,11 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 			!!styles?.slot,
 			resolvedFields
 		);
-		const imports = await uiRuntime(outDir, modules);
-		modules.set('/', documentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
-		const designSpecs = loadApprovedDesignSpecs(root, request.planCommit, input.proof.part, request.planPath);
 		const shots = await render(root, modules, input.proof.part, mounted, state, designSpecs);
-		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
 		stage = 'proof';
 		const screenshots = saveUiPart(outDir, shots, {
-			...input.proof, state, buildId, projectId: uiScreenshotProjectId(root, request.projectId),
+			...input.proof, state, buildId, projectId,
 			capturedAt: new Date().toISOString(), capturedHost: UI_SCREENSHOT_HOST
 		});
 		return { ok: true, passed: true, ...input.proof, screenshots };
@@ -240,7 +267,13 @@ export async function runUiPartTester(root: string, request: Record<string, unkn
 				? (error as { failedShots?: Array<{ width: number; height: number; bytes: Buffer; sha256: string }> })
 						.failedShots
 				: undefined;
-		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
+		const failedState =
+			error && typeof error === 'object' && typeof (error as { failedState?: unknown }).failedState === 'string'
+				? (error as { failedState: string }).failedState
+				: undefined;
+		const state =
+			failedState ??
+			(typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default');
 		if (outDir && failedShots?.length) {
 			try {
 				const partName = typeof request.part === 'string' && request.part.trim() ? request.part : 'part';

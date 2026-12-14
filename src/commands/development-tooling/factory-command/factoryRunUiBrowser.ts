@@ -6,7 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
-import { renderPart } from './factoryRunUiRender';
+import { renderPart, renderPartStates } from './factoryRunUiRender';
 
 const shot = z.strictObject({
 	width: z.number(),
@@ -14,13 +14,18 @@ const shot = z.strictObject({
 	bytes: z.string(),
 	sha256: z.string()
 });
-const response = z.union([
-	z.strictObject({ shots: z.array(shot) }),
+const errorResponse = z.strictObject({
+	error: z.string().max(512),
+	stage: z.string().optional(),
+	failedState: z.string().optional(),
+	failedShots: z.array(shot).optional()
+});
+const response = z.union([z.strictObject({ shots: z.array(shot) }), errorResponse]);
+const batchResponse = z.union([
 	z.strictObject({
-		error: z.string().max(512),
-		stage: z.string().optional(),
-		failedShots: z.array(shot).optional()
-	})
+		stateShots: z.array(z.strictObject({ state: z.string(), shots: z.array(shot) }))
+	}),
+	errorResponse
 ]);
 
 function checked(shots: z.infer<typeof shot>[]) {
@@ -44,16 +49,37 @@ function checked(shots: z.infer<typeof shot>[]) {
 	});
 }
 
-async function attempt(input: string) {
+async function attemptRaw(input: string, timeoutMs = 150000, maxBuffer = 24 * 1024 * 1024) {
 	const worker = fileURLToPath(new URL('./factoryRunUiRender.ts', import.meta.url));
 	const result = await new BoundedCommandAdapter().run(process.execPath, ['--no-install', worker], {
 		input,
-		timeoutMs: 150000,
-		maxBuffer: 24 * 1024 * 1024,
+		timeoutMs,
+		maxBuffer,
 		env: { NODE_OPTIONS: undefined, NODE_PATH: undefined, BUN_OPTIONS: undefined }
 	});
 	if (result.code !== 0) throw Error('Browser worker failed');
-	return response.parse(JSON.parse(result.stdout.toString('utf8')));
+	return JSON.parse(result.stdout.toString('utf8'));
+}
+
+async function attempt(input: string) {
+	return response.parse(await attemptRaw(input));
+}
+
+async function attemptBatch(input: string) {
+	return batchResponse.parse(await attemptRaw(input, 240000, 64 * 1024 * 1024));
+}
+
+function throwWorkerError(result: z.infer<typeof errorResponse>): never {
+	const failedShots = result.failedShots?.map((s) => ({
+		...s,
+		bytes: Buffer.from(s.bytes, 'base64')
+	}));
+	throw Object.assign(Error(result.error), {
+		stage: result.stage,
+		code: 'PART_REVIEW_FAILED',
+		...(result.failedState ? { failedState: result.failedState } : {}),
+		...(failedShots?.length ? { failedShots } : {})
+	});
 }
 
 // Only a page-open timeout may retry, with the exact same bytes and a fresh browser.
@@ -75,22 +101,50 @@ export async function renderWorker(
 		result.error === 'UI part verification timed out at page-open'
 	)
 		result = await attempt(input);
-	if ('error' in result) {
-		const failedShots = result.failedShots?.map((s) => ({
-			...s,
-			bytes: Buffer.from(s.bytes, 'base64')
-		}));
-		throw Object.assign(Error(result.error), {
-			stage: result.stage,
-			code: 'PART_REVIEW_FAILED',
-			...(failedShots?.length ? { failedShots } : {})
-		});
-	}
+	if ('error' in result) throwWorkerError(result);
 	return checked(result.shots);
+}
+
+export async function renderWorkerBatch(
+	...[root, modules, part, stateMounts, designSpecs]: Parameters<typeof renderPartStates>
+) {
+	const input = JSON.stringify({
+		root,
+		modules: [...modules],
+		part,
+		stateMounts: stateMounts.map(({ state, mounted }) => ({
+			state,
+			mounted: {
+				entry: mounted.entry,
+				fixture: mounted.fixture,
+				mount: mounted.mount,
+				allowEmpty: mounted.allowEmpty
+			}
+		})),
+		...(designSpecs ? { designSpecs } : {})
+	});
+	let result = await attemptBatch(input);
+	if (
+		'error' in result &&
+		result.stage === 'page-open' &&
+		result.error === 'UI part verification timed out at page-open'
+	)
+		result = await attemptBatch(input);
+	if ('error' in result) throwWorkerError(result);
+	return result.stateShots.map((entry) => ({
+		state: entry.state,
+		shots: checked(entry.shots)
+	}));
 }
 
 export function render(...args: Parameters<typeof renderPart>) {
 	return process.versions.bun && import.meta.url.endsWith('.ts')
 		? renderWorker(...args)
 		: renderPart(...args);
+}
+
+export function renderBatch(...args: Parameters<typeof renderPartStates>) {
+	return process.versions.bun && import.meta.url.endsWith('.ts')
+		? renderWorkerBatch(...args)
+		: renderPartStates(...args);
 }

@@ -174,6 +174,35 @@ function boundTextDigest(value: unknown, label: string): string | undefined {
 	return sha256(value);
 }
 
+function checkStateBatch(raw: unknown): string | undefined {
+	if (raw === undefined) return undefined;
+	requireTransport(Array.isArray(raw) && raw.length > 0, 'Invalid stateBatch');
+	const seen = new Set<string>();
+	for (const entry of raw) {
+		requireTransport(isRecord(entry), 'Invalid stateBatch');
+		const state = entry['state'];
+		const fixture = entry['visualFixture'];
+		requireTransport(nonempty(state) && !seen.has(state), 'Invalid stateBatch');
+		requireTransport(
+			secretPatterns.every((p) => !p.test(state)),
+			'Credential-shaped stateBatch refused'
+		);
+		seen.add(state);
+		requireTransport(isRecord(fixture), 'Invalid stateBatch');
+		let serialized = '';
+		try {
+			serialized = JSON.stringify(fixture);
+		} catch {
+			fail('Invalid stateBatch');
+		}
+		requireTransport(
+			nonempty(serialized) && secretPatterns.every((p) => !p.test(serialized)),
+			'Credential-shaped stateBatch refused'
+		);
+	}
+	return sha256(JSON.stringify(raw));
+}
+
 function checkBoundContext(input: UiPartTransportInput) {
 	let visualFixtureSha256: string | undefined;
 	if (input.visualFixture !== undefined) {
@@ -191,10 +220,12 @@ function checkBoundContext(input: UiPartTransportInput) {
 		visualFixtureSha256 = sha256(serialized);
 	}
 	const stateSha256 = boundTextDigest(input.state, 'state');
+	const stateBatchSha256 = checkStateBatch(input.stateBatch);
 	const projectIdSha256 = boundTextDigest(input.projectId, 'projectId');
 	return {
 		...(visualFixtureSha256 ? { visualFixtureSha256 } : {}),
 		...(stateSha256 ? { stateSha256 } : {}),
+		...(stateBatchSha256 ? { stateBatchSha256 } : {}),
 		...(projectIdSha256 ? { projectIdSha256 } : {})
 	};
 }

@@ -9,12 +9,17 @@ import { uiStage, withUiResource } from './factoryRunUiStage';
 import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 
 const origin = 'https://candidate.invalid';
-export async function renderPart(
+
+export type UiRenderStateMount = {
+	state: string;
+	mounted: Awaited<ReturnType<typeof uiPartMount>>;
+};
+
+export async function renderPartStates(
 	root: string,
 	modules: Map<string, string>,
 	part: string,
-	{ fixture, mount, allowEmpty }: Awaited<ReturnType<typeof uiPartMount>>,
-	state = 'default',
+	stateMounts: readonly UiRenderStateMount[],
 	designSpecs?: ViewportDesignSpecs
 ) {
 	const chromium = await uiStage('browser-load', () => loadChromium(root));
@@ -59,51 +64,79 @@ export async function renderPart(
 					page.on('console', (message) => {
 						if (message.type() === 'error') record('console', message.text());
 					});
-					try {
-						const shots = await captureUiPart(
-							page,
-							part,
-							fixture,
-							mount,
-							state,
-							(vp) => {
-								currentViewport = vp;
-							},
-							Boolean(allowEmpty),
-							designSpecs
-						);
-						if (errors.size) {
-							const summary = details.join('; ');
-							throw Object.assign(
-								Error(`Render or resource error (state="${state}", viewport=${currentViewport}): ${summary}`),
-								{ code: 'PART_REVIEW_FAILED', stage: 'render', failedShots: shots }
-							);
+					const results: Array<{
+						state: string;
+						shots: Awaited<ReturnType<typeof captureUiPart>>;
+					}> = [];
+					for (const { state, mounted } of stateMounts) {
+						errors.clear();
+						details.length = 0;
+						currentViewport = 'init';
+						if (typeof mounted.entry === 'string' && mounted.entry) {
+							modules.set('/mount.js', mounted.entry);
 						}
-						return shots;
-					} catch (error) {
-						if (
-							error instanceof Error &&
-							(error as { code?: string }).code === 'PART_REVIEW_FAILED' &&
-							details.length &&
-							!error.message.includes('pageerror@') &&
-							!error.message.includes('console@') &&
-							!error.message.includes('request@')
-						) {
-							const failedShots = (error as { failedShots?: unknown }).failedShots;
-							throw Object.assign(
-								Error(`${error.message} [${details.join('; ')}]`),
-								{
+						try {
+							const shots = await captureUiPart(
+								page,
+								part,
+								mounted.fixture,
+								mounted.mount,
+								state,
+								(vp) => {
+									currentViewport = vp;
+								},
+								Boolean(mounted.allowEmpty),
+								designSpecs
+							);
+							if (errors.size) {
+								const summary = details.join('; ');
+								throw Object.assign(
+									Error(
+										`Render or resource error (state="${state}", viewport=${currentViewport}): ${summary}`
+									),
+									{ code: 'PART_REVIEW_FAILED', stage: 'render', failedShots: shots, failedState: state }
+								);
+							}
+							results.push({ state, shots });
+						} catch (error) {
+							if (
+								error instanceof Error &&
+								(error as { code?: string }).code === 'PART_REVIEW_FAILED' &&
+								details.length &&
+								!error.message.includes('pageerror@') &&
+								!error.message.includes('console@') &&
+								!error.message.includes('request@')
+							) {
+								const failedShots = (error as { failedShots?: unknown }).failedShots;
+								throw Object.assign(Error(`${error.message} [${details.join('; ')}]`), {
 									code: 'PART_REVIEW_FAILED',
 									stage: (error as { stage?: string }).stage ?? 'render',
+									failedState: state,
 									...(failedShots ? { failedShots } : {})
-								}
-							);
+								});
+							}
+							if (error instanceof Error && !('failedState' in error)) {
+								Object.assign(error, { failedState: state });
+							}
+							throw error;
 						}
-						throw error;
 					}
+					return results;
 				}
 			)
 	);
+}
+
+export async function renderPart(
+	root: string,
+	modules: Map<string, string>,
+	part: string,
+	mounted: Awaited<ReturnType<typeof uiPartMount>>,
+	state = 'default',
+	designSpecs?: ViewportDesignSpecs
+) {
+	const [first] = await renderPartStates(root, modules, part, [{ state, mounted }], designSpecs);
+	return first.shots;
 }
 
 // This entry runs in a disposable Bun process. Never let a stalled driver keep
@@ -111,21 +144,41 @@ export async function renderPart(
 async function main() {
 	try {
 		if (!isUiPartTesterHost()) throw Error();
-		const { root, modules, part, mounted, state, designSpecs } = await Bun.stdin.json();
+		const payload = await Bun.stdin.json();
+		const { root, modules, part, mounted, state, stateMounts, designSpecs } = payload;
+		if (Array.isArray(stateMounts)) {
+			const results = await renderPartStates(root, new Map(modules), part, stateMounts, designSpecs);
+			return {
+				stateShots: results.map((entry) => ({
+					state: entry.state,
+					shots: entry.shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') }))
+				}))
+			};
+		}
 		const shots = await renderPart(root, new Map(modules), part, mounted, state, designSpecs);
 		return { shots: shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') })) };
 	} catch (error) {
 		const failure = error as Error & {
 			code?: string;
 			stage?: string;
+			failedState?: string;
 			failedShots?: Array<{ width: number; height: number; bytes: Buffer; sha256: string }>;
 		};
 		const failedShots = Array.isArray(failure.failedShots)
 			? failure.failedShots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') }))
 			: undefined;
 		if (failure.code === 'PART_REVIEW_FAILED')
-			return { error: failure.message.slice(0, 500), stage: failure.stage, ...(failedShots ? { failedShots } : {}) };
-		return { error: 'UI part verification failed', ...(failedShots ? { failedShots } : {}) };
+			return {
+				error: failure.message.slice(0, 500),
+				stage: failure.stage,
+				...(failure.failedState ? { failedState: failure.failedState } : {}),
+				...(failedShots ? { failedShots } : {})
+			};
+		return {
+			error: 'UI part verification failed',
+			...(failure.failedState ? { failedState: failure.failedState } : {}),
+			...(failedShots ? { failedShots } : {})
+		};
 	}
 }
 if (import.meta.main) {

@@ -8,7 +8,8 @@ import { gateUiScreenshotProofs } from './factoryRunUiScreenshotProof';
 import type { UiScreenshotGateTarget } from './factoryRunUiScreenshotProof.types';
 import {
 	captureAndVerifyUiPlanStates,
-	type UiStateRenderCallback
+	type UiStateRenderCallback,
+	type UiStatesBatchRenderCallback
 } from './factoryRunUiStateCapture';
 
 export type UiTestChildProof = {
@@ -198,8 +199,9 @@ export async function resolveUiTestScreenshots(options: {
 	proof: UiTestChildProof;
 	mock: boolean;
 	renderState?: UiStateRenderCallback;
+	renderStates?: UiStatesBatchRenderCallback;
 }) {
-	const { root, outDir, proof, mock, renderState } = options;
+	const { root, outDir, proof, mock, renderState, renderStates } = options;
 	if (mock) return undefined;
 	if (typeof proof.codeSha256 !== 'string' || typeof proof.planSha256 !== 'string')
 		failUiTest('Missing source or plan digest for screenshot proof');
@@ -213,7 +215,7 @@ export async function resolveUiTestScreenshots(options: {
 		projectId: proof.projectId,
 		planStates: proof.planStates
 	};
-	if (renderState) {
+	if (renderState || renderStates) {
 		return captureAndVerifyUiPlanStates(
 			{
 				...base,
@@ -222,7 +224,7 @@ export async function resolveUiTestScreenshots(options: {
 				visualFixtures: proof.visualFixtures,
 				testerInputs: proof.testerInputs
 			},
-			{ renderState }
+			{ renderState, renderStates }
 		);
 	}
 	return gateUiScreenshotProofs(base);

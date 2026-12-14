@@ -3,7 +3,10 @@ import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryOutsideAdapter, FactoryRunReceipt } from './factoryRun.types';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 import { uiScreenshotPlanStates } from './factoryRunUiScreenshotProof';
-import type { UiStateRenderCallback } from './factoryRunUiStateCapture';
+import type {
+	UiStateRenderCallback,
+	UiStatesBatchRenderCallback
+} from './factoryRunUiStateCapture';
 import {
 	assertUiTestInvocation,
 	checkUiTargetLinks,
@@ -21,6 +24,7 @@ import {
 
 export type UiTestFactoryDeps = {
 	renderState?: UiStateRenderCallback;
+	renderStates?: UiStatesBatchRenderCallback;
 };
 
 const childProof = Symbol('TestFactory invocation');
@@ -203,7 +207,8 @@ export async function runUiTestFactory(
 		outDir: outDir!,
 		proof,
 		mock,
-		renderState: deps.renderState
+		renderState: deps.renderState,
+		renderStates: deps.renderStates
 	});
 	return {
 		ok: true,

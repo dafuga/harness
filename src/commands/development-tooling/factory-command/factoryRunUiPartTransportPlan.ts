@@ -172,6 +172,7 @@ export function stageUiPartBundle(
 		'module-test-result': input['module-test-result'],
 		...(input.visualFixture !== undefined ? { visualFixture: input.visualFixture } : {}),
 		...(input.state !== undefined ? { state: input.state } : {}),
+		...(input.stateBatch !== undefined ? { stateBatch: input.stateBatch } : {}),
 		...(input.projectId !== undefined ? { projectId: input.projectId } : {})
 	};
 	writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');

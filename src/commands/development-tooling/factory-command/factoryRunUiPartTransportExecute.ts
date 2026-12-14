@@ -138,7 +138,12 @@ import {
 	checkUiPartTransportRepoDir,
 	checkUiPartTransportStageDir
 } from './factoryRunUiPartTransportPlan';
-const RETURNED_BOUND_DIGESTS = ['visualFixtureSha256', 'stateSha256', 'projectIdSha256'] as const;
+const RETURNED_BOUND_DIGESTS = [
+	'visualFixtureSha256',
+	'stateSha256',
+	'stateBatchSha256',
+	'projectIdSha256'
+] as const;
 
 /** Verify returned proof digests match the staged manifest. */
 export function verifyUiPartReturnedProof(

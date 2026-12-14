@@ -9,6 +9,12 @@ export type UiPartTransportPreparedRow = {
 	planSha256: string;
 };
 
+/** One state entry in a multi-state single-transport batch. */
+export type UiPartStateBatchEntry = {
+	state: string;
+	visualFixture: Record<string, unknown>;
+};
+
 /** Exact `runUiPartTester` request keys plus the plan pin. */
 export type UiPartTransportInput = {
 	part: string;
@@ -23,6 +29,7 @@ export type UiPartTransportInput = {
 	'module-test-result': Record<string, unknown>;
 	visualFixture?: unknown;
 	state?: string;
+	stateBatch?: UiPartStateBatchEntry[];
 	projectId?: string;
 };
 
@@ -47,6 +54,7 @@ export type UiPartTransportManifest = {
 	rowSha256: string;
 	visualFixtureSha256?: string;
 	stateSha256?: string;
+	stateBatchSha256?: string;
 	projectIdSha256?: string;
 	files: UiPartTransportFile[];
 };

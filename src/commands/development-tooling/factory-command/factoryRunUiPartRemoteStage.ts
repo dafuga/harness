@@ -120,6 +120,9 @@ function transportInput(request: Record<string, unknown>): UiPartTransportInput 
 		] as UiPartTransportInput['module-test-result'],
 		...(request['visualFixture'] !== undefined ? { visualFixture: request['visualFixture'] } : {}),
 		...(request['state'] !== undefined ? { state: request['state'] as string } : {}),
+		...(request['stateBatch'] !== undefined
+			? { stateBatch: request['stateBatch'] as UiPartTransportInput['stateBatch'] }
+			: {}),
 		...(request['projectId'] !== undefined ? { projectId: request['projectId'] as string } : {})
 	};
 }
