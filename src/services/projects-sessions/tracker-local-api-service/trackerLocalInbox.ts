@@ -89,7 +89,10 @@ function planInboxWrite(
 	const chosen = action === 'answer' && draft.option !== undefined;
 	const body = chosen
 		? { option: inboxOption(draft.option), confirmed: draft.confirmed === true }
-		: { [inboxTextField[action]]: inboxWriteText(draft.text) };
+		: {
+				[inboxTextField[action]]: inboxWriteText(draft.text),
+				...(action === 'answer' && draft.confirmed === true && { confirmed: true })
+			};
 	if (action !== 'note') requireReviewedFlag(review, action, draft.revision);
 	return planTrackerItemMutation({ action, item: review.item, body }, context);
 }

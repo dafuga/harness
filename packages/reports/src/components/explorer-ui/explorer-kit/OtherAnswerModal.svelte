@@ -8,49 +8,85 @@
 	let {
 		question,
 		maxlength,
+		confirm,
 		busy = false,
 		onsend,
 		onclose
 	}: {
 		question: string;
 		maxlength: number;
+		/** Deploy, money or secret: the written answer is shown again and confirmed before it is sent. */
+		confirm?: string;
 		busy?: boolean;
-		/** Called with the trimmed written answer; the modal closes first. */
-		onsend: (text: string) => void;
+		/** Called with the trimmed answer and whether its confirm step was done; the modal closes first. */
+		onsend: (text: string, confirmed: boolean) => void;
 		onclose: () => void;
 	} = $props();
 	let text = $state('');
+	let confirming = $state(false);
 
 	function send() {
 		const answer = text.trim();
 		if (!answer || busy) return;
+		if (confirm && !confirming) {
+			confirming = true;
+			return;
+		}
+		const confirmed = Boolean(confirm);
 		onclose();
-		onsend(answer);
+		onsend(answer, confirmed);
+	}
+
+	/** The confirm step replaces the field, so focus moves to its safe choice. */
+	function takeFocus(element: HTMLElement) {
+		element.focus();
 	}
 </script>
 
 <Modal isOpen title="Other answer" variant="text" onClose={onclose}>
 	<hx-div class="other-answer">
 		<hx-p class="other-answer-question"><LinkifiedText text={question} /></hx-p>
-		<hx-textarea
-			class="other-answer-field"
-			aria-label="Your answer"
-			placeholder="Write your answer…"
-			rows="6"
-			{maxlength}
-			autofocus={true}
-			value={text}
-			oninput={(event: Event) => (text = (event.currentTarget as HTMLTextAreaElement).value)}
-		></hx-textarea>
-		<hx-div class="other-answer-actions">
-			<hx-button type="button" class="other-answer-cancel" onclick={onclose}>Cancel</hx-button>
-			<hx-button
-				type="button"
-				class="other-answer-send"
-				disabled={busy || !text.trim()}
-				onclick={send}>Send answer</hx-button
+		{#if confirming && confirm}
+			<hx-div
+				class="other-answer-confirm"
+				role="group"
+				aria-label={`Confirm this ${confirm} answer`}
 			>
-		</hx-div>
+				<hx-p>This is a <hx-strong>{confirm}</hx-strong> decision. Send this answer?</hx-p>
+				<hx-blockquote class="other-answer-written">{text.trim()}</hx-blockquote>
+				<hx-div class="other-answer-actions">
+					<hx-button
+						type="button"
+						class="other-answer-cancel"
+						onclick={() => (confirming = false)}
+						{@attach takeFocus}>Edit</hx-button
+					>
+					<hx-button type="button" class="other-answer-send" disabled={busy} onclick={send}
+						>Confirm answer</hx-button
+					>
+				</hx-div>
+			</hx-div>
+		{:else}
+			<hx-textarea
+				class="other-answer-field"
+				aria-label="Your answer"
+				placeholder="Write your answer…"
+				rows="6"
+				{maxlength}
+				autofocus={true}
+				value={text}
+				oninput={(event: Event) => (text = (event.currentTarget as HTMLTextAreaElement).value)}
+			></hx-textarea>
+			<hx-div class="other-answer-actions">
+				<hx-button type="button" class="other-answer-cancel" onclick={onclose}>Cancel</hx-button>
+				<hx-button
+					type="button"
+					class="other-answer-send"
+					disabled={busy || !text.trim()}
+					onclick={send}>Send answer</hx-button
+				>
+			</hx-div>
+		{/if}
 	</hx-div>
 </Modal>
 
@@ -63,6 +99,22 @@
 	:global(.other-answer-question) {
 		margin: 0;
 		overflow-wrap: anywhere;
+	}
+	:global(.other-answer-confirm) {
+		display: grid;
+		gap: var(--hx-space-12);
+	}
+	:global(.other-answer-confirm p) {
+		margin: 0;
+	}
+	:global(.other-answer .other-answer-written) {
+		margin: 0;
+		padding: var(--hx-space-10);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-small);
+		background: var(--hx-color-background);
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
 	}
 	:global(.other-answer .other-answer-field) {
 		box-sizing: border-box;

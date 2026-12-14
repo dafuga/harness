@@ -84,6 +84,29 @@ test('Mac: Other on a row writes a different answer from a modal', async ({ page
 	}
 });
 
+test('Mac: a written answer to a money question waits for its confirm step', async ({ page }) => {
+	const tracker = await specTracker('# Notes service', 'notes-service.md', undefined, 'money');
+	await ready(page, 'mac');
+	const restore = await macSpecPage(page, tracker);
+	try {
+		await page.goto('/tracker');
+		const choices = await rowChoices(page, 'mac-money');
+		await choices.filter({ hasText: 'Other' }).click();
+		const modal = page.getByRole('dialog', { name: 'Other answer' });
+		await modal.getByRole('textbox', { name: 'Your answer' }).fill('Half of it.');
+		await modal.getByRole('button', { name: 'Send answer' }).click();
+		const confirmation = modal.getByRole('group', { name: 'Confirm this money answer' });
+		await expect(confirmation).toContainText('Half of it.');
+		await shot(page, 'mac-row-other-confirm');
+		expect(tracker.items.get('fixturespec').answer).toBeNull();
+		await confirmation.getByRole('button', { name: 'Confirm answer' }).click();
+		await expect.poll(() => tracker.items.get('fixturespec').answer).toBe('Half of it.');
+	} finally {
+		restore();
+		tracker.close();
+	}
+});
+
 test('iPhone: a tap on a row queues the answer once through the phone', async ({ page }) => {
 	const tracker = await specTracker('# Notes service', 'notes-service.md');
 	const calls: string[] = [];

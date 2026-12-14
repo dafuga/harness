@@ -26,8 +26,8 @@
 		selected?: number;
 		/** Called with the option's 1-based number and whether the confirm step was done. */
 		onpick: (number: number, confirmed: boolean) => void;
-		/** Called with the answer written in the Other modal. */
-		onother: (text: string) => void;
+		/** Called with the answer written in the Other modal and whether its confirm step was done. */
+		onother: (text: string, confirmed: boolean) => void;
 		/** When supplied, show compact chips and present their dialogs outside the list. */
 		present?: (content: Snippet | null) => void;
 	} = $props();
@@ -168,6 +168,7 @@
 	<OtherAnswerModal
 		question={agent.question ?? ''}
 		maxlength={2000}
+		confirm={agent.confirm}
 		{busy}
 		onsend={onother}
 		onclose={closeDetail}

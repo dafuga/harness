@@ -125,6 +125,28 @@ test('closing the chat returns focus to the card that asked', async ({ page }) =
 	await expect(rowOf(page, 'harbor').getByRole('button', { name: /^Answer / })).toBeFocused();
 });
 
+test('a written answer to a deploy question is sent only after its confirm step', async ({
+	page
+}) => {
+	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const panel = await openAsk(page, 'Chief of Staff');
+	await panel.getByRole('button', { name: /^Other…/ }).click();
+	const modal = page.getByRole('dialog', { name: 'Other answer' });
+	await modal.getByRole('textbox', { name: 'Your answer' }).fill('Sunday instead.');
+	await modal.getByRole('button', { name: 'Send answer' }).click();
+	const confirm = modal.getByRole('button', { name: 'Confirm answer' });
+	await expect(confirm).toBeVisible();
+	expect(fixture.sent).toHaveLength(0);
+	await confirm.click();
+	await expect.poll(() => fixture.sent.length).toBe(1);
+	expect(fixture.sent[0]).toMatchObject({
+		kind: 'answer',
+		text: 'Sunday instead.',
+		confirmed: true
+	});
+	expect(fixture.sent[0]).not.toHaveProperty('option');
+});
+
 test('a choice tapped in a card panel answers that ask without opening the chat', async ({
 	page
 }) => {

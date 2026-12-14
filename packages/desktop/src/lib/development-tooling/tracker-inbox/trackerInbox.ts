@@ -155,6 +155,7 @@ export function confirmedWrite(
 		text: string;
 		revision: string | null;
 		option?: number;
+		confirmed?: boolean;
 	},
 	confirmed: boolean
 ): ConfirmedWrite | null {
@@ -166,7 +167,10 @@ export function confirmedWrite(
 		id: draft.id,
 		text,
 		revision: draft.action === 'note' ? null : draft.revision,
-		...(draft.action === 'answer' && draft.option !== undefined && { option: draft.option })
+		...(draft.action === 'answer' && draft.option !== undefined && { option: draft.option }),
+		...(draft.action === 'answer' &&
+			draft.option === undefined &&
+			draft.confirmed === true && { confirmed: true as const })
 	};
 }
 
@@ -182,18 +186,22 @@ export function orderedOptions(flag: InboxFlag | null): { number: number; option
 		);
 }
 
-/** The answer write for a tapped option, or null when the review gate or the number refuses it. */
 /** A written answer against the reviewed revision, or nothing when the item no longer admits it. */
 export function writtenAnswer(
 	detail: InboxDetail,
 	reviewed: InboxReview,
-	answer: string
+	answer: string,
+	confirmed = false
 ): ConfirmedWrite | null {
 	if (!writeGate('answer', detail, reviewed).allowed) return null;
 	const { revision } = reviewed;
-	return confirmedWrite({ action: 'answer', id: detail.header.id, text: answer, revision }, true);
+	return confirmedWrite(
+		{ action: 'answer', id: detail.header.id, text: answer, revision, confirmed },
+		true
+	);
 }
 
+/** The answer write for a tapped option, or null when the review gate or the number refuses it. */
 export function optionWrite(
 	detail: InboxDetail,
 	reviewed: { revision: string | null } | null,
