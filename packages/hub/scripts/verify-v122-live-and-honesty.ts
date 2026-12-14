@@ -205,7 +205,7 @@ async function runGate(baseUrl: string, picturesDir?: string) {
 		await page.waitForTimeout(350);
 		await page.locator('button:has-text("Open chat")').first().click();
 		await page.waitForTimeout(250);
-		if (!(await page.locator('[data-v7-chief-drawer="true"]').isVisible().catch(() => false))) {
+		if (!(await page.locator('[data-part="ChiefOfStaffWidget"]').isVisible().catch(() => false))) {
 			failures.push('Sample Agents "Open chat" did not open Chief of Staff drawer');
 		}
 
