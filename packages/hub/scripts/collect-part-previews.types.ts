@@ -8,6 +8,7 @@ export type PartPreviewManifestEntry = {
 	commit?: string;
 	thumbUrl: string;
 	fullUrl: string;
+	galleryClips?: Partial<Record<'desktop' | 'tablet' | 'phone', string>>;
 };
 
 export type PartPreviewManifest = Record<string, PartPreviewManifestEntry>;
@@ -27,6 +28,8 @@ export type ComponentClipTarget = {
 
 export type RenderedComponentClip = {
 	pngBytes: Buffer;
+	galleryClips?: Partial<Record<'desktop' | 'tablet' | 'phone', Buffer>>;
+	visibleText?: string;
 	receiptSha256: string;
 	runId: string;
 	commit?: string;

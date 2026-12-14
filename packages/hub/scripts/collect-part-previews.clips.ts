@@ -71,10 +71,13 @@ async function buildClipPageModules(
 	return modules;
 }
 
-async function captureSingleComponentClip(page: Page, comp: string): Promise<Buffer | null> {
-	const isWideStrip = WIDE_STRIP_COMPONENTS.has(comp);
-	const vpW = isWideStrip ? 640 : 1440;
-	const vpH = isWideStrip ? 900 : 1200;
+async function captureComponentClipAtViewport(
+	page: Page,
+	comp: string,
+	vpW: number,
+	vpH: number,
+	air: number
+): Promise<{ pngBytes: Buffer; visibleText: string } | null> {
 	await page.setViewportSize({ width: vpW, height: vpH });
 	await page.waitForTimeout(80);
 	const box = await page.evaluate((partName) => {
@@ -114,20 +117,34 @@ async function captureSingleComponentClip(page: Page, comp: string): Promise<Buf
 			if (dr.right > maxR) maxR = dr.right;
 			if (dr.bottom > maxB) maxB = dr.bottom;
 		}
-		return { x: minL, y: minT, width: maxR - minL, height: maxB - minT };
+		const visibleText = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+		return { x: minL, y: minT, width: maxR - minL, height: maxB - minT, visibleText };
 	}, comp);
 	if (!box) {
 		await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
 		return null;
 	}
-	const air = isWideStrip ? 10 : 24;
 	const x = Math.max(0, Math.floor(box.x - air));
 	const y = Math.max(0, Math.floor(box.y - air));
 	const w = Math.min(vpW - x, Math.ceil(box.width + air * 2));
 	const h = Math.min(vpH - y, Math.ceil(box.height + air * 2));
 	const pngBytes = await page.screenshot({ type: 'png', clip: { x, y, width: w, height: h } });
 	await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
-	return pngBytes;
+	return { pngBytes, visibleText: box.visibleText };
+}
+
+async function captureSingleComponentClip(page: Page, comp: string) {
+	const isWideStrip = WIDE_STRIP_COMPONENTS.has(comp);
+	const desktop = await captureComponentClipAtViewport(page, comp, isWideStrip ? 640 : 1440, isWideStrip ? 900 : 1200, isWideStrip ? 10 : 24);
+	if (!desktop) return null;
+	const tablet = await captureComponentClipAtViewport(page, comp, 768, 1024, 16);
+	const phone = await captureComponentClipAtViewport(page, comp, 390, 844, 10);
+	const galleryClips: Partial<Record<'desktop' | 'tablet' | 'phone', Buffer>> = {
+		desktop: desktop.pngBytes,
+		...(tablet ? { tablet: tablet.pngBytes } : {}),
+		...(phone ? { phone: phone.pngBytes } : {})
+	};
+	return { pngBytes: desktop.pngBytes, galleryClips, visibleText: desktop.visibleText };
 }
 
 async function renderPageGroup(
@@ -150,8 +167,8 @@ async function renderPageGroup(
 		await page.goto(ORIGIN + '/', { waitUntil: 'load' });
 		await page.waitForTimeout(120);
 		for (const comp of components) {
-			const pngBytes = await captureSingleComponentClip(page, comp);
-			if (pngBytes) results.set(comp, { pngBytes, ...meta });
+			const clipped = await captureSingleComponentClip(page, comp);
+			if (clipped) results.set(comp, { ...clipped, ...meta });
 		}
 	} finally {
 		await ctx.close();

@@ -9,6 +9,10 @@ import {
 	renderFactoryCardThumbWebp
 } from '../packages/hub/scripts/collect-part-previews.factory-thumb';
 import {
+	assertGalleryImageQuality,
+	measureDominantColorRatio
+} from '../packages/hub/scripts/collect-part-previews.gallery';
+import {
 	buildV13FactoryDetails,
 	buildV13PartGallery,
 	materializeV13FactorySheetPreviews,
@@ -235,5 +239,37 @@ describe('v13ExplorerDetailData', () => {
 				expect(fm.height).toBe(sm.height);
 			}
 		}
+	});
+
+	test('gallery quality check rejects blank/single-color images and empty visible text, and accepts natural component clips', async () => {
+		const blankPng = await sharp({
+			create: { width: 400, height: 300, channels: 3, background: { r: 242, g: 239, b: 227 } }
+		})
+			.png()
+			.toBuffer();
+		expect(await measureDominantColorRatio(blankPng)).toBeGreaterThanOrEqual(0.95);
+		await expect(assertGalleryImageQuality('BlankCard:desktop', blankPng, 'Title')).rejects.toThrow(/nearly blank/);
+
+		const manifest = JSON.parse(readFileSync(resolve(ROOT, 'packages/hub/src/lib/generated/partPreviewManifest.json'), 'utf8')) as Record<
+			string,
+			{ galleryClips?: Partial<Record<'desktop' | 'tablet' | 'phone', string>> }
+		>;
+		const agentClips = manifest.AgentCard?.galleryClips;
+		expect(agentClips?.desktop && agentClips?.tablet && agentClips?.phone).toBeTruthy();
+		const deskBytes = readFileSync(resolve(ROOT, 'packages/hub/static', agentClips!.desktop!.replace(/^\//, '')));
+		const q = await assertGalleryImageQuality('AgentCard:desktop', deskBytes, 'Sam Example Review build plan');
+		expect(q.dominantRatio).toBeLessThan(0.95);
+		await expect(assertGalleryImageQuality('AgentCard:desktop', deskBytes, '   ')).rejects.toThrow(/no visible title\/text/);
+
+		const { gallery } = await buildV13PartGallery({
+			receiptPath: resolve(ROOT, 'output/ember/opus/builds/024557/Agents/run-receipt.json'),
+			partName: 'AgentCard',
+			buildId: '024557:c9e8830855',
+			releaseLabel: 'v13',
+			declaredStates: [{ id: 'populated', title: 'Populated' }],
+			componentGalleryClips: agentClips
+		});
+		const present = gallery.filter((g) => !g.missing);
+		expect(present.map((g) => g.url)).toEqual([agentClips!.desktop, agentClips!.tablet, agentClips!.phone]);
 	});
 });

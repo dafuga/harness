@@ -31,18 +31,34 @@ export async function checkChromeClickableOverlap(
 	const overlaps = await page.evaluate((selector) => {
 		const seen = new Set<Element>();
 		const items: Array<{ el: Element; label: string; rect: DOMRect }> = [];
-		for (const el of document.querySelectorAll(selector)) {
-			if (seen.has(el)) continue;
+		const addEl = (el: Element) => {
+			if (seen.has(el)) return;
 			seen.add(el);
 			const cs = getComputedStyle(el);
-			if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) continue;
+			if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) return;
 			const rect = el.getBoundingClientRect();
-			if (rect.width < 4 || rect.height < 4) continue;
+			if (rect.width < 4 || rect.height < 4) return;
 			const label = (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName)
 				.replace(/\s+/g, ' ')
 				.trim()
 				.slice(0, 32);
 			items.push({ el, label, rect });
+		};
+		for (const el of document.querySelectorAll(selector)) addEl(el);
+		// Also include any visible clickable inside a fixed/sticky container (catches any new shell/floating widget).
+		for (const el of document.querySelectorAll('a[href], button, [role="button"]')) {
+			if (seen.has(el)) continue;
+			let cur: Element | null = el;
+			let isFixedOrSticky = false;
+			while (cur && cur !== document.body) {
+				const pos = getComputedStyle(cur).position;
+				if (pos === 'fixed' || pos === 'sticky') {
+					isFixedOrSticky = true;
+					break;
+				}
+				cur = cur.parentElement;
+			}
+			if (isFixedOrSticky) addEl(el);
 		}
 		const hits: string[] = [];
 		for (let i = 0; i < items.length; i += 1) {

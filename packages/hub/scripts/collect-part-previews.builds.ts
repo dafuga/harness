@@ -42,9 +42,11 @@ export function loadAcceptedBuilds(
 			if (!line || line.startsWith('#')) continue;
 			const parts = line.split(/\s+/);
 			if (parts.length < 2) continue;
-			const [pageKey, runId, commit] = parts;
-			if (!/^\d{6}$/.test(runId)) continue;
-			const pageDir = join(buildsDir, runId, pageKey);
+			const [pageKey, rawRun, commit] = parts;
+			const runMatch = /^(\d{6})(?:\/(.+))?$/.exec(rawRun);
+			if (!runMatch) continue;
+			const runId = runMatch[1];
+			const pageDir = runMatch[2] ? join(buildsDir, rawRun) : join(buildsDir, runId, pageKey);
 			if (!existsSync(join(pageDir, 'run-receipt.json'))) continue;
 			map.set(pageKey, { pageKey, pageDir, runId, ...(commit ? { commit } : {}) });
 		}

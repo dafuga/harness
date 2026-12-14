@@ -13,11 +13,7 @@ import { toPlainWords } from './v12ExplorerCatalog';
 function formatBuildLabel(iso: string): string {
 	const ms = Date.parse(iso);
 	if (!Number.isFinite(ms)) return 'Recorded build';
-	const formatted = new Date(ms).toLocaleString('en-US', {
-		dateStyle: 'medium',
-		timeStyle: 'short'
-	});
-	return `Build of ${formatted}`;
+	return `Build of ${new Date(ms).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}`;
 }
 
 function matchTopleftSidecar(dir: string, want: string): string | null {
@@ -90,6 +86,7 @@ export async function buildV13PartGallery(options: {
 	declaredStates: ExplorerGalleryState[];
 	outGalleryDir?: string;
 	publicPrefix?: string;
+	componentGalleryClips?: Partial<Record<'desktop' | 'tablet' | 'phone', string>>;
 }): Promise<{
 	gallery: Array<ExplorerGalleryItem & { rawBuildId?: string }>;
 	bytesWritten: number;
@@ -106,7 +103,17 @@ export async function buildV13PartGallery(options: {
 	let bytesWritten = 0;
 	let filesWritten = 0;
 
-	if (partDir && existsSync(partDir)) {
+	const hasCompClips = Boolean(options.componentGalleryClips && Object.keys(options.componentGalleryClips).length > 0);
+	if (hasCompClips) {
+		const mtimeIso = existsSync(options.receiptPath) ? statSync(options.receiptPath).mtime.toISOString() : new Date().toISOString();
+		const buildLabel = options.releaseLabel?.trim() ? `Build ${options.releaseLabel.trim()}` : formatBuildLabel(mtimeIso);
+		for (const vp of ['desktop', 'tablet', 'phone'] as const) {
+			const clipUrl = options.componentGalleryClips?.[vp];
+			if (!clipUrl) continue;
+			rawBySlot.set(`populated|${vp}`, mtimeIso);
+			captures.push({ state: 'populated', viewport: vp, url: clipUrl, build: buildLabel, capturedAt: formatReadableCaptureTime(mtimeIso) });
+		}
+	} else if (partDir && existsSync(partDir)) {
 		if (options.outGalleryDir) mkdirSync(options.outGalleryDir, { recursive: true });
 		const prefix = (options.publicPrefix ?? '/part-previews/gallery').replace(/\/+$/, '');
 		for (const stateEntry of readdirSync(partDir, { withFileTypes: true })) {
@@ -126,13 +133,7 @@ export async function buildV13PartGallery(options: {
 				filesWritten += written.filesWritten;
 				rawBySlot.set(`${stateId}|${vp}`, mtimeIso);
 				const buildLabel = options.releaseLabel?.trim() ? `Build ${options.releaseLabel.trim()}` : formatBuildLabel(mtimeIso);
-				captures.push({
-					state: stateId,
-					viewport: vp,
-					url: `${prefix}/${written.webpName}`,
-					build: buildLabel,
-					capturedAt: formatReadableCaptureTime(mtimeIso)
-				});
+				captures.push({ state: stateId, viewport: vp, url: `${prefix}/${written.webpName}`, build: buildLabel, capturedAt: formatReadableCaptureTime(mtimeIso) });
 			}
 		}
 	}
