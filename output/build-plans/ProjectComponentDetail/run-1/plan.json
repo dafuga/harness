@@ -4584,7 +4584,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the projectId, kind component and partId",
-        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); no duplicate page h2",
+        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); no duplicate page h2",
         "fixtureProps": {
           "src/pages/ProjectComponentDetail.svelte": {
             "projectId": "example-project",
