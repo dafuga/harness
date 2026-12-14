@@ -153,7 +153,7 @@ export function browser(html: string[]) {
 				viewport: () => ({ width: width || 1440, height: height || 900 }),
 				h1s: (partName) =>
 					/Page$/.test(partName) || /^(?:Home|Tasks|Vault)$/.test(partName)
-						? [{ text: 'Example', left: 0, top: 0, width: 120, height: 28 }]
+						? [{ text: 'Example', visible: true }]
 						: []
 			})
 	};

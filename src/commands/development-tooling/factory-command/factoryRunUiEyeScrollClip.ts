@@ -21,22 +21,25 @@ type RawScrollCandidate = {
 
 type RawClipCandidate = VerticallyClippedBlockRecord & { meta: BoxClipMeta };
 
-/** Filter raw scroll & vertical-clip candidates using the shared `isVisuallyHiddenSrOnly` exemption. */
-export function filterScrollAndBlockClipCandidates(raw: {
+export interface ScrollAndBlockClipRaw {
 	scrollCandidates: readonly RawScrollCandidate[];
 	clipCandidates: readonly RawClipCandidate[];
 	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
-}): {
+}
+
+/** Filter raw scroll & vertical-clip candidates using the shared `isVisuallyHiddenSrOnly` exemption. */
+export function filterScrollAndBlockClipCandidates(raw: ScrollAndBlockClipRaw): {
 	hiddenScrollAreas: HiddenScrollAreaRecord[];
 	verticallyClippedBlocks: VerticallyClippedBlockRecord[];
 	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
 } {
+	const rec = raw as unknown as Record<string, unknown> | null | undefined;
 	if (
-		!raw ||
-		typeof raw !== 'object' ||
-		!Array.isArray(raw.scrollCandidates) ||
-		!Array.isArray(raw.clipCandidates) ||
-		!Array.isArray(raw.undersizedPhoneButtons)
+		!rec ||
+		typeof rec !== 'object' ||
+		!Array.isArray(rec.scrollCandidates) ||
+		!Array.isArray(rec.clipCandidates) ||
+		!Array.isArray(rec.undersizedPhoneButtons)
 	) {
 		throw new Error(
 			'Invalid scroll/clip DOM collector payload: expected { scrollCandidates, clipCandidates, undersizedPhoneButtons } arrays'
@@ -45,8 +48,8 @@ export function filterScrollAndBlockClipCandidates(raw: {
 	const hiddenScrollAreas: HiddenScrollAreaRecord[] = [];
 	for (const sc of raw.scrollCandidates) {
 		if (isVisuallyHiddenSrOnly(sc.meta) || sc.hostHintPresent) continue;
-		const visibleItems = sc.items.filter((i) => !isVisuallyHiddenSrOnly(i.meta));
-		const hiddenItems = visibleItems.filter((i) => i.belowFold);
+		const visibleItems = sc.items.filter((i: { belowFold: boolean; text: string; meta: BoxClipMeta }) => !isVisuallyHiddenSrOnly(i.meta));
+		const hiddenItems = visibleItems.filter((i: { belowFold: boolean; text: string; meta: BoxClipMeta }) => i.belowFold);
 		if (hiddenItems.length > 0 && hiddenScrollAreas.length < 5) {
 			hiddenScrollAreas.push({
 				el: sc.el,
