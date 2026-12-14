@@ -12,7 +12,7 @@ import type {
  */
 export function readHiddenTrackerItems(database: SqliteDatabase): TrackerHiddenItem[] {
 	const rows = database
-		.prepare('SELECT id, title, status, agent, parent, deleted, sensitive FROM items')
+		.prepare('SELECT id, title, status, agent, project, parent, deleted, sensitive FROM items')
 		.all() as TrackerHiddenRow[];
 	return trackerHiddenItems(rows);
 }

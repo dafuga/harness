@@ -1,17 +1,17 @@
 // @harness-uid u_qtbgjffeqx
 import type { TrackerHiddenItem, TrackerHiddenRow } from './trackerHiddenItems.types';
-import { trackerPersonalAgent } from './trackerUnattendedHold';
+import { trackerPrivateName } from './trackerUnattendedHold';
 
 const plain = (title?: string | null) => (title ?? '').trim().toLowerCase();
 
 /**
  * @pure Every deleted, sensitive, ignored, personal and family item, and everything below one: a
- * step of a private plan is private too.
+ * step of a private plan is private too. A personal agent or a personal project is enough.
  */
 export function trackerHiddenItems(rows: TrackerHiddenRow[]): TrackerHiddenItem[] {
 	const gone = (row: TrackerHiddenRow) => Number(row.deleted) !== 0 || row.status === 'ignored';
 	const own = (row: TrackerHiddenRow) =>
-		Number(row.sensitive) !== 0 || trackerPersonalAgent(row.agent);
+		Number(row.sensitive) !== 0 || trackerPrivateName(row.agent) || trackerPrivateName(row.project);
 	const steps = new Map<string, TrackerHiddenRow[]>();
 	for (const row of rows)
 		if (row.parent) steps.set(row.parent, [...(steps.get(row.parent) ?? []), row]);
