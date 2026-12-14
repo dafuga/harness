@@ -10,6 +10,22 @@ function parseCountLabel(text: string, isPill: boolean): number | null {
 	return m ? Number(m[1]) : null;
 }
 
+/** Shared exemption for deliberately visually-hidden screen-reader elements (exact 1px absolute clip). */
+export function isVisuallyHiddenSrOnly(box: {
+	pos: string;
+	cw: number;
+	ch: number;
+	ox: string;
+	oy?: string;
+}): boolean {
+	const clipped =
+		box.ox === 'hidden' ||
+		box.ox === 'clip' ||
+		box.oy === 'hidden' ||
+		box.oy === 'clip';
+	return box.pos === 'absolute' && box.cw <= 1 && box.ch <= 1 && clipped;
+}
+
 function summarizeNavCounts(raw: {
 	looseIconsOrButtons: number;
 	clippedCandidates: Array<{ text: string; ox: string; pos: string; cw: number; ch: number; sw: number }>;
@@ -23,8 +39,7 @@ function summarizeNavCounts(raw: {
 	const clippedTexts = (raw?.clippedCandidates ?? [])
 		.filter((c) => {
 			const clipped = c.ox === 'hidden' || c.ox === 'clip';
-			const sr = c.pos === 'absolute' && c.cw <= 1 && c.ch <= 1 && clipped;
-			return !sr && Boolean(c.text) && clipped && c.sw > c.cw + 2;
+			return !isVisuallyHiddenSrOnly(c) && Boolean(c.text) && clipped && c.sw > c.cw + 2;
 		})
 		.map((c) => ({ text: c.text, scrollW: Math.round(c.sw), clientW: Math.round(c.cw) }));
 	const countLabels = (raw?.countCandidates ?? []).flatMap((c) => {

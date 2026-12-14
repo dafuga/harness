@@ -3,6 +3,7 @@ import {
 	auditRenderedDomIssues,
 	type RenderedDomSnapshot
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { filterScrollAndBlockClipCandidates } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeScrollClip';
 import { buildVisualRepairPrompt } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
 
 function baseSnap(overrides: Partial<RenderedDomSnapshot> = {}): RenderedDomSnapshot {
@@ -57,6 +58,32 @@ describe('eye checks: hidden scroll-area content without hint, vertically clippe
 			})
 		);
 		expect(issues.some((i) => /Text cut off vertically in <button\.cal-event> at 1440x900 \("08:00 Morning tracker sync"\)/i.test(i))).toBe(true);
+	});
+
+	it('exempts exact 1px absolute sr-only elements in both scroll and vertical-clip checks while keeping genuine cuts red', () => {
+		const srMeta = { pos: 'absolute', cw: 1, ch: 1, ox: 'hidden', oy: 'hidden' };
+		const visibleMeta = { pos: 'relative', cw: 140, ch: 24, ox: 'hidden', oy: 'hidden' };
+		const filtered = filterScrollAndBlockClipCandidates({
+			scrollCandidates: [
+				{
+					el: 'div.sr-only',
+					scrollH: 180,
+					clientH: 1,
+					hostHintPresent: false,
+					meta: srMeta,
+					items: [{ belowFold: true, text: 'personal', meta: srMeta }]
+				}
+			],
+			clipCandidates: [
+				{ el: 'span.sr-only', text: 'personal', scrollH: 18, clientH: 1, meta: srMeta },
+				{ el: 'button.cal-event', text: '08:00 Morning tracker sync', scrollH: 38, clientH: 24, meta: visibleMeta }
+			],
+			undersizedPhoneButtons: []
+		});
+		expect(filtered.hiddenScrollAreas).toEqual([]);
+		expect(filtered.verticallyClippedBlocks).toEqual([
+			{ el: 'button.cal-event', text: '08:00 Morning tracker sync', scrollH: 38, clientH: 24 }
+		]);
 	});
 
 	it('passes cleanly when no scroll area hides items without a hint and no block clips text vertically', () => {

@@ -6,6 +6,61 @@ import type {
 	UndersizedPhoneButtonRecord,
 	VerticallyClippedBlockRecord
 } from './factoryRunUiEyeChecks.types';
+import { isVisuallyHiddenSrOnly } from './factoryRunUiEyeDomBase';
+
+type BoxClipMeta = { pos: string; cw: number; ch: number; ox: string; oy: string };
+
+type RawScrollCandidate = {
+	el: string;
+	scrollH: number;
+	clientH: number;
+	hostHintPresent: boolean;
+	meta: BoxClipMeta;
+	items: Array<{ belowFold: boolean; text: string; meta: BoxClipMeta }>;
+};
+
+type RawClipCandidate = VerticallyClippedBlockRecord & { meta: BoxClipMeta };
+
+/** Filter raw scroll & vertical-clip candidates using the shared `isVisuallyHiddenSrOnly` exemption. */
+export function filterScrollAndBlockClipCandidates(raw: {
+	scrollCandidates: readonly RawScrollCandidate[];
+	clipCandidates: readonly RawClipCandidate[];
+	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
+}): {
+	hiddenScrollAreas: HiddenScrollAreaRecord[];
+	verticallyClippedBlocks: VerticallyClippedBlockRecord[];
+	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
+} {
+	const hiddenScrollAreas: HiddenScrollAreaRecord[] = [];
+	for (const sc of raw.scrollCandidates) {
+		if (isVisuallyHiddenSrOnly(sc.meta) || sc.hostHintPresent) continue;
+		const visibleItems = sc.items.filter((i) => !isVisuallyHiddenSrOnly(i.meta));
+		const hiddenItems = visibleItems.filter((i) => i.belowFold);
+		if (hiddenItems.length > 0 && hiddenScrollAreas.length < 5) {
+			hiddenScrollAreas.push({
+				el: sc.el,
+				hiddenCount: hiddenItems.length,
+				totalCount: visibleItems.length,
+				scrollH: sc.scrollH,
+				clientH: sc.clientH,
+				sampleText: hiddenItems[0].text.slice(0, 48)
+			});
+		}
+	}
+	const verticallyClippedBlocks: VerticallyClippedBlockRecord[] = [];
+	for (const blk of raw.clipCandidates) {
+		if (isVisuallyHiddenSrOnly(blk.meta)) continue;
+		if (verticallyClippedBlocks.length < 5) {
+			verticallyClippedBlocks.push({
+				el: blk.el,
+				text: blk.text,
+				scrollH: blk.scrollH,
+				clientH: blk.clientH
+			});
+		}
+	}
+	return { hiddenScrollAreas, verticallyClippedBlocks, undersizedPhoneButtons: raw.undersizedPhoneButtons };
+}
 
 /** Collect scrollable containers hiding items below the fold without a visible hint, blocks clipping text vertically, and undersized phone buttons (<44px). */
 export async function collectScrollAndBlockClipMetrics(page: Page, part: string): Promise<{
@@ -13,7 +68,7 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 	verticallyClippedBlocks: VerticallyClippedBlockRecord[];
 	undersizedPhoneButtons: UndersizedPhoneButtonRecord[];
 }> {
-	return page.evaluate((partName) => {
+	const raw = await page.evaluate((partName) => {
 		const root =
 			(document.querySelector(`[data-part="${CSS.escape(partName)}"]`) as HTMLElement | null) ??
 			(document.querySelector('[data-page-slot]') as HTMLElement | null) ??
@@ -27,9 +82,13 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 			return `${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}`;
 		};
 		const txt = (el: Element) => ((el as HTMLElement).innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
+		const metaOf = (el: HTMLElement): BoxClipMeta => {
+			const c = getComputedStyle(el);
+			return { pos: c.position, cw: el.clientWidth, ch: el.clientHeight, ox: c.overflowX, oy: c.overflowY };
+		};
 
-		const hiddenScrollAreas: HiddenScrollAreaRecord[] = [];
-		const verticallyClippedBlocks: VerticallyClippedBlockRecord[] = [];
+		const scrollCandidates: RawScrollCandidate[] = [];
+		const clipCandidates: RawClipCandidate[] = [];
 		const undersizedPhoneButtons: UndersizedPhoneButtonRecord[] = [];
 		const isPhone = window.innerWidth <= 480;
 
@@ -38,7 +97,6 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 			const cs = getComputedStyle(el);
 			const oy = cs.overflowY;
 
-			// 0. Undersized phone buttons (<44px height for any button, <44px width for icon/short-symbol buttons like < and >).
 			if (isPhone && (el.tagName === 'BUTTON' || el.getAttribute('role') === 'button')) {
 				const r = el.getBoundingClientRect();
 				const labelText = txt(el);
@@ -55,51 +113,50 @@ export async function collectScrollAndBlockClipMetrics(page: Page, part: string)
 				}
 			}
 
-			// 1. Scrollable container hiding items below the fold without a visible scroll/more hint.
 			if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 12 && el.clientHeight > 40) {
 				const cr = el.getBoundingClientRect();
+				const host = el.parentElement ?? el;
+				const hintEl = host.querySelector('[data-scroll-hint], [class*="scroll-hint"]');
+				const hostHintPresent =
+					Boolean(hintEl && vis(hintEl)) ||
+					/\b(?:scroll for|more below|show more|\d+ more)\b/i.test(txt(host));
 				const items = Array.from(el.querySelectorAll('button, a, article, li, [data-run], [data-event], [role="listitem"]'))
-					.filter((item) => item !== el && item.getBoundingClientRect().height > 4 && txt(item).length > 0);
-				const hiddenItems = items.filter((item) => item.getBoundingClientRect().bottom > cr.bottom + 4);
-				if (hiddenItems.length > 0) {
-					const host = el.parentElement ?? el;
-					const hintEl = host.querySelector('[data-scroll-hint], [class*="scroll-hint"]');
-					const hostText = txt(host);
-					const hasHint =
-						Boolean(hintEl && vis(hintEl)) ||
-						/\b(?:scroll for|more below|show more|\d+ more)\b/i.test(hostText);
-					if (!hasHint && hiddenScrollAreas.length < 5) {
-						hiddenScrollAreas.push({
-							el: tagOf(el),
-							hiddenCount: hiddenItems.length,
-							totalCount: items.length,
-							scrollH: Math.round(el.scrollHeight),
-							clientH: Math.round(el.clientHeight),
-							sampleText: txt(hiddenItems[0]).slice(0, 48)
-						});
-					}
-				}
+					.filter((item) => item !== el && item.getBoundingClientRect().height > 4 && txt(item).length > 0)
+					.map((item) => ({
+						belowFold: item.getBoundingClientRect().bottom > cr.bottom + 4,
+						text: txt(item).slice(0, 48),
+						meta: metaOf(item as HTMLElement)
+					}));
+				scrollCandidates.push({
+					el: tagOf(el),
+					scrollH: Math.round(el.scrollHeight),
+					clientH: Math.round(el.clientHeight),
+					hostHintPresent,
+					meta: metaOf(el),
+					items
+				});
 				continue;
 			}
 
-			// 2. Non-scrollable block clipping text vertically (e.g. short calendar event block cutting title in half).
 			if ((oy === 'hidden' || oy === 'clip') && el.clientHeight > 0 && el.clientHeight < 200) {
 				if (cs.whiteSpace === 'nowrap' && cs.textOverflow === 'ellipsis') continue;
 				if (el.scrollHeight > el.clientHeight + 3) {
 					const text = txt(el);
-					if (text.length >= 3 && verticallyClippedBlocks.length < 5) {
-						verticallyClippedBlocks.push({
+					if (text.length >= 3) {
+						clipCandidates.push({
 							el: tagOf(el),
 							text: text.slice(0, 60),
 							scrollH: Math.round(el.scrollHeight),
-							clientH: Math.round(el.clientHeight)
+							clientH: Math.round(el.clientHeight),
+							meta: metaOf(el)
 						});
 					}
 				}
 			}
 		}
-		return { hiddenScrollAreas, verticallyClippedBlocks, undersizedPhoneButtons };
+		return { scrollCandidates, clipCandidates, undersizedPhoneButtons };
 	}, part);
+	return filterScrollAndBlockClipCandidates(raw);
 }
 
 /** Audit hidden scroll-area content, vertically clipped text blocks, and undersized phone buttons (<44px). */
