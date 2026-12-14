@@ -21,13 +21,13 @@ const HTTP_REQ_RE = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[A-Za-z0-9_/:.-]+)/;
 const STALE_D1_HUB_RE = /\b(?:D1\s+tables?|D1\s+hub_[a-z_]+|hub_(?:tasks|needs_you|agents|reminders|scheduled|plans|quota|vault_requests|overview|sync)|SyncHubTables(?:Data)?)\b/gi;
 
 const FACTORY_TO_READ_METHOD: Record<string, string> = {
-	ReadOpenAsks: 'openAsks',
-	ReadTasks: 'tasksBoard',
-	ReadTaskDetail: 'taskDetail',
-	ReadChiefMessages: 'chiefMessages',
-	ReadReminders: 'reminders',
-	ReadAgents: 'agents',
-	ReadPlans: 'plans'
+	ReadOpenAsksLinked: 'openAsks',
+	ReadTasksBoardLinked: 'tasksBoard',
+	ReadTaskDetailLinked: 'taskDetail',
+	ReadChiefMessagesLinked: 'chiefMessages',
+	ReadRemindersLinked: 'reminders',
+	ReadAgentsLinked: 'agents',
+	ReadPlansLinked: 'plans'
 };
 
 function resolveDeviceWireMethodsFromCode(root: string): Map<string, string> {

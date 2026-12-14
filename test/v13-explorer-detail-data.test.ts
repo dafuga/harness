@@ -63,6 +63,8 @@ describe('v13ExplorerDetailData', () => {
 		expect(readTasks?.steps[0]?.name).toBe('Read tasks');
 		expect(readTasks?.steps[0]?.apiRequest).toBe('GET /api/tasks');
 		expect(readTasks?.steps[0]?.placement).toBe('server');
+		const readTasksLinked = details.find((d) => d.id === 'ReadTasksBoardLinked');
+		expect(readTasksLinked?.steps[0]?.apiRequest).toBe('Linked Mac, encrypted · homeTasksBoard');
 
 		// Data gate must be RED on broken data (empty step name / empty type)
 		const badErrors = validateV13DetailData({
