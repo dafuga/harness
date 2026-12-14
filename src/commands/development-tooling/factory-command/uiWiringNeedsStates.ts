@@ -56,7 +56,7 @@ export function needsListStates(): (
 		{
 			name: 'populated',
 			when: 'Open asks loaded',
-			shows: 'Compact tiles with title, question and the recommended choice only; no picks or forms'
+			shows: 'Question, option buttons with effects, Recommended badge and Other reply'
 		},
 		{ name: 'loading', when: 'Open asks are being fetched', shows: 'Loading placeholder tiles' },
 		{
@@ -73,7 +73,8 @@ export function needsListStates(): (
 		{ name: 'offline', when: 'Network unavailable', shows: 'Offline error with retry' },
 		{
 			name: 'pending approval',
-			notApplicable: 'List tiles never submit; answers are sent from the detail view'
+			when: 'An option is selected',
+			shows: 'Choice by name with Confirm and Cancel inside the same card'
 		}
 	];
 }
@@ -189,6 +190,6 @@ export function needsCommandPromptText(): string {
 		'- AskAnswerForm contains the single Send button (button#pg-submit-answer) and the confirm step (div#ny-confirm + button[data-action="confirmSubmit"] + button[data-action="cancelConfirm"]) so the confirm box never stands without its buttons; on phone Submit, Confirm and Cancel are each at least 44px high. Clicking "Other / reply" opens textarea#ny-free-text with label "Your answer"; selecting "Request changes" opens textarea#ny-free-text with label "What should change?" (1-2000 trimmed chars, counter shown from 1800 chars). Choosing a normal option clears freeText; choosing "Other / reply" clears selected. Send is disabled while (selected === null && !freeText.trim()) or ("Request changes" is selected && !freeText.trim()) or phase === "sending" or phase === "sent".',
 		'- ask.confirm is a category ("deploy" | "money" | "secret" | null)—NEVER print the raw category word. Before Submit is clicked (phase === "idle"), show NOTHING for confirm. Only in phase === "confirming" (for both option and free-text answers), map ask.confirm via a small UI helper: "deploy" -> "This starts a deploy. Send this answer?", "money" -> "This spends money. Send this answer?", "secret" -> "This touches a secret. Send this answer?", any unknown non-null -> "Please confirm this answer.", with Confirm (gold primary) and Cancel (quiet white) and button#pg-submit-answer hidden.',
 		'- Submit through verified SubmitAnswer.submit-answer (POST /api/hub-home/chat, kind "answer"): send { itemId, option, ...(ask.confirm ? { confirmed: true } : {}) } for a normal option, or { itemId, text: trimmed, ...(ask.confirm ? { confirmed: true } : {}) } for Other/reply (no option), or { itemId, text: "Request changes\\n" + trimmed, ...(ask.confirm ? { confirmed: true } : {}) } for Request changes (no option). NEVER send confirmed: false. Guard against double clicks (at most 1 call). In sampleMode === true: 0 submitAnswer calls and show "Sample mode: nothing was sent." + "Back to Needs you" on a separate line (8px gap). In live mode: sending -> "Sending..." disabled; queued -> "Answer queued"; sent/void -> "Answer sent"; refused/unconfirmed/rejected -> phase="failed", keep choice/text, readable reason, active "Try again".',
-		'- List tiles (HubNeedsYouListPage) are compact summaries only: ask title and question plus the recommended option label and effect. No buttons, picks, inputs or forms inside list tiles; answering happens in the detail view.'
+		'- In list tiles use {#each options as option, index} for 2–4 buttons with label, one-line effect and Recommended marker. Only Other reply links to the detail page. No whole-card link, inputs or forms. Show a named choice, Confirm and Cancel inline. Only a fresh Confirm invokes submitAnswer. Use {option, confirmed?} or detail-only {text} through the wrapper that owns answerId, never call needsAnswerClient.ts directly. Sensitive questions allow options only.'
 	].join('\n');
 }

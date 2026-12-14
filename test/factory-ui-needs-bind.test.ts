@@ -300,15 +300,15 @@ test('correctDeclaredStepPort canonicalizes ReadOpenAsks and SubmitAnswer port a
 	).toBe(NEEDS_SUBMIT_PORT);
 });
 
-test('planUi corrects the list plan: asks field only, pick action removed with an issue', async () => {
+test('planUi corrects the list plan: only Confirm submits, per-option action removed with an issue', async () => {
 	await withTempRepo(async (repo) => {
 		seedFactory(repo.root);
 		const plan = planUi(repo.root, 'HubNeedsYouListPage', needsInventory(listWrongRows), {
 			bindings: listWrongRows,
 			states: needsListStates()
 		});
-		expect(plan.bindings.filter((b) => b.kind === 'action')).toEqual([]);
-		expect(plan.bindings).toHaveLength(4);
+		expect(plan.bindings.filter((b) => b.kind === 'action')).toMatchObject([{ prop: 'submitAnswer' }]);
+		expect(plan.bindings).toHaveLength(5);
 		expect(plan.bindings[0]).toMatchObject({ kind: 'route', route: '/needs-you/:itemId' });
 		expect(plan.bindings.find((b) => b.prop === 'asks')).toMatchObject({
 			kind: 'field',

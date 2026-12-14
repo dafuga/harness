@@ -116,11 +116,12 @@ export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): Nee
 			apiRequest: 'local only'
 		},
 		readField(component, 'main ul.asks-list, section#ny-list', 'Open asks', 'asks'),
+		{ ...submitAction(component), selector: 'main ul.asks-list button[data-action="confirmSubmit"]', label: 'Confirm' },
 		readField(ASK_CARD_COMPONENT, 'main ul.asks-list > li:first-child', 'Open ask card', 'ask'),
 		{
 			kind: 'route',
 			selector: 'main ul.asks-list a.ask-card-link',
-			label: 'Answer',
+			label: 'Other reply',
 			component,
 			prop: 'openAsk',
 			factory: 'route',
@@ -222,8 +223,13 @@ function checkChoiceBindings(
 
 function listIssues(rows: readonly NeedsBindingRow[]): string[] {
 	const issues: string[] = [];
-	for (const action of rows.filter((r) => r.kind === 'action'))
-		issues.push(`Needs-you list tiles show the recommended choice only and must not bind actions; found action ${action.prop}`);
+	const actions = rows.filter((r) => r.kind === 'action');
+	if (actions.length !== 1 || actions[0].label !== 'Confirm')
+		issues.push('Needs-you list tiles must not bind actions other than one Confirm submission');
+	for (const action of actions) issues.push(...answerActionIssues(action));
+	const links = rows.filter((r) => r.kind === 'route');
+	if (links.length !== 1 || links[0].label !== 'Other reply' || links[0].route !== '/needs-you/:itemId')
+		issues.push('Only Other reply may open the answer page');
 	const asks = rows.find((r) => r.kind === 'field' && (r.prop === 'asks' || r.prop === 'ask'));
 	if (!asks) issues.push('Needs-you list must bind the asks collection field from released flag data');
 	else if (asks.factory !== NEEDS_READ_FACTORY || asks.step !== NEEDS_READ_STEP || asks.port !== NEEDS_READ_PORT)

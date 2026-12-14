@@ -123,9 +123,9 @@ const listHeadingSource = [
 const listSource = [
 	'<script lang="ts">',
 	"import type { HubNeedsYouListPageProps } from './HubNeedsYouListPage.types';",
-	'let {asks}: HubNeedsYouListPageProps = $props();',
+	'let {asks, submitAnswer}: HubNeedsYouListPageProps = $props();',
 	'</script>',
-	'<main class="ny"><section data-field="asks">{#each asks as ask}<article><h2>{ask.title}</h2></article>{/each}</section></main>'
+	'<main class="ny"><section data-field="asks">{#each asks as ask}<article><h2>{ask.title}</h2><button data-action="confirmSubmit" onclick={() => submitAnswer(ask)}>Confirm</button></article>{/each}</section></main>'
 ].join('\n');
 
 test('correction collapses per-sample actions into ReadOpenAsks fields and one SubmitAnswer action', () => {
@@ -287,7 +287,7 @@ test('corrected answer, list and OptionChoice plans pass planUi and the strict s
 			states: needsListStates()
 		});
 		expect(listPlan.issues).toEqual([]);
-		expect(listPlan.bindings.filter((b) => b.kind === 'action')).toEqual([]);
+		expect(listPlan.bindings.filter((b) => b.kind === 'action')).toMatchObject([{ prop: 'submitAnswer' }]);
 		expect(
 			verifyUi(
 				listPlan,
