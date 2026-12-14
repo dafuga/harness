@@ -13,6 +13,21 @@
 - Tasks board, calendar (`Scheduled` stays on `v12.1`), new chat (`ChiefOfStaffWidget` stays on `v12.1`), new page frame (`HubPagesShell` stays on `v12.1`), and live reads for pages other than `Needs you`.
 - Unready routes (`Coming soon`): Scheduled, ProjectPageDetail, ProjectComponentDetail, ProjectFactoryDetail.
 
+## Temporary connections for tonight
+
+Only Needs you is enabled by this package. The remaining rows track later packages. Each replacement must pass its existing connector tests, linked privacy tests and zero-plaintext guard before activation.
+
+| Connection | Replacement |
+| --- | --- |
+| Needs you list and question | temporary, to be replaced by factory ReadOpenAsksLinked |
+| Needs you answer | temporary, to be replaced by factory SubmitAnswerLinked |
+| Mac narrow reads in #2041 | temporary, to be replaced by factories ReadTasksBoardLinked, ReadAgentsLinked and ReadRemindersLinked |
+| Tasks and detail (as9253) | temporary, to be replaced by factories ReadTasksBoardLinked, ReadTaskDetailLinked and SubmitAnswerLinked |
+| Lists (cnypdr) | temporary, to be replaced by factories ReadAgentsLinked, ReadPlansLinked and ReadRemindersLinked |
+| Chief of Staff chat (erda1v) | temporary, to be replaced by factories ReadChiefMessagesLinked and SendChiefMessageLinked |
+| Home totals (n33zbj) | temporary, to be replaced by results from ReadOpenAsksLinked, ReadTasksBoardLinked, ReadAgentsLinked and ReadRemindersLinked |
+| Menu checks (79qfbh) | temporary checks for the generated HubPagesShell component. Navigation is local and has no backend read. |
+
 ## Needed for live (turnkey deploy order & rollback — no secrets here)
 
 1. **Step 1 — Relay origin allow-list (`harness-relay`, together with this deploy, not earlier):**
@@ -26,8 +41,9 @@
    - Verify `REMOTE_HOSTS` and `HARNESS_RELAY_ORIGIN` are bound on `dafuga-harness` **Preview** (`hub-fmpprv`); keep `HUB_PREVIEW_DATA_MODE` unset / `sample` at this first deploy.
    - Sample mode makes **0 requests** to `/api/remote/*` or `harness-relay` (verified by `fastSmoke`).
    - *Rollback Step 2:* redeploy `v13-rc3` (see Rollback section below).
-3. **Step 3 — Pre-live gate (BOTH required before switching live mode ON):**
-   - Confirm the Mac app built from `40ac2e76a68bed1a6a1670117227d4517f743e1d` or later (`#2040`) is installed and running on Daniel's primary Mac.
+3. **Step 3 — All checks are required before enabling live mode on any page**
+   - Sample mode may ship earlier. Keep live mode off until Chief of Staff records the installed, running Mac app commit on `ztnjj1`. Verify that revision includes **both k1fr3r and #2041**. Commit `40ac2e76a68` alone is insufficient.
+   - Require the privacy tests on the installed revision. Add each of `personal`, `dad`, `family`, `doc`, `claire`, `boating`, `coach`, `life-coach` and `recruiting` separately as an agent and as a project in invented fixtures. Compare against the same fixtures without those rows. Exclude their descendants too. Visible rows, counts, timestamps and page totals must match. Check every live page, including Home. An unreadable filter must refuse the read.
    - **Scope:** ONLY `Needs you` (`NeedsYouList` + `NeedsYouAnswer`) is wired for live reads in `v13-live1`; all other pages show `"Not connected here yet"` because they are not wired yet.
    - Confirm the PR #2022 privacy & linked-read tests pass on the deployed commit:
      ```sh
