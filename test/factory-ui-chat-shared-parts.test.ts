@@ -350,16 +350,39 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 			}
 		};
 
+		const noticeWithLink = `<script lang="ts">
+			import ActionButton from './ActionButton.svelte';
+			let { message, tone = 'info', busy = false, actions = [], onAction }: {
+				message: string;
+				tone?: string;
+				busy?: boolean;
+				actions?: Array<{ id: string; label: string; variant?: string; href?: string | null }>;
+				onAction?: () => void;
+			} = $props();
+		</script>
+		<div class="in-notice" data-tone={tone} aria-busy={busy ? 'true' : undefined}>
+			<p data-field="message">{message}</p>
+			<div class="in-actions" data-field="actions">
+				{#each actions.slice(0, 2) as action (action.id)}
+					<ActionButton label={action.label} href={action.href} onClick={onAction} />
+				{/each}
+			</div>
+		</div>`;
+		const minimalSample = {
+			files: [{ path: noticePath, content: noticeWithLink }],
+			reused: [ACTION_BTN_PATH]
+		};
+
 		const prevList = process.env.HARNESS_ACCEPTED_LIST_PATH;
 		const prevBuilds = process.env.HARNESS_ACCEPTED_BUILDS_DIR;
 		process.env.HARNESS_ACCEPTED_BUILDS_DIR = buildsDir;
 		try {
 			process.env.HARNESS_ACCEPTED_LIST_PATH = listWithBtn;
-			const withLocked = await runPinPreflight({ root: process.cwd(), page: 'InlineNotice', approvedPlan });
+			const withLocked = await runPinPreflight({ root: process.cwd(), page: 'InlineNotice', approvedPlan, minimalSample });
 			expect(withLocked.issues.filter((i) => /Unsafe dynamic href/i.test(i))).toEqual([]);
 
 			process.env.HARNESS_ACCEPTED_LIST_PATH = listEmpty;
-			const withoutLocked = await runPinPreflight({ root: process.cwd(), page: 'InlineNotice', approvedPlan });
+			const withoutLocked = await runPinPreflight({ root: process.cwd(), page: 'InlineNotice', approvedPlan, minimalSample });
 			expect(withoutLocked.ok).toBe(false);
 			expect(withoutLocked.issues.some((i) => /Unsafe dynamic href/i.test(i))).toBe(true);
 		} finally {

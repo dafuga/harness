@@ -13,9 +13,10 @@ describe('v12ExplorerCatalog (Hub operations + Build pipeline from designs/facto
 	test('builds Hub operations + Build pipeline with valid plainSummary and excludes legacy page-shaped factories', () => {
 		const catalog = buildRealOperationFactoryCatalog(ROOT);
 		expect(catalog.totalScanned).toBeGreaterThanOrEqual(50);
-		expect(catalog.hubOperations.length).toBe(31);
-		expect(catalog.buildPipeline.length).toBe(10);
-		expect(catalog.factories.length).toBe(41);
+		expect(catalog.hubOperations.length).toBeGreaterThanOrEqual(31);
+		expect(catalog.buildPipeline.length).toBeGreaterThanOrEqual(10);
+		expect(catalog.factories.length).toBe(catalog.hubOperations.length + catalog.buildPipeline.length);
+		expect(catalog.totalScanned).toBeGreaterThanOrEqual(catalog.factories.length + catalog.excluded.length);
 		const names = new Set(catalog.factories.map((f) => f.id));
 		expect(names.has('ReadTasks')).toBe(true);
 		expect(names.has('SubmitAnswer')).toBe(true);

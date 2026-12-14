@@ -64,7 +64,7 @@ afterEach(() => {
 function makePlan(kind: 'component' | 'page'): UiWiringPlan {
 	const ownerPath = kind === 'component' ? NOTICE_PATH : PAGE_PATH;
 	return {
-		target: kind === 'component' ? 'InlineNotice' : 'HubInlineNoticePage',
+		target: 'InlineNotice',
 		kind,
 		components: [
 			{ name: kind === 'component' ? 'InlineNotice' : 'HubInlineNoticePage', component: ownerPath, status: 'create' },
@@ -97,7 +97,7 @@ function makeRealInlineNoticePlan(kind: 'component' | 'page' = 'component'): UiW
 	const ownerPath = kind === 'component' ? NOTICE_PATH : PAGE_PATH;
 	return {
 		version: 1,
-		target: kind === 'component' ? 'InlineNotice' : 'HubInlineNoticePage',
+		target: 'InlineNotice',
 		kind,
 		model: 'muse-ember-1.1:medium',
 		inventory: [],
@@ -323,8 +323,38 @@ describe('childSourceSafelyGuardsHrefProp and locked-child dynamic href forwardi
 			new Set([CHILD_PATH]),
 			new Map([[CHILD_PATH, GUARDED_ACTION_BUTTON]])
 		);
-		expect(issues.some((i) => i.includes('Unsafe dynamic href prop passed to ActionButton'))).toBe(true);
 		expect(issues.some((i) => i.includes('Undeclared component ActionButton'))).toBe(false);
+		expect(issues.some((i) => i.includes('Unsafe dynamic href prop passed to ActionButton'))).toBe(true);
+
+		const loopPlan = makeRealInlineNoticePlan('page');
+		const loopPage = `<script lang="ts">
+	import ActionButton from '../components/ActionButton.svelte';
+	let { message, tone = 'info', busy = false, actions = [], onAction }: {
+		message: string;
+		tone?: string;
+		busy?: boolean;
+		actions?: Array<{ id: string; label: string; href?: string | null }>;
+		onAction?: () => void;
+	} = $props();
+</script>
+<main class="in-notice" data-tone={tone} aria-busy={busy ? 'true' : undefined}>
+	<p data-field="message">{message}</p>
+	<div class="in-actions" data-field="actions">
+		{#each actions as action (action.id)}
+			<ActionButton label={action.label} href={action.href} onClick={onAction} />
+		{/each}
+	</div>
+</main>`;
+		const loopIssues = verifyUi(
+			loopPlan,
+			JSON.stringify({ files: [{ path: PAGE_PATH, content: loopPage }] }),
+			undefined,
+			new Map([[CHILD_PATH, new Set(['label', 'variant', 'busyLabel', 'disabledReason', 'href', 'onClick'])]]),
+			new Set([CHILD_PATH]),
+			new Map([[CHILD_PATH, GUARDED_ACTION_BUTTON]])
+		);
+		expect(loopIssues.some((i) => i.includes('Undeclared component ActionButton'))).toBe(false);
+		expect(loopIssues.some((i) => i.includes('Unsafe dynamic href prop passed to ActionButton'))).toBe(true);
 	});
 
 	it('passes full runPinPreflight for InlineNotice pin shape with locked ActionButton + ActionButton.types.ts', async () => {
