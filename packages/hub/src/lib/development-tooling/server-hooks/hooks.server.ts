@@ -1,6 +1,7 @@
 // @harness-uid u_ennjoyfyx2
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 import { HubResponsesMiddleware } from './HubResponsesMiddleware';
+import { rewritePreviewHtmlHrefs } from '../../../utils/previewHrefRewrite';
 
 const previewOrigin = 'https://hub-fmpprv.dafuga-harness.pages.dev';
 
@@ -24,5 +25,12 @@ export const handle: Handle = async ({
 			env: { ...bindings, HARNESS_PUBLIC_ORIGIN: previewOrigin }
 		};
 	}
-	return new HubResponsesMiddleware().handle(await resolve(event));
+	const isPreviewPath =
+		event.url.pathname === '/preview' || event.url.pathname.startsWith('/preview/');
+	const response = isPreviewPath
+		? await resolve(event, {
+				transformPageChunk: ({ html }) => rewritePreviewHtmlHrefs(html, '/preview')
+			})
+		: await resolve(event);
+	return new HubResponsesMiddleware().handle(response);
 };

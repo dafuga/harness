@@ -27,7 +27,10 @@
 	let { children }: { children: Snippet } = $props();
 	const browser = provideBrowser();
 	const { session } = browser;
-	const docked = $derived(hubDockPage(page.route.id));
+	const isPreviewRoute = $derived(
+		page.url.pathname === '/preview' || page.url.pathname.startsWith('/preview/')
+	);
+	const docked = $derived(!isPreviewRoute && hubDockPage(page.route.id));
 	const source = provideHubHomeSource(browser, () => (docked ? session.actor?.id : undefined));
 	// An answer given on Home and in the dock is the same answer.
 	const outgoingEnabled = $derived(source.home?.outgoingDrafts === true);
@@ -64,14 +67,18 @@
 	});
 </script>
 
-<HubShellHost pathname={page.url.pathname}
-	><HubPagesActivation
-		pathname={page.url.pathname}
-		actorId={session.actor?.id ?? null}
-		deps={activationDeps}
-		{liveTick}>{@render children()}</HubPagesActivation
-	></HubShellHost
->
-{#if session.actor && docked}
-	{#key session.actor.id}<HubAgentDock />{/key}
+{#if isPreviewRoute}
+	{@render children()}
+{:else}
+	<HubShellHost pathname={page.url.pathname}
+		><HubPagesActivation
+			pathname={page.url.pathname}
+			actorId={session.actor?.id ?? null}
+			deps={activationDeps}
+			{liveTick}>{@render children()}</HubPagesActivation
+		></HubShellHost
+	>
+	{#if session.actor && docked}
+		{#key session.actor.id}<HubAgentDock />{/key}
+	{/if}
 {/if}
