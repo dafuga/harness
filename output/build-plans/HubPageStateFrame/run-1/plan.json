@@ -3,8 +3,18 @@
   "name": "HubPageStateFrame",
   "kind": "component",
   "model": "muse-ember-1.1:medium",
-  "parts": [],
-  "sections": [],
+  "parts": [
+    "HubPageStateFrame"
+  ],
+  "sections": [
+    {
+      "id": "HubPageStateFrame",
+      "componentName": "HubPageStateFrame",
+      "path": "packages/reports/src/built/components/HubPageStateFrame.svelte",
+      "content": "HubPageStateFrame\ntitle -> ui-local.title\nstatus -> ui-local.status\nhasData -> ui-local.has-data\nerrorMessage -> ui-local.error-message\nretrying -> ui-local.retrying\nonRetry -> ui-local.retry\nStates: populated, loading, refreshing, error, offline, disabled, empty, pending approval",
+      "sharedDependencies": []
+    }
+  ],
   "shared": [],
   "uiWiring": {
     "version": 1,
