@@ -144,6 +144,9 @@ test("the hub's table reaches another computer over its hub link", () =>
 			clock += 1000;
 			writeFileSync(file, cheaper);
 			await received({ ...parsed, coordinator: 'claude-sonnet-5-5:high' });
+			clock += 1000;
+			writeFileSync(file, '## EVERY SESSION ON ASTRA MEDIUM, EXCEPT CHIEF OF STAFF\n' + rules);
+			await received({ defaultAstra: true });
 		} finally {
 			lifetime.abort();
 			await links;

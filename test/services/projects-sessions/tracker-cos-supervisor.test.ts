@@ -124,7 +124,7 @@ function expectUnattendedLaunch(
 	expect(args).toContain('--dangerously-skip-permissions');
 	expect(flag(args, '--remote-control')).toBe(name);
 	expect(flag(args, '--model')).toBe('claude-opus-5-5');
-	expect(flag(args, '--effort')).toBe('high');
+	expect(flag(args, '--effort')).toBe('medium');
 	const settings = JSON.parse(flag(args, '--settings'));
 	expect(Number(settings.env.CLAUDE_CODE_RESUME_TOKEN_THRESHOLD)).toBeGreaterThan(1e8);
 	expect(args.at(-1)).toContain('HANDOFF.md');

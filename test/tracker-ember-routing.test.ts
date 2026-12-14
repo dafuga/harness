@@ -4,6 +4,14 @@ import { pickTrackerModel } from '../src/utils/agents-providers/pickTrackerModel
 import { redirectTrackerRung } from '../src/utils/agents-providers/redirectTrackerRung';
 import { retryTrackerModel } from '../src/utils/agents-providers/retryTrackerModel';
 
+const astra = { cli: 'codex', model: 'gpt-6.3-astra', effort: 'medium' };
+const current = {
+	taskTable: parseTrackerModelStatus(
+		'## EVERY SESSION ON ASTRA MEDIUM, EXCEPT CHIEF OF STAFF (Daniel 14 Dec; CURRENT, top rule)\n' +
+			'## EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY (Daniel 11 Dec; CURRENT, top rule)\n' +
+			'- Map escape keywords: security, deployment'
+	)
+};
 const taskTable = parseTrackerModelStatus(
 	"## SOL REVIEWS EMBER'S WORK (Daniel 11 Dec 2026 15:5x Europe/Lisbon; CURRENT)\n\n" +
 		'## EMBER DOES EVERYTHING NOT SUPER HARD; DEPLOYS = OPUS ONLY (Daniel 11 Dec 2026 09:4x Europe/Lisbon; CURRENT, top rule)\n\n' +
@@ -30,6 +38,9 @@ it.each([
 	['Fix deployment documentation', ember]
 ])('picks the current model for %s', (title, expected) => {
 	expect(pickTrackerModel({ title }, options).rung).toMatchObject(expected);
+	expect(pickTrackerModel({ title }, current).rung).toMatchObject(astra);
+	expect(redirectTrackerRung({ title }, ember, current)?.rung).toMatchObject(astra);
+	expect(retryTrackerModel({ title }, { ...opus, rung: 'opus' }, current)).toMatchObject(astra);
 });
 
 it('keeps the existing model table when the Ember section is historical', () => {
@@ -40,6 +51,27 @@ it('keeps the existing model table when the Ember section is historical', () => 
 });
 
 it('honors an explicit model for ordinary work', () => {
+	for (const task_type of [
+		'default',
+		'simple',
+		'deploy',
+		'design',
+		'coordinator',
+		'computer-use',
+		'hard',
+		'module-job'
+	]) {
+		const item = { title: 'harness#22: Check results', task_type, model: 'ember' };
+		expect(pickTrackerModel(item, current).rung).toMatchObject(astra);
+	}
+	for (const model of ['gpt-6.3-astra:medium', 'gpt-6.2-sol:high', 'opus:medium']) {
+		const item = { title: 'Deploy to staging', model, explicit_model: model };
+		const picked = pickTrackerModel(item, current);
+		expect(picked.rung.pinned).toBe(true);
+		expect(picked.rung.model).toBe(model === 'opus:medium' ? opus.model : model.split(':')[0]);
+		expect(redirectTrackerRung(item, ember, current)?.rung).toEqual(picked.rung);
+		expect(retryTrackerModel(item, { ...ember, rung: 'ember' }, current)).toEqual(picked.rung);
+	}
 	const model = 'gpt-6.2-sol:medium';
 	expect(
 		pickTrackerModel({ title: 'Update the README', model, explicit_model: model }, options).rung
@@ -57,6 +89,11 @@ it('keeps launches and retries for a deploy on Opus despite an Ember pin or queu
 	};
 	expect(pickTrackerModel(item, options).rung).toMatchObject(opus);
 	expect(redirectTrackerRung(item, ember, options)?.rung).toMatchObject(opus);
+	for (const pin of [model, 'haiku', 'claude-haiku-5-5:high']) {
+		const deploy = { ...item, model: pin, explicit_model: pin };
+		expect(pickTrackerModel(deploy, current)).toMatchObject({ rung: astra, taskType: 'deploy' });
+		expect(retryTrackerModel(deploy, { ...ember, rung: 'ember' }, current)).toMatchObject(astra);
+	}
 	expect(retryTrackerModel(item, { ...ember, rung: 'ember' }, options)).toMatchObject(opus);
 });
 
