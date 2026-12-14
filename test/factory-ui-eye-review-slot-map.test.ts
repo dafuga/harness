@@ -38,6 +38,13 @@ const STEP_SPEC: FactoryRunStepSpec = {
 	outputs: ['part-review-result']
 };
 
+const STORED_TESTER_RESULTS = JUDGE_ROWS.map((r) => ({
+	...r,
+	ok: true,
+	passed: true,
+	screenshots: [{ width: 1440, height: 900, sha256: 'd'.repeat(64), path: `part-stored/${r.part}.png` }]
+}));
+
 const BASE_INPUT = {
 	'module-test-result': { ok: true, passed: true, codeSha256: 'a'.repeat(64), planSha256: 'b'.repeat(64) },
 	'ui-part-code': '{"files":[]}',
@@ -50,7 +57,7 @@ const BASE_INPUT = {
 	}
 };
 
-test('final judge prompt includes slotMaps with OMIT precedence rule (tested on full paidStepModel prompt, not helper)', async () => {
+test('final judge prompt includes slotMaps with OMIT precedence and structured entry rule', async () => {
 	let finalPrompt = '';
 	const res = await executeTestPartAndEyeReview(BASE_INPUT, {
 		'part-tester': async (_action, req) => ({
@@ -75,22 +82,15 @@ test('final judge prompt includes slotMaps with OMIT precedence rule (tested on 
 	expect(finalPrompt).toContain(
 		'p.ny-card-scope [body]: OMIT (VaultRequestSummary has no description field; scope is shown in .ny-scope-chip)'
 	);
+	expect(finalPrompt).toContain('{ selector, kind: "missing" | "wrong" | "layout" | "text", detail }');
 	expect(finalPrompt).toContain('"slot-maps"');
 	expect(finalPrompt).toContain('"omitted-slots"');
 });
 
-test('023020/Vault replay: judge findings ONLY about OMIT slot p.ny-card-scope are waived by plan; non-OMIT defects still fail', async () => {
+test('023020/Vault passes through structured OMIT entries on repeated judge call with stored pictures', async () => {
 	let testerCalls = 0;
-	const storedTesterResults = JUDGE_ROWS.map((r) => ({
-		...r,
-		ok: true,
-		passed: true,
-		screenshots: [{ width: 1440, height: 900, sha256: 'd'.repeat(64), path: `part-stored/${r.part}.png` }]
-	}));
-
-	// Case A: 023020/Vault round 0 & 2 judge output — ONLY complains about omitted p.ny-card-scope -> PASSES with waivedFindings + judgeRepeatedFromStoredPictures
 	const waivedRun = await executeTestPartAndEyeReview(
-		{ ...BASE_INPUT, 'stored-part-tester-results': storedTesterResults },
+		{ ...BASE_INPUT, 'stored-part-tester-results': STORED_TESTER_RESULTS },
 		{
 			'part-tester': async () => {
 				testerCalls += 1;
@@ -103,9 +103,10 @@ test('023020/Vault replay: judge findings ONLY about OMIT slot p.ny-card-scope a
 					visualFailures: [
 						{
 							selector: 'p.ny-card-scope',
-							reason: 'VaultRequestCard desktop/tablet/phone: missing ny-card-scope description paragraph present in approved design'
-						},
-						'HubVaultPage desktop/tablet/phone: card grid lacks scope descriptions under each title, unlike approved design'
+							kind: 'missing',
+							component: 'VaultRequestCard',
+							detail: 'missing ny-card-scope description paragraph at desktop/tablet/phone'
+						}
 					],
 					results: [
 						{
@@ -113,14 +114,20 @@ test('023020/Vault replay: judge findings ONLY about OMIT slot p.ny-card-scope a
 							testerPassed: true,
 							eyeReviewPassed: false,
 							passed: false,
-							visualFailures: ['missing p.ny-card-scope paragraph']
+							visualFailures: [
+								{
+									selector: 'p.ny-card-scope',
+									kind: 'missing',
+									detail: 'missing p.ny-card-scope paragraph'
+								}
+							]
 						},
 						{
 							...JUDGE_ROWS[1],
 							testerPassed: true,
-							eyeReviewPassed: false,
-							passed: false,
-							visualFailures: ['HubVaultPage rendered cards missing approved ny-card-scope section']
+							eyeReviewPassed: true,
+							passed: true,
+							visualFailures: []
 						}
 					]
 				}
@@ -133,38 +140,137 @@ test('023020/Vault replay: judge findings ONLY about OMIT slot p.ny-card-scope a
 	expect(review.passed).toBe(true);
 	expect(review.judgeRepeatedFromStoredPictures).toBe(true);
 	const waived = review.waivedFindings as Array<{ status: string; selector: string; reason: string }>;
-	expect(waived.length).toBeGreaterThanOrEqual(2);
-	expect(waived.every((w) => w.status === 'waived by plan')).toBe(true);
-	expect(waived.every((w) => w.selector === 'p.ny-card-scope')).toBe(true);
-	expect(waived[0].reason).toContain('VaultRequestSummary has no description field');
+	expect(waived).toHaveLength(2);
+	expect(waived.every((w) => w.status === 'waived by plan' && w.selector === 'p.ny-card-scope')).toBe(true);
+});
 
-	// Case B: 023020/Vault round 1 judge output — has BOTH omitted ny-card-scope AND real overflow-y:auto defect -> MUST STILL FAIL
-	await expect(
-		executeTestPartAndEyeReview(
-			{ ...BASE_INPUT, 'stored-part-tester-results': storedTesterResults },
+test('strict waiver bad cases: mixed sentence, OMIT layout overlap, wrong component, reason-only retry, and reply.refused all fail', async () => {
+	const runWithReply = (replyFactory: () => Record<string, unknown>) => {
+		let calls = 0;
+		const promise = executeTestPartAndEyeReview(
+			{ ...BASE_INPUT, 'stored-part-tester-results': STORED_TESTER_RESULTS },
 			{
 				'part-tester': async () => ({ ok: true, passed: true }),
-				model: async () => ({
-					'part-review-result': {
-						ok: false,
-						passed: false,
-						visualFailures: [
-							'VaultRequestCard: missing ny-card-scope paragraph',
-							'HubVaultPage: ny-grid overflow-y:auto and max-height calc(100dvh - 200px) can clip content below the fold'
-						],
-						results: [
-							{ ...JUDGE_ROWS[0], testerPassed: true, eyeReviewPassed: false, passed: false, visualFailures: ['missing ny-card-scope'] },
-							{
-								...JUDGE_ROWS[1],
-								testerPassed: true,
-								eyeReviewPassed: false,
-								passed: false,
-								visualFailures: ['ny-grid overflow-y:auto and max-height calc(100dvh - 200px) can clip content below the fold']
-							}
-						]
-					}
-				})
+				model: async () => {
+					calls += 1;
+					return replyFactory();
+				}
 			}
-		)
-	).rejects.toThrow(/overflow-y:auto/);
+		);
+		return { promise, getCalls: () => calls };
+	};
+
+	// Bad case 1: mixed free-text sentence mentioning ny-card-scope AND another fault -> NEVER waived
+	const mixed = runWithReply(() => ({
+		'part-review-result': {
+			ok: false,
+			passed: false,
+			visualFailures: ['p.ny-card-scope missing, Review button also gone'],
+			results: [
+				{
+					...JUDGE_ROWS[0],
+					testerPassed: true,
+					eyeReviewPassed: false,
+					passed: false,
+					visualFailures: ['p.ny-card-scope missing, Review button also gone']
+				},
+				{ ...JUDGE_ROWS[1], testerPassed: true, eyeReviewPassed: true, passed: true }
+			]
+		}
+	}));
+	await expect(mixed.promise).rejects.toThrow(/Review button also gone/);
+	expect(mixed.getCalls()).toBe(2); // retried once asking for structured entries
+
+	// Bad case 2: OMIT element is present but overlaps (kind: 'layout', not 'missing') -> NEVER waived
+	const overlap = runWithReply(() => ({
+		'part-review-result': {
+			ok: false,
+			passed: false,
+			visualFailures: [
+				{
+					selector: 'p.ny-card-scope',
+					kind: 'layout',
+					component: 'VaultRequestCard',
+					detail: 'p.ny-card-scope overlaps badge'
+				}
+			],
+			results: [
+				{
+					...JUDGE_ROWS[0],
+					testerPassed: true,
+					eyeReviewPassed: false,
+					passed: false,
+					visualFailures: [{ selector: 'p.ny-card-scope', kind: 'layout', detail: 'p.ny-card-scope overlaps badge' }]
+				},
+				{ ...JUDGE_ROWS[1], testerPassed: true, eyeReviewPassed: true, passed: true }
+			]
+		}
+	}));
+	await expect(overlap.promise).rejects.toThrow(/overlaps badge/);
+	expect(overlap.getCalls()).toBe(1);
+
+	// Bad case 3: right selector (p.ny-card-scope) in ANOTHER component (HubVaultPage, not VaultRequestCard) -> NEVER waived
+	const wrongComp = runWithReply(() => ({
+		'part-review-result': {
+			ok: false,
+			passed: false,
+			visualFailures: [
+				{
+					selector: 'p.ny-card-scope',
+					kind: 'missing',
+					component: 'HubVaultPage',
+					detail: 'missing on HubVaultPage'
+				}
+			],
+			results: [
+				{ ...JUDGE_ROWS[0], testerPassed: true, eyeReviewPassed: true, passed: true },
+				{
+					...JUDGE_ROWS[1],
+					testerPassed: true,
+					eyeReviewPassed: false,
+					passed: false,
+					visualFailures: [{ selector: 'p.ny-card-scope', kind: 'missing', detail: 'missing on HubVaultPage' }]
+				}
+			]
+		}
+	}));
+	await expect(wrongComp.promise).rejects.toThrow(/missing on HubVaultPage/);
+
+	// Bad case 4: failed with reason only (no structured entries) -> retries judge once, still fails
+	const reasonOnly = runWithReply(() => ({
+		'part-review-result': {
+			ok: false,
+			passed: false,
+			reason: 'missing p.ny-card-scope',
+			results: [
+				{ ...JUDGE_ROWS[0], testerPassed: true, eyeReviewPassed: false, passed: false, reason: 'missing p.ny-card-scope' },
+				{ ...JUDGE_ROWS[1], testerPassed: true, eyeReviewPassed: true, passed: true }
+			]
+		}
+	}));
+	await expect(reasonOnly.promise).rejects.toThrow(/missing p\.ny-card-scope/);
+	expect(reasonOnly.getCalls()).toBe(2);
+
+	// Bad case 5: reply.refused === true ALWAYS stays a refusal even with a structured OMIT entry
+	const refused = runWithReply(() => ({
+		refused: true,
+		'part-review-result': {
+			ok: false,
+			passed: false,
+			visualFailures: [
+				{ selector: 'p.ny-card-scope', kind: 'missing', component: 'VaultRequestCard', detail: 'omitted' }
+			],
+			results: [
+				{
+					...JUDGE_ROWS[0],
+					testerPassed: true,
+					eyeReviewPassed: false,
+					passed: false,
+					visualFailures: [{ selector: 'p.ny-card-scope', kind: 'missing', detail: 'omitted' }]
+				},
+				{ ...JUDGE_ROWS[1], testerPassed: true, eyeReviewPassed: true, passed: true }
+			]
+		}
+	}));
+	await expect(refused.promise).rejects.toThrow(/Eye review refused/);
 });

@@ -70,80 +70,99 @@ type WaivedFinding = {
 	originalFinding: string;
 };
 
-const NON_OMIT_DEFECT_RE =
-	/\b(?:overflow|clip(?:ping|ped)?|serif|font[- ]family|white background|background|contrast|broken image|naturalWidth|duplicate.*title|no <h1>|missing <h1>|missing navigation|active nav|hardcoded|raw iso|empty page|max-height|ny-scope-chip|ny-card-title|ny-badge|ny-agent)\b/i;
+const VALID_FINDING_KINDS = new Set(['missing', 'wrong', 'layout', 'text']);
 
-function findingText(item: unknown): string {
-	if (typeof item === 'string') return item.trim();
-	if (isRecord(item)) {
-		const sel = typeof item.selector === 'string' && item.selector.trim() ? `[${item.selector.trim()}] ` : '';
-		for (const key of ['reason', 'message', 'detail', 'summary', 'notes', 'error']) {
-			if (typeof item[key] === 'string' && item[key].trim()) return `${sel}${String(item[key]).trim()}`;
-		}
-	}
-	return '';
+function isStructuredFinding(
+	item: unknown
+): item is { selector: string; kind: 'missing' | 'wrong' | 'layout' | 'text'; detail: string; component?: string; part?: string } {
+	if (!isRecord(item)) return false;
+	return (
+		typeof item.selector === 'string' &&
+		item.selector.trim().length > 0 &&
+		typeof item.kind === 'string' &&
+		VALID_FINDING_KINDS.has(item.kind) &&
+		typeof item.detail === 'string' &&
+		item.detail.trim().length > 0
+	);
 }
 
-function matchOmittedSlot(item: unknown, omittedSlots: readonly OmittedSlotEntry[]): OmittedSlotEntry | undefined {
-	const text = findingText(item);
-	if (!text) return undefined;
-	if (NON_OMIT_DEFECT_RE.test(text)) return undefined;
-	const explicitSel = isRecord(item) && typeof item.selector === 'string' ? item.selector.trim() : '';
-	const lower = text.toLowerCase();
-	for (const slot of omittedSlots) {
-		const sel = slot.selector.trim();
-		if (!sel) continue;
-		if (explicitSel && (explicitSel === sel || explicitSel.endsWith(sel) || sel.endsWith(explicitSel))) {
-			return slot;
-		}
-		const selLower = sel.toLowerCase();
-		const classMatch = /\.([a-z0-9_-]+)/i.exec(sel);
-		const className = classMatch?.[1]?.toLowerCase() ?? '';
-		const idMatch = /#([a-z0-9_-]+)/i.exec(sel);
-		const idName = idMatch?.[1]?.toLowerCase() ?? '';
-		if (lower.includes(selLower) || (className && lower.includes(className)) || (idName && lower.includes(idName))) {
-			return slot;
-		}
-		// Also match descriptive paraphrase when the finding clearly talks ONLY about omitting/lacking that slot kind (e.g. "scope description" / "scope paragraph" for p.ny-card-scope)
-		if (className && /\b(?:missing|lacks?|omits?|absent)\b/i.test(lower)) {
-			const words = className
-				.replace(/^ny-/, '')
-				.replace(/^card-/, '')
-				.split('-')
-				.filter((w) => w.length >= 4);
-			if (
-				words.length > 0 &&
-				words.every((w) => lower.includes(w)) &&
-				/\b(?:paragraphs?|descriptions?|texts?|lines?|subtitles?|copy|sections?)\b/i.test(lower)
-			) {
-				return slot;
-			}
-		}
-	}
-	return undefined;
+function componentMatchesSlot(targetOrPart: string | undefined, slotComponent: string): boolean {
+	if (!targetOrPart || !slotComponent) return false;
+	const a = targetOrPart.trim();
+	const b = slotComponent.trim();
+	if (a === b) return true;
+	const base = (s: string) => (s.split('/').pop() ?? s).replace(/\.svelte$/i, '');
+	return base(a) === base(b);
 }
 
-function filterFindingsArray(
+/**
+ * Strictly waive ONLY structured single findings { selector, kind: 'missing', detail }
+ * whose selector exactly equals an OMIT slot of the SAME component.
+ * Free text (strings, reason, notes, summary, error) is NEVER waived or deleted.
+ */
+function matchExactOmittedSlot(
+	item: unknown,
+	omittedSlots: readonly OmittedSlotEntry[],
+	ownerComponent?: string
+): OmittedSlotEntry | undefined {
+	if (!isStructuredFinding(item)) return undefined;
+	if (item.kind !== 'missing') return undefined;
+	const sel = item.selector.trim();
+	const itemOwner =
+		(typeof item.component === 'string' && item.component.trim()) ||
+		(typeof item.part === 'string' && item.part.trim()) ||
+		ownerComponent;
+	if (!itemOwner) return undefined;
+	return omittedSlots.find(
+		(slot) => slot.selector.trim() === sel && componentMatchesSlot(itemOwner, slot.component)
+	);
+}
+
+function filterStructuredFindings(
 	arr: unknown[],
 	omittedSlots: readonly OmittedSlotEntry[],
-	waived: WaivedFinding[]
-): unknown[] {
+	waived: WaivedFinding[],
+	ownerComponent?: string
+): { kept: unknown[]; waivedCount: number } {
 	const kept: unknown[] = [];
+	let waivedCount = 0;
 	for (const item of arr) {
-		const matched = matchOmittedSlot(item, omittedSlots);
-		if (matched) {
+		const matched = matchExactOmittedSlot(item, omittedSlots, ownerComponent);
+		if (matched && isStructuredFinding(item)) {
 			waived.push({
 				status: 'waived by plan',
 				selector: matched.selector,
 				component: matched.component,
 				reason: matched.droppedReason,
-				originalFinding: findingText(item)
+				originalFinding: `[${item.selector} (${item.kind})] ${item.detail.trim()}`
 			});
+			waivedCount += 1;
 		} else {
 			kept.push(item);
 		}
 	}
-	return kept;
+	return { kept, waivedCount };
+}
+
+function needsStructuredRetry(reply: Record<string, unknown>, omittedSlots: readonly OmittedSlotEntry[]): boolean {
+	if (!omittedSlots.length || reply.refused === true) return false;
+	const review = isRecord(reply['part-review-result']) ? reply['part-review-result'] : undefined;
+	if (!review) return false;
+	const hasUnstructuredFail = (arr: unknown) =>
+		Array.isArray(arr) && arr.length > 0 && arr.some((item) => !isStructuredFinding(item));
+	if (hasUnstructuredFail(review.visualFailures) || hasUnstructuredFail(review.issues)) return true;
+	if (Array.isArray(review.results)) {
+		for (const entry of review.results) {
+			if (!isRecord(entry)) continue;
+			const rowFailed = entry.eyeReviewPassed === false || entry.passed === false || entry.ok === false;
+			if (!rowFailed) continue;
+			const vf = Array.isArray(entry.visualFailures) ? entry.visualFailures : [];
+			const iss = Array.isArray(entry.issues) ? entry.issues : [];
+			if (vf.length + iss.length === 0) return true;
+			if (hasUnstructuredFail(vf) || hasUnstructuredFail(iss)) return true;
+		}
+	}
+	return false;
 }
 
 function applyOmitSlotWaivers(
@@ -153,45 +172,36 @@ function applyOmitSlotWaivers(
 	if (!omittedSlots.length) return { review, waivedFindings: [] };
 	const waived: WaivedFinding[] = [];
 	const next: Record<string, unknown> = { ...review };
+	let topWaivedCount = 0;
 	if (Array.isArray(next.visualFailures)) {
-		next.visualFailures = filterFindingsArray(next.visualFailures, omittedSlots, waived);
+		const res = filterStructuredFindings(next.visualFailures, omittedSlots, waived);
+		next.visualFailures = res.kept;
+		topWaivedCount += res.waivedCount;
 	}
 	if (Array.isArray(next.issues)) {
-		next.issues = filterFindingsArray(next.issues, omittedSlots, waived);
+		const res = filterStructuredFindings(next.issues, omittedSlots, waived);
+		next.issues = res.kept;
+		topWaivedCount += res.waivedCount;
 	}
 	if (Array.isArray(next.results)) {
 		next.results = next.results.map((entry) => {
 			if (!isRecord(entry)) return entry;
 			const row: Record<string, unknown> = { ...entry };
+			const owner =
+				(typeof row.target === 'string' && row.target.trim()) ||
+				(typeof row.part === 'string' && row.part.trim()) ||
+				undefined;
 			let rowWaivedCount = 0;
 			let rowRemaining = 0;
 			for (const key of ['visualFailures', 'issues', 'failures'] as const) {
 				if (Array.isArray(row[key])) {
-					const before = waived.length;
-					const kept = filterFindingsArray(row[key] as unknown[], omittedSlots, waived);
-					rowWaivedCount += waived.length - before;
-					rowRemaining += kept.length;
-					row[key] = kept;
+					const res = filterStructuredFindings(row[key] as unknown[], omittedSlots, waived, owner);
+					rowWaivedCount += res.waivedCount;
+					rowRemaining += res.kept.length;
+					row[key] = res.kept;
 				}
 			}
-			for (const key of ['reason', 'notes', 'error'] as const) {
-				if (typeof row[key] === 'string' && String(row[key]).trim()) {
-					const matched = matchOmittedSlot(row[key], omittedSlots);
-					if (matched) {
-						waived.push({
-							status: 'waived by plan',
-							selector: matched.selector,
-							component: matched.component,
-							reason: matched.droppedReason,
-							originalFinding: String(row[key]).trim()
-						});
-						rowWaivedCount += 1;
-						delete row[key];
-					} else if (row.eyeReviewPassed === false || row.passed === false || row.ok === false) {
-						rowRemaining += 1;
-					}
-				}
-			}
+			// A failed row may ONLY flip to passed if ALL its structured entries were waived and there was at least 1.
 			if (rowWaivedCount > 0 && rowRemaining === 0 && row.testerPassed === true) {
 				row.eyeReviewPassed = true;
 				row.passed = true;
@@ -199,21 +209,6 @@ function applyOmitSlotWaivers(
 			}
 			return row;
 		});
-	}
-	for (const key of ['reason', 'summary', 'notes', 'error'] as const) {
-		if (typeof next[key] === 'string' && String(next[key]).trim()) {
-			const matched = matchOmittedSlot(next[key], omittedSlots);
-			if (matched) {
-				waived.push({
-					status: 'waived by plan',
-					selector: matched.selector,
-					component: matched.component,
-					reason: matched.droppedReason,
-					originalFinding: String(next[key]).trim()
-				});
-				delete next[key];
-			}
-		}
 	}
 	if (waived.length > 0) {
 		const topRemaining =
@@ -230,10 +225,9 @@ function applyOmitSlotWaivers(
 					r.passed !== false &&
 					r.ok !== false
 			);
-		if (topRemaining === 0 && rowsAllPass) {
+		if (topRemaining === 0 && rowsAllPass && (topWaivedCount > 0 || waived.length > 0)) {
 			next.ok = true;
 			next.passed = true;
-			delete next.refused;
 		}
 		next.waivedFindings = waived;
 	}
@@ -247,11 +241,14 @@ function checkResults(
 	omittedSlots: readonly OmittedSlotEntry[] = []
 ) {
 	const rawReview = isRecord(reply['part-review-result']) ? reply['part-review-result'] : undefined;
+	const detailBefore = summarizeJudgeFindings(reply, rawReview);
+	if (reply.refused === true) {
+		fail(detailBefore ? `Eye review refused: ${detailBefore}` : 'Eye review refused');
+	}
 	const waivedResult = rawReview ? applyOmitSlotWaivers(rawReview, omittedSlots) : undefined;
 	const maybeReview = waivedResult?.review ?? rawReview;
 	const detail = summarizeJudgeFindings(reply, maybeReview);
 	const withDetail = (base: string) => (detail ? `${base}: ${detail}` : base);
-	if (reply.refused === true && !waivedResult?.waivedFindings.length) fail(withDetail('Eye review refused'));
 	const review = record(maybeReview);
 	if (!passed(review) || !Array.isArray(review.results)) fail(withDetail('Eye review did not pass'));
 	if (Array.isArray(review.visualFailures) && review.visualFailures.length)
@@ -488,24 +485,33 @@ export async function executeTestPartAndEyeReview(
 	if (cached) {
 		return { 'part-review-result': cached };
 	}
-	const reply = await deps.model({
-		prompt:
-			'Compare EVERY built screenshot (BOTH the viewport capture 1440/768/390.png AND the full-page capture 1440/768/390-full.png so nothing below the fold is missed) and DOM audit at EVERY viewport (desktop, tablet, phone) against (a) the approved design for THAT EXACT viewport (using design-by-viewport navItems, buttons, and sections), and (b) the last accepted picture for that page if provided. PRECEDENCE: slot-maps (and omitted-slots) OUTRANK the approved design picture; any slot marked OMIT with a droppedReason was intentionally dropped by the plan and MUST NOT be demanded or reported as missing, while every non-OMIT mapped slot MUST be present. Answer explicitly per viewport (desktop, tablet, phone): same font family, page background, and card surfaces as the approved design (yes/no)? Treat ANY "no" (e.g. serif browser font, plain white background instead of warm cream, missing card surfaces, or empty broken image frames) as a page or setup fault and fail with eyeReviewPassed: false and non-empty visualFailures. Also fail on: missing navigation items at any viewport (e.g. phone tabbar missing Home/Tasks/Reminders/Agents/More), mismatched button labels for that viewport (e.g. Chief of Staff where phone design shows Chief), no active navigation item marked on the shell, hardcoded avatar/data literal, no <h1> with the page title (for pages), the title shown twice, an empty page or content area, cards without a title, raw ISO dates, cut-off text, icons or buttons outside their card, a count that does not match the visible items, missing non-omitted design sections, or a large layout shift / empty gap above content. Include the CSS selector in each visualFailures entry. Elements listed in omitted-elements or omitted-slots were left out on purpose and do NOT count as missing. Return part-review-result with overall verdict and per-part testerPassed and eyeReviewPassed.',
-		facts: {
-			'module-test-result': tests,
-			'ui-part-code': code,
-			'judge-rows': rows,
-			'part-tester-results': testerResults,
-			...(design.length ? { 'approved-design': design } : {}),
-			...(designSections.length ? { 'design-sections': designSections } : {}),
-			...(Object.keys(designByViewport).length ? { 'design-by-viewport': designByViewport } : {}),
-			...(omittedElements.length ? { 'omitted-elements': omittedElements } : {}),
-			...(slotMaps.length ? { 'slot-maps': slotMaps } : {}),
-			...(omittedSlots.length ? { 'omitted-slots': omittedSlots } : {}),
-			...(lastAccepted ? { 'last-accepted-screenshot': lastAccepted } : {})
-		}
-	});
-	const checked = checkResults(record(reply), rows, isMock, omittedSlots);
+	const judgeFacts: Record<string, unknown> = {
+		'module-test-result': tests,
+		'ui-part-code': code,
+		'judge-rows': rows,
+		'part-tester-results': testerResults,
+		...(design.length ? { 'approved-design': design } : {}),
+		...(designSections.length ? { 'design-sections': designSections } : {}),
+		...(Object.keys(designByViewport).length ? { 'design-by-viewport': designByViewport } : {}),
+		...(omittedElements.length ? { 'omitted-elements': omittedElements } : {}),
+		...(slotMaps.length ? { 'slot-maps': slotMaps } : {}),
+		...(omittedSlots.length ? { 'omitted-slots': omittedSlots } : {}),
+		...(lastAccepted ? { 'last-accepted-screenshot': lastAccepted } : {})
+	};
+	const baseJudgePrompt =
+		'Compare EVERY built screenshot (BOTH the viewport capture 1440/768/390.png AND the full-page capture 1440/768/390-full.png so nothing below the fold is missed) and DOM audit at EVERY viewport (desktop, tablet, phone) against (a) the approved design for THAT EXACT viewport (using design-by-viewport navItems, buttons, and sections), and (b) the last accepted picture for that page if provided. PRECEDENCE: slot-maps (and omitted-slots) OUTRANK the approved design picture; any slot marked OMIT with a droppedReason was intentionally dropped by the plan and MUST NOT be demanded or reported as missing, while every non-OMIT mapped slot MUST be present. Answer explicitly per viewport (desktop, tablet, phone): same font family, page background, and card surfaces as the approved design (yes/no)? Treat ANY "no" (e.g. serif browser font, plain white background instead of warm cream, missing card surfaces, or empty broken image frames) as a page or setup fault and fail with eyeReviewPassed: false and non-empty visualFailures. Also fail on: missing navigation items at any viewport (e.g. phone tabbar missing Home/Tasks/Reminders/Agents/More), mismatched button labels for that viewport (e.g. Chief of Staff where phone design shows Chief), no active navigation item marked on the shell, hardcoded avatar/data literal, no <h1> with the page title (for pages), the title shown twice, an empty page or content area, cards without a title, raw ISO dates, cut-off text, icons or buttons outside their card, a count that does not match the visible items, missing non-omitted design sections, or a large layout shift / empty gap above content. Return EVERY fault as its own structured entry { selector, kind: "missing" | "wrong" | "layout" | "text", detail, component } in visualFailures (never combine two faults in one entry). Elements listed in omitted-elements or omitted-slots were left out on purpose and do NOT count as missing. Return part-review-result with overall verdict and per-part testerPassed and eyeReviewPassed.';
+	let reply = record(await deps.model({ prompt: baseJudgePrompt, facts: judgeFacts }));
+	if (!isMock && needsStructuredRetry(reply, omittedSlots)) {
+		reply = record(
+			await deps.model({
+				prompt:
+					baseJudgePrompt +
+					' RETRY FOR STRUCTURED ENTRIES: your previous response failed a part without structured entries. Return every individual fault in visualFailures as an object { selector, kind: "missing" | "wrong" | "layout" | "text", detail, component } (one fault per entry, exact CSS selector).',
+				facts: judgeFacts
+			})
+		);
+	}
+	const checked = checkResults(reply, rows, isMock, omittedSlots);
 	const finalReview = repeatedFromStoredPictures
 		? { ...checked, judgeRepeatedFromStoredPictures: true }
 		: checked;

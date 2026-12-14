@@ -85,7 +85,7 @@ export function eyeReviewGuidance(id: string, facts: Record<string, unknown>): s
 	const formRule =
 		'Eye-review rule: compare visual form, layout, hierarchy, spacing, and slot placement with the approved design, NOT the exact sample titles or fixture text. ' +
 		'Precedence rule: the Component Slot Map outranks the approved design picture. Any slot marked OMIT in the slot map was intentionally dropped by the plan and MUST NOT be demanded or reported as missing even if visible in the design picture; every non-OMIT mapped slot MUST be present. ' +
-		'When reporting any failure in visualFailures, include the element CSS selector (e.g. p.ny-card-scope) so OMIT-slot waivers can be verified deterministically.';
+		'Report EVERY visual fault as its own structured entry { selector, kind: "missing" | "wrong" | "layout" | "text", detail } in visualFailures (never combine two faults in one entry).';
 	return slots ? `${formRule}\n${slots}\n` : formRule;
 }
 
