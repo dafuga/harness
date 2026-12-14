@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubTasksPage.svelte",
       "componentName": "HubTasksPage",
-      "content": "HubTasksPage\ntasks -> ReadTasks.read-tasks\nopenTask -> route /tasks/:id\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubTasksPage\ntasks -> ReadTasks.read-tasks\ninitialStatus -> ui-local.initialStatus\nStates: populated, empty, loading, error, offline, disabled, pending approval, blocked",
       "id": "HubTasksPage",
       "sharedDependencies": [
         "TaskCard",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/built/components/TaskCard.svelte",
       "componentName": "TaskCard",
-      "content": "TaskCard\ntask -> ReadTasks.read-tasks\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "TaskCard\ntask -> ReadTasks.read-tasks\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "name": "TaskCard"
     },
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -56,7 +56,7 @@
         "kind": "route",
         "selector": "button#pg-open-task",
         "label": "Open task",
-        "component": "packages/reports/src/built/pages/HubTasksPage.svelte",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
         "prop": "openTask",
         "factory": "route",
         "step": "/tasks/:id",
@@ -97,7 +97,7 @@
       },
       {
         "kind": "field",
-        "selector": "h1#ny-title",
+        "selector": "main h1, h1#ny-title, h1",
         "label": "PageHeading",
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
@@ -108,16 +108,29 @@
         "module": "output/built-factories/ui-local/steps/title/title.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "main",
+        "label": "Initial status filter",
+        "component": "packages/reports/src/built/pages/HubTasksPage.svelte",
+        "prop": "initialStatus",
+        "factory": "ui-local",
+        "step": "initialStatus",
+        "port": "initialStatus",
+        "apiRequest": "local only",
+        "module": "ui-local initialStatus",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
       {
         "component": "packages/reports/src/built/pages/HubTasksPage.svelte",
-        "actions": [
-          "openTask -> route /tasks/:id"
-        ],
+        "actions": [],
         "fields": [
-          "tasks -> ReadTasks.read-tasks"
+          "tasks -> ReadTasks.read-tasks",
+          "initialStatus -> ui-local.initialStatus"
         ],
         "missingFactories": []
       },
@@ -161,6 +174,7 @@
             "route": "/tasks/:id",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Open task",
             "box": {
               "x": 285,
               "y": 424,
@@ -180,6 +194,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 260,
               "y": 224,
@@ -199,6 +214,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 260,
               "y": 224,
@@ -210,7 +226,7 @@
             "index": 4,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -218,6 +234,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 260,
               "y": 96,
@@ -444,6 +461,7 @@
             "route": "/tasks/:id",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Open task",
             "box": {
               "x": 49,
               "y": 224,
@@ -463,6 +481,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 24,
               "y": 24,
@@ -592,6 +611,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 24,
               "y": 24,
@@ -713,7 +733,7 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -721,6 +741,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -766,6 +787,7 @@
             "route": "/tasks/:id",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Open task",
             "box": {
               "x": 265,
               "y": 346,
@@ -785,6 +807,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 246,
               "y": 186,
@@ -804,6 +827,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 246,
               "y": 186,
@@ -815,7 +839,7 @@
             "index": 4,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -823,6 +847,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 246,
               "y": 88,
@@ -1049,6 +1074,7 @@
             "route": "/tasks/:id",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Open task",
             "box": {
               "x": 43,
               "y": 184,
@@ -1068,6 +1094,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 24,
               "y": 24,
@@ -1197,6 +1224,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 24,
               "y": 24,
@@ -1318,7 +1346,7 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1326,6 +1354,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -1371,6 +1400,7 @@
             "route": "/tasks/:id",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Open task",
             "box": {
               "x": 45,
               "y": 259,
@@ -1390,6 +1420,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 32,
               "y": 159,
@@ -1409,6 +1440,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 32,
               "y": 159,
@@ -1420,7 +1452,7 @@
             "index": 4,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1428,6 +1460,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 32,
               "y": 80,
@@ -1636,6 +1669,7 @@
             "route": "/tasks/:id",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Open task",
             "box": {
               "x": 37,
               "y": 124,
@@ -1655,6 +1689,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 24,
               "y": 24,
@@ -1802,6 +1837,7 @@
             "port": "tasks",
             "apiRequest": "GET /api/tasks",
             "missing": false,
+            "matchedText": "Harness Running Check tablet layout Open task Nudge Needs you Set reminder time Open task Harbor Blocked Restore workspace Open task Fluora Running Test new palette Open task",
             "box": {
               "x": 24,
               "y": 24,
@@ -1941,7 +1977,7 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
             "factory": "ui-local",
@@ -1949,6 +1985,7 @@
             "port": "title",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -1990,18 +2027,93 @@
         "css": "html,body{margin:0;height:100%}\nmain,main *{box-sizing:border-box}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#eceef2;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-chip-grey:#e3e6eb;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-info:#1b5a99;--ny-gold:#f3c33b;--ny-bg:var(--hx-color-background);--ny-surface:var(--hx-color-surface);--ny-surface-raised:var(--hx-color-surface-raised);--ny-card:var(--hx-color-surface-card);--ny-card-line:var(--hx-color-surface-card-line);--ny-chip:var(--hx-color-chip-grey);--ny-selected:var(--hx-color-selected);--ny-text:var(--hx-color-text);--ny-text-supporting:var(--hx-color-text-supporting);--ny-text-muted:var(--hx-color-text-muted);--ny-border:var(--hx-color-border);--ny-border-strong:var(--hx-color-border-strong);--ny-gold-soft:var(--hx-color-primary-soft);--ny-gold-line:var(--hx-color-primary-line);--ny-gold-ink:var(--hx-color-primary-ink);--ny-info:var(--hx-color-info);color-scheme:light;position:relative;display:block;width:100%;min-height:100%;margin:0;padding:64px 0 160px;background:var(--ny-bg);color:var(--ny-text);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}\nmain :focus-visible{outline:2px solid var(--ny-info);outline-offset:2px}\nmain .ny-wrap{width:100%;max-width:390px;margin:0 auto;padding:0 16px}\nmain .ny-head{display:flex;flex-direction:column;gap:8px}\nmain .ny-title-row{display:flex;align-items:center;gap:12px}\nmain .ny-title{margin:0;font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;color:var(--ny-text)}\nmain .ny-summary{margin:0;font-size:15px;line-height:1.45;color:var(--ny-text-supporting)}\nmain .hx-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;height:30px;min-width:30px;padding:0 10px;border:1px solid var(--ny-gold-line);border-radius:999px;background:var(--ny-gold-soft);color:var(--ny-gold-ink);font-size:15px;font-weight:700;line-height:1;white-space:nowrap}\nmain .ny-filter{display:flex;width:100%;gap:2px;margin:16px 0 0;padding:4px;border:1px solid var(--ny-border);border-radius:999px;background:var(--ny-surface)}\nmain .ny-filter-btn{appearance:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:44px;margin:0;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ny-text-muted);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}\nmain .ny-filter-btn[aria-pressed=\"true\"]{background:var(--ny-card);color:var(--ny-text);box-shadow:0 0 0 1px var(--ny-card-line),0 1px 2px rgba(13,26,38,.08)}\nmain .ny-filter-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--ny-chip);color:var(--ny-text-supporting);font-size:12px;font-weight:700}\nmain .ny-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:0;list-style:none}\nmain .ny-grid>li{width:100%;max-width:171px;min-width:0;margin:0;padding:0;justify-self:start}\nmain .hx-card{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;aspect-ratio:1/1;padding:14px;border:1px solid var(--ny-card-line);border-radius:16px;background:var(--ny-card);box-shadow:0 1px 2px rgba(13,26,38,.05)}\nmain .hx-card.ny-tile--first{border-color:var(--ny-gold-line);background:linear-gradient(180deg,rgba(246,231,180,.75) 0%,var(--ny-card) 48%);box-shadow:inset 0 4px 0 var(--ny-gold),0 1px 2px rgba(13,26,38,.05)}\nmain .hx-card.ny-tile--calm{background:var(--ny-surface)}\nmain .hx-card.ny-tile--quiet{background:var(--ny-surface-raised)}\nmain .ny-tile-head{display:flex;align-items:center;gap:10px;min-width:0}\nmain .ny-glyph{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--ny-card-line);border-radius:10px;background:var(--ny-chip);color:var(--ny-text-supporting);font-size:0;overflow:hidden}\nmain .ny-glyph--mark{border-color:var(--ny-gold-line);background:var(--ny-card);color:var(--ny-text)}\nmain .ny-glyph--mark>svg{width:22px;height:22px}\nmain .ny-glyph--calm{background:var(--ny-selected)}\nmain .ny-glyph--quiet{background:var(--ny-card)}\nmain .ny-glyph .ny-glyph-ico{width:18px;height:18px}\nmain .ny-meta{display:flex;flex-direction:column;gap:2px;min-width:0}\nmain .ny-project{margin:0;font-size:15px;font-weight:600;line-height:1.25;color:var(--ny-text)}\nmain .ny-kind{display:flex;align-items:center;gap:5px;margin:0;font-size:12px;line-height:1.3;color:var(--ny-text-muted);white-space:nowrap}\nmain .ny-tile--first .ny-kind{color:var(--ny-gold-ink)}\nmain .ny-ico{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\nmain .ny-kind .ny-ico{width:12px;height:12px}\nmain .ny-q{margin:auto 0 12px;font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;color:var(--ny-text);text-wrap:balance}\nmain .ny-review{appearance:none;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;height:44px;margin:0;padding:0 14px 0 16px;border:1px solid var(--ny-border-strong);border-radius:999px;background:var(--ny-card);color:var(--ny-text);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}\nmain .ny-tile--first .ny-review{border-color:var(--ny-gold);background:var(--ny-gold)}\nmain .hx-notice{display:flex;align-items:flex-start;gap:12px;width:100%;margin:20px 0 0;padding:14px 16px;border:1px solid var(--ny-border);border-radius:14px;background:var(--ny-surface);color:var(--ny-text-supporting);font-size:14px;line-height:1.5}\nmain .hx-notice p{margin:0}\nmain .hx-notice .ny-notice-ico{width:18px;height:18px;margin-top:2px;color:var(--ny-info)}\nmain .ny-chat{position:fixed;right:16px;bottom:90px;z-index:20;display:inline-flex;align-items:center;gap:8px;height:46px;margin:0;padding:0 16px 0 14px;border:0;border-radius:999px;background:var(--ny-text);color:var(--ny-card);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 12px 28px rgba(13,26,38,.24);cursor:pointer}\nmain .ny-chat .ny-chat-ico{width:20px;height:20px;color:var(--ny-gold)}\nmain .ny-head{align-items:flex-end}main .ny-heading{width:100%;text-align:left}main .ny-summary{margin-top:8px}main .ny-grid{margin-top:40px}main .ny-kind{gap:5px}main .ny-review{height:44px}@media(max-width:1000px){main{padding-top:32px}main .ny-wrap{max-width:648px;padding:0 36px}main .ny-head{gap:14px}main .ny-title{font-size:38px}main .ny-summary{font-size:16px}main .ny-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}main .hx-card{aspect-ratio:1/1;padding:18px}main .ny-q{font-size:20px}}@media(max-width:560px){main{padding:24px 0 112px}main .ny-wrap{max-width:390px;padding:0 16px}main .ny-head{align-items:flex-start;gap:8px}main .ny-heading{align-self:stretch;width:100%;text-align:left}main .ny-title{font-size:32px}main .ny-summary{width:100%;margin-top:6px;font-size:14px;text-align:left}main .ny-filter{width:100%;margin-top:8px}main .ny-filter-btn{flex:1;justify-content:center;padding:0 8px}main .ny-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}main .ny-grid>li,main .hx-card{min-width:0}main .hx-card{aspect-ratio:1/1;padding:12px;border-radius:14px}main .ny-tile-head{gap:7px}main .ny-glyph{width:28px;height:28px}main .ny-glyph .ny-glyph-ico{width:16px;height:16px}main .ny-project{font-size:13px}main .ny-kind{font-size:10px;gap:3px}main .ny-q{margin-bottom:8px;font-size:15px}main .ny-review{height:44px;min-height:44px;gap:4px;padding:0 7px;font-size:11px}main .ny-review .ny-ico{width:12px;height:12px}}@media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{scroll-behavior:auto!important;transition:none!important}}\nmain .ny-wrap .ny-filter button,main .ny-wrap .ny-tabs button,main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link{min-width:44px;min-height:44px}main .ny-wrap .ny-filter button,main .ny-wrap .ny-tabs button,main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-open-project,main .ny-open-chat,main .ny-app-open{font-family:inherit}main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{font-size:14px;font-weight:600}main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat{min-width:44px;min-height:44px;padding-inline:14px;background:#f3c33b;color:#0d1a26}main .ny-wrap .ny-app-open{min-width:44px;min-height:44px}main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{transition:filter .15s ease,transform .15s ease}main .ny-wrap .ny-review:active,main .ny-wrap .ny-back:active,main .ny-wrap .ny-home-link:active,main .ny-wrap .ny-open-project:active,main .ny-wrap .ny-open-chat:active,main .ny-wrap .ny-app-open:active,main .ny-wrap .ny-tabs button:active,main .ny-wrap .ny-filter button:active{filter:brightness(.94);transform:translateY(1px)}@media(min-width:720px) and (max-width:1099px){main{padding-top:24px}}@media(max-width:719px){main{padding-top:24px}main .ny-wrap .ny-back{margin-bottom:14px}main .ny-wrap .ny-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{transition:none}main .ny-wrap .ny-review:active,main .ny-wrap .ny-back:active,main .ny-wrap .ny-home-link:active,main .ny-wrap .ny-open-project:active,main .ny-wrap .ny-open-chat:active,main .ny-wrap .ny-app-open:active,main .ny-wrap .ny-tabs button:active,main .ny-wrap .ny-filter button:active{transform:none}}\n@media (prefers-color-scheme: dark) {\n  main.ny {\n    --hx-color-background: inherit;\n    --hx-color-surface: inherit;\n    --hx-color-surface-raised: inherit;\n    --hx-color-surface-card: inherit;\n    --hx-color-surface-card-line: inherit;\n    --hx-color-chip-grey: inherit;\n    --hx-color-selected: inherit;\n    --hx-color-text: inherit;\n    --hx-color-text-supporting: inherit;\n    --hx-color-text-muted: inherit;\n    --hx-color-border: inherit;\n    --hx-color-border-strong: inherit;\n    --hx-color-primary-soft: inherit;\n    --hx-color-primary-line: inherit;\n    --hx-color-primary-ink: inherit;\n    --hx-color-info: inherit;\n    color-scheme: dark;\n  }\n\n  main.ny .hx-card.ny-tile--first {\n    background: linear-gradient(180deg, rgba(243, 195, 59, 0.12) 0%, var(--ny-card) 58%) !important;\n  }\n\n  main.ny .ny-tile--first .ny-kind {\n    color: var(--ny-text-supporting);\n  }\n\n  main.ny .ny-tile--first .ny-review,\n  main.ny .ny-new,\n  main.ny .ny-open-project,\n  main.ny .ny-open-chat {\n    background: #f3c33b;\n    border-color: #f3c33b;\n    color: #0d1a26;\n  }\n\n  main.ny:has(.ny-new) .ny-tile--first .ny-review {\n    background: var(--ny-card);\n    border-color: var(--ny-card-line);\n    color: var(--ny-text);\n  }\n\n  main.ny .ny-chat {\n    border: 0;\n    background: #111b2d;\n    color: #fff;\n    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 12px 28px rgba(0, 0, 0, 0.42);\n  }\n\n  main.ny .ny-chat .ny-chat-ico {\n    color: #f3c33b;\n  }\n}"
       }
     ],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "containerSelector": "article.hx-card",
+        "slots": [
+          {
+            "selector": "p.ny-project",
+            "kind": "label",
+            "source": "task.project",
+            "emptyText": "Workspace"
+          },
+          {
+            "selector": "p.ny-kind",
+            "kind": "meta",
+            "source": "task.status",
+            "formatter": "explicitStatusMap"
+          },
+          {
+            "selector": "h2.ny-q",
+            "kind": "title",
+            "source": "task.title"
+          },
+          {
+            "selector": "button.ny-review",
+            "kind": "button",
+            "source": "fixed:Open task"
+          }
+        ],
+        "tileVariantField": "task.status"
+      }
+    ],
     "states": [
       {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+        "name": "populated",
+        "when": "ReadTasks.read-tasks returns one or more tasks",
+        "shows": "PageHeading title Tasks, status filter (All / In progress / Blocked / Done, initialStatus default all), and TaskCards with explicit status map and Open task link; one empty sentence per filter when empty",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubTasksPage.svelte": {
+            "tasks": [
+              {
+                "id": "task-1",
+                "title": "Restore workspace bridge",
+                "status": "blocked",
+                "project": "Example Project",
+                "assignedAgent": "Sam Example",
+                "assignedAt": "2026-12-13T09:00:00.000Z",
+                "updatedAt": "2026-12-13T10:00:00.000Z",
+                "syncedAt": "2026-12-13T10:05:00.000Z"
+              },
+              {
+                "id": "task-2",
+                "title": "Check tablet layout",
+                "status": "running",
+                "project": "Example Project",
+                "assignedAgent": "Alex Rivera",
+                "assignedAt": "2026-12-13T11:00:00.000Z",
+                "updatedAt": "2026-12-13T12:00:00.000Z",
+                "syncedAt": "2026-12-13T12:05:00.000Z"
+              }
+            ],
+            "initialStatus": "all"
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "task-1",
+              "title": "Restore workspace bridge",
+              "status": "blocked",
+              "project": "Example Project",
+              "assignedAgent": "Sam Example",
+              "assignedAt": "2026-12-13T09:00:00.000Z",
+              "updatedAt": "2026-12-13T10:00:00.000Z",
+              "syncedAt": "2026-12-13T10:05:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Tasks"
+          }
+        }
       },
       {
         "name": "empty",
-        "when": "ReadTasks.read-tasks succeeds with zero tasks",
-        "shows": "Page heading and the empty-state line with no cards",
+        "when": "ReadTasks.read-tasks returns zero tasks",
+        "shows": "PageHeading title Tasks unchanged and visible sentence No tasks yet, with no sample card rendered",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": []
+            "tasks": [],
+            "initialStatus": "all"
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": null
@@ -2012,124 +2124,65 @@
         }
       },
       {
-        "name": "error",
+        "name": "loading",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "populated",
-        "when": "ReadTasks.read-tasks succeeds with one or more tasks",
-        "shows": "Page heading and one TaskCard per task row, each with its Open task action inside the card",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": [
-              {
-                "id": "task-1",
-                "title": "Review launch checklist",
-                "status": "open",
-                "project": "Example project",
-                "assignedAgent": "Sam Example",
-                "assignedAt": "Today 09:00",
-                "updatedAt": "Today 11:30",
-                "syncedAt": "Today 11:35"
-              },
-              {
-                "id": "task-2",
-                "title": "Prepare weekly summary",
-                "status": "in progress",
-                "project": "Example project",
-                "assignedAgent": "Sam Example",
-                "assignedAt": "Apr 12 14:30",
-                "updatedAt": "Apr 12 16:00",
-                "syncedAt": "Apr 12 16:05"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/TaskCard.svelte": {
-            "task": {
-              "id": "task-1",
-              "title": "Review launch checklist",
-              "status": "open",
-              "project": "Example project",
-              "assignedAgent": "Sam Example",
-              "assignedAt": "Today 09:00",
-              "updatedAt": "Today 11:30",
-              "syncedAt": "Today 11:35"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Tasks"
-          }
-        }
-      },
-      {
-        "name": "disabled",
-        "when": "A task row is disabled by its status from ReadTasks",
-        "shows": "Page heading and task cards with the Open task action quieted and disabled",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTasksPage.svelte": {
-            "tasks": [
-              {
-                "id": "task-disabled-1",
-                "title": "Archived planning task",
-                "status": "disabled",
-                "project": "Example project",
-                "assignedAgent": "Sam Example",
-                "assignedAt": "Apr 10 09:00",
-                "updatedAt": "Apr 11 09:00",
-                "syncedAt": "Apr 11 09:05"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/TaskCard.svelte": {
-            "task": {
-              "id": "task-disabled-1",
-              "title": "Archived planning task",
-              "status": "disabled",
-              "project": "Example project",
-              "assignedAgent": "Sam Example",
-              "assignedAt": "Apr 10 09:00",
-              "updatedAt": "Apr 11 09:00",
-              "syncedAt": "Apr 11 09:05"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Tasks"
-          }
-        }
+        "name": "error",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
+        "name": "disabled",
+        "notApplicable": "no disabled input prop exists on HubTasksPage, TaskCard or PageHeading; the Open task route is always enabled when a task exists"
+      },
+      {
         "name": "pending approval",
-        "when": "A task row status from ReadTasks is pending approval",
-        "shows": "Page heading and task cards with the Open task action quieted while approval is pending",
+        "notApplicable": "no pending approval input prop exists on HubTasksPage, TaskCard or PageHeading; approval state is not represented for this page"
+      },
+      {
+        "name": "blocked",
+        "when": "Route opens /tasks?status=blocked (initialStatus=\"blocked\") with both blocked and running tasks present",
+        "shows": "Status filter Blocked active; renders only the blocked TaskCard (\"Restore workspace bridge\") and hides running tasks; empty blocked filter shows \"No blocked tasks\"",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTasksPage.svelte": {
             "tasks": [
               {
-                "id": "task-approval-1",
-                "title": "Approve launch plan",
-                "status": "pending approval",
-                "project": "Example project",
+                "id": "task-1",
+                "title": "Restore workspace bridge",
+                "status": "blocked",
+                "project": "Example Project",
                 "assignedAgent": "Sam Example",
-                "assignedAt": "Today 13:00",
-                "updatedAt": "Today 13:15",
-                "syncedAt": "Today 13:20"
+                "assignedAt": "2026-12-13T09:00:00.000Z",
+                "updatedAt": "2026-12-13T10:00:00.000Z",
+                "syncedAt": "2026-12-13T10:05:00.000Z"
+              },
+              {
+                "id": "task-2",
+                "title": "Check tablet layout",
+                "status": "running",
+                "project": "Example Project",
+                "assignedAgent": "Alex Rivera",
+                "assignedAt": "2026-12-13T11:00:00.000Z",
+                "updatedAt": "2026-12-13T12:00:00.000Z",
+                "syncedAt": "2026-12-13T12:05:00.000Z"
               }
-            ]
+            ],
+            "initialStatus": "blocked"
           },
           "packages/reports/src/built/components/TaskCard.svelte": {
             "task": {
-              "id": "task-approval-1",
-              "title": "Approve launch plan",
-              "status": "pending approval",
-              "project": "Example project",
+              "id": "task-1",
+              "title": "Restore workspace bridge",
+              "status": "blocked",
+              "project": "Example Project",
               "assignedAgent": "Sam Example",
-              "assignedAt": "Today 13:00",
-              "updatedAt": "Today 13:15",
-              "syncedAt": "Today 13:20"
+              "assignedAt": "2026-12-13T09:00:00.000Z",
+              "updatedAt": "2026-12-13T10:00:00.000Z",
+              "syncedAt": "2026-12-13T10:05:00.000Z"
             }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
