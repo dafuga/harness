@@ -1,14 +1,43 @@
 {
 	"set-scope:call": {
-		"scope": "work"
+		"scope": "work",
+		"$actions": {
+			"personal:write": {
+				"reply": {
+					"scope": "work",
+					"ok": true
+				}
+			}
+		}
 	},
 	"set-scope:failure": {
-		"scope": "invalid"
+		"scope": "work",
+		"$actions": {
+			"personal:write": {
+				"error": "PERSONAL_UNAVAILABLE"
+			}
+		}
 	},
 	"set-scope:transition": {
-		"scope": "personal"
+		"scope": "personal",
+		"$actions": {
+			"personal:write": {
+				"reply": {
+					"scope": "personal",
+					"ok": true
+				}
+			}
+		}
 	},
 	"set-scope:flow-replay": {
-		"scope": "both"
+		"scope": "both",
+		"$actions": {
+			"personal:write": {
+				"reply": {
+					"scope": "both",
+					"ok": true
+				}
+			}
+		}
 	}
 }

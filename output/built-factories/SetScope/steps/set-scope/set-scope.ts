@@ -4,22 +4,64 @@ function fail(code: string, message: string): never {
   throw error;
 }
 
-export async function executeSetScope(input: Record<string, unknown>): Promise<Record<string, unknown>> {
+const ALLOWED_SCOPES: ReadonlySet<string> = new Set(["work", "personal", "both"]);
+const ALLOWED_ERRORS: ReadonlySet<string> = new Set([
+  "MALFORMED_REQUEST",
+  "UNAUTHENTICATED",
+  "UNAUTHORIZED",
+  "RATE_LIMITED",
+  "PERSONAL_UNAVAILABLE",
+  "UNAVAILABLE",
+]);
+
+export async function executeSetScope(
+  input: Record<string, unknown>,
+  deps: {
+    personal: (
+      action: string,
+      request: Record<string, unknown>,
+    ) => Promise<Record<string, unknown>>;
+  },
+): Promise<Record<string, unknown>> {
   if (input === null || typeof input !== "object" || Array.isArray(input)) {
-    fail("INVALID_SCOPE", "Input must be an object with scope");
+    fail("MALFORMED_REQUEST", "Input must be an object");
   }
   const keys = Object.keys(input);
-  if (keys.length !== 1 || keys[0] !== "scope") {
-    fail("INVALID_SCOPE", "Input must contain exactly scope");
+  for (const key of keys) {
+    if (key !== "scope" && key !== "mock") {
+      fail("MALFORMED_REQUEST", `Unexpected input key: ${key}`);
+    }
+  }
+  if (!Object.prototype.hasOwnProperty.call(input, "scope")) {
+    fail("MALFORMED_REQUEST", "Missing required input: scope");
   }
   const scope: unknown = input.scope;
-  if (typeof scope !== "string" || (scope !== "work" && scope !== "personal" && scope !== "both")) {
-    fail("INVALID_SCOPE", "Scope must be one of work, personal, both in lowercase");
+  if (typeof scope !== "string" || !ALLOWED_SCOPES.has(scope)) {
+    fail("MALFORMED_REQUEST", "scope must be one of 'work', 'personal', or 'both'");
   }
-  const request: { method: string; path: string; body: { action: string; scope: string } } = {
-    method: "POST",
-    path: "/api/hub-personal",
-    body: { action: "set-scope", scope },
-  };
-  return { request };
+  if (
+    deps === null ||
+    typeof deps !== "object" ||
+    typeof deps.personal !== "function"
+  ) {
+    fail("UNAVAILABLE", "personal adapter is unavailable");
+  }
+  let result: Record<string, unknown>;
+  try {
+    result = await deps.personal("write", { operation: "setScope", scope });
+  } catch (err: unknown) {
+    if (err !== null && typeof err === "object" && "code" in err) {
+      const code: unknown = (err as { code: unknown }).code;
+      if (typeof code === "string" && ALLOWED_ERRORS.has(code)) {
+        const message: unknown = (err as { message?: unknown }).message;
+        fail(code, typeof message === "string" && message.length > 0 ? message : code);
+      }
+    }
+    fail("UNAVAILABLE", "personal adapter failed");
+  }
+  if (result === null || typeof result !== "object" || Array.isArray(result)) {
+    fail("UNAVAILABLE", "personal adapter returned an invalid result");
+  }
+  const output: Record<string, unknown> = { scope };
+  return output;
 }

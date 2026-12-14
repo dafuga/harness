@@ -2,14 +2,14 @@
 	{
 		"id": "set-scope:call",
 		"lane": "call",
-		"description": "Verify set-scope returns declared outputs [request] for valid inputs.",
+		"description": "Verify set-scope returns declared outputs [scope] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [
 			"scope"
 		],
 		"expectedOutputFields": [
-			"request"
+			"scope"
 		]
 	},
 	{
@@ -18,9 +18,7 @@
 		"description": "Verify set-scope honors failurePolicy (stop) on error.",
 		"scenario": "failure",
 		"checkMode": "contract",
-		"inputs": [
-			"scope"
-		]
+		"inputs": []
 	},
 	{
 		"id": "set-scope:transition",
@@ -28,9 +26,7 @@
 		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
-		"inputs": [
-			"scope"
-		]
+		"inputs": []
 	},
 	{
 		"id": "set-scope:flow-replay",
@@ -38,8 +34,6 @@
 		"description": "Replay declared factory flows end-to-end against SetScope.",
 		"scenario": "success",
 		"checkMode": "contract",
-		"inputs": [
-			"scope"
-		]
+		"inputs": []
 	}
 ]

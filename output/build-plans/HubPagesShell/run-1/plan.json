@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/HubPagesShell.svelte",
       "componentName": "HubPagesShell",
-      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nsampleMode -> ui-local.sampleMode\nsampleNotice -> ui-local.sampleNotice\nstaleNotice -> ui-local.staleNotice\nagentName -> ui-local.agentName\nunread -> ui-local.unread\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nonDismissNotice -> ui-local.onDismissNotice\nopenDock -> ui-local.openDock\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, noticeShown, noticeReplaced, noticeDismissed, live, staleNoticeShown, loading, empty, error, disabled, offline, pending approval",
+      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nsampleMode -> ui-local.sampleMode\nsampleNotice -> ui-local.sampleNotice\nstaleNotice -> ui-local.staleNotice\nagentName -> ui-local.agentName\nunread -> ui-local.unread\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nonDismissNotice -> ui-local.onDismissNotice\nopenDock -> ui-local.openDock\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, noticeShown, noticeReplaced, noticeDismissed, live, staleNoticeShown, agentChiefName, longAgentName, loading, empty, error, disabled, offline, pending approval",
       "id": "HubPagesShell",
       "sharedDependencies": []
     }
@@ -90,7 +90,7 @@
       {
         "kind": "action",
         "selector": "button#chief-btn.chief-btn",
-        "label": "Chief of Staff"
+        "label": "Open chat dock for selected agent"
       },
       {
         "kind": "action",
@@ -105,7 +105,7 @@
       {
         "kind": "field",
         "selector": "div.scope",
-        "label": "Active scope (Work / Personal)"
+        "label": "Active scope state/attribute (aria-pressed on Work/Personal, no raw text)"
       }
     ],
     "bindings": [
@@ -698,7 +698,7 @@
           {
             "index": 12,
             "kind": "field",
-            "label": "Active scope (Work / Personal)",
+            "label": "Active scope state/attribute (aria-pressed on Work/Personal, no raw text)",
             "selector": "div.scope",
             "component": "packages/reports/src/built/components/HubPagesShell.svelte",
             "prop": "activeScopeWorkPersonal",
@@ -736,13 +736,13 @@
           {
             "index": 14,
             "kind": "action",
-            "label": "Chief of Staff",
+            "label": "Open chat dock for selected agent",
             "selector": "button#chief-btn.chief-btn",
             "component": "packages/reports/src/built/components/HubPagesShell.svelte",
-            "prop": "chiefOfStaff",
+            "prop": "openDock",
             "factory": "ui-local",
-            "step": "chiefOfStaff",
-            "port": "chiefOfStaff",
+            "step": "openDock",
+            "port": "openDock",
             "apiRequest": "local only",
             "missing": false,
             "box": {
@@ -1123,7 +1123,7 @@
           {
             "index": 12,
             "kind": "field",
-            "label": "Active scope (Work / Personal)",
+            "label": "Active scope state/attribute (aria-pressed on Work/Personal, no raw text)",
             "selector": "div.scope",
             "component": "packages/reports/src/built/components/HubPagesShell.svelte",
             "prop": "activeScopeWorkPersonal",
@@ -1161,13 +1161,13 @@
           {
             "index": 14,
             "kind": "action",
-            "label": "Chief of Staff",
+            "label": "Open chat dock for selected agent",
             "selector": "button#chief-btn.chief-btn",
             "component": "packages/reports/src/built/components/HubPagesShell.svelte",
-            "prop": "chiefOfStaff",
+            "prop": "openDock",
             "factory": "ui-local",
-            "step": "chiefOfStaff",
-            "port": "chiefOfStaff",
+            "step": "openDock",
+            "port": "openDock",
             "apiRequest": "local only",
             "missing": false,
             "box": {
@@ -1448,7 +1448,7 @@
           {
             "index": 7,
             "kind": "field",
-            "label": "Active scope (Work / Personal)",
+            "label": "Active scope state/attribute (aria-pressed on Work/Personal, no raw text)",
             "selector": "div.scope",
             "component": "packages/reports/src/built/components/HubPagesShell.svelte",
             "prop": "activeScopeWorkPersonal",
@@ -1486,13 +1486,13 @@
           {
             "index": 9,
             "kind": "action",
-            "label": "Chief of Staff",
+            "label": "Open chat dock for selected agent",
             "selector": "button#chief-btn.chief-btn",
             "component": "packages/reports/src/built/components/HubPagesShell.svelte",
-            "prop": "chiefOfStaff",
+            "prop": "openDock",
             "factory": "ui-local",
-            "step": "chiefOfStaff",
-            "port": "chiefOfStaff",
+            "step": "openDock",
+            "port": "openDock",
             "apiRequest": "local only",
             "missing": false,
             "box": {
@@ -1901,6 +1901,40 @@
             "staleNotice": "Shown as of 10:15. Your Mac did not answer just now.",
             "agentName": "Atlas",
             "unread": 2
+          }
+        }
+      },
+      {
+        "name": "agentChiefName",
+        "when": "Selected dock agent happens to be named Chief of Staff (ordinary data value)",
+        "shows": "Dark chat dock button renders \"Chief of Staff\" from agentName with aria-label=\"Open chat with Chief of Staff\".",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": null,
+            "staleNotice": null,
+            "agentName": "Chief of Staff",
+            "unread": 1
+          }
+        }
+      },
+      {
+        "name": "longAgentName",
+        "when": "Long agent name on 320px/390px narrow viewport",
+        "shows": "Dock button truncates long agentName cleanly without overflowing; topbar Personal and Feedback have zero overlap at 320px.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home",
+            "sampleMode": true,
+            "sampleNotice": null,
+            "staleNotice": null,
+            "agentName": "Release Engineering Coordinator",
+            "unread": 12
           }
         }
       },
