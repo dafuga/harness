@@ -1,5 +1,5 @@
 {
-	"seal": "46dc9ac5cc8371bd9f6b6d28770907451297c4d18e5b47fd7031b634760332f7",
+	"seal": "a00a4be2229cc6c0103fac3f470940a31cd1dfbb54878f7ce53d9074ffcc6c1d",
 	"entries": [
 		{
 			"path": "deploy/container-browser/protected-profile.py",
@@ -1482,12 +1482,6 @@
 			"subject": "Move RouteDestination to a sibling .types.ts file and import its type."
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringCapture.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 227
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
 			"rule": "separate-type-declarations",
 			"subject": "Move ExtractedDataField to a sibling .types.ts file and import its type."
@@ -1513,16 +1507,22 @@
 			"subject": "Move DiscoveredEndpoint to a sibling .types.ts file and import its type."
 		},
 		{
+			"path": "src/commands/development-tooling/factory-command/uiWiringManifest.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 241
+		},
+		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringMeasure.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 222
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringPropose.ts",
+			"path": "src/commands/development-tooling/factory-command/uiWiringRun.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 228
+			"value": 224
 		},
 		{
 			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerInspection.ts",
@@ -1653,6 +1653,12 @@
 			"subject": "Move VaultManagementResponse to a sibling .types.ts file and import its type."
 		},
 		{
+			"path": "test/adapters/execution-runtimes/container-browser.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 226
+		},
+		{
 			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher-gemini.test.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -1681,6 +1687,22 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 226
+		},
+		{
+			"path": "test/credential-vault-ios-phone-sign-in.e2e.test.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move Phone to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/credential-vault-ios-phone-sign-in.e2e.test.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move TokenCall to a sibling .types.ts file and import its type."
+		},
+		{
+			"path": "test/credential-vault-ios-private-entry.e2e.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 233
 		},
 		{
 			"path": "test/examples/workflow.run-audit.test.ts",
@@ -1748,6 +1770,12 @@
 			"value": 222
 		},
 		{
+			"path": "test/factory-ui-wiring-guard.test.ts",
+			"rule": "small-file",
+			"subject": "file",
+			"value": 224
+		},
+		{
 			"path": "test/helpers/planning-collaboration/plan-github-issue-intake.test.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -1787,6 +1815,11 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 230
+		},
+		{
+			"path": "test/support/credential-vault/broker.ts",
+			"rule": "separate-type-declarations",
+			"subject": "Move ExecutorIngress to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "test/support/credential-vault/paypalCard.ts",
