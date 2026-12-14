@@ -1,11 +1,12 @@
 // @harness-uid u_kw7hf3onif
-import type { UiFilterAllowedValues, UiFilterRule } from './uiWiringFilterRules.types';
+import type {
+	FilterablePlanLike,
+	PlanBindingLike,
+	UiFilterAllowedValues,
+	UiFilterRule
+} from './uiWiringFilterRules.types';
 
 export type { UiFilterAllowedValues, UiFilterRule };
-
-type PlanBindingLike = { kind?: string; selector?: string; component?: string; prop?: string; factory?: string; step?: string };
-type PlanStateLike = { name?: string; shows?: string; notApplicable?: string; fixtureProps?: Record<string, Record<string, unknown>> };
-type FilterablePlanLike = { target?: string; bindings?: readonly PlanBindingLike[]; states?: readonly PlanStateLike[]; filterRules?: readonly UiFilterRule[] };
 
 const KNOWN_FILTER_PROPS = new Set([
 	'all', 'pending', 'history', 'tracker', 'claude',
@@ -24,18 +25,22 @@ function isLocalFilterBinding(b: PlanBindingLike): boolean {
 	return KNOWN_FILTER_PROPS.has(b.prop.toLowerCase());
 }
 
+function findFixtureCollection(pageProps: Record<string, unknown> | undefined): { collectionProp: string; matchField: string } | undefined {
+	if (!pageProps || typeof pageProps !== 'object') return undefined;
+	for (const [key, val] of Object.entries(pageProps)) {
+		if (!Array.isArray(val) || !val.length) continue;
+		const first = val[0] as Record<string, unknown> | undefined;
+		if (!first || typeof first !== 'object') continue;
+		const matchField = 'status' in first ? 'status' : 'source' in first ? 'source' : undefined;
+		if (matchField) return { collectionProp: key, matchField };
+	}
+	return undefined;
+}
+
 function findPageCollection(plan: FilterablePlanLike, pageComp: string): { collectionProp: string; matchField: string } | undefined {
 	const pop = (plan.states ?? []).find((s) => s.name === 'populated' && !s.notApplicable);
-	const pageProps = pop?.fixtureProps?.[pageComp];
-	if (pageProps && typeof pageProps === 'object') {
-		for (const [key, val] of Object.entries(pageProps)) {
-			if (!Array.isArray(val) || !val.length) continue;
-			const first = val[0] as Record<string, unknown> | undefined;
-			if (!first || typeof first !== 'object') continue;
-			const matchField = 'status' in first ? 'status' : 'source' in first ? 'source' : undefined;
-			if (matchField) return { collectionProp: key, matchField };
-		}
-	}
+	const fromFixture = findFixtureCollection(pop?.fixtureProps?.[pageComp]);
+	if (fromFixture) return fromFixture;
 	const field = (plan.bindings ?? []).find(
 		(b) => b.kind === 'field' && b.component === pageComp && b.prop && /^(?:tasks|requests|scheduled|items|rows|plans)$/i.test(b.prop)
 	);
