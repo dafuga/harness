@@ -11,6 +11,8 @@ import {
 	verifyRenderedFilterEffect,
 	type UiFilterRule
 } from '../src/commands/development-tooling/factory-command/uiWiringFilterRules';
+import { resolveFilterRulesFromPlan } from '../src/commands/development-tooling/factory-command/factoryRunUiFilterSweep';
+import { uiPartTransportInputFromBag } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTrackerRunner';
 import { loadApprovedFilterRules } from '../src/commands/development-tooling/factory-command/factoryRunUiDesignSpecs';
 import { collectMissingPageContent, requirementsFromFixture } from '../src/commands/development-tooling/factory-command/factoryRunUiPageProof';
 import { wiring } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
@@ -237,5 +239,38 @@ describe('UI local filter effect guard (Tasks 063441 regression + general contra
 		expect(doneExpected.emptyText).toBe('No done tasks');
 		expect(collectMissingPageContent('Tasks\nNo done tasks', props, [], doneRule)).toEqual([]);
 		expect(collectMissingPageContent('Tasks\n', props, [], doneRule)).toEqual(['"No done tasks"']);
+	});
+
+	it('resolves filterRules locally from in-memory approvedPlan and forwards them over transport without reading planPath on tester', () => {
+		const rules = resolveFilterRulesFromPlan({ schemaVersion: 1, name: 'Tasks', uiWiring: TASKS_063441_PLAN });
+		expect(rules?.map((r) => r.actionProp)).toEqual([
+			'filterAll',
+			'filterInProgress',
+			'filterBlocked',
+			'filterDone'
+		]);
+
+		// Page without local filters resolves to empty array (no error)
+		const noFilterRules = resolveFilterRulesFromPlan({
+			schemaVersion: 1,
+			name: 'ProjectComponentDetail',
+			uiWiring: { target: 'ProjectComponentDetail', bindings: [], states: [] }
+		});
+		expect(noFilterRules).toEqual([]);
+
+		// Transport bag forwards filterRules verbatim
+		const transport = uiPartTransportInputFromBag(
+			{
+				planCommit: 'a'.repeat(40),
+				planSha256: 'b'.repeat(64),
+				'prepared-targets': [],
+				'judge-rows': [],
+				'ui-part-code': '{}',
+				'module-test-result': {},
+				filterRules: rules
+			},
+			{ part: 'HubTasksPage', target: TASKS_PAGE }
+		);
+		expect(transport.filterRules).toEqual(rules);
 	});
 });

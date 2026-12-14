@@ -86,6 +86,7 @@ export function uiPartTransportInputFromBag(
 	const visualFixture = pick('visualFixture');
 	const state = pick('state');
 	const stateBatch = pick('stateBatch');
+	const filterRules = pick('filterRules');
 	const projectId = pick('projectId');
 	return {
 		part: request.part as string,
@@ -103,6 +104,7 @@ export function uiPartTransportInputFromBag(
 		...(visualFixture !== undefined ? { visualFixture } : {}),
 		...(state !== undefined ? { state: state as string } : {}),
 		...(stateBatch !== undefined ? { stateBatch: stateBatch as UiPartTransportInput['stateBatch'] } : {}),
+		...(filterRules !== undefined ? { filterRules: filterRules as UiPartTransportInput['filterRules'] } : {}),
 		...(projectId !== undefined ? { projectId: projectId as string } : {})
 	};
 }

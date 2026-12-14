@@ -3,7 +3,11 @@ import { isDeepStrictEqual } from 'node:util';
 import type { Page } from '@playwright/test';
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { formatDeadControlIssues, verifyInteractiveControls } from './factoryRunUiControlCheck';
-import { sweepFilterButtonsOnPage, verifyActiveFilterOnPage } from './factoryRunUiFilterSweep';
+import {
+	detectUnruledFilterButtonsOnPage,
+	sweepFilterButtonsOnPage,
+	verifyActiveFilterOnPage
+} from './factoryRunUiFilterSweep';
 import type { UiFilterRule } from './uiWiringFilterRules';
 import { viewportNameForWidth, type ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import {
@@ -79,6 +83,8 @@ async function runEyeChecksForViewport(
 		eyeIssues.push(...formatDeadControlIssues(controlResult));
 		if (options.filterRules?.length && mount?.props) {
 			eyeIssues.push(...(await sweepFilterButtonsOnPage(page, mount.props, options.filterRules, origin + '/')));
+		} else {
+			eyeIssues.push(...(await detectUnruledFilterButtonsOnPage(page, part)));
 		}
 	}
 	requireUiPartProof(

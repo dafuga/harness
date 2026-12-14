@@ -2,9 +2,31 @@
 import type { Page } from '@playwright/test';
 import {
 	orderFilterRulesForSweep,
+	planFilterRuleIssues,
+	resolvePlanFilterRules,
 	verifyRenderedFilterEffect,
 	type UiFilterRule
 } from './uiWiringFilterRules';
+import type { FilterablePlanLike } from './uiWiringFilterRules.types';
+
+/** Resolve local filter rules from an in-memory build plan (approvedPlan or uiWiring); throws loudly if any local filter has no allowed values. */
+export function resolveFilterRulesFromPlan(plan: unknown): UiFilterRule[] | undefined {
+	if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return undefined;
+	const rec = plan as Record<string, unknown>;
+	const wiring =
+		rec.uiWiring && typeof rec.uiWiring === 'object' && !Array.isArray(rec.uiWiring)
+			? (rec.uiWiring as FilterablePlanLike)
+			: (rec as FilterablePlanLike);
+	if (!Array.isArray(wiring.bindings) && !Array.isArray(wiring.filterRules)) return undefined;
+	const ruleIssues = planFilterRuleIssues(wiring);
+	if (ruleIssues.length) {
+		throw Object.assign(new Error(`Filter rules check failed: ${ruleIssues.join('; ')}`), {
+			code: 'PART_REVIEW_FAILED',
+			stage: 'render'
+		});
+	}
+	return resolvePlanFilterRules(wiring);
+}
 
 /** Click every filter button (narrowing first, All last) and verify matching/excluded rows + empty text. */
 export async function sweepFilterButtonsOnPage(
@@ -52,6 +74,26 @@ export function matchFilterRuleForState(
 	return filterRules.find(
 		(r) => Array.isArray(r.allowedValues) && r.allowedValues.some((v) => v.toLowerCase() === initial)
 	);
+}
+
+const LOCAL_FILTER_CONTROL_SELECTOR =
+	'button[id^="pg-filter-"], button#pg-all, button#pg-pending, button#pg-history, button#pg-tracker, button#pg-claude, button[data-action^="filter"]';
+
+/** Fail loudly if a page renders local filter controls but the tester request carried no filterRules. */
+export async function detectUnruledFilterButtonsOnPage(page: Page, part: string): Promise<string[]> {
+	const found = await page.locator(LOCAL_FILTER_CONTROL_SELECTOR).evaluateAll((els) =>
+		els
+			.filter((el) => el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true)
+			.map((el) => {
+				const id = el.id ? `#${el.id}` : '';
+				const act = el.getAttribute('data-action');
+				return `${el.tagName.toLowerCase()}${id}${act ? `[data-action="${act}"]` : ''}`;
+			})
+	);
+	if (!found.length) return [];
+	return [
+		`Page "${part}" renders local filter control(s) (${found.slice(0, 6).join(', ')}) but the tester request carried no filterRules; resolve filterRules from the build plan locally and pass them in the request.`
+	];
 }
 
 /** Verify the rendered DOM matches the active filterRule after reach/mount. */

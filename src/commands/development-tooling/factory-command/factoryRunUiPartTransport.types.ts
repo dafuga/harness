@@ -10,6 +10,8 @@ export type UiPartTransportPreparedRow = {
 };
 
 /** One state entry in a multi-state single-transport batch. */
+import type { UiFilterRule } from './uiWiringFilterRules.types';
+
 export type UiPartStateBatchEntry = {
 	state: string;
 	visualFixture: Record<string, unknown>;
@@ -30,6 +32,7 @@ export type UiPartTransportInput = {
 	visualFixture?: unknown;
 	state?: string;
 	stateBatch?: UiPartStateBatchEntry[];
+	filterRules?: UiFilterRule[];
 	projectId?: string;
 };
 

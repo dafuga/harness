@@ -185,6 +185,7 @@ export function stageUiPartBundle(
 		...(input.visualFixture !== undefined ? { visualFixture: input.visualFixture } : {}),
 		...(input.state !== undefined ? { state: input.state } : {}),
 		...(input.stateBatch !== undefined ? { stateBatch: input.stateBatch } : {}),
+		...(input.filterRules !== undefined ? { filterRules: input.filterRules } : {}),
 		...(input.projectId !== undefined ? { projectId: input.projectId } : {})
 	};
 	const requestMeta = writeStaged(stageDir, 'request.json', JSON.stringify(request, null, 2) + '\n');

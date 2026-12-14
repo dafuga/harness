@@ -1,8 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { lstatSync, mkdirSync } from 'node:fs';
 import { render, renderBatch } from './factoryRunUiBrowser';
-import { loadApprovedDesignSpecs, loadApprovedFilterRules } from './factoryRunUiDesignSpecs';
+import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
 import { matchFilterRuleForState } from './factoryRunUiFilterSweep';
+import type { UiFilterRule } from './uiWiringFilterRules.types';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import {
@@ -115,7 +116,7 @@ export async function runUiPartTester(
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		const designSpecs = loadApprovedDesignSpecs(root, request.planCommit, input.proof.part, request.planPath);
-		const filterRules = loadApprovedFilterRules(root, request.planCommit, request.planPath);
+		const filterRules = Array.isArray(request.filterRules) ? (request.filterRules as UiFilterRule[]) : [];
 		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
 		const projectId = uiScreenshotProjectId(root, request.projectId);
 		const rawBatch =

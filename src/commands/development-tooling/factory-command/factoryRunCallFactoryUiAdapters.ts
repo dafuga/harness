@@ -10,6 +10,7 @@ import { populatedPartFixture } from './factoryRunCallFactoryFixture';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { bindUiModuleChild, checkedUiModuleResult } from './factoryRunUiModuleTests';
 import { bindUiPartTester } from './factoryRunUiPartTester';
+import { resolveFilterRulesFromPlan } from './factoryRunUiFilterSweep';
 import { bindUiRegistryChild, uiRegistryEvidence } from './factoryRunUiRegistryUpdate';
 import {
 	commitUiCompletedReceipt,
@@ -106,11 +107,13 @@ export function createUiPartTesterHandler(
 			ctx.bag.planSha256,
 			ctx.bag['ui-part-code']
 		);
+		const filterRules = resolveFilterRulesFromPlan(ctx.bag.approvedPlan);
 		const inputs = {
 			planCommit: ctx.bag.planCommit,
 			planSha256: ctx.bag.planSha256,
 			...(ctx.bag.planPath !== undefined ? { planPath: ctx.bag.planPath } : {}),
 			...(ctx.bag.uiTheme !== undefined ? { uiTheme: ctx.bag.uiTheme } : {}),
+			...(filterRules !== undefined ? { filterRules } : {}),
 			...(populated ? { state: populated.state, visualFixture: populated.visualFixture } : {}),
 			'prepared-targets': ctx.bag['prepared-targets'],
 			'judge-rows': ctx.bag['judge-rows'],

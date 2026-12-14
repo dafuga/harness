@@ -134,6 +134,9 @@ function transportInput(request: Record<string, unknown>): UiPartTransportInput 
 		...(request['stateBatch'] !== undefined
 			? { stateBatch: request['stateBatch'] as UiPartTransportInput['stateBatch'] }
 			: {}),
+		...(request['filterRules'] !== undefined
+			? { filterRules: request['filterRules'] as UiPartTransportInput['filterRules'] }
+			: {}),
 		...(request['projectId'] !== undefined ? { projectId: request['projectId'] as string } : {})
 	};
 }
