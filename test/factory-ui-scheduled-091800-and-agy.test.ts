@@ -35,6 +35,41 @@ describe('Scheduled 091800 code-part fixes (A: transitive child action + section
 		const bogusIssues = verifyUi({ ...plan, issues: [] }, JSON.stringify({ files: bogusFiles }), undefined, undefined, reused);
 		expect(bogusIssues.some((i) => i.includes('Unmapped prop bogusProp'))).toBe(true);
 
+		// A planned prop of an UNRELATED component (not imported by the page or any transitive descendant) MUST still be refused
+		const planWithUnrelated = {
+			...plan,
+			issues: [],
+			bindings: [
+				...plan.bindings,
+				{
+					kind: 'action',
+					component: 'packages/reports/src/built/components/UnrelatedBanner.svelte',
+					prop: 'dismissBanner',
+					factory: 'DismissBanner',
+					step: 'dismiss-banner',
+					selector: 'button#dismiss'
+				}
+			]
+		};
+		const unrelatedFiles = [
+			...files.map((f) =>
+				f.path.endsWith('HubScheduledPage.svelte')
+					? {
+							...f,
+							content: f.content
+								.replace('openChat = () => {}', 'openChat = () => {}, dismissBanner = () => {}')
+								.replace('openChat={openChat}', 'openChat={openChat} dismissBanner={dismissBanner}')
+						}
+					: f
+			),
+			{
+				path: 'packages/reports/src/built/components/UnrelatedBanner.svelte',
+				content: '<script lang="ts">let { dismissBanner = () => {} }: { dismissBanner?: () => void } = $props();</script><button id="dismiss" type="button" onclick={() => dismissBanner()}>Dismiss</button>'
+			}
+		];
+		const unrelatedIssues = verifyUi(planWithUnrelated, JSON.stringify({ files: unrelatedFiles }), undefined, undefined, reused);
+		expect(unrelatedIssues.some((i) => i.includes('HubScheduledPage.svelte') && i.includes('Unmapped prop dismissBanner'))).toBe(true);
+
 		// Hand-written inline onclick on <section> must still be refused AND name the event
 		const badHandlerFiles = files.map((f) =>
 			f.path.endsWith('ScheduledCalendar.svelte')

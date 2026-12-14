@@ -39,17 +39,21 @@ function collectParentPassedInfo(
 	const parentPassedByChild = new Map<string, Set<string>>();
 	const parentPassedHrefsByChild = new Map<string, Set<string>>();
 	const parentHasDynamicHrefByChild = new Set<string>();
+	const directImportsByFile = new Map<string, Set<string>>();
+	const allowedCatalog = approvedCatalogComponents(target);
 	for (const { path, content } of files) {
-		if (!path.includes('/pages/') && !/Page\.svelte$/i.test(path)) continue;
+		if (!path.endsWith('.svelte')) continue;
+		const ownerKey = canonicalComponentPath(path);
 		try {
-			const parsedDoc = parse(content, { modern: true });
-			const allowedCatalog = approvedCatalogComponents(target);
 			const localImports = new Map<string, string>();
 			for (const stmt of uiInstance(content)?.statements ?? []) {
 				if (!ts.isImportDeclaration(stmt)) continue;
 				const m = matchCatalogImport(stmt, path, allowedCatalog);
 				if (m) localImports.set(m.name, canonicalComponentPath(m.component));
 			}
+			if (localImports.size) directImportsByFile.set(ownerKey, new Set(localImports.values()));
+			if (!path.includes('/pages/') && !/Page\.svelte$/i.test(path)) continue;
+			const parsedDoc = parse(content, { modern: true });
 			walk(parsedDoc.fragment, (n) => {
 				if (n.type !== 'Component' || typeof n.name !== 'string') return;
 				const childPath = localImports.get(n.name);
@@ -72,7 +76,22 @@ function collectParentPassedInfo(
 			// Individual file parse errors are reported below.
 		}
 	}
-	return { parentPassedByChild, parentPassedHrefsByChild, parentHasDynamicHrefByChild };
+	const descendantsByFile = new Map<string, Set<string>>();
+	for (const [owner, direct] of directImportsByFile) {
+		const seen = new Set<string>(direct);
+		const queue = [...direct];
+		while (queue.length) {
+			const cur = queue.pop()!;
+			for (const next of directImportsByFile.get(cur) ?? []) {
+				if (!seen.has(next)) {
+					seen.add(next);
+					queue.push(next);
+				}
+			}
+		}
+		descendantsByFile.set(owner, seen);
+	}
+	return { parentPassedByChild, parentPassedHrefsByChild, parentHasDynamicHrefByChild, descendantsByFile };
 }
 
 function partitionCompanionFiles(
@@ -132,6 +151,7 @@ function verifySingleSvelteFile(
 					parentPassedHrefs: parentInfo.parentHasDynamicHrefByChild.has(path)
 						? undefined
 						: parentInfo.parentPassedHrefsByChild.get(path),
+					descendantPaths: parentInfo.descendantsByFile.get(canonicalComponentPath(path)),
 					companionCss
 				});
 		for (const issue of findings) issues.push(path + ' — ' + issue);

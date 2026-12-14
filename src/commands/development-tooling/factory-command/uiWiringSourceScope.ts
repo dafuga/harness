@@ -195,7 +195,8 @@ export function isForwardedCatalogProp(
 	forwarded: Set<string>,
 	importedPaths: Set<string>,
 	bindings: UiWiringPlan['bindings'],
-	catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>
+	catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>,
+	descendantPaths?: ReadonlySet<string>
 ) {
 	if (!forwarded.has(prop)) return false;
 	if (
@@ -205,7 +206,7 @@ export function isForwardedCatalogProp(
 				b.kind !== 'route' &&
 				b.prop === prop &&
 				(importedPaths.has(canonicalComponentPath(b.component)) ||
-					b.component.includes('/components/'))
+					Boolean(descendantPaths?.has(canonicalComponentPath(b.component))))
 		)
 	) {
 		return true;

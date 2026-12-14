@@ -61,6 +61,7 @@ export type SourceBindingsContext = {
 	catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>;
 	parentPassedProps?: ReadonlySet<string>;
 	parentPassedHrefs?: ReadonlySet<string>;
+	descendantPaths?: ReadonlySet<string>;
 	companionCss?: string;
 };
 
@@ -68,4 +69,5 @@ export type ParentPassedInfo = {
 	parentPassedByChild: Map<string, Set<string>>;
 	parentPassedHrefsByChild: Map<string, Set<string>>;
 	parentHasDynamicHrefByChild: Set<string>;
+	descendantsByFile: Map<string, Set<string>>;
 };
