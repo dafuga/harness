@@ -133,6 +133,8 @@ export interface ConfirmedWrite {
 	revision: string | null;
 	/** The 1-based number of the tapped option; `text` is then that option's label. */
 	option?: number;
+	/** A written answer to a deploy, money or secret ask went through the page's confirm step. */
+	confirmed?: true;
 	/** A reminder tap names the armed time it was shown; a snooze's `text` is the new time. */
 	armed?: string;
 }

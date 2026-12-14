@@ -78,7 +78,7 @@
 
 	async function answerWith(
 		text: string,
-		tap?: { number: number; confirmed: boolean },
+		step?: { number?: number; confirmed: boolean },
 		reviewScreenshot?: string
 	) {
 		if (!text.trim() || busy) return;
@@ -90,7 +90,8 @@
 			question: ask.question,
 			text: text.trim(),
 			...(reviewScreenshot && { reviewScreenshot }),
-			...(tap && { option: tap.number, ...(tap.confirmed && { confirmed: true as const }) })
+			...(step?.number !== undefined && { option: step.number }),
+			...(step?.confirmed && { confirmed: true as const })
 		};
 		const question = ask;
 		const reviewed = version;
@@ -156,9 +157,9 @@
 				done?.();
 				if (option) void answerWith(option.label, { number, confirmed });
 			}}
-			onother={(text) => {
+			onother={(text, confirmed) => {
 				done?.();
-				void answerWith(text);
+				void answerWith(text, { confirmed });
 			}}
 		/>
 	{/key}

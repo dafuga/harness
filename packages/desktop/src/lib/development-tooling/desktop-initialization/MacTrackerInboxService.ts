@@ -50,7 +50,7 @@ export class MacTrackerInboxService {
 		const write = parseWrite(input);
 		if (!write) return current({ code: 'invalidInput' });
 		const { id, ...fields } = write;
-		// The write exists only after the page's explicit confirm step, so it is a confirmed one.
+		// A tap exists only after the page's confirm step; a written answer carries its own.
 		const body = write.option === undefined ? fields : { ...fields, confirmed: true };
 		try {
 			const response = await trackerRequest(`/items/${id}/inbox`, {
@@ -115,7 +115,7 @@ function optionNumber(option: number | undefined): boolean {
 }
 
 function parseWrite(input: Partial<ConfirmedWrite>): ConfirmedWrite | null {
-	const { action, id, text, revision, option } = input;
+	const { action, id, text, revision, option, confirmed } = input;
 	if (
 		!writeAction(action) ||
 		typeof id !== 'string' ||
@@ -125,7 +125,7 @@ function parseWrite(input: Partial<ConfirmedWrite>): ConfirmedWrite | null {
 		!optionNumber(option)
 	)
 		return null;
-	return confirmedWrite({ action, id, text, revision, option }, true);
+	return confirmedWrite({ action, id, text, revision, option, confirmed }, true);
 }
 
 async function readRows(): Promise<InboxRow[]> {

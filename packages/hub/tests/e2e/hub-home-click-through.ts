@@ -157,6 +157,14 @@ export async function expectAnswerDialogs(
 	await expect(answer.getByRole('textbox', { name: 'Your answer' })).toBeFocused();
 	await expect(needsYou(page).locator('input, textarea, select, form')).toHaveCount(0);
 	await captureNeedsYou(page, screens.other);
+	await answer.getByRole('textbox', { name: 'Your answer' }).fill('Sunday instead.');
+	await answer.getByRole('button', { name: 'Send answer' }).click();
+	const written = answer.getByRole('group', { name: 'Confirm this deploy answer' });
+	await expect(written.getByText('Sunday instead.', { exact: true })).toBeVisible();
+	await expect(written.getByRole('button', { name: 'Edit' })).toBeFocused();
+	await captureNeedsYou(page, `${screens.other}-confirm`);
+	await written.getByRole('button', { name: 'Edit' }).click();
+	await expect(answer.getByRole('textbox', { name: 'Your answer' })).toHaveValue('Sunday instead.');
 	await page.keyboard.press('Escape');
 	await expect(answer).toHaveCount(0);
 	await expect(panel).toBeVisible();

@@ -103,7 +103,7 @@
 			},
 			{
 				"name": "confirmedWrite.draft",
-				"type": "{ action: WriteAction; id: string; text: string; revision: string | null; option?: number; }",
+				"type": "{ action: WriteAction; id: string; text: string; revision: string | null; option?: number; confirmed?: boolean; }",
 				"required": true
 			},
 			{
@@ -130,6 +130,12 @@
 				"name": "writtenAnswer.answer",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "writtenAnswer.confirmed",
+				"type": "boolean",
+				"required": false,
+				"default": false
 			},
 			{
 				"name": "optionWrite.detail",
@@ -392,7 +398,7 @@
 				"inputs": [
 					{
 						"name": "confirmedWrite.draft",
-						"type": "{ action: WriteAction; id: string; text: string; revision: string | null; option?: number; }",
+						"type": "{ action: WriteAction; id: string; text: string; revision: string | null; option?: number; confirmed?: boolean; }",
 						"required": true
 					},
 					{
@@ -445,6 +451,12 @@
 						"name": "writtenAnswer.answer",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "writtenAnswer.confirmed",
+						"type": "boolean",
+						"required": false,
+						"default": false
 					}
 				],
 				"outputs": [

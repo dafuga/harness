@@ -13,7 +13,12 @@ import type { Tracker } from './viewSpecInboxFixture.types';
 export const specItem = 'fixturespec';
 
 /** A real in-memory Tracker with one flagged spec review. */
-export async function specTracker(markdown: string, title: string, legacyTitle?: string) {
+export async function specTracker(
+	markdown: string,
+	title: string,
+	legacyTitle?: string,
+	confirm?: 'deploy' | 'money' | 'secret'
+) {
 	const database = new DatabaseSync(':memory:');
 	const now = () => Date.UTC(2026, 10, 21, 12);
 	const store = new TrackerPersistenceService(database, 'fixture-mac', { now });
@@ -31,6 +36,7 @@ export async function specTracker(markdown: string, title: string, legacyTitle?:
 		method: 'POST',
 		body: JSON.stringify({
 			question: 'Approve the service spec and start the build?',
+			confirm,
 			options: [
 				{ label: 'Approve', effect: 'Starts the build.', recommended: true },
 				{ label: 'Ask for changes', effect: 'The session revises it.' }

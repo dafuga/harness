@@ -99,7 +99,10 @@ export class PhoneReplicaWriteService {
 		const { action, itemId, text } = intent;
 		const body =
 			intent.option === null
-				? { [phoneReplicaActions[action].field]: text }
+				? {
+						[phoneReplicaActions[action].field]: text,
+						...(action === 'answer' && intent.confirmed && { confirmed: true })
+					}
 				: { option: intent.option, confirmed: intent.confirmed, by: 'Daniel' };
 		const asksDaniel = action === 'flag' || action === 'block';
 		try {

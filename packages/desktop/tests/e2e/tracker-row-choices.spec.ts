@@ -20,14 +20,14 @@ async function shot(page: Page, name: string) {
 	});
 }
 
-async function rowChoices(page: Page, name: string) {
+async function rowChoices(page: Page, name: keyof typeof sizes, label: string = name) {
 	const list = page.getByRole('list', { name: 'Needs you' });
 	const choices = list.getByRole('region', { name: 'Choose an answer' }).getByRole('button');
 	await expect(choices).toHaveText([/Approve.*Recommended/s, /Ask for changes/, /Other/]);
 	await expect(page.getByRole('textbox', { name: 'Your answer' })).toHaveCount(0);
 	const overflow = () => document.documentElement.scrollWidth - window.innerWidth;
 	expect(await page.evaluate(overflow)).toBeLessThanOrEqual(0);
-	await shot(page, `${name}-rows`);
+	await shot(page, `${label}-rows`);
 	const [first, second] = await choices.evaluateAll((buttons) =>
 		buttons.map((button) => {
 			const { x, y, width } = button.getBoundingClientRect();
@@ -78,6 +78,29 @@ test('Mac: Other on a row writes a different answer from a modal', async ({ page
 		await shot(page, 'mac-row-other');
 		await modal.getByRole('button', { name: 'Send answer' }).click();
 		await expect.poll(() => tracker.items.get('fixturespec').answer).toBe('Wait for Friday.');
+	} finally {
+		restore();
+		tracker.close();
+	}
+});
+
+test('Mac: a written answer to a money question waits for its confirm step', async ({ page }) => {
+	const tracker = await specTracker('# Notes service', 'notes-service.md', undefined, 'money');
+	await ready(page, 'mac');
+	const restore = await macSpecPage(page, tracker);
+	try {
+		await page.goto('/tracker');
+		const choices = await rowChoices(page, 'mac', 'mac-money');
+		await choices.filter({ hasText: 'Other' }).click();
+		const modal = page.getByRole('dialog', { name: 'Other answer' });
+		await modal.getByRole('textbox', { name: 'Your answer' }).fill('Half of it.');
+		await modal.getByRole('button', { name: 'Send answer' }).click();
+		const confirmation = modal.getByRole('group', { name: 'Confirm this money answer' });
+		await expect(confirmation).toContainText('Half of it.');
+		await shot(page, 'mac-row-other-confirm');
+		expect(tracker.items.get('fixturespec').answer).toBeNull();
+		await confirmation.getByRole('button', { name: 'Confirm answer' }).click();
+		await expect.poll(() => tracker.items.get('fixturespec').answer).toBe('Half of it.');
 	} finally {
 		restore();
 		tracker.close();

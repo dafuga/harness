@@ -23,8 +23,8 @@
 		compact?: boolean;
 		/** Called with the option's 1-based number once any confirm step is done. */
 		onpick: (number: number) => void;
-		/** Called with the answer written in the Other modal. */
-		onother: (text: string) => void;
+		/** Called with the answer written in the Other modal and whether its confirm step was done. */
+		onother: (text: string, confirmed: boolean) => void;
 	} = $props();
 	let writing = $state(false);
 
@@ -81,6 +81,7 @@
 			<OtherAnswerModal
 				question={flagQuestion(flag)}
 				maxlength={512}
+				confirm={flag.confirm}
 				{busy}
 				onsend={onother}
 				onclose={() => (writing = false)}

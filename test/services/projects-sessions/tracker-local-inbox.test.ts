@@ -102,3 +102,33 @@ test('an option tap answers a multiple-choice ask, guards risky asks and records
 		resolved: true
 	});
 });
+
+test.each(['deploy', 'money', 'secret'])(
+	'a confirmed typed %s answer resolves the reviewed question without choosing an option',
+	async (confirm) => {
+		const { id } = await (await request('/items', 'POST', { title: 'Typed decision' })).json();
+		const path = `/items/${id}`;
+		const flag = await request(`${path}/flag`, 'POST', {
+			question: 'Go ahead?',
+			options: [
+				{ label: 'Yes', effect: 'Proceed' },
+				{ label: 'No', effect: 'Cancel', recommended: true }
+			],
+			confirm
+		});
+		expect(flag.status).toBe(200);
+		const inbox = `${path}/inbox`;
+		const { revision } = await (await request(inbox)).json();
+		const text = 'Ask me again on Friday.';
+		const result = await request(inbox, 'POST', {
+			action: 'answer',
+			text,
+			revision,
+			confirmed: true
+		});
+		expect(result.status).toBe(200);
+		const item = await (await request(path)).json();
+		expect(item).toMatchObject({ answer: text, resolved: true });
+		expect(item.answer_option ?? null).toBeNull();
+	}
+);

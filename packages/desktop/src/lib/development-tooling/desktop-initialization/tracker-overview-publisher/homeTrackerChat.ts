@@ -98,6 +98,7 @@ function chatBody(
 	return input.option === undefined
 		? {
 				answer: text,
+				...(input.confirmed === true && { confirmed: true }),
 				...source,
 				...(input.reviewScreenshot && { review_screenshot: input.reviewScreenshot })
 			}
