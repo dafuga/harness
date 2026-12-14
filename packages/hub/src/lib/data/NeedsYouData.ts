@@ -1,12 +1,20 @@
 // @harness-generated operation-api-v1
+export type OpenAskConfirmKind = 'deploy' | 'money' | 'secret' | null;
+
+export interface OpenAskOption {
+	label: string;
+	effect: string;
+	recommended?: true;
+}
+
 export interface OpenAskSummary {
 	id: string;
 	itemId: string;
 	agentId: string;
 	title: string;
 	question: string;
-	options: { label: string; effect: string; recommended?: true }[];
-	confirm?: 'deploy' | 'money' | 'secret';
+	options: OpenAskOption[];
+	confirm?: OpenAskConfirmKind;
 	createdAt: number;
 	updatedAt: number;
 	syncedAt: number;
