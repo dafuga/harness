@@ -256,13 +256,16 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 	expect(chats).toHaveLength(0);
 	await expect(textarea).toHaveValue('Deploy with custom flag');
 
-	// 3. Option tap shows second confirmation step (0 sends before confirm), then sends ONCE with confirmed:true
+	// 3. Option tap shows second confirmation step with readable sentence (not bare "deploy"), 0 sends before confirm, then 1 send with confirmed:true
 	await page.getByRole('radio', { name: /Deploy now/i }).click();
 	await page.getByRole('button', { name: /Submit/i }).click();
 	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	const confirmText = ((await page.locator('.ask-confirm').innerText()).trim());
+	expect(confirmText.toLowerCase()).not.toBe('deploy');
+	expect(confirmText.length).toBeGreaterThan(12);
 	expect(chats).toHaveLength(0);
 	await confirmBtn.click();
 	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
-	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-confirm', kind: 'answer', confirmed: true });
+	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-confirm', kind: 'answer', option: 1, text: 'Deploy now', confirmed: true });
 	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 });

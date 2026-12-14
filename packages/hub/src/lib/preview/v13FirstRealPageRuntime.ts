@@ -107,6 +107,24 @@ function extractAnswerFields(payload: AnswerSubmitPayload | null | undefined) {
 	return { optionIndex, freeText, confirmed: payload?.confirmed === true };
 }
 
+function classifyTypedAnswer(
+	ask: HomeOpenAsk | null | undefined,
+	optionIndex: number | undefined,
+	freeText: string | undefined
+): { isTyped: boolean; effectiveOptionIndex: number | undefined; effectiveFreeText: string | undefined } {
+	const options = Array.isArray(ask?.options) ? ask.options : [];
+	const hasValidOption =
+		typeof optionIndex === 'number' && Number.isInteger(optionIndex) && optionIndex >= 0 && optionIndex < options.length;
+	if (!hasValidOption) {
+		return { isTyped: Boolean(freeText), effectiveOptionIndex: undefined, effectiveFreeText: freeText };
+	}
+	const optLabel = String(options[optionIndex]?.label ?? '').trim();
+	if (!freeText || freeText === optLabel) {
+		return { isTyped: false, effectiveOptionIndex: optionIndex, effectiveFreeText: undefined };
+	}
+	return { isTyped: true, effectiveOptionIndex: undefined, effectiveFreeText: freeText };
+}
+
 export async function submitFirstRealPageAnswer(input: {
 	ask: HomeOpenAsk | null | undefined;
 	itemIdFallback?: string | null;
@@ -119,9 +137,10 @@ export async function submitFirstRealPageAnswer(input: {
 		return { ok: false, status: 'not-sent', message: 'Not connected here yet', keepDraft: true, pending: input.pending };
 	}
 	const { optionIndex, freeText, confirmed } = extractAnswerFields(input.payload);
+	const { isTyped, effectiveOptionIndex, effectiveFreeText } = classifyTypedAnswer(input.ask, optionIndex, freeText);
 	const needsConfirm = Boolean(input.ask?.confirm);
 	const allowTyped = input.allowTypedForConfirm ?? typedAnswersForConfirm;
-	if (needsConfirm && freeText && !allowTyped) {
+	if (needsConfirm && isTyped && !allowTyped) {
 		return {
 			ok: false,
 			status: 'confirm-required',
@@ -139,11 +158,11 @@ export async function submitFirstRealPageAnswer(input: {
 			pending: input.pending
 		};
 	}
-	const ansKey = `${String(input.ask?.itemId ?? input.itemIdFallback ?? '')}:${optionIndex ?? freeText ?? ''}`;
+	const ansKey = `${String(input.ask?.itemId ?? input.itemIdFallback ?? '')}:${effectiveOptionIndex ?? effectiveFreeText ?? ''}`;
 	const reuseId = input.pending.key === ansKey ? (input.pending.id ?? undefined) : undefined;
 	const sendRes = await input.linked.sendAnswer(input.ask, {
-		optionIndex,
-		freeText,
+		optionIndex: effectiveOptionIndex,
+		freeText: effectiveFreeText,
 		...(needsConfirm ? { confirmed: true } : {}),
 		id: reuseId
 	});

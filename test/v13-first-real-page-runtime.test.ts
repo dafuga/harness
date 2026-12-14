@@ -18,7 +18,10 @@ const ASK_CONFIRM: HomeOpenAsk = {
 	title: 'Deploy production',
 	question: 'Deploy release to production?',
 	confirm: 'deploy',
-	options: [{ label: 'Deploy now', effect: 'Publishes release', recommended: true }],
+	options: [
+		{ label: 'Deploy now', effect: 'Publishes release', recommended: true },
+		{ label: 'Hold release', effect: 'Keeps current build' }
+	],
 	since: '2026-12-14T15:00:00.000Z'
 };
 
@@ -82,11 +85,38 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 		expect(falseFlag.status).toBe('confirm-required');
 		expect(sentPayloads).toHaveLength(0);
 
-		const confirmed = await submitFirstRealPageAnswer({ ask: ASK_CONFIRM, payload: { option: 0, confirmed: true }, linked: session, pending });
+		// Exact accepted NeedsYouAnswer (100240) payload for a tapped option: { itemId, option: 0, confirmed: true }
+		const confirmed = await submitFirstRealPageAnswer({
+			ask: ASK_CONFIRM,
+			payload: { itemId: ASK_CONFIRM.itemId, option: 0, confirmed: true } as any,
+			linked: session,
+			pending
+		});
 		expect(confirmed.ok).toBe(true);
 		expect(confirmed.status).toBe('sent');
 		expect(sentPayloads).toHaveLength(1);
-		expect(sentPayloads[0]?.confirmed).toBe(true);
+		// Mac counts from 1 (options[option-1]): first option arrives as option:1 with its own label, not neighbour
+		expect(sentPayloads[0]).toMatchObject({ option: 1, text: 'Deploy now', confirmed: true });
+
+		// Option + matching label is still a tap (allowed); option + DIFFERENT text on confirm question is refused
+		const withMatchingLabel = await submitFirstRealPageAnswer({
+			ask: ASK_CONFIRM,
+			payload: { option: 1, text: 'Hold release', confirmed: true },
+			linked: session,
+			pending
+		});
+		expect(withMatchingLabel.ok).toBe(true);
+		expect(sentPayloads[1]).toMatchObject({ option: 2, text: 'Hold release', confirmed: true });
+
+		const mismatchedText = await submitFirstRealPageAnswer({
+			ask: ASK_CONFIRM,
+			payload: { option: 0, text: 'Different custom text', confirmed: true },
+			linked: session,
+			pending
+		});
+		expect(mismatchedText.ok).toBe(false);
+		expect(mismatchedText.status).toBe('confirm-required');
+		expect(sentPayloads).toHaveLength(2);
 	});
 
 	test('typedAnswersForConfirm is false: all three confirm kinds (deploy, money, secret) show notice before typing and block typed text', async () => {
