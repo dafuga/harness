@@ -31,6 +31,7 @@ export type StateRes = { state: StateLike; changed: boolean };
 export type NormalizablePlan = {
 	target: string;
 	kind?: 'page' | 'component';
+	inventory?: Array<{ kind: 'action' | 'field' | 'route'; selector: string; label: string }>;
 	bindings: BindingLike[];
 	components?: Array<{
 		component: string;

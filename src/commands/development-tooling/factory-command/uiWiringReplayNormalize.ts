@@ -103,6 +103,16 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		for (const b of finalPlan.bindings) {
 			if (b.prop === 'selectRun' && b.selector === 'button#pg-select-run') b.selector = 'button.cal-event';
 		}
+		if (Array.isArray(finalPlan.inventory)) {
+			const filtered = finalPlan.inventory.filter((i) => !/^button#pg-select-run\b/.test(i.selector));
+			if (filtered.length !== finalPlan.inventory.length) {
+				if (!filtered.some((i) => i.selector === 'button.cal-event')) {
+					filtered.push({ kind: 'action', selector: 'button.cal-event', label: 'Select run' });
+				}
+				finalPlan.inventory = filtered;
+				filterChanged = true;
+			}
+		}
 		const rules = hubScheduledCalendarFilterRules();
 		if (JSON.stringify(finalPlan.filterRules) !== JSON.stringify(rules)) {
 			finalPlan.filterRules = rules;
