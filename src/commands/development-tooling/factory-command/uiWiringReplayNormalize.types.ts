@@ -1,0 +1,39 @@
+// @harness-uid u_kw7hf3onif
+export type BindingLike = {
+	kind: 'action' | 'field' | 'route';
+	selector: string;
+	label: string;
+	component: string;
+	prop: string;
+	factory: string;
+	step: string;
+	port: string;
+	route?: string;
+	apiRequest?: string;
+	module?: string;
+	moduleSha256?: string | null;
+	definitionSha256?: string | null;
+};
+
+export type StateLike = {
+	name: string;
+	when?: string;
+	shows?: string;
+	notApplicable?: string;
+	fixtureProps?: Record<string, Record<string, unknown>>;
+};
+
+export type NormalizablePlan = {
+	target: string;
+	kind?: 'page' | 'component';
+	bindings: BindingLike[];
+	components?: Array<{
+		component: string;
+		actions: string[];
+		fields: string[];
+		missingFactories: string[];
+	}>;
+	design?: Array<{ viewport: string; html: string; css: string }>;
+	states: StateLike[];
+	issues: string[];
+};
