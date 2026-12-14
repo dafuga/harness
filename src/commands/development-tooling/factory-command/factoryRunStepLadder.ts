@@ -98,35 +98,69 @@ async function runSingleAiRung(params: {
 	const rungIndex = params.rungHistory.length;
 	try {
 		const outputs = await params.attemptStep(params.run, params.rung, params.rungPos);
-		params.rungHistory.push({
-			rungIndex,
-			model: params.rung.model,
-			effort: params.rung.effort,
-			status: 'passed',
-			costUsd: tally.costUsd - beforeRung
-		});
+		const bag = (params.run.deps as { ctx?: { bag?: Record<string, unknown> } }).ctx?.bag;
+		const repairs = Array.isArray(bag?._stepRepairAttempts)
+			? (bag!._stepRepairAttempts as Array<{ attempt: number; status: 'passed' | 'failed'; error?: string }>)
+			: undefined;
+		if (bag) delete bag._stepRepairAttempts;
+		if (repairs && repairs.length > 1) {
+			for (const entry of repairs) {
+				params.rungHistory.push({
+					rungIndex: params.rungHistory.length,
+					model: params.rung.model,
+					effort: entry.attempt > 0 ? 'high' : params.rung.effort,
+					status: entry.status,
+					costUsd: entry.status === 'passed' ? tally.costUsd - beforeRung : 0,
+					...(entry.error ? { error: entry.error } : {})
+				});
+			}
+		} else {
+			params.rungHistory.push({
+				rungIndex,
+				model: params.rung.model,
+				effort: params.rung.effort,
+				status: 'passed',
+				costUsd: tally.costUsd - beforeRung
+			});
+		}
 		return {
 			result: passedAiReceipt({
 				stepId: step.id,
-				attempt: params.attempt,
+				attempt: Math.max(params.attempt, params.rungHistory.length),
 				beforeRun: params.beforeRun,
 				beforeTokens,
 				rung: params.rung,
-				rungIndex,
+				rungIndex: params.rungHistory.length - 1,
 				tally,
 				outputs,
 				rungHistory: params.rungHistory
 			})
 		};
 	} catch (error) {
-		params.rungHistory.push({
-			rungIndex,
-			model: params.rung.model,
-			effort: params.rung.effort,
-			status: 'failed',
-			costUsd: tally.costUsd - beforeRung,
-			error: errorText(error)
-		});
+		const repairs = Array.isArray((error as { repairAttempts?: unknown } | null)?.repairAttempts)
+			? ((error as { repairAttempts: Array<{ attempt: number; status: 'passed' | 'failed'; error?: string }> }).repairAttempts)
+			: undefined;
+		if (repairs && repairs.length > 1) {
+			for (const entry of repairs) {
+				params.rungHistory.push({
+					rungIndex: params.rungHistory.length,
+					model: params.rung.model,
+					effort: entry.attempt > 0 ? 'high' : params.rung.effort,
+					status: entry.status,
+					costUsd: entry.attempt === repairs.length - 1 ? tally.costUsd - beforeRung : 0,
+					error: entry.error ?? errorText(error)
+				});
+			}
+		} else {
+			params.rungHistory.push({
+				rungIndex,
+				model: params.rung.model,
+				effort: params.rung.effort,
+				status: 'failed',
+				costUsd: tally.costUsd - beforeRung,
+				error: errorText(error)
+			});
+		}
 		return { error };
 	}
 }

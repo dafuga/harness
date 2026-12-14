@@ -204,7 +204,7 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 			input._uiVisualRepair && typeof input._uiVisualRepair === 'object'
 				? (input._uiVisualRepair as UiVisualRepairBrief)
 				: undefined;
-		const { output, issues } = await repairUiCode(
+		const { output, issues, repairAttempts } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
@@ -251,8 +251,10 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);
 		if (issues.length)
 			throw Object.assign(Error('UI wiring failed: ' + issues.slice(0, 4).join(' / ')), {
-				code: cfg.mock ? 'INVALID_BUILD_REQUEST' : 'E_CHECK_FAILED'
+				code: cfg.mock ? 'INVALID_BUILD_REQUEST' : 'E_CHECK_FAILED',
+				repairAttempts
 			});
+		if (repairAttempts.length > 1) ctx.bag._stepRepairAttempts = repairAttempts;
 		return output;
 	};
 }

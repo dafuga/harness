@@ -98,7 +98,7 @@ async function handleStepFailure(params: {
 	if (step.kind === 'ai') {
 		return runGeminiFallbackStep({
 			run: params.run,
-			attempt: params.attempt,
+			attempt: Math.max(params.attempt, params.rungHistory.length),
 			before: params.before,
 			error: params.error,
 			rungHistory: params.rungHistory,
@@ -109,7 +109,7 @@ async function handleStepFailure(params: {
 	}
 	return failedReceipt({
 		stepId: step.id,
-		attempt: params.attempt,
+		attempt: Math.max(params.attempt, params.rungHistory.length),
 		costUsd: tally.costUsd - params.before,
 		error: params.error,
 		rungHistory: params.rungHistory.length > 0 ? params.rungHistory : undefined
