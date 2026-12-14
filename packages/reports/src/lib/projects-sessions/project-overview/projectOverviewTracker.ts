@@ -12,6 +12,8 @@ import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
 import {
 	TRACKER_GET_URLS,
+	trackerItemUrl,
+	trackerStepsUrl,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
 	trackerMachineAgentsSchema,
@@ -51,12 +53,51 @@ export async function readTrackerSources(
 	};
 }
 
-/** The items alone, with their Home fields, for a read that needs neither runs nor computers. */
-export async function readTrackerItems(
-	fetcher: typeof fetch
+/** One short fixed list of items with their Home fields, instead of every item there is. */
+export async function readTrackerList(
+	fetcher: typeof fetch,
+	list: 'flagged' | 'plans' | 'chiefChat'
 ): Promise<Tracker.TrackerItemRecord[]> {
-	const items = await getTrackerJson(fetcher, TRACKER_GET_URLS.items, homeTrackerReadMs);
+	return readItems(fetcher, TRACKER_GET_URLS[list]);
+}
+
+/** The steps of one plan. None for text that is no item id. */
+export async function readTrackerSteps(
+	fetcher: typeof fetch,
+	planId: string
+): Promise<Tracker.TrackerItemRecord[]> {
+	const url = trackerStepsUrl(planId);
+	return url ? readItems(fetcher, url) : [];
+}
+
+async function readItems(fetcher: typeof fetch, url: string) {
+	const items = await getTrackerJson(fetcher, url, homeTrackerReadMs);
 	return asList(items, 'items').map((item) => parseItem(item, true));
+}
+
+/** One item with its Home fields. Null for text that is no id, or only the start of one. */
+export async function readTrackerItem(
+	fetcher: typeof fetch,
+	id: string
+): Promise<Tracker.TrackerItemRecord | null> {
+	const url = trackerItemUrl(id);
+	if (!url) return null;
+	const item = parseItem(await getTrackerJson(fetcher, url, homeTrackerReadMs), true);
+	return item.id === id ? item : null;
+}
+
+/** The runs and computers alone, for work whose items are already known. */
+export async function readTrackerActivity(
+	fetcher: typeof fetch
+): Promise<Pick<Tracker.TrackerSources, 'runs' | 'machines'>> {
+	const [runs, machines] = await Promise.all([
+		getTrackerJson(fetcher, TRACKER_GET_URLS.homeRuns, homeTrackerReadMs),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, homeTrackerReadMs)
+	]);
+	return {
+		runs: asList(runs, 'runs').map((run) => parseRun(run, true)),
+		machines: asList(machines, 'machines').map((machine) => parseMachine(machine, true))
+	};
 }
 
 function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {
@@ -64,7 +105,7 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 	return {
 		id: requiredText(row.id, 'item id'),
 		title: requiredText(row.title, 'item title'),
-		status: oneOf(row.status, ITEM_STATUSES, 'item status') as Tracker.TrackerItemRecord['status'],
+		...itemStatus(row.status, includeHomeFields),
 		updated_at: requiredTime(row.updated_at, 'item updated_at'),
 		due: optionalTime(row.due, 'item due'),
 		agent: optionalText(row.agent, 'item agent'),
@@ -79,6 +120,16 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
 	};
+}
+
+/** On Home an unknown status must not hide the item, or fail the whole list: it counts as open. */
+function itemStatus(
+	value: unknown,
+	includeHomeFields: boolean
+): Pick<Tracker.TrackerItemRecord, 'status' | 'unknownStatus'> {
+	if (includeHomeFields && typeof value === 'string' && !ITEM_STATUSES.has(value))
+		return { status: 'open', unknownStatus: true };
+	return { status: oneOf(value, ITEM_STATUSES, 'item status') as Tracker.TrackerItemStatus };
 }
 
 function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
@@ -110,6 +161,8 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		recurring: row.recurring === true || Boolean(row.every),
 		remindAt: optionalTime(row.remind_at, 'item remind_at'),
 		every: optionalText(row.every, 'item every'),
+		parkedUntil: optionalTime(row.parked_until, 'item parked_until'),
+		heldForReview: Boolean(row.review_status),
 		scheduleOff: row.schedule_off === true || row.schedule_off === 1,
 		scheduleHold: scheduleHold.safeParse(row.schedule_hold).data,
 		priority: optionalText(row.priority, 'item priority'),

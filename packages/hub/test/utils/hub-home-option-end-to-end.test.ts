@@ -33,7 +33,10 @@ function liveTracker() {
 		now: () => now,
 		runs: new TrackerRunReadRepository(database, store.node)
 	});
+	const asked: string[] = [];
 	const fetcher = (async (input: string | URL, init?: RequestInit) => {
+		const { pathname, search } = new URL(String(input));
+		asked.push(pathname + search);
 		// The in-memory API has no machine list; the overview only needs it to be an empty list.
 		if (String(input).endsWith('/machines')) return Response.json([]);
 		return api.handle(new Request(String(input), init));
@@ -42,7 +45,7 @@ function liveTracker() {
 		api.handle(
 			new Request(`http://127.0.0.1:7701${path}`, { method: 'POST', body: JSON.stringify(body) })
 		);
-	return { store, fetcher, post, items, close: () => database.close() };
+	return { store, fetcher, asked, post, items, close: () => database.close() };
 }
 
 async function askedAgent(tracker: ReturnType<typeof liveTracker>, confirm?: string) {
@@ -165,7 +168,9 @@ test.each([
 			const { agentId, itemId, question } = ask;
 			const id = crypto.randomUUID();
 			const message = chatInput.parse({ id, agentId, itemId, question, kind: 'answer', ...reply });
+			tracker.asked.length = 0;
 			expect(await page.send(message)).toEqual({ id, status: 'sent' });
+			expect(tracker.asked).toEqual(['/items/asked1', '/items/asked1/answer']);
 			expect(tracker.items.get('asked1')).toMatchObject({
 				needs_daniel: false,
 				answered_by: 'Daniel via Hub',
@@ -202,6 +207,37 @@ test('an unconfirmed tap on a deploy question is refused by the Mac and stays op
 		} as const;
 		expect(await page.send(tap)).toEqual({ id, status: 'refused' });
 		expect(await page.openAsks()).toMatchObject({ value: { total: 1 } });
+	} finally {
+		tracker.close();
+	}
+});
+
+test('the Mac answers the exact item only, and a Chief of Staff message reads no items', async () => {
+	const tracker = liveTracker();
+	try {
+		await askedAgent(tracker);
+		const write = createHomeChatWriter(tracker.fetcher);
+		const answer = {
+			id: crypto.randomUUID(),
+			agentId: 'Synthetic agent',
+			kind: 'answer',
+			question: 'Ship the synthetic release?',
+			text: 'Ship it',
+			option: 1
+		};
+		for (const itemId of ['asked', 'nothere', '../status'])
+			expect(await write({ ...answer, itemId }, 'web')).toMatchObject({ status: 'refused' });
+		expect(tracker.items.get('asked1')).toMatchObject({ needs_daniel: true, answer: null });
+		tracker.asked.length = 0;
+		const chief = {
+			agentId: 'cos',
+			itemId: 'cos',
+			kind: 'message',
+			question: null,
+			option: undefined
+		};
+		await write({ ...answer, ...chief, text: 'Synthetic message' }, 'web');
+		expect(tracker.asked).toEqual(['/messages']);
 	} finally {
 		tracker.close();
 	}

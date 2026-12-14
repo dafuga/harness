@@ -54,32 +54,30 @@ const project = z.object({
 
 const boardColumn = z.enum(['todo', 'progress', 'blocked', 'done']);
 
+export const boardCardPayload = z.object({
+	column: boardColumn,
+	project: short,
+	row,
+	priority: z.enum(['urgent', 'normal', 'low']).optional(),
+	due: time.nullish(),
+	pr: z
+		.object({
+			number: z.number().int().positive(),
+			url: z
+				.string()
+				.max(300)
+				.regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/),
+			merged: z.literal(true).optional()
+		})
+		.optional(),
+	notes: z
+		.array(z.object({ at: time, text: text(300) }))
+		.max(3)
+		.optional()
+});
+
 const board = z.object({
-	cards: z
-		.array(
-			z.object({
-				column: boardColumn,
-				project: short,
-				row,
-				priority: z.enum(['urgent', 'normal', 'low']).optional(),
-				due: time.nullish(),
-				pr: z
-					.object({
-						number: z.number().int().positive(),
-						url: z
-							.string()
-							.max(300)
-							.regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/),
-						merged: z.literal(true).optional()
-					})
-					.optional(),
-				notes: z
-					.array(z.object({ at: time, text: text(300) }))
-					.max(3)
-					.optional()
-			})
-		)
-		.max(8000),
+	cards: z.array(boardCardPayload).max(8000),
 	counts: z
 		.array(z.object({ project: short, todo: count, progress: count, blocked: count, done: count }))
 		.max(400)

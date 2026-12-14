@@ -166,6 +166,12 @@ export function parseHomePayload(value: unknown) {
 }
 
 export { chatId, homeChatInput as chatInput };
+export {
+	agent as agentPayload,
+	message as messagePayload,
+	plan as planPayload,
+	reminder as reminderPayload
+};
 
 export const chatOutcome = z
 	.object({

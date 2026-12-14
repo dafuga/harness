@@ -47,6 +47,12 @@ export type TrackerItemRecord = {
 	/** When the item next reminds, and the schedule it repeats on. */
 	remindAt?: string | null;
 	every?: string | null;
+	/** Put away until this time. */
+	parkedUntil?: string | null;
+	/** Chief of Staff is checking a question of this item that is not released. */
+	heldForReview?: boolean;
+	/** The Tracker reported another status than the known ones; `status` then says open. */
+	unknownStatus?: true;
 	recurring?: boolean;
 	scheduleOff?: boolean;
 	scheduleHold?: { reason: string; until: string | null };

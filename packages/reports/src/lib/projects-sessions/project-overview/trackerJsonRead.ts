@@ -51,7 +51,7 @@ function statusMachines(status: unknown): unknown {
 async function readTrackerResponse(response: Response, expired: Promise<never>): Promise<unknown> {
 	if (!response.ok) {
 		await closeBody(response);
-		throw new TrackerReadError('tracker read failed');
+		throw new TrackerReadError('tracker read failed', response.status);
 	}
 	return Promise.race([response.json(), expired]);
 }

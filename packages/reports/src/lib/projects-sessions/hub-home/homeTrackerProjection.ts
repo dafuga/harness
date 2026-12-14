@@ -27,37 +27,43 @@ function compareRecent(left: TrackerItemRecord, right: TrackerItemRecord) {
 	return Date.parse(right.updated_at) - Date.parse(left.updated_at);
 }
 
-function listPlans(items: TrackerItemRecord[]): HomePlan[] {
-	return (
-		items
-			// Chief of Staff's Hub chat is a conversation, shown in its own box, not a plan.
-			.filter(
-				(item) => item.kind === 'plan' && !(item.agent === 'cos' && item.title === cosChatTitle)
-			)
-			.sort(compareRecent)
-			.slice(0, 65)
-			.map((plan) => {
-				const steps = items
-					.filter((item) => item.parent === plan.id)
-					.map((item) => ({
-						id: item.id,
-						title: homeText(item.title, 500) ?? 'Untitled step',
-						done: item.status === 'done'
-					}));
-				return {
-					id: plan.id,
-					title: homeText(plan.title, 500) ?? 'Untitled plan',
-					project: homeText(plan.agent, 200),
-					state: planState(plan),
-					stage: plan.stage ?? undefined,
-					planning: plan.planning,
-					updatedAt: new Date(plan.updated_at).toISOString(),
-					total: steps.length,
-					done: steps.filter((step) => step.done).length,
-					steps: steps.sort((left, right) => Number(left.done) - Number(right.done)).slice(0, 12)
-				};
-			})
-	);
+/** Chief of Staff's Hub chat is a conversation, shown in its own box, not a plan. */
+function isListedPlan(item: TrackerItemRecord) {
+	return item.kind === 'plan' && !(item.agent === 'cos' && item.title === cosChatTitle);
+}
+
+/** @pure How many plans there are, also when the list is cut. */
+export function countPlans(items: TrackerItemRecord[]) {
+	return items.filter(isListedPlan).length;
+}
+
+/** @pure The plans, newest change first, each with its steps. */
+export function listPlans(items: TrackerItemRecord[]): HomePlan[] {
+	return items
+		.filter(isListedPlan)
+		.sort(compareRecent)
+		.slice(0, 65)
+		.map((plan) => {
+			const steps = items
+				.filter((item) => item.parent === plan.id)
+				.map((item) => ({
+					id: item.id,
+					title: homeText(item.title, 500) ?? 'Untitled step',
+					done: item.status === 'done'
+				}));
+			return {
+				id: plan.id,
+				title: homeText(plan.title, 500) ?? 'Untitled plan',
+				project: homeText(plan.agent, 200),
+				state: planState(plan),
+				stage: plan.stage ?? undefined,
+				planning: plan.planning,
+				updatedAt: new Date(plan.updated_at).toISOString(),
+				total: steps.length,
+				done: steps.filter((step) => step.done).length,
+				steps: steps.sort((left, right) => Number(left.done) - Number(right.done)).slice(0, 12)
+			};
+		});
 }
 
 function planState(item: TrackerItemRecord): HomePlan['state'] {
