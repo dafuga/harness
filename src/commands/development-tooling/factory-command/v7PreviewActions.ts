@@ -41,15 +41,26 @@ export function classifyV7Action(binding: V7PlanActionBinding): V7ClassifiedActi
 		return { ...base, kind: 'route', route: binding.route };
 	}
 
-	if (binding.factory === 'ReadScheduled' && ['all', 'tracker', 'claude'].includes(binding.prop.toLowerCase())) {
+	if (
+		(binding.factory === 'ReadScheduled' || binding.factory === 'ui-local') &&
+		['all', 'tracker', 'claude'].includes(binding.prop.toLowerCase())
+	) {
 		return { ...base, kind: 'filter', filterKey: 'source', filterValue: binding.prop.toLowerCase() };
 	}
 
-	if (binding.factory === 'ui-local' && binding.step === 'filter-requests') {
+	if (
+		binding.factory === 'ui-local' &&
+		(binding.step === 'filter-requests' || ['pending', 'history'].includes(binding.prop.toLowerCase()))
+	) {
 		return { ...base, kind: 'filter', filterKey: 'status', filterValue: binding.prop.toLowerCase() };
 	}
 
-	if (binding.factory === 'ui-local' && (binding.step === 'toggle-steps' || binding.step === 'select-tab')) {
+	if (
+		binding.factory === 'ui-local' &&
+		(binding.step === 'toggle-steps' ||
+			binding.step === 'select-tab' ||
+			/filter|toggle|select|tab/i.test(binding.step))
+	) {
 		return { ...base, kind: 'local-toggle' };
 	}
 

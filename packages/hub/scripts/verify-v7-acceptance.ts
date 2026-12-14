@@ -727,6 +727,43 @@ async function runAcceptance(args: CliArgs) {
 				}
 				if (spec.dataMode !== 'coming-soon') {
 					failures.push(...(await checkNoNoopButtons(page, args.baseUrl, concreteRoute)));
+					if (concreteRoute === '/preview/scheduled') {
+						await page.goto(`${args.baseUrl}/preview/scheduled`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+						await page.waitForTimeout(300);
+						const filterBtns = [
+							{ id: '#pg-tracker', name: 'Tracker', expected: 2 },
+							{ id: '#pg-claude', name: 'Claude', expected: 2 },
+							{ id: '#pg-all', name: 'All', expected: 4 }
+						];
+						const totalInitial = await page.locator('[data-v7-page] [data-part="ScheduledCard"]').count();
+						if (totalInitial === 4) {
+							for (const f of filterBtns) {
+								const btn = page.locator(f.id).first();
+								const isDisabled = await btn.isDisabled().catch(() => true);
+								if (isDisabled) {
+									failures.push({
+										check: 'scheduled-filter-enabled',
+										route: '/preview/scheduled',
+										owner: 'hub-neon-builder',
+										detail: `Scheduled filter button "${f.name}" (${f.id}) is disabled but should filter locally`
+									});
+									continue;
+								}
+								await btn.click();
+								await page.waitForTimeout(150);
+								const count = await page.locator('[data-v7-page] [data-part="ScheduledCard"]').count();
+								const pressed = await btn.getAttribute('aria-pressed');
+								if (count !== f.expected || pressed !== 'true') {
+									failures.push({
+										check: 'scheduled-filter-behavior',
+										route: '/preview/scheduled',
+										owner: 'hub-neon-builder',
+										detail: `Scheduled filter "${f.name}" expected ${f.expected} cards + aria-pressed=true, got count=${count} aria-pressed=${pressed}`
+									});
+								}
+							}
+						}
+					}
 					// Collect every link on this page for dynamic link crawl
 					const hrefs = await page.locator('main a[href]').evaluateAll((els) =>
 						els.map((el) => el.getAttribute('href') ?? '').filter((h) => h.startsWith('/'))
