@@ -33,7 +33,14 @@ function captureStateShots(
 ) {
 	const shots = viewports.map((vp) => {
 		const bytes = syntheticPng(vp.width, vp.height);
-		return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+		const sha256 = digest(bytes);
+		return {
+			width: vp.width,
+			height: vp.height,
+			bytes,
+			sha256,
+			fullPage: { width: vp.width, height: vp.height, bytes, sha256 }
+		};
 	});
 	return saveUiPart(outDir, shots, {
 		...meta,

@@ -209,7 +209,12 @@ export function isAllowedUiScreenshotHost(
 	const inVitest = env['VITEST'] === 'true';
 	if (inVitest && !deps?.listTrackerMachines) {
 		const envHost = validHostToken(env['HARNESS_UI_REMOTE_HOST']);
-		return token === NEUTRAL_TEST_UI_PART_HOST || (Boolean(envHost) && token === envHost);
+		const diskHost = readConfiguredRenderHostFromDisk(profile);
+		return (
+			token === NEUTRAL_TEST_UI_PART_HOST ||
+			(Boolean(envHost) && token === envHost) ||
+			(Boolean(diskHost) && token === diskHost)
+		);
 	}
 	const configured = resolveUiPartTransportHostOrEmpty(env, deps);
 	if (configured && token === configured) return true;

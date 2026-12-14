@@ -28,7 +28,13 @@ const CODE_OR_VISUAL_RE =
 	/Eye review did not pass|Eye review hard check failed|Eye review rejected|Invalid rendered part|Required page content|Unsupported or invalid pinned component|Unsupported or ambiguous Svelte prop contract|Generated target does not preserve|consoleErrors=|pageerror@|Rendered card without|Duplicate page title|Missing <h1>|overflow\/clip outside card|Cut-off text|Empty visible|Low text contrast|Text wrapped in too-narrow box|Overlapping text inside card|Heading alignment mismatch|Excessive top spacing|Large empty gap|data-part markers mismatch|must be disabled before a selection|changed nothing|step=(?:pre-check|click|fill|action-count|payload|post-value)|payload is .* expected \{/i;
 
 const NON_CODE_TESTER_FAULT_RE =
-	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|transfer truncated|transfer sha256 mismatch|response truncated|response sha256 mismatch|response transfer missing|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|E_MODEL_EXEC|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts|Cannot access '[^']+' before initialization|ReferenceError:|\bis not defined\b/i;
+	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|transfer truncated|transfer sha256 mismatch|response truncated|response sha256 mismatch|response transfer missing|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|E_MODEL_EXEC|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
+
+const JS_REF_ERROR_RE = /Cannot access '[^']+' before initialization|ReferenceError:|\bis not defined\b/i;
+const TESTER_HARNESS_ORIGIN_RE =
+	/(?:factoryRunUi\w*|factoryRun\w*\.ts|src\/commands\/development-tooling\/factory-command\/|partTesterProof|\[stage=(?:host|input|proof|runtime-[a-z-]+)\])/i;
+const GENERATED_PAGE_ORIGIN_RE =
+	/(?:pageerror@|consoleErrors=|\/built\/|src\/pages\/|\.svelte\b)/i;
 
 const DETERMINISTIC_STOP_RE =
 	/PROVIDER_DOWN|RATE_LIMITED|AUTH_REQUIRED|E_MODEL_NOT_FOUND|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
@@ -130,6 +136,9 @@ export function classifyVisualRepairFailure(error: string): {
 		return { kind: 'visual-repair', failingPart, findings };
 	}
 	if (NON_CODE_TESTER_FAULT_RE.test(error)) {
+		return { kind: 'transport-retry', failingPart, findings };
+	}
+	if (JS_REF_ERROR_RE.test(error) && TESTER_HARNESS_ORIGIN_RE.test(error) && !GENERATED_PAGE_ORIGIN_RE.test(error)) {
 		return { kind: 'transport-retry', failingPart, findings };
 	}
 	if (CODE_OR_VISUAL_RE.test(error)) {

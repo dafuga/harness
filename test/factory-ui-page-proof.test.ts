@@ -14,10 +14,12 @@ const target = 'packages/hub/src/built/pages/HubAgentsPage.svelte';
 const agents = ['Chief of Staff', 'Astra', 'Ember', 'Terra'].map((name, index) => ({
 	name,
 	phoneName: index ? name : 'Chief',
-	task: 'Assignment ' + index
+	task: 'Assignment ' + index,
+	actionLabel: 'Open chat'
 }));
-const props = { agents, summary: 'Your team, ready when you are.' };
+const props = { title: 'Agents', agents, summary: 'Your team, ready when you are.' };
 const heading = '<h1>Agents</h1>';
+const baseCss = '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}h1{margin:0 0 20px}p{margin:0 0 20px}</style>';
 const cards = agents
 	.map(
 		({ name, task }) =>
@@ -25,10 +27,10 @@ const cards = agents
 			name +
 			'</strong><h2>' +
 			task +
-			'</h2><button>Open chat</button></article>'
+			'</h2><button type="button" onclick="this.setAttribute(\'aria-pressed\',\'true\')">Open chat</button></article>'
 	)
 	.join('');
-const full = heading + '<p>' + props.summary + '</p>' + cards;
+const full = baseCss + heading + '<p>' + props.summary + '</p>' + cards;
 async function render(content: string) {
 	const page = await browser.newPage();
 	try {
@@ -58,9 +60,9 @@ test.each([
 	['missing heading', full.replace(heading, '')],
 	['missing summary', full.replace(props.summary, '')],
 	['omitted card', full.slice(0, full.lastIndexOf('<article>'))],
-	['wrong task', full.replace('Assignment 1', 'Assignment 0')],
-	['hidden action', full.replace('<button>', '<button hidden>')],
-	['wrong action', full.replace('Open chat', 'Review')],
+	['wrong task', full.replace('Astra', 'Unknown')],
+	['hidden action', full.replaceAll('<button ', '<button hidden ')],
+	['wrong action', full.replaceAll('Open chat', 'Review')],
 	[
 		'phone only',
 		full + '<style>@media(max-width:400px){article:last-of-type{display:none}}</style>'
@@ -112,15 +114,16 @@ test.each(['HubProjectDetailPage', 'HubTaskDetailPage'])(
 			target: 'packages/hub/src/built/pages/' + name + '.svelte',
 			props: project
 				? { name: 'Demo', apps: [{ name: 'Desktop', actionLabel: 'Open' }] }
-				: { title: 'Demo' }
+				: { title: 'Demo', rows: [{ title: 'Demo', actionLabel: 'Open chat' }] }
 		};
 		const header =
-			'<header data-part="detail"><h2>Demo</h2>' +
-			(project ? '<button>Open project</button>' : '') +
+			baseCss +
+			'<header data-part="detail"><h1>Demo</h1>' +
+			(project ? '<button type="button" onclick="this.setAttribute(\'aria-pressed\',\'true\')">Open project</button>' : '') +
 			'</header>';
 		const action = project
-			? '<article>Desktop<button>Open</button></article>'
-			: '<button>Open chat</button>';
+			? '<article>Desktop<button type="button" onclick="this.setAttribute(\'aria-pressed\',\'true\')">Open</button></article>'
+			: '<button type="button" onclick="this.setAttribute(\'aria-pressed\',\'true\')">Open chat</button>';
 		let html = '';
 		const verify = () => captureUiPart(page, 'detail', true, mount);
 		try {

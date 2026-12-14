@@ -17,6 +17,8 @@ afterAll(async () => {
 	await browser?.close();
 });
 
+const SANS_FONT_STYLE = '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style>';
+
 async function auditHtml(
 	html: string,
 	part: string,
@@ -30,7 +32,7 @@ async function auditHtml(
 	const page = await browser.newPage();
 	try {
 		await page.setViewportSize(options.viewport ?? { width: 1440, height: 900 });
-		await page.setContent(html, { waitUntil: 'load' });
+		await page.setContent(SANS_FONT_STYLE + html, { waitUntil: 'load' });
 		const snapshot = await collectRenderedDomSnapshot(page, part, options.isShell === true);
 		const spec = options.designHtml
 			? extractDesignSections(options.designHtml, options.omitted)
@@ -158,9 +160,9 @@ test('flags large empty top gap above content and allows elements omitted by pla
 
 test('passes HubPagesShell and a clean built Agents page', async () => {
 	const shellIssues = await auditHtml(
-		`<style>.shell{min-height:100vh;display:flex;flex-direction:column}.topbar{height:60px;display:flex;align-items:center;justify-content:space-between}.body{display:flex;flex:1}.sidebar{width:210px}</style>
+		`<style>.shell{min-height:100vh;display:flex;flex-direction:column}.topbar{height:60px;display:flex;align-items:center;justify-content:space-between}.topbar div,.topbar button{display:inline-flex;gap:8px}.body{display:flex;flex:1}.sidebar{width:210px}</style>
 		<div class="shell" data-part="HubPagesShell">
-			<header class="topbar"><div><button aria-pressed="true">Work</button><button aria-pressed="false">Personal</button></div><button><span>D</span><span>Account</span></button></header>
+			<header class="topbar"><div><button aria-pressed="true">Work</button> <button aria-pressed="false">Personal</button></div><button><span>D</span> <span>Account</span></button></header>
 			<div class="body"><nav class="sidebar"><a href="/home" aria-current="page">Home</a><a href="/tasks">Tasks</a></nav><main class="content"></main></div>
 		</div>`,
 		'HubPagesShell',
@@ -239,7 +241,8 @@ test('PageHeading standalone component passes with populated title/countLabel at
 		await page.setViewportSize({ width: 1440, height: 900 });
 		// Good: content-sized PageHeading with visible h1 title and countLabel="4"
 		await page.setContent(
-			`<style>.ny-head{padding:16px 0;display:flex;align-items:flex-end;justify-content:space-between}.ny-title{margin:0;font-size:36px}</style>
+			SANS_FONT_STYLE +
+				`<style>.ny-head{padding:16px 0;display:flex;align-items:flex-end;justify-content:space-between}.ny-title{margin:0;font-size:36px}</style>
 			<header class="ny-head" data-part="PageHeading"><h1 class="ny-title">Scheduled</h1><span class="hx-pill">4</span><p>Upcoming runs</p></header>`,
 			{ waitUntil: 'load' }
 		);
@@ -396,7 +399,7 @@ test('fails when an optional pill/badge/field element is drawn visibly with empt
 
 		// When omitted via {#if countLabel}, no empty pill is drawn -> passes
 		await page.setContent(
-			`<style>.ny-head{padding:16px}.hx-pill{display:inline-flex;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #d5d0c0}</style>
+			`${SANS_FONT_STYLE}<style>.ny-head{padding:16px}.hx-pill{display:inline-flex;padding:4px 12px;border-radius:999px;background:#fff;border:1px solid #d5d0c0}</style>
 			<header class="ny-head" data-part="PageHeading"><h1>Scheduled</h1></header>`,
 			{ waitUntil: 'load' }
 		);
@@ -458,7 +461,8 @@ test('plan-driven verifyPageContent replaces old per-page hardcodes, names missi
 
 		// 4. PlanCard with <p class="ny-q">Alpha plan</p> PASSES both verifyPageContent and eye checks
 		await page.setContent(
-			`<style>.ny{padding:16px}.ny-tile{width:240px;padding:12px;border:1px solid #ccc}</style>
+			SANS_FONT_STYLE +
+				`<style>.ny{padding:16px}.ny-tile{width:240px;padding:12px;border:1px solid #ccc}</style>
 			<main data-page-slot><section class="ny" data-part="HubPlansPage"><h1>Plans</h1><article class="hx-card ny-tile"><p class="ny-q">Alpha plan</p><button>Open steps</button></article></section></main>`,
 			{ waitUntil: 'load' }
 		);
@@ -758,7 +762,7 @@ import type { HubNeedsYouAnswerPageProps } from './HubNeedsYouAnswerPage.types';
 let { question = '' }: HubNeedsYouAnswerPageProps = $props();
 </script>
 <main class="ny" data-part="HubNeedsYouAnswerPage"><p data-field="question">{question}</p></main>
-<style>.ny{padding:24px}</style>`;
+<style>.ny{padding:24px}dl{display:flex;flex-direction:column}</style>`;
 	const missingIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: missingHeadingSrc }] }), undefined, undefined, reused);
 	expect(missingIssues.some((i) => /PageHeading/i.test(i) && /exactly one/i.test(i))).toBe(true);
 
@@ -769,7 +773,7 @@ import PageHeading from '../components/PageHeading.svelte';
 let { question = '', title = '' }: HubNeedsYouAnswerPageProps = $props();
 </script>
 <main class="ny" data-part="HubNeedsYouAnswerPage"><PageHeading {title} /><p data-field="question">{question}</p></main>
-<style>.ny{padding:24px}</style>`;
+<style>.ny{padding:24px}dl{display:flex;flex-direction:column}</style>`;
 	const bundle = JSON.stringify({ files: [{ path: pagePath, content: pageWithTitleSrc }] });
 	const pop = populatedPartFixture({ uiWiring: plan }, 'HubNeedsYouAnswerPage', pagePath, 'a'.repeat(64), bundle);
 	expect((pop?.visualFixture?.props as Record<string, unknown>)?.title).toBe('Layout choice for Sam Example');
@@ -781,7 +785,7 @@ let { question = '' }: HubNeedsYouAnswerPageProps = $props();
 function formatDate(v: string) { return v; }
 </script>
 <main class="ny" data-part="HubNeedsYouAnswerPage"><p data-field="question">{question}</p></main>
-<style>.ny{padding:24px}</style>`;
+<style>.ny{padding:24px}dl{display:flex;flex-direction:column}</style>`;
 	const glueIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: glueSrc }] }), undefined, undefined, reused);
 	expect(glueIssues.some((i) => /Line \d+/i.test(i) && /formatDate/.test(i))).toBe(true);
 	expect(glueIssues.some((i) => /hand-written glue/i.test(i))).toBe(false);
@@ -960,7 +964,7 @@ let { project = {} }: { project: { id: string; name: string; createdAt: string }
 	<PageHeading title={project?.name || 'Project details'} />
 	<dl data-field="project"><dd>{project.createdAt.slice(0, 10)}</dd></dl>
 </main>
-<style>.ny{padding:24px}</style>`;
+<style>.ny{padding:24px}dl{display:flex;flex-direction:column}</style>`;
 	const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: badSrc }] }), undefined, undefined, reused);
 	expect(badIssues.some((i) => /empty/i.test(i) && /project/.test(i) && /null/i.test(i))).toBe(true);
 	expect(badIssues.some((i) => /slice\(0,\s*10\)|timeLabel|formatTime/i.test(i))).toBe(true);
@@ -974,7 +978,7 @@ let { project = null }: { project?: { id: string; name: string; createdAt: strin
 	<PageHeading title={project?.name || 'Project details'} />
 	{#if project}<dl data-field="project"><dd>{project.createdAt}</dd></dl>{/if}
 </main>
-<style>.ny{padding:24px}</style>`;
+<style>.ny{padding:24px}dl{display:flex;flex-direction:column}</style>`;
 	const rawIsoIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: rawIsoSrc }] }), undefined, undefined, reused);
 	expect(rawIsoIssues.some((i) => /createdAt/.test(i) && /timeLabel|formatTime/i.test(i))).toBe(true);
 
@@ -988,7 +992,7 @@ let { project = null }: { project?: { id: string; name: string; createdAt: strin
 	<PageHeading title={project?.name || 'Project details'} />
 	{#if project}<dl data-field="project"><dd>{timeLabel(project.createdAt)}</dd></dl>{/if}
 </main>
-<style>.ny{padding:24px}</style>`;
+<style>.ny{padding:24px}dl{display:flex;flex-direction:column}</style>`;
 	const cleanIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: cleanSrc }] }), undefined, undefined, reused);
 	expect(cleanIssues).toEqual([]);
 

@@ -218,6 +218,36 @@ describe('UI visual/eye-review repair loop', () => {
 		expect(res.rounds.every((r) => r.kind === 'transport-retry')).toBe(true);
 	});
 
+	test('ReferenceError / TDZ classification decides by origin: harness/tester frame -> transport-retry, generated page or unknown -> visual-repair', async () => {
+		const { classifyVisualRepairFailure } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		// Harness/tester origin -> transport-retry (never recode)
+		expect(
+			classifyVisualRepairFailure(
+				"ReferenceError: Cannot access 'partTesterProof' before initialization at factoryRunUiPartTester.ts:42"
+			).kind
+		).toBe('transport-retry');
+		expect(
+			classifyVisualRepairFailure(
+				'ReferenceError: helper is not defined at src/commands/development-tooling/factory-command/factoryRunUiRender.ts:18'
+			).kind
+		).toBe('transport-retry');
+		// Generated page origin -> visual-repair (Ember repairs it)
+		expect(
+			classifyVisualRepairFailure(
+				'pageerror@1440: ReferenceError: tasks is not defined in packages/reports/src/built/pages/HubTasksPage.svelte'
+			).kind
+		).toBe('visual-repair');
+		expect(
+			classifyVisualRepairFailure(
+				"Cannot access 'sortedItems' before initialization in src/pages/ProjectPages.svelte"
+			).kind
+		).toBe('visual-repair');
+		// Unknown origin -> visual-repair (Ember repairs it)
+		expect(classifyVisualRepairFailure('ReferenceError: foo is not defined').kind).toBe('visual-repair');
+	});
+
 	test('Visual fixture prop type mismatch on a PAGE is a page fault (visual-repair), while on a child card it stays transport-retry', async () => {
 		const { classifyVisualRepairFailure } = await import(
 			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'

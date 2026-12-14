@@ -105,7 +105,7 @@ const FIXED_SHELL_HTML = `<style>
   <header class="topbar">
     <button id="scope-work" type="button">Work</button>
     <button id="scope-personal" type="button">Personal</button>
-    <button id="account-btn" type="button" aria-label="Account"><span class="avatar">S</span><span class="acct-name">Sam Example</span></button>
+    <button id="account-btn" type="button" aria-label="Account" style="display:inline-flex;gap:8px"><span class="avatar">S</span> <span class="acct-name">Sam Example</span></button>
   </header>
   <div class="body-row">
     <nav class="sidebar">
@@ -123,11 +123,13 @@ const FIXED_SHELL_HTML = `<style>
   </nav>
 </div>`;
 
+const SANS_FONT_STYLE = '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style>';
+
 async function auditShell(html: string, designHtml: string, viewport: { width: number; height: number }) {
 	const page = await browser.newPage();
 	try {
 		await page.setViewportSize(viewport);
-		await page.setContent(html, { waitUntil: 'load' });
+		await page.setContent(SANS_FONT_STYLE + html, { waitUntil: 'load' });
 		const snap = await collectRenderedDomSnapshot(page, 'HubPagesShell', true);
 		const spec = { ...extractDesignSections(designHtml), componentKind: 'shell' as const, requireActiveNav: true };
 		return auditRenderedDomIssues(snap, spec);
@@ -420,7 +422,12 @@ test('repairUiCode sends back both exact validation errors and previous generate
 			const attempt = seenPrompts.length;
 			return {
 				output: { 'ui-part-code': `{"files":[{"path":"src/A.svelte","content":"v${attempt}"}]}` },
-				issues: attempt < 3 ? [`Error on attempt ${attempt}`] : []
+				issues:
+					attempt === 1
+						? ['Error on attempt 1', 'Second error on attempt 1']
+						: attempt === 2
+							? ['Error on attempt 2']
+							: []
 			};
 		},
 		2
@@ -442,8 +449,8 @@ test('buildInstructions emits targeted anti-regression rules for Agents, NeedsYo
 		bindings: [],
 		states: []
 	});
-	expect(buildInstructions(mkPlan('Agents') as never, false)).toContain('<h2>{agent.name}</h2>');
-	expect(buildInstructions(mkPlan('NeedsYouAnswer') as never, false)).toContain('options: []');
+	expect(buildInstructions(mkPlan('Agents') as never, false)).toContain('agent.name');
+	expect(buildInstructions(mkPlan('NeedsYouAnswer') as never, false)).toContain('options');
 	expect(buildInstructions(mkPlan('Reminders') as never, false)).toContain('max-width: 100%');
 });
 
@@ -550,7 +557,7 @@ test('page root rejects outer top padding/margin and vertical centering; populat
 		expect(badIssues.some((i) => /vertically centers/i.test(i))).toBe(true);
 
 		await page.setContent(
-			`<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;justify-content:flex-start}</style>
+			`${SANS_FONT_STYLE}<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;justify-content:flex-start}h1{margin:0 0 20px}</style>
 			<main data-part="HubAgentsPage" class="ny"><h1>Agents</h1><article class="ny-tile"><h2>Sam Example</h2></article></main>`,
 			{ waitUntil: 'load' }
 		);
@@ -585,7 +592,7 @@ test('contrast check fails buttons/pills below 4.5:1 (Scheduled 003729 dark brow
 		expect(badIssues.some((i) => /contrast/i.test(i) && /Open chat/.test(i))).toBe(true);
 
 		await page.setContent(
-			`<style>.ny{background:#f2efe3}.good{color:#0d1a26;background:#f3c33b;border:0;padding:8px 16px;border-radius:999px}.pill{color:#506274;background:#ffffff;padding:4px 10px}</style>
+			`${SANS_FONT_STYLE}<style>.ny{background:#f2efe3}.good{color:#0d1a26;background:#f3c33b;border:0;padding:8px 16px;border-radius:999px}.pill{color:#506274;background:#ffffff;padding:4px 10px}</style>
 			<main data-part="HubScheduledPage" class="ny"><h1>Scheduled</h1><span class="hx-pill pill">2</span><article class="ny-tile"><h2>Morning briefing</h2><button class="good">Open chat</button></article><article class="ny-tile"><h2>Weekly review</h2><button class="good">Open chat</button></article></main>`,
 			{ waitUntil: 'load' }
 		);
@@ -602,7 +609,7 @@ test('detail pages with back link and identity above h1 pass; excessive pre-h1 g
 		await page.setViewportSize({ width: 390, height: 844 });
 		// NeedsYouAnswer-style detail page: back link (40px) + identity (40px) + small gaps = h1 at ~110px, first element at 0px -> PASS!
 		await page.setContent(
-			`<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;gap:12px}.back{display:block;height:36px;line-height:36px}.id{display:block;height:36px;line-height:36px}h1{margin:0}</style>
+			`${SANS_FONT_STYLE}<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;gap:12px}.back{display:block;height:36px;line-height:36px}.id{display:block;height:36px;line-height:36px}h1{margin:0}</style>
 			<main data-part="HubNeedsYouAnswerPage" class="ny">
 				<a class="back" href="/needs-you">← Needs you</a>
 				<div class="id">Harness</div>

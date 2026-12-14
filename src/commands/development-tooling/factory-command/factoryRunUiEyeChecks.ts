@@ -1048,12 +1048,19 @@ export async function collectRenderedDomSnapshot(
 				const br = el.getBoundingClientRect();
 				if (br.width <= 0 || br.height <= 0 || br.width > 260) continue;
 				const cs = getComputedStyle(el);
+				const isSrOnly =
+					br.width <= 2 &&
+					br.height <= 2 &&
+					cs.position === 'absolute' &&
+					cs.overflow === 'hidden';
+				if (isSrOnly) continue;
 				const rawRadius = cs.borderTopLeftRadius || '';
 				const radiusPx = parseFloat(rawRadius) || 0;
 				const isCircleOrPill =
-					rawRadius.includes('%')
+					radiusPx > 0 &&
+					(rawRadius.includes('%')
 						? radiusPx >= 49
-						: radiusPx >= 999 || (br.width <= 80 && br.height <= 80 && radiusPx >= Math.min(br.width, br.height) / 2 - 1);
+						: radiusPx >= 999 || (br.width <= 80 && br.height <= 80 && radiusPx >= Math.min(br.width, br.height) / 2 - 1));
 				if (!isCircleOrPill) continue;
 				const rects = paintedGlyphRects(el);
 				if (!rects.length) continue;
