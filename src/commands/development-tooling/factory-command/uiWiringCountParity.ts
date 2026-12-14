@@ -136,7 +136,24 @@ export function collectWiringConsistencyIssues(plan: PlanShape): string[] {
 			}
 		}
 	}
+	checkActionButtonFixtureAriaLabel(plan, issues);
 	return issues;
+}
+
+function checkActionButtonFixtureAriaLabel(plan: PlanShape, issues: string[]): void {
+	for (const st of plan.states ?? []) {
+		if (!st || st.notApplicable || !st.fixtureProps || typeof st.fixtureProps !== 'object') continue;
+		for (const [compPath, props] of Object.entries(st.fixtureProps as Record<string, unknown>)) {
+			if (!/\/ActionButton\.svelte$/.test(compPath) || !props || typeof props !== 'object') continue;
+			const rec = props as Record<string, unknown>;
+			if (typeof rec.label === 'string' && rec.label.trim() && !/\p{L}/u.test(rec.label)) {
+				const aria = typeof rec.ariaLabel === 'string' ? rec.ariaLabel.trim() : '';
+				if (!aria || !/\p{L}/u.test(aria)) {
+					issues.push(`State "${st.name}" sets ActionButton label "${rec.label}" without letters and is missing a readable ariaLabel`);
+				}
+			}
+		}
+	}
 }
 
 /** Verify that states or fixture titles naming an item count ("3 tiles", "7-day", "3 options") actually supply that many items in fixtureProps, and refuse builder-note jargon in visible sample strings. */

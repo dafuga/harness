@@ -15,6 +15,8 @@ import {
 	checkChatSharedParts,
 	checkNoFixedAgentInChat
 } from '../src/commands/development-tooling/factory-command/uiWiringChatSharedParts';
+import { collectWiringConsistencyIssues } from '../src/commands/development-tooling/factory-command/uiWiringCountParity';
+import type { PlanShape } from '../src/commands/development-tooling/factory-command/uiWiringPinPreflight.types';
 
 const CARD_PATH = 'packages/reports/src/built/components/DraftReplyCard.svelte';
 const ACTION_BTN_PATH = 'packages/reports/src/built/components/ActionButton.svelte';
@@ -219,5 +221,31 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 		<div class="ub-bar"><span>{message}</span><button type="button" onclick={onUndo}>Undo</button></div>`;
 		const badUndoRes = checkChatSharedParts('packages/reports/src/built/components/UndoBar.svelte', badUndoBar);
 		expect(badUndoRes.issues.some((i) => /ActionButton/.test(i))).toBe(true);
+	});
+
+	it('requires ariaLabel on ActionButton when label has no letters (source check and pin preflight)', () => {
+		const plan = { components: ['packages/reports/src/built/components/AgentChat.svelte', ACTION_BTN_PATH] };
+		const missingAria = `<script lang="ts">import ActionButton from './ActionButton.svelte'; let { close = () => {} } = $props();</script>
+		<ActionButton label="×" onclick={close} />`;
+		const badSrc = checkChatSharedParts('packages/reports/src/built/components/AgentChat.svelte', missingAria, plan);
+		expect(badSrc.issues.some((i) => /ariaLabel/i.test(i))).toBe(true);
+
+		const withAria = `<script lang="ts">import ActionButton from './ActionButton.svelte'; let { close = () => {} } = $props();</script>
+		<ActionButton label="×" ariaLabel="Close chat" onclick={close} />`;
+		expect(checkChatSharedParts('packages/reports/src/built/components/AgentChat.svelte', withAria, plan).issues).toEqual([]);
+
+		const badPlan = {
+			target: 'ActionButton',
+			bindings: [],
+			states: [{ name: 'icon', fixtureProps: { 'packages/reports/src/built/components/ActionButton.svelte': { label: '‹', ariaLabel: null } } }]
+		} as unknown as PlanShape;
+		expect(collectWiringConsistencyIssues(badPlan).some((i) => /ariaLabel/i.test(i))).toBe(true);
+
+		const goodPlan = {
+			target: 'ActionButton',
+			bindings: [],
+			states: [{ name: 'icon', fixtureProps: { 'packages/reports/src/built/components/ActionButton.svelte': { label: '‹', ariaLabel: 'Back' } } }]
+		} as unknown as PlanShape;
+		expect(collectWiringConsistencyIssues(goodPlan)).toEqual([]);
 	});
 });

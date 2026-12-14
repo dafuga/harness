@@ -40,9 +40,9 @@ function handleKey(event: KeyboardEvent) { if (event.key === 'Escape') close?.()
 {:else}
   <section class="ac-shell" data-part="AgentChat" data-field="view" data-view={view} onkeydown={handleKey}>
     <header class="ac-head" data-field="activeAgent">
-      <ActionButton label="‹" variant="secondary" onclick={openChatsList} />
+      <ActionButton label="‹" variant="secondary" ariaLabel="Back" onclick={openChatsList} />
       <h2 class="ac-title">{activeAgent ? activeAgent.name : 'Chats'}</h2>
-      <ActionButton label="×" variant="secondary" onclick={close} />
+      <ActionButton label="×" variant="secondary" ariaLabel="Close chat" onclick={close} />
     </header>
     {#if locked}
       <div class="ac-privacy-lock" data-field="locked">

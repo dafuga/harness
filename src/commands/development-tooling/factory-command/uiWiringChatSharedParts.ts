@@ -117,6 +117,19 @@ function collectDemandedBlocks(
 	return demanded.length ? demanded : [];
 }
 
+function checkActionButtonAriaLabel(node: Record<string, unknown>, filePath: string, findings: string[]): void {
+	if (node.name !== 'ActionButton') return;
+	const attrs = (node.attributes as AST.Attribute[] | undefined) ?? [];
+	const label = attrLiteral(node as unknown as AST.RegularElement, 'label').trim();
+	if (!label || /\p{L}/u.test(label)) return;
+	const ariaAttr = attrs.find((a) => a.type === 'Attribute' && a.name === 'ariaLabel');
+	const hasDynamicAria = Boolean(ariaAttr && !Array.isArray(ariaAttr.value) && ariaAttr.value !== true);
+	const ariaLit = attrLiteral(node as unknown as AST.RegularElement, 'ariaLabel').trim();
+	if (!hasDynamicAria && !/\p{L}/u.test(ariaLit)) {
+		findings.push(`${filePath} — Shared parts violation: <ActionButton label="${label}"> has no letters and requires a readable ariaLabel (e.g. ariaLabel="Close chat")`);
+	}
+}
+
 /**
  * AST-only check enforcing shared building blocks on chat cards AND composite building blocks.
  * Only ActionButton (the button wrapper) is exempt from button checks and only StatusPill (the pill wrapper) is exempt from pill checks.
@@ -159,6 +172,7 @@ export function checkChatSharedParts(
 			if (!allowButtons && FORBIDDEN_BUTTON_ATOMS.has(node.name)) {
 				findings.push(`${filePath} — Shared parts violation: direct <${node.name}> is forbidden in ${componentName}; use <ActionButton>`);
 			}
+			checkActionButtonAriaLabel(node, filePath, findings);
 			return;
 		}
 		if (node.type !== 'RegularElement') return;

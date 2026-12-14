@@ -24,6 +24,7 @@ export function chatBlockDefaultBindings(name: ChatBlockName): BindingLike[] {
 		loc(c, 'field', 'button.ab-btn[data-busy]', 'Busy label while in flight', 'busyLabel', 'btn-busy'),
 		loc(c, 'field', 'p.ab-reason', 'Disabled reason text', 'disabledReason', 'btn-reason'),
 		loc(c, 'field', 'a.ab-btn--link', 'Optional external href (via linkSegments)', 'href', 'btn-href'),
+		loc(c, 'field', 'button.ab-btn[aria-label]', 'Accessible name (required when label has no letters, e.g. "Back", "Close chat")', 'ariaLabel', 'btn-aria-label'),
 		loc(c, 'action', 'button.ab-btn', 'Click handler', 'onClick', 'btn-click')
 	];
 	if (name === 'StatusPill') return [
@@ -106,12 +107,13 @@ export function chatBlockStates(name: ChatBlockName): StateLike[] {
 		{ name: 'pending approval', notApplicable: 'Approval flows are owned by parent cards.' }
 	];
 	if (name === 'ActionButton') return [
-		{ name: 'populated', when: 'Primary action button ready (44px high on phone)', shows: 'Gold primary button using HtmlButton', fixtureProps: fp(name, { label: 'Send', variant: 'primary', busyLabel: null, disabledReason: null, href: null }) },
-		{ name: 'secondary', when: 'Secondary button variant', shows: 'Quiet raised secondary button', fixtureProps: fp(name, { label: 'Edit', variant: 'secondary', busyLabel: null, disabledReason: null, href: null }) },
-		{ name: 'destructive', when: 'Destructive button variant', shows: 'Soft red destructive button', fixtureProps: fp(name, { label: 'Discard', variant: 'destructive', busyLabel: null, disabledReason: null, href: null }) },
-		{ name: 'busy', when: 'Action in flight with busyLabel', shows: 'Disabled button showing "Sending…"', fixtureProps: fp(name, { label: 'Send', variant: 'primary', busyLabel: 'Sending…', disabledReason: null, href: null }) },
-		{ name: 'disabledReason', when: 'Disabled with visible plain reason', shows: 'Disabled button plus reason "Connect Gmail on your Mac to send."', fixtureProps: fp(name, { label: 'Send', variant: 'primary', busyLabel: null, disabledReason: 'Connect Gmail on your Mac to send.', href: null }) },
-		{ name: 'linkForm', when: 'Optional external link form (Open in Gmail)', shows: 'Link opening in new tab via linkSegments', fixtureProps: fp(name, { label: 'Open in Gmail', variant: 'link', busyLabel: null, disabledReason: null, href: 'https://example.com/mail/1' }) },
+		{ name: 'populated', when: 'Primary action button ready (44px high on phone)', shows: 'Gold primary button using HtmlButton', fixtureProps: fp(name, { label: 'Send', variant: 'primary', busyLabel: null, disabledReason: null, href: null, ariaLabel: null }) },
+		{ name: 'secondary', when: 'Secondary button variant', shows: 'Quiet raised secondary button', fixtureProps: fp(name, { label: 'Edit', variant: 'secondary', busyLabel: null, disabledReason: null, href: null, ariaLabel: null }) },
+		{ name: 'destructive', when: 'Destructive button variant', shows: 'Soft red destructive button', fixtureProps: fp(name, { label: 'Discard', variant: 'destructive', busyLabel: null, disabledReason: null, href: null, ariaLabel: null }) },
+		{ name: 'busy', when: 'Action in flight with busyLabel', shows: 'Disabled button showing "Sending…"', fixtureProps: fp(name, { label: 'Send', variant: 'primary', busyLabel: 'Sending…', disabledReason: null, href: null, ariaLabel: null }) },
+		{ name: 'disabledReason', when: 'Disabled with visible plain reason', shows: 'Disabled button plus reason "Connect Gmail on your Mac to send."', fixtureProps: fp(name, { label: 'Send', variant: 'primary', busyLabel: null, disabledReason: 'Connect Gmail on your Mac to send.', href: null, ariaLabel: null }) },
+		{ name: 'linkForm', when: 'Optional external link form (Open in Gmail)', shows: 'Link opening in new tab via linkSegments', fixtureProps: fp(name, { label: 'Open in Gmail', variant: 'link', busyLabel: null, disabledReason: null, href: 'https://example.com/mail/1', ariaLabel: null }) },
+		{ name: 'iconLabel', when: 'Symbol-only label ("×") with readable accessible name', shows: 'Secondary button displaying "×" with aria-label="Close chat"', fixtureProps: fp(name, { label: '×', variant: 'secondary', busyLabel: null, disabledReason: null, href: null, ariaLabel: 'Close chat' }) },
 		...na
 	];
 	if (name === 'StatusPill') return [
