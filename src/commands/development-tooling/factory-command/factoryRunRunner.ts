@@ -38,6 +38,10 @@ import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
 import { isVisualRepairTriggerStep, runUiVisualRepairLoop } from './factoryRunUiRepairLoop';
+import {
+	clearPendingTrackerUnavailable,
+	consumePendingTrackerUnavailable
+} from './factoryRunTrackerRetry';
 
 /**
  * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
@@ -179,6 +183,7 @@ async function runFlowStep(
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
+	clearPendingTrackerUnavailable();
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -202,6 +207,10 @@ async function runFlowStep(
 		input: stepInput,
 		sleep: ctx.sleep
 	});
+	const trackerDown = consumePendingTrackerUnavailable();
+	if (trackerDown && result.receipt.status === 'failed') {
+		result.receipt = { ...result.receipt, error: trackerDown.message };
+	}
 	await finishFactoryCalls(calls, step, stepInput, result);
 	checkGateExit(cfg.spec.name, step, result);
 	ctx.receipts.push(result.receipt);

@@ -16,6 +16,7 @@ import {
 } from './factoryRunAdapterRegistry';
 import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
+import { runTrackerCommandWithRetry } from './factoryRunTrackerRetry';
 
 export { isOutsideActionWired, unwiredOutsideActions };
 
@@ -69,21 +70,23 @@ function trackerItem(request: Record<string, unknown>) {
 	return String(request.item ?? request.id ?? request.trackerItem ?? '');
 }
 
-function trackerAction(root: string, action: string, request: Record<string, unknown>) {
+async function trackerAction(root: string, action: string, request: Record<string, unknown>) {
 	const item = trackerItem(request);
 	if (!item) throw coded('E_NO_TRACKER_ITEM', `tracker:${action} needs an item`);
-	if (action === 'read-approval') return { content: run('tracker', ['review', item], root) };
+	if (action === 'read-approval')
+		return { content: await runTrackerCommandWithRetry(['review', item], root) };
 	if (action === 'request-review') {
 		if (!request.body) throw coded('E_BAD_ACTION_REQUEST', 'Review needs a question');
-		run('tracker', ['alert', item, String(request.body)], root);
+		await runTrackerCommandWithRetry(['alert', item, String(request.body)], root);
 		return { ok: true, item };
 	}
-	if (TRACKER_READ_ACTIONS.has(action)) return { content: run('tracker', ['show', item], root) };
+	if (TRACKER_READ_ACTIONS.has(action))
+		return { content: await runTrackerCommandWithRetry(['show', item], root) };
 	if (!TRACKER_WRITE_ACTIONS.has(action)) {
 		throw coded('E_ACTION_NOT_WIRED', `tracker:${action} has no live adapter`);
 	}
 	const text = String(request.body ?? request.text ?? JSON.stringify(request));
-	run('tracker', ['note', item, text], root);
+	await runTrackerCommandWithRetry(['note', item, text], root);
 	return { ok: true, item };
 }
 

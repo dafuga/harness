@@ -16,6 +16,7 @@ import {
 } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
+import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import {
 	isUiPartTransportRecord,
 	requireUiPartTransport,
@@ -85,6 +86,8 @@ export function createTrackerUiPartRunner(
 		command?: UiPartCommand;
 		cwd?: string;
 		env?: Record<string, string | undefined>;
+		retryDelaysMs?: readonly number[];
+		sleep?: (ms: number) => Promise<void>;
 	} = {}
 ) {
 	const bounded = new BoundedCommandAdapter();
@@ -93,12 +96,16 @@ export function createTrackerUiPartRunner(
 	const runner: UiPartTransportRunner = async (argv) => {
 		checkArgv(argv);
 		const runId = requireTrackerRunId(options.env ?? process.env);
-		const result = await command('tracker', argv.slice(1), {
-			cwd: options.cwd ?? process.cwd(),
-			timeoutMs: 600_000,
-			maxBuffer: 8 * 1024 * 1024,
-			env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
-		});
+		const result = await runTrackerHostWorkWithRetry(
+			() =>
+				command('tracker', argv.slice(1), {
+					cwd: options.cwd ?? process.cwd(),
+					timeoutMs: 600_000,
+					maxBuffer: 8 * 1024 * 1024,
+					env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
+				}),
+			{ delaysMs: options.retryDelaysMs, sleep: options.sleep }
+		);
 		return {
 			exitCode: result.code,
 			stdout: result.stdout.toString('utf8'),
