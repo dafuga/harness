@@ -1,68 +1,61 @@
-export interface V7PlanActionBinding {
-	prop: string;
-	label?: string;
-	route?: string;
-	apiRequest?: string;
-	factory: string;
-	step: string;
-}
+import type {
+	V7ActionKind,
+	V7ClassifiedAction,
+	V7PageActionPlan,
+	V7PlanActionBinding
+} from './v7PreviewActions.types';
 
-export type V7ActionKind = 'route' | 'filter' | 'local-toggle' | 'operation' | 'disabled';
-
-export interface V7ClassifiedAction {
-	prop: string;
-	label: string;
-	factory: string;
-	step: string;
-	kind: V7ActionKind;
-	route?: string;
-	method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-	path?: string;
-	filterKey?: string;
-	filterValue?: string;
-	disabledReason?: string;
-}
-
-export interface V7PageActionPlan {
-	routes: V7ClassifiedAction[];
-	filters: V7ClassifiedAction[];
-	localToggles: V7ClassifiedAction[];
-	operations: V7ClassifiedAction[];
-	disabled: Array<{ prop: string; reason: string }>;
-}
+export type { V7ActionKind, V7ClassifiedAction, V7PageActionPlan, V7PlanActionBinding };
 
 const HTTP_WRITE_RE = /^(POST|PUT|PATCH|DELETE)\s+(\/\S+)$/i;
+
+const KNOWN_FACTORY_PATHS: Record<string, string> = {
+	SignOut: '/api/auth/logout',
+	OpenAgentChat: '/api/hub-home/chat',
+	OpenTaskChat: '/api/tasks/:id/chat',
+	SubmitAnswer: '/api/hub-home/chat'
+};
+
+const DISABLED_LOCAL_REASONS: Record<string, string> = {
+	'open-native': 'Approve on iPhone with Face ID (not available in web preview)',
+	chiefOfStaff: 'Chief of Staff chat is not available in preview'
+};
+
+function classifyLocalAction(
+	binding: V7PlanActionBinding,
+	base: Pick<V7ClassifiedAction, 'prop' | 'label' | 'factory' | 'step'>
+): V7ClassifiedAction | undefined {
+	const propLower = binding.prop.toLowerCase();
+	if (
+		(binding.factory === 'ReadScheduled' || binding.factory === 'ui-local') &&
+		['all', 'tracker', 'claude'].includes(propLower)
+	) {
+		return { ...base, kind: 'filter', filterKey: 'source', filterValue: propLower };
+	}
+	if (binding.factory !== 'ui-local') return undefined;
+	if (binding.step === 'filter-requests' || ['pending', 'history'].includes(propLower)) {
+		return { ...base, kind: 'filter', filterKey: 'status', filterValue: propLower };
+	}
+	if (
+		binding.step === 'toggle-steps' ||
+		binding.step === 'select-tab' ||
+		/filter|toggle|select|tab/i.test(binding.step)
+	) {
+		return { ...base, kind: 'local-toggle' };
+	}
+	if (DISABLED_LOCAL_REASONS[binding.step]) {
+		return { ...base, kind: 'disabled', disabledReason: DISABLED_LOCAL_REASONS[binding.step] };
+	}
+	return undefined;
+}
 
 export function classifyV7Action(binding: V7PlanActionBinding): V7ClassifiedAction {
 	const label = binding.label?.trim() || binding.prop;
 	const base = { prop: binding.prop, label, factory: binding.factory, step: binding.step };
+	if (binding.route) return { ...base, kind: 'route', route: binding.route };
 
-	if (binding.route) {
-		return { ...base, kind: 'route', route: binding.route };
-	}
-
-	if (
-		(binding.factory === 'ReadScheduled' || binding.factory === 'ui-local') &&
-		['all', 'tracker', 'claude'].includes(binding.prop.toLowerCase())
-	) {
-		return { ...base, kind: 'filter', filterKey: 'source', filterValue: binding.prop.toLowerCase() };
-	}
-
-	if (
-		binding.factory === 'ui-local' &&
-		(binding.step === 'filter-requests' || ['pending', 'history'].includes(binding.prop.toLowerCase()))
-	) {
-		return { ...base, kind: 'filter', filterKey: 'status', filterValue: binding.prop.toLowerCase() };
-	}
-
-	if (
-		binding.factory === 'ui-local' &&
-		(binding.step === 'toggle-steps' ||
-			binding.step === 'select-tab' ||
-			/filter|toggle|select|tab/i.test(binding.step))
-	) {
-		return { ...base, kind: 'local-toggle' };
-	}
+	const local = classifyLocalAction(binding, base);
+	if (local) return local;
 
 	const writeMatch = HTTP_WRITE_RE.exec(binding.apiRequest?.trim() ?? '');
 	if (writeMatch) {
@@ -73,44 +66,10 @@ export function classifyV7Action(binding: V7PlanActionBinding): V7ClassifiedActi
 			path: writeMatch[2]
 		};
 	}
-
-	if (binding.factory === 'SignOut') {
-		return { ...base, kind: 'operation', method: 'POST', path: '/api/auth/logout' };
+	if (KNOWN_FACTORY_PATHS[binding.factory]) {
+		return { ...base, kind: 'operation', method: 'POST', path: KNOWN_FACTORY_PATHS[binding.factory] };
 	}
-
-	if (binding.factory === 'OpenAgentChat') {
-		return { ...base, kind: 'operation', method: 'POST', path: '/api/hub-home/chat' };
-	}
-
-	if (binding.factory === 'OpenTaskChat') {
-		return { ...base, kind: 'operation', method: 'POST', path: '/api/tasks/:id/chat' };
-	}
-
-	if (binding.factory === 'SubmitAnswer') {
-		return { ...base, kind: 'operation', method: 'POST', path: '/api/hub-home/chat' };
-	}
-
-	if (binding.factory === 'ui-local' && binding.step === 'open-native') {
-		return {
-			...base,
-			kind: 'disabled',
-			disabledReason: 'Approve on iPhone with Face ID (not available in web preview)'
-		};
-	}
-
-	if (binding.factory === 'ui-local' && binding.step === 'chiefOfStaff') {
-		return {
-			...base,
-			kind: 'disabled',
-			disabledReason: 'Chief of Staff chat is not available in preview'
-		};
-	}
-
-	return {
-		...base,
-		kind: 'disabled',
-		disabledReason: `${label} is not available in preview yet`
-	};
+	return { ...base, kind: 'disabled', disabledReason: `${label} is not available in preview yet` };
 }
 
 export function buildV7PageActionPlan(bindings: readonly V7PlanActionBinding[]): V7PageActionPlan {

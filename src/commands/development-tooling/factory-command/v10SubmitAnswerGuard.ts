@@ -1,33 +1,18 @@
-export type HighImpactKind = 'deploy' | 'money' | 'secret';
+import type {
+	HighImpactKind,
+	PreviewSubmitAnswerAsk,
+	PreviewSubmitAnswerRequest,
+	PreviewSubmitAnswerResult,
+	SubmitAnswerFetch
+} from './v10SubmitAnswerGuard.types';
 
-export interface PreviewSubmitAnswerAsk {
-	itemId: string;
-	agentId: string;
-	question: string;
-	status?: string;
-	confirmKind?: HighImpactKind | 'none' | null;
-}
-
-export interface PreviewSubmitAnswerRequest {
-	ask: PreviewSubmitAnswerAsk;
-	option: number;
-	label: string;
-	confirmed?: boolean;
-}
-
-export interface PreviewSubmitAnswerResult {
-	ok: boolean;
-	sent: boolean;
-	mode: 'live' | 'sample';
-	code?: 'ALREADY_ANSWERED' | 'DUPLICATE_IN_FLIGHT' | 'CONFIRM_REQUIRED' | 'HTTP_ERROR';
-	status?: number;
-	payload?: Record<string, unknown>;
-}
-
-export type SubmitAnswerFetch = (
-	path: string,
-	init: { method: 'POST'; credentials: 'include'; headers: Record<string, string>; body: string }
-) => Promise<{ ok: boolean; status: number }>;
+export type {
+	HighImpactKind,
+	PreviewSubmitAnswerAsk,
+	PreviewSubmitAnswerRequest,
+	PreviewSubmitAnswerResult,
+	SubmitAnswerFetch
+};
 
 const HIGH_IMPACT_KINDS = new Set<string>(['deploy', 'money', 'secret']);
 

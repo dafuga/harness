@@ -17,21 +17,19 @@ const FEEDBACK_STEP = 'submit-feedback';
 const FEEDBACK_FACTORY_DEF = 'designs/factories/SubmitFeedback/factory.json';
 const tsMarker = '// @harness-generated feedback-api-v1';
 
-export type FeedbackApiAssemblyStatus = 'ready' | 'client-ready-server-missing' | 'blocked';
-export type FeedbackServerStatus = 'valid' | 'missing' | 'invalid';
+import type {
+	FeedbackApiAssembly,
+	FeedbackApiAssemblyStatus,
+	FeedbackServerStatus,
+	FeedbackServerValidation
+} from './feedbackApiAssembly.types';
 
-export interface FeedbackServerValidation {
-	status: FeedbackServerStatus;
-	issues: string[];
-}
-
-export interface FeedbackApiAssembly {
-	status: FeedbackApiAssemblyStatus;
-	serverStatus: FeedbackServerStatus;
-	files: string[];
-	reason?: string;
-	serverIssues?: string[];
-}
+export type {
+	FeedbackApiAssembly,
+	FeedbackApiAssemblyStatus,
+	FeedbackServerStatus,
+	FeedbackServerValidation
+};
 
 export function isFeedbackApiFactory(name: string): boolean {
 	return name === FEEDBACK_FACTORY;

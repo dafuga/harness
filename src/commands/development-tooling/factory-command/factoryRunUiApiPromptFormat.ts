@@ -1,17 +1,13 @@
-import type { readUiTargetApis } from './factoryRunUiTargetApis';
+import type {
+	MethodPath,
+	TargetApi,
+	TargetRow,
+	TargetSectionContext,
+	WiringBinding
+} from './factoryRunUiApiPromptFormat.types';
 import { pageRoot } from './factoryUiPageSlot';
 
-type TargetApi = ReturnType<typeof readUiTargetApis>[number];
-
-export type MethodPath = { method: string; path: string };
-export type WiringBinding = { component: string; kind?: string; prop?: string; apiRequest?: string };
-export type TargetRow = { part: string; path: string; componentName: string };
-export type TargetSectionContext = {
-	planName?: string;
-	bindings: WiringBinding[];
-	pinnedEndpoints: MethodPath[];
-	commit: string;
-};
+export type { MethodPath, TargetRow, TargetSectionContext, WiringBinding };
 
 function formatPropsLines(
 	api: TargetApi | undefined,
