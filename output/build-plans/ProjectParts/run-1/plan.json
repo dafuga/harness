@@ -3850,37 +3850,73 @@
                   "id": "page-home",
                   "title": "Home",
                   "kind": "page",
-                  "category": "pages"
+                  "category": "pages",
+                  "preview": {
+                    "scenario": "populated",
+                    "state": "populated",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/sample-page-thumb.webp",
+                    "fullUrl": "/part-previews/sample-page-full.webp"
+                  }
                 },
                 {
                   "id": "page-tasks",
                   "title": "Tasks",
                   "kind": "page",
-                  "category": "pages"
+                  "category": "pages",
+                  "preview": {
+                    "scenario": "populated",
+                    "state": "populated",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/sample-page-thumb.webp",
+                    "fullUrl": "/part-previews/sample-page-full.webp"
+                  }
                 },
                 {
                   "id": "comp-card",
                   "title": "Card",
                   "kind": "component",
-                  "category": "components"
+                  "category": "components",
+                  "preview": {
+                    "scenario": "populated",
+                    "state": "populated",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/sample-card-thumb.webp",
+                    "fullUrl": "/part-previews/sample-card-full.webp"
+                  }
                 },
                 {
                   "id": "comp-pill",
                   "title": "Pill",
                   "kind": "component",
-                  "category": "components"
+                  "category": "components",
+                  "preview": {
+                    "scenario": "populated",
+                    "state": "populated",
+                    "viewport": "desktop",
+                    "thumbUrl": "/part-previews/sample-card-thumb.webp",
+                    "fullUrl": "/part-previews/sample-card-full.webp"
+                  }
                 },
                 {
                   "id": "fac-read-tasks",
                   "title": "ReadTasks",
                   "kind": "factory",
-                  "category": "factories"
+                  "category": "factories",
+                  "preview": {
+                    "scenario": "plan-sheet",
+                    "state": "plan-sheet",
+                    "viewport": "sheet",
+                    "thumbUrl": "/part-previews/sample-factory-thumb.webp",
+                    "fullUrl": "/part-previews/sample-factory-full.webp"
+                  }
                 },
                 {
                   "id": "fac-read-plans",
                   "title": "ReadPlans",
                   "kind": "factory",
-                  "category": "factories"
+                  "category": "factories",
+                  "preview": null
                 }
               ]
             }
@@ -4032,6 +4068,12 @@
             "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "overview.projectName",
             "emptyText": "Project"
+          },
+          {
+            "selector": "main article.tile .tile-preview, main .tile-preview",
+            "kind": "preview",
+            "label": "Tile preview thumbUrl (sample-page/card/factory; null = No screenshot yet)",
+            "source": "overview.changedParts[0].preview.thumbUrl"
           }
         ]
       }
