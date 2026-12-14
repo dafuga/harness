@@ -1087,6 +1087,30 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 	if (existsSync(planPath)) {
 		const planDoc = JSON.parse(readFileSync(planPath, 'utf8')) as Record<string, unknown>;
 		planDoc.uiWiring = plan;
+		if ((!Array.isArray(planDoc.parts) || planDoc.parts.length === 0) && plan.target) {
+			planDoc.parts = [plan.target];
+		}
+		if ((!Array.isArray(planDoc.sections) || planDoc.sections.length === 0) && plan.target) {
+			const compPath =
+				plan.bindings.find((b) => b.component.endsWith(`/${plan.target}.svelte`))?.component ??
+				plan.bindings[0]?.component ??
+				`packages/reports/src/built/components/${plan.target}.svelte`;
+			const owned = plan.bindings.filter((b) => b.component === compPath);
+			const lines = [
+				plan.target,
+				...owned.map((b) => `${b.prop} -> ${b.factory}.${b.step}`),
+				`States: ${plan.states.map((s) => s.name).join(', ')}`
+			];
+			planDoc.sections = [
+				{
+					id: plan.target,
+					componentName: plan.target,
+					path: compPath,
+					content: lines.join('\n'),
+					sharedDependencies: []
+				}
+			];
+		}
 		if (Array.isArray(planDoc.sections)) {
 			planDoc.sections = (planDoc.sections as Array<Record<string, unknown>>).map((sec) => {
 				const secPath = String(sec.path ?? '');
