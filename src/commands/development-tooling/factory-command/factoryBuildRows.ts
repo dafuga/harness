@@ -36,9 +36,116 @@ function shapeVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, value: unk
 	return verdict(row, true, `Returned [${expected.join(', ')}] for ${row.scenario}.`);
 }
 
-function failureVerdict(part: FactoryPlannedPart, row: FactoryJudgeRow, outcome: Outcome) {
-	if (!outcome.error)
+const LINKED_READ_PARTS = new Set([
+	'ReadOpenAsksLinked',
+	'ReadTasksBoardLinked',
+	'ReadTaskDetailLinked',
+	'ReadAgentsLinked',
+	'ReadPlansLinked',
+	'ReadRemindersLinked',
+	'ReadChiefMessagesLinked'
+]);
+const LINKED_WRITE_PARTS = new Set(['SubmitAnswerLinked', 'SendChiefMessageLinked']);
+
+type RecordedTrackerCall = { key: string; operation?: unknown; failed: boolean };
+type FailureCheckContext = {
+	input?: Record<string, unknown>;
+	actions?: Record<string, { error?: unknown }>;
+	trackerCalls?: readonly RecordedTrackerCall[];
+};
+
+function unwrapByContract(part: FactoryPlannedPart, value: unknown): Record<string, unknown> | null {
+	if (!isRecord(value)) return null;
+	const expectsWrapped = part.contract.outputs.length === 1 && part.contract.outputs[0] === 'result';
+	if (expectsWrapped) {
+		const keys = Object.keys(value);
+		return keys.length === 1 && keys[0] === 'result' && isRecord(value.result) ? value.result : null;
+	}
+	return 'result' in value && Object.keys(value).length === 1 ? null : value;
+}
+
+function hasSingleFailedOperationCall(
+	ctx: FailureCheckContext | undefined,
+	key: 'tracker:read' | 'tracker:write',
+	operation: string
+): boolean {
+	if (ctx?.actions?.[key]?.error === undefined) return false;
+	const calls = ctx.trackerCalls ?? [];
+	return calls.length === 1 && calls[0].key === key && calls[0].failed && calls[0].operation === operation;
+}
+
+function isExactUnavailable(part: FactoryPlannedPart, payload: Record<string, unknown>): boolean {
+	if (!/status\s*:\s*['"]unavailable['"]/i.test(part.contract.responsibility)) return false;
+	const keys = Object.keys(payload);
+	return keys.length === 1 && keys[0] === 'status' && payload.status === 'unavailable';
+}
+
+function isExactUnconfirmedWrite(
+	part: FactoryPlannedPart,
+	payload: Record<string, unknown>,
+	inputId: unknown
+): boolean {
+	if (!/\bunconfirmed\b/i.test(part.contract.responsibility)) return false;
+	if (typeof inputId !== 'string' || inputId.length === 0) return false;
+	if (payload.status !== 'unconfirmed' || payload.id !== inputId) return false;
+	const allowOutcome = part.name !== 'SendChiefMessageLinked' && part.contract.outputs.includes('outcome');
+	const keys = Object.keys(payload);
+	if (!keys.every((k) => k === 'id' || k === 'status' || (allowOutcome && k === 'outcome'))) return false;
+	return !('outcome' in payload) || payload.outcome === 'unconfirmed';
+}
+
+function observeTrackerCalls(
+	deps: Record<string, unknown> | undefined
+): { deps: Record<string, unknown> | undefined; trackerCalls: RecordedTrackerCall[] } {
+	const trackerCalls: RecordedTrackerCall[] = [];
+	if (!deps || typeof deps.tracker !== 'function') return { deps, trackerCalls };
+	const orig = deps.tracker as (scope: unknown, arg?: unknown, ...rest: unknown[]) => Promise<unknown>;
+	const wrapped: Record<string, unknown> = {
+		...deps,
+		tracker: async (scope: unknown, arg?: unknown, ...rest: unknown[]) => {
+			const key = typeof scope === 'string' && scope ? `tracker:${scope}` : 'tracker';
+			const operation = isRecord(arg) ? arg.operation : undefined;
+			try {
+				const out = await orig(scope, arg, ...rest);
+				trackerCalls.push({ key, operation, failed: false });
+				return out;
+			} catch (err) {
+				trackerCalls.push({ key, operation, failed: true });
+				throw err;
+			}
+		}
+	};
+	return { deps: wrapped, trackerCalls };
+}
+
+export function failureVerdict(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	outcome: Outcome,
+	ctx?: FailureCheckContext
+) {
+	if (!outcome.error) {
+		if (row.scenario === 'failure' && !/invalid[-_]?input/i.test(row.id)) {
+			const payload = unwrapByContract(part, outcome.value);
+			if (
+				payload &&
+				LINKED_READ_PARTS.has(part.name) &&
+				hasSingleFailedOperationCall(ctx, 'tracker:read', part.name) &&
+				isExactUnavailable(part, payload)
+			) {
+				return verdict(row, true, "Returned exact declared { status: 'unavailable' } on failed tracker:read.");
+			}
+			if (
+				payload &&
+				LINKED_WRITE_PARTS.has(part.name) &&
+				hasSingleFailedOperationCall(ctx, 'tracker:write', part.name) &&
+				isExactUnconfirmedWrite(part, payload, ctx?.input?.id)
+			) {
+				return verdict(row, true, 'Returned declared unconfirmed result for matching id on uncertain tracker:write.');
+			}
+		}
 		return verdict(row, false, 'Accepted the row inputs without a declared error.');
+	}
 	const declared = part.contract.errors;
 	const raw = outcome.error.code;
 	if (declared.length > 0 && (raw === undefined || raw === null || raw === '')) {
@@ -67,12 +174,17 @@ async function judgeCodeRow(
 	const names = failure || row.inputs?.length ? (row.inputs ?? []) : part.contract.inputs;
 	const { input, script, actions } = splitScripts(rowInput(row, names, options.samples));
 	const judge = prepareCodeJudge(part, options.outsideActions, { input, script, actions });
-	const outcome = await settle(() => fn(input, judge?.deps));
+	const observed = observeTrackerCalls(judge?.deps as Record<string, unknown> | undefined);
+	const outcome = await settle(() => fn(input, observed.deps));
 	const missing =
 		judge?.reason(outcome.value) ??
 		(row.lane === 'call' ? await contractIssue(part, fn) : undefined);
 	const judged = {
-		...codeRowVerdict(part, row, outcome, { failure, missing }),
+		...codeRowVerdict(part, row, outcome, {
+			failure,
+			missing,
+			failureCtx: { input, actions, trackerCalls: observed.trackerCalls }
+		}),
 		sample: keptSample(input, script, actions)
 	};
 	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
@@ -83,12 +195,12 @@ function codeRowVerdict(
 	part: FactoryPlannedPart,
 	row: FactoryJudgeRow,
 	outcome: Outcome,
-	{ failure, missing }: { failure: boolean; missing?: string }
+	{ failure, missing, failureCtx }: { failure: boolean; missing?: string; failureCtx?: FailureCheckContext }
 ) {
 	const finishes = !failure && !STOP_SCENARIOS.has(row.scenario);
 	if (finishes && missing) return verdict(row, false, missing);
 	if (failure || (outcome.error && STOP_SCENARIOS.has(row.scenario)))
-		return failureVerdict(part, row, outcome);
+		return failureVerdict(part, row, outcome, failureCtx);
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
 	return shapeVerdict(part, row, outcome.value);
 }
