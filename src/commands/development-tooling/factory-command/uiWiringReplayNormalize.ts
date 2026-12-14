@@ -346,6 +346,12 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				const wanted = 'Full-width card (width:100%, max-width:880px), Account with Sign out wired to SignOut, Usage showing Claude: 71% left, separate name/status/time columns (timeLabel + explicit status map), one empty sentence per section';
 				changed = true;
 				next = { ...next, shows: wanted, fixtureProps: { ...next.fixtureProps, [pageComp]: updated } };
+			} else if (plan.target === 'HubSettingsPage' && st.name === 'empty' && !st.notApplicable) {
+				const wanted = 'PageHeading title Settings, Account with Sign out, and one empty sentence per section ("No linked devices yet.", "No linked computers yet.", "No usage data yet.", "No projects yet.")';
+				if (st.shows !== wanted) {
+					changed = true;
+					next = { ...next, shows: wanted };
+				}
 			}
 			if (plan.target === 'HubTasksPage' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
 				const mixedTasks = [
