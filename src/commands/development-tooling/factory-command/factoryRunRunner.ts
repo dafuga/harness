@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
-import type { FactoryRunOptions, FactoryRunStepSpec } from './factoryRun.types';
+import type { FactoryRunOptions, FactoryRunReceipt, FactoryRunStepSpec } from './factoryRun.types';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { loadRunStep, pickFlow } from './factoryRunLoad';
 import { paidStepModel } from './factoryRunModel';
@@ -131,7 +131,7 @@ function hydrateSavedResume(
 }
 
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
-export async function runFactory(name: string, options: FactoryRunOptions) {
+export async function runFactory(name: string, options: FactoryRunOptions): Promise<FactoryRunReceipt> {
 	const baseCfg = parseRunConfig(name, options);
 	const flow = pickFlow(baseCfg.spec, options.flow);
 	const coordinatorFindingsMeta = loadCoordinatorFindingsMeta(options.findingsFile);

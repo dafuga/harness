@@ -24,6 +24,8 @@ export function readBuildAction(action: string, item: string, mock: boolean) {
 	const file = join(dir, 'receipt.json');
 	if (!existsSync(file)) throw new ExpectedCliError('Unknown factory build item.');
 	const receipt = JSON.parse(readFileSync(file, 'utf8')) as FactoryRunReceipt;
+	if (receipt.status === 'smoke')
+		throw new ExpectedCliError('Smoke report is not a build receipt.');
 	if (receipt.name !== 'UIBuildFactory' || receipt.mode !== (mock ? 'mock' : 'live'))
 		throw new ExpectedCliError('Wrong factory build receipt.');
 	const cancel = join(dir, 'cancelled');
