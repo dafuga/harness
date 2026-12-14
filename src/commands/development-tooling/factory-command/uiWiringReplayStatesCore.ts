@@ -72,8 +72,8 @@ function normalizeChiefLoadingOrError(st: StateLike, plan: NormalizablePlan): St
 			name: st.name,
 			when: isLoad ? 'loading prop is true while fetching computers, messages, and session' : 'loadError prop carries a conversation load failure message',
 			shows: isLoad
-				? 'Calm loading status ("Loading Chief of Staff…") with composer disabled until ready; never wipes existing messages on refresh'
-				: 'Plain-word error notice ("Could not load chat right now. Try again in a moment.") with "Try again" button (button.cos-retry-btn, 44px on phone) calling onRetry once',
+				? 'Header shows "Checking your computer..." with muted dot (never "No computer linked"); calm loading status ("Loading Chief of Staff…") with composer disabled until ready; never wipes existing messages on refresh'
+				: 'Header shows "Connection unknown" with grey dot (never "No computer linked"); error notice ("Could not load chat right now. Try again in a moment.") with "Try again" button (button.cos-retry-btn, 44px on phone) calling onRetry once',
 			fixtureProps: {
 				...pop.fixtureProps,
 				[COS_COMP_KEY]: {
@@ -111,7 +111,8 @@ function normalizeChiefAndVaultState(st: StateLike, plan: NormalizablePlan): Sta
 				when: 'Pending tab active with approval requests waiting for user decision',
 				shows: 'Pending filter selected (aria-pressed="true"), showing pending VaultRequestCards with amber pending badge and requested time via timeLabel',
 				fixtureProps: pop.fixtureProps,
-				reach: { clicks: [{ selector: 'button#pg-pending' }] }
+				reach: { clicks: [{ selector: 'button#pg-pending' }] },
+				sameViewAs: 'populated'
 			} as StateLike
 		};
 	}

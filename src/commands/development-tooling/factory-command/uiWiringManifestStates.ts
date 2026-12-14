@@ -8,6 +8,7 @@ import { gallerySpecFor } from './uiWiringGallery';
 import { rebindComponentPath } from './uiWiringInventory';
 import { type correctNeedsBindings, isNeedsAnswerTarget } from './uiWiringNeedsCommand';
 import { needsAnswerCanonicalReach } from './uiWiringNeedsStates';
+import { buildNeedsAnswerExtraStates } from './uiWiringNeedsExtraStates';
 import {
 	hubComponentPath,
 	isHubComponentTarget,
@@ -110,9 +111,27 @@ export function mergeManifestStates(
 					states[i] = {
 						name: 'error',
 						when: 'loadError prop carries a conversation load failure message',
-						shows: 'Visible error notice ("Could not load chat right now. Try again in a moment.") with "Try again" button (button.cos-retry-btn, 44px on phone) calling onRetry once',
+						shows: 'Header shows "Connection unknown" with grey dot (never "No computer linked"); error notice ("Could not load chat right now. Try again in a moment.") with "Try again" button (button.cos-retry-btn, 44px on phone) calling onRetry once',
 						fixtureProps: withProps({ computers: [], messages: [], loadError: 'Could not load chat right now. Try again in a moment.' }),
 						reach: { clicks: [{ selector: 'button.cos-retry-btn' }], action: { prop: 'onRetry', outcome: 'resolves' as const, expectedCalls: 1 }, expectedActionCalls: 1 }
+					};
+					continue;
+				}
+				if (stateKey(st.name) === 'loading') {
+					states[i] = {
+						name: 'loading',
+						when: 'loading prop is true while fetching computers, messages, and session',
+						shows: 'Header shows "Checking your computer..." with muted dot (never "No computer linked"); calm loading notice with disabled composer and Send button using app disabled token (>=4.5:1 contrast)',
+						fixtureProps: withProps({ computers: [], messages: [], loading: true, loadError: null, session: { actor: null, configured: false, clientId: null, emailProof: null } })
+					};
+					continue;
+				}
+				if (stateKey(st.name) === 'empty') {
+					states[i] = {
+						name: 'empty',
+						when: 'Live mode with a linked computer and no messages yet',
+						shows: 'Header shows "Studio Mac · linked" with green dot, body shows one calm sentence ("No messages yet.") with no invented welcome message, composer ready',
+						fixtureProps: withProps({ messages: [] })
 					};
 					continue;
 				}
@@ -127,11 +146,12 @@ export function mergeManifestStates(
 				{ name: 'typing', when: 'user types a draft message in the empty composer', shows: 'draft text visible in composer and Send button enabled, 0 send calls', fixtureProps: withProps({}), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const }, expectedActionCalls: 0, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Check the release status' }] } },
 				{ name: 'sending', when: 'user types a draft and clicks Send while request is pending', shows: 'Send button disabled while sending, at most 1 send call even on double click', fixtureProps: withProps({}), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }, { selector: 'button.cos-send-btn', doubleClick: true }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'pending' as const }, expectedActionCalls: 1 } },
 				{ name: 'sampleSent', when: 'sampleMode is true, user types a draft and clicks Send', shows: 'Visible banner above composer ("Sample mode: nothing was sent.") without scrolling at 1440/768/390, computer header shows Sample mark, composer cleared, 0 sendChiefMessage calls, never "Message sent to Chief of Staff."', fixtureProps: withProps({ sampleMode: true }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const }, expectedActionCalls: 0 } },
-				{ name: 'queued', when: 'sampleMode is false and sendChiefMessage returns { status: "queued" } (HTTP 202)', shows: 'Visible banner ("Message queued") above composer, composer cleared, 1 send call, never "Message sent"', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Queue this release check' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-q', status: 'queued' } }, expectedActionCalls: 1 } },
-				{ name: 'liveSent', when: 'sampleMode is false, user types a draft, clicks Send, and sendChiefMessage returns { status: "sent" } receipt', shows: 'Visible banner above composer ("Message sent to Chief of Staff.") ONLY after sent receipt, composer cleared, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-1', status: 'sent' } }, expectedActionCalls: 1 } },
-				{ name: 'refused', when: 'sampleMode is false and sendChiefMessage returns { status: "refused" }', shows: 'Visible refused banner above composer with readable reason, draft kept for retry, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on refused' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-r', status: 'refused' } }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on refused' }] } },
-				{ name: 'unconfirmed', when: 'sampleMode is false and queued delivery resolves as { status: "unconfirmed" }', shows: 'Visible unconfirmed banner above composer, draft kept for retry, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on unconfirmed' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-u', status: 'unconfirmed' } }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on unconfirmed' }] } },
-				{ name: 'sendFailed', when: 'sampleMode is false, user types a draft, clicks Send, and sendChiefMessage rejects', shows: 'Visible error banner above composer without scrolling at 1440/768/390, draft text kept for retry, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on failure' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'rejects' as const, rejectMessage: 'Network unavailable' }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on failure' }] } },
+				{ name: 'emptyNoComputer', when: 'Live mode after computers list loaded empty and no messages yet', shows: 'Header shows "No computer linked" with grey dot (never green), body shows "Link your Mac to chat with Chief of Staff.", Send button disabled with >=4.5:1 app disabled token contrast', fixtureProps: withProps({ computers: [], messages: [] }) },
+				{ name: 'queued', when: 'sampleMode is false and sendChiefMessage returns { status: "queued" } (HTTP 202)', shows: 'Own sent message appears as the last yellow bubble with "Waiting to be delivered" under it, composer cleared, 1 send call, never "Sent"', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Queue this release check' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-q', status: 'queued' } }, expectedActionCalls: 1 } },
+				{ name: 'liveSent', when: 'sampleMode is false, user types a draft, clicks Send, and sendChiefMessage returns { status: "sent" } receipt', shows: 'Own sent message appears as the last yellow bubble with "Sent" under it ONLY after sent receipt, composer cleared, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check the release status' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-1', status: 'sent' } }, expectedActionCalls: 1 } },
+				{ name: 'refused', when: 'sampleMode is false and sendChiefMessage returns { status: "refused" }', shows: 'Banner shows "Not sent: your Mac has not answered recently. Your message is kept." (never "snapshot"), draft kept in field, no bubble added, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on refused' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-r', status: 'refused' } }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on refused' }] } },
+				{ name: 'unconfirmed', when: 'sampleMode is false and queued delivery resolves as { status: "unconfirmed" }', shows: 'Visible unconfirmed banner above composer with Try again reusing the same message id, draft kept in field, no bubble added, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on unconfirmed' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'resolves' as const, resolveValue: { id: 'msg-stub-u', status: 'unconfirmed' } }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on unconfirmed' }] } },
+				{ name: 'sendFailed', when: 'sampleMode is false, user types a draft, clicks Send, and sendChiefMessage rejects', shows: 'Banner shows "Not sent: no connection. Your message is kept.", draft kept in field, no bubble added, 1 send call', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Keep this draft on failure' }, { selector: 'button.cos-send-btn' }], expectDisabledBefore: ['button.cos-send-btn'], action: { prop: 'sendChiefMessage', outcome: 'rejects' as const, rejectMessage: 'Network unavailable' }, expectedActionCalls: 1, expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep this draft on failure' }] } },
 				{ name: 'escapeCloses', when: 'User presses Escape inside the open Chief of Staff chat dialog', shows: 'Pressing Escape closes the dialog (calls close() once) and returns focus to its opener', fixtureProps: withProps({ sampleMode: false }), reach: { clicks: [{ selector: 'textarea.cos-composer-input', press: 'Escape' }], actions: [{ prop: 'close', outcome: 'resolves' as const, expectedCalls: 1 }] } }
 			];
 			for (const st of extra) {
@@ -165,15 +185,11 @@ export function mergeManifestStates(
 					}
 				}
 			}
-			if (!seen.has(stateKey('sampleSent'))) {
-				seen.add(stateKey('sampleSent'));
-				states.push({
-					name: 'sampleSent',
-					when: 'sampleMode is true, user selects an option, clicks Submit answer and confirms',
-					shows: 'Visible notice "Sample mode: nothing was sent." plus link back to /needs-you, 0 submitAnswer calls, never "Answer sent"',
-					fixtureProps: { ...fp, [pageKey]: { ...(fp[pageKey] ?? {}), sampleMode: true } },
-					reach: needsAnswerCanonicalReach('sampleSent') as ReturnType<typeof normalizeState> extends { reach?: infer R } ? R : never
-				});
+			for (const extra of buildNeedsAnswerExtraStates(fp, pageKey)) {
+				if (!seen.has(stateKey(extra.name))) {
+					seen.add(stateKey(extra.name));
+					states.push(extra as (typeof states)[number]);
+				}
 			}
 		}
 	}
