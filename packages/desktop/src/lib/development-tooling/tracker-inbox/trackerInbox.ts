@@ -168,9 +168,7 @@ export function confirmedWrite(
 		text,
 		revision: draft.action === 'note' ? null : draft.revision,
 		...(draft.action === 'answer' && draft.option !== undefined && { option: draft.option }),
-		...(draft.action === 'answer' &&
-			draft.option === undefined &&
-			draft.confirmed === true && { confirmed: true as const })
+		...(draft.action === 'answer' && !draft.option && draft.confirmed && { confirmed: true })
 	};
 }
 
