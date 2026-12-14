@@ -96,9 +96,10 @@ function extractSingleFields(content: string, out: ExtractedDataField[], seen: S
 		const text = stripTags(m[1]);
 		if (!text || seen.has(pat.selector)) continue;
 		seen.add(pat.selector);
-		const label = pat.prefix && !text.toLowerCase().includes(pat.prefix.trim().toLowerCase())
-			? `${pat.prefix}${text}`
-			: text;
+		const label =
+			pat.prefix && !text.toLowerCase().includes(pat.prefix.trim().toLowerCase())
+				? `${pat.prefix}${text}`
+				: text;
 		out.push({ tag: pat.tag, selector: pat.selector, field: label, label });
 	}
 }

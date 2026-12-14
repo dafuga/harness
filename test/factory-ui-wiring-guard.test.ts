@@ -207,7 +207,10 @@ test('planningInventory excludes shell context-frame chrome for framed pages whi
 		})
 	);
 	expect(pageInv).toHaveLength(1);
-	expect(pageInv[0]).toMatchObject({ selector: 'button#open-inbox.ny-review', label: 'Open inbox' });
+	expect(pageInv[0]).toMatchObject({
+		selector: 'button#open-inbox.ny-review',
+		label: 'Open inbox'
+	});
 
 	const shellInv = inventoryItems(
 		planningInventory({

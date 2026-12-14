@@ -89,10 +89,16 @@ export function resolveOwner(
 	segment.parse(factory);
 	segment.parse(step);
 	port.parse(row.port);
-	if ([factory, step, row.port].some((s) => /^(unresolved|unknown|missing|none|tbd|todo|n\/a)$/i.test(s)))
+	if (
+		[factory, step, row.port].some((s) =>
+			/^(unresolved|unknown|missing|none|tbd|todo|n\/a)$/i.test(s)
+		)
+	)
 		throw Error();
 	const module = 'output/built-factories/' + factory + '/steps/' + step + '/' + step + '.ts';
-	if (!lstatSync(join(root, 'designs/factories', factory, 'factory.json'), { throwIfNoEntry: false }))
+	if (
+		!lstatSync(join(root, 'designs/factories', factory, 'factory.json'), { throwIfNoEntry: false })
+	)
 		return { module, moduleSha256: null, definitionSha256: null };
 	const { data, hash } = definition(root, factory);
 	const found = data.steps.find((s) => s.id === step);

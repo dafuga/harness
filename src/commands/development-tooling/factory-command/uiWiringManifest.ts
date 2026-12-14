@@ -108,13 +108,23 @@ function isAllowedKind(kind: unknown): kind is 'action' | 'field' | 'route' {
 
 function isSafeBindingTarget(
 	kind: 'action' | 'field' | 'route',
-	parts: { selector: string; label: string; prop: string; factory: string; step: string; port: string },
+	parts: {
+		selector: string;
+		label: string;
+		prop: string;
+		factory: string;
+		step: string;
+		port: string;
+	},
 	target: string
 ): boolean {
 	if (kind !== 'route' && isMetaFactory(parts.factory, target)) return false;
 	if (
 		kind === 'action' &&
-		isDestructiveStepMatch(`${parts.label} ${parts.selector} ${parts.prop}`, `${parts.step} ${parts.port}`)
+		isDestructiveStepMatch(
+			`${parts.label} ${parts.selector} ${parts.prop}`,
+			`${parts.step} ${parts.port}`
+		)
 	)
 		return false;
 	return true;
@@ -137,12 +147,25 @@ function normalizeBinding(raw: unknown, target: string) {
 	if (!svelteRe.test(component) || !identRe.test(prop) || forbidden.has(prop)) return undefined;
 	if (!isSafeBindingTarget(b.kind, { selector, label, prop, factory, step, port }, target))
 		return undefined;
-	return { kind: b.kind, selector, label, component, prop, factory, step, port, ...optionalMeta(b) };
+	return {
+		kind: b.kind,
+		selector,
+		label,
+		component,
+		prop,
+		factory,
+		step,
+		port,
+		...optionalMeta(b)
+	};
 }
 
 function normalizeState(
 	raw: unknown
-): { name: string; when: string; shows: string } | { name: string; notApplicable: string } | undefined {
+):
+	| { name: string; when: string; shows: string }
+	| { name: string; notApplicable: string }
+	| undefined {
 	const s = record.safeParse(raw).data;
 	const name = s ? clip(s.name) : '';
 	if (!s || !name) return undefined;
@@ -158,7 +181,9 @@ function stateKey(name: string): string {
 }
 
 function mergeStates(raw: unknown, fallback: ReturnType<typeof proposeUiWiring>['states']) {
-	const rawStates = Array.isArray(raw) ? raw.map(normalizeState).filter((s) => s !== undefined) : [];
+	const rawStates = Array.isArray(raw)
+		? raw.map(normalizeState).filter((s) => s !== undefined)
+		: [];
 	const seen = new Set<string>();
 	const states = [];
 	for (const s of [...rawStates, ...fallback]) {

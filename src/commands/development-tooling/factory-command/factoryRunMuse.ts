@@ -6,7 +6,16 @@ import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
 
 const MUSE_MODEL_RE = /^muse-ember-[\w.-]+$/i;
-const VALID_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra']);
+const VALID_EFFORTS = new Set([
+	'none',
+	'minimal',
+	'low',
+	'medium',
+	'high',
+	'xhigh',
+	'max',
+	'ultra'
+]);
 
 export const MUSE_ENV = {
 	NODE_OPTIONS: undefined,

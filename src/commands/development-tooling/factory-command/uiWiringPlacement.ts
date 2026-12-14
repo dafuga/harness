@@ -96,10 +96,7 @@ export async function measureTextObstacles(page: Page): Promise<CalloutBox[]> {
 	return page.locator(':root').evaluate(collectTextRects);
 }
 
-export function cropObstacles(
-	obstacles: CalloutBox[],
-	clip: CalloutBox
-): CalloutBox[] {
+export function cropObstacles(obstacles: CalloutBox[], clip: CalloutBox): CalloutBox[] {
 	const out: CalloutBox[] = [];
 	for (const b of obstacles) {
 		if (
