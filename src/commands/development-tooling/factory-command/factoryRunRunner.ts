@@ -3,8 +3,9 @@ import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type {
@@ -82,6 +83,26 @@ function resolveRunModelLadder(
 	});
 }
 
+const CLI_OWNED_FACTORIES = new Set([
+	'UIBuildFactory',
+	'BuildFactory',
+	'TestFactory',
+	'ModuleUnitTestFactory',
+	'UIPlanFactory',
+	'PlanFactory',
+	'DesignFactory'
+]);
+const CLI_REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+
+export function resolveFactoryStepsDir(root: string, name: string, explicitStepsDir?: string): string {
+	if (explicitStepsDir) return resolve(root, explicitStepsDir);
+	if (CLI_OWNED_FACTORIES.has(name)) {
+		const cliSteps = join(CLI_REPO_ROOT, 'output', 'built-factories', name, 'steps');
+		if (existsSync(cliSteps)) return cliSteps;
+	}
+	return resolve(root, join('output', 'built-factories', name, 'steps'));
+}
+
 function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunConfig {
 	const root = resolve(options.root ?? process.cwd());
 	const mock = options.mock === true;
@@ -94,10 +115,7 @@ function parseRunConfig(name: string, options: FactoryRunOptions): FactoryRunCon
 	const disabledProviders = parseDisabledProviders(options.disabledProviders, env);
 	const modelLadder = resolveRunModelLadder(options, maxModel, env, disabledProviders);
 	const spec = readRunSpec(root, name, options.planPath);
-	const stepsDir = resolve(
-		root,
-		options.stepsDir ?? join('output', 'built-factories', name, 'steps')
-	);
+	const stepsDir = resolveFactoryStepsDir(root, name, options.stepsDir);
 	return {
 		root,
 		mock,
