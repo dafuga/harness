@@ -13,7 +13,7 @@
     {
       "path": "packages/reports/src/built/pages/HubScheduledPage.svelte",
       "componentName": "HubScheduledPage",
-      "content": "HubScheduledPage\nloadError -> ui-local.calendar-status\nloading -> ui-local.calendar-status\nscheduled -> ReadScheduled.read-scheduled\nall -> ui-local.filter-scheduled\nclaude -> ui-local.filter-scheduled\ncloseDetail -> ui-local.calendar-detail\nnextRange -> ui-local.calendar-nav\nonRetry -> ui-local.calendar-retry\nopenEarlierRuns -> ui-local.calendar-earlier\nprevRange -> ui-local.calendar-nav\nselectRun -> ui-local.calendar-select\ntoday -> ui-local.calendar-nav\ntracker -> ui-local.filter-scheduled\nviewMonth -> ui-local.calendar-view\nviewWeek -> ui-local.calendar-view\nStates: populated, month, filterTracker, filterClaude, filterAll, detailOpen, detailEscapeCloses, openChatUnavailable, overlappingRuns, overflowingDay, manyPastDue, longTitle, summerDst, empty, nextWeek, loading, error, phoneAgenda, disabled, offline, pending approval",
+      "content": "HubScheduledPage\nloadError -> ui-local.calendar-status\nloading -> ui-local.calendar-status\nscheduled -> ReadScheduled.read-scheduled\nreferenceDate -> ui-local.calendar-clock\nopenChatUnavailableReason -> ui-local.calendar-detail\nall -> ui-local.filter-scheduled\nclaude -> ui-local.filter-scheduled\ncloseDetail -> ui-local.calendar-detail\nnextRange -> ui-local.calendar-nav\nonRetry -> ui-local.calendar-retry\nopenEarlierRuns -> ui-local.calendar-earlier\nprevRange -> ui-local.calendar-nav\nselectRun -> ui-local.calendar-select\ntoday -> ui-local.calendar-nav\ntracker -> ui-local.filter-scheduled\nviewMonth -> ui-local.calendar-view\nviewWeek -> ui-local.calendar-view\nStates: populated, month, filterTracker, filterClaude, filterAll, detailOpen, detailEscapeCloses, openChatUnavailable, overlappingRuns, overflowingDay, manyPastDue, longTitle, summerDst, empty, nextWeek, loading, error, phoneAgenda, disabled, offline, pending approval",
       "id": "HubScheduledPage",
       "sharedDependencies": [
         "ScheduledCard",
@@ -400,6 +400,34 @@
         "module": "output/built-factories/ui-local/steps/calendar-view/calendar-view.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "span.cal-range",
+        "label": "Reference clock",
+        "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
+        "prop": "referenceDate",
+        "factory": "ui-local",
+        "step": "calendar-clock",
+        "port": "referenceDate",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/calendar-clock/calendar-clock.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "p.cal-disabled-reason",
+        "label": "Open chat reason",
+        "component": "packages/reports/src/built/pages/HubScheduledPage.svelte",
+        "prop": "openChatUnavailableReason",
+        "factory": "ui-local",
+        "step": "calendar-detail",
+        "port": "openChatUnavailableReason",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/calendar-detail/calendar-detail.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -422,7 +450,9 @@
         "fields": [
           "loadError -> ui-local.calendar-status",
           "loading -> ui-local.calendar-status",
-          "scheduled -> ReadScheduled.read-scheduled"
+          "scheduled -> ReadScheduled.read-scheduled",
+          "referenceDate -> ui-local.calendar-clock",
+          "openChatUnavailableReason -> ui-local.calendar-detail"
         ],
         "missingFactories": []
       },
@@ -5234,10 +5264,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -5251,9 +5278,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -5319,9 +5344,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -5395,10 +5420,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -5412,9 +5434,7 @@
               "recurrence": "Weekly",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -5480,9 +5500,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -5563,10 +5583,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -5580,9 +5597,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -5648,9 +5663,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -5731,10 +5746,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -5748,9 +5760,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -5816,9 +5826,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -5899,10 +5909,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -5916,9 +5923,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -5984,9 +5989,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -6070,10 +6075,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -6087,9 +6089,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -6155,9 +6155,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -6239,10 +6239,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -6256,9 +6253,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -6324,9 +6319,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -6417,10 +6412,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -6434,9 +6426,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -6502,7 +6492,6 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
             "loadError": null,
             "openChatUnavailableReason": "Chat is not available for scheduled runs yet."
@@ -6563,10 +6552,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -6580,9 +6566,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -6624,9 +6608,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -6700,10 +6684,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -6717,9 +6698,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -6785,9 +6764,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -6880,10 +6859,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -6897,9 +6873,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -6977,10 +6951,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
             "loadError": null,
-            "earlierWithoutResultCount": 4
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -7018,10 +6991,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7035,9 +7005,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -7067,9 +7035,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -7107,10 +7075,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-07-15T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7124,9 +7089,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-07-15T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -7156,9 +7119,9 @@
               }
             ],
             "referenceDate": "2026-07-15T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -7171,10 +7134,7 @@
             "title": "Scheduled"
           },
           "packages/reports/src/built/components/ScheduledCalendar.svelte": {
-            "runs": [],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            "runs": []
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7188,16 +7148,14 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -7223,10 +7181,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7240,9 +7195,7 @@
               "recurrence": "Weekly",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -7260,9 +7213,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -7282,10 +7235,7 @@
             "title": "Scheduled"
           },
           "packages/reports/src/built/components/ScheduledCalendar.svelte": {
-            "runs": [],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            "runs": []
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7299,16 +7249,14 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": true,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
@@ -7321,10 +7269,7 @@
             "title": "Scheduled"
           },
           "packages/reports/src/built/components/ScheduledCalendar.svelte": {
-            "runs": [],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            "runs": []
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7338,16 +7283,14 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": "Could not load scheduled runs right now. Try again in a moment."
+            "loadError": "Could not load scheduled runs right now. Try again in a moment.",
+            "openChatUnavailableReason": null
           }
         },
         "reach": {
@@ -7410,10 +7353,7 @@
                 "updatedAt": "2026-12-13T18:00:00.000Z",
                 "syncedAt": "2026-12-13T18:05:00.000Z"
               }
-            ],
-            "view": "week",
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            ]
           },
           "packages/reports/src/built/components/ScheduledCard.svelte": {
             "run": {
@@ -7427,9 +7367,7 @@
               "recurrence": "Daily",
               "updatedAt": "2026-12-13T18:00:00.000Z",
               "syncedAt": "2026-12-13T18:05:00.000Z"
-            },
-            "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon"
+            }
           },
           "packages/reports/src/built/pages/HubScheduledPage.svelte": {
             "scheduled": [
@@ -7471,9 +7409,9 @@
               }
             ],
             "referenceDate": "2026-12-14T12:00:00.000Z",
-            "timeZone": "Europe/Lisbon",
             "loading": false,
-            "loadError": null
+            "loadError": null,
+            "openChatUnavailableReason": null
           }
         }
       },
