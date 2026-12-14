@@ -115,7 +115,7 @@ test('buildUiPartTransportPlan pins host and fixed argv templates', () => {
 		`${transportPlanCommit}:${planRef}`
 	]);
 	expect(byId.get('cleanup-remote')!.at(-1)).toBe(
-		`(git -C "$HOME/projects/harness" -c core.hooksPath=/dev/null show-ref --verify --quiet '${planRef}' && git -C "$HOME/projects/harness" -c core.hooksPath=/dev/null update-ref -d '${planRef}' || true) && rm -rf -- "$HOME/${stage}"`
+		`(git -C "$HOME/projects/harness" -c core.hooksPath=/dev/null show-ref --verify --quiet '${planRef}' && git -C "$HOME/projects/harness" -c core.hooksPath=/dev/null update-ref -d '${planRef}' || true) && case "$HOME/${stage}" in "$HOME/.cache/harness-ui-part-transport/part-"*) [ ! -L "$HOME/${stage}" ] && rm -rf -- "$HOME/${stage}" ;; *) exit 6 ;; esac`
 	);
 	expect(byId.get('fetch-result')).toContain('rsync');
 	expect(byId.get('fetch-result')).toContain('-rt');

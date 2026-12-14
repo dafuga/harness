@@ -22,6 +22,8 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartSingleSsh';
 import { createTrackerUiPartRunner } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTrackerRunner';
 import {
+	assertSafeRemoteStagePath,
+	buildSafeRemoteCleanupCommand,
 	disposeUiPartStage,
 	stageUiPartBundle
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportPlan';
@@ -42,8 +44,8 @@ const TWO_HOSTS: TestHostEntry[] = [
 ];
 
 describe('test host pool distribution', () => {
-	test('defaults MB2 to 3 places and NUC to 2 places and parses HARNESS_TEST_HOSTS', () => {
-		expect(DEFAULT_HOST_PLACES).toEqual({ 'harbor-mbp-2': 3, dcnuc3: 2 });
+	test('defaults MB2 to 1 place (safe under hold) and NUC to 2 places and parses HARNESS_TEST_HOSTS', () => {
+		expect(DEFAULT_HOST_PLACES).toEqual({ 'harbor-mbp-2': 1, dcnuc3: 2 });
 		const fromCsv = resolveTestHostPool({
 			env: { HARNESS_TEST_HOSTS: 'harbor-mbp-2:3,dcnuc3:2' }
 		});
@@ -306,6 +308,101 @@ describe('test host pool distribution', () => {
 			expect(res.triedHosts).toEqual(['harbor-mbp-2', 'dcnuc3']);
 			expect(isTestHostUnreachableError(Object.assign(new Error('drop'), { exitCode: 255 }))).toBe(true);
 			expect(pickHostByFreePlaces(TWO_HOSTS, [])?.host).toBe('harbor-mbp-2');
+		});
+	});
+
+	test('runAsUser never emits root scp/rsync and switches receive-pack to the target user', async () => {
+		const input = transportFixture();
+		const staged = stageUiPartBundle(input, {
+			host: 'dcnuc3',
+			sshConfig: '/tmp/nuc.conf',
+			runAsUser: 'harness'
+		});
+		try {
+			for (const step of staged.plan.steps) {
+				expect(step.argv).not.toContain('scp');
+				expect(step.argv).not.toContain('rsync');
+			}
+			const push = staged.plan.steps.find((s) => s.id === 'push-plan-commit')!.argv;
+			expect(push).toContain(
+				'--receive-pack=/usr/sbin/runuser -u harness -- git -c core.hooksPath=/dev/null receive-pack'
+			);
+			expect(push).toContain('dcnuc3:/home/harness/projects/harness');
+		} finally {
+			disposeUiPartStage(staged.stageDir);
+		}
+		await withTempDir('host-pool-no-legacy-root-', async (dir) => {
+			await expect(
+				runUiPartOverTransport(input, {
+					outDir: join(dir, 'out'),
+					hostPool: {
+						hosts: [TWO_HOSTS[1]],
+						stateDir: join(dir, 'pool'),
+						pollMs: 5,
+						maxWaitMs: 500
+					},
+					env: { VITEST: 'true', TRACKER_RUN_ID: '99' }
+				})
+			).rejects.toThrow(/Legacy multi-SSH \(scp\/rsync\) is refused when runAsUser is set/);
+		});
+	});
+
+	test('cleanup guard refuses empty or odd folder names and preserves planted siblings in fake home', async () => {
+		const badFolders = [
+			'',
+			'.',
+			'..',
+			'/',
+			'.cache/harness-ui-part-transport',
+			'.cache/harness-ui-part-transport/',
+			'.cache/harness-ui-part-transport/part-deadbeef/../other',
+			'.cache/harness-ui-part-transport/part-1234567890ab; rm -rf /',
+			'/tmp/part-1234567890ab',
+			'part-1234567890ab'
+		];
+		for (const bad of badFolders) {
+			expect(() => assertSafeRemoteStagePath(bad)).toThrow(/Remote stage path refused/);
+			expect(() =>
+				buildSafeRemoteCleanupCommand(bad, 'projects/harness', 'refs/harness/ui-plans/part-1234567890ab')
+			).toThrow(/Remote stage path refused/);
+		}
+
+		await withTempDir('fake-home-safety-', async (fakeHome) => {
+			const stageParent = join(fakeHome, '.cache', 'harness-ui-part-transport');
+			const runFolder = '.cache/harness-ui-part-transport/part-1234567890ab-abcdef123456';
+			const runAbs = join(fakeHome, runFolder);
+			const siblingRun = join(stageParent, 'part-ffffffffffff-999999999999');
+			const fakeRepo = join(fakeHome, 'projects', 'harness');
+			mkdirSync(join(fakeHome, '.ssh'), { recursive: true });
+			mkdirSync(siblingRun, { recursive: true });
+			mkdirSync(join(runAbs, 'out'), { recursive: true });
+			mkdirSync(fakeRepo, { recursive: true });
+			writeFileSync(join(fakeHome, 'sibling-root.txt'), 'keep-root\n');
+			writeFileSync(join(fakeHome, '.ssh', 'keep_key'), 'keep-key\n');
+			writeFileSync(join(stageParent, 'sibling.txt'), 'keep-cache-sibling\n');
+			writeFileSync(join(siblingRun, 'keep.txt'), 'keep-other-run\n');
+			writeFileSync(join(runAbs, 'out', 'result.json'), '{"ok":true}\n');
+
+			const dryRun = execFileSync(
+				'rsync',
+				['-n', '-i', '-rt', join(runAbs, 'out') + '/', join(fakeHome, 'returned-dry') + '/'],
+				{ encoding: 'utf8' }
+			);
+			expect(dryRun).toContain('result.json');
+			expect(dryRun).not.toContain('*deleting');
+
+			const cleanupCmd = buildSafeRemoteCleanupCommand(
+				runFolder,
+				'projects/harness',
+				'refs/harness/ui-plans/part-1234567890ab-abcdef123456'
+			);
+			execFileSync('/bin/bash', ['-c', cleanupCmd], { env: { ...process.env, HOME: fakeHome } });
+
+			expect(readFileSync(join(fakeHome, 'sibling-root.txt'), 'utf8')).toBe('keep-root\n');
+			expect(readFileSync(join(fakeHome, '.ssh', 'keep_key'), 'utf8')).toBe('keep-key\n');
+			expect(readFileSync(join(stageParent, 'sibling.txt'), 'utf8')).toBe('keep-cache-sibling\n');
+			expect(readFileSync(join(siblingRun, 'keep.txt'), 'utf8')).toBe('keep-other-run\n');
+			expect(() => readFileSync(join(runAbs, 'out', 'result.json'))).toThrow();
 		});
 	});
 });

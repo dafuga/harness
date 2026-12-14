@@ -91,7 +91,7 @@ export function buildSingleSshSpec(
 		`    (git -C "$REPO_DIR" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF" && git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref -d "$PLAN_REF" || true) >/dev/null 2>&1`,
 		`  fi`,
 		`  if [ "$OWN_STAGE" = "1" ]; then`,
-		`    case "$STAGE_DIR" in "$HOME/.cache/harness-ui-part-transport/part-"*) rm -rf -- "$STAGE_DIR" ;; esac`,
+		`    case "$STAGE_DIR" in "$HOME/.cache/harness-ui-part-transport/part-"*) [ ! -L "$STAGE_DIR" ] && rm -rf -- "$STAGE_DIR" ;; esac`,
 		`  fi`,
 		`}`,
 		`remote_head=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || true)`,

@@ -34,8 +34,43 @@ const quoted = uiPartTransportQuoted;
 const sha256 = uiPartTransportSha256;
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
-const remoteStage = (manifest: UiPartTransportManifest, attemptId?: string) =>
-	`${UI_PART_REMOTE_STAGE_ROOT}/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
+const REMOTE_STAGE_RUN_RE =
+	/^\.cache\/harness-ui-part-transport\/part-[a-f0-9]{12}(?:-[a-f0-9]{8,32})?$/;
+
+/** Strictly validate a single per-run remote stage path; refuses empty, parent, traversal, or odd names. */
+export function assertSafeRemoteStagePath(stage: string): string {
+	requireTransport(
+		typeof stage === 'string' &&
+			stage.length > 0 &&
+			!stage.startsWith('/') &&
+			!stage.includes('..') &&
+			!stage.includes('\0') &&
+			REMOTE_STAGE_RUN_RE.test(stage),
+		'Remote stage path refused'
+	);
+	return stage;
+}
+
+/** Build a cleanup command that only ever deletes one validated per-run stage directory. */
+export function buildSafeRemoteCleanupCommand(
+	stage: string,
+	remoteRepoDir: string,
+	planRef: string
+): string {
+	const safeStage = assertSafeRemoteStagePath(stage);
+	const safeRepo = checkUiPartTransportRepoDir(remoteRepoDir);
+	requireTransport(
+		/^refs\/harness\/ui-plans\/part-[a-f0-9]{12}(?:-[a-f0-9]{8,32})?$/.test(planRef),
+		'Remote plan ref refused'
+	);
+	const homeStage = `"$HOME/${safeStage}"`;
+	return (
+		`(git -C "$HOME/${safeRepo}" -c core.hooksPath=/dev/null show-ref --verify --quiet ${quoted(planRef)}` +
+		` && git -C "$HOME/${safeRepo}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} || true)` +
+		` && case ${homeStage} in "$HOME/.cache/harness-ui-part-transport/part-"*)` +
+		` [ ! -L ${homeStage} ] && rm -rf -- ${homeStage} ;; *) exit 6 ;; esac`
+	);
+}
 
 const hostWork = (host: string, command: string[]) => [
 	'tracker',
@@ -98,10 +133,8 @@ export function buildUiPartTransportPlan(
 			: undefined;
 	const attemptId =
 		options.attemptId !== undefined ? checkUiPartAttemptId(options.attemptId) : undefined;
-	const stage = remoteStage(manifest, attemptId);
-	requireTransport(
-		/^\.cache\/harness-ui-part-transport\/part-[a-f0-9]{12}(?:-[a-f0-9]{8,32})?$/.test(stage),
-		'Remote stage path refused'
+	const stage = assertSafeRemoteStagePath(
+		`${UI_PART_REMOTE_STAGE_ROOT}/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`
 	);
 	const homeStage = `"$HOME/${stage}"`;
 	const planRef = `refs/harness/ui-plans/${attemptId ? `${manifest.runId}-${attemptId}` : manifest.runId}`;
@@ -109,6 +142,12 @@ export function buildUiPartTransportPlan(
 	const mkdirCmd = commandCommit
 		? `remote_head=$(git -C "$HOME/${remoteRepoDir}" rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; mkdir -p ${homeStage} && ${planCheck}`
 		: `mkdir -p ${homeStage} && ${planCheck}`;
+	const receivePack = options.runAsUser
+		? `/usr/sbin/runuser -u ${options.runAsUser} -- git -c core.hooksPath=/dev/null receive-pack`
+		: 'git -c core.hooksPath=/dev/null receive-pack';
+	const pushTarget = options.runAsUser
+		? `${host}:/home/${options.runAsUser}/${remoteRepoDir}`
+		: `${host}:${remoteRepoDir}`;
 	const pushPlan = [
 		'git',
 		'-C',
@@ -119,9 +158,9 @@ export function buildUiPartTransportPlan(
 		`core.sshCommand=${sshCmdString(options.sshConfig)}`,
 		'push',
 		'--no-verify',
-		'--receive-pack=git -c core.hooksPath=/dev/null receive-pack',
+		`--receive-pack=${receivePack}`,
 		'--',
-		`${host}:${remoteRepoDir}`,
+		pushTarget,
 		`${manifest.planCommit}:${planRef}`
 	];
 	const remotePath = options.runAsUser
@@ -132,33 +171,45 @@ export function buildUiPartTransportPlan(
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}` +
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
-	const cleanup = `(git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null show-ref --verify --quiet ${quoted(planRef)} && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} || true) && rm -rf -- ${homeStage}`;
+	const cleanup = buildSafeRemoteCleanupCommand(stage, remoteRepoDir, planRef);
+	const pushBundleStep: UiPartTransportStep = options.runAsUser
+		? {
+				id: 'push-bundle',
+				argv: hostWork(host, [...ssh, wrapRemoteCmd('echo "Refused: use single-ssh for runAsUser" >&2; exit 6', options.runAsUser)])
+			}
+		: {
+				id: 'push-bundle',
+				argv: hostWork(host, [
+					...scp,
+					join(stageDir, 'bundle.json'),
+					join(stageDir, 'manifest.json'),
+					join(stageDir, 'request.json'),
+					join(stageDir, 'transfer.json'),
+					`${host}:${stage}/`
+				])
+			};
+	const fetchResultStep: UiPartTransportStep = options.runAsUser
+		? {
+				id: 'fetch-result',
+				argv: hostWork(host, [...ssh, wrapRemoteCmd('echo "Refused: use single-ssh for runAsUser" >&2; exit 6', options.runAsUser)])
+			}
+		: {
+				id: 'fetch-result',
+				argv: hostWork(host, [
+					'rsync',
+					'-rt',
+					'-e',
+					sshCmdString(options.sshConfig),
+					`${host}:${stage}/out/`,
+					join(stageDir, 'returned') + sep
+				])
+			};
 	const steps: UiPartTransportStep[] = [
 		{ id: 'mkdir-remote', argv: hostWork(host, [...ssh, wrapRemoteCmd(mkdirCmd, options.runAsUser)]) },
 		{ id: 'push-plan-commit', argv: hostWork(host, pushPlan) },
-		{
-			id: 'push-bundle',
-			argv: hostWork(host, [
-				...scp,
-				join(stageDir, 'bundle.json'),
-				join(stageDir, 'manifest.json'),
-				join(stageDir, 'request.json'),
-				join(stageDir, 'transfer.json'),
-				`${host}:${stage}/`
-			])
-		},
+		pushBundleStep,
 		{ id: 'run-remote', argv: hostWork(host, [...ssh, wrapRemoteCmd(remoteRun, options.runAsUser)]) },
-		{
-			id: 'fetch-result',
-			argv: hostWork(host, [
-				'rsync',
-				'-rt',
-				'-e',
-				sshCmdString(options.sshConfig),
-				`${host}:${stage}/out/`,
-				join(stageDir, 'returned') + sep
-			])
-		},
+		fetchResultStep,
 		{ id: 'cleanup-remote', argv: hostWork(host, [...ssh, wrapRemoteCmd(cleanup, options.runAsUser)]) }
 	];
 	return { manifest, stageDir, localRepoRoot, remoteRepoDir, steps };

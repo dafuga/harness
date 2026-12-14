@@ -111,7 +111,7 @@ async function runUiPartOnHost(
 		} finally {
 			if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
 		}
-		if (shouldFallback) {
+		if (shouldFallback && !runAsUser) {
 			return runLegacyMultiSshLoop(
 				input,
 				{ ...options, remoteRepoDir },
@@ -121,6 +121,12 @@ async function runUiPartOnHost(
 				target
 			);
 		}
+	}
+	if (runAsUser) {
+		throw Object.assign(
+			new Error('Legacy multi-SSH (scp/rsync) is refused when runAsUser is set; use single-ssh'),
+			{ code: 'UI_PART_TRANSPORT_FAILED', stage: 'host' }
+		);
 	}
 	return runLegacyMultiSshLoop(
 		input,

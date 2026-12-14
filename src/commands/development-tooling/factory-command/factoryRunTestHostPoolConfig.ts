@@ -9,7 +9,7 @@ import {
 import type { TestHostCapability, TestHostEntry } from './factoryRunTestHostPool.types';
 
 export const DEFAULT_HOST_PLACES: Record<string, number> = {
-	'harbor-mbp-2': 3,
+	'harbor-mbp-2': 1,
 	dcnuc3: 2
 };
 export const DEFAULT_POOL_STALE_SLOT_MS = 15 * 60_000;
@@ -37,7 +37,7 @@ function readPlainJson(filePath: string): Record<string, unknown> | undefined {
 }
 
 function defaultPlaces(host: string): number {
-	return DEFAULT_HOST_PLACES[host] ?? 3;
+	return DEFAULT_HOST_PLACES[host] ?? 1;
 }
 
 function parseCapabilities(raw: unknown): TestHostCapability[] {
