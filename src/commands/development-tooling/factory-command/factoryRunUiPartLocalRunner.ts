@@ -257,7 +257,7 @@ function copyFailedShots(stageDir: string, outDir: string) {
 	const returned = join(stageDir, 'returned');
 	if (!existsSync(returned)) return;
 	for (const name of readdirSync(returned)) {
-		if (!name.startsWith('failed-')) continue;
+		if (name !== 'failed-states' && !name.startsWith('failed-')) continue;
 		mkdirSync(outDir, { recursive: true });
 		cpSync(join(returned, name), join(outDir, name), { recursive: true, force: true });
 	}
@@ -289,7 +289,7 @@ export async function runUiPartOverTransport(
 		);
 		return copyReturned(staged.plan, outcome.proof, options.outDir);
 	} catch (error) {
-		const pullOut = staged.plan.steps.find((s) => s.id === 'pull-out');
+		const pullOut = staged.plan.steps.find((s) => s.id === 'fetch-result');
 		if (
 			pullOut &&
 			error instanceof Error &&

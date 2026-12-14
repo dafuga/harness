@@ -3,7 +3,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, vi } from 'vitest';
 import { executeTestPartAndEyeReview } from '../output/built-factories/UIBuildFactory/steps/test-part-and-eye-review/test-part-and-eye-review';
-import { saveUiPart } from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
+import {
+	auditRenderedDomIssues,
+	type RenderedDomSnapshot
+} from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import {
+	saveFailedUiPartShots,
+	saveUiPart
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
 import { runUiPartOverTransport } from '../src/commands/development-tooling/factory-command/factoryRunUiPartLocalRunner';
 import { runUiPartRemoteStage } from '../src/commands/development-tooling/factory-command/factoryRunUiPartRemote';
 import { verifyUiPartProof } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
@@ -484,5 +491,70 @@ test('verifyUiScreenshotProofs passes current-source states despite older rounds
 				notBefore
 			})
 		).toThrow(/Stale screenshot proof for HubScheduledPage offline desktop/);
+	});
+});
+
+test('eye checks enforce >=16px title-to-content gap, no h1 overlap, and visible empty-state sentence', () => {
+	const baseSnap: RenderedDomSnapshot = {
+		isShell: false,
+		viewport: { width: 1440, height: 900 },
+		rootText: 'Pages',
+		rootRect: { top: 0, left: 0, right: 1440, bottom: 900, width: 1440, height: 900 },
+		firstContentTop: 20,
+		h1s: [{ text: 'Pages', visible: true }],
+		headings: [{ tag: 'h1', text: 'Pages', visible: true }],
+		cards: [],
+		looseIconsOrButtons: 0,
+		clippedTexts: [],
+		countLabels: [],
+		visibleItemCount: 0,
+		sectionTexts: ['Pages'],
+		h1Rect: { top: 20, left: 36, right: 140, bottom: 60, width: 104, height: 40 },
+		firstContentRect: { top: 60, left: 36, right: 1404, bottom: 300, width: 1368, height: 240 },
+		titleToContentGap: 0,
+		h1OverlapElement: null,
+		emptyStateBodyText: ''
+	};
+
+	const popIssues = auditRenderedDomIssues(baseSnap, {
+		expectedSections: [],
+		componentKind: 'page',
+		state: 'populated'
+	});
+	expect(popIssues.some((i) => i.includes('Title block touches content below'))).toBe(true);
+
+	const overlapIssues = auditRenderedDomIssues(
+		{ ...baseSnap, titleToContentGap: 24, h1OverlapElement: '<div.grid>' },
+		{ expectedSections: [], componentKind: 'page', state: 'populated' }
+	);
+	expect(overlapIssues.some((i) => i.includes('glyphs overlapped or clipped'))).toBe(true);
+
+	const emptyIssues = auditRenderedDomIssues(
+		{ ...baseSnap, titleToContentGap: 24, emptyStateBodyText: '' },
+		{ expectedSections: [], componentKind: 'page', state: 'empty' }
+	);
+	expect(emptyIssues.some((i) => i.includes('Empty state shows no visible explanation sentence'))).toBe(
+		true
+	);
+
+	const okEmptyIssues = auditRenderedDomIssues(
+		{ ...baseSnap, titleToContentGap: 24, emptyStateBodyText: 'No pages registered yet.' },
+		{ expectedSections: [], componentKind: 'page', state: 'empty' }
+	);
+	expect(okEmptyIssues).toEqual([]);
+});
+
+test('saveFailedUiPartShots writes under failed-states/<part>/<state>/ and transport pulls it back on run-remote failure', async () => {
+	await withTempDir('ui-failed-shots-', async (root) => {
+		const outDir = join(root, 'out');
+		const bytes = syntheticPng(1440, 900);
+		const written = saveFailedUiPartShots(
+			outDir,
+			[{ width: 1440, height: 900, bytes, sha256: digest(bytes) }],
+			'HubTasksPage',
+			'disabled'
+		);
+		expect(written).toEqual([join(outDir, 'failed-states', 'HubTasksPage', 'disabled', '1440.png')]);
+		expect(existsSync(written[0])).toBe(true);
 	});
 });

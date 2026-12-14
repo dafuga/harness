@@ -204,8 +204,11 @@ async function observe(
 				const eyeIssues = auditRenderedDomIssues(
 					snap,
 					isHeading
-						? { expectedSections: [], componentKind: 'heading', expectedTitle }
-						: shellSpec ?? (isPage ? { expectedSections: [], requireFlushRoot: true } : undefined)
+						? { expectedSections: [], componentKind: 'heading', expectedTitle, state }
+						: shellSpec ??
+							(isPage
+								? { expectedSections: [], requireFlushRoot: true, componentKind: 'page', state }
+								: undefined)
 				);
 				const isSharedComp =
 					!part.endsWith('Shell') &&
@@ -284,7 +287,7 @@ export function saveFailedUiPartShots(
 ): string[] {
 	if (!shots.length) return [];
 	const safe = (v: string) => v.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60) || 'part';
-	const dir = join(outDir, `failed-${safe(part)}-${safe(state)}`);
+	const dir = join(outDir, 'failed-states', safe(part), safe(state));
 	mkdirSync(dir, { recursive: true });
 	const written: string[] = [];
 	for (const shot of shots) {

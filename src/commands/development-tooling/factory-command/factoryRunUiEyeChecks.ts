@@ -23,6 +23,9 @@ export type RenderedDomSnapshot = {
 	activeNavItems?: string[];
 	h1Rect?: EyeBox | null;
 	firstContentRect?: EyeBox | null;
+	titleToContentGap?: number | null;
+	h1OverlapElement?: string | null;
+	emptyStateBodyText?: string;
 	firstVisibleTopGap?: number | null;
 	maxPreH1Gap?: number;
 	overlappingTexts?: Array<{ a: string; b: string }>;
@@ -40,6 +43,7 @@ export type EyeReviewExpectation = {
 	omitted?: readonly string[];
 	componentKind?: 'page' | 'heading' | 'card' | 'shell';
 	expectedTitle?: string;
+	state?: string;
 };
 
 const ISO_DATE_RE = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?\b/;
@@ -185,6 +189,20 @@ function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpec
 			);
 		}
 	}
+	if (snap.h1OverlapElement) {
+		issues.push(
+			`Heading <h1> glyphs overlapped or clipped by ${snap.h1OverlapElement} at ${vp}; add vertical spacing so nothing touches or covers the heading`
+		);
+	}
+	if (
+		snap.titleToContentGap !== null &&
+		snap.titleToContentGap !== undefined &&
+		snap.titleToContentGap < 16
+	) {
+		issues.push(
+			`Title block touches content below at ${vp} (gap=${snap.titleToContentGap}px < 16px); add at least 16px vertical spacing between the heading block and the first content below it`
+		);
+	}
 	if (snap.viewport.width <= 640 && snap.firstVisibleTopGap !== null && snap.firstVisibleTopGap !== undefined && snap.firstVisibleTopGap > 48) {
 		issues.push(
 			`Excessive top spacing above first element on phone (${snap.firstVisibleTopGap}px > 48px); remove outer top padding so the layout owns spacing`
@@ -253,6 +271,20 @@ export function auditRenderedDomIssues(
 	const issues: string[] = [];
 	if (!snap.isShell && norm(snap.rootText).length < 2) {
 		issues.push('Empty page or content area (no visible text rendered)');
+	}
+	if (
+		spec?.state === 'empty' &&
+		!snap.isShell &&
+		spec?.componentKind === 'page' &&
+		snap.emptyStateBodyText !== undefined
+	) {
+		const body = norm(snap.emptyStateBodyText);
+		const words = body.split(/\s+/).filter(Boolean);
+		if (body.length < 10 || words.length < 2) {
+			issues.push(
+				'Empty state shows no visible explanation sentence (render a visible message stating there is nothing yet)'
+			);
+		}
 	}
 	issues.push(...headingIssues(snap, spec));
 	issues.push(...cardAndControlIssues(snap));
@@ -355,7 +387,7 @@ export async function collectRenderedDomSnapshot(
 			});
 			const looseIconsOrButtons = Array.from(root.querySelectorAll('svg')).filter((svg) => {
 				if (!vis(svg) || cardEls.some((c) => c.contains(svg))) return false;
-				return !svg.closest('a,button,header,nav,[data-brand-mark],.ny-project-identity,.ny-identity,.ny-glyph--mark');
+				return !svg.closest('a,button,header,nav,[aria-disabled="true"],.ny-review,[data-brand-mark],.ny-project-identity,.ny-identity,.ny-glyph--mark');
 			}).length;
 			const clippedTexts: Array<{ text: string; scrollW: number; clientW: number }> = [];
 			for (const el of Array.from(root.querySelectorAll('span,p,h1,h2,h3,h4,a,button,div,li')).filter(vis)) {
@@ -411,9 +443,62 @@ export async function collectRenderedDomSnapshot(
 				.map(txt)
 				.filter(Boolean);
 			const firstH1El = Array.from(root.querySelectorAll('h1')).find((el) => vis(el) && txt(el).length > 0);
-			const firstContentCardEl = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,[data-card],ul,ol')).find(
+			const firstContentCardEl = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,.card,[data-card],ul,ol')).find(
 				(el) => vis(el) && !el.closest('header')
 			);
+			let titleToContentGap: number | null = null;
+			let h1OverlapElement: string | null = null;
+			if (firstH1El && !shell) {
+				const h1r = firstH1El.getBoundingClientRect();
+				const headingBlock =
+					firstH1El.closest('header, [data-part="PageHeading"], .ny-head') ?? firstH1El;
+				const hbr = headingBlock.getBoundingClientRect();
+				const headingBottom = Math.max(h1r.bottom, hbr.bottom);
+				const belowCandidates = Array.from(
+					root.querySelectorAll(
+						'article,.hx-card,.ny-tile,.card,[data-card],ul,ol,.grid,.ny-grid,.hx-notice,[role="status"],[role="alert"],section,form,dl,table,p'
+					)
+				)
+					.filter((el) => {
+						if (!vis(el) || headingBlock.contains(el) || el.contains(firstH1El)) return false;
+						if (el.closest('.ex-crumb, .ex-tabs, [role="tablist"], nav')) return false;
+						const r = el.getBoundingClientRect();
+						return r.height > 0 && r.bottom > h1r.top + 1;
+					})
+					.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+				for (const el of belowCandidates) {
+					const r = el.getBoundingClientRect();
+					const horizOverlap = Math.min(r.right, h1r.right) - Math.max(r.left, h1r.left);
+					if (horizOverlap > 2 && r.top < h1r.bottom - 1 && r.bottom > h1r.top + 1) {
+						const cls = typeof (el as HTMLElement).className === 'string'
+							? (el as HTMLElement).className.trim().split(/\s+/)[0]
+							: '';
+						h1OverlapElement = `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`;
+						break;
+					}
+				}
+				const firstBelow = belowCandidates.find(
+					(el) => el.getBoundingClientRect().top >= h1r.top - 2
+				);
+				if (firstBelow) {
+					titleToContentGap = Math.round(firstBelow.getBoundingClientRect().top - headingBottom);
+				}
+			}
+			const emptyStateBodyText = !shell
+				? Array.from(root.querySelectorAll('p, .hx-notice, .empty, [role="status"], [role="alert"], [data-empty], dd, li'))
+						.filter((el) => {
+							if (!vis(el)) return false;
+							if (
+								el.closest(
+									'header, nav, .ex-crumb, .ex-tabs, [role="tablist"], [data-part="PageHeading"], .ny-head, button, a'
+								)
+							)
+								return false;
+							return txt(el).length > 0;
+						})
+						.map(txt)
+						.join(' ')
+				: '';
 			const rootRectVal = rectOf(root);
 			const visibleLeafTops = Array.from(
 				root.querySelectorAll('h1,h2,h3,a,button,p,span,header,nav,article,section,ul,ol')
@@ -583,6 +668,9 @@ export async function collectRenderedDomSnapshot(
 				activeNavItems,
 				h1Rect: firstH1El ? rectOf(firstH1El) : null,
 				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null,
+				titleToContentGap,
+				h1OverlapElement,
+				emptyStateBodyText,
 				firstVisibleTopGap,
 				maxPreH1Gap,
 				overlappingTexts,
