@@ -1,11 +1,11 @@
 // @harness-uid u_kw7hf3onif
 import { taskCalls } from './factoryActionShapes';
 import { execFileSync } from 'node:child_process';
-import { lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { FactoryOutsideAdapter } from './factoryRun.types';
-import { parseArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/artboardSize';
+import type { TasksDataPort } from './factoryRunAdapters.types';
+import { checkDesignRequest, renderAction } from './factoryRunAdapterDesign';
 import {
 	DESIGN_ACTIONS,
 	EXTENDED_HANDLERS,
@@ -15,7 +15,6 @@ import {
 	unwiredOutsideActions
 } from './factoryRunAdapterRegistry';
 import { runArtifacts } from './factoryRunCommit';
-import { shootSheetPng } from './factoryPlanTable';
 import { runTrackerCommandWithRetry } from './factoryRunTrackerRetry';
 
 export { isOutsideActionWired, unwiredOutsideActions };
@@ -90,88 +89,10 @@ async function trackerAction(root: string, action: string, request: Record<strin
 	return { ok: true, item };
 }
 
-function boardViewport(request: Record<string, unknown>) {
-	if (request.artboard !== true) return undefined;
-	const { width, height } = request;
-	const size =
-		typeof width === 'number' &&
-		typeof height === 'number' &&
-		parseArtboardSize(width + 'x' + height);
-	if (!size) throw coded('E_BAD_ACTION_REQUEST', 'Expected a supported artboard width and height');
-	return size;
-}
-
-async function renderAction(root: string, request: Record<string, unknown>) {
-	const board = boardViewport(request);
-	const dir = mkdtempSync(join(tmpdir(), 'factory-run-render-'));
-	try {
-		const file = join(dir, 'render.png');
-		const size = board ?? Number(request.width ?? 390);
-		await shootSheetPng(root, String(request.html ?? ''), size, file);
-		const png = readFileSync(file);
-		if (
-			board &&
-			(png.length < 24 ||
-				png.readUInt32BE(16) !== board.width ||
-				png.readUInt32BE(20) !== board.height)
-		)
-			throw coded('E_BAD_ACTION_RESULT', 'Captured PNG differs from the declared artboard size');
-		return { png: png.toString('base64'), format: 'png' };
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-}
-
-const DESIGN_FILE = /^designs\/[\w-]+\/[\w.-]+\.(?:html|png|json|md)$/;
-const SHARED_INPUT =
-	/^packages\/reports\/src\/(?:configs\/shared-primitives\/appStyleTokensConfig\.ts|components\/(?:explorer-ui\/explorer-kit\/)?(?:Card|Pill|Notice|EmptyState|Modal|Select)\.svelte)$/;
-
-function allowedDesignFile(action: string, path: string) {
-	const read = action === 'repo:read-design-inputs';
-	const approval = action === 'repo:write-approved-json' || action === 'git:commit-approved';
-	if (read) return SHARED_INPUT.test(path) || DESIGN_FILE.test(path);
-	return DESIGN_FILE.test(path) && approval === path.toLowerCase().endsWith('/approved.json');
-}
-
-function checkDesignPath(base: string, action: string, path: unknown) {
-	if (typeof path !== 'string' || !allowedDesignFile(action, path))
-		throw coded('E_PATH_OUTSIDE', 'Expected a scoped design file');
-	if (lstatSync(base, { throwIfNoEntry: false })?.isSymbolicLink())
-		throw coded('E_PATH_OUTSIDE', 'Design paths cannot use symbolic links');
-	let current = base;
-	for (const segment of path.split('/')) {
-		current = join(current, segment);
-		if (lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink())
-			throw coded('E_PATH_OUTSIDE', 'Design paths cannot use symbolic links');
-	}
-}
-
-function checkDesignRequest(
-	root: string,
-	filesDir: string,
-	action: string,
-	request: Record<string, unknown>
-) {
-	if (!Object.hasOwn(DESIGN_ACTIONS, action)) return;
-	const base = action === 'repo:read-design-inputs' ? root : filesDir;
-	if (action.startsWith('tracker:')) return;
-	const paths = action.startsWith('git:') ? request.paths : [request.path];
-	if (!Array.isArray(paths) || !paths.length)
-		throw coded('E_BAD_ACTION_REQUEST', 'Missing design paths');
-	for (const path of paths) checkDesignPath(base, action, path);
-	if (new Set(paths.map((path) => path.split('/')[1])).size !== 1)
-		throw coded('E_PATH_OUTSIDE', 'Commit files for one design at a time');
-}
-
 /** What a --mock run hands the host path: any outside call that would reach the host throws. */
 export const mockHostGuard: FactoryOutsideAdapter = async (family: string, action: string) => {
 	throw coded('E_HOST_CALL_IN_MOCK', `${family}:${action} tried to reach the host in MOCK`);
 };
-
-type TasksDataPort = (
-	operation: typeof taskCalls.read._output.operation | typeof taskCalls.write._output.operation,
-	args: Record<string, unknown>
-) => Promise<Record<string, unknown>>;
 
 /** The Hub supplies an authenticated, owner-bound port. CLI inputs never supply a DB or principal. */
 function callTaskData(action: string, request: unknown, port?: TasksDataPort) {
