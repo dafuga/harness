@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadProjectsLinked",
-  "summary": "Reads linked projects from the Mac app over an encrypted Mac-to-browser channel only, using projects:read, strict version validation, current device grant checks before and after, and the full hidden-item guard on every read and answer, with zero plaintext on the web server, Relay Worker or D1 and no storage, logs, extra fields, invented defaults or fallback reads.",
+  "summary": "Reads linked projects from the Mac app over an encrypted Mac-to-browser channel only, using projects:read, strict version validation, current device grant checks before and after, and the full hidden-item guard on every read and answer, with zero plaintext on the web server, Relay Worker or D1 and no storage, logs, extra fields, invented defaults or fallback reads. Every read and answer passes the full hidden-item guard on the Mac. The total is counted after it. Hidden items get the same reply as an unknown item. The web server, Relay Worker and D1 NEVER see plaintext or import this factory.",
   "context": {
     "app": "home",
     "environment": "test",

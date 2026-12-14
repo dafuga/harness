@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadVaultLinked",
-  "summary": "Read-only pending and history for Hub Vault via guarded Mac metadata only, returning allowlisted generic labels with no D1 or server query.",
+  "summary": "Read-only pending and history for Hub Vault via guarded Mac metadata only, returning allowlisted generic labels with no D1 or server query. Every read and answer passes the full hidden-item guard on the Mac. The total is counted after it. Hidden items get the same reply as an unknown item. The web server, Relay Worker and D1 NEVER see plaintext or import this factory.",
   "context": {
     "app": "hub-vault",
     "environment": "live",
