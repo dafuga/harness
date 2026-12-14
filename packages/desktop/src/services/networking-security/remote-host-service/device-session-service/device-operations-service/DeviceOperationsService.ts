@@ -29,8 +29,9 @@ function ancestor(root: string, commit: string, tip: string): Promise<boolean> {
 function trackerCalls(
 	options: DeviceOperationsOptions
 ): Partial<Record<RemoteMethod, (input: Fields) => Promise<unknown>>> {
-	const { home, homeChat, homeDocument, trackerPull, trackerPush } = options;
+	const { home, homeChat, homeDocument, homeReads, trackerPull, trackerPush } = options;
 	return {
+		...homeReads,
 		homeSnapshot: home,
 		homeDocument,
 		homeChat:

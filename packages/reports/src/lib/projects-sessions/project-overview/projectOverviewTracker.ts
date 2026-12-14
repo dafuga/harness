@@ -51,6 +51,14 @@ export async function readTrackerSources(
 	};
 }
 
+/** The items alone, with their Home fields, for a read that needs neither runs nor computers. */
+export async function readTrackerItems(
+	fetcher: typeof fetch
+): Promise<Tracker.TrackerItemRecord[]> {
+	const items = await getTrackerJson(fetcher, TRACKER_GET_URLS.items, homeTrackerReadMs);
+	return asList(items, 'items').map((item) => parseItem(item, true));
+}
+
 function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {
 	const row = asRecord(value, 'item');
 	return {

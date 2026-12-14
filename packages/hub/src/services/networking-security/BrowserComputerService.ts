@@ -9,6 +9,7 @@ import {
 	type PendingPairing,
 	type RemoteGrant,
 	type RemoteKeyPair,
+	type RemoteMethod,
 	type RemoteSocket
 } from '../../../../remote/src/index';
 import type { BrowserApi } from '../../utils/browserApi';
@@ -134,6 +135,20 @@ export class BrowserComputerService {
 			this.close();
 			throw error;
 		}
+	}
+
+	/**
+	 * One small request, on a connection kept for the next. A computer that answers with a refusal
+	 * stays connected; the caller closes one that stopped answering.
+	 */
+	async request(
+		hostId: string,
+		method: RemoteMethod,
+		input: Record<string, unknown>,
+		lost: () => void
+	): Promise<unknown> {
+		this.ready ??= this.open(hostId, lost);
+		return (await this.ready).wire.request<unknown>(method, input);
 	}
 
 	/** One answer or note for this computer's Tracker, on the connection `home` already opened. */
