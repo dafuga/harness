@@ -223,6 +223,7 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 		activeScopeWorkPersonal = 'work',
 		sampleMode = false,
 		sampleNotice = null,
+		staleNotice = null,
 		account = () => {},
 		chiefOfStaff = () => {},
 		morePhone = () => {},
@@ -236,6 +237,7 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 		activeScopeWorkPersonal?: string;
 		sampleMode?: boolean;
 		sampleNotice?: string | null;
+		staleNotice?: string | null;
 		account?: () => void;
 		chiefOfStaff?: () => void;
 		morePhone?: () => void;
@@ -296,6 +298,9 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 				<span>{sampleNotice}</span>
 				<button type="button" data-action="onDismissNotice" onclick={onDismissNotice}>Close</button>
 			</div>
+		{/if}
+		{#if staleNotice}
+			<p data-stale-notice="true" data-field="staleNotice" role="status">{staleNotice}</p>
 		{/if}
 		{@render children?.()}
 	</main>
