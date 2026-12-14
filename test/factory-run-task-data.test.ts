@@ -281,4 +281,21 @@ it('readLines gives a concrete return-reply example and taskCallReason names exa
 	});
 	expect(overviewMismatch).toContain('overview');
 	expect(overviewMismatch).toContain('status');
+
+	// d1:read action shape must allow syncedAt (ReadQuota) and overview (ReadOverviewStatus) so return reply passes both action-shape and reply-identity checks
+	const { actionShapeReason } = await import(
+		'../src/commands/development-tooling/factory-command/factoryActionShapes'
+	);
+	expect(
+		actionShapeReason(
+			[{ action: 'd1:read', request: { operation: 'ReadQuota' } }],
+			{ 'd1:read': { reply: { quota: {}, quotaUsage: {}, syncedAt: '2026-12-14T00:00:00Z' } } }
+		)
+	).toBeUndefined();
+	expect(
+		actionShapeReason(
+			[{ action: 'd1:read', request: { operation: 'ReadOverviewStatus' } }],
+			{ 'd1:read': { reply: { overview: { counts: {}, syncedAt: '2026-12-14T00:00:00Z' } } } }
+		)
+	).toBeUndefined();
 });

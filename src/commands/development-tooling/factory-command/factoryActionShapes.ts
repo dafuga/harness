@@ -28,9 +28,11 @@ const FIXED: Record<string, FactoryActionShape> = {
 			'storedReminders',
 			'quota',
 			'quotaUsage',
+			'syncedAt',
 			'requests',
 			'providerPreference',
-			'status'
+			'status',
+			'overview'
 		]
 	),
 	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt']),
