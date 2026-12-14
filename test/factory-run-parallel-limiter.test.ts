@@ -11,7 +11,7 @@ import {
 	withHydrogenSlot
 } from '../src/commands/development-tooling/factory-command/factoryRunMuseLimiter';
 import { geminiFallbackGate, isRateLimitError } from '../src/commands/development-tooling/factory-command/factoryRunFallback';
-import type { FactoryStepRun } from '../src/commands/development-tooling/factory-command/factoryRun.types';
+import type { FactoryStepRun } from '../src/commands/development-tooling/factory-command/factoryRunStep.types';
 import { withTempDir } from './support/temporary';
 
 const T0 = 1_770_000_000_000;
