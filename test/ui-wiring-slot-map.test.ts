@@ -163,7 +163,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			{ kind: 'route', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'nav.ex-crumb a:nth-of-type(5)', prop: 'partCrumb' },
 			{ kind: 'field', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'main', prop: 'part' }
 		]);
-		expect(detailMaps[0].slots).toHaveLength(2);
+		expect(detailMaps[0].slots).toHaveLength(3);
 		expect(detailMaps[0].slots[0].source).toBe('part.projectName');
 		expect(detailMaps[0].slots[1]).toMatchObject({
 			selector: 'nav.ex-crumb span[aria-current="page"]',
@@ -171,6 +171,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			emptyText: 'Part'
 		});
 		expect(detailMaps[0].slots[1].label).toContain('aria-current="page"');
+		expect(detailMaps[0].slots[2].droppedReason).toContain('ExplorerCaptureGallery');
 
 		const cosMaps = deriveComponentSlotMaps('ChiefOfStaffWidget', design, [
 			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'div.cos-messages', prop: 'messages' },
@@ -285,5 +286,22 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			}
 		];
 		expect(slotMapIssues(factoryMaps, design, validPreviewStates)).toEqual([]);
+
+		const nonPartPreviewBadStates = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'src/pages/ProjectPageDetail.svelte': {
+						part: { previews: { design: [{ url: '/api/reports/example-project/example-page/populated-desktop.png' }] } }
+					},
+					'src/pages/ProjectComponentDetail.svelte': {
+						part: { screenshots: { design: [{ url: '/captures/component-card-1-populated-desktop.png' }] } }
+					}
+				}
+			}
+		];
+		const widened = slotMapIssues([], design, nonPartPreviewBadStates).join('\n');
+		expect(widened).toContain('/api/reports/example-project/example-page/populated-desktop.png');
+		expect(widened).toContain('/captures/component-card-1-populated-desktop.png');
 	});
 });

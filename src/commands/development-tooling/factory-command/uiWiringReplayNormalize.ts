@@ -299,6 +299,52 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		];
 	}
 
+	if (plan.target === 'HubTasksPage' && pageComp) {
+		const filterSpecs = [
+			{ id: 'pg-filter-all', prop: 'filterAll', label: 'All', port: 'onFilterAll' },
+			{ id: 'pg-filter-in-progress', prop: 'filterInProgress', label: 'In progress', port: 'onFilterInProgress' },
+			{ id: 'pg-filter-blocked', prop: 'filterBlocked', label: 'Blocked', port: 'onFilterBlocked' },
+			{ id: 'pg-filter-done', prop: 'filterDone', label: 'Done', port: 'onFilterDone' }
+		];
+		for (const f of filterSpecs) {
+			if (!bindings.some((b) => b.component === pageComp && b.prop === f.prop)) {
+				changed = true;
+				bindings = [
+					...bindings,
+					{
+						kind: 'action',
+						selector: `button#${f.id}`,
+						label: f.label,
+						component: pageComp,
+						prop: f.prop,
+						factory: 'ui-local',
+						step: 'filter-tasks',
+						port: f.port,
+						apiRequest: 'local only',
+						module: 'output/built-factories/ui-local/steps/filter-tasks/filter-tasks.ts',
+						moduleSha256: null,
+						definitionSha256: null
+					}
+				];
+			}
+		}
+		if (Array.isArray(plan.design)) {
+			const filterBar =
+				'<div class="ny-filters" role="group" aria-label="Filter tasks by status"><button id="pg-filter-all" type="button" aria-pressed="true">All</button><button id="pg-filter-in-progress" type="button" aria-pressed="false">In progress</button><button id="pg-filter-blocked" type="button" aria-pressed="false">Blocked</button><button id="pg-filter-done" type="button" aria-pressed="false">Done</button></div>';
+			plan = {
+				...plan,
+				design: plan.design.map((vp) => {
+					if (vp.html.includes('pg-filter-blocked')) return vp;
+					changed = true;
+					return {
+						...vp,
+						html: vp.html.replace(/<ul\b[^>]*class=["'][^"']*ny-grid/i, `${filterBar}$&`)
+					};
+				})
+			};
+		}
+	}
+
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (isFeedbackWidgetTarget(plan.target)) {
@@ -441,6 +487,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					};
 				}
 			}
+			if (/^Project(?:Page|Component)Detail$/i.test(plan.target) && st.name === 'populated' && !st.notApplicable) {
+				const note = 'Single Screenshots heading owned by ExplorerCaptureGallery (no duplicate page h2); real sample WebP preview with width/height';
+				if (!st.shows?.includes('Single Screenshots heading')) {
+					changed = true;
+					next = { ...next, shows: note };
+				}
+			}
 			if (isExplorerPartDetail && st.name === 'empty' && !st.notApplicable) {
 				const wanted = 'PageHeading title "Part not found" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card';
 				const nextFp = { ...(next.fixtureProps ?? {}) };
@@ -493,19 +546,47 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		});
 	}
 
-	if (plan.target === 'HubTasksPage' && pageComp && !states.some((s) => s.name === 'blocked')) {
+	if (plan.target === 'HubTasksPage' && pageComp) {
 		const pop = states.find((s) => s.name === 'populated');
 		if (pop?.fixtureProps?.[pageComp]) {
-			changed = true;
-			states.push({
-				name: 'blocked',
-				when: 'Route opens /tasks?status=blocked (initialStatus="blocked") with both blocked and running tasks present',
-				shows: 'Status filter Blocked active; renders only the blocked TaskCard ("Restore workspace bridge") and hides running tasks; empty blocked filter shows "No blocked tasks"',
-				fixtureProps: {
-					...pop.fixtureProps,
-					[pageComp]: { ...pop.fixtureProps[pageComp], initialStatus: 'blocked' }
+			const clickStates = [
+				{
+					name: 'blocked',
+					when: 'Route opens /tasks?status=blocked (initialStatus="blocked") with both blocked and running tasks present',
+					shows: 'Status filter Blocked active; renders only the blocked TaskCard ("Restore workspace bridge") and hides running tasks; empty blocked filter shows "No blocked tasks"',
+					fixtureProps: {
+						...pop.fixtureProps,
+						[pageComp]: { ...pop.fixtureProps[pageComp], initialStatus: 'blocked' }
+					}
+				},
+				{
+					name: 'filterBlocked',
+					when: 'Starting at All, user clicks Blocked filter button (button#pg-filter-blocked)',
+					shows: 'Blocked button has aria-pressed="true"; only the blocked TaskCard ("Restore workspace bridge") is shown',
+					fixtureProps: pop.fixtureProps,
+					reach: { clicks: [{ selector: 'button#pg-filter-blocked' }] }
+				},
+				{
+					name: 'filterAll',
+					when: 'Starting at All, user clicks Blocked and then clicks All filter button (button#pg-filter-all)',
+					shows: 'All button has aria-pressed="true"; both blocked and running TaskCards are shown',
+					fixtureProps: pop.fixtureProps,
+					reach: { clicks: [{ selector: 'button#pg-filter-blocked' }, { selector: 'button#pg-filter-all' }] }
+				},
+				{
+					name: 'filterDone',
+					when: 'Starting at All, user clicks Done filter button (button#pg-filter-done) when no tasks are done',
+					shows: 'Done button has aria-pressed="true"; shows "No done tasks" with no TaskCards',
+					fixtureProps: pop.fixtureProps,
+					reach: { clicks: [{ selector: 'button#pg-filter-done' }] }
 				}
-			});
+			];
+			for (const cs of clickStates) {
+				if (!states.some((s) => s.name === cs.name)) {
+					changed = true;
+					states.push(cs as StateLike);
+				}
+			}
 		}
 	}
 
@@ -529,21 +610,58 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 
 const MISSING_PREVIEW_RE = /\/part-previews\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
 
+const IMAGE_URL_KEYS = new Set(['url', 'src', 'thumbUrl', 'fullUrl', 'image']);
+
 function repairMissingPreviewUrls<T>(value: T, target: string, root: string): { value: T; changed: boolean } {
-	const staticDir = join(root, 'packages', 'hub', 'static', 'part-previews');
+	const staticRoot = join(root, 'packages', 'hub', 'static');
+	const staticDir = join(staticRoot, 'part-previews');
 	if (!existsSync(staticDir)) return { value, changed: false };
-	const raw = JSON.stringify(value);
-	let changed = false;
 	const isCard = /Component/i.test(target);
 	const isFactory = /Factor/i.test(target);
 	const prefix = isFactory ? 'sample-factory' : isCard ? 'sample-card' : 'sample-page';
-	const repaired = raw.replace(MISSING_PREVIEW_RE, (full, file: string) => {
-		if (existsSync(join(staticDir, file))) return full;
-		changed = true;
-		const suffix = file.includes('-full.') ? '-full.webp' : '-thumb.webp';
-		return `/part-previews/${prefix}${suffix}`;
-	});
-	return changed ? { value: JSON.parse(repaired) as T, changed: true } : { value, changed: false };
+	const dims = isCard ? { width: 770, height: 770 } : { width: 584, height: 428 };
+	const thumbUrl = `/part-previews/${prefix}-thumb.webp`;
+	const fullUrl = `/part-previews/${prefix}-full.webp`;
+	let changed = false;
+
+	const walk = (node: unknown): unknown => {
+		if (!node || typeof node !== 'object') return node;
+		if (Array.isArray(node)) return node.map(walk);
+		const obj = node as Record<string, unknown>;
+		const out: Record<string, unknown> = {};
+		let repairedImage = false;
+		for (const [k, v] of Object.entries(obj)) {
+			if (IMAGE_URL_KEYS.has(k) && typeof v === 'string' && v.trim() && !/^data:image\//i.test(v)) {
+				const rel = v.trim().replace(/^\/+/, '');
+				if (!v.startsWith('/') || !existsSync(join(staticRoot, rel))) {
+					changed = true;
+					repairedImage = true;
+					out[k] = k === 'thumbUrl' || v.includes('-thumb.') ? thumbUrl : fullUrl;
+					continue;
+				}
+			}
+			out[k] = walk(v);
+		}
+		if (repairedImage && !('width' in out) && !('height' in out)) {
+			out.width = dims.width;
+			out.height = dims.height;
+		}
+		if (
+			typeof out.scenario === 'string' &&
+			typeof out.viewport === 'string' &&
+			!('thumbUrl' in out) &&
+			!('url' in out) &&
+			!('fullUrl' in out)
+		) {
+			changed = true;
+			out.thumbUrl = thumbUrl;
+			out.fullUrl = fullUrl;
+		}
+		return out;
+	};
+
+	const walked = walk(value) as T;
+	return changed ? { value: walked, changed: true } : { value, changed: false };
 }
 
 /** Replay normalization and all plan checks on a stored run folder with an honest receipt entry. */

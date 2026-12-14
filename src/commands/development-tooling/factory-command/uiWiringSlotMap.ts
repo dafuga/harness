@@ -250,6 +250,12 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 					optional: true
 				}
 			);
+		} else {
+			slots.push({
+				selector: 'section[aria-labelledby="screenshots-heading"] > h2#screenshots-heading',
+				kind: 'label',
+				droppedReason: 'ExplorerCaptureGallery owns the Screenshots heading; do not render a second page h2'
+			});
 		}
 	}
 	if (/^ProjectFactories$/i.test(target)) {
@@ -602,13 +608,30 @@ function resolveSlotTokenInFixtures(
 }
 
 const PREVIEW_URL_RE = /\/part-previews\/([A-Za-z0-9._-]+\.(?:webp|png|jpe?g))/g;
+const IMAGE_FIELD_KEYS = new Set(['url', 'src', 'thumbUrl', 'fullUrl', 'image']);
+
+function collectImageRefs(node: unknown, out: Array<{ key: string; url: string }>): void {
+	if (!node || typeof node !== 'object') return;
+	if (Array.isArray(node)) {
+		for (const item of node) collectImageRefs(item, out);
+		return;
+	}
+	for (const [key, val] of Object.entries(node as Record<string, unknown>)) {
+		if (IMAGE_FIELD_KEYS.has(key) && typeof val === 'string' && val.trim()) {
+			out.push({ key, url: val.trim() });
+		} else {
+			collectImageRefs(val, out);
+		}
+	}
+}
 
 export function missingPreviewAssetIssues(
 	states: readonly StateFixtureLike[] | undefined,
 	root = process.cwd()
 ): string[] {
 	if (!states?.length) return [];
-	const staticDir = join(root, 'packages', 'hub', 'static', 'part-previews');
+	const staticRoot = join(root, 'packages', 'hub', 'static');
+	const staticDir = join(staticRoot, 'part-previews');
 	if (!existsSync(staticDir)) return [];
 	const missing = new Set<string>();
 	const text = JSON.stringify(states);
@@ -618,8 +641,20 @@ export function missingPreviewAssetIssues(
 			missing.add(`/part-previews/${file}`);
 		}
 	}
+	const refs: Array<{ key: string; url: string }> = [];
+	for (const st of states) {
+		if (st.notApplicable) continue;
+		collectImageRefs(st.fixtureProps, refs);
+	}
+	for (const { url } of refs) {
+		if (/^data:image\//i.test(url)) continue;
+		const rel = url.replace(/^\/+/, '');
+		if (!url.startsWith('/') || !existsSync(join(staticRoot, rel))) {
+			missing.add(url);
+		}
+	}
 	return [...missing].sort().map(
-		(url) => `Fixture references missing preview asset "${url}" not found in packages/hub/static/part-previews (use fixed sample-*.webp fixtures)`
+		(url) => `Fixture references missing image asset "${url}" not found in packages/hub/static (use fixed /part-previews/sample-*.webp fixtures)`
 	);
 }
 
