@@ -62,17 +62,20 @@ export const LINKED_TRACKER_SHAPES: Record<string, LinkedTrackerActionContract> 
 	}
 };
 
-/** Resolve the linked Tracker operation name from a planned part, or undefined for non-linked parts. */
-export function linkedOperationForPart(part: {
-	name?: string;
-	unitId?: string;
-}): string | undefined {
+/** Resolve the linked Tracker operation name from a planned part (or plan name), or undefined for non-linked parts. */
+export function linkedOperationForPart(
+	part: { name?: string; stepId?: string; unitId?: string },
+	planName?: string
+): string | undefined {
+	if (planName && Object.hasOwn(LINKED_TRACKER_SHAPES, planName)) return planName;
 	if (part.name && Object.hasOwn(LINKED_TRACKER_SHAPES, part.name)) return part.name;
 	const unit = (part.unitId ?? '').toLowerCase();
-	if (!unit) return undefined;
-	for (const op of Object.keys(LINKED_TRACKER_SHAPES)) {
-		if (unit.includes(op.toLowerCase())) return op;
+	if (unit) {
+		for (const op of Object.keys(LINKED_TRACKER_SHAPES)) {
+			if (unit.includes(op.toLowerCase())) return op;
+		}
 	}
+	if (part.name === 'ReadOpenAsks' && part.stepId === 'read-open-asks') return 'ReadOpenAsksLinked';
 	return undefined;
 }
 

@@ -10,6 +10,9 @@ import type { FactoryJudgeRow, FactoryPlannedPart, FactoryPlanReceipt } from './
 
 const ALL_BOARD_COLUMNS = ['needs-you', 'blocked', 'progress', 'todo', 'done'] as const;
 const SAMPLE_UUID = '00000000-0000-4000-8000-000000000001';
+const VALID_MAC_ITEM_ID = 'ab12cd';
+const VALID_MAC_ITEM_ID_RE = /^[a-z0-9]{6,10}$/;
+const INPUT_FAILURE_RE = /invalid[-_\s]?input|extra[-_\s]?field|unexpected|pattern|trimming|blank|missing/i;
 
 export interface RefreshLinkedOptions {
 	root: string;
@@ -25,10 +28,23 @@ export interface RefreshLinkedResult {
 	fromDir: string;
 	outDir: string;
 	planPath: string;
+	originalPlanSha256: string;
+	originalReceiptSha256: string | null;
 	planSha256: string;
 	requiresApproval: true;
 	approvalCommand: string;
 	replay: ReplayJudgeResult;
+}
+
+interface DesignStepLike {
+	id: string;
+	inputs?: string[];
+	outputs?: string[];
+	outsideActions?: string[];
+}
+
+function sha256Bytes(bytes: Buffer | string): string {
+	return createHash('sha256').update(bytes).digest('hex');
 }
 
 function assertDistinctPath(fromPath: string, toPath: string, label: string): void {
@@ -41,19 +57,42 @@ function isFailureRow(row: FactoryJudgeRow): boolean {
 	return row.lane === 'failure' || row.scenario === 'failure';
 }
 
-function projectRowInput(
+function sameSet(a: readonly string[], b: readonly string[]): boolean {
+	const sa = [...new Set(a)].sort();
+	const sb = [...new Set(b)].sort();
+	return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
+}
+
+function verifyPartContractAgainstDesign(
+	part: FactoryPlannedPart,
 	operation: string,
-	row: FactoryJudgeRow,
+	step: DesignStepLike | undefined
+): void {
+	if (!step) {
+		throw new ExpectedCliError(`Design mismatch: step "${part.stepId}" is missing from factory.json.`);
+	}
+	if (Array.isArray(step.inputs) && !sameSet(part.contract.inputs, step.inputs)) {
+		throw new ExpectedCliError(
+			`Design mismatch on ${part.stepId}: plan inputs [${part.contract.inputs.join(', ')}] != design inputs [${step.inputs.join(', ')}].`
+		);
+	}
+	if (Array.isArray(step.outputs) && !sameSet(part.contract.outputs, step.outputs)) {
+		throw new ExpectedCliError(
+			`Design mismatch on ${part.stepId}: plan outputs [${part.contract.outputs.join(', ')}] != design outputs [${step.outputs.join(', ')}].`
+		);
+	}
+	const expectedAction = LINKED_TRACKER_SHAPES[operation].action;
+	if (!Array.isArray(step.outsideActions) || !step.outsideActions.includes(expectedAction)) {
+		throw new ExpectedCliError(
+			`Design mismatch on ${part.stepId}: expected outsideActions to include "${expectedAction}".`
+		);
+	}
+}
+
+function validScopedInput(
+	operation: string,
 	existingSample?: Record<string, unknown>
 ): Record<string, unknown> {
-	if (isFailureRow(row)) {
-		if (/extra/i.test(row.id) || /extra/i.test(row.description)) {
-			return operation === 'ReadTaskDetailLinked'
-				? { itemId: 'sample-1', unexpected: true }
-				: { unexpected: true };
-		}
-		return operation === 'ReadTaskDetailLinked' ? { itemId: ' bad id ' } : { unexpected: true };
-	}
 	if (operation === 'ReadTasksBoardLinked') {
 		const rawCol = typeof existingSample?.column === 'string' ? existingSample.column : undefined;
 		if (!rawCol) return {};
@@ -63,17 +102,21 @@ function projectRowInput(
 	}
 	if (operation === 'ReadTaskDetailLinked') {
 		const itemId =
-			typeof existingSample?.itemId === 'string' && /^[a-z0-9-]{1,200}$/i.test(existingSample.itemId)
+			typeof existingSample?.itemId === 'string' && VALID_MAC_ITEM_ID_RE.test(existingSample.itemId)
 				? existingSample.itemId
-				: 'sample-1';
+				: VALID_MAC_ITEM_ID;
 		return { itemId };
 	}
 	if (operation === 'SubmitAnswerLinked') {
 		const id = typeof existingSample?.id === 'string' && existingSample.id.trim() ? existingSample.id : SAMPLE_UUID;
+		const itemId =
+			typeof existingSample?.itemId === 'string' && VALID_MAC_ITEM_ID_RE.test(existingSample.itemId)
+				? existingSample.itemId
+				: VALID_MAC_ITEM_ID;
 		const out: Record<string, unknown> = {
 			id,
-			agentId: typeof existingSample?.agentId === 'string' ? existingSample.agentId : 'agent-sample-1',
-			itemId: typeof existingSample?.itemId === 'string' ? existingSample.itemId : 'item-sample-1',
+			agentId: typeof existingSample?.agentId === 'string' ? existingSample.agentId : 'agent-1',
+			itemId,
 			question: typeof existingSample?.question === 'string' ? existingSample.question : 'Proceed with sample release?',
 			text: typeof existingSample?.text === 'string' ? existingSample.text : 'Approve'
 		};
@@ -89,6 +132,31 @@ function projectRowInput(
 		};
 	}
 	return {};
+}
+
+function scriptedFailureSample(
+	operation: string,
+	action: string,
+	row: FactoryJudgeRow,
+	existingSample?: Record<string, unknown>
+): Record<string, unknown> {
+	const existingActions = existingSample?.$actions as Record<string, { error?: string }> | undefined;
+	const existingError = existingActions?.[action]?.error;
+	const hint = `${row.id} ${row.description}`;
+	if (!existingError && INPUT_FAILURE_RE.test(hint)) {
+		if (/extra/i.test(hint)) {
+			return operation === 'ReadTaskDetailLinked'
+				? { itemId: VALID_MAC_ITEM_ID, unexpected: true }
+				: { unexpected: true };
+		}
+		return operation === 'ReadTaskDetailLinked' ? { itemId: ' bad id ' } : { unexpected: true };
+	}
+	const errorCode =
+		existingError ?? (/unauth/i.test(hint) ? 'UNAUTHENTICATED' : 'MAC_UNREACHABLE');
+	return {
+		...validScopedInput(operation, existingSample),
+		$actions: { [action]: { error: errorCode } }
+	};
 }
 
 function projectReplyForInput(
@@ -117,7 +185,7 @@ function projectReplyForInput(
 				changedAt: '1970-01-01T00:00:00.000Z'
 			};
 		}
-		const itemId = typeof input.itemId === 'string' ? input.itemId : 'sample-1';
+		const itemId = typeof input.itemId === 'string' ? input.itemId : VALID_MAC_ITEM_ID;
 		const task = reply.task as { card?: { row?: { key?: string; itemId?: string } } } | undefined;
 		if (task?.card?.row) {
 			task.card.row.key = itemId;
@@ -134,24 +202,29 @@ function projectReplyForInput(
 
 function buildRefreshedPart(
 	part: FactoryPlannedPart,
-	outsideActions: string[] | undefined,
+	planName: string,
+	designStep: DesignStepLike | undefined,
 	existingSamples: Record<string, Record<string, unknown>>
 ): { part: FactoryPlannedPart; samples: Record<string, Record<string, unknown>> } {
-	const operation = linkedOperationForPart(part);
+	const operation = linkedOperationForPart(part, planName);
 	if (!operation || !Object.hasOwn(LINKED_TRACKER_SHAPES, operation)) {
 		throw new ExpectedCliError(`Part ${part.name} (${part.unitId}) is not a known linked Tracker operation.`);
 	}
+	verifyPartContractAgainstDesign(part, operation, designStep);
 	const action = LINKED_TRACKER_SHAPES[operation].action;
 	const samples: Record<string, Record<string, unknown>> = {};
 	const nextRows: FactoryJudgeRow[] = part.judgeRows.map((row) => {
-		const input = projectRowInput(operation, row, existingSamples[row.id]);
 		if (isFailureRow(row)) {
-			samples[row.id] = input;
+			samples[row.id] = scriptedFailureSample(operation, action, row, existingSamples[row.id]);
 			const { actionReplies: _drop, ...cleanRow } = row;
 			return cleanRow;
 		}
-		const derived = deriveRowActionReplies(part, row, outsideActions ?? [action]);
-		const baseReply = derived?.[action] ?? {};
+		const input = validScopedInput(operation, existingSamples[row.id]);
+		const derived = deriveRowActionReplies(part, row, designStep?.outsideActions ?? [action]);
+		const baseReply = derived?.[action];
+		if (!baseReply) {
+			throw new ExpectedCliError(`Unable to derive canonical reply for ${operation} row ${row.id}.`);
+		}
 		const projected = projectReplyForInput(operation, row, input, baseReply);
 		samples[row.id] = { ...input, $actions: { [action]: { reply: projected } } };
 		return { ...row, actionReplies: { [action]: projected } };
@@ -161,8 +234,8 @@ function buildRefreshedPart(
 
 /**
  * Deterministically re-plan canonical linked actionReplies + samples into a DISTINCT new
- * output folder (zero model calls, preserves original receipts, requires explicit new approval)
- * and immediately replays the real step judge against the copied built/repaired steps.
+ * output folder (zero model calls, preserves original receipts & coverage, verifies part.contract
+ * against current design, requires explicit new approval) and replays the real step judge.
  */
 export async function refreshLinkedBuiltFactory(
 	name: string,
@@ -177,19 +250,19 @@ export async function refreshLinkedBuiltFactory(
 	assertDistinctPath(fromDir, outDir, '--out');
 	assertDistinctPath(srcPlanPath, outPlanPath, '--plan-out');
 	if (!existsSync(srcPlanPath)) throw new ExpectedCliError(`Source plan not found: ${srcPlanPath}`);
-	const plan = JSON.parse(readFileSync(srcPlanPath, 'utf8')) as FactoryPlanReceipt;
-	const outsideByStep = new Map<string, string[]>();
-	if (existsSync(designPath)) {
-		const design = JSON.parse(readFileSync(designPath, 'utf8')) as {
-			steps?: Array<{ id: string; outsideActions?: string[] }>;
-		};
-		for (const s of design.steps ?? []) {
-			if (Array.isArray(s.outsideActions)) outsideByStep.set(s.id, s.outsideActions);
-		}
-	}
+	if (!existsSync(designPath)) throw new ExpectedCliError(`Design file not found: ${designPath}`);
+	const origPlanBytes = readFileSync(srcPlanPath);
+	const originalPlanSha256 = sha256Bytes(origPlanBytes);
+	const plan = JSON.parse(origPlanBytes.toString('utf8')) as FactoryPlanReceipt;
+	const design = JSON.parse(readFileSync(designPath, 'utf8')) as { steps?: DesignStepLike[] };
+	const designByStep = new Map((design.steps ?? []).map((s) => [s.id, s]));
 	mkdirSync(outDir, { recursive: true });
-	const origReceipt = join(fromDir, 'receipt.json');
-	if (existsSync(origReceipt)) copyFileSync(origReceipt, join(outDir, 'original-receipt.json'));
+	const origReceiptPath = join(fromDir, 'receipt.json');
+	let originalReceiptSha256: string | null = null;
+	if (existsSync(origReceiptPath)) {
+		originalReceiptSha256 = sha256Bytes(readFileSync(origReceiptPath));
+		copyFileSync(origReceiptPath, join(outDir, 'original-receipt.json'));
+	}
 	const nextParts: FactoryPlannedPart[] = [];
 	for (const part of plan.parts) {
 		const srcStepDir = join(fromDir, 'steps', part.stepId);
@@ -199,7 +272,7 @@ export async function refreshLinkedBuiltFactory(
 		const existingSamples = existsSync(join(srcStepDir, 'samples.json'))
 			? (JSON.parse(readFileSync(join(srcStepDir, 'samples.json'), 'utf8')) as Record<string, Record<string, unknown>>)
 			: {};
-		const refreshed = buildRefreshedPart(part, outsideByStep.get(part.stepId), existingSamples);
+		const refreshed = buildRefreshedPart(part, plan.name, designByStep.get(part.stepId), existingSamples);
 		nextParts.push(refreshed.part);
 		mkdirSync(dstStepDir, { recursive: true });
 		copyFileSync(srcCode, join(dstStepDir, `${part.stepId}.ts`));
@@ -209,13 +282,14 @@ export async function refreshLinkedBuiltFactory(
 	const updatedPlan: FactoryPlanReceipt = {
 		...plan,
 		parts: nextParts,
+		coverage: plan.coverage,
 		approvalHash: computeApprovalHash(nextParts),
 		judgeContentHash: computeJudgeContentHash(nextParts)
 	};
 	const planText = JSON.stringify(updatedPlan, null, 2) + '\n';
 	mkdirSync(dirname(outPlanPath), { recursive: true });
 	writeFileSync(outPlanPath, planText);
-	const planSha256 = createHash('sha256').update(planText).digest('hex');
+	const planSha256 = sha256Bytes(planText);
 	const replay = await replayJudgeBuiltFactory(name, {
 		root,
 		outDir,
@@ -227,6 +301,8 @@ export async function refreshLinkedBuiltFactory(
 		fromDir,
 		outDir,
 		planPath: outPlanPath,
+		originalPlanSha256,
+		originalReceiptSha256,
 		planSha256,
 		requiresApproval: true,
 		approvalCommand: `harness plan factory ${name} --approve <commit> --out ${dirname(outPlanPath)}`,

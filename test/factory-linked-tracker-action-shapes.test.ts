@@ -72,7 +72,7 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 		expect(deriveRowActionReplies(submitPart, makeCallRow('s:call', submitPart.contract.inputs), ['tracker:write'])?.['tracker:write']).toEqual({
 			id: '00000000-0000-4000-8000-000000000001',
 			status: 'sent',
-			messageId: 'sample0001-01234567'
+			messageId: 'ab12cd34ef-01234567'
 		});
 		expect(actionShapeLines(['tracker:write'], 'SubmitAnswerLinked')[0]).toContain('{ id, status, messageId }');
 
@@ -132,9 +132,11 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 		expect(deriveRowActionReplies(chiefSendPart, makeCallRow('cs:call', ['id', 'text']), ['tracker:write'])?.['tracker:write']).toEqual({
 			id: '00000000-0000-4000-8000-000000000001',
 			status: 'sent',
-			messageId: 'sample0001-01234567'
+			messageId: 'ab12cd34ef-01234567'
 		});
 		expect(linkedOperationForPart(chiefSendPart)).toBe('SendChiefMessageLinked');
+		expect(linkedOperationForPart({ name: 'ReadOpenAsks', stepId: 'read-open-asks' })).toBe('ReadOpenAsksLinked');
+		expect(detailReply.task).toMatchObject({ card: { row: { itemId: 'ab12cd' } } });
 		expect(() =>
 			validateDataActionReplies(
 				submitPart,
@@ -308,8 +310,8 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 			[submitRow]
 		);
 		mkdirSync(join(fromDir, 'steps/submit-answer-linked'), { recursive: true });
-		writeFileSync(oldPlanPath, JSON.stringify({ name: 'SubmitAnswerLinked', parts: [submitPart] }));
-		writeFileSync(designPath, JSON.stringify({ steps: [{ id: 'submit-answer-linked', outsideActions: ['tracker:write'] }] }));
+		writeFileSync(oldPlanPath, JSON.stringify({ name: 'SubmitAnswerLinked', parts: [submitPart], coverage: { complete: true, requiredRows: ['step:submit-answer-linked'], coveredRows: ['step:submit-answer-linked'], uncoveredRows: [] } }));
+		writeFileSync(designPath, JSON.stringify({ steps: [{ id: 'submit-answer-linked', inputs: ['id', 'agentId', 'itemId', 'question', 'text'], outputs: ['id', 'status', 'messageId'], outsideActions: ['tracker:write'] }] }));
 		writeFileSync(join(fromDir, 'receipt.json'), JSON.stringify({ status: 'passed', original: true }));
 		writeFileSync(
 			join(fromDir, 'steps/submit-answer-linked/samples.json'),
@@ -390,7 +392,7 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 		);
 		mkdirSync(join(boardFrom, 'steps/read-tasks-board-linked'), { recursive: true });
 		writeFileSync(boardPlan, JSON.stringify({ name: 'ReadTasksBoardLinked', parts: [boardPart] }));
-		writeFileSync(boardDesign, JSON.stringify({ steps: [{ id: 'read-tasks-board-linked', outsideActions: ['tracker:read'] }] }));
+		writeFileSync(boardDesign, JSON.stringify({ steps: [{ id: 'read-tasks-board-linked', inputs: [], outputs: ['status', 'columns', 'readAt', 'changedAt'], outsideActions: ['tracker:read'] }] }));
 		writeFileSync(
 			join(boardFrom, 'steps/read-tasks-board-linked/samples.json'),
 			JSON.stringify({ 'board:all': {}, 'board:page': { column: 'blocked', offset: 10, limit: 20 } })
@@ -417,6 +419,119 @@ describe('linked Tracker action shapes + actual judge regressions', () => {
 		expect(refreshedBoardSamples['board:page'].$actions['tracker:read'].reply.columns).toEqual([
 			{ column: 'blocked', cards: [], offset: 10, total: 0 }
 		]);
+	});
+
+	it('preserves scripted transport failures (hwv1hp Chief read original RED, fixed GREEN), keeps coverage+original sha, and fails closed on design mismatch', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'refresh-chief-'));
+		tempDirs.push(root);
+		const fromDir = join(root, 'chief-from');
+		const planPath = join(root, 'chief-plan.json');
+		const designPath = join(root, 'chief-design.json');
+		const chiefPart: FactoryPlannedPart = {
+			...makePart(
+				'ReadChiefMessagesLinked',
+				'read-chief-messages-linked',
+				'tracker:read',
+				[],
+				['status', 'messages', 'readAt', 'changedAt'],
+				[
+					makeCallRow('chief:call', []),
+					{
+						id: 'chief:failure-transport',
+						lane: 'failure',
+						description: 'Refuses when Mac is unreachable (MAC_UNREACHABLE)',
+						scenario: 'failure',
+						checkMode: 'contract',
+						inputs: []
+					},
+					{
+						id: 'chief:failure-invalid-input',
+						lane: 'failure',
+						description: 'Rejects unexpected keys with INVALID_INPUT before tracker:read',
+						scenario: 'failure',
+						checkMode: 'contract',
+						inputs: []
+					}
+				]
+			),
+			contract: {
+				responsibility: 'Chief messages linked read',
+				inputs: [],
+				outputs: ['status', 'messages', 'readAt', 'changedAt'],
+				errors: ['INVALID_INPUT', 'UNAUTHENTICATED', 'MAC_UNREACHABLE']
+			}
+		};
+		const coverage = { complete: true, requiredRows: ['step:read-chief-messages-linked'], coveredRows: ['step:read-chief-messages-linked'], uncoveredRows: [] };
+		mkdirSync(join(fromDir, 'steps/read-chief-messages-linked'), { recursive: true });
+		writeFileSync(planPath, JSON.stringify({ name: 'ReadChiefMessagesLinked', parts: [chiefPart], coverage }));
+		writeFileSync(designPath, JSON.stringify({ steps: [{ id: 'read-chief-messages-linked', inputs: [], outputs: ['status', 'messages', 'readAt', 'changedAt'], outsideActions: ['tracker:read'] }] }));
+		writeFileSync(join(fromDir, 'receipt.json'), JSON.stringify({ status: 'passed', runId: 'orig-chief' }));
+		writeFileSync(
+			join(fromDir, 'steps/read-chief-messages-linked/samples.json'),
+			JSON.stringify({
+				'chief:call': { $actions: { 'tracker:read': { reply: { content: 'stale' } } } },
+				'chief:failure-transport': { $actions: { 'tracker:read': { error: 'MAC_UNREACHABLE' } } }
+			})
+		);
+
+		// 1. Original Chief read calling generic { item } -> RED
+		writeFileSync(
+			join(fromDir, 'steps/read-chief-messages-linked/read-chief-messages-linked.ts'),
+			`export async function executeReadChiefMessagesLinked(input, deps) {
+				if (Object.keys(input ?? {}).length > 0) throw Object.assign(new Error('bad'), { code: 'INVALID_INPUT' });
+				await deps.tracker('read', { item: 'cos' });
+				return { status: 'ready', messages: [], readAt: '2026-01-01T00:00:00.000Z', changedAt: '2026-01-01T00:00:00.000Z' };
+			}`
+		);
+		const origRes = await refreshLinkedBuiltFactory('ReadChiefMessagesLinked', {
+			root,
+			fromDir,
+			outDir: join(root, 'chief-out-orig'),
+			planPath,
+			designPath
+		});
+		expect(origRes.replay.passed).toBe(false);
+		expect(origRes.originalPlanSha256).toMatch(/^[a-f0-9]{64}$/);
+		expect(origRes.originalReceiptSha256).toMatch(/^[a-f0-9]{64}$/);
+
+		// Verify transport failure sample kept valid {} input + $actions error (NOT converted to INVALID_INPUT)!
+		const refreshedSamples = JSON.parse(readFileSync(join(root, 'chief-out-orig/steps/read-chief-messages-linked/samples.json'), 'utf8'));
+		expect(refreshedSamples['chief:failure-transport']).toEqual({
+			$actions: { 'tracker:read': { error: 'MAC_UNREACHABLE' } }
+		});
+		expect(refreshedSamples['chief:failure-invalid-input']).toEqual({ unexpected: true });
+		expect(JSON.parse(readFileSync(origRes.planPath, 'utf8')).coverage).toEqual(coverage);
+
+		// 2. Fixed Chief read -> GREEN on call + transport failure + invalid input!
+		writeFileSync(
+			join(fromDir, 'steps/read-chief-messages-linked/read-chief-messages-linked.ts'),
+			`export async function executeReadChiefMessagesLinked(input, deps) {
+				if (Object.keys(input ?? {}).length > 0) throw Object.assign(new Error('bad'), { code: 'INVALID_INPUT' });
+				return await deps.tracker('read', { operation: 'ReadChiefMessagesLinked' });
+			}`
+		);
+		const fixedRes = await refreshLinkedBuiltFactory('ReadChiefMessagesLinked', {
+			root,
+			fromDir,
+			outDir: join(root, 'chief-out-fixed'),
+			planPath,
+			designPath
+		});
+		expect(fixedRes.replay.passed).toBe(true);
+		expect(fixedRes.replay.parts[0].verdicts.every((v) => v.passed)).toBe(true);
+
+		// 3. Design mismatch fails closed!
+		const badDesign = join(root, 'bad-design.json');
+		writeFileSync(badDesign, JSON.stringify({ steps: [{ id: 'read-chief-messages-linked', inputs: [], outputs: ['status', 'total'], outsideActions: ['tracker:read'] }] }));
+		await expect(
+			refreshLinkedBuiltFactory('ReadChiefMessagesLinked', {
+				root,
+				fromDir,
+				outDir: join(root, 'chief-out-bad'),
+				planPath,
+				designPath: badDesign
+			})
+		).rejects.toThrow(/Design mismatch/);
 	});
 
 	it('preserves default non-linked tracker:read ({item}->{content}) and tracker:write ({item,body}->{ok,item})', () => {

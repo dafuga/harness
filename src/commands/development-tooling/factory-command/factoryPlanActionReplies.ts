@@ -45,14 +45,14 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 			? 'sent'
 			: 'ready';
 	}
-	if (key === 'messageId') return 'sample0001-01234567';
+	if (key === 'messageId') return 'ab12cd34ef-01234567';
 	if (key === 'total') return 1;
 	if (key === 'readAt' || key === 'changedAt') return '2026-01-01T00:00:00.000Z';
 	if (key === 'asks') {
 		return [
 			{
-				itemId: 'ask-sample-1',
-				agentId: 'agent-sample-1',
+				itemId: 'ef34gh',
+				agentId: 'agent-1',
 				agentName: 'Sample Agent',
 				title: 'Sample question for review',
 				question: 'Proceed with sample release?',
@@ -64,7 +64,7 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 	if (key === 'agents') {
 		return [
 			{
-				id: 'agent-sample-1',
+				id: 'agent-1',
 				name: 'Sample Agent',
 				task: 'Reviewing sample task',
 				since: '2026-01-01T00:00:00.000Z',
@@ -72,9 +72,9 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 				sessions: 1,
 				tasks: [],
 				subAgents: { sessions: 0, tasks: [] },
-				itemId: 'sample-1',
-				machine: 'sample-mac',
-				model: 'sample-model',
+				itemId: 'ab12cd',
+				machine: 'mac-1',
+				model: 'model-1',
 				question: null,
 				messages: []
 			}
@@ -85,10 +85,10 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 			card: {
 				column: 'todo',
 				kind: 'task',
-				project: 'sample-project',
+				project: 'project-1',
 				row: {
-					key: 'sample-1',
-					itemId: 'sample-1',
+					key: 'ab12cd',
+					itemId: 'ab12cd',
 					title: 'Sample task',
 					state: 'queued',
 					outcome: null,
@@ -110,7 +110,7 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 	if (key === 'messages') {
 		return [
 			{
-				id: 'msg-sample-1',
+				id: 'qr90st',
 				text: 'Sample status update',
 				at: '2026-01-01T00:00:00.000Z',
 				from: 'agent'
@@ -120,27 +120,30 @@ function sampleValueForKey(key: string, outputs: string[], operation?: string): 
 	if (key === 'plans') {
 		return [
 			{
-				id: 'plan-sample-1',
+				id: 'mn78op',
 				title: 'Sample plan',
-				project: 'sample-project',
+				project: 'project-1',
 				state: 'draft',
 				updatedAt: '2026-01-01T00:00:00.000Z',
 				total: 1,
 				done: 0,
-				steps: [{ id: 'step-1', title: 'First step', done: false }]
+				steps: [{ id: 'uv12wx', title: 'First step', done: false }]
 			}
 		];
 	}
 	if (key === 'reminders') {
 		return [
 			{
-				itemId: 'rem-sample-1',
+				itemId: 'ij56kl',
 				title: 'Sample reminder',
 				at: '2026-01-01T09:00:00.000Z',
 				repeats: null,
 				updatedAt: '2026-01-01T00:00:00.000Z'
 			}
 		];
+	}
+	if (operation) {
+		throw new ExpectedCliError(`No canonical producer fixture defined for key "${key}" in linked operation "${operation}".`);
 	}
 	if (key === 'content') {
 		return outputs.some((out) => /ask|question/i.test(out))
