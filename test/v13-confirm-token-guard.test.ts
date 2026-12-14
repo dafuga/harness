@@ -3,6 +3,7 @@ import { createLinkedReadsSession, type LinkedBatchClient } from '../packages/hu
 import {
 	CONFIRM_TOKEN_TTL_MS,
 	issueConfirmToken,
+	revokeConfirmToken,
 	submitFirstRealPageAnswer,
 	type PendingAnswerState,
 	type SensitiveConfirmKind
@@ -23,6 +24,18 @@ function makeAsk(confirm: SensitiveConfirmKind, itemId = `ask-${confirm}`): Home
 		],
 		since: '2026-12-14T15:00:00.000Z'
 	};
+}
+
+function tokenFor(ask: HomeOpenAsk, optionIndex: number, now: number) {
+	return issueConfirmToken({
+		itemId: ask.itemId,
+		confirm: ask.confirm as SensitiveConfirmKind,
+		question: ask.question,
+		version: ask.since,
+		optionIndex,
+		optionLabel: ask.options[optionIndex]?.label ?? '',
+		now
+	});
 }
 
 function makeFakeClient(asks: HomeOpenAsk[], replyStatuses: Array<'sent' | 'refused' | 'unconfirmed'> = ['sent']) {
@@ -51,8 +64,8 @@ function makeFakeClient(asks: HomeOpenAsk[], replyStatuses: Array<'sent' | 'refu
 	return { client, sentPayloads };
 }
 
-describe('v13ConfirmToken guard (never trust confirmed:true alone; single-use, fresh, bound to ask/kind/option)', () => {
-	test('rejects missing, stale, replayed, and mismatched tokens BEFORE send across deploy, money, secret', async () => {
+describe('v13ConfirmToken guard (synchronous single-use consumption, full ask+option binding, no typed bypass)', () => {
+	test('rejects missing, stale, revoked, replayed (same object!), mismatched question/version/label, and typed bypass across deploy/money/secret', async () => {
 		const now = 1_700_000_000_000;
 		for (const kind of ['deploy', 'money', 'secret'] as const) {
 			const ask = makeAsk(kind);
@@ -60,124 +73,83 @@ describe('v13ConfirmToken guard (never trust confirmed:true alone; single-use, f
 			const session = createLinkedReadsSession(client);
 			const pending: PendingAnswerState = { key: '', id: null };
 
-			// 1. Missing token (even with confirmed: true) -> 0 sends
-			const missing = await submitFirstRealPageAnswer({
-				ask,
-				payload: { option: 0, confirmed: true },
-				linked: session,
-				pending,
-				confirmToken: null,
-				now
-			});
+			// 1. Missing token (even with confirmed:true) -> 0 sends
+			const missing = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: null, now });
 			expect(missing.ok).toBe(false);
-			expect(missing.status).toBe('confirm-required');
-			expect(missing.keepDraft).toBe(true);
 			expect(sentPayloads).toHaveLength(0);
 
-			// 2. Stale token -> 0 sends
-			const staleTok = issueConfirmToken({ itemId: ask.itemId, confirm: kind, optionIndex: 0, now: now - CONFIRM_TOKEN_TTL_MS - 1 });
-			const stale = await submitFirstRealPageAnswer({
+			// 2. Typed sensitive answer is ALWAYS rejected even with allowTypedForConfirm:true + valid token
+			const typedBypass = await submitFirstRealPageAnswer({
 				ask,
-				payload: { option: 0, confirmed: true },
+				payload: { text: 'Bypass text', confirmed: true },
 				linked: session,
 				pending,
-				confirmToken: staleTok,
+				confirmToken: tokenFor(ask, 0, now),
+				allowTypedForConfirm: true,
 				now
 			});
-			expect(stale.ok).toBe(false);
+			expect(typedBypass.ok).toBe(false);
+			expect(typedBypass.status).toBe('confirm-required');
 			expect(sentPayloads).toHaveLength(0);
 
-			// 3. Mismatched itemId, confirm kind, or optionIndex -> 0 sends
+			// 3. Stale token & revoked token (end-of-dispatch expiry) -> 0 sends
+			const staleTok = tokenFor(ask, 0, now - CONFIRM_TOKEN_TTL_MS - 1);
+			expect((await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: staleTok, now })).ok).toBe(false);
+			const revokedTok = tokenFor(ask, 0, now);
+			revokeConfirmToken(revokedTok);
+			expect((await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: revokedTok, now })).ok).toBe(false);
+			expect(sentPayloads).toHaveLength(0);
+
+			// 4. Mismatched itemId, confirm kind, question, version (since), optionIndex, or optionLabel -> 0 sends
 			const otherKind: SensitiveConfirmKind = kind === 'deploy' ? 'money' : 'deploy';
+			const base = { itemId: ask.itemId, confirm: kind, question: ask.question, version: ask.since, optionIndex: 0, optionLabel: 'Proceed now', now };
 			for (const badTok of [
-				issueConfirmToken({ itemId: 'other-ask', confirm: kind, optionIndex: 0, now }),
-				issueConfirmToken({ itemId: ask.itemId, confirm: otherKind, optionIndex: 0, now }),
-				issueConfirmToken({ itemId: ask.itemId, confirm: kind, optionIndex: 1, now })
+				issueConfirmToken({ ...base, itemId: 'other-ask' }),
+				issueConfirmToken({ ...base, confirm: otherKind }),
+				issueConfirmToken({ ...base, question: 'Changed question text?' }),
+				issueConfirmToken({ ...base, version: '2026-12-14T15:99:00.000Z' }),
+				issueConfirmToken({ ...base, optionIndex: 1 }),
+				issueConfirmToken({ ...base, optionLabel: 'Hold' })
 			]) {
-				const bad = await submitFirstRealPageAnswer({
-					ask,
-					payload: { option: 0, confirmed: true },
-					linked: session,
-					pending,
-					confirmToken: badTok,
-					now
-				});
+				const bad = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: badTok, now });
 				expect(bad.ok).toBe(false);
 				expect(sentPayloads).toHaveLength(0);
 			}
 
-			// 4. Fresh valid single-use token -> sends ONCE, returns confirmToken: null (non-replayable)
-			const goodTok = issueConfirmToken({ itemId: ask.itemId, confirm: kind, optionIndex: 0, now });
-			const ok = await submitFirstRealPageAnswer({
-				ask,
-				payload: { option: 0, confirmed: true },
-				linked: session,
-				pending,
-				confirmToken: goodTok,
-				now
-			});
+			// 5. Valid single-use token succeeds ONCE; passing the EXACT SAME token object again is synchronously rejected
+			const goodTok = tokenFor(ask, 0, now);
+			const ok = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: goodTok, now });
 			expect(ok.ok).toBe(true);
-			expect(ok.confirmToken).toBeNull();
 			expect(sentPayloads).toHaveLength(1);
 			expect(sentPayloads[0]).toMatchObject({ option: 1, text: 'Proceed now', confirmed: true });
 
-			// 5. Replaying returned confirmToken (null) -> 0 additional sends
-			const replay = await submitFirstRealPageAnswer({
-				ask,
-				payload: { option: 0, confirmed: true },
-				linked: session,
-				pending: ok.pending,
-				confirmToken: ok.confirmToken,
-				now
-			});
-			expect(replay.ok).toBe(false);
+			const sameObjectReplay = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: goodTok, now });
+			expect(sameObjectReplay.ok).toBe(false);
 			expect(sentPayloads).toHaveLength(1);
 		}
 	});
 
-	test('failed-option retry on confirm ask requires a FRESH token and reuses the EXACT same id', async () => {
+	test('failed-option retry consumes old token, rejects same-object replay, and succeeds with fresh token + exact same id', async () => {
 		const now = 1_700_000_000_000;
 		const ask = makeAsk('deploy');
 		const { client, sentPayloads } = makeFakeClient([ask], ['unconfirmed', 'sent']);
 		const session = createLinkedReadsSession(client);
 
-		const tok1 = issueConfirmToken({ itemId: ask.itemId, confirm: 'deploy', optionIndex: 0, now });
-		const first = await submitFirstRealPageAnswer({
-			ask,
-			payload: { option: 0, confirmed: true },
-			linked: session,
-			pending: { key: '', id: null },
-			confirmToken: tok1,
-			now
-		});
+		const tok1 = tokenFor(ask, 0, now);
+		const first = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending: { key: '', id: null }, confirmToken: tok1, now });
 		expect(first.ok).toBe(false);
 		expect(first.status).toBe('unconfirmed');
 		expect(first.keepDraft).toBe(true);
-		expect(first.confirmToken).toBeNull();
 		expect(sentPayloads).toHaveLength(1);
 
-		// Retry without a fresh confirm token is blocked (0 new sends)
-		const blockedRetry = await submitFirstRealPageAnswer({
-			ask,
-			payload: { option: 0, confirmed: true },
-			linked: session,
-			pending: first.pending,
-			confirmToken: first.confirmToken,
-			now: now + 1000
-		});
-		expect(blockedRetry.ok).toBe(false);
+		// Replaying tok1 directly is rejected synchronously
+		const replayed = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending: first.pending, confirmToken: tok1, now: now + 500 });
+		expect(replayed.ok).toBe(false);
 		expect(sentPayloads).toHaveLength(1);
 
-		// Retry WITH a fresh confirm token succeeds with the exact same id
-		const tok2 = issueConfirmToken({ itemId: ask.itemId, confirm: 'deploy', optionIndex: 0, now: now + 2000 });
-		const retryOk = await submitFirstRealPageAnswer({
-			ask,
-			payload: { option: 0, confirmed: true },
-			linked: session,
-			pending: first.pending,
-			confirmToken: tok2,
-			now: now + 2000
-		});
+		// Fresh tok2 succeeds with exact same id
+		const tok2 = tokenFor(ask, 0, now + 1000);
+		const retryOk = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending: first.pending, confirmToken: tok2, now: now + 1000 });
 		expect(retryOk.ok).toBe(true);
 		expect(sentPayloads).toHaveLength(2);
 		expect(sentPayloads[1]?.id).toBe(sentPayloads[0]?.id);

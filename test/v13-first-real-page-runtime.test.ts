@@ -87,12 +87,14 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 		expect(sentPayloads).toHaveLength(0);
 
 		// Exact accepted NeedsYouAnswer (100240) payload for a tapped option: { itemId, option: 0, confirmed: true } + fresh single-use confirmToken
+		const makeTok = (idx: number, label: string) =>
+			issueConfirmToken({ itemId: ASK_CONFIRM.itemId, confirm: 'deploy', question: ASK_CONFIRM.question, version: ASK_CONFIRM.since, optionIndex: idx, optionLabel: label });
 		const confirmed = await submitFirstRealPageAnswer({
 			ask: ASK_CONFIRM,
 			payload: { itemId: ASK_CONFIRM.itemId, option: 0, confirmed: true } as any,
 			linked: session,
 			pending,
-			confirmToken: issueConfirmToken({ itemId: ASK_CONFIRM.itemId, confirm: 'deploy', optionIndex: 0 })
+			confirmToken: makeTok(0, 'Deploy now')
 		});
 		expect(confirmed.ok).toBe(true);
 		expect(confirmed.status).toBe('sent');
@@ -106,7 +108,7 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 			payload: { option: 1, text: 'Hold release', confirmed: true },
 			linked: session,
 			pending,
-			confirmToken: issueConfirmToken({ itemId: ASK_CONFIRM.itemId, confirm: 'deploy', optionIndex: 1 })
+			confirmToken: makeTok(1, 'Hold release')
 		});
 		expect(withMatchingLabel.ok).toBe(true);
 		expect(sentPayloads[1]).toMatchObject({ option: 2, text: 'Hold release', confirmed: true });
@@ -146,16 +148,16 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 			expect(blocked.keepDraft).toBe(true);
 			expect(sentPayloads).toHaveLength(0);
 
-			const allowedLater = await submitFirstRealPageAnswer({
+			const blockedEvenWithLegacyFlag = await submitFirstRealPageAnswer({
 				ask,
 				payload: { text: `Typed answer for ${confirmKind}`, confirmed: true },
 				linked: session,
 				pending,
 				allowTypedForConfirm: true
 			});
-			expect(allowedLater.ok).toBe(true);
-			expect(sentPayloads).toHaveLength(1);
-			expect(sentPayloads[0]?.confirmed).toBe(true);
+			expect(blockedEvenWithLegacyFlag.ok).toBe(false);
+			expect(blockedEvenWithLegacyFlag.status).toBe('confirm-required');
+			expect(sentPayloads).toHaveLength(0);
 		}
 	});
 
