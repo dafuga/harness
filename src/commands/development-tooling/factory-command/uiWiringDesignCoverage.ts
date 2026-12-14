@@ -11,7 +11,7 @@ export type CoverageBinding = {
 };
 
 type ParsedElement = {
-	tag: 'a' | 'button' | 'section';
+	tag: 'a' | 'button' | 'section' | 'article';
 	attrs: string;
 	id: string;
 	classes: string[];
@@ -39,7 +39,7 @@ function normWord(text: string): string {
 	return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-function extractElements(html: string, tag: 'a' | 'button' | 'section'): ParsedElement[] {
+function extractElements(html: string, tag: 'a' | 'button' | 'section' | 'article'): ParsedElement[] {
 	const cleaned = html
 		.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
 		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
@@ -83,6 +83,7 @@ function isInteractiveCovered(
 	for (const b of bindings) {
 		if (b.kind !== 'route' && b.kind !== 'action') continue;
 		const sel = b.selector.trim();
+		if (parentSection?.id && /#[A-Za-z0-9_-]+/.test(sel) && !sel.includes(`#${parentSection.id}`) && !el.id) continue;
 		if (el.id && new RegExp(`#${el.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s.:#[\\],>~+])`).test(sel)) {
 			return true;
 		}
@@ -91,7 +92,7 @@ function isInteractiveCovered(
 		if (isActiveOnly && /\.active(?=$|[\s.:#[\],>~+])/.test(sel)) return true;
 		if (
 			parentSection &&
-			new RegExp(`\\b${el.tag}$`).test(sel) &&
+			(new RegExp(`\\b${el.tag}(?:\\.[\\w-]+)?$`).test(sel) || (el.tag === 'article' && /\.tile\b/.test(sel))) &&
 			((parentSection.id && sel.includes(`#${parentSection.id}`)) ||
 				(parentSection.ariaLabelledBy && sel.includes(parentSection.ariaLabelledBy)))
 		) {
@@ -172,10 +173,7 @@ export function designCoverageIssues(
 	const issues: string[] = [];
 	const seen = new Set<string>();
 	const pushUnique = (msg: string) => {
-		if (!seen.has(msg)) {
-			seen.add(msg);
-			issues.push(msg);
-		}
+		if (!seen.has(msg)) { seen.add(msg); issues.push(msg); }
 	};
 
 	const sections = extractElements(vp.html, 'section');
@@ -185,6 +183,13 @@ export function designCoverageIssues(
 				const desc = el.label || el.id || el.href || tag;
 				pushUnique(`Unbound design <${tag}> "${desc}" (add a route/action binding or mark data-static)`);
 			}
+		}
+	}
+	for (const el of extractElements(vp.html, 'article')) {
+		if (!el.classes.some((c) => c === 'tile' || c === 'card')) continue;
+		if (!isInteractiveCovered(el, sections, bindings)) {
+			const desc = el.label || el.id || 'tile';
+			pushUnique(`Unbound design <article.tile> "${desc}" (add a route binding or mark data-static)`);
 		}
 	}
 	for (const sec of sections) {
