@@ -1,3 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-14T18:26:27.503Z","name":"yjqx8p-home","goal":"Sensitive iPhone Home answers require native device owner consent on the same connection","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-14T18:26:35.154Z","loop":"yjqx8p-home","step":"spec","evidence":"Home and dock use generic homeChat. A renderer confirmation must never replace native owner approval."}
 {"event":"step.completed","timestamp":"2026-12-14T18:26:36.824Z","loop":"yjqx8p-home","step":"coverage","evidence":"The live Home session test sends ordinary chat only. Add a sensitive answer with a claimed confirmation but no owner approval."}
+{"event":"step.completed","timestamp":"2026-12-14T18:30:54.956Z","loop":"yjqx8p-home","step":"red","evidence":"c3803a63047 failed synthetic Home answer without native authentication."}
+{"event":"step.completed","timestamp":"2026-12-14T18:36:41.179Z","loop":"yjqx8p-home","step":"implement","evidence":"f6c4e4167ca authorizes against live Home and checks the same connection after consent."}
+{"event":"step.completed","timestamp":"2026-12-14T18:36:44.957Z","loop":"yjqx8p-home","step":"green","evidence":"Unchanged synthetic renderer-only approval now denied in Debug and Release."}

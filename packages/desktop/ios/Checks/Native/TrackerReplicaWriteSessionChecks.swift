@@ -85,6 +85,10 @@ func trackerOptionChecks() {
                   "notes": [], "runs": [], "attentionRevision": revision, "flag": flag]],
         "cursor": "seq-1", "continuation": NSNull(), "requestContinuation": NSNull()
     ])
+    verifyTrackerOptions(bench, revision, push)
+}
+
+private func verifyTrackerOptions(_ bench: Bench, _ revision: String, _ push: String) {
     var shown: [String: Any]?
     bench.session.trackerTool("tracker_show", input: ["id": "fixture001"]) { shown = $0["data"] as? [String: Any] }
     bench.settle()
@@ -122,4 +126,58 @@ func trackerOptionChecks() {
     check(sent?["option"] as? Int == 2 && sent?["confirmed"] as? Bool == true && sent?["revision"] as? String == revision,
           "tracker options: the queued intent sends the option number under the reviewed revision")
     bench.disconnect()
+}
+
+/// Home and the dock use the generic bridge, bypassing the replica outbox.
+func homeOwnerChecks() {
+    for kind in ["deploy", "money", "secret"] {
+        let bench = Bench()
+        bench.start()
+        bench.attach(Bench.Answer(methods: Bench.methods + ["homeSnapshot", "homeChat"]))
+        let link = bench.link
+        var ask = ["itemId": "fixture", "agentId": "team", "question": "Proceed?", "since": "v1", "confirm": kind]
+        var input: [String: Any] = ["kind": "answer", "itemId": "fixture", "agentId": "team",
+                                    "question": "Proceed?", "id": "test", "text": "Wait"]
+        var approve: ((Bool) -> Void)?
+        func submit() -> Reply {
+            let result = Reply()
+            bench.session.request(method: "homeChat", input: input, owner: { reason, reply in
+                check(reason == kind, "Home uses the Mac's risk kind")
+                approve = reply
+            }) { result.result = $0 }
+            bench.settle()
+            bench.answer(link, "homeSnapshot", value: ["openAsks": [ask]])
+            return result
+        }
+        let missing = submit()
+        check(missing.failure != nil && approve == nil, "Home refuses missing confirmation for " + kind)
+        input["confirmed"] = true
+        let cancelled = submit()
+        approve?(false)
+        approve?(true)
+        bench.settle()
+        check(cancelled.failure != nil && link.asked("homeChat").isEmpty, "cancelled Home decision remains cancelled")
+        let replaced = submit()
+        approve?(true)
+        bench.settle()
+        ask["since"] = "v2"
+        bench.answer(link, "homeSnapshot", value: ["openAsks": [ask]])
+        check(replaced.failure != nil && link.asked("homeChat").isEmpty, "Home refuses a reflag during approval")
+        let accepted = submit()
+        approve?(true)
+        approve?(true)
+        bench.settle()
+        bench.answer(link, "homeSnapshot", value: ["openAsks": [ask]])
+        let sent = link.asked("homeChat")
+        let body = sent.first?["input"] as? [String: Any]
+        check(sent.count == 1 && body?["confirmed"] as? Bool == true && body?["text"] as? String == "Wait",
+              "one owner approval sends exactly one " + kind + " answer")
+        bench.answer(link, "homeChat", value: ["status": "sent"])
+        check(accepted.answer != nil, "Home receives the Mac receipt")
+        let stale = submit()
+        bench.close(link, .lost)
+        approve?(true)
+        bench.settle()
+        check(stale.failure != nil && link.asked("homeChat").count == 1, "a lost connection invalidates approval")
+    }
 }

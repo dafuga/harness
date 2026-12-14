@@ -2,7 +2,7 @@
 	"name": "yjqx8p-home",
 	"goal": "Sensitive iPhone Home answers require native device owner consent on the same connection",
 	"createdAt": "2026-12-14T18:26:27.503Z",
-	"updatedAt": "2026-12-14T18:26:36.824Z",
+	"updatedAt": "2026-12-14T18:36:44.957Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T18:30:54.956Z",
+			"evidence": "c3803a63047 failed synthetic Home answer without native authentication."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T18:36:41.179Z",
+			"evidence": "f6c4e4167ca authorizes against live Home and checks the same connection after consent."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T18:36:44.957Z",
+			"evidence": "Unchanged synthetic renderer-only approval now denied in Debug and Release."
 		},
 		{
 			"id": "siblings",

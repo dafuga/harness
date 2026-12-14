@@ -138,6 +138,15 @@ func homeWorkChecks() {
     check(link.asked("homeChat").isEmpty && unverified.failure != nil,
           "Home cannot send a deploy answer on the renderer confirmation alone")
 
+    var ordinary = decision
+    ordinary.removeValue(forKey: "confirmed")
+    let plain = bench.ask("homeChat", ordinary)
+    bench.answer(link, "homeSnapshot", value: ["openAsks": [[
+        "itemId": "fixture", "agentId": "release", "question": "Ship now?", "since": "v2"
+    ]]])
+    bench.answer(link, "homeChat", value: ["status": "sent"])
+    check(plain.answer != nil, "ordinary Home answers still work without device authentication")
+
     let message = ["id": "fixture-send", "itemId": "cos", "text": "Attached Tracker schedule: fixture"]
     let chat = bench.ask("homeChat", message)
     let input = link.asked("homeChat").last?["input"] as? [String: Any]
