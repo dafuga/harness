@@ -1,0 +1,73 @@
+[
+	{
+		"id": "read-chief-messages:call",
+		"lane": "call",
+		"description": "Verify read-chief-messages returns declared outputs [messages, syncedAt] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"after"
+		],
+		"expectedTools": [
+			"d1:read"
+		],
+		"expectedOutputFields": [
+			"messages",
+			"syncedAt"
+		],
+		"actionReplies": {
+			"d1:read": {
+				"messages": "messages-sample",
+				"syncedAt": "syncedAt-sample"
+			}
+		}
+	},
+	{
+		"id": "read-chief-messages:failure",
+		"lane": "failure",
+		"description": "Verify read-chief-messages honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"after"
+		]
+	},
+	{
+		"id": "read-chief-messages:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"after"
+		],
+		"expectedTools": [
+			"d1:read"
+		],
+		"actionReplies": {
+			"d1:read": {
+				"messages": "messages-sample",
+				"syncedAt": "syncedAt-sample"
+			}
+		}
+	},
+	{
+		"id": "read-chief-messages:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadChiefMessages.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"after"
+		],
+		"expectedTools": [
+			"d1:read"
+		],
+		"actionReplies": {
+			"d1:read": {
+				"messages": "messages-sample",
+				"syncedAt": "syncedAt-sample"
+			}
+		}
+	}
+]

@@ -1,0 +1,1 @@
+{"factory":"ReadChiefMessages","runId":"build-mxmkrf8p","mode":"live","commit":"ab97fc6ef2439a4060cf7bb4fb5b8037a0c78fbb","recordedAt":"2026-12-14T01:09:14.875Z","status":"passed","spentUsd":0,"steps":[{"stepId":"read-chief-messages","kind":"code","status":"passed","branches":1,"attempts":1,"costUsd":0,"durationMs":24536}]}

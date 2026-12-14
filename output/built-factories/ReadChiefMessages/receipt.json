@@ -1,0 +1,141 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 1,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ReadChiefMessages",
+			"stepId": "read-chief-messages",
+			"unitId": "adapter.readchiefmessages-read-chief-messages",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797210530318,
+			"finishedAt": 1797210554854,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-chief-messages:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [messages, syncedAt] for success.",
+					"sample": {
+						"after": "2026-12-14T00:00:00.000Z",
+						"$actions": {
+							"d1:read": {
+								"reply": {
+									"messages": "messages-sample",
+									"syncedAt": "syncedAt-sample"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-chief-messages:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_INPUT.",
+					"sample": {}
+				},
+				{
+					"rowId": "read-chief-messages:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [messages, syncedAt] for transition.",
+					"sample": {
+						"after": "2026-12-14T00:00:00.000Z",
+						"$actions": {
+							"d1:read": {
+								"reply": {
+									"messages": "messages-sample",
+									"syncedAt": "syncedAt-sample"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-chief-messages:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [messages, syncedAt] for success.",
+					"sample": {
+						"after": "2026-12-14T00:00:00.000Z",
+						"$actions": {
+							"d1:read": {
+								"reply": {
+									"messages": "messages-sample",
+									"syncedAt": "syncedAt-sample"
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 20.741,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/steps/read-chief-messages/read-chief-messages.ts",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/steps/read-chief-messages/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/steps/read-chief-messages/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "ReadChiefMessages",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.readchiefmessages-read-chief-messages",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "3fea2022a8a8445c2a09b5b3792b53b0b0f29b7ef26f6febcebba25069517fd7",
+	"waves": [
+		[
+			"read-chief-messages"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 14,
+	"run": {
+		"factory": "ReadChiefMessages",
+		"runId": "build-mxmkrf8p",
+		"mode": "live",
+		"commit": "ab97fc6ef2439a4060cf7bb4fb5b8037a0c78fbb",
+		"recordedAt": "2026-12-14T01:09:14.875Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "read-chief-messages",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 24536
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-hub-ember/output/built-factories/ReadChiefMessages/receipt.json"
+}

@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="artboard-size" content="834x1194">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChiefOfStaffWidget — Harness Hub (Tablet)</title>
+  <style>
+    main {
+      --hx-color-primary: #755200;
+      --hx-color-primary-contrast: #ffffff;
+      --hx-color-primary-soft: #f6e7b4;
+      --hx-color-primary-line: #e2c262;
+      --hx-color-primary-ink: #6b4a00;
+      --hx-color-secondary: #a9b1bb;
+      --hx-color-tertiary: #1b5a99;
+      --hx-color-success: #0c6645;
+      --hx-color-warning: #8f4300;
+      --hx-color-warning-ink: #6e4c12;
+      --hx-color-error: #ad1f28;
+      --hx-color-error-ink: #a1181f;
+      --hx-color-info: #1b5a99;
+      --hx-color-background: #f2efe3;
+      --hx-color-surface: #f2f5fa;
+      --hx-color-surface-raised: #eceef2;
+      --hx-color-surface-card: #ffffff;
+      --hx-color-surface-card-line: #d5d0c0;
+      --hx-color-selected: #e0e6ef;
+      --hx-color-text: #0d1a26;
+      --hx-color-text-supporting: #33414f;
+      --hx-color-text-muted: #505c69;
+      --hx-color-text-dialog: #1a2330;
+      --hx-color-border: #d5d0c0;
+      --hx-color-border-strong: #a9b1bb;
+      --hx-color-chip-grey: #e3e6eb;
+      --hx-navy: #0d1a26;
+      --hx-navy-raised: #14273a;
+      --hx-navy-border: #1f3144;
+      --hx-navy-text: #f2f5fa;
+      --hx-navy-muted: #8fa1b8;
+
+      position: relative;
+      min-height: 1024px;
+      width: 100%;
+      padding: 24px 24px 32px;
+      background: var(--hx-color-background);
+      color: var(--hx-color-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    main *, main *::before, main *::after {
+      box-sizing: border-box;
+    }
+
+    main .cos-layout {
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 580px;
+    }
+
+    main .cos-intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hx-color-border);
+    }
+
+    main .cos-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--hx-color-text-muted);
+      margin: 0 0 6px;
+    }
+
+    main .cos-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--hx-color-text);
+    }
+
+    main .cos-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--hx-color-text-supporting);
+    }
+
+    main .cos-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    main .cos-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      border: 1px solid var(--hx-color-border);
+      background: var(--hx-color-surface-card);
+      color: var(--hx-color-text-supporting);
+      white-space: nowrap;
+    }
+
+    main .cos-pill--navy {
+      background: var(--hx-navy);
+      color: var(--hx-navy-text);
+      border-color: var(--hx-navy);
+      padding: 8px 14px;
+      box-shadow: 0 4px 12px rgba(13, 26, 38, 0.16);
+    }
+
+    main .cos-pill--chip {
+      background: var(--hx-color-chip-grey);
+      border-color: transparent;
+      color: var(--hx-color-text);
+      font-size: 11px;
+      padding: 3px 8px;
+    }
+
+    main .cos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    main .cos-card {
+      background: var(--hx-color-surface-card);
+      border: 1px solid var(--hx-color-surface-card-line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      box-shadow: 0 1px 2px rgba(13, 26, 38, 0.04);
+    }
+
+    main .cos-card--span2 {
+      grid-column: span 2;
+    }
+
+    main .cos-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    main .cos-card-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--hx-color-text);
+      margin: 0;
+    }
+
+    main .cos-card-desc {
+      font-size: 12px;
+      color: var(--hx-color-text-muted);
+      margin: 0;
+    }
+
+    main .cos-mini-panel {
+      border: 1px solid var(--hx-color-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--hx-color-surface-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    main .cos-mini-header {
+      background: var(--hx-navy);
+      color: var(--hx-navy-text);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    main .cos-mini-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fdfcf8;
+    }
+
+    main .cos-empty-box {
+      text-align: center;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    main .cos-empty-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--hx-color-text);
+    }
+
+    main .cos-empty-copy {
+      margin: 0;
+      font-size: 12px;
+      color: var(--hx-color-text-supporting);
+      max-width: 240px;
+    }
+
+    main .cos-notice {
+      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--hx-color-border);
+      background: var(--hx-color-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    main .cos-notice--error {
+      background: #fdf2f2;
+      border-color: #f1c4c7;
+      color: var(--hx-color-error-ink);
+    }
+
+    main .cos-notice--warn {
+      background: #fcf7eb;
+      border-color: var(--hx-color-primary-line);
+      color: var(--hx-color-warning-ink);
+    }
+
+    main .cos-notice-title {
+      font-weight: 700;
+      margin: 0;
+    }
+
+    main .cos-notice-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    main .cos-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    main .cos-btn--navy {
+      background: var(--hx-navy);
+      color: var(--hx-navy-text);
+      border-color: var(--hx-navy);
+    }
+
+    main .cos-btn--navy[disabled] {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    main .cos-btn--retry {
+      background: var(--hx-color-error);
+      color: #ffffff;
+      border-color: var(--hx-color-error);
+    }
+
+    main .cos-inflight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--hx-color-text-muted);
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--hx-color-surface);
+      border: 1px dashed var(--hx-color-border-strong);
+    }
+
+    main .cos-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    main .cos-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--hx-navy);
+      opacity: 0.65;
+    }
+
+    main .cos-mini-composer {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--hx-color-border);
+      background: var(--hx-color-surface-card);
+    }
+
+    main .cos-mini-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--hx-color-border);
+      background: #fdfcf8;
+      font-size: 12px;
+      color: var(--hx-color-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    main .cos-ops-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    main .cos-op {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--hx-color-border);
+      background: #fdfcf8;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    main .cos-op-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--hx-color-text);
+    }
+
+    main .cos-op-endpoint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--hx-color-tertiary);
+      overflow-wrap: anywhere;
+    }
+
+    main .cos-op-note {
+      font-size: 11px;
+      color: var(--hx-color-text-muted);
+    }
+
+    /* Live anchored floating panel (Tablet 768x1024: 400x540 bottom-right) */
+    main .cos-widget {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 400px;
+      max-width: calc(100vw - 48px);
+      height: 540px;
+      background: var(--hx-color-surface-card);
+      border: 1px solid var(--hx-color-border);
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(13, 26, 38, 0.22), 0 2px 8px rgba(13, 26, 38, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    main .cos-widget-header {
+      background: var(--hx-navy);
+      color: var(--hx-navy-text);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--hx-navy-border);
+      flex-shrink: 0;
+    }
+
+    main .cos-widget-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    main .cos-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--hx-navy-raised);
+      border: 1px solid var(--hx-navy-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #f3c33b;
+    }
+
+    main .cos-widget-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    main .cos-widget-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--hx-navy-text);
+      line-height: 1.2;
+    }
+
+    main .cos-widget-status {
+      font-size: 11px;
+      color: var(--hx-navy-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    main .cos-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    main .cos-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--hx-navy-border);
+      background: var(--hx-navy-raised);
+      color: var(--hx-navy-text);
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    main .cos-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #faf8f2;
+    }
+
+    main .cos-day-divider {
+      align-self: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--hx-color-text-muted);
+      background: var(--hx-color-surface-card);
+      border: 1px solid var(--hx-color-border);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    main .cos-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 86%;
+    }
+
+    main .cos-msg--user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    main .cos-msg--assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    main .cos-msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--hx-color-text-muted);
+      padding: 0 2px;
+    }
+
+    main .cos-msg-author {
+      font-weight: 600;
+      color: var(--hx-color-text-supporting);
+    }
+
+    main .cos-bubble {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      border: 1px solid var(--hx-color-border);
+      background: var(--hx-color-surface-card);
+      color: var(--hx-color-text);
+    }
+
+    main .cos-msg--user .cos-bubble {
+      background: var(--hx-navy);
+      color: var(--hx-navy-text);
+      border-color: var(--hx-navy);
+      border-bottom-right-radius: 4px;
+    }
+
+    main .cos-msg--assistant .cos-bubble {
+      border-bottom-left-radius: 4px;
+    }
+
+    main .cos-composer {
+      padding: 12px 14px;
+      background: var(--hx-color-surface-card);
+      border-top: 1px solid var(--hx-color-border);
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    main .cos-composer-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--hx-color-border);
+      background: #fdfcf8;
+      color: var(--hx-color-text);
+      font-family: inherit;
+      font-size: 13px;
+      resize: none;
+    }
+
+    main .cos-send-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--hx-navy);
+      background: var(--hx-navy);
+      color: var(--hx-navy-text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Phone (390x844): full-height sheet filling the viewport */
+    @media (max-width: 600px) {
+      main {
+        padding: 0;
+        min-height: 100vh;
+      }
+      main .cos-layout {
+        display: none;
+      }
+      main .cos-widget {
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+  </style>
+<style>/* @harness-uid u_glaadj3dvl */
+/* The one source of Harness design values for Reports, Desktop/iOS and Hub. Each family opens with
+   the purpose-named choices components read; its foundation scale follows. Colors: one assignment
+   per purpose, then the treatments mixed from it. Two roles may share a value yet change apart. */
+:root {
+	--hx-color-primary: #f3c33b;
+	--hx-color-secondary: #2c4259;
+	--hx-color-tertiary: #73b7ff;
+	--hx-color-success: #34d399;
+	--hx-color-warning: #f3ad41;
+	--hx-color-error: #f2545b;
+	--hx-color-info: #73b7ff;
+	--hx-color-background: #0d1a26;
+	--hx-color-surface: #101f2d;
+	--hx-color-text: #f2f5fa;
+	--hx-color-border: #1f3144;
+	--hx-color-primary-soft: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	--hx-color-primary-tint: color-mix(in srgb, var(--hx-color-primary) 22%, transparent);
+	--hx-color-primary-wash: color-mix(in srgb, var(--hx-color-primary) 6%, transparent);
+	--hx-color-primary-line: color-mix(in srgb, var(--hx-color-primary) 45%, transparent);
+	--hx-color-direct: color-mix(in srgb, var(--hx-color-primary) 35%, var(--hx-color-background));
+	--hx-color-primary-light: color-mix(in srgb, var(--hx-color-primary) 75%, var(--hx-color-text));
+	--hx-color-primary-contrast: var(--hx-color-background);
+	--hx-color-primary-ink: var(--hx-color-primary);
+	--hx-color-success-soft: color-mix(in srgb, var(--hx-color-success) 14%, transparent);
+	--hx-color-success-line: color-mix(in srgb, var(--hx-color-success) 40%, transparent);
+	--hx-color-added: color-mix(in srgb, var(--hx-color-success) 35%, var(--hx-color-background));
+	--hx-color-warning-soft: color-mix(in srgb, var(--hx-color-warning) 14%, transparent);
+	--hx-color-warning-line: color-mix(in srgb, var(--hx-color-warning) 40%, transparent);
+	--hx-color-warning-ink: var(--hx-color-warning);
+	--hx-color-error-soft: color-mix(in srgb, var(--hx-color-error) 14%, transparent);
+	--hx-color-error-line: color-mix(in srgb, var(--hx-color-error) 40%, transparent);
+	--hx-color-error-ink: var(--hx-color-error);
+	--hx-color-removed: color-mix(in srgb, var(--hx-color-error) 35%, var(--hx-color-background));
+	--hx-color-info-soft: color-mix(in srgb, var(--hx-color-info) 14%, transparent);
+	--hx-color-info-line: color-mix(in srgb, var(--hx-color-info) 40%, transparent);
+	--hx-color-indirect: color-mix(in srgb, var(--hx-color-info) 35%, var(--hx-color-background));
+	--hx-color-scrim: color-mix(in srgb, var(--hx-color-background) 80%, transparent);
+	--hx-color-scrim-strong: color-mix(in srgb, var(--hx-color-background) 92%, transparent);
+	--hx-color-shadow: color-mix(in srgb, var(--hx-color-background) 90%, transparent);
+	--hx-color-surface-raised: #14273a;
+	--hx-color-surface-card: var(--hx-color-surface-raised);
+	--hx-color-surface-card-line: var(--hx-color-border-strong);
+	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
+	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-text-supporting: #cbd5e1;
+	--hx-color-text-muted: #8fa1b8;
+	--hx-color-text-dialog: var(--hx-color-text);
+	--hx-color-text-paused: var(--hx-color-text-supporting);
+	--hx-color-border-strong: #2c4259;
+	--hx-color-chip-grey: var(--hx-color-border);
+	--hx-color-chip-grey-text: var(--hx-color-text-supporting);
+	--hx-color-personal-accent-text: #14120e;
+	--hx-color-personal-primary-text: #fff;
+	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
+	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
+	--hx-font-family-body:
+		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--hx-font-family-heading: var(--hx-font-family-body);
+	--hx-font-family-code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+	--hx-type-size-body: var(--hx-type-size-base);
+	--hx-type-size-heading: var(--hx-type-size-xl);
+	--hx-type-size-caption: var(--hx-type-size-xs);
+	--hx-type-size-2xs: 0.6875rem;
+	--hx-type-size-xs: 0.75rem;
+	--hx-type-size-compact: 0.8125rem;
+	--hx-type-size-sm: 0.875rem;
+	--hx-type-size-md: 0.9375rem;
+	--hx-type-size-base: 1rem;
+	--hx-type-size-lg: 1.125rem;
+	--hx-type-size-xl: 1.25rem;
+	--hx-type-size-2xl: 1.5rem;
+	--hx-type-size-stat: 1.75rem;
+	--hx-type-size-3xl: 2rem;
+	--hx-type-size-4xl: 2.5rem;
+	--hx-type-size-title: clamp(1.875rem, 3.6vw, 2.75rem);
+	--hx-type-size-display: clamp(2rem, 4vw, 3.5rem);
+	--hx-type-size-inline: 0.9em;
+	--hx-type-size-nav: clamp(var(--hx-type-size-sm), 2vw, var(--hx-type-size-base));
+	--hx-type-size-chess-heading: clamp(1.25rem, 3.4vw, 2.25rem);
+	--hx-type-size-chess-piece: clamp(1.25rem, 6vw, 2rem);
+	--hx-type-size-personal-caption: 0.8rem;
+	--hx-type-size-personal-row: 0.95rem;
+	--hx-type-size-tab-label: 10px;
+	--hx-style-weight-regular: 400;
+	--hx-style-weight-medium: 500;
+	--hx-style-weight-semibold: 600;
+	--hx-style-weight-bold: 700;
+	--hx-style-font-normal: normal;
+	--hx-style-font-italic: italic;
+	--hx-style-leading-none: 1;
+	--hx-style-leading-dense: 1.1;
+	--hx-style-leading-tight: 1.2;
+	--hx-style-leading-snug: 1.4;
+	--hx-style-leading-normal: 1.5;
+	--hx-style-leading-relaxed: 1.75;
+	--hx-style-leading-compact: 1.25;
+	--hx-style-leading-copy: 1.45;
+	--hx-style-leading-label: 16px;
+	--hx-style-leading-tab: 20px;
+	--hx-style-tracking-tight: -0.02em;
+	--hx-style-tracking-normal: normal;
+	--hx-style-tracking-wide: 0.04em;
+	--hx-style-tracking-label: 0.08em;
+	--hx-style-tracking-caps: 0.1em;
+	--hx-style-tracking-code: 0.15em;
+	--hx-style-numeric-tabular: tabular-nums;
+	--hx-style-synthesis-none: none;
+	--hx-style-body-small: var(--hx-type-size-sm)/var(--hx-style-leading-normal)
+		var(--hx-font-family-body);
+	--hx-style-code: var(--hx-type-size-sm)/var(--hx-style-leading-normal) var(--hx-font-family-code);
+	--hx-style-code-compact: var(--hx-type-size-compact)/var(--hx-style-leading-normal)
+		var(--hx-font-family-code);
+	--hx-style-code-small: var(--hx-type-size-xs)/var(--hx-style-leading-normal)
+		var(--hx-font-family-code);
+	--hx-space-section: var(--hx-space-28);
+	--hx-space-control: var(--hx-space-14);
+	--hx-space-inline: var(--hx-space-12);
+	--hx-space-1: 1px;
+	--hx-space-2: 2px;
+	--hx-space-3: 3px;
+	--hx-space-4: 4px;
+	--hx-space-5: 5px;
+	--hx-space-6: 6px;
+	--hx-space-7: 7px;
+	--hx-space-8: 8px;
+	--hx-space-9: 9px;
+	--hx-space-10: 10px;
+	--hx-space-11: 11px;
+	--hx-space-12: 12px;
+	--hx-space-13: 13px;
+	--hx-space-14: 14px;
+	--hx-space-15: 15px;
+	--hx-space-16: 16px;
+	--hx-space-18: 18px;
+	--hx-space-20: 20px;
+	--hx-space-22: 22px;
+	--hx-space-24: 24px;
+	--hx-space-26: 26px;
+	--hx-space-28: 28px;
+	--hx-space-30: 30px;
+	--hx-space-32: 32px;
+	--hx-space-36: 36px;
+	--hx-space-38: 38px;
+	--hx-space-40: 40px;
+	--hx-space-42: 42px;
+	--hx-space-44: 44px;
+	--hx-space-48: 48px;
+	--hx-space-50: 50px;
+	--hx-space-64: 64px;
+	--hx-space-70: 70px;
+	--hx-space-76: 76px;
+	--hx-space-96: 96px;
+	--hx-border-thin: 1px;
+	--hx-border-medium: 1.5px;
+	--hx-border-thick: 2px;
+	--hx-border-heavy: 3px;
+	--hx-radius-control: var(--hx-radius-compact);
+	--hx-radius-panel: var(--hx-radius);
+	--hx-radius-hairline: 2px;
+	--hx-radius-xsmall: 4px;
+	--hx-radius-compact: 6px;
+	--hx-radius-small: 8px;
+	--hx-radius: 10px;
+	--hx-radius-large: 12px;
+	--hx-radius-sheet: 14px;
+	--hx-radius-xlarge: 16px;
+	--hx-radius-pill: 999px;
+	--hx-radius-round: 50%;
+	--hx-shadow-popover: 0 8px 24px var(--hx-color-shadow);
+	--hx-shadow-overlay: 0 16px 40px var(--hx-color-shadow);
+	--hx-shadow-dialog: 0 24px 80px var(--hx-color-shadow);
+	--hx-shadow-sheet: 0 -24px 64px var(--hx-color-shadow);
+	--hx-shadow-ring: 0 0 0 var(--hx-border-thin) var(--hx-color-border);
+	--hx-shadow-ring-strong: 0 0 0 var(--hx-border-thin) var(--hx-color-border-strong);
+	--hx-shadow-halo: 0 0 0 var(--hx-border-heavy) var(--hx-color-primary-tint);
+	--hx-shadow-selected: inset var(--hx-border-thick) 0 0 var(--hx-color-primary);
+	--hx-effect-blur-subtle: blur(3px);
+	--hx-effect-blur-strong: blur(5px);
+	--hx-effect-hover-dim: brightness(0.95);
+	--hx-effect-pressed: brightness(0.83);
+	--hx-effect-fade-out: opacity(0);
+	--hx-opacity-faint: 0.18;
+	--hx-opacity-disabled: 0.45;
+	--hx-opacity-half: 0.5;
+	--hx-opacity-dim: 0.55;
+	--hx-opacity-outgoing-muted: 0.56;
+	--hx-opacity-secondary: 0.75;
+	--hx-opacity-full: 1;
+	--hx-motion-fast: 0.15s;
+	--hx-motion-rise: 180ms;
+	--hx-motion-reveal: 0.2s;
+	--hx-motion-stagger: 0.3s;
+	--hx-motion-collapse: 320ms;
+	--hx-motion-spin: 0.9s;
+	--hx-motion-pulse: 1.6s;
+	--hx-motion-linear: linear;
+	--hx-motion-ease: ease;
+	--hx-motion-ease-out: ease-out;
+	--hx-motion-ease-in-out: ease-in-out;
+	--hx-layer-behind: -1;
+	--hx-layer-raised: 1;
+	--hx-layer-raised-top: 2;
+	--hx-layer-tabbar: 10;
+	--hx-layer-dropdown: 20;
+	--hx-layer-sticky: 30;
+	--hx-layer-floating: 35;
+	--hx-layer-popover: 40;
+	--hx-layer-remote-tabbar: 45;
+	--hx-layer-overlay: 50;
+	--hx-layer-sheet-scrim: 55;
+	--hx-layer-fullscreen: 60;
+	--hx-gutter: clamp(16px, 2.2vw, 28px);
+	--hx-nav-gap: clamp(10px, 1.1vw, 22px);
+	--hx-nav-gap-wide: clamp(10px, 2.2vw - 21px, 22px);
+	--hx-layout-contract-example: 16rem;
+	--hx-layout-dialog-offset: min(12vh, 96px);
+	--hx-layout-chat-bubble: 54px;
+	--hx-layout-personal-tabbar: 60px;
+	--hx-layout-remote-tabbar: 74px;
+	--hx-layout-personal-sheet-clearance: 84px;
+	--hx-layout-bar-clearance: 124px;
+	--hx-layout-bar-clearance-wrapped: 170px;
+	--hx-layout-bar-clearance-stacked: 220px;
+	--hx-layout-bar-clearance-phone: 96px;
+	--hx-layout-zoom-view: max(320px, calc(100dvh - 340px));
+	--hx-layout-zoom-view-compact: max(320px, calc(100dvh - 132px));
+	/* A media query cannot read a variable, so each threshold repeats its breakpoint literally. */
+	--hx-breakpoint-phone-small: 480px;
+	--hx-breakpoint-phone: 560px;
+	--hx-breakpoint-tablet-small: 720px;
+	--hx-breakpoint-tablet: 900px;
+	--hx-breakpoint-laptop: 1100px;
+	--hx-breakpoint-desktop: 1250px;
+	--hx-breakpoint-wide: 1420px;
+	--hx-breakpoint-width-360: 360px;
+	--hx-breakpoint-width-420: 420px;
+	--hx-breakpoint-width-520: 520px;
+	--hx-breakpoint-width-640: 640px;
+	--hx-breakpoint-width-650: 650px;
+	--hx-breakpoint-width-680: 680px;
+	--hx-breakpoint-width-700: 700px;
+	--hx-breakpoint-width-760: 760px;
+	--hx-breakpoint-width-850: 850px;
+	--hx-breakpoint-width-920: 920px;
+	--hx-breakpoint-width-1000: 1000px;
+	--hx-breakpoint-width-1409: 1409px;
+	--hx-breakpoint-width-1650: 1650px;
+	--hx-breakpoint-width-1800: 1800px;
+	--hx-breakpoint-container-narrow: 400px;
+	--hx-breakpoint-container-wide: 800px;
+	--hx-breakpoint-short-height: 560px;
+	/* Compatibility: older names, each forwarded to the choice that replaced it. */
+	--hx-bg: var(--hx-color-background);
+	--hx-gold: var(--hx-color-primary);
+	--hx-muted: var(--hx-color-text-muted);
+	--hx-font-family-sans: var(--hx-font-family-body);
+	--gold: var(--hx-color-primary);
+	--muted: var(--hx-color-text-muted);
+	--line: var(--hx-color-border);
+	--panel: var(--hx-color-surface);
+	--ink: var(--hx-color-background);
+}
+
+/* @harness-uid u_54hxqc6nkm */
+/* The light theme, chosen per device on Settings. Dark is the default in app-tokens.css. Colours
+   are assigned here on the same root, so every treatment the catalog mixes from a base follows.
+   The accents are darkened until they read as text on paper and carry white as a fill. The page,
+   panels, cards, chips and the soft primary button hold the values the approved page designs
+   draw, each under one name, so a built part can match its design by exact value. */
+:root[data-theme='light'] {
+	color-scheme: light;
+	--hx-color-primary: #755200;
+	--hx-color-primary-contrast: #ffffff;
+	--hx-color-primary-soft: #f6e7b4;
+	--hx-color-primary-line: #e2c262;
+	--hx-color-primary-ink: #6b4a00;
+	--hx-color-secondary: #a9b1bb;
+	--hx-color-tertiary: #1b5a99;
+	--hx-color-success: #0c6645;
+	--hx-color-warning: #8f4300;
+	--hx-color-warning-ink: #6e4c12;
+	--hx-color-error: #ad1f28;
+	--hx-color-error-ink: #a1181f;
+	--hx-color-info: #1b5a99;
+	--hx-color-background: #f2efe3;
+	--hx-color-surface: #f2f5fa;
+	--hx-color-surface-raised: #eceef2;
+	--hx-color-surface-card: #fafcfe;
+	--hx-color-surface-card-line: #cfd6e0;
+	--hx-color-selected: #e0e6ef;
+	--hx-color-text: #0d1a26;
+	--hx-color-text-supporting: #33414f;
+	--hx-color-text-muted: #505c69;
+	--hx-color-text-dialog: #1a2330;
+	--hx-color-text-paused: #444d58;
+	--hx-color-border: #d5d9de;
+	--hx-color-border-strong: #a9b1bb;
+	--hx-color-chip-grey: #e3e6eb;
+	--hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);
+}
+</style></head>
+<body>
+  <main>
+    <section class="cos-widget" aria-label="Chief of Staff chat">
+      <header class="cos-widget-header">
+        <div class="cos-widget-brand">
+          <span class="cos-mark" aria-hidden="true"><svg data-brand-mark="modular-h" aria-hidden="true" fill="currentColor" width="22" height="22" viewBox="0 0 32 32"><rect x="0" y="0" width="10" height="10"/><rect x="22" y="0" width="10" height="10"/><rect x="11" y="11" width="10" height="10"/><rect x="0" y="22" width="10" height="10"/><rect x="22" y="22" width="10" height="10"/></svg></span>
+          <div class="cos-widget-title-wrap">
+            <h2 class="cos-widget-title">Chief of Staff</h2>
+            <span class="cos-widget-status"><span class="cos-status-dot" aria-hidden="true"></span>Sam Example &middot; Studio Mac linked</span>
+          </div>
+        </div>
+        <button type="button" class="cos-close-btn" aria-label="Close Chief of Staff">&times;</button>
+      </header>
+
+      <div class="cos-messages">
+        <span class="cos-day-divider">Today</span>
+
+        <div class="cos-msg cos-msg--user">
+          <div class="cos-msg-meta">
+            <span class="cos-msg-author">Sam Example</span>
+            <span>09:14</span>
+          </div>
+          <div class="cos-bubble">What needs my attention on Studio Mac before the 10:00 review?</div>
+        </div>
+
+        <div class="cos-msg cos-msg--assistant">
+          <div class="cos-msg-meta">
+            <span class="cos-msg-author">Chief of Staff</span>
+            <span>09:15</span>
+          </div>
+          <div class="cos-bubble">Two items are ready: the Hub navigation PR passed all checks, and Jordan Taylor left a note on the billing copy update.</div>
+        </div>
+
+        <div class="cos-msg cos-msg--user">
+          <div class="cos-msg-meta">
+            <span class="cos-msg-author">Sam Example</span>
+            <span>09:15</span>
+          </div>
+          <div class="cos-bubble">Draft a short reply to Jordan Taylor confirming we will ship after 10:00.</div>
+        </div>
+
+        <div class="cos-msg cos-msg--assistant">
+          <div class="cos-msg-meta">
+            <span class="cos-msg-author">Chief of Staff</span>
+            <span>09:16</span>
+          </div>
+          <div class="cos-bubble">Draft prepared: "Thanks Jordan — billing copy looks good. We'll include it in the post-10:00 release."</div>
+        </div>
+      </div>
+
+      <div class="cos-composer">
+        <textarea class="cos-composer-input" rows="1" placeholder="Message Chief of Staff&hellip;" aria-label="Message Chief of Staff"></textarea>
+        <button type="button" class="cos-send-btn">Send</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

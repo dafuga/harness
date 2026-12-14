@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadChiefMessages",
+  "summary": "Owner-only GET /api/chief/messages read operation that reads only the authenticated owner's Chief of Staff conversation thread and returns its exact D1 reply.",
+  "context": {
+    "app": "ChiefOfStaffWidget",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "chief-messages"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "d1:read",
+      "scope": "owner",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-chief-messages",
+      "summary": "Read the authenticated owner's Chief of Staff messages via one D1 read and return its exact reply.",
+      "kind": "code",
+      "inputs": [
+        "after"
+      ],
+      "outputs": [
+        "messages",
+        "syncedAt"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "d1:read"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "after",
+        "type": "string",
+        "description": "Optional non-empty message id to fetch only messages newer than that id; omit when absent."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "messages",
+        "type": "array",
+        "description": "Array of {id, author, text, time, deliveryState} messages where author is 'you' or 'chief' and deliveryState is 'queued', 'stored', 'delivered', 'acknowledged', 'refused', or 'unconfirmed'."
+      },
+      {
+        "name": "syncedAt",
+        "type": "string",
+        "description": "ISO-8601 sync timestamp returned with the messages."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_INPUT",
+        "when": "after is blank or non-string."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No owner session."
+      },
+      {
+        "code": "D1_READ_FAILED",
+        "when": "Storage read failure."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for an authenticated owner request."
+      },
+      {
+        "id": "reading",
+        "description": "Reading the owner's Chief of Staff thread from D1."
+      },
+      {
+        "id": "completed",
+        "description": "Exact D1 reply returned."
+      },
+      {
+        "id": "failed",
+        "description": "Request rejected or D1 read failed."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "request received"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "read succeeded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "invalid input, unauthenticated, or D1 read failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-chief-messages",
+      "steps": [
+        "read-chief-messages"
+      ],
+      "description": "Validate optional after, call deps.d1('read', { operation: 'ReadChiefMessages', ...optionalAfter }) exactly once, and return its exact reply without constructing a local receipt."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-chief-messages",
+      "failure": "INVALID_INPUT: blank or non-string after",
+      "handling": "Reject the request with INVALID_INPUT and do not call D1."
+    },
+    {
+      "action": "read-chief-messages",
+      "failure": "UNAUTHENTICATED: no owner session",
+      "handling": "Reject the request with UNAUTHENTICATED and do not read another owner's thread."
+    },
+    {
+      "action": "read-chief-messages",
+      "failure": "D1_READ_FAILED: storage read failure",
+      "handling": "Return D1_READ_FAILED without constructing a local receipt."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1_READ_FAILED: storage read failure",
+      "handling": "Return D1_READ_FAILED without constructing a local receipt."
+    }
+  ],
+  "data": [
+    {
+      "name": "chief-messages",
+      "owner": "owner",
+      "fields": [
+        "id",
+        "author",
+        "text",
+        "time",
+        "deliveryState"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
