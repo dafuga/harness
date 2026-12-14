@@ -909,8 +909,8 @@ async function runAcceptance(args: CliArgs) {
 					},
 					{
 						name: 'ProjectComponentDetail-with-missing',
-						label: 'ProjectComponentDetail (HubPagesShell)',
-						route: '/preview/projects/reports-portal/parts/components/HubPagesShell',
+						label: 'ProjectComponentDetail (TaskCard)',
+						route: '/preview/projects/reports-portal/parts/components/TaskCard',
 						requiredPage: 'ProjectComponentDetail'
 					},
 					{
@@ -931,6 +931,17 @@ async function runAcceptance(args: CliArgs) {
 					await page.goto(`${args.baseUrl}${item.route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
 					await page.waitForTimeout(450);
 					await waitForPageImages(page);
+					if (item.name === 'ProjectComponentDetail-with-gallery') {
+						const imgCount = await page.locator('main img').count();
+						if (imgCount === 0) {
+							failures.push({
+								check: 'component-gallery-present',
+								route: item.route,
+								owner: 'hub-neon-builder',
+								detail: `${item.label} rendered 0 gallery images (expected real TestFactory captures)`
+							});
+						}
+					}
 					for (const vp of VIEWPORTS) {
 						await page.setViewportSize({ width: vp.width, height: vp.height });
 						await page.waitForTimeout(150);
