@@ -17,22 +17,28 @@ function walkFiles(dir: string, predicate: (path: string) => boolean): string[] 
 	return out;
 }
 
-/** Extracts all static imports, multi-line re-exports, dynamic import(), and import() types via TS AST. */
-export function extractModuleSpecifiers(filePath: string, source: string): string[] {
+/** Extracts static imports, multi-line re-exports, dynamic import(), import() types, and non-literal dynamic imports via TS AST. */
+export function extractModuleRefs(filePath: string, source: string): { specifiers: string[]; dynamicImports: string[] } {
 	const sf = ts.createSourceFile(filePath, source, ts.ScriptTarget.ES2022, true);
-	const specs: string[] = [];
+	const specifiers: string[] = [];
+	const dynamicImports: string[] = [];
 	const visit = (node: ts.Node) => {
 		if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
-			specs.push(node.moduleSpecifier.text);
-		} else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
-			specs.push(node.arguments[0].text);
+			specifiers.push(node.moduleSpecifier.text);
+		} else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+			const arg = node.arguments[0];
+			if (arg && (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))) {
+				specifiers.push(arg.text);
+			} else {
+				dynamicImports.push(node.getText(sf));
+			}
 		} else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
-			specs.push(node.argument.literal.text);
+			specifiers.push(node.argument.literal.text);
 		}
 		ts.forEachChild(node, visit);
 	};
 	visit(sf);
-	return specs;
+	return { specifiers, dynamicImports };
 }
 
 /** Reads real SvelteKit kit.alias from packages/hub/svelte.config.js plus $lib and workspace packages. */
@@ -115,7 +121,11 @@ export function findServerLinkedReachability(repoRoot: string): string[] {
 		if (seen.has(file)) return;
 		seen.add(file);
 		const source = readFileSync(file, 'utf8');
-		for (const spec of extractModuleSpecifiers(file, source)) {
+		const { specifiers, dynamicImports } = extractModuleRefs(file, source);
+		for (const expr of dynamicImports) {
+			offenders.push(`non-literal-dynamic-import ${expr} in ${file}`);
+		}
+		for (const spec of specifiers) {
 			if (FORBIDDEN_LINKED_IMPORT.test(spec)) {
 				offenders.push(`${chain.join(' -> ')} -> ${spec}`);
 				continue;
