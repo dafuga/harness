@@ -64,7 +64,8 @@ function isSameRunBuild(existingBuildId: unknown, nextBuildId: string): boolean 
 	if (existingBuildId === nextBuildId) return true;
 	const a = existingBuildId.split(':');
 	const b = nextBuildId.split(':');
-	return a.length === 4 && b.length === 4 && a[0] === 'ui-build' && b[0] === 'ui-build' && a[1] === b[1] && a[3] === b[3];
+	// Format: ui-build:<pin12>:<planSha12>:<codeSha12>; same pin + same planSha in same outDir = same run (repair changes codeSha12).
+	return a.length === 4 && b.length === 4 && a[0] === 'ui-build' && b[0] === 'ui-build' && a[1] === b[1] && a[2] === b[2];
 }
 
 function archiveReplacedProofDir(outDir: string, now: Date): string {

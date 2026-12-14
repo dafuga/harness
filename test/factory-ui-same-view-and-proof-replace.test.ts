@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { uiScreenshotBuildId } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProofCollect';
 import { publishUiScreenshotIndex, UI_SCREENSHOT_INDEX_PATH } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProofPublish';
 import type { UiScreenshotPublishedIndex, UiScreenshotRecord } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof.types';
 import { verifyReachPixelDiff } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCaptureReuse';
@@ -146,30 +147,34 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 		return createHash('sha256').update(buf).digest('hex');
 	}
 
-	it('archives the entire old proof-artifacts/ dir on same-run retry and publishes a clean complete set without mixing', () => {
+	it('archives the entire old proof-artifacts/ dir on failed run -> resume -> repair (new codeSha) -> publish without mixing', () => {
 		const outDir = makeTmp();
+		const planCommit = 'fed349179e5c1111111111111111111111111111';
+		const planSha256 = '2f5dff89c49d'.padEnd(64, 'a');
+		const attempt1BuildId = uiScreenshotBuildId({ planCommit, planSha256, codeSha256: '2fba352b6a0f'.padEnd(64, '1') });
+		const repairedBuildId = uiScreenshotBuildId({ planCommit, planSha256, codeSha256: '364ec1c17173'.padEnd(64, '2') });
 		const oldSha = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'attempt-1-png');
 		const oldExtraSha = writeShot(outDir, 'screenshots/HubVaultPage/extra/desktop.png', 'attempt-1-extra');
 		publishUiScreenshotIndex({
 			outDir,
-			buildId: 'ui-build:fed349179e5c:111111111111:2fba352b6a0f',
+			buildId: attempt1BuildId,
 			projectId: 'hub',
 			now: new Date('2026-12-14T09:27:00.000Z'),
 			records: [
-				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: oldSha, buildId: 'ui-build:fed349179e5c:111111111111:2fba352b6a0f' }),
-				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'extra', viewport: 'desktop', path: 'screenshots/HubVaultPage/extra/desktop.png', sha256: oldExtraSha, buildId: 'ui-build:fed349179e5c:111111111111:2fba352b6a0f' })
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: oldSha, buildId: attempt1BuildId }),
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'extra', viewport: 'desktop', path: 'screenshots/HubVaultPage/extra/desktop.png', sha256: oldExtraSha, buildId: attempt1BuildId })
 			],
 			replaceSameRun: true
 		});
 
-		const newSha = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'attempt-2-png');
+		const newSha = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'attempt-2-repaired-png');
 		const second = publishUiScreenshotIndex({
 			outDir,
-			buildId: 'ui-build:fed349179e5c:222222222222:2fba352b6a0f',
+			buildId: repairedBuildId,
 			projectId: 'hub',
-			now: new Date('2026-12-14T09:30:00.000Z'),
+			now: new Date('2026-12-14T09:51:00.000Z'),
 			records: [
-				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: 'ui-build:fed349179e5c:222222222222:2fba352b6a0f' })
+				makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: repairedBuildId })
 			],
 			replaceSameRun: true
 		});
@@ -178,10 +183,10 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 		expect(second.entries[0].sha256).toBe(newSha);
 		// Old extra PNG must NOT remain mixed into active proof-artifacts/
 		expect(existsSync(join(outDir, 'proof-artifacts/HubVaultPage/extra/desktop.png'))).toBe(false);
-		expect(readFileSync(join(outDir, 'proof-artifacts/HubVaultPage/populated/desktop.png'), 'utf8')).toBe('attempt-2-png');
+		expect(readFileSync(join(outDir, 'proof-artifacts/HubVaultPage/populated/desktop.png'), 'utf8')).toBe('attempt-2-repaired-png');
 
 		const idx = JSON.parse(readFileSync(join(outDir, UI_SCREENSHOT_INDEX_PATH), 'utf8'));
-		expect(idx.buildId).toBe('ui-build:fed349179e5c:222222222222:2fba352b6a0f');
+		expect(idx.buildId).toBe(repairedBuildId);
 		expect(idx.replacedProofs).toHaveLength(1);
 		const archivedDir = join(outDir, idx.replacedProofs[0]);
 		expect(readFileSync(join(archivedDir, 'HubVaultPage/populated/desktop.png'), 'utf8')).toBe('attempt-1-png');
@@ -189,42 +194,55 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 		expect(existsSync(join(archivedDir, 'index.json'))).toBe(true);
 	});
 
-	it('still refuses a DIFFERENT run (different planSha12, outDir12, or projectId) even when replaceSameRun is true', () => {
+	it('still refuses a DIFFERENT run (different pin, different planSha, or different projectId) even when replaceSameRun is true', () => {
 		const outDir = makeTmp();
+		const run1Id = uiScreenshotBuildId({ planCommit: 'aaaaaaaaaaaa', planSha256: '111111111111'.padEnd(64, '0'), codeSha256: 'dddddddddddd'.padEnd(64, '0') });
 		const sha1 = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'run-1-png');
 		publishUiScreenshotIndex({
 			outDir,
-			buildId: 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd',
+			buildId: run1Id,
 			projectId: 'hub',
-			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha1, buildId: 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd' })],
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha1, buildId: run1Id })],
 			replaceSameRun: true
 		});
 
 		const sha2 = writeShot(outDir, 'screenshots/HubVaultPage/populated/desktop.png', 'run-2-png');
-		// Different planSha12
+		// Different pin
+		const diffPinId = uiScreenshotBuildId({ planCommit: 'bbbbbbbbbbbb', planSha256: '111111111111'.padEnd(64, '0'), codeSha256: 'eeeeeeeeeeee'.padEnd(64, '0') });
 		expect(() => publishUiScreenshotIndex({
 			outDir,
-			buildId: 'ui-build:bbbbbbbbbbbb:222222222222:dddddddddddd',
+			buildId: diffPinId,
 			projectId: 'hub',
-			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: 'ui-build:bbbbbbbbbbbb:222222222222:dddddddddddd' })],
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: diffPinId })],
+			replaceSameRun: true
+		})).toThrow(/artifact index already published differently/);
+
+		// Different planSha256
+		const diffPlanId = uiScreenshotBuildId({ planCommit: 'aaaaaaaaaaaa', planSha256: '222222222222'.padEnd(64, '0'), codeSha256: 'eeeeeeeeeeee'.padEnd(64, '0') });
+		expect(() => publishUiScreenshotIndex({
+			outDir,
+			buildId: diffPlanId,
+			projectId: 'hub',
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: diffPlanId })],
 			replaceSameRun: true
 		})).toThrow(/artifact index already published differently/);
 
 		// Different projectId
+		const samePinNewCode = uiScreenshotBuildId({ planCommit: 'aaaaaaaaaaaa', planSha256: '111111111111'.padEnd(64, '0'), codeSha256: 'eeeeeeeeeeee'.padEnd(64, '0') });
 		expect(() => publishUiScreenshotIndex({
 			outDir,
-			buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd',
+			buildId: samePinNewCode,
 			projectId: 'other-project',
-			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd', projectId: 'other-project' })],
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: samePinNewCode, projectId: 'other-project' })],
 			replaceSameRun: true
 		})).toThrow(/artifact index already published differently/);
 
 		// Default replaceSameRun omitted refuses even same run
 		expect(() => publishUiScreenshotIndex({
 			outDir,
-			buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd',
+			buildId: samePinNewCode,
 			projectId: 'hub',
-			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: 'ui-build:aaaaaaaaaaaa:222222222222:dddddddddddd' })]
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: sha2, buildId: samePinNewCode })]
 		})).toThrow(/artifact index already published differently/);
 	});
 });
