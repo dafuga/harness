@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
-import { existsSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
 	RESUME_STATE_FILE,
 	isResumableStepFailure,
 	loadLimitResumeState,
+	resumeOutputDir,
 	saveLimitResumeState
 } from '../src/commands/development-tooling/factory-command/factoryRunResume';
 import {
@@ -328,5 +330,93 @@ describe('--resume --from <step> and pre-land failed build checkpoints', () => {
 		expect(promptsSeen[1]).toContain('no "No screenshot yet"');
 		// Round 1 was stopped locally right after code-part, BEFORE run-module-unit-tests or test-part-and-eye-review!
 		expect(stepsCalled).toEqual(['code-part', 'code-part', 'run-module-unit-tests', 'test-part-and-eye-review']);
+	});
+
+	it('passed -> resume -> passed -> resume loads latest run code from nested run-receipt.json, verifies proof hash, and creates sibling output dir', () => {
+		const rootDir = mkdtempSync(join(tmpdir(), 'nested-passed-resume-'));
+		try {
+			const v1Code = JSON.stringify({ files: [{ path: 'packages/reports/src/built/pages/HubRemindersPage.svelte', content: '<main>v1</main>' }] });
+			const v2Code = JSON.stringify({ files: [{ path: 'packages/reports/src/built/pages/HubRemindersPage.svelte', content: '<main>v2</main>' }] });
+			const v2Sha = createHash('sha256').update(v2Code).digest('hex');
+			const planCommit = 'b484985645000000000000000000000000000000';
+			const planSha256 = 'a'.repeat(64);
+
+			writeFileSync(
+				join(rootDir, 'run-receipt.json'),
+				JSON.stringify({
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					status: 'passed',
+					steps: FLOW_STEPS.map((id) => stepReceipt(id)),
+					actions: [
+						{ stepId: 'validate-build-request', action: 'git:verify', request: { branch: planCommit } },
+						{
+							stepId: 'prepare-targets-and-judge',
+							action: 'plan:load',
+							request: { plan: { item: 'p840cn', name: 'Reminders', target: 'page', from: planCommit, branch: 'build/p840cn' } }
+						},
+						{ stepId: 'run-module-unit-tests', action: 'module-tests:invoke', request: { part: v1Code } },
+						{ stepId: 'land-wave', action: 'registry:update', request: { parts: ['HubRemindersPage'] } }
+					]
+				})
+			);
+
+			const nestedDir = join(rootDir, 'resume-065839');
+			mkdirSync(join(nestedDir, 'proof-artifacts'), { recursive: true });
+			writeFileSync(
+				join(nestedDir, 'proof-artifacts', 'index.json'),
+				JSON.stringify({ entries: [{ codeSha256: v2Sha }] })
+			);
+			writeFileSync(
+				join(nestedDir, 'run-receipt.json'),
+				JSON.stringify({
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					status: 'passed',
+					steps: FLOW_STEPS.map((id) => stepReceipt(id)),
+					actions: [
+						{ stepId: 'run-module-unit-tests', action: 'module-tests:invoke', request: { part: v2Code } },
+						{ stepId: 'land-wave', action: 'git:push-branch', request: { branch: 'build/p840cn' } },
+						{ stepId: 'land-wave', action: 'registry:update', request: { parts: ['HubRemindersPage'] } }
+					]
+				})
+			);
+
+			const saved = loadLimitResumeState(
+				nestedDir,
+				'UIBuildFactory',
+				'build-approved-ui-page',
+				FLOW_STEPS,
+				{ planCommit, planSha256 },
+				{ resumeFrom: 'test-part-and-eye-review', coordinatorFindings: 'tighten spacing' }
+			);
+			expect(saved.bag['ui-part-code']).toBe(v2Code);
+			expect(saved.hashes?.codeSha256).toBe(v2Sha);
+			expect(saved.hashes?.planCommit).toBe(planCommit);
+			expect(saved.bag.item).toBe('p840cn');
+			expect(saved.stoppedAt).toBe('test-part-and-eye-review');
+			expect(saved.resumeReason).toContain('coordinator review');
+
+			const nextDir = resumeOutputDir(nestedDir, new Date('2026-12-14T07:15:00Z'));
+			expect(dirname(nextDir)).toBe(rootDir);
+			expect(nextDir).toBe(join(rootDir, 'resume-071500'));
+
+			writeFileSync(
+				join(nestedDir, 'proof-artifacts', 'index.json'),
+				JSON.stringify({ entries: [{ codeSha256: 'f'.repeat(64) }] })
+			);
+			expect(() =>
+				loadLimitResumeState(
+					nestedDir,
+					'UIBuildFactory',
+					'build-approved-ui-page',
+					FLOW_STEPS,
+					{ planCommit, planSha256 },
+					{ resumeFrom: 'test-part-and-eye-review' }
+				)
+			).toThrow(/does not match receipt proof/);
+		} finally {
+			rmSync(rootDir, { recursive: true, force: true });
+		}
 	});
 });

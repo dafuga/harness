@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryRunStepReceipt } from './factoryRun.types';
@@ -23,13 +23,14 @@ const UI_BUILD_RESUME_STEPS = new Set([
 	'finish-build'
 ]);
 
-/** Return a fresh `<outDir>/resume-<HHMMSS>` folder so resuming never overwrites the original run-receipt.json. */
+/** Return a fresh `resume-<HHMMSS>` folder (sibling when resuming a resume-* dir) so resuming never overwrites any prior run-receipt.json. */
 export function resumeOutputDir(baseDir: string, now = new Date()): string {
 	const pad = (n: number) => String(n).padStart(2, '0');
 	const stamp = `${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
-	let candidate = join(baseDir, `resume-${stamp}`);
+	const parent = basename(baseDir).startsWith('resume-') ? dirname(baseDir) : baseDir;
+	let candidate = join(parent, `resume-${stamp}`);
 	for (let i = 1; existsSync(candidate); i++) {
-		candidate = join(baseDir, `resume-${stamp}-${i}`);
+		candidate = join(parent, `resume-${stamp}-${i}`);
 	}
 	return candidate;
 }

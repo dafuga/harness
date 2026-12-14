@@ -23,7 +23,7 @@ function extractPlanMetadata(
 		targetKind,
 		planKind: nonEmptyString(approvedPlanObj?.kind) ?? targetKind,
 		planMode: nonEmptyString(initialPlan.mode) ?? nonEmptyString(expectedInputs?.mode) ?? 'create',
-		planCommit: nonEmptyString(validateReq?.branch) ?? nonEmptyString(initialPlan.from),
+		planCommit: nonEmptyString(validateReq?.branch) ?? nonEmptyString(initialPlan.from) ?? nonEmptyString(expectedInputs?.planCommit),
 		planSha256: nonEmptyString(expectedInputs?.planSha256)
 	};
 }
