@@ -26,6 +26,7 @@ import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRun
 import { wireDesignStep } from './uiDesignRun';
 import { boundElementDataIssues } from './uiWiringBoundElement';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
+import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { fixtureRowShapeIssues } from './uiWiringPropShapes';
 import { buildInstructions, instruction, inferWithFixtures, resolveFinalPaths } from './uiWiringRunPrompts';
 export { buildInstructions } from './uiWiringRunPrompts';
@@ -118,8 +119,9 @@ async function resolvePlan(
 	const captured = await captureAnnotatedViews(ctx.root, input, base);
 	const design = resolveUiWiringDesign(ctx.root, input, target);
 	const framingIssues = designFramingIssues(target, kind, design);
+	const coverageIssues = designCoverageIssues(target, kind, design, base.bindings);
 	const boundIssues = boundElementDataIssues(captured.views);
-	const extraIssues = [...framingIssues, ...boundIssues];
+	const extraIssues = [...framingIssues, ...coverageIssues, ...boundIssues];
 	return wiring.parse({
 		...base,
 		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),
