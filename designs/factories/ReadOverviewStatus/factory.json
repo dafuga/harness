@@ -52,7 +52,7 @@
       {
         "name": "overview",
         "type": "object",
-        "description": "Overview status containing activeTasksCount, needsYouCount, activeAgentsCount, upcomingRemindersCount, and syncedAt."
+        "description": "Overview status containing activeTasksCount, blockedTasksCount, needsYouCount, activeAgentsCount, upcomingRemindersCount, and syncedAt."
       }
     ],
     "errors": [
