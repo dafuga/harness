@@ -1,6 +1,6 @@
 // @harness-uid u_zzarmdgcjo
 import { readOpenAsks } from '$reports/lib/projects-sessions/hub-home/readOpenAsks';
-import { readShownItems } from '$reports/lib/projects-sessions/hub-home/readShownItems';
+import { readShownFlagged } from '$reports/lib/projects-sessions/hub-home/readShownFlagged';
 import { RemoteFailure } from '../../../../../../remote/src/index';
 import { homeReadVersion } from '../../../../../../remote/src/models/networking-security/RemoteValues';
 
@@ -18,6 +18,6 @@ function handler<T extends object>(operation: () => Promise<T>) {
  * reads the Tracker when asked and returns that operation's data only; nothing is stored.
  */
 export function createHomeReads(fetcher: typeof fetch = fetch) {
-	const data = { items: () => readShownItems(fetcher), now: () => Date.now() };
+	const data = { items: () => readShownFlagged(fetcher), now: () => Date.now() };
 	return { homeOpenAsks: handler(() => readOpenAsks(data)) };
 }

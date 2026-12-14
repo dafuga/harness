@@ -4132,8 +4132,8 @@
 		},
 		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/readShownItems",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/readShownItems.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readShownFlagged",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts",
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
 		},
 		{

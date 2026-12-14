@@ -89,11 +89,7 @@
 				"type": "RemoteErrorCode",
 				"required": true,
 				"description": "A key in remoteErrorMessages that identifies the wire failure. It is stored as the failure code and selects the default display message.",
-				"examples": [
-					"invalid-message",
-					"project-required",
-					"failed"
-				]
+				"examples": ["invalid-message", "project-required", "failed"]
 			},
 			{
 				"name": "RemoteFailure.constructor.message",
@@ -111,9 +107,7 @@
 				"name": "REMOTE_PROTOCOL",
 				"type": "1",
 				"description": "The wire protocol version used by this remote model. A host answers no other protocol number.",
-				"examples": [
-					1
-				]
+				"examples": [1]
 			},
 			{
 				"name": "remoteLimits",
@@ -143,9 +137,7 @@
 				"name": "attachMethod",
 				"type": "\"session.attach\"",
 				"description": "The method name for attaching a remote session. It is included in the projectless method set.",
-				"examples": [
-					"session.attach"
-				]
+				"examples": ["session.attach"]
 			},
 			{
 				"name": "readMethods",
@@ -173,10 +165,7 @@
 				"type": "readonly [\"addComment\", \"openThread\"]",
 				"description": "Names a person’s own comment operation and the thread it needs. These methods do not include planning, approval, or a run.",
 				"examples": [
-					[
-						"addComment",
-						"openThread"
-					]
+					["addComment", "openThread"]
 				]
 			},
 			{
@@ -184,12 +173,7 @@
 				"type": "readonly [\"createPlan\", \"approve\", \"startRun\", \"cancelRun\"]",
 				"description": "Names planning writes and agent runs. These methods require the agents permission of a grant.",
 				"examples": [
-					[
-						"createPlan",
-						"approve",
-						"startRun",
-						"cancelRun"
-					]
+					["createPlan", "approve", "startRun", "cancelRun"]
 				]
 			},
 			{
@@ -297,12 +281,7 @@
 				"type": "readonly RemoteMethod[]",
 				"description": "Methods for which a device needs an explicit checked-out revision. The list is limited to createPlan, openThread, approve, and startRun.",
 				"examples": [
-					[
-						"createPlan",
-						"openThread",
-						"approve",
-						"startRun"
-					]
+					["createPlan", "openThread", "approve", "startRun"]
 				]
 			},
 			{
@@ -310,12 +289,7 @@
 				"type": "readonly RemoteMethod[]",
 				"description": "The methods classified as projectless: session attachment, project listing, deployment activities, and providers.",
 				"examples": [
-					[
-						"session.attach",
-						"listProjects",
-						"deploymentActivities",
-						"providers"
-					]
+					["session.attach", "listProjects", "deploymentActivities", "providers"]
 				]
 			},
 			{
@@ -394,11 +368,7 @@
 						"type": "RemoteErrorCode",
 						"required": true,
 						"description": "A key in remoteErrorMessages that identifies the wire failure. It is stored as the failure code and selects the default display message.",
-						"examples": [
-							"invalid-message",
-							"project-required",
-							"failed"
-						]
+						"examples": ["invalid-message", "project-required", "failed"]
 					},
 					{
 						"name": "RemoteFailure.constructor.message",
@@ -440,9 +410,7 @@
 			}
 		]
 	},
-	"scenarios": [
-		"remote-desktop-boundaries"
-	],
+	"scenarios": ["remote-desktop-boundaries"],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

@@ -12,6 +12,7 @@ import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
 import {
 	TRACKER_GET_URLS,
+	trackerItemUrl,
 	ITEM_STATUSES,
 	MACHINE_STATUSES,
 	trackerMachineAgentsSchema,
@@ -51,12 +52,23 @@ export async function readTrackerSources(
 	};
 }
 
-/** The items alone, with their Home fields, for a read that needs neither runs nor computers. */
-export async function readTrackerItems(
+/** The items with an open flag, with their Home fields. Parked and snoozed ones are not listed. */
+export async function readFlaggedItems(
 	fetcher: typeof fetch
 ): Promise<Tracker.TrackerItemRecord[]> {
-	const items = await getTrackerJson(fetcher, TRACKER_GET_URLS.items, homeTrackerReadMs);
+	const items = await getTrackerJson(fetcher, TRACKER_GET_URLS.flagged, homeTrackerReadMs);
 	return asList(items, 'items').map((item) => parseItem(item, true));
+}
+
+/** One item with its Home fields. Null for text that is no id, or only the start of one. */
+export async function readTrackerItem(
+	fetcher: typeof fetch,
+	id: string
+): Promise<Tracker.TrackerItemRecord | null> {
+	const url = trackerItemUrl(id);
+	if (!url) return null;
+	const item = parseItem(await getTrackerJson(fetcher, url, homeTrackerReadMs), true);
+	return item.id === id ? item : null;
 }
 
 function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {
