@@ -588,10 +588,53 @@ describe('remote --build-host and --probe', () => {
 
 			const preparedRepo = join(fakeHome, '.cache', 'harness-remote-builds', 'repo');
 			expect(execFileSync('git', ['-C', preparedRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()).toBe(targetCommit);
+			// Marker file written inside .git/ with commit + date, keeping worktree clean
+			const markerPath = join(preparedRepo, '.git', 'harness-prepare-host.json');
+			const marker = JSON.parse(readFileSync(markerPath, 'utf8')) as { createdBy: string; commit: string; updatedAt: string };
+			expect(marker.createdBy).toBe('--prepare-host');
+			expect(marker.commit).toBe(targetCommit);
+			expect(marker.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+			expect(execFileSync('git', ['-C', preparedRepo, 'status', '--porcelain'], { encoding: 'utf8' }).trim()).toBe('');
+			// Second call updates cleanly without error
+			const secondCmd = buildPrepareApplyScript({
+				host: 'harbor-mbp-2',
+				remoteRepoDir: '.cache/harness-remote-builds/repo',
+				referenceRepoDir: 'projects/harness',
+				commit: targetCommit,
+				skipInstall: true
+			});
+			execFileSync('/bin/sh', ['-c', secondCmd], { env: { ...gitEnv, HOME: fakeHome } });
+			// Reference repo projects/harness stays at v1 untouched, neighbours survive, temp bundle deleted
 			expect(execFileSync('git', ['-C', refRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()).toBe(baseCommit);
 			expect(readFileSync(join(fakeHome, '.ssh', 'keep_key'), 'utf8')).toBe('keep-ssh\n');
 			expect(readFileSync(join(neighbourDir, 'keep.txt'), 'utf8')).toBe('keep-neighbour\n');
 			expect(existsSync(join(fakeHome, bundleRel))).toBe(false);
+
+			// Foreign git worktree (where .git is a file, no --prepare-host marker) MUST be refused & untouched
+			const foreignRel = '.cache/harness-remote-builds/foreign-worktree';
+			const foreignAbs = join(fakeHome, foreignRel);
+			mkdirSync(foreignAbs, { recursive: true });
+			writeFileSync(join(foreignAbs, '.git'), 'gitdir: /some/other/worktree\n');
+			writeFileSync(join(foreignAbs, 'foreign-file.txt'), 'do-not-delete\n');
+			const foreignCmd = buildPrepareApplyScript({
+				host: 'harbor-mbp-2',
+				remoteRepoDir: foreignRel,
+				referenceRepoDir: 'projects/harness',
+				commit: targetCommit,
+				skipInstall: true
+			});
+			let foreignErr = '';
+			try {
+				execFileSync('/bin/sh', ['-c', foreignCmd], {
+					env: { ...gitEnv, HOME: fakeHome },
+					stdio: 'pipe'
+				});
+			} catch (err) {
+				foreignErr = String((err as { stderr?: Buffer }).stderr ?? '');
+			}
+			expect(foreignErr).toContain('foreign content in repo, not made by --prepare-host');
+			expect(foreignErr).toContain('foreign-file.txt');
+			expect(readFileSync(join(foreignAbs, 'foreign-file.txt'), 'utf8')).toBe('do-not-delete\n');
 		});
 	});
 });

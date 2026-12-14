@@ -81,11 +81,23 @@ export function buildPrepareInspectScript(
 		...buildRemoteHostIdentityGuardLines(host),
 		`REPO_DIR="$HOME/${remoteRepoDir}"`,
 		`REF_DIR="$HOME/${referenceRepoDir}"`,
-		'repo_exists=0; has_commit=0; repo_head=""; ref_head=""',
-		'if [ -d "$REPO_DIR/.git" ]; then repo_exists=1; repo_head=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || true); fi',
-		`if [ "$repo_exists" = "1" ] && git -C "$REPO_DIR" cat-file -e ${quoted(commit)}^{commit} 2>/dev/null; then has_commit=1; fi`,
+		'repo_exists=0; own_repo=0; foreign_content=0; has_commit=0; repo_head=""; ref_head=""',
+		'if [ -e "$REPO_DIR" ]; then',
+		'  if [ -d "$REPO_DIR/.git" ] && [ -f "$REPO_DIR/.git/harness-prepare-host.json" ]; then',
+		'    repo_exists=1; own_repo=1',
+		'    repo_head=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || true)',
+		`    if git -C "$REPO_DIR" cat-file -e ${quoted(commit)}^{commit} 2>/dev/null; then has_commit=1; fi`,
+		'  elif [ -d "$REPO_DIR" ] && [ -z "$(ls -A "$REPO_DIR" 2>/dev/null)" ]; then',
+		'    repo_exists=0',
+		'  else',
+		'    foreign_content=1',
+		'    echo "E_FOREIGN_REPO_CONTENT: foreign content in repo, not made by --prepare-host" >&2',
+		'    ls -la "$REPO_DIR" >&2 || true',
+		'    exit 4',
+		'  fi',
+		'fi',
 		'if [ -d "$REF_DIR/.git" ]; then ref_head=$(git -C "$REF_DIR" rev-parse HEAD 2>/dev/null || true); fi',
-		'printf "RAN_ON=%s\\nREPO_EXISTS=%s\\nHAS_COMMIT=%s\\nREPO_HEAD=%s\\nREF_HEAD=%s\\n" "$actual_host" "$repo_exists" "$has_commit" "$repo_head" "$ref_head"'
+		'printf "RAN_ON=%s\\nREPO_EXISTS=%s\\nOWN_REPO=%s\\nHAS_COMMIT=%s\\nREPO_HEAD=%s\\nREF_HEAD=%s\\n" "$actual_host" "$repo_exists" "$own_repo" "$has_commit" "$repo_head" "$ref_head"'
 	];
 	return `/bin/bash -c ${quoted(lines.join('\n'))}`;
 }
@@ -106,14 +118,21 @@ export function buildPrepareApplyScript(options: {
 		`STAGE_ROOT="$HOME/${REMOTE_BUILD_STAGE_ROOT}"`,
 		`REPO_DIR="$HOME/${remoteRepoDir}"`,
 		`REF_DIR="$HOME/${referenceRepoDir}"`,
+		'MARKER="$REPO_DIR/.git/harness-prepare-host.json"',
 		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
 		'mkdir -p "$STAGE_ROOT"',
-		'if [ ! -d "$REPO_DIR/.git" ]; then',
+		'if [ -d "$REPO_DIR/.git" ] && [ -f "$MARKER" ]; then',
+		'  true',
+		'elif [ ! -e "$REPO_DIR" ] || { [ -d "$REPO_DIR" ] && [ -z "$(ls -A "$REPO_DIR" 2>/dev/null)" ]; }; then',
 		'  if [ -d "$REF_DIR/.git" ]; then',
 		'    git clone --no-checkout --local "$REF_DIR" "$REPO_DIR"',
 		'  else',
 		'    git init --quiet "$REPO_DIR"',
 		'  fi',
+		'else',
+		'  echo "E_FOREIGN_REPO_CONTENT: foreign content in repo, not made by --prepare-host" >&2',
+		'  ls -la "$REPO_DIR" >&2 || true',
+		'  exit 4',
 		'fi',
 		...(bundleRelPath
 			? [
@@ -125,6 +144,8 @@ export function buildPrepareApplyScript(options: {
 		`git -C "$REPO_DIR" checkout --force --detach ${quoted(commit)}`,
 		'got_head=$(git -C "$REPO_DIR" rev-parse HEAD)',
 		`[ "$got_head" = ${quoted(commit)} ] || { echo "E_COMMIT_MISMATCH: expected=${commit} got=$got_head" >&2; exit 2; }`,
+		'now_iso=$(date -u +"%Y-%m-%dT%H:%M:%SZ")',
+		'printf "{\\"createdBy\\":\\"--prepare-host\\",\\"commit\\":\\"%s\\",\\"updatedAt\\":\\"%s\\"}\\n" "$got_head" "$now_iso" > "$MARKER"',
 		...(skipInstall ? [] : ['cd "$REPO_DIR" && bun install --frozen-lockfile']),
 		'printf "RAN_ON=%s\\nPREPARED_HEAD=%s\\n" "$actual_host" "$got_head"'
 	];
@@ -210,9 +231,15 @@ export async function prepareRemoteBuildHost(
 			{ delaysMs: options.retryDelaysMs, sleep: options.sleep }
 		);
 		if (res.code !== 0) {
+			const code =
+				res.code === 97
+					? 'E_WRONG_REMOTE_HOST'
+					: res.code === 4
+						? 'E_FOREIGN_REPO_CONTENT'
+						: 'E_PREPARE_HOST_FAILED';
 			throw Object.assign(
 				new Error(`Prepare host failed on ${host} (exit ${res.code}): ${res.stderr.trim()}`),
-				{ code: res.code === 97 ? 'E_WRONG_REMOTE_HOST' : 'E_PREPARE_HOST_FAILED', exitCode: res.code }
+				{ code, exitCode: res.code }
 			);
 		}
 		return res;
