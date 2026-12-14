@@ -1,0 +1,201 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'svelte/compiler';
+import type { z } from 'zod';
+import { approvedCatalogComponents } from './uiWiringComposition';
+import type { wiring } from './uiWiringPlan';
+
+export type UiBundleFile = { path: string; content: string };
+
+export type MergedUiBundle = {
+	mergedJson: string;
+	files: Map<string, string>;
+	returnedPaths: string[];
+	carriedOverPaths: string[];
+};
+
+export type AcceptedCatalogSeed = {
+	content: string;
+	sourceBuild: string;
+};
+
+/** Parse a serialized `{"files":[{"path","content"}]}` ui-part-code string. */
+export function parseUiBundleFiles(raw: unknown): UiBundleFile[] | null {
+	if (typeof raw !== 'string' || !raw.trim()) return null;
+	try {
+		const parsed = JSON.parse(raw) as { files?: unknown };
+		if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.files)) return null;
+		const out: UiBundleFile[] = [];
+		for (const entry of parsed.files) {
+			if (!entry || typeof entry !== 'object') return null;
+			const f = entry as { path?: unknown; content?: unknown };
+			if (typeof f.path !== 'string' || !f.path.trim() || typeof f.content !== 'string') return null;
+			out.push({ path: f.path, content: f.content });
+		}
+		return out;
+	} catch {
+		return null;
+	}
+}
+
+/** Merge a partial or full repair output onto previously delivered files. */
+export function mergeUiBundleFiles(
+	previousFiles: ReadonlyMap<string, string>,
+	rawCurrent: unknown
+): MergedUiBundle | null {
+	const current = parseUiBundleFiles(rawCurrent);
+	if (!current) return null;
+	const files = new Map<string, string>(previousFiles);
+	const returnedSet = new Set<string>();
+	for (const f of current) {
+		files.set(f.path, f.content);
+		returnedSet.add(f.path);
+	}
+	const returnedPaths = [...returnedSet];
+	const carriedOverPaths = [...files.keys()].filter((p) => !returnedSet.has(p));
+	const mergedJson = JSON.stringify({
+		files: [...files.entries()].map(([path, content]) => ({ path, content }))
+	});
+	return { mergedJson, files, returnedPaths, carriedOverPaths };
+}
+
+/** Extract top-level `$props()` destructured prop names from a Svelte 5 component. */
+export function extractPropsFromSvelte(source: string): Set<string> | null {
+	try {
+		const ast = parse(source, { modern: true });
+		const body = (ast.instance?.content as { body?: Array<Record<string, unknown>> } | undefined)?.body;
+		if (!Array.isArray(body)) return null;
+		for (const stmt of body) {
+			if (stmt.type !== 'VariableDeclaration') continue;
+			const decls = stmt.declarations as Array<Record<string, unknown>> | undefined;
+			for (const decl of decls ?? []) {
+				const init = decl.init as { type?: string; callee?: { type?: string; name?: string } } | undefined;
+				if (init?.type !== 'CallExpression' || init.callee?.name !== '$props') continue;
+				const id = decl.id as { type?: string; properties?: Array<Record<string, unknown>> } | undefined;
+				if (id?.type !== 'ObjectPattern' || !Array.isArray(id.properties)) return null;
+				const names = new Set<string>();
+				for (const prop of id.properties) {
+					if (prop.type === 'RestElement') return null;
+					const key = prop.key as { type?: string; name?: string } | undefined;
+					if (key?.type === 'Identifier' && typeof key.name === 'string') names.add(key.name);
+				}
+				return names;
+			}
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
+function readBundleFromReceipt(receiptPath: string): UiBundleFile[] | null {
+	if (!existsSync(receiptPath)) return null;
+	try {
+		const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as {
+			actions?: Array<{ action?: string; request?: { part?: unknown } }>;
+		};
+		const actions = receipt.actions ?? [];
+		for (let i = actions.length - 1; i >= 0; i--) {
+			const act = actions[i];
+			if (act.action !== 'module-tests:invoke' && act.action !== 'part-tester:run') continue;
+			const files = parseUiBundleFiles(act.request?.part);
+			if (files?.length) return files;
+		}
+		return null;
+	} catch {
+		return null;
+	}
+}
+
+/** Collect all component paths required for a plan (excluding read-only reused catalog paths). */
+export function requiredBundlePaths(
+	plan: z.infer<typeof wiring>,
+	reusedPaths?: ReadonlySet<string>
+): string[] {
+	const paths = new Set<string>();
+	for (const b of plan.bindings) {
+		if (b.component && !reusedPaths?.has(b.component)) paths.add(b.component);
+	}
+	for (const c of approvedCatalogComponents(plan.target)) {
+		if (c.component && !reusedPaths?.has(c.component)) paths.add(c.component);
+	}
+	return [...paths];
+}
+
+/**
+ * Find accepted catalog component files whose `$props()` contract matches this plan's
+ * non-route bindings for that path exactly. Never reuses a component whose props changed.
+ */
+export function resolveAcceptedCatalogFiles(
+	root: string,
+	plan: z.infer<typeof wiring>,
+	reusedPaths?: ReadonlySet<string>
+): Map<string, AcceptedCatalogSeed> {
+	const seeded = new Map<string, AcceptedCatalogSeed>();
+	const catalogPaths = approvedCatalogComponents(plan.target)
+		.map((c) => c.component)
+		.filter((p) => !reusedPaths?.has(p));
+	if (!catalogPaths.length) return seeded;
+	const acceptedListPath = join(root, 'output/ember/opus/accepted/v13.txt');
+	if (!existsSync(acceptedListPath)) return seeded;
+	const entries = readFileSync(acceptedListPath, 'utf8')
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter(Boolean)
+		.map((l) => l.split(/\s+/))
+		.filter((parts) => parts.length >= 2)
+		.reverse();
+	for (const path of catalogPaths) {
+		const plannedProps = new Set(
+			plan.bindings.filter((b) => b.component === path && b.kind !== 'route').map((b) => b.prop)
+		);
+		if (!plannedProps.size) continue;
+		for (const [, relBuild] of entries) {
+			const receiptPath = join(root, 'output/ember/opus/builds', relBuild, 'run-receipt.json');
+			const files = readBundleFromReceipt(receiptPath);
+			const match = files?.find((f) => f.path === path);
+			if (!match) continue;
+			const acceptedProps = extractPropsFromSvelte(match.content);
+			if (!acceptedProps) continue;
+			const exactMatch =
+				acceptedProps.size === plannedProps.size && [...plannedProps].every((p) => acceptedProps.has(p));
+			if (exactMatch) {
+				seeded.set(path, { content: match.content, sourceBuild: relBuild });
+				break;
+			}
+		}
+	}
+	return seeded;
+}
+
+/** Format Attempt-0 required files prompt, calling out missing catalog parts and exact-contract accepted files. */
+export function formatRequiredFilesPrompt(
+	allRequired: readonly string[],
+	seeded: ReadonlyMap<string, AcceptedCatalogSeed>
+): string {
+	if (allRequired.length <= 1 && !seeded.size) return '';
+	const mustWrite = allRequired.filter((p) => !seeded.has(p));
+	const lines = [
+		`Required bundle files (${allRequired.length} total): ${allRequired.join(', ')}.`,
+		mustWrite.length
+			? `Missing from the catalog — you MUST return ALL of these files in ui-part-code on attempt 0: ${mustWrite.join(', ')}.`
+			: ''
+	];
+	if (seeded.size) {
+		const given = [...seeded.entries()].map(([p, s]) => `${p} (accepted from ${s.sourceBuild}, exact contract match)`);
+		lines.push(
+			`Already provided as given files (do NOT rewrite unless you must change them; omitted files are kept unchanged): ${given.join('; ')}.`
+		);
+	}
+	return lines.filter(Boolean).join('\n');
+}
+
+/** Format repair-attempt prompt listing existing files in the base bundle. */
+export function formatExistingBundleFilesPrompt(files: readonly UiBundleFile[]): string {
+	if (!files.length) return '';
+	return [
+		'Files currently in the base bundle (kept unchanged if you omit them):',
+		...files.map((f) => `- ${f.path}`),
+		'Return ONLY the files you change in {"files":[{"path":"...","content":"..."}]}.'
+	].join('\n');
+}

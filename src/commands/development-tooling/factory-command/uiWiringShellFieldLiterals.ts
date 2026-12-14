@@ -167,6 +167,10 @@ export function checkBoundFieldLiterals(
 		(b) => b.component === path && b.kind === 'field' && b.selector.trim() && !isBooleanFlagInPlan(b.prop, path, states)
 	);
 	if (!fieldBindings.length) return;
+	const matchesByBinding = new Map<
+		(typeof fieldBindings)[number],
+		Array<{ staticText: string; hasDynamicProp: boolean; hasAnyDynamicExpr: boolean }>
+	>();
 	walkElementsWithPosition(fragment, (el, pos) => {
 		for (const b of fieldBindings) {
 			const selectors = b.selector.split(',').map((s) => s.trim()).filter(Boolean);
@@ -184,22 +188,31 @@ export function checkBoundFieldLiterals(
 			}
 			const staticTexts: string[] = [];
 			collectRenderedStaticText(el.fragment, staticTexts);
-			if (!staticTexts.length) continue;
 			let hasDynamicProp = false;
+			let hasAnyDynamicExpr = false;
 			walkAst(el, (child) => {
-				if (
-					(child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop, derivedPropOrigins, statePropOrigin)) ||
+				if (child.type === 'ExpressionTag') {
+					hasAnyDynamicExpr = true;
+					if (exprReadsProp(child.expression, b.prop, derivedPropOrigins, statePropOrigin)) hasDynamicProp = true;
+				} else if (
 					(child.type === 'EachBlock' && exprReadsProp(child.expression, b.prop, derivedPropOrigins, statePropOrigin)) ||
 					(child.type === 'IfBlock' && exprReadsProp(child.test, b.prop, derivedPropOrigins, statePropOrigin))
 				) {
 					hasDynamicProp = true;
 				}
 			});
-			if (!hasDynamicProp) {
-				issues.push(
-					`Bound field "${b.prop}" (${b.selector}) renders static literal text ("${staticTexts[0].slice(0, 30)}") instead of dynamic data from {${b.prop}}`
-				);
-			}
+			const list = matchesByBinding.get(b) ?? [];
+			list.push({ staticText: staticTexts[0] ?? '', hasDynamicProp, hasAnyDynamicExpr });
+			matchesByBinding.set(b, list);
 		}
 	});
+	for (const [b, matches] of matchesByBinding) {
+		const boundElsewhere = matches.some((m) => m.hasDynamicProp);
+		for (const m of matches) {
+			if (!m.staticText || m.hasDynamicProp || (boundElsewhere && m.hasAnyDynamicExpr)) continue;
+			issues.push(
+				`Bound field "${b.prop}" (${b.selector}) renders static literal text ("${m.staticText.slice(0, 30)}") instead of dynamic data from {${b.prop}}`
+			);
+		}
+	}
 }

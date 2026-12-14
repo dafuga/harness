@@ -10,6 +10,13 @@ import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRun
 import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiCheck';
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { resolveProjectMarks } from './uiProjectMark';
+import {
+	formatRequiredFilesPrompt,
+	mergeUiBundleFiles,
+	parseUiBundleFiles,
+	requiredBundlePaths,
+	resolveAcceptedCatalogFiles
+} from './uiWiringBundleMerge';
 import { resolveUiWiringDesign } from './uiWiringDesign';
 import { uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
 import { runPinPreflight } from './uiWiringPinPreflight';
@@ -130,20 +137,41 @@ export function buildStep(
 			const list = (ctx.tally.findingsInPrompts ??= []);
 			if (!list.includes('code-part')) list.push('code-part');
 		}
+		const seededAccepted =
+			!cfg.mock && !draft && !visualRepair ? resolveAcceptedCatalogFiles(root, promptPlan, reusedPaths) : new Map();
+		const requiredFilesPrompt =
+			!draft && !visualRepair
+				? formatRequiredFilesPrompt(requiredBundlePaths(promptPlan, reusedPaths), seededAccepted)
+				: '';
+		const latestKnownFiles = new Map<string, string>();
+		for (const [path, seed] of seededAccepted) latestKnownFiles.set(path, seed.content);
+		for (const f of parseUiBundleFiles(visualRepair?.previousCode) ?? []) latestKnownFiles.set(f.path, f.content);
 		const { output, issues, repairAttempts } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
+				requiredFilesPrompt,
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
 				coordinatorPrompt,
 				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''
 			]
 				.filter(Boolean)
 				.join('\n'),
-			async (prompt, attempt) => {
+			async (prompt, attempt, bestOutput) => {
 				const repairEffort = attempt > 0 || visualRepair?.effort === 'high' ? 'high' : undefined;
 				const out = recordSchema.parse(await fn(input, promptModel(deps, prompt, repairEffort)));
 				if (draft) out['ui-part-code'] = resolveProjectMarks(out['ui-part-code']);
+				const mergeBase = new Map(latestKnownFiles);
+				const bestCode =
+					bestOutput && typeof bestOutput === 'object' && 'ui-part-code' in bestOutput
+						? (bestOutput as Record<string, unknown>)['ui-part-code']
+						: undefined;
+				for (const f of parseUiBundleFiles(bestCode) ?? []) mergeBase.set(f.path, f.content);
+				const merged = mergeUiBundleFiles(mergeBase, out['ui-part-code']);
+				if (merged) {
+					for (const p of merged.returnedPaths) latestKnownFiles.set(p, merged.files.get(p) ?? '');
+					out['ui-part-code'] = merged.mergedJson;
+				}
 				const apiIssues =
 					!cfg.mock && !draft && input.planCommit && input['prepared-targets']
 						? uiTargetApiIssues(root, input.planCommit, input['prepared-targets'], out['ui-part-code'])
