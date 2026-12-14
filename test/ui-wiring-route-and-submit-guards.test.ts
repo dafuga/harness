@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizePlainRoute } from '../src/commands/development-tooling/factory-command/uiWiringInventory';
 import { inferRoutePath } from '../src/commands/development-tooling/factory-command/uiWiringGuard';
 import {
+	bindingOwnerContainmentIssues,
 	pageOwnDataPropIssues,
 	validHubRouteIssues,
 	writeOnSelectionControlIssues
@@ -181,5 +182,50 @@ describe('route query preservation, real route pattern check, and write-on-selec
 		expect(pending.map((r) => r.id)).toEqual(['r1']);
 		expect(pending.some((r) => r.status === 'approved')).toBe(false);
 		expect(history.map((r) => r.id)).toEqual(['r2']);
+	});
+
+	it('refuses a page-owned route/action binding whose element sits inside a child card in the design HTML', () => {
+		const design = [
+			{
+				viewport: 'desktop' as const,
+				html: '<main><h1>Projects</h1><ul class="ny-grid"><li><h2>Harness Hub</h2><a id="pg-open-project" href="/projects/hub">Open project</a></li></ul></main>',
+				css: ''
+			}
+		];
+		const bad = bindingOwnerContainmentIssues('HubProjectsPage', 'page', design, [
+			{
+				kind: 'field',
+				selector: 'main .ny-grid',
+				label: 'Project card',
+				component: 'packages/reports/src/built/components/ProjectCard.svelte',
+				prop: 'project'
+			},
+			{
+				kind: 'route',
+				selector: 'a#pg-open-project',
+				label: 'Open project',
+				component: 'packages/reports/src/built/pages/HubProjectsPage.svelte',
+				prop: 'openProject'
+			}
+		]);
+		expect(bad.some((i) => i.includes('does not contain its element') && i.includes('ProjectCard.svelte'))).toBe(true);
+
+		const good = bindingOwnerContainmentIssues('HubProjectsPage', 'page', design, [
+			{
+				kind: 'field',
+				selector: 'main .ny-grid',
+				label: 'Project card',
+				component: 'packages/reports/src/built/components/ProjectCard.svelte',
+				prop: 'project'
+			},
+			{
+				kind: 'route',
+				selector: 'a#pg-open-project',
+				label: 'Open project',
+				component: 'packages/reports/src/built/components/ProjectCard.svelte',
+				prop: 'openProject'
+			}
+		]);
+		expect(good).toEqual([]);
 	});
 });

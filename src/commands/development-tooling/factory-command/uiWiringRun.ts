@@ -27,7 +27,11 @@ import { uiModuleCheckIssues, uiTargetFieldIssues } from './moduleUnitTestUiChec
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { verifyReusedUnchanged, type ReusedCatalogComponent } from './factoryRunUiTargets';
 import { wireDesignStep } from './uiDesignRun';
-import { boundElementDataIssues, pageOwnDataPropIssues } from './uiWiringBoundElement';
+import {
+	bindingOwnerContainmentIssues,
+	boundElementDataIssues,
+	pageOwnDataPropIssues
+} from './uiWiringBoundElement';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { planLocalToggleAndFontIssues, uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
@@ -127,7 +131,8 @@ async function resolvePlan(
 	const fontPlanIssues = planLocalToggleAndFontIssues({ bindings: base.bindings, design });
 	const boundIssues = boundElementDataIssues(captured.views);
 	const pageDataIssues = pageOwnDataPropIssues(target, kind, base.bindings);
-	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues];
+	const ownerIssues = bindingOwnerContainmentIssues(target, kind, design, base.bindings);
+	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues, ...ownerIssues];
 	return wiring.parse({
 		...base,
 		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),

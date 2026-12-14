@@ -182,3 +182,82 @@ export function pageOwnDataPropIssues(
 	}
 	return issues;
 }
+
+function selectorMatchesInnerHtml(html: string, selector: string): boolean {
+	const idMatch = /#([A-Za-z0-9_-]+)/.exec(selector);
+	if (idMatch) {
+		return new RegExp(`\\bid\\s*=\\s*["']${idMatch[1]}["']`, 'i').test(html);
+	}
+	const hrefMatch = /\[href\s*=\s*["']([^"']+)["']\]/.exec(selector);
+	if (hrefMatch) {
+		return html.includes(hrefMatch[1]);
+	}
+	const clsMatch = /\.([A-Za-z0-9_-]+)/g;
+	const classes: string[] = [];
+	for (let m = clsMatch.exec(selector); m; m = clsMatch.exec(selector)) classes.push(m[1]);
+	const lastCls = classes.at(-1);
+	if (lastCls) {
+		return new RegExp(`\\bclass\\s*=\\s*["'][^"']*\\b${lastCls}\\b`, 'i').test(html);
+	}
+	return false;
+}
+
+function extractCardContainers(html: string, cardSelector: string): string {
+	const cls = /\.([A-Za-z0-9_-]+)/.exec(cardSelector)?.[1];
+	const id = /#([A-Za-z0-9_-]+)/.exec(cardSelector)?.[1];
+	const marker = id
+		? new RegExp(`<([a-z0-9]+)\\b[^>]*\\bid\\s*=\\s*["']${id}["'][^>]*>`, 'i')
+		: cls
+			? new RegExp(`<([a-z0-9]+)\\b[^>]*\\bclass\\s*=\\s*["'][^"']*\\b${cls}\\b[^"']*["'][^>]*>`, 'i')
+			: null;
+	if (!marker) return '';
+	const open = marker.exec(html);
+	if (!open) return '';
+	const tag = open[1];
+	const tagRe = new RegExp(`<(\\/)?${tag}\\b[^>]*>`, 'gi');
+	tagRe.lastIndex = open.index;
+	let depth = 0;
+	for (let m = tagRe.exec(html); m; m = tagRe.exec(html)) {
+		depth += m[1] ? -1 : 1;
+		if (depth === 0) return html.slice(open.index, m.index + m[0].length);
+	}
+	return '';
+}
+
+/** Refuse page-owned route/action bindings whose element sits inside a child card's design markup. */
+export function bindingOwnerContainmentIssues(
+	target: string,
+	kind: 'page' | 'component',
+	design: readonly { viewport: string; html: string }[],
+	bindings: readonly { kind: string; selector: string; label: string; component: string; prop: string }[]
+): string[] {
+	if (kind !== 'page' || target.trim().endsWith('Shell')) return [];
+	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html;
+	if (!html) return [];
+	const cardBindings = bindings.filter(
+		(b) => b.kind === 'field' && /(?:Card|Tile)\.svelte$/i.test(b.component)
+	);
+	if (!cardBindings.length) return [];
+	const cardMarkups = cardBindings.map((cb) => ({
+		component: cb.component,
+		markup: extractCardContainers(html, cb.selector)
+	})).filter((c) => c.markup.length > 0);
+	if (!cardMarkups.length) return [];
+
+	const issues: string[] = [];
+	for (const b of bindings) {
+		if (b.kind !== 'route' && b.kind !== 'action') continue;
+		if (!isPageComponentPath(target, b.component)) continue;
+		// Whole-card wrapper link on NeedsYouList wraps AskCard externally, not inside it.
+		if (/\.ask-card-link\b/i.test(b.selector)) continue;
+		for (const card of cardMarkups) {
+			if (selectorMatchesInnerHtml(card.markup, b.selector)) {
+				issues.push(
+					`Binding owner ${b.component} does not contain its element ${b.selector} (${b.label}); assign it to ${card.component}`
+				);
+				break;
+			}
+		}
+	}
+	return [...new Set(issues)];
+}
