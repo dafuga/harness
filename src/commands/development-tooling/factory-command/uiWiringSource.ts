@@ -287,6 +287,51 @@ function reads(node: AST.RegularElement, key: string) {
 	});
 	return found;
 }
+function readsNestedExpr(
+	value: unknown,
+	field: string,
+	expectedFields: ReadonlySet<string>
+): string | undefined {
+	if (!value || typeof value !== 'object') return undefined;
+	if (Array.isArray(value)) {
+		for (const item of value) {
+			const hit = readsNestedExpr(item, field, expectedFields);
+			if (hit) return hit;
+		}
+		return undefined;
+	}
+	const node = value as Record<string, unknown>;
+	if (
+		node.type === 'MemberExpression' &&
+		node.computed === false &&
+		(node.property as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		(node.property as Record<string, unknown>).name === field
+	) {
+		for (const parent of expectedFields) {
+			if (readsIdentifier(node.object, parent)) return parent;
+		}
+	}
+	for (const [k, item] of Object.entries(node)) {
+		if (['loc', 'metadata', 'parent'].includes(k)) continue;
+		const hit = readsNestedExpr(item, field, expectedFields);
+		if (hit) return hit;
+	}
+	return undefined;
+}
+function readsNestedField(
+	node: AST.RegularElement,
+	field: string,
+	expectedFields: ReadonlySet<string>
+): string | undefined {
+	let found: string | undefined;
+	walk(node.fragment, (n) => {
+		if (found) return;
+		if (n.type === 'ExpressionTag') found = readsNestedExpr(n.expression, field, expectedFields);
+		else if (n.type === 'EachBlock') found = readsNestedExpr(n.expression, field, expectedFields);
+		else if (n.type === 'IfBlock') found = readsNestedExpr(n.test, field, expectedFields);
+	});
+	return found;
+}
 const eventNames = new Set([
 	'onclick',
 	'onsubmit',
@@ -422,13 +467,15 @@ function controls(
 		plannedRouteHrefs,
 		shell,
 		taskLink,
-		safeEvents
+		safeEvents,
+		expectedFields
 	}: {
 		routes: Map<string, string[]>;
 		plannedRouteHrefs: ReadonlySet<string>;
 		shell: boolean;
 		taskLink: boolean;
 		safeEvents: Set<object>;
+		expectedFields: ReadonlySet<string>;
 	}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
@@ -463,7 +510,13 @@ function controls(
 			)
 		)
 			mark(seen, 'field ' + field, issues);
-		else issues.push('Unwired field ' + field);
+		else {
+			const parent = !expectedFields.has(field)
+				? readsNestedField(node, field, expectedFields)
+				: undefined;
+			if (parent) seen.add('field ' + parent);
+			else issues.push('Unwired field ' + field);
+		}
 	}
 }
 function collectExprIdentifiers(node: unknown, out: Set<string>) {
@@ -637,6 +690,9 @@ function sourceBindings(
 	const safeAssignments = new Set<object>();
 	const safeNews = new Set<object>();
 	const plannedRouteHrefs = new Set(routes.keys());
+	const expectedFields = new Set(
+		[...expected].filter((k) => k.startsWith('field ')).map((k) => k.slice('field '.length))
+	);
 	const nonScalar = nonScalarFieldKinds(context.plan, context.path);
 	walk(doc.fragment, (n) => {
 		if (
@@ -729,7 +785,8 @@ function sourceBindings(
 				plannedRouteHrefs,
 				shell,
 				taskLink: taskLinks.has(n),
-				safeEvents
+				safeEvents,
+				expectedFields
 			});
 		}
 		if (
