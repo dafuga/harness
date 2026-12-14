@@ -305,7 +305,16 @@ export function operationRowShapesPrompt(root: string, bindings: readonly Bindin
 		.filter((b) => b.kind === 'field')
 		.map((b) => {
 			const shape = resolvedRowShape(root, b, bindings);
-			return shape ? { component: b.component, prop: b.prop, kind: shape.kind, typeName: shape.typeName, allowedFields: shape.fields.map((f) => f.name) } : undefined;
+			return shape
+				? {
+						component: b.component,
+						prop: b.prop,
+						kind: shape.kind,
+						typeName: shape.typeName,
+						allowedFields: shape.fields.map((f) => f.name),
+						fieldTypes: Object.fromEntries(shape.fields.map((f) => [f.name, f.type]))
+					}
+				: undefined;
 		})
 		.filter((r): r is NonNullable<typeof r> => Boolean(r));
 	if (!rows.length) return '';
