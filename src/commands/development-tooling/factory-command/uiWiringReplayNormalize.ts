@@ -103,6 +103,29 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		for (const b of finalPlan.bindings) {
 			if (b.prop === 'selectRun' && b.selector === 'button#pg-select-run') b.selector = 'button.cal-event';
 		}
+		const pagePath = pageComp ?? 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+		for (const extraField of [
+			{ prop: 'referenceDate', label: 'Reference clock', selector: 'span.cal-range', step: 'calendar-clock' },
+			{ prop: 'openChatUnavailableReason', label: 'Open chat reason', selector: 'p.cal-disabled-reason', step: 'calendar-detail' }
+		]) {
+			if (!finalPlan.bindings.some((b) => b.kind === 'field' && b.prop === extraField.prop)) {
+				finalPlan.bindings.push({
+					kind: 'field',
+					selector: extraField.selector,
+					label: extraField.label,
+					component: pagePath,
+					prop: extraField.prop,
+					factory: 'ui-local',
+					step: extraField.step,
+					port: extraField.prop,
+					apiRequest: 'local only',
+					module: `output/built-factories/ui-local/steps/${extraField.step}/${extraField.step}.ts`,
+					moduleSha256: null,
+					definitionSha256: null
+				});
+				filterChanged = true;
+			}
+		}
 		if (Array.isArray(finalPlan.inventory)) {
 			const filtered = finalPlan.inventory.filter((i) => !/^button#pg-select-run\b/.test(i.selector));
 			if (filtered.length !== finalPlan.inventory.length) {

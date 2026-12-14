@@ -117,7 +117,7 @@ function checkSlotFields(
 			issues.push(`Slot map for ${map.component} maps field "${field}" more than once; each field may appear at most once per card`);
 		}
 		usedFields.add(field);
-		if (!populatedProps || slot.droppedReason || slot.optional || /^(?:loading|loadError)$/i.test(field)) continue;
+		if (!populatedProps || slot.droppedReason || slot.optional || /^(?:loading|loadError|openChatUnavailableReason)$/i.test(field)) continue;
 		const resolved = resolveSlotTokenInFixtures(map.component, field, populatedProps);
 		if (!resolved.found || !isNonEmptyFixtureValue(resolved.value)) {
 			issues.push(`Slot ${slot.selector} on ${map.component} maps "${field}" which is missing or empty in populated fixtureProps (fix source field or mark optional: true)`);

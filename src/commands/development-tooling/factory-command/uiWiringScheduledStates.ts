@@ -142,9 +142,9 @@ function fixtures(
 	const first = scheduled[0] ?? SCHEDULED_WEEK_SAMPLE[0];
 	return {
 		[HEAD_COMP]: { title: 'Scheduled' },
-		[CAL_COMP]: { runs: scheduled, view: 'week', referenceDate, timeZone: SCHEDULED_LISBON_TZ },
-		[CARD_COMP]: { run: first, referenceDate, timeZone: SCHEDULED_LISBON_TZ },
-		[PAGE_COMP]: { scheduled, referenceDate, timeZone: SCHEDULED_LISBON_TZ, loading: false, loadError: null, ...extra }
+		[CAL_COMP]: { runs: scheduled },
+		[CARD_COMP]: { run: first },
+		[PAGE_COMP]: { scheduled, referenceDate, loading: false, loadError: null, openChatUnavailableReason: null, ...extra }
 	};
 }
 
@@ -173,7 +173,7 @@ export function hubScheduledCalendarStates(): StateLike[] {
 		{ name: 'openChatUnavailable', when: 'User opens run detail when Open chat has no live run id', shows: 'Open chat button disabled with visible reason ("Chat is not available for scheduled runs yet."), never a dead button', fixtureProps: fixtures(SCHEDULED_WEEK_SAMPLE, { openChatUnavailableReason: 'Chat is not available for scheduled runs yet.' }), reach: { clicks: [{ selector: 'button.cal-event', nth: 0 }] } },
 		{ name: 'overlappingRuns', when: '3 runs share Tue Dec 15 10:00 Europe/Lisbon', shows: 'First two concurrent runs stand side by side, third shows "+1 more"', fixtureProps: fixtures(OVERLAP_RUNS) },
 		{ name: 'overflowingDay', when: '5 runs fall on Tue Dec 15 in Month view', shows: 'Month cell shows coloured dots / at most 3 runs plus "+2 more" button opening the day list', fixtureProps: fixtures(OVERFLOW_DAY_RUNS), reach: { clicks: [{ selector: 'button#pg-view-month' }] } },
-		{ name: 'manyPastDue', when: 'Multiple earlier runs exist before the current week', shows: 'Summary strip "4 earlier runs without a result" opens earlier runs agenda without flooding the week grid', fixtureProps: fixtures(MANY_PAST_RUNS, { earlierWithoutResultCount: 4 }) },
+		{ name: 'manyPastDue', when: 'Multiple earlier runs exist before the current week', shows: 'Summary strip "4 earlier runs without a result" opens earlier runs agenda without flooding the week grid', fixtureProps: fixtures(MANY_PAST_RUNS) },
 		{ name: 'longTitle', when: 'A scheduled run has a long title (up to 500 chars)', shows: 'Compact block clamps to 2 lines cleanly; full title wraps in detail panel without overflow', fixtureProps: fixtures([makeRun('run-long-1', LONG_TITLE, 'claude', 'scheduled', '2026-12-16T11:00:00.000Z', 'Jordan Smith', 'Daily'), SCHEDULED_WEEK_SAMPLE[3]]) },
 		{ name: 'summerDst', when: 'Summer date (UTC+1) in Europe/Lisbon with 23:30 UTC run rolling into next Lisbon day 00:30', shows: '"Lisbon time" pill and run placed on Thu Jul 16 at 00:30 in Europe/Lisbon (not Jul 15 UTC)', fixtureProps: fixtures(SUMMER_DST_RUNS, {}, '2026-07-15T12:00:00.000Z') },
 		{ name: 'empty', when: 'No runs are scheduled for the visible week', shows: 'Visible empty-state message "Nothing listed this week"', fixtureProps: fixtures([]) },

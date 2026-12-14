@@ -170,4 +170,53 @@ describe('Pin preflight: ALL pinned plans pass canonical synthesis + code-part +
 			})
 		).toEqual([]);
 	});
+
+	it('rejects a pin whose fixtureProps carry undeclared fields (e.g. Scheduled 091210 referenceDate/timeZone regression)', async () => {
+		const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+		const badScheduled = {
+			schemaVersion: 1,
+			name: 'HubScheduledPage',
+			kind: 'page',
+			parts: ['HubScheduledPage'],
+			sections: [{ id: 'HubScheduledPage', path: pagePath, componentName: 'HubScheduledPage', content: '' }],
+			shared: [],
+			uiWiring: {
+				version: 1,
+				target: 'HubScheduledPage',
+				kind: 'page',
+				bindings: [
+					{
+						kind: 'field',
+						selector: 'section.cal-board',
+						label: 'Scheduled',
+						component: pagePath,
+						prop: 'scheduled',
+						factory: 'ReadScheduled',
+						step: 'read-scheduled',
+						port: 'runs',
+						apiRequest: 'GET /api/scheduled'
+					}
+				],
+				states: [
+					{
+						name: 'populated',
+						when: 'Loaded',
+						shows: 'Calendar',
+						fixtureProps: {
+							[pagePath]: { scheduled: [], referenceDate: '2026-12-14T12:00:00.000Z', timeZone: 'Europe/Lisbon' }
+						}
+					}
+				],
+				issues: []
+			}
+		};
+		const res = await runPinPreflight({
+			root: process.cwd(),
+			page: 'Scheduled',
+			approvedPlan: badScheduled
+		});
+		expect(res.ok).toBe(false);
+		expect(res.issues.some((i) => i.includes('Undeclared field referenceDate'))).toBe(true);
+		expect(res.issues.some((i) => i.includes('Undeclared field timeZone'))).toBe(true);
+	});
 });

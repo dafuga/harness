@@ -130,7 +130,9 @@ export const collectionSpecs: CollectionSpec[] = [
 			{ prop: 'closeDetail', label: 'Close', selector: 'button#pg-close-detail', port: 'onCloseDetail', step: 'calendar-detail' },
 			{ prop: 'onRetry', label: 'Try again', selector: 'button#pg-retry', port: 'onRetry', step: 'calendar-retry' },
 			{ kind: 'field', prop: 'loading', label: 'Loading', selector: '[data-part="HubScheduledPage"] [data-status="loading"]', port: 'loading', step: 'calendar-status' },
-			{ kind: 'field', prop: 'loadError', label: 'Load error', selector: '[data-part="HubScheduledPage"] [data-status="error"]', port: 'loadError', step: 'calendar-status' }
+			{ kind: 'field', prop: 'loadError', label: 'Load error', selector: '[data-part="HubScheduledPage"] [data-status="error"]', port: 'loadError', step: 'calendar-status' },
+			{ kind: 'field', prop: 'referenceDate', label: 'Reference clock', selector: 'span.cal-range', port: 'referenceDate', step: 'calendar-clock' },
+			{ kind: 'field', prop: 'openChatUnavailableReason', label: 'Open chat reason', selector: 'p.cal-disabled-reason', port: 'openChatUnavailableReason', step: 'calendar-detail' }
 		],
 		rowAction: {
 			prop: 'openChat',
