@@ -298,4 +298,10 @@ it('readLines gives a concrete return-reply example and taskCallReason names exa
 			{ 'd1:read': { reply: { overview: { counts: {}, syncedAt: '2026-12-14T00:00:00Z' } } } }
 		)
 	).toBeUndefined();
+	expect(
+		actionShapeReason(
+			[{ action: 'd1:read', request: { operation: 'ReadChiefMessages', after: 'msg-1' } }],
+			{ 'd1:read': { reply: { messages: [{ id: 'msg-2', author: 'chief', text: 'Ready', time: '2026-12-14T00:00:00Z', deliveryState: 'delivered' }], syncedAt: '2026-12-14T00:00:00Z' } } }
+		)
+	).toBeUndefined();
 });

@@ -64,7 +64,8 @@ const readPaths: Record<string, string> = {
 	ReadProviderPreference: 'settings/provider',
 	ReadQuota: 'status/quota',
 	ReadOverviewStatus: 'status/overview',
-	ReadRequests: 'vault/requests'
+	ReadRequests: 'vault/requests',
+	ReadChiefMessages: 'chief/messages'
 };
 export const domainReadNames = Object.keys(readPaths);
 function dedicatedRead(
@@ -76,8 +77,8 @@ function dedicatedRead(
 	if (auth) return { ...step, port: 'request', outputs: ['request'], label: auth };
 	const path = readPaths[name];
 	if (!path) return step;
-	const single = ['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(name);
-	const inputs = single ? [] : ['cursor?', 'limit?'];
+	const single = ['ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus', 'ReadChiefMessages'].includes(name);
+	const inputs = single ? (name === 'ReadChiefMessages' ? ['after?'] : []) : ['cursor?', 'limit?'];
 	if (name === 'ReadScheduled') inputs.push('source?');
 	const outputs = single ? step.outputs : [...step.outputs, 'nextCursor'];
 	const table = 'hub_' + path.replace(/[-/]/g, '_');

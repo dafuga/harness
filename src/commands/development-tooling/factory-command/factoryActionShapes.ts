@@ -14,7 +14,7 @@ const TRACKER_READ = shape(['item'], ['content']);
 const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 const FIXED: Record<string, FactoryActionShape> = {
 	'd1:read': shape(
-		['operation', 'taskId?', 'cursor?', 'limit?', 'status?'],
+		['operation', 'taskId?', 'cursor?', 'limit?', 'status?', 'after?'],
 		[
 			'tasks',
 			'nextCursor',
@@ -32,7 +32,8 @@ const FIXED: Record<string, FactoryActionShape> = {
 			'requests',
 			'providerPreference',
 			'status',
-			'overview'
+			'overview',
+			'messages'
 		]
 	),
 	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt', 'syncResult']),
@@ -194,9 +195,13 @@ export const taskCalls = {
 			limit: z.number().int().min(1).max(100).optional()
 		}),
 		z.strictObject({
+			operation: z.literal('ReadChiefMessages'),
+			after: token.optional()
+		}),
+		z.strictObject({
 			operation: z.enum(
 				domainReadNames.filter(
-					(n) => !['ReadScheduled','ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(n)
+					(n) => !['ReadScheduled', 'ReadChiefMessages', 'ReadQuota', 'ReadProviderPreference', 'ReadOverviewStatus'].includes(n)
 				)
 			),
 			cursor: token.optional(),
