@@ -249,8 +249,82 @@ function deriveGenericBindingSlotMaps(
 	return out;
 }
 
+function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly BindingLike[]): ComponentSlotMap[] {
+	const out: ComponentSlotMap[] = [];
+	const pageComp = bindings.find((b) => b.component.endsWith(`/${target}.svelte`))?.component;
+	if (target === 'HubHomePage' && pageComp) {
+		out.push({
+			component: pageComp,
+			containerSelector: 'main',
+			slots: [
+				{ selector: 'a#pg-open-inbox', kind: 'button', label: 'Open inbox (/needs-you)', source: 'fixed:Open inbox' },
+				{ selector: 'a#pg-view-blocked', kind: 'button', label: 'View blocked (/tasks?status=blocked)', source: 'fixed:View blocked' },
+				{ selector: 'a#pg-view-tasks', kind: 'button', label: 'View tasks (/tasks)', source: 'fixed:View tasks' },
+				{ selector: 'a#pg-view-agents', kind: 'button', label: 'View agents (/agents)', source: 'fixed:View agents' },
+				{
+					selector: '.status-line .status-computers',
+					kind: 'meta',
+					label: 'Separate item with spacing or middot separator (e.g. 1 linked computer: Example Mac)',
+					source: 'computers[0].name',
+					emptyText: 'No linked computers'
+				},
+				{
+					selector: '.status-line .status-quota',
+					kind: 'meta',
+					label: 'Separate item with provider + remaining % (e.g. Claude: 71% left; never raw subscription.id)',
+					source: 'quota[0].provider + quota[0].limits[0].left',
+					formatter: 'capitalizeProviderPercentLeft',
+					emptyText: 'No quota data'
+				}
+			]
+		});
+	}
+	if (target === 'HubSettingsPage' && pageComp) {
+		out.push({
+			component: pageComp,
+			containerSelector: 'section.card (width:100%; max-width:880px; never shrink-to-content)',
+			slots: [
+				{ selector: '.row-account .row-value', kind: 'body', label: 'Account', source: 'session.actor.name' },
+				{ selector: 'button#pg-sign-out', kind: 'button', label: 'Sign out', source: 'fixed:Sign out' },
+				{
+					selector: '.row-devices .row-value',
+					kind: 'date',
+					label: 'Devices (one empty sentence only when empty)',
+					source: 'devices[0].lastSeenAt',
+					formatter: 'timeLabel',
+					emptyText: 'No linked devices yet.'
+				},
+				{
+					selector: '.row-computers .row-value',
+					kind: 'meta',
+					label: 'Computers (one empty sentence only when empty)',
+					source: 'computers[0].name',
+					emptyText: 'No linked computers yet.'
+				},
+				{
+					selector: '.row-usage .row-value',
+					kind: 'meta',
+					label: 'Usage (provider + remaining %, e.g. Claude: 71% left; never raw subscription-1; one empty sentence only)',
+					source: 'quota[0].provider + quota[0].limits[0].left',
+					formatter: 'capitalizeProviderPercentLeft',
+					emptyText: 'No usage data yet.'
+				},
+				{
+					selector: '.row-projects .row-value',
+					kind: 'date',
+					label: 'Projects (one empty sentence only when empty)',
+					source: 'projects[0].updatedAt',
+					formatter: 'timeLabel',
+					emptyText: 'No projects yet.'
+				}
+			]
+		});
+	}
+	return out;
+}
+
 export function deriveComponentSlotMaps(
-	_target: string,
+	target: string,
 	design: readonly DesignView[],
 	bindings: readonly BindingLike[]
 ): ComponentSlotMap[] {
@@ -279,6 +353,11 @@ export function deriveComponentSlotMaps(
 	}
 	const crumbMap = deriveExplorerBreadcrumbSlotMap(bindings);
 	if (crumbMap) out.push(crumbMap);
+	const pageSlotMaps = deriveHomeAndSettingsSlotMaps(target, bindings);
+	for (const m of pageSlotMaps) {
+		covered.add(m.component);
+		out.push(m);
+	}
 	if (!out.length) {
 		out.push(...deriveGenericBindingSlotMaps(bindings, covered));
 	}
