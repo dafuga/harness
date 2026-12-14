@@ -1,0 +1,203 @@
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+
+const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+
+describe('finish-build reusedComponents partition and post-land --resume', () => {
+	test('executeFinishBuild accepts reused catalog components cleanly while still rejecting missing/extra writable parts', async () => {
+		const { executeFinishBuild } = await import(
+			'../output/built-factories/UIBuildFactory/steps/finish-build/finish-build'
+		);
+		const git = async () => ({ ok: true, committed: true });
+		const baseInitial = {
+			item: 'rned1z',
+			trackerItem: 'rned1z: HubTaskDetailPage',
+			branch: 'build/rned1z',
+			requestedBranch: 'build/rned1z',
+			target: 'page',
+			from: '995badcccc2adf06cc196f0d2a67e6b34ade866c'
+		};
+		const testOk = { ok: true, passed: true, status: 'passed' };
+
+		// 1. Page without reused components (no repair rounds): passes
+		const plain = await executeFinishBuild(
+			{
+				'initial-receipt': { ...baseInitial, parts: ['HubSimplePage'] },
+				'landed-parts': { branch: 'build/rned1z', target: 'packages/reports/src/built/pages/HubSimplePage.svelte', parts: ['HubSimplePage'], updated: 1 },
+				'test-factory-result': testOk
+			},
+			{ git }
+		);
+		expect((plain.receipt as Record<string, unknown>).status).toBe('completed');
+
+		// 2. TaskDetail 003728 (3 repair rounds, PageHeading reused read-only): passes
+		const withReused = await executeFinishBuild(
+			{
+				'initial-receipt': { ...baseInitial, parts: ['HubTaskDetailPage', 'PageHeading'] },
+				'landed-parts': { branch: 'build/rned1z', target: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte', parts: ['HubTaskDetailPage'], updated: 1 },
+				'test-factory-result': testOk,
+				reusedComponents: [
+					{
+						part: 'PageHeading',
+						path: 'packages/reports/src/built/components/PageHeading.svelte',
+						componentName: 'PageHeading',
+						commit: 'b880cd8af3739579521d007420d19b12399460f4'
+					}
+				]
+			},
+			{ git }
+		);
+		expect((withReused.receipt as Record<string, unknown>).status).toBe('completed');
+
+		// 3. Missing a writable part (PlanCard) even though PageHeading is reused: MUST STILL FAIL
+		await expect(
+			executeFinishBuild(
+				{
+					'initial-receipt': { ...baseInitial, parts: ['HubPlansPage', 'PlanCard', 'PageHeading'] },
+					'landed-parts': { branch: 'build/rned1z', target: 'packages/reports/src/built/pages/HubPlansPage.svelte', parts: ['HubPlansPage'], updated: 1 },
+					'test-factory-result': testOk,
+					reusedComponents: [
+						{
+							part: 'PageHeading',
+							path: 'packages/reports/src/built/components/PageHeading.svelte',
+							componentName: 'PageHeading',
+							commit: 'b880cd8af3739579521d007420d19b12399460f4'
+						}
+					]
+				},
+				{ git }
+			)
+		).rejects.toThrow(/Landed parts differ from the requested parts/);
+	});
+
+	test('resume checkpoint supports run-test-factory and finish-build when plan, pin, and source hashes match, and rejects hash drift', async () => {
+		const { saveLimitResumeState, loadLimitResumeState, isResumableStepFailure } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunResume'
+		);
+		const dir = mkdtempSync(join(tmpdir(), 'ui-resume-'));
+		try {
+			const flowSteps = [
+				'validate-build-request',
+				'code-part',
+				'land-wave',
+				'run-test-factory',
+				'finish-build'
+			];
+			const code = JSON.stringify({ files: [{ path: 'HubTaskDetailPage.svelte', content: '<main/>' }] });
+			const planSha256 = sha('plan-v1');
+			const planCommit = '995badcccc2adf06cc196f0d2a67e6b34ade866c';
+			const failedReceipt = {
+				stepId: 'finish-build',
+				status: 'failed' as const,
+				attempts: 1,
+				costUsd: 0,
+				outputs: [],
+				error: 'Landed parts differ from the requested parts'
+			};
+			expect(isResumableStepFailure('UIBuildFactory', failedReceipt)).toBe(true);
+			expect(
+				isResumableStepFailure('UIBuildFactory', { ...failedReceipt, stepId: 'code-part' })
+			).toBe(false);
+
+			saveLimitResumeState(dir, {
+				name: 'UIBuildFactory',
+				flow: 'build-approved-ui-page',
+				stoppedAt: 'finish-build',
+				failedReceipt,
+				priorReceipts: [
+					{ stepId: 'validate-build-request', status: 'passed', attempts: 1, costUsd: 0, outputs: [] },
+					{ stepId: 'code-part', status: 'passed', attempts: 1, costUsd: 0, outputs: [] },
+					{ stepId: 'land-wave', status: 'passed', attempts: 1, costUsd: 0, outputs: [] },
+					{ stepId: 'run-test-factory', status: 'passed', attempts: 1, costUsd: 0, outputs: [] }
+				],
+				bag: { planSha256, planCommit, 'ui-part-code': code }
+			});
+
+			// Same hashes -> succeeds
+			const loaded = loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+				planSha256,
+				planCommit
+			});
+			expect(loaded.stoppedAt).toBe('finish-build');
+			expect(loaded.resumeReason).toContain('finish-build');
+
+			// Different planSha256 -> refuses
+			expect(() =>
+				loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+					planSha256: sha('plan-v2'),
+					planCommit
+				})
+			).toThrow(/hash|mismatch|differs/i);
+
+			// Different planCommit -> refuses
+			expect(() =>
+				loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+					planSha256,
+					planCommit: '0'.repeat(40)
+				})
+			).toThrow(/commit|pin|mismatch|differs/i);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	test('loadLimitResumeState can resume a finish-build run directly from run-receipt.json when hashes match (TaskDetail 003728)', async () => {
+		const { loadLimitResumeState } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunResume'
+		);
+		const dir = mkdtempSync(join(tmpdir(), 'ui-resume-legacy-'));
+		try {
+			const flowSteps = [
+				'validate-build-request',
+				'write-initial-receipt',
+				'prepare-targets-and-judge',
+				'code-part',
+				'run-module-unit-tests',
+				'test-part-and-eye-review',
+				'land-wave',
+				'run-test-factory',
+				'finish-build'
+			];
+			const code = JSON.stringify({ files: [{ path: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte', content: '<main/>' }] });
+			const planCommit = '995badcccc2adf06cc196f0d2a67e6b34ade866c';
+			writeFileSync(
+				join(dir, 'run-receipt.json'),
+				JSON.stringify({
+					name: 'UIBuildFactory',
+					flow: 'build-approved-ui-page',
+					status: 'failed',
+					stoppedAt: 'finish-build',
+					steps: flowSteps.map((s) => ({
+						stepId: s,
+						status: s === 'finish-build' ? 'failed' : 'passed',
+						attempts: 1,
+						costUsd: 0,
+						outputs: []
+					})),
+					reusedComponents: [
+						{ part: 'PageHeading', path: 'packages/reports/src/built/components/PageHeading.svelte', componentName: 'PageHeading', commit: 'b880cd8af3739579521d007420d19b12399460f4' }
+					],
+					actions: [
+						{ stepId: 'validate-build-request', action: 'receipt:read', request: { item: 'rned1z', branch: planCommit } },
+						{ stepId: 'prepare-targets-and-judge', action: 'target:prepare', request: { plan: { item: 'rned1z', trackerItem: 'rned1z', branch: 'build/rned1z', requestedBranch: 'build/rned1z', target: 'page', from: planCommit, parts: ['HubTaskDetailPage', 'PageHeading'] } } },
+						{ stepId: 'run-module-unit-tests', action: 'module-tests:invoke', request: { part: code } },
+						{ stepId: 'land-wave', action: 'registry:update', request: { parts: ['HubTaskDetailPage'] } }
+					]
+				})
+			);
+			const loaded = loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps, {
+				planCommit
+			});
+			expect(loaded.stoppedAt).toBe('finish-build');
+			expect((loaded.bag['initial-receipt'] as Record<string, unknown>).item).toBe('rned1z');
+			expect((loaded.bag['landed-parts'] as Record<string, unknown>).parts).toEqual(['HubTaskDetailPage']);
+			expect((loaded.bag['test-factory-result'] as Record<string, unknown>).passed).toBe(true);
+			expect(loaded.bag.reusedComponents).toHaveLength(1);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+});

@@ -28,6 +28,7 @@ import { parseDisabledProviders, summarizeTargetCounts } from './factoryRunFallb
 import {
 	clearLimitResumeState,
 	isLimitStepFailure,
+	isResumableStepFailure,
 	loadLimitResumeState,
 	saveLimitResumeState
 } from './factoryRunResume';
@@ -214,10 +215,15 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const ctx = runContext(cfg, options);
 	let startIndex = 0;
 	if (options.resume === true) {
-		const saved = loadLimitResumeState(cfg.outDir, name, flow.name, flow.steps);
+		const saved = loadLimitResumeState(cfg.outDir, name, flow.name, flow.steps, options.inputs);
 		startIndex = flow.steps.indexOf(saved.stoppedAt);
 		Object.assign(ctx.bag, saved.bag, options.inputs);
 		ctx.receipts.push(...saved.receipts);
+		ctx.tally.resumed = {
+			fromStep: saved.stoppedAt,
+			reason: saved.resumeReason ?? `resumed from ${saved.stoppedAt}`,
+			...(saved.hashes ? { verifiedHashes: saved.hashes } : {})
+		};
 	}
 	let stoppedAt: string | undefined;
 	for (let i = startIndex; i < flow.steps.length; i += 1) {
@@ -260,8 +266,10 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
 	}
-	const stoppedReceipt = stoppedAt ? ctx.receipts.find((r) => r.stepId === stoppedAt) : undefined;
-	if (stoppedAt && isLimitStepFailure(stoppedReceipt)) {
+	const stoppedReceipt = stoppedAt
+		? [...ctx.receipts].reverse().find((r) => r.stepId === stoppedAt)
+		: undefined;
+	if (stoppedAt && isResumableStepFailure(name, stoppedReceipt)) {
 		const priorReceipts = ctx.receipts.filter(
 			(r) => r.status === 'passed' && flow.steps.indexOf(r.stepId) < flow.steps.indexOf(stoppedAt!)
 		);
@@ -300,6 +308,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		...(parts.tally.uiWiring ? { uiWiring: parts.tally.uiWiring } : {}),
 		...(parts.tally.reusedComponents?.length ? { reusedComponents: parts.tally.reusedComponents } : {}),
 		...(parts.tally.visualRepairRounds?.length ? { visualRepairRounds: parts.tally.visualRepairRounds } : {}),
+		...(parts.tally.resumed ? { resumed: parts.tally.resumed } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

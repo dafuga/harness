@@ -212,13 +212,18 @@ export interface FactoryRunReceipt {
 		effort?: 'medium' | 'high';
 		outcome: 'passed' | 'failed';
 	}>;
+	resumed?: {
+		fromStep: string;
+		reason: string;
+		verifiedHashes?: { planSha256?: string; planCommit?: string; codeSha256?: string };
+	};
 	receiptPath: string;
 }
 
 /** Per-run counters the deps write to. */
 export interface FactoryRunTally extends Pick<
 	FactoryRunReceipt,
-	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions' | 'reusedComponents' | 'visualRepairRounds'
+	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions' | 'reusedComponents' | 'visualRepairRounds' | 'resumed'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }
