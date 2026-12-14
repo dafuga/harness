@@ -1,6 +1,7 @@
 // Single-SSH UI part transport: holds one tracker host-work lease for the
-// entire try (HEAD check, stdin tar with byte+sha256 check, remote runner,
-// stdout tar with byte+sha256 check, and exact-folder EXIT-trap cleanup).
+// entire try (/bin/bash, required HEAD parity check, plain mkdir + own-folder
+// and own-ref EXIT/HUP/TERM cleanup, own-child termination, stdin/stdout tar
+// with byte+sha256 + safe-entry validation before extract).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,7 +45,7 @@ export type SingleSshSpec = {
 	inTarBytes: number;
 	inTarSha256: string;
 	argv: string[];
-	remoteCommand: string;
+	remoteScript: string;
 	pushArgv: string[];
 };
 
@@ -54,16 +55,15 @@ function extractAttemptId(plan: UiPartTransportPlan): string | undefined {
 	return m?.[1];
 }
 
-/** Build the single-SSH argv and tar input payload. Pure except for writing in.tar in stageDir. */
+/** Build the single-SSH argv (/bin/bash) and tar input payload. Requires commandCommit. */
 export function buildSingleSshSpec(
 	plan: UiPartTransportPlan,
-	options: { commandCommit?: string } = {}
+	options: { commandCommit: string }
 ): SingleSshSpec {
 	const stageDir = checkUiPartTransportStageDir(plan.stageDir);
 	checkUiPartTransportLocalRepoRoot(plan.localRepoRoot);
 	const remoteRepoDir = checkUiPartTransportRepoDir(plan.remoteRepoDir);
-	const commandCommit =
-		options.commandCommit !== undefined ? checkUiPartCommandCommit(options.commandCommit) : undefined;
+	const commandCommit = checkUiPartCommandCommit(options?.commandCommit);
 	const attemptId = extractAttemptId(plan);
 	const suffix = attemptId ? `${plan.manifest.runId}-${attemptId}` : plan.manifest.runId;
 	const stage = `${UI_PART_REMOTE_STAGE_ROOT}/${suffix}`;
@@ -71,38 +71,73 @@ export function buildSingleSshSpec(
 	const planRef = `refs/harness/ui-plans/${suffix}`;
 
 	const inTarPath = join(stageDir, 'in.tar');
-	execFileSync('tar', ['-cf', inTarPath, '-C', stageDir, 'bundle.json', 'manifest.json', 'request.json', 'transfer.json']);
+	execFileSync('tar', [
+		'-cf',
+		inTarPath,
+		'-C',
+		stageDir,
+		'bundle.json',
+		'manifest.json',
+		'request.json',
+		'transfer.json'
+	]);
 	const inTarBuf = readFileSync(inTarPath);
 	const inTarBytes = inTarBuf.byteLength;
 	const inTarSha256 = sha256(inTarBuf);
 
 	const homeStage = `"$HOME/${stage}"`;
 	const homeRepo = `"$HOME/${remoteRepoDir}"`;
-	const headCheck = commandCommit
-		? `remote_head=$(git -C ${homeRepo} rev-parse HEAD) && [ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }; `
-		: '';
 	const runArgs =
 		`--stage ${homeStage} --plan-commit ${quoted(plan.manifest.planCommit)}` +
 		` --part ${quoted(plan.manifest.part)} --target ${quoted(plan.manifest.target)}` +
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
 
-	// Cleanup trap removes ONLY this try's exact folder below .cache/harness-ui-part-transport and its per-try ref.
-	const remoteCommand = [
+	const remoteScript = [
 		`set -u`,
+		`STAGE_PARENT="$HOME/${UI_PART_REMOTE_STAGE_ROOT}"`,
 		`STAGE_DIR=${homeStage}`,
 		`REPO_DIR=${homeRepo}`,
 		`PLAN_REF=${quoted(planRef)}`,
+		`OWN_STAGE=0`,
+		`OWN_REF=0`,
+		`CHILD_PID=""`,
+		`CLEANED=0`,
 		`cleanup() {`,
-		`  (git -C "$REPO_DIR" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF" && git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref -d "$PLAN_REF" || true) >/dev/null 2>&1`,
-		`  case "$STAGE_DIR" in "$HOME/.cache/harness-ui-part-transport/part-"*) rm -rf -- "$STAGE_DIR" ;; esac`,
+		`  [ "$CLEANED" = "1" ] && return 0`,
+		`  CLEANED=1`,
+		`  if [ -n "$CHILD_PID" ]; then`,
+		`    kill -TERM -- "-$CHILD_PID" 2>/dev/null || true`,
+		`    kill -TERM "$CHILD_PID" 2>/dev/null || true`,
+		`    sleep 0.2`,
+		`    kill -KILL -- "-$CHILD_PID" 2>/dev/null || true`,
+		`    kill -KILL "$CHILD_PID" 2>/dev/null || true`,
+		`    wait "$CHILD_PID" 2>/dev/null || true`,
+		`  fi`,
+		`  if [ "$OWN_REF" = "1" ]; then`,
+		`    (git -C "$REPO_DIR" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF" && git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref -d "$PLAN_REF" || true) >/dev/null 2>&1`,
+		`  fi`,
+		`  if [ "$OWN_STAGE" = "1" ]; then`,
+		`    case "$STAGE_DIR" in "$HOME/.cache/harness-ui-part-transport/part-"*) rm -rf -- "$STAGE_DIR" ;; esac`,
+		`  fi`,
 		`}`,
-		`trap cleanup EXIT`,
-		headCheck ? headCheck.trim() : ':',
+		`remote_head=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || true)`,
+		`[ "$remote_head" = ${quoted(commandCommit)} ] || { echo "Command commit mismatch: local=${commandCommit} remote=$remote_head" >&2; exit 2; }`,
 		`if ! git -C "$REPO_DIR" cat-file -e ${quoted(plan.manifest.planCommit)}^{commit} 2>/dev/null; then`,
 		`  echo "HARNESS_PLAN_COMMIT_MISSING=1" >&2; exit 42`,
 		`fi`,
-		`git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref "$PLAN_REF" ${quoted(plan.manifest.planCommit)}`,
-		`mkdir -p "$STAGE_DIR"`,
+		`mkdir -p "$STAGE_PARENT"`,
+		`if ! mkdir "$STAGE_DIR" 2>/dev/null; then`,
+		`  echo "Remote stage dir already exists: $STAGE_DIR" >&2; exit 5`,
+		`fi`,
+		`OWN_STAGE=1`,
+		`trap 'cleanup; exit 129' HUP`,
+		`trap 'cleanup; exit 130' INT`,
+		`trap 'cleanup; exit 143' TERM`,
+		`trap cleanup EXIT`,
+		`if ! git -C "$REPO_DIR" -c core.hooksPath=/dev/null show-ref --verify --quiet "$PLAN_REF"; then`,
+		`  git -C "$REPO_DIR" -c core.hooksPath=/dev/null update-ref "$PLAN_REF" ${quoted(plan.manifest.planCommit)}`,
+		`  OWN_REF=1`,
+		`fi`,
 		`cat > "$STAGE_DIR/in.tar"`,
 		`got_bytes=$(wc -c < "$STAGE_DIR/in.tar" | tr -d ' ')`,
 		`[ "$got_bytes" = "${inTarBytes}" ] || { echo "in.tar truncated: expected ${inTarBytes} got $got_bytes" >&2; exit 3; }`,
@@ -111,7 +146,11 @@ export function buildSingleSshSpec(
 		`tar -xf "$STAGE_DIR/in.tar" -C "$STAGE_DIR"`,
 		`cd "$REPO_DIR" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH"`,
 		`rc=0`,
-		`bun ${quoted(UI_PART_REMOTE_RUNNER)} ${runArgs} 1>&2 || rc=$?`,
+		`set -m`,
+		`bun ${quoted(UI_PART_REMOTE_RUNNER)} ${runArgs} 1>&2 &`,
+		`CHILD_PID=$!`,
+		`wait "$CHILD_PID" || rc=$?`,
+		`CHILD_PID=""`,
 		`if [ -d "$STAGE_DIR/out" ]; then`,
 		`  tar -cf "$STAGE_DIR/out.tar" -C "$STAGE_DIR/out" .`,
 		`  out_bytes=$(wc -c < "$STAGE_DIR/out.tar" | tr -d ' ')`,
@@ -134,7 +173,7 @@ export function buildSingleSshSpec(
 		'-o',
 		'ConnectTimeout=5',
 		UI_PART_TRANSPORT_HOST,
-		remoteCommand
+		`/bin/bash -c ${quoted(remoteScript)}`
 	];
 	const pushStep = plan.steps.find((s) => s.id === 'push-plan-commit');
 	requireTransport(Boolean(pushStep), 'Missing push-plan-commit step');
@@ -145,9 +184,30 @@ export function buildSingleSshSpec(
 		inTarBytes,
 		inTarSha256,
 		argv,
-		remoteCommand,
+		remoteScript,
 		pushArgv: [...pushStep!.argv]
 	};
+}
+
+/** Reject absolute paths, ".." traversal, symlinks, hardlinks, or non-regular entries before extraction. */
+export function assertSafeTarEntries(tarPath: string): void {
+	const verbose = execFileSync('tar', ['-tvf', tarPath], { encoding: 'utf8' });
+	const names = execFileSync('tar', ['-tf', tarPath], { encoding: 'utf8' });
+	for (const line of verbose.split('\n').filter((l) => l.trim().length > 0)) {
+		const kind = line[0];
+		requireTransport(
+			kind === '-' || kind === 'd',
+			`Returned tar entry refused (non-file/dir type "${kind}"): ${line.slice(0, 120)}`
+		);
+	}
+	for (const rawName of names.split('\n').filter((l) => l.length > 0)) {
+		const clean = rawName.replace(/^\.\//, '');
+		requireTransport(!rawName.startsWith('/'), `Returned tar absolute path refused: ${rawName}`);
+		requireTransport(
+			!clean.split('/').some((seg) => seg === '..'),
+			`Returned tar traversal path refused: ${rawName}`
+		);
+	}
 }
 
 export function extractVerifiedOutTar(stdout: Buffer, returnedDir: string): boolean {
@@ -172,6 +232,7 @@ export function extractVerifiedOutTar(stdout: Buffer, returnedDir: string): bool
 	mkdirSync(returnedDir, { recursive: true });
 	const outTarPath = join(returnedDir, '..', 'out.tar');
 	writeFileSync(outTarPath, payload, { mode: 0o600 });
+	assertSafeTarEntries(outTarPath);
 	execFileSync('tar', ['-xf', outTarPath, '-C', returnedDir]);
 	return true;
 }
@@ -201,7 +262,7 @@ export function createSingleSshTrackerRunner(
 export async function executeUiPartSingleSshTransport(
 	plan: UiPartTransportPlan,
 	runner: SingleSshRunner,
-	options: { commandCommit?: string; env?: Record<string, string | undefined> } = {}
+	options: { commandCommit: string; env?: Record<string, string | undefined> }
 ): Promise<{ ok: true; proof: Record<string, unknown>; pushedPlan: boolean }> {
 	const env = options.env ?? process.env;
 	requireTransport(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');

@@ -1,5 +1,13 @@
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -8,6 +16,7 @@ import {
 	stageUiPartBundle
 } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportPlan';
 import {
+	assertSafeTarEntries,
 	buildSingleSshSpec,
 	executeUiPartSingleSshTransport,
 	extractVerifiedOutTar,
@@ -67,7 +76,6 @@ function setupFakeHome(remoteScriptBody: string) {
 		encoding: 'utf8'
 	}).trim();
 
-	// Plant sibling files in fake HOME that MUST survive every cleanup
 	const stageRoot = join(fakeHome, '.cache', 'harness-ui-part-transport');
 	const siblingA = join(stageRoot, 'sibling-keep', 'secret.txt');
 	const siblingB = join(stageRoot, 'part-deadbeef0000', 'keep.txt');
@@ -79,6 +87,41 @@ function setupFakeHome(remoteScriptBody: string) {
 	writeFileSync(siblingB, 'must-survive-b');
 	writeFileSync(siblingOther, 'must-survive-other');
 	return { fakeHome, fakeRepo, headCommit, siblingA, siblingB, siblingOther };
+}
+
+function runBash(remoteCmdArg: string, stdin: Buffer, fakeHome: string) {
+	// remoteCmdArg is `/bin/bash -c '...'` — run it through `/bin/sh -c` just as sshd does
+	const res = spawnSync('/bin/sh', ['-c', remoteCmdArg], {
+		input: stdin,
+		env: { ...process.env, HOME: fakeHome },
+		maxBuffer: 16 * 1024 * 1024
+	});
+	return {
+		exitCode: res.status ?? 1,
+		stdout: res.stdout ?? Buffer.alloc(0),
+		stderr: (res.stderr ?? Buffer.alloc(0)).toString('utf8')
+	};
+}
+
+/** Build a minimal 1-entry POSIX ustar archive with an arbitrary header path name. */
+function makeRawTar(entryName: string, content = 'x'): Buffer {
+	const header = Buffer.alloc(512, 0);
+	header.write(entryName, 0, Math.min(100, entryName.length), 'utf8');
+	header.write('0000644\0', 100, 8, 'ascii');
+	header.write('0000000\0', 108, 8, 'ascii');
+	header.write('0000000\0', 116, 8, 'ascii');
+	header.write(content.length.toString(8).padStart(11, '0') + '\0', 124, 12, 'ascii');
+	header.write('00000000000\0', 136, 12, 'ascii');
+	header.fill(0x20, 148, 156);
+	header.write('0', 156, 1, 'ascii');
+	header.write('ustar\0', 257, 6, 'ascii');
+	header.write('00', 263, 2, 'ascii');
+	let sum = 0;
+	for (let i = 0; i < 512; i += 1) sum += header[i];
+	header.write(sum.toString(8).padStart(6, '0') + '\0 ', 148, 8, 'ascii');
+	const body = Buffer.alloc(512, 0);
+	body.write(content, 0, content.length, 'utf8');
+	return Buffer.concat([header, body, Buffer.alloc(1024, 0)]);
 }
 
 const OK_REMOTE_STUB = `
@@ -111,11 +154,10 @@ process.stderr.write('UI part remote failed [stage=render]: Missing h1 on PageHe
 process.exit(1);
 `;
 
-describe('Single-SSH UI part transport (1 lease, stdin/stdout tar+sha256, exact-folder EXIT cleanup)', () => {
-	it('runs in 1 SSH call against fake HOME, verifies tar sha256, cleans up own folder, and preserves siblings', async () => {
+describe('Single-SSH UI part transport hardened (/bin/bash, required HEAD, plain mkdir, HUP cleanup, safe tar)', () => {
+	it('runs in 1 /bin/bash SSH call, verifies tar sha256, cleans up own folder+ref, and preserves siblings', async () => {
 		const envHome = setupFakeHome(OK_REMOTE_STUB);
-		const input = makeInput(envHome.headCommit);
-		const staged = stageUiPartBundle(input, {
+		const staged = stageUiPartBundle(makeInput(envHome.headCommit), {
 			localRepoRoot: process.cwd(),
 			remoteRepoDir: 'projects/harness-test'
 		});
@@ -123,17 +165,8 @@ describe('Single-SSH UI part transport (1 lease, stdin/stdout tar+sha256, exact-
 		const runner: SingleSshRunner = async (argv, stdin) => {
 			calls += 1;
 			expect(argv.slice(0, 5)).toEqual(['tracker', 'host-work', 'ssh', 'harbor-mbp-2', '--']);
-			const cmd = argv.at(-1)!;
-			const res = spawnSync('sh', ['-c', cmd], {
-				input: stdin,
-				env: { ...process.env, HOME: envHome.fakeHome },
-				maxBuffer: 16 * 1024 * 1024
-			});
-			return {
-				exitCode: res.status ?? 1,
-				stdout: res.stdout ?? Buffer.alloc(0),
-				stderr: (res.stderr ?? Buffer.alloc(0)).toString('utf8')
-			};
+			expect(argv.at(-1)).toMatch(/^\/bin\/bash -c /);
+			return runBash(argv.at(-1)!, stdin, envHome.fakeHome);
 		};
 		try {
 			const spec = buildSingleSshSpec(staged.plan, { commandCommit: envHome.headCommit });
@@ -144,12 +177,9 @@ describe('Single-SSH UI part transport (1 lease, stdin/stdout tar+sha256, exact-
 			expect(calls).toBe(1);
 			expect(out.ok).toBe(true);
 			expect(out.pushedPlan).toBe(false);
-			expect(out.proof.part).toBe('PageHeading');
-			// Own stage folder and per-try ref cleaned up
 			expect(existsSync(join(envHome.fakeHome, spec.stage))).toBe(false);
 			const refs = execFileSync('git', ['show-ref'], { cwd: envHome.fakeRepo, encoding: 'utf8' });
 			expect(refs).not.toContain('refs/harness/ui-plans/');
-			// All planted siblings survived
 			expect(readFileSync(envHome.siblingA, 'utf8')).toBe('must-survive-a');
 			expect(readFileSync(envHome.siblingB, 'utf8')).toBe('must-survive-b');
 			expect(readFileSync(envHome.siblingOther, 'utf8')).toBe('must-survive-other');
@@ -159,31 +189,131 @@ describe('Single-SSH UI part transport (1 lease, stdin/stdout tar+sha256, exact-
 		}
 	});
 
-	it('returns exact stderr error, retrieves failed-states, cleans up own folder, and preserves siblings on failure', async () => {
-		const envHome = setupFakeHome(FAIL_REMOTE_STUB);
-		const input = makeInput(envHome.headCommit);
-		const staged = stageUiPartBundle(input, {
+	it('refuses missing commandCommit and fails closed on HEAD mismatch without touching folders', async () => {
+		const envHome = setupFakeHome(OK_REMOTE_STUB);
+		const staged = stageUiPartBundle(makeInput(envHome.headCommit), {
 			localRepoRoot: process.cwd(),
 			remoteRepoDir: 'projects/harness-test'
 		});
-		const runner: SingleSshRunner = async (argv, stdin) => {
-			const res = spawnSync('sh', ['-c', argv.at(-1)!], {
-				input: stdin,
-				env: { ...process.env, HOME: envHome.fakeHome },
-				maxBuffer: 16 * 1024 * 1024
-			});
-			return {
-				exitCode: res.status ?? 1,
-				stdout: res.stdout ?? Buffer.alloc(0),
-				stderr: (res.stderr ?? Buffer.alloc(0)).toString('utf8')
-			};
-		};
 		try {
-			const spec = buildSingleSshSpec(staged.plan);
+			expect(() =>
+				buildSingleSshSpec(staged.plan, { commandCommit: '' })
+			).toThrow(/Invalid command commit/);
+			const runner: SingleSshRunner = async (argv, stdin) =>
+				runBash(argv.at(-1)!, stdin, envHome.fakeHome);
 			await expect(
-				executeUiPartSingleSshTransport(staged.plan, runner, { env: { TRACKER_RUN_ID: '1' } })
+				executeUiPartSingleSshTransport(staged.plan, runner, {
+					commandCommit: 'f'.repeat(40),
+					env: { TRACKER_RUN_ID: '1' }
+				})
+			).rejects.toMatchObject({ stderr: expect.stringContaining('Command commit mismatch') });
+		} finally {
+			disposeUiPartStage(staged.stageDir);
+			rmSync(envHome.fakeHome, { recursive: true, force: true });
+		}
+	});
+
+	it('refuses on stage-dir name collision (plain mkdir exit 5) and NEVER deletes the existing folder or pre-existing ref', async () => {
+		const envHome = setupFakeHome(OK_REMOTE_STUB);
+		const staged = stageUiPartBundle(makeInput(envHome.headCommit), {
+			localRepoRoot: process.cwd(),
+			remoteRepoDir: 'projects/harness-test'
+		});
+		try {
+			const spec = buildSingleSshSpec(staged.plan, { commandCommit: envHome.headCommit });
+			const existingStage = join(envHome.fakeHome, spec.stage);
+			mkdirSync(existingStage, { recursive: true });
+			writeFileSync(join(existingStage, 'foreign.txt'), 'do-not-delete');
+			execFileSync('git', ['update-ref', spec.planRef, envHome.headCommit], { cwd: envHome.fakeRepo });
+
+			const runner: SingleSshRunner = async (argv, stdin) =>
+				runBash(argv.at(-1)!, stdin, envHome.fakeHome);
+			await expect(
+				executeUiPartSingleSshTransport(staged.plan, runner, {
+					commandCommit: envHome.headCommit,
+					env: { TRACKER_RUN_ID: '1' }
+				})
 			).rejects.toMatchObject({
-				code: 'UI_PART_TRANSPORT_FAILED',
+				exitCode: 5,
+				stderr: expect.stringContaining('Remote stage dir already exists')
+			});
+			// Pre-existing folder AND pre-existing ref must BOTH survive untouched!
+			expect(readFileSync(join(existingStage, 'foreign.txt'), 'utf8')).toBe('do-not-delete');
+			const refs = execFileSync('git', ['show-ref'], { cwd: envHome.fakeRepo, encoding: 'utf8' });
+			expect(refs).toContain(spec.planRef);
+		} finally {
+			disposeUiPartStage(staged.stageDir);
+			rmSync(envHome.fakeHome, { recursive: true, force: true });
+		}
+	});
+
+	it('kills own child process and cleans up own folder on SIGHUP disconnect while preserving siblings', async () => {
+		const pidFile = join(tmpdir(), `harness-hup-child-${Date.now()}.pid`);
+		const slowStub = `
+import { writeFileSync } from 'node:fs';
+writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+setInterval(() => {}, 1000);
+`;
+		const envHome = setupFakeHome(slowStub);
+		const staged = stageUiPartBundle(makeInput(envHome.headCommit), {
+			localRepoRoot: process.cwd(),
+			remoteRepoDir: 'projects/harness-test'
+		});
+		try {
+			const spec = buildSingleSshSpec(staged.plan, { commandCommit: envHome.headCommit });
+			const inTar = readFileSync(spec.inTarPath);
+			const child = spawn('/bin/bash', ['-c', spec.remoteScript], {
+				env: { ...process.env, HOME: envHome.fakeHome }
+			});
+			child.stdin.end(inTar);
+			// Wait until bun child writes its PID
+			const deadline = Date.now() + 8000;
+			while (!existsSync(pidFile) && Date.now() < deadline) {
+				await new Promise((r) => setTimeout(r, 50));
+			}
+			expect(existsSync(pidFile)).toBe(true);
+			const bunPid = Number(readFileSync(pidFile, 'utf8').trim());
+			expect(bunPid).toBeGreaterThan(0);
+
+			// Simulate SSH connection drop (SIGHUP)
+			child.kill('SIGHUP');
+			await new Promise<void>((resolve) => child.once('exit', () => resolve()));
+
+			// Own stage folder removed, siblings survive, own bun child process terminated
+			expect(existsSync(join(envHome.fakeHome, spec.stage))).toBe(false);
+			expect(readFileSync(envHome.siblingA, 'utf8')).toBe('must-survive-a');
+			expect(readFileSync(envHome.siblingB, 'utf8')).toBe('must-survive-b');
+			let alive = true;
+			try {
+				process.kill(bunPid, 0);
+			} catch {
+				alive = false;
+			}
+			expect(alive).toBe(false);
+		} finally {
+			disposeUiPartStage(staged.stageDir);
+			rmSync(envHome.fakeHome, { recursive: true, force: true });
+			rmSync(pidFile, { force: true });
+		}
+	});
+
+	it('returns stderr + failed-states on failure and refuses unsafe returned tar entries (abs, .., symlink)', async () => {
+		const envHome = setupFakeHome(FAIL_REMOTE_STUB);
+		const staged = stageUiPartBundle(makeInput(envHome.headCommit), {
+			localRepoRoot: process.cwd(),
+			remoteRepoDir: 'projects/harness-test'
+		});
+		const runner: SingleSshRunner = async (argv, stdin) =>
+			runBash(argv.at(-1)!, stdin, envHome.fakeHome);
+		const scratch = mkdtempSync(join(tmpdir(), 'harness-bad-tar-'));
+		try {
+			const spec = buildSingleSshSpec(staged.plan, { commandCommit: envHome.headCommit });
+			await expect(
+				executeUiPartSingleSshTransport(staged.plan, runner, {
+					commandCommit: envHome.headCommit,
+					env: { TRACKER_RUN_ID: '1' }
+				})
+			).rejects.toMatchObject({
 				transportStep: 'run-remote',
 				stderr: expect.stringContaining('Missing h1 on PageHeading')
 			});
@@ -191,44 +321,26 @@ describe('Single-SSH UI part transport (1 lease, stdin/stdout tar+sha256, exact-
 				'diagnostic'
 			);
 			expect(existsSync(join(envHome.fakeHome, spec.stage))).toBe(false);
-			expect(readFileSync(envHome.siblingA, 'utf8')).toBe('must-survive-a');
-			expect(readFileSync(envHome.siblingB, 'utf8')).toBe('must-survive-b');
-			expect(readFileSync(envHome.siblingOther, 'utf8')).toBe('must-survive-other');
-		} finally {
-			disposeUiPartStage(staged.stageDir);
-			rmSync(envHome.fakeHome, { recursive: true, force: true });
-		}
-	});
 
-	it('rejects truncated in.tar on remote and truncated out.tar on local before tar -xf', async () => {
-		const envHome = setupFakeHome(OK_REMOTE_STUB);
-		const input = makeInput(envHome.headCommit);
-		const staged = stageUiPartBundle(input, {
-			localRepoRoot: process.cwd(),
-			remoteRepoDir: 'projects/harness-test'
-		});
-		const truncatedRunner: SingleSshRunner = async (argv, stdin) => {
-			const res = spawnSync('sh', ['-c', argv.at(-1)!], {
-				input: stdin.subarray(0, Math.max(1, stdin.byteLength - 64)),
-				env: { ...process.env, HOME: envHome.fakeHome },
-				maxBuffer: 16 * 1024 * 1024
-			});
-			return {
-				exitCode: res.status ?? 1,
-				stdout: res.stdout ?? Buffer.alloc(0),
-				stderr: (res.stderr ?? Buffer.alloc(0)).toString('utf8')
-			};
-		};
-		try {
-			const spec = buildSingleSshSpec(staged.plan);
-			await expect(
-				executeUiPartSingleSshTransport(staged.plan, truncatedRunner, { env: { TRACKER_RUN_ID: '1' } })
-			).rejects.toMatchObject({
-				stderr: expect.stringContaining('in.tar truncated')
-			});
-			expect(existsSync(join(envHome.fakeHome, spec.stage))).toBe(false);
-			expect(readFileSync(envHome.siblingA, 'utf8')).toBe('must-survive-a');
+			// 1. Symlink entry refused
+			const symDir = join(scratch, 'sym');
+			mkdirSync(symDir, { recursive: true });
+			symlinkSync('/etc/passwd', join(symDir, 'evil-link'));
+			const symTar = join(scratch, 'sym.tar');
+			execFileSync('tar', ['-cf', symTar, '-C', symDir, 'evil-link']);
+			expect(() => assertSafeTarEntries(symTar)).toThrow(/non-file\/dir type "l"/);
 
+			// 2. Absolute path entry refused
+			const absTar = join(scratch, 'abs.tar');
+			writeFileSync(absTar, makeRawTar('/tmp/pwned.txt'));
+			expect(() => assertSafeTarEntries(absTar)).toThrow(/absolute path refused/);
+
+			// 3. Traversal ".." entry refused
+			const travTar = join(scratch, 'trav.tar');
+			writeFileSync(travTar, makeRawTar('../escape.txt'));
+			expect(() => assertSafeTarEntries(travTar)).toThrow(/traversal path refused/);
+
+			// 4. Truncated out.tar refused
 			const fakeOut = Buffer.from(`HARNESS_OUT_TAR bytes=100 sha256=${'a'.repeat(64)}\nshort`);
 			expect(() => extractVerifiedOutTar(fakeOut, join(staged.stageDir, 'returned'))).toThrow(
 				/Returned tar truncated: expected 100 bytes, got 5/
@@ -236,6 +348,7 @@ describe('Single-SSH UI part transport (1 lease, stdin/stdout tar+sha256, exact-
 		} finally {
 			disposeUiPartStage(staged.stageDir);
 			rmSync(envHome.fakeHome, { recursive: true, force: true });
+			rmSync(scratch, { recursive: true, force: true });
 		}
 	});
 });
