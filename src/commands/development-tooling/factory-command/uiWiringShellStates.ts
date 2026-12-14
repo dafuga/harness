@@ -11,7 +11,8 @@ const SAMPLE_BASE = {
 	activeScopeWorkPersonal: 'work',
 	pathname: '/home',
 	sampleMode: true,
-	sampleNotice: null
+	sampleNotice: null,
+	staleNotice: null
 };
 
 export function isHubPagesShellTarget(target: string): boolean {
@@ -35,6 +36,7 @@ export function ensureHubPagesShellBindings(
 	const wanted: BindingLike[] = [
 		shellUiLocalBinding('field', '[data-sample-banner="true"]', 'Sample mode pill', 'sampleMode'),
 		shellUiLocalBinding('field', '[data-shell-notice="true"]', 'Single sample mode notice', 'sampleNotice'),
+		shellUiLocalBinding('field', '[data-stale-notice="true"]', 'Quiet stale-data notice on failed refresh', 'staleNotice'),
 		shellUiLocalBinding('action', 'button[data-action="onDismissNotice"]', 'Dismiss', 'onDismissNotice')
 	];
 	let changed = false;
@@ -138,6 +140,14 @@ export function hubPagesShellStates(): StateLike[] {
 				[SHELL_COMP]: { ...SAMPLE_BASE, sampleMode: false, sampleNotice: 'Sample mode: hidden in live mode' }
 			}
 		},
+		{
+			name: 'staleNoticeShown',
+			when: 'Live mode when a later read fails while last good data stays visible',
+			shows: 'Quiet single-line notice ([data-stale-notice="true"], role="status") above main showing staleNotice without hiding page content.',
+			fixtureProps: {
+				[SHELL_COMP]: { ...SAMPLE_BASE, sampleMode: false, staleNotice: 'Shown as of 10:15. Your Mac did not answer just now.' }
+			}
+		},
 		{ name: 'loading', notApplicable: NOT_APPLICABLE_REASON },
 		{ name: 'empty', notApplicable: NOT_APPLICABLE_REASON },
 		{ name: 'error', notApplicable: NOT_APPLICABLE_REASON },
@@ -184,20 +194,9 @@ export function hubPagesShellSlotMap(): ComponentSlotMap {
 				source: 'sampleMode',
 				optional: true
 			},
-			{
-				selector: '[data-shell-notice="true"]',
-				kind: 'body',
-				label: 'Single fixed sample notice with 44px Dismiss (sampleMode only)',
-				source: 'sampleNotice',
-				optional: true
-			},
-			{
-				selector: 'main.content',
-				kind: 'body',
-				label: 'Nested route page content rendered via {@render children?.()}',
-				source: 'children',
-				optional: true
-			}
+			{ selector: '[data-shell-notice="true"]', kind: 'body', label: 'Single fixed sample notice with 44px Dismiss (sampleMode only)', source: 'sampleNotice', optional: true },
+			{ selector: '[data-stale-notice="true"]', kind: 'meta', label: 'Quiet stale-data line above main when a later live read fails', source: 'staleNotice', optional: true },
+			{ selector: 'main.content', kind: 'body', label: 'Nested route page content rendered via {@render children?.()}', source: 'children', optional: true }
 		]
 	};
 }
