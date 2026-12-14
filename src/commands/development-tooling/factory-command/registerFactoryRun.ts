@@ -19,6 +19,7 @@ import {
 	runReleaseChecksOnBuildHost
 } from './factoryRunRemoteReleaseChecks';
 import { runFactory } from './factoryRunRunner';
+import { prepareUiBuildRunInputs } from './factoryRunUiInputs';
 
 export function collect(value: string, previous: string[] = []) {
 	return [...previous, value];
@@ -102,7 +103,7 @@ export function remoteBuildOptions(
 		resume: isResume,
 		resumeFrom: isResume ? options.from : undefined,
 		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
-		inputs: runInputs(inputOptions),
+		inputs: prepareUiBuildRunInputs(name, inputOptions),
 		cwd,
 		...(options.smoke ? { smoke: true } : {})
 	};
@@ -203,7 +204,7 @@ export function registerFactoryRun(build: Command): void {
 				model: factoryCommandModel(options),
 				modelReason: options.modelReason,
 				maxModel: options.maxModel,
-				inputs: runInputs(inputOptions),
+				inputs: prepareUiBuildRunInputs(name, inputOptions),
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;

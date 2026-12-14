@@ -13,6 +13,7 @@ import { readReceiptWithCorrection } from '../src/commands/development-tooling/f
 import { parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
 import { remoteBuildOptions } from '../src/commands/development-tooling/factory-command/registerFactoryRun';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import { prepareUiBuildRunInputs } from '../src/commands/development-tooling/factory-command/factoryRunUiInputs';
 import {
 	readPlanShaForBaseDir,
 	resolveResumeCodeBase
@@ -1207,6 +1208,77 @@ describe('remote --build-host and --probe', () => {
 			expect(zeroFindRes.smokeStop?.passedSteps).toEqual(['code-part']);
 			expect(existsSync(join(zeroFindOut, 'smoke-report.json'))).toBe(true);
 			expect(existsSync(join(zeroFindOut, 'run-receipt.json'))).toBe(false);
+		});
+	});
+
+	test('prepareUiBuildRunInputs fills defaults, prefers explicit values, refuses name conflict, and lists all missing fields at once', async () => {
+		await withTempDir('ui-build-inputs-', async (dir) => {
+			const pinPath = join(dir, 'ActionButton.input.json');
+			writeFileSync(
+				pinPath,
+				JSON.stringify({
+					approvedPlan: { name: 'ActionButton', kind: 'component' },
+					from: EXPECTED_COMMIT,
+					parts: ['ActionButton'],
+					target: 'component',
+					mode: 'create'
+				})
+			);
+
+			// 1. Fills name from pin, item from --tracker-item, concurrency=1, mock=false (or true with --mock)
+			const filled = prepareUiBuildRunInputs(
+				'UIBuildFactory',
+				{ inputs: pinPath, trackerItem: '292g3r' },
+				{}
+			);
+			expect(filled.name).toBe('ActionButton');
+			expect(filled.item).toBe('292g3r');
+			expect(filled.concurrency).toBe(1);
+			expect(filled.mock).toBe(false);
+
+			const filledMock = prepareUiBuildRunInputs(
+				'UIBuildFactory',
+				{ inputs: pinPath, trackerItem: '292g3r', mock: true },
+				{}
+			);
+			expect(filledMock.mock).toBe(true);
+
+			// 2. Explicit values win (matching name allowed)
+			const explicit = prepareUiBuildRunInputs(
+				'UIBuildFactory',
+				{
+					inputs: pinPath,
+					trackerItem: '292g3r',
+					input: ['name=ActionButton', 'concurrency=3', 'item=explicit-99', 'mock=true']
+				},
+				{}
+			);
+			expect(explicit.name).toBe('ActionButton');
+			expect(explicit.concurrency).toBe('3');
+			expect(explicit.item).toBe('explicit-99');
+			expect(explicit.mock).toBe(true);
+
+			// 3. Contradiction between pin name and --input name is refused
+			expect(() =>
+				prepareUiBuildRunInputs(
+					'UIBuildFactory',
+					{ inputs: pinPath, trackerItem: '292g3r', input: ['name=OtherPart'] },
+					{}
+				)
+			).toThrow(/Conflicting UIBuildFactory name.*ActionButton.*OtherPart/);
+
+			// 4. Multiple missing inputs are reported together in one error (not one by one)
+			let missingErr: (Error & { code?: string; missingInputs?: string[] }) | undefined;
+			try {
+				prepareUiBuildRunInputs('UIBuildFactory', {}, {});
+			} catch (err) {
+				missingErr = err as Error & { code?: string; missingInputs?: string[] };
+			}
+			expect(missingErr?.code).toBe('E_MISSING_BUILD_INPUTS');
+			expect(missingErr?.missingInputs).toEqual(['name', 'from', 'parts', 'target', 'mode', 'item']);
+			for (const field of ['name', 'from', 'parts', 'target', 'mode', 'item']) {
+				expect(missingErr?.message).toContain(field);
+			}
 		});
 	});
 });
