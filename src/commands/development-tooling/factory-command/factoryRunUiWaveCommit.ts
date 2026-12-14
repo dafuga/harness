@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { uiRegistryEvidence } from './factoryRunUiRegistryUpdate';
+import { companionOwnerSveltePath } from './uiComponentCompanions';
+import { resolveLockedBundleSeeds } from './uiWiringBundleMerge';
 import { privacyIssuesInText } from './uiWiringPrivacyCheck';
 import { writeBuildReceipt } from './factoryBuildReceipt';
 
@@ -154,7 +156,16 @@ export function commitUiWaveParts(
 ): { commit: string; parent: string } {
 	const evidence = uiRegistryEvidence(bag);
 	const files = parseWaveFiles(String(bag['ui-part-code'] ?? ''));
+	const targetPaths = new Set(evidence.paths);
+	const lockedSeeds = resolveLockedBundleSeeds(root, bag);
 	for (const file of files) {
+		if (!targetPaths.has(file.path) && !companionOwnerSveltePath(file.path, targetPaths)) {
+			const locked = lockedSeeds.get(file.path);
+			if (!locked) throw coded('E_GIT_PUSH_FAILED', `Unexpected file in wave commit: ${file.path}`);
+			if (file.content !== locked.content) {
+				throw coded('E_GIT_PUSH_FAILED', `Locked building block "${file.path}" was modified`);
+			}
+		}
 		const privacyErrs = privacyIssuesInText(file.content, file.path, { root });
 		if (privacyErrs.length) throw coded('PRIVACY_VIOLATION', privacyErrs.join(' ; '));
 	}

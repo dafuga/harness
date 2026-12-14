@@ -223,6 +223,27 @@ export function resolveAcceptedCatalogFiles(
 	return seeded;
 }
 
+/** Resolve locked building-block seeds (e.g. ActionButton.svelte + .types.ts) from a step's bag/inputs. */
+export function resolveLockedBundleSeeds(
+	root: string,
+	inputs: Record<string, unknown>
+): Map<string, AcceptedCatalogSeed> {
+	const approved = inputs.approvedPlan as { uiWiring?: unknown } | undefined;
+	const plan = approved?.uiWiring ?? inputs.uiWiring ?? inputs.plan;
+	if (!plan || typeof plan !== 'object') return new Map();
+	const reused = Array.isArray(inputs.reusedComponents)
+		? new Set(
+				inputs.reusedComponents
+					.filter((r): r is { path: string } => Boolean(r && typeof r === 'object' && typeof (r as { path?: unknown }).path === 'string'))
+					.map((r) => r.path)
+			)
+		: undefined;
+	const all = resolveAcceptedCatalogFiles(root, plan as z.infer<typeof wiring>, reused);
+	const locked = new Map<string, AcceptedCatalogSeed>();
+	for (const [p, seed] of all) if (seed.locked) locked.set(p, seed);
+	return locked;
+}
+
 /** Format Attempt-0 required files prompt, calling out missing catalog parts and exact-contract accepted files. */
 export function formatRequiredFilesPrompt(
 	allRequired: readonly string[],

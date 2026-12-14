@@ -31,6 +31,7 @@ import { UI_SCREENSHOT_HOST, uiScreenshotBuildId, uiScreenshotProjectId } from '
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { hubStyles } from './factoryUiHubCss';
+import { resolveLockedBundleSeeds } from './uiWiringBundleMerge';
 
 export type { UiPartFailureStage } from './factoryRunUiPartTesterErrors';
 
@@ -99,11 +100,13 @@ export async function runUiPartTester(
 	let stage: UiPartFailureStage = 'input';
 	try {
 		const input = parseUiPartCandidate(request);
+		const lockedSeeds = resolveLockedBundleSeeds(root, request);
+		const allowedPaths = new Set([...input.prepared.map((r) => r.path), ...lockedSeeds.keys()]);
 		stage = 'proof';
-		const facts = assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code']);
+		const facts = assertUiTargetApis(root, request.planCommit, input.prepared, request['ui-part-code'], allowedPaths);
 		assertUiTargetFields(facts, request['ui-part-code']);
 		stage = 'bundle';
-		const modules = compileUiPartComponents(root, input);
+		const modules = compileUiPartComponents(root, input, lockedSeeds);
 		addReusedPlanModules(root, request.planCommit, modules);
 		stage = 'host';
 		requireUiPartTesterProof(isUiPartTesterHost(), 'host', uiPartTesterHostRefusalReason());

@@ -94,13 +94,14 @@ async function runLoadedModuleChecks(inputs: Record<string, unknown>): Promise<s
  */
 export async function runModuleUnitTestFactory(
 	request: FactoryCallFactoryRequest,
-	modes: Array<'mock' | 'live'>
+	modes: Array<'mock' | 'live'>,
+	root?: string
 ): Promise<Record<string, unknown>> {
 	if (request.inputs.moduleTestFailed === true) {
 		throw coded('E_MODULE_TESTS_FAILED', `${request.factory} reported failing unit tests`);
 	}
 	const ui = Object.hasOwn(request.inputs, 'ui-part-code')
-		? await checkUiModule(request.inputs)
+		? await checkUiModule(request.inputs, root)
 		: undefined;
 	const edgeCasesChecked = ui ? [] : await runLoadedModuleChecks(request.inputs);
 	return {

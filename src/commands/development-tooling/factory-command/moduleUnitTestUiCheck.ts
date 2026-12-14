@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
 import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
-import { resolveBuildFileContract } from './uiWiringBuildFiles';
+import { resolveLockedBundleSeeds, type AcceptedCatalogSeed } from './uiWiringBundleMerge';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -92,7 +92,11 @@ function formatCompileError(path: string, error: unknown): string {
 	return `${path}: Svelte compile error${loc}: ${detail}`;
 }
 
-async function inspectUiBundle(paths: Map<string, string>, source: string): Promise<string[]> {
+async function inspectUiBundle(
+	paths: Map<string, string>,
+	source: string,
+	lockedSeeds?: ReadonlyMap<string, AcceptedCatalogSeed>
+): Promise<string[]> {
 	const issues: string[] = [];
 	if (Buffer.byteLength(source) > 2 * 1024 * 1024) {
 		return ['ui-part-code exceeds 2 MiB bundle size limit'];
@@ -107,16 +111,37 @@ async function inspectUiBundle(paths: Map<string, string>, source: string): Prom
 	const allExpectedSvelte = new Set(paths.values());
 	const expectedFiles = new Set(paths.values());
 	const seenCompanions = new Set<string>();
+	const seenLocked = new Set<string>();
 	const seenCounts = new Map<string, number>();
 	const { compile } = await import('svelte/compiler');
 	for (const { path, content } of files) {
 		if (!expectedFiles.delete(path)) {
+			const locked = lockedSeeds?.get(path);
+			if (locked && !seenLocked.has(path)) {
+				seenLocked.add(path);
+				if (content !== locked.content) {
+					issues.push(
+						`${path}: Locked building block was modified (content/sha256 mismatch with accepted source)`
+					);
+					continue;
+				}
+				if (path.endsWith('.svelte')) {
+					try {
+						compile(content, { filename: path, generate: 'client', modernAst: true });
+					} catch (error) {
+						issues.push(formatCompileError(path, error));
+					}
+				} else {
+					issues.push(...companionFileIssues(path, content));
+				}
+				continue;
+			}
 			if (companionOwnerSveltePath(path, allExpectedSvelte) && !seenCompanions.has(path)) {
 				seenCompanions.add(path);
 				issues.push(...companionFileIssues(path, content));
 				continue;
 			}
-			issues.push(`${path}: Unexpected file in ui-part-code (not listed in prepared-targets)`);
+			issues.push(`${path}: Unexpected file in ui-part-code (not listed in prepared-targets or locked building blocks)`);
 			continue;
 		}
 		let ast: AST.Root;
@@ -195,7 +220,7 @@ export function uiTargetFieldIssues(
 }
 
 // Compile in memory. Never import the generated JavaScript or resolve its dependencies.
-export async function checkUiModule(inputs: Record<string, unknown>) {
+export async function checkUiModule(inputs: Record<string, unknown>, root: string = process.cwd()) {
 	const source = inputs['ui-part-code'];
 	if (typeof source !== 'string') {
 		throw coded('MODULE_UNIT_TESTS_FAILED', 'ui-part-code must be a JSON string');
@@ -208,28 +233,8 @@ export async function checkUiModule(inputs: Record<string, unknown>) {
 		const msg = error instanceof Error ? error.message : String(error);
 		throw coded('MODULE_UNIT_TESTS_FAILED', `Invalid prepared UI module inputs: ${msg}`);
 	}
-	const approvedWiring =
-		isRecord(inputs.approvedPlan) && isRecord(inputs.approvedPlan.uiWiring)
-			? (inputs.approvedPlan.uiWiring as { target?: string; bindings?: Array<{ component?: string }> })
-			: undefined;
-	if (approvedWiring) {
-		const reused = Array.isArray(inputs.reusedComponents)
-			? new Set(
-					inputs.reusedComponents
-						.filter((r): r is { path: string } => isRecord(r) && typeof r.path === 'string')
-						.map((r) => r.path)
-				)
-			: undefined;
-		const contract = resolveBuildFileContract({
-			plan: approvedWiring,
-			preparedTargets: inputs['prepared-targets'],
-			reusedPaths: reused
-		});
-		for (const [part, p] of contract.partToPath) {
-			if (!paths.has(part)) paths.set(part, p);
-		}
-	}
-	const issues = await inspectUiBundle(paths, source);
+	const lockedSeeds = resolveLockedBundleSeeds(root, inputs);
+	const issues = await inspectUiBundle(paths, source, lockedSeeds);
 	if (issues.length > 0) {
 		throw coded('MODULE_UNIT_TESTS_FAILED', issues.join('; '));
 	}

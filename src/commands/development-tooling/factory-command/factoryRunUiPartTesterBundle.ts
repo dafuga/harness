@@ -9,6 +9,7 @@ import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
 import type { hubStyles } from './factoryUiHubCss';
 import { PAGE_SLOT_LAYOUT_CSS } from './factoryUiPageSlot';
 import { companionFileIssues, companionOwnerSveltePath, cssToModuleJs } from './uiComponentCompanions';
+import type { AcceptedCatalogSeed } from './uiWiringBundleMerge';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
@@ -85,18 +86,43 @@ function compilePart(path: string, content: string) {
 	}
 }
 
-export function compileUiPartComponents(root: string, input: ReturnType<typeof parseUiPartCandidate>) {
+export function compileUiPartComponents(
+	root: string,
+	input: ReturnType<typeof parseUiPartCandidate>,
+	lockedSeeds?: ReadonlyMap<string, AcceptedCatalogSeed>
+) {
 	const sveltePaths = new Set(input.prepared.map((r) => r.path));
 	const paths = new Set(input.prepared.map((r) => r.path));
 	const seenCompanions = new Set<string>();
+	const seenLocked = new Set<string>();
 	const modules = new Map<string, string>();
 	for (const { path, content } of input.files) {
 		if (!paths.delete(path)) {
+			const locked = lockedSeeds?.get(path);
+			if (locked && !seenLocked.has(path)) {
+				seenLocked.add(path);
+				requireUiPartTesterProof(
+					content === locked.content,
+					'bundle',
+					`file="${path}": locked building block was modified (content/sha256 mismatch with accepted source)`
+				);
+				checkPath(root, path);
+				if (path.endsWith('.svelte')) {
+					const compiled = compilePart(path, content);
+					modules.set('/' + path, compiled.js.code);
+				} else if (path.endsWith('.css')) {
+					modules.set('/' + path, cssToModuleJs(content));
+				} else if (path.endsWith('.types.ts')) {
+					modules.set('/' + path, 'export {};\n');
+					modules.set('/' + path.slice(0, -3), 'export {};\n');
+				}
+				continue;
+			}
 			const owner = companionOwnerSveltePath(path, sveltePaths);
 			requireUiPartTesterProof(
 				owner && !seenCompanions.has(path),
 				'bundle',
-				`file="${path}": unexpected or duplicate file not in prepared-targets`
+				`file="${path}": unexpected or duplicate file not in prepared-targets or locked building blocks`
 			);
 			seenCompanions.add(path);
 			const compIssues = companionFileIssues(path, content);

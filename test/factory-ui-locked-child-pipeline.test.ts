@@ -1,0 +1,268 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+	checkedUiModuleResult,
+	runUiModuleTests,
+	uiTestChild
+} from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTests';
+import {
+	testerBag,
+	uiTarget
+} from '../src/commands/development-tooling/factory-command/factoryRunUiModuleTestsChecks';
+import {
+	compileUiPartComponents,
+	parseUiPartCandidate
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartTesterBundle';
+import {
+	uiRegistryEvidence
+} from '../src/commands/development-tooling/factory-command/factoryRunUiRegistryUpdate';
+import { resolveLockedBundleSeeds } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
+
+const NOTICE_PATH = 'packages/reports/src/built/components/InlineNotice.svelte';
+const ACTION_BTN_PATH = 'packages/reports/src/built/components/ActionButton.svelte';
+const ACTION_BTN_TYPES_PATH = 'packages/reports/src/built/components/ActionButton.types.ts';
+const EXTRA_PATH = 'packages/reports/src/built/components/UnknownExtra.svelte';
+const PLAN_SHA = 'a'.repeat(64);
+
+const ACTION_BTN_TYPES = `export interface ActionButtonProps {
+	label: string;
+	variant?: 'primary' | 'secondary' | 'destructive' | 'link';
+	busyLabel?: string | null;
+	disabledReason?: string | null;
+	href?: string | null;
+	onClick?: () => void;
+}`;
+
+const ACTION_BTN_SVELTE = `<script lang="ts">
+	import type { ActionButtonProps } from './ActionButton.types';
+	let { label, variant = 'primary', busyLabel = null, disabledReason = null, href = null, onClick }: ActionButtonProps = $props();
+</script>
+<div data-part="ActionButton">
+	{#if typeof href === 'string' && href.startsWith('https://')}
+		<a class="ab-btn ab-btn--link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+	{:else if typeof href === 'string' && href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\\\')}
+		<a class="ab-btn ab-btn--link" href={href}>{label}</a>
+	{:else}
+		<button class="ab-btn" type="button" data-variant={variant} data-busy={busyLabel ? 'true' : undefined} data-action="onClick" onclick={onClick}>{busyLabel ?? label}</button>
+	{/if}
+	{#if disabledReason}<p class="ab-reason">{disabledReason}</p>{/if}
+</div>`;
+
+const INLINE_NOTICE_SVELTE = `<script lang="ts">
+	import ActionButton from './ActionButton.svelte';
+	let { message = '', tone = 'info', busy = false, actions = [], onAction }: {
+		message?: string;
+		tone?: string;
+		busy?: boolean;
+		actions?: Array<{ id: string; label: string; href?: string | null }>;
+		onAction?: () => void;
+	} = $props();
+</script>
+<div class="in-notice" data-part="InlineNotice" data-tone={tone} aria-busy={busy ? 'true' : undefined}>
+	<p data-field="message">{message}</p>
+	<div class="in-actions" data-field="actions">
+		{#each actions.slice(0, 2) as action (action.id)}
+			<ActionButton label={action.label} href={action.href} onClick={onAction} />
+		{/each}
+	</div>
+</div>`;
+
+const dirs: string[] = [];
+afterEach(() => {
+	delete process.env.HARNESS_ACCEPTED_LIST_PATH;
+	delete process.env.HARNESS_ACCEPTED_BUILDS_DIR;
+	while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true });
+});
+
+function setupAcceptedActionButton(): string {
+	const dir = mkdtempSync(join(tmpdir(), 'locked-child-chain-'));
+	dirs.push(dir);
+	const runDir = join(dir, 'builds', '140700', 'ActionButton', 'resume-141610');
+	mkdirSync(runDir, { recursive: true });
+	writeFileSync(
+		join(runDir, 'run-receipt.json'),
+		JSON.stringify({
+			status: 'passed',
+			outputs: {
+				'ui-part-code': JSON.stringify({
+					files: [
+						{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+						{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+					]
+				})
+			}
+		})
+	);
+	const listPath = join(dir, 'v13.txt');
+	writeFileSync(listPath, 'ActionButton 140700/ActionButton/resume-141610\n');
+	process.env.HARNESS_ACCEPTED_LIST_PATH = listPath;
+	process.env.HARNESS_ACCEPTED_BUILDS_DIR = join(dir, 'builds');
+	return dir;
+}
+
+function makeBag(files: Array<{ path: string; content: string }>) {
+	const code = JSON.stringify({ files });
+	const prepared = [
+		{
+			part: 'InlineNotice',
+			path: NOTICE_PATH,
+			target: NOTICE_PATH,
+			planSha256: PLAN_SHA,
+			componentName: 'InlineNotice',
+			content: 'InlineNotice',
+			sharedDependencies: ['ActionButton']
+		}
+	];
+	const judgeRows = prepared.map((row) => ({ ...row, status: 'pending-review' as const }));
+	const approvedPlan = {
+		uiWiring: {
+			target: 'InlineNotice',
+			kind: 'component',
+			bindings: [
+				{ component: NOTICE_PATH, kind: 'field', prop: 'message' },
+				{ component: NOTICE_PATH, kind: 'field', prop: 'tone' },
+				{ component: NOTICE_PATH, kind: 'field', prop: 'busy' },
+				{ component: NOTICE_PATH, kind: 'field', prop: 'actions' },
+				{ component: NOTICE_PATH, kind: 'action', prop: 'onAction' },
+				{ component: ACTION_BTN_PATH, kind: 'field', prop: 'label' },
+				{ component: ACTION_BTN_PATH, kind: 'field', prop: 'variant' },
+				{ component: ACTION_BTN_PATH, kind: 'field', prop: 'busyLabel' },
+				{ component: ACTION_BTN_PATH, kind: 'field', prop: 'disabledReason' },
+				{ component: ACTION_BTN_PATH, kind: 'field', prop: 'href' },
+				{ component: ACTION_BTN_PATH, kind: 'action', prop: 'onClick' }
+			]
+		}
+	};
+	return {
+		item: 'inline-notice-item',
+		planSha256: PLAN_SHA,
+		'prepared-targets': prepared,
+		'judge-rows': judgeRows,
+		'ui-part-code': code,
+		part: code,
+		approvedPlan
+	};
+}
+
+describe('locked child building blocks across module-tests, part-tester, registry, and test-factory', () => {
+	it('passes target + locked ActionButton (.svelte + .types.ts) through the full chain with prepared-only evidence and complete-bundle codeSha256', async () => {
+		const root = setupAcceptedActionButton();
+		const bag = makeBag([
+			{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+			{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+			{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+		]);
+		const expectedSha = createHash('sha256').update(bag['ui-part-code']).digest('hex');
+
+		// 1. run-module-unit-tests + checkedUiModuleResult
+		const modResult = await runUiModuleTests(root, bag);
+		expect(modResult.codeSha256).toBe(expectedSha);
+		expect(modResult.paths).toEqual([NOTICE_PATH]);
+		expect(modResult.parts).toEqual(['InlineNotice']);
+		expect(checkedUiModuleResult(modResult, bag, ['mock'])).toBe(modResult);
+
+		// 2. test-part-and-eye-review bundle parsing + compilation
+		const testerReq = {
+			...bag,
+			part: 'InlineNotice',
+			target: NOTICE_PATH,
+			'module-test-result': modResult
+		};
+		const parsedCandidate = parseUiPartCandidate(testerReq);
+		const lockedSeeds = resolveLockedBundleSeeds(root, testerReq);
+		const modules = compileUiPartComponents(root, parsedCandidate, lockedSeeds);
+		expect(modules.has('/' + NOTICE_PATH)).toBe(true);
+		expect(modules.has('/' + ACTION_BTN_PATH)).toBe(true);
+		expect(modules.has('/' + ACTION_BTN_TYPES_PATH)).toBe(true);
+
+		// 3. land-wave / uiRegistryEvidence (only InlineNotice in evidence; ActionButton untouched)
+		const fullBag = {
+			...bag,
+			'module-test-result': modResult,
+			'landed-parts': { target: NOTICE_PATH, paths: [NOTICE_PATH], parts: ['InlineNotice'] }
+		};
+		const evidence = uiRegistryEvidence(fullBag);
+		expect(evidence.parts).toEqual(['InlineNotice']);
+		expect(evidence.paths).toEqual([NOTICE_PATH]);
+		expect(evidence.codeSha256).toBe(expectedSha);
+
+		// 4. run-test-factory: uiTarget + uiTestChild + testerBag preserves approvedPlan for locked seeds
+		const target = uiTarget(fullBag);
+		expect(target).toEqual({ target: NOTICE_PATH, codeSha256: expectedSha, planSha256: PLAN_SHA });
+		const child = uiTestChild(fullBag);
+		const runOut = await child.outsideAdapter('run-target-factory', 'run', {
+			name: 'ModuleUnitTestFactory'
+		});
+		expect(runOut.ok).toBe(true);
+		expect(child.checked()).toBe(true);
+		const tBag = testerBag(fullBag, PLAN_SHA);
+		expect(tBag.approvedPlan).toEqual(bag.approvedPlan);
+	});
+
+	it('fails when a locked child file is modified by even one byte', async () => {
+		const root = setupAcceptedActionButton();
+		const tamperedButton = ACTION_BTN_SVELTE + '\n<!-- tampered -->';
+		const bag = makeBag([
+			{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+			{ path: ACTION_BTN_PATH, content: tamperedButton },
+			{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+		]);
+
+		await expect(runUiModuleTests(root, bag)).rejects.toThrow(/Locked building block was modified/i);
+
+		const lockedSeeds = resolveLockedBundleSeeds(root, bag);
+		const fakeMod = {
+			ok: true,
+			passed: true,
+			status: 'passed',
+			codeSha256: createHash('sha256').update(bag['ui-part-code']).digest('hex'),
+			planSha256: PLAN_SHA,
+			paths: [NOTICE_PATH],
+			parts: ['InlineNotice']
+		};
+		const parsed = parseUiPartCandidate({
+			...bag,
+			part: 'InlineNotice',
+			target: NOTICE_PATH,
+			'module-test-result': fakeMod
+		});
+		expect(() => compileUiPartComponents(root, parsed, lockedSeeds)).toThrow(
+			/locked building block was modified/i
+		);
+	});
+
+	it('fails when an unknown extra component (neither target nor locked) is in the bundle', async () => {
+		const root = setupAcceptedActionButton();
+		const bag = makeBag([
+			{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+			{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+			{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES },
+			{ path: EXTRA_PATH, content: '<div data-part="UnknownExtra">extra</div>' }
+		]);
+
+		await expect(runUiModuleTests(root, bag)).rejects.toThrow(/Unexpected file in ui-part-code/i);
+
+		const lockedSeeds = resolveLockedBundleSeeds(root, bag);
+		const fakeMod = {
+			ok: true,
+			passed: true,
+			status: 'passed',
+			codeSha256: createHash('sha256').update(bag['ui-part-code']).digest('hex'),
+			planSha256: PLAN_SHA,
+			paths: [NOTICE_PATH],
+			parts: ['InlineNotice']
+		};
+		const parsed = parseUiPartCandidate({
+			...bag,
+			part: 'InlineNotice',
+			target: NOTICE_PATH,
+			'module-test-result': fakeMod
+		});
+		expect(() => compileUiPartComponents(root, parsed, lockedSeeds)).toThrow(
+			/unexpected or duplicate file/i
+		);
+	});
+});

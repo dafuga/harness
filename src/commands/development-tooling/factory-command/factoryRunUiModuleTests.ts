@@ -40,9 +40,11 @@ export async function runUiModuleTests(
 	rejectUiTestOverrides(request);
 	if (typeof request.part !== 'string' || request.part !== request['ui-part-code'])
 		failUiTest('Expected the generated UI part', 'MODULE_UNIT_TESTS_FAILED');
-	const result = await runModuleUnitTestFactory({ factory: targetFactory, inputs: request }, [
-		'mock'
-	]);
+	const result = await runModuleUnitTestFactory(
+		{ factory: targetFactory, inputs: request },
+		['mock'],
+		root
+	);
 	checkUiTargetLinks(root, result.paths as string[]);
 	return { ...result, ok: true };
 }
