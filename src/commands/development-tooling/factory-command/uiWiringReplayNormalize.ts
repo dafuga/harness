@@ -212,6 +212,10 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					...(isProject ? { route: '/projects/:id', step: '/projects/:id' } : {})
 				};
 			}
+			if (plan.target === 'HubTasksPage' && b.kind === 'route' && b.selector === 'button#pg-open-task' && b.component.includes('/pages/')) {
+				changed = true;
+				return { ...b, component: 'packages/reports/src/built/components/TaskCard.svelte' };
+			}
 			if (plan.target === 'ProjectFactories' && b.kind === 'route' && b.prop === 'factories') {
 				changed = true;
 				return { ...b, prop: 'factoriesTab' };
@@ -270,6 +274,31 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			];
 		}
 	}
+	if (
+		plan.target === 'HubTasksPage' &&
+		pageComp &&
+		!bindings.some((b) => b.component === pageComp && b.prop === 'initialStatus')
+	) {
+		changed = true;
+		bindings = [
+			...bindings,
+			{
+				kind: 'field',
+				selector: 'main',
+				label: 'Initial status filter',
+				component: pageComp,
+				prop: 'initialStatus',
+				factory: 'ui-local',
+				step: 'initialStatus',
+				port: 'initialStatus',
+				apiRequest: 'local only',
+				module: 'ui-local initialStatus',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		];
+	}
+
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (isFeedbackWidgetTarget(plan.target)) {
@@ -279,6 +308,91 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	} else {
 		states = plan.states.map((st) => {
 			let next = st;
+			if (plan.target === 'HubSettingsPage' && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const cur = next.fixtureProps[pageComp];
+				const updated = {
+					...cur,
+					session: {
+						configured: true,
+						clientId: 'hub-client',
+						actor: { id: 'user-1', name: 'Sam Example', email: 'sam@example.com', role: 'owner' }
+					},
+					devices: [{ id: 'device-1', name: 'Studio Mac', lastSeenAt: '2026-12-13T09:00:00.000Z' }],
+					computers: [{ hostId: 'host-1', name: 'Studio Mac', online: true }],
+					quota: [
+						{
+							id: 'quota-claude-example',
+							provider: 'Claude',
+							plan: 'Max',
+							account: 'Sam Example',
+							readAt: '2026-12-13T09:00:00.000Z',
+							limits: [{ label: 'Session', remainingPercent: 71, resetAt: '2026-12-13T14:00:00.000Z' }],
+							history: [],
+							agents: []
+						}
+					],
+					projects: [
+						{
+							id: 'project-1',
+							name: 'Example Project',
+							role: 'owner',
+							collaborationCommit: 'abc1234',
+							sourceRepository: 'example/repo',
+							createdAt: '2026-12-01T09:00:00.000Z',
+							ownerId: 'owner-1'
+						}
+					]
+				};
+				const wanted = 'Full-width card (width:100%, max-width:880px), Account with Sign out wired to SignOut, Usage showing Claude: 71% left, separate name/status/time columns (timeLabel + explicit status map), one empty sentence per section';
+				changed = true;
+				next = { ...next, shows: wanted, fixtureProps: { ...next.fixtureProps, [pageComp]: updated } };
+			}
+			if (plan.target === 'HubTasksPage' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const mixedTasks = [
+					{
+						id: 'task-1',
+						title: 'Restore workspace bridge',
+						status: 'blocked',
+						project: 'Example Project',
+						assignedAgent: 'Sam Example',
+						assignedAt: '2026-12-13T09:00:00.000Z',
+						updatedAt: '2026-12-13T10:00:00.000Z',
+						syncedAt: '2026-12-13T10:05:00.000Z'
+					},
+					{
+						id: 'task-2',
+						title: 'Check tablet layout',
+						status: 'running',
+						project: 'Example Project',
+						assignedAgent: 'Alex Rivera',
+						assignedAt: '2026-12-13T11:00:00.000Z',
+						updatedAt: '2026-12-13T12:00:00.000Z',
+						syncedAt: '2026-12-13T12:05:00.000Z'
+					}
+				];
+				const cardKey = 'packages/reports/src/built/components/TaskCard.svelte';
+				if (st.name === 'populated') {
+					changed = true;
+					next = {
+						...next,
+						shows: 'PageHeading title Tasks, status filter (All / In progress / Blocked / Done, initialStatus default all), and TaskCards with explicit status map and Open task link; one empty sentence per filter when empty',
+						fixtureProps: {
+							...next.fixtureProps,
+							[pageComp]: { ...next.fixtureProps[pageComp], tasks: mixedTasks, initialStatus: 'all' },
+							...(next.fixtureProps[cardKey] ? { [cardKey]: { task: mixedTasks[0] } } : {})
+						}
+					};
+				} else if (st.name === 'empty') {
+					changed = true;
+					next = {
+						...next,
+						fixtureProps: {
+							...next.fixtureProps,
+							[pageComp]: { ...next.fixtureProps[pageComp], tasks: [], initialStatus: 'all' }
+						}
+					};
+				}
+			}
 			if (plan.target === 'ProjectFactories' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
 				const curPage = { ...next.fixtureProps[pageComp] };
 				if ('parts2' in curPage) delete curPage.parts2;
@@ -371,6 +485,22 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			delete nextPageProps.taskTitle;
 			return { ...next, fixtureProps: { ...next.fixtureProps, [pageComp]: nextPageProps } };
 		});
+	}
+
+	if (plan.target === 'HubTasksPage' && pageComp && !states.some((s) => s.name === 'blocked')) {
+		const pop = states.find((s) => s.name === 'populated');
+		if (pop?.fixtureProps?.[pageComp]) {
+			changed = true;
+			states.push({
+				name: 'blocked',
+				when: 'Route opens /tasks?status=blocked (initialStatus="blocked") with both blocked and running tasks present',
+				shows: 'Status filter Blocked active; renders only the blocked TaskCard ("Restore workspace bridge") and hides running tasks; empty blocked filter shows "No blocked tasks"',
+				fixtureProps: {
+					...pop.fixtureProps,
+					[pageComp]: { ...pop.fixtureProps[pageComp], initialStatus: 'blocked' }
+				}
+			});
+		}
 	}
 
 	const cleaned = ensureExplorerPlanClean({ ...plan, bindings, states });
