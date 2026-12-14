@@ -307,8 +307,8 @@ test('planUi corrects the list plan: only Confirm submits, per-option action rem
 			bindings: listWrongRows,
 			states: needsListStates()
 		});
-		expect(plan.bindings.filter((b) => b.kind === 'action')).toMatchObject([{ prop: 'submitAnswer' }]);
-		expect(plan.bindings).toHaveLength(5);
+		expect(plan.bindings.filter((b) => b.kind === 'action' && b.factory !== 'ui-local')).toMatchObject([{ prop: 'submitAnswer' }]);
+		expect(plan.bindings).toHaveLength(7);
 		expect(plan.bindings[0]).toMatchObject({ kind: 'route', route: '/needs-you/:itemId' });
 		expect(plan.bindings.find((b) => b.prop === 'asks')).toMatchObject({
 			kind: 'field',

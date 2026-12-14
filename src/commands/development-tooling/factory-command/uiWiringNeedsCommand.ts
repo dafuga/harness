@@ -101,6 +101,11 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 	];
 }
 
+function listLocal(prop: 'selectOption' | 'cancelConfirm', label: string): NeedsBindingRow {
+	return { kind: 'action', selector: 'button[data-action="' + prop + '"]', label,
+		component: ASK_CARD_COMPONENT, prop, factory: 'ui-local', step: prop, port: prop, apiRequest: 'local only' };
+}
+
 /** List page: page owns asks[] and passes each ask to AskCard (linking to /needs-you/:itemId; never a form). */
 export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): NeedsBindingRow[] {
 	return [
@@ -116,6 +121,8 @@ export function needsListBindings(component: string = NEEDS_LIST_COMPONENT): Nee
 			apiRequest: 'local only'
 		},
 		readField(component, 'main ul.asks-list, section#ny-list', 'Open asks', 'asks'),
+		listLocal('selectOption', 'Choose an option'),
+		listLocal('cancelConfirm', 'Cancel'),
 		{ ...submitAction(ASK_CARD_COMPONENT), selector: 'main ul.asks-list button[data-action="confirmSubmit"]', label: 'Confirm' },
 		readField(ASK_CARD_COMPONENT, 'main ul.asks-list > li:first-child', 'Open ask card', 'ask'),
 		{
@@ -223,7 +230,11 @@ function checkChoiceBindings(
 
 function listIssues(rows: readonly NeedsBindingRow[]): string[] {
 	const issues: string[] = [];
-	const actions = rows.filter((r) => r.kind === 'action');
+	const actions = rows.filter((r) => r.kind === 'action' && r.factory !== 'ui-local');
+	const local = rows.filter((r) => r.kind === 'action' && r.factory === 'ui-local');
+	if (local.length !== 2 || !['selectOption', 'cancelConfirm'].every(prop =>
+		local.some(r => r.prop === prop && r.component === ASK_CARD_COMPONENT && r.apiRequest === 'local only')))
+		issues.push('Needs-you list tiles must not bind actions locally except selection and cancellation');
 	if (actions.length !== 1 || actions[0].label !== 'Confirm')
 		issues.push('Needs-you list tiles must not bind actions other than one Confirm submission');
 	for (const action of actions) issues.push(...answerActionIssues(action));

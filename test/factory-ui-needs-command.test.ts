@@ -287,7 +287,7 @@ test('corrected answer, list and OptionChoice plans pass planUi and the strict s
 			states: needsListStates()
 		});
 		expect(listPlan.issues).toEqual([]);
-		expect(listPlan.bindings.filter((b) => b.kind === 'action')).toMatchObject([{ prop: 'submitAnswer' }]);
+		expect(listPlan.bindings.filter((b) => b.kind === 'action' && b.factory !== 'ui-local')).toMatchObject([{ prop: 'submitAnswer' }]);
 		expect(
 			verifyUi(
 				listPlan,
@@ -398,7 +398,8 @@ test('componentPropTypes parses inline $props() type literals on existing catalo
 
 test('inline choices expose only a named confirmation action and an Other reply link', () => {
 	const rows = needsListBindings();
-	expect(rows.filter(row => row.kind === 'action')).toMatchObject([
+	expect(rows.filter(row => row.factory === 'ui-local' && row.kind === 'action').map(row => row.prop)).toEqual(['selectOption','cancelConfirm']);
+	expect(rows.filter(row => row.kind === 'action' && row.factory !== 'ui-local')).toMatchObject([
 		{ prop: 'submitAnswer', factory: 'SubmitAnswer', label: 'Confirm' }
 	]);
 	expect(rows.filter(row => row.kind === 'route')).toMatchObject([
