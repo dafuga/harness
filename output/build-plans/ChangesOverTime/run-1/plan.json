@@ -880,7 +880,7 @@
           {
             "selector": "ol.cot-list .cot-date",
             "kind": "date",
-            "label": "Formatted change date via timeLabel",
+            "label": "Formatted Lisbon date and time (Europe/Lisbon) in every row, newest first; missing date shown as \"Date not recorded\", never omitted",
             "source": "entries[0].date",
             "formatter": "timeLabel"
           },
@@ -903,8 +903,8 @@
     "states": [
       {
         "name": "populated",
-        "when": "Three history entries from commits, plan versions, and build receipts",
-        "shows": "Each row shows human-formatted date (via timeLabel), version/short commit, whatChanged summary, and clickable Diff / Screenshot links when present",
+        "when": "Three history entries ordered newest first from commits, plan versions, and build receipts",
+        "shows": "Newest first; every row shows Lisbon date/time (e.g. \"Dec 14, 09:15\") via timeLabel or \"Date not recorded\" when missing (never omitted), version/commit, summary, and Diff/Screenshot links",
         "fixtureProps": {
           "packages/reports/src/built/components/ChangesOverTime.svelte": {
             "projectId": "proj-harness",
@@ -990,8 +990,8 @@
       },
       {
         "name": "long",
-        "when": "Six entries with long descriptions and hasMore true",
-        "shows": "All rows wrap cleanly at 390px phone with 44px \"Show older changes\" button below",
+        "when": "Six entries ordered newest first (including one missing-date row) with long descriptions and hasMore true",
+        "shows": "Newest first; every row shows Lisbon date/time (missing date = \"Date not recorded\", never omitted); wraps cleanly at 390px phone with 44px \"Show older changes\" button",
         "fixtureProps": {
           "packages/reports/src/built/components/ChangesOverTime.svelte": {
             "projectId": "proj-harness",
@@ -1048,7 +1048,7 @@
               },
               {
                 "id": "hist-6",
-                "date": "2026-12-09T08:30:00.000Z",
+                "date": null,
                 "version": "v8",
                 "commit": "2cdd82edc8411223344556677889900aabbccdd6",
                 "whatChanged": "Initial explorer detail registration and declared state coverage.",
