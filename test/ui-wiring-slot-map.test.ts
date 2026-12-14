@@ -100,6 +100,8 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(prompt).toContain('NOT the exact sample titles');
 		expect(prompt).toContain('min-width: 0');
 		expect(prompt).toContain('flex-wrap: wrap');
+		expect(prompt).toContain('{" · "}');
+		expect(prompt).toContain('12px');
 		expect(prompt).toContain('NEVER a two-way ternary');
 		expect(prompt).toContain(slotMapPromptSection(slotMaps));
 		expect(eyeReviewGuidance('code-part', {})).toBe('');
