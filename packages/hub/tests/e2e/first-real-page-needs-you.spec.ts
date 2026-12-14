@@ -259,13 +259,14 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 	expect(chats).toHaveLength(0);
 	await expect(textarea).toHaveValue('Deploy with custom flag');
 
-	// 3. Option tap shows second confirmation step with readable sentence (not bare "deploy"), 0 sends before confirm, then 1 send with confirmed:true
+	// 3. Fresh option tap shows second confirmation step with readable sentence (not bare "deploy"), 0 sends before confirm, then 1 send with confirmed:true
+	await page.goto(livePath('/preview/needs-you/syn-ask-confirm'), { waitUntil: 'domcontentloaded' });
+	await expect(page.getByText('Deploy synthetic build to production?')).toBeVisible({ timeout: 20_000 });
 	await page.getByRole('radio', { name: /Deploy now/i }).click();
 	await page.getByRole('button', { name: /Submit/i }).click();
 	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
 	const confirmText = ((await page.locator('.ask-confirm').innerText()).trim());
-	expect(confirmText.toLowerCase()).not.toBe('deploy');
-	expect(confirmText.length).toBeGreaterThan(12);
+	expect(confirmText).toContain('This starts a deploy. Send this answer?');
 	expect(chats).toHaveLength(0);
 	await confirmBtn.click();
 	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);

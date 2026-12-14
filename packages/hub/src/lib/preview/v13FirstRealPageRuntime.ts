@@ -64,9 +64,17 @@ export async function readFirstRealPageLive(input: {
 	}
 	const res = await input.linked.readOpenAsks();
 	if (res.status !== 'ready' && res.status !== 'stale') return res;
-	const rawAsks = Array.isArray(res.value?.asks) ? res.value.asks : [];
 	const unreadable = Number(res.value?.unreadable ?? 0);
 	const readAt = typeof res.value?.readAt === 'string' ? res.value.readAt : new Date().toISOString();
+	const rawAsks = Array.isArray(res.value?.asks)
+		? res.value.asks.map((a) => ({
+				...a,
+				id: String(a?.itemId ?? ''),
+				createdAt: a.since,
+				updatedAt: a.since,
+				syncedAt: readAt
+			}))
+		: [];
 	const wantId = String(input.itemId ?? '').trim();
 	const mapped: Record<string, unknown> =
 		input.pageName === 'NeedsYouAnswer'
