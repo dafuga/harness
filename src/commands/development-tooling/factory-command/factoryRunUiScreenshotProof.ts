@@ -222,8 +222,6 @@ export function gateUiScreenshotProofs(input: UiScreenshotGateInput) {
 		notBefore: input.notBefore,
 		reusedStateKeys: input.reusedStateKeys
 	});
-	const envRunId = process.env.TRACKER_RUN_ID?.trim();
-	const runId = input.runId ?? (envRunId || undefined);
 	return publishUiScreenshotIndex({
 		outDir: input.outDir,
 		records,
@@ -231,6 +229,6 @@ export function gateUiScreenshotProofs(input: UiScreenshotGateInput) {
 		projectId,
 		now: input.now,
 		replaceSameRun: true,
-		...(runId ? { runId } : {})
+		...(input.runId ? { runId: input.runId } : {})
 	});
 }

@@ -2,7 +2,7 @@
 // for verified UI build screenshots. Callers invoke this only after verify.
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type {
 	UiScreenshotPublishInput,
@@ -78,10 +78,16 @@ function archiveReplacedProofDir(outDir: string, now: Date): string {
 	return rel;
 }
 
+/** Canonical build-run root identity: strips any trailing `resume-*` folder so resumes share their parent run. */
+export function canonicalProofRunRoot(outDir: string): string {
+	const abs = resolve(outDir).replace(/[\\/]+$/, '');
+	return /^resume-/i.test(basename(abs)) ? dirname(abs) : abs;
+}
+
 function handleExistingIndex(
 	indexPath: string,
 	outDir: string,
-	expected: { buildId: string; projectId: string; runId?: string; entries: UiScreenshotRecord[] },
+	expected: { buildId: string; projectId: string; runId: string; entries: UiScreenshotRecord[] },
 	replaceSameRun: boolean,
 	now: Date
 ): { identical: boolean; replacedProofs: string[] } {
@@ -99,11 +105,13 @@ function handleExistingIndex(
 	) {
 		return { identical: true, replacedProofs: [] };
 	}
-	const existingRunId = typeof existing['runId'] === 'string' && existing['runId'] ? existing['runId'] : undefined;
-	const sameRunId = existingRunId === expected.runId;
+	const existingRunId =
+		typeof existing['runId'] === 'string' && existing['runId'].trim()
+			? existing['runId'].trim()
+			: canonicalProofRunRoot(outDir);
 	if (
 		!replaceSameRun ||
-		!sameRunId ||
+		existingRunId !== expected.runId ||
 		existing['projectId'] !== expected.projectId ||
 		!isSameRunBuild(existing['buildId'], expected.buildId)
 	) {
@@ -129,7 +137,7 @@ export function publishUiScreenshotIndex(
 	const entries = planEntries(input.records);
 	const originals = new Map(entries.map((entry, i) => [entry, input.records[i].path]));
 	const indexPath = join(input.outDir, UI_SCREENSHOT_INDEX_PATH);
-	const runId = typeof input.runId === 'string' && input.runId.trim() ? input.runId.trim() : undefined;
+	const runId = (typeof input.runId === 'string' && input.runId.trim()) || canonicalProofRunRoot(input.outDir);
 	let replacedProofs: string[] = [];
 	if (lstatSync(indexPath, { throwIfNoEntry: false }) !== undefined) {
 		const res = handleExistingIndex(
@@ -146,7 +154,7 @@ export function publishUiScreenshotIndex(
 		schemaVersion: 1,
 		buildId: input.buildId,
 		projectId: input.projectId,
-		...(runId ? { runId } : {}),
+		runId,
 		publishedAt: now.toISOString(),
 		...(replacedProofs.length ? { replacedProofs } : {}),
 		entries

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { uiScreenshotBuildId } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProofCollect';
-import { publishUiScreenshotIndex, UI_SCREENSHOT_INDEX_PATH } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProofPublish';
+import { canonicalProofRunRoot, publishUiScreenshotIndex, UI_SCREENSHOT_INDEX_PATH } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProofPublish';
 import type { UiScreenshotPublishedIndex, UiScreenshotRecord } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof.types';
 import { verifyReachPixelDiff } from '../src/commands/development-tooling/factory-command/factoryRunUiStateCaptureReuse';
 import { normalizeProposalPlan } from '../src/commands/development-tooling/factory-command/uiWiringReplayNormalize';
@@ -203,11 +203,55 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 
 		const idx = JSON.parse(readFileSync(join(outDir, UI_SCREENSHOT_INDEX_PATH), 'utf8'));
 		expect(idx.buildId).toBe(repairedBuildId);
+		expect(idx.runId).toBe('run-vault-1');
 		expect(idx.replacedProofs).toHaveLength(1);
 		const archivedDir = join(outDir, idx.replacedProofs[0]);
 		expect(readFileSync(join(archivedDir, 'HubVaultPage/populated/desktop.png'), 'utf8')).toBe('attempt-1-png');
 		expect(readFileSync(join(archivedDir, 'HubVaultPage/extra/desktop.png'), 'utf8')).toBe('attempt-1-extra');
 		expect(existsSync(join(archivedDir, 'index.json'))).toBe(true);
+	});
+
+	it('accepts resume from another session (same root folder) and legacy old index without runId', () => {
+		const root = makeTmp();
+		const runDir = join(root, '092725', 'Vault');
+		const resumeDir = join(runDir, 'resume-095043');
+		mkdirSync(resumeDir, { recursive: true });
+		expect(canonicalProofRunRoot(resumeDir)).toBe(canonicalProofRunRoot(runDir));
+
+		const planCommit = 'fed349179e5c1111111111111111111111111111';
+		const planSha256 = '2f5dff89c49d'.padEnd(64, 'a');
+		const b1 = uiScreenshotBuildId({ planCommit, planSha256, codeSha256: '2fba352b6a0f'.padEnd(64, '1') });
+		const b2 = uiScreenshotBuildId({ planCommit, planSha256, codeSha256: '364ec1c17173'.padEnd(64, '2') });
+
+		// Write a legacy index.json WITHOUT a runId field (like 092725/Vault/resume-095043)
+		const oldSha = writeShot(resumeDir, 'screenshots/HubVaultPage/populated/desktop.png', 'legacy-png');
+		mkdirSync(join(resumeDir, 'proof-artifacts/HubVaultPage/populated'), { recursive: true });
+		writeFileSync(join(resumeDir, 'proof-artifacts/HubVaultPage/populated/desktop.png'), 'legacy-png');
+		writeFileSync(
+			join(resumeDir, UI_SCREENSHOT_INDEX_PATH),
+			JSON.stringify({
+				schemaVersion: 1,
+				buildId: b1,
+				projectId: 'hub',
+				publishedAt: '2026-12-14T09:50:43.000Z',
+				entries: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'proof-artifacts/HubVaultPage/populated/desktop.png', sha256: oldSha, buildId: b1 })]
+			}, null, 2) + '\n'
+		);
+
+		// Resume in a different session (default runId derived from root run folder) replaces and archives cleanly
+		const newSha = writeShot(resumeDir, 'screenshots/HubVaultPage/populated/desktop.png', 'resumed-new-session-png');
+		const res = publishUiScreenshotIndex({
+			outDir: resumeDir,
+			buildId: b2,
+			projectId: 'hub',
+			now: new Date('2026-12-14T10:02:00.000Z'),
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: b2 })],
+			replaceSameRun: true
+		});
+		expect(res.entries[0].sha256).toBe(newSha);
+		const idx = JSON.parse(readFileSync(join(resumeDir, UI_SCREENSHOT_INDEX_PATH), 'utf8'));
+		expect(idx.runId).toBe(canonicalProofRunRoot(runDir));
+		expect(idx.replacedProofs).toHaveLength(1);
 	});
 
 	it('still refuses a DIFFERENT run (different pin, different planSha, or different projectId) even when replaceSameRun is true', () => {
