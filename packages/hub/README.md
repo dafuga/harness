@@ -107,11 +107,15 @@ The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview
 
 Run `bun scripts/hub-home-monitor.ts <Tracker item ID>` every two minutes on the
 primary Mac with the signed-in Automation Chrome on loopback. Keep the monitor
-on the production Hub origin. It checks Home's linked-computer notice and
-closes its own tab after each check. Two minutes of consecutive stale readings
-trigger one Tracker alert to Chief of Staff. The monitor logs every reading
-and sends a separate alert after three consecutive unverified readings.
-A healthy read clears the alert state for the next incident.
+on the production Hub origin. It opens a windowless hidden CDP target
+(`Target.createTarget` with `hidden: true`) so no visible browser window appears,
+checks Home's linked-computer notice, and closes its own target after each check.
+Two minutes of consecutive stale readings trigger one Tracker alert to Chief of
+Staff. A signed-out profile is treated as its own `signed-out` state: it alerts
+once with the sign-in fix and backs off checks exponentially until the profile
+signs back in. The monitor logs every reading and sends a separate alert after
+three consecutive unverified readings. A healthy read clears the alert and
+backoff state for the next incident.
 
 The primary Mac's `local.harness.hub-home-monitor` LaunchAgent runs a bundle
 built from the verified revision. Build updates with
@@ -119,7 +123,7 @@ built from the verified revision. Build updates with
 Replace the bundle atomically and reload that agent. To stop monitoring, boot
 out the LaunchAgent. Its state is in
 `~/.local/state/harness/hub-home-monitor.json` and contains only the observed
-condition, alert timing, and unverified reading count.
+condition, alert timing, backoff window, and unverified reading count.
 
 ### Paid speech fallback and mock mode
 
