@@ -762,8 +762,8 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				};
 				const galKey = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
 				const note = isComp
-					? 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); no duplicate page h2'
-					: 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); real part.composition.level (never "Planned"); Declared states label once';
+					? 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); no duplicate page h2'
+					: 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); real part.composition.level; Declared states label once';
 				changed = true;
 				next = {
 					...next,
