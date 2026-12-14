@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "PageHeading",
   "kind": "component",
-  "model": "muse-ember-1.1:medium",
+  "model": "gemini-4-hydrogen",
   "parts": [
     "PageHeading"
   ],
@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ncountLabel -> ui-local.countLabel\nsubtitle -> ui-local.subtitle\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "PageHeading\ncountLabel -> ui-local.countLabel\nsubtitle -> ui-local.subtitle\ntitle -> ui-local.title\nStates: populated, empty, loading, error, disabled, offline, pending approval",
       "id": "PageHeading",
       "sharedDependencies": []
     }
@@ -20,7 +20,7 @@
     "version": 1,
     "target": "PageHeading",
     "kind": "component",
-    "model": "muse-ember-1.1:medium",
+    "model": "gemini-4-hydrogen",
     "inventory": [
       {
         "kind": "field",
@@ -400,48 +400,48 @@
     ],
     "states": [
       {
-        "name": "loading",
-        "notApplicable": "Presentational component with local props only and no asynchronous request, so there is no loading state of its own."
+        "name": "populated",
+        "when": "The parent view provides a title along with non-empty subtitle and countLabel props.",
+        "shows": "Displays the level-1 heading in h1#ny-title, the summary text in p.ny-summary, and the count pill in span.hx-pill.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Open Reports",
+            "subtitle": "Generated diagnostic and build reports.",
+            "countLabel": "3 reports"
+          }
+        }
       },
       {
         "name": "empty",
-        "when": "The owning page passes empty strings for title, subtitle, and countLabel.",
-        "shows": "Heading, summary, and count pill render without visible text and without placeholder or invented content.",
+        "when": "The parent view provides a required title while optional subtitle and countLabel are empty.",
+        "shows": "Displays the level-1 heading in h1#ny-title with empty subtitle and countLabel.",
         "fixtureProps": {
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "",
+            "title": "Open Reports",
             "subtitle": "",
             "countLabel": ""
           }
         }
       },
       {
-        "name": "error",
-        "notApplicable": "The component makes no request and performs no validation, so it has no error state; missing values are handled by the owning page."
+        "name": "loading",
+        "notApplicable": "PageHeading is a stateless presentational component receiving local string props without async fetching."
       },
       {
-        "name": "populated",
-        "when": "The owning page passes non-empty title, subtitle, and countLabel strings.",
-        "shows": "The title appears as the heading, the subtitle appears as summary text below it, and the count label appears as readable pill text.",
-        "fixtureProps": {
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Needs you",
-            "subtitle": "Items waiting for your review",
-            "countLabel": "3 waiting"
-          }
-        }
+        "name": "error",
+        "notApplicable": "PageHeading renders local heading props only and has no error state or failed request handling."
       },
       {
         "name": "disabled",
-        "notApplicable": "The component contains no controls or actions, so there is nothing to disable."
+        "notApplicable": "PageHeading contains no interactive controls that can be disabled."
       },
       {
         "name": "offline",
-        "notApplicable": "The component uses local props only with no network dependency, so offline behaviour is owned by the surrounding page."
+        "notApplicable": "PageHeading has no network requests or offline-specific behaviour."
       },
       {
         "name": "pending approval",
-        "notApplicable": "The component performs no approval workflow and contains no approval action, so pending approval does not apply."
+        "notApplicable": "PageHeading has no approval workflow or pending-approval state."
       }
     ],
     "issues": []
