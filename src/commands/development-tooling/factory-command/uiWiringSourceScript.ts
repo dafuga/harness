@@ -15,6 +15,7 @@ import {
 	validateInteractiveStatements,
 	type InteractiveScriptInfo
 } from './uiInteractiveScriptRules';
+import { handleShellEscapeStatement } from './uiWiringShellEscape';
 import {
 	matchCompanionCssImport,
 	matchShellAppStateImport,
@@ -114,7 +115,7 @@ function handleShellStatement(
 	s: ts.Statement,
 	state: Pick<
 		DeclaredScriptInfo,
-		'localStates' | 'props' | 'shellNavConsts' | 'shellHelpers' | 'shellDerivedNames' | 'shellPathnameUsed'
+		'localStates' | 'props' | 'interactiveInfo' | 'shellNavConsts' | 'shellHelpers' | 'shellDerivedNames' | 'shellPathnameUsed'
 	>,
 	onErr: (node: ts.Node, message: string) => void
 ): boolean {
@@ -142,6 +143,7 @@ function handleShellStatement(
 		if (derivedRes.readsPathname) state.shellPathnameUsed = true;
 		return true;
 	}
+	if (handleShellEscapeStatement(s, state, onErr)) return true;
 	return false;
 }
 
