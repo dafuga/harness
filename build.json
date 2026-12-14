@@ -1,0 +1,22 @@
+{
+  "item": "xbkx9k",
+  "branch": "build/xbkx9k",
+  "requestedBranch": "build/xbkx9k",
+  "name": "HubTasksPage",
+  "file": "build.json",
+  "status": "initial",
+  "mock": false,
+  "from": "b880cd8af3739579521d007420d19b12399460f4",
+  "target": "page",
+  "mode": "create",
+  "parts": [
+    "HubTasksPage",
+    "TaskCard",
+    "PageHeading"
+  ],
+  "concurrency": 1,
+  "resumable": true,
+  "planPath": "output/build-plans/HubTasksPage/run-1/plan.json",
+  "planCommit": "b880cd8af3739579521d007420d19b12399460f4",
+  "planSha256": "af5d8dfd143e30d684229ba086d5f76d4c6829e2eed699cae7205e3779568a69"
+}
