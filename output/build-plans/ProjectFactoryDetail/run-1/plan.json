@@ -4316,7 +4316,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the route projectId and partId",
-        "shows": "BuildFactory title + plainSummary (>=16px gap to own flow preview; null -> no box), status pill once (built=green), neutral Steps/Mock copy, join(\", \"), Consumers \"Name — kind\" (link only with id), stacked steps <=900px",
+        "shows": "Capitalized \"Built\" pill once (green), own preview omitted when null, no empty cells (\"Not recorded\"), \"Passed\" once + timeLabel, neutral Steps/Mock copy, left edge x=52",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": {
@@ -4362,36 +4362,46 @@
               },
               "steps": [
                 {
-                  "id": "step-validate-request",
-                  "name": "Validate request",
-                  "summary": "Checks build inputs before work starts",
-                  "kind": "validate",
+                  "id": "verify-plan",
+                  "name": "Verify plan",
+                  "status": "passed",
                   "inputs": [
-                    "item",
-                    "kind"
+                    "projectId",
+                    "approvedPlan",
+                    "designSpec"
                   ],
                   "outputs": [
-                    "validated-request"
+                    "verifiedWiring",
+                    "slotMap"
                   ],
-                  "apiRequest": "local validation only",
-                  "placement": "Build pipeline start",
-                  "mockMode": "mock"
+                  "apiRequest": "GET /api/projects/:projectId/parts/:partId",
+                  "placement": "Build preflight"
                 },
                 {
-                  "id": "step-generate-part",
-                  "name": "Generate part",
-                  "summary": "Creates the part code from wave contracts",
-                  "kind": "generate",
+                  "id": "code-part",
+                  "name": "Code part",
+                  "status": "passed",
                   "inputs": [
-                    "wave-contracts",
-                    "coder"
+                    "verifiedWiring",
+                    "slotMap"
                   ],
                   "outputs": [
-                    "generated-part"
+                    "builtComponent",
+                    "verificationReceipt"
                   ],
-                  "apiRequest": "POST /api/projects/example-project/build",
-                  "placement": "Build pipeline wave",
-                  "mockMode": "live"
+                  "apiRequest": null,
+                  "placement": "packages/reports/src/built"
+                },
+                {
+                  "id": "test-states",
+                  "name": "Test states",
+                  "status": "passed",
+                  "inputs": [
+                    "builtComponent"
+                  ],
+                  "outputs": [],
+                  "apiRequest": null,
+                  "placement": null
                 }
               ],
               "consumers": [
@@ -4420,6 +4430,10 @@
                 "viewport": "sheet",
                 "thumbUrl": "/part-previews/sample-factory-thumb.webp",
                 "fullUrl": "/part-previews/sample-factory-full.webp"
+              },
+              "latestRun": {
+                "status": "passed",
+                "ranAt": "2026-12-13T18:42:00.000Z"
               }
             },
             "projectId": "example-project"
@@ -4487,15 +4501,56 @@
           {
             "selector": "main .ex-plain-summary",
             "kind": "body",
-            "label": "Plain summary (>=16px gap to preview; status pill once, built=green)",
+            "label": "Plain summary (>=16px gap to preview; capitalized \"Built\"=green)",
             "source": "part.plainSummary"
+          },
+          {
+            "selector": "main .ex-status-pill, main header .pill",
+            "kind": "badge",
+            "label": "Status capitalized (\"Built\"=green), shown once",
+            "source": "part.status",
+            "formatter": "capitalize",
+            "optional": true
           },
           {
             "selector": "main .ex-factory-preview",
             "kind": "preview",
-            "label": "Own factory flow preview only; if null render no box & no No screenshot yet",
+            "label": "Own flow preview only; omit block when null (no No screenshot yet)",
             "source": "part.preview.thumbUrl",
             "optional": true
+          },
+          {
+            "selector": "section[aria-labelledby=\"steps-h\"] tbody",
+            "kind": "body",
+            "label": "Steps table: no empty cells (missing value shows \"Not recorded\")",
+            "source": "part.steps",
+            "optional": true,
+            "emptyText": "Not recorded"
+          },
+          {
+            "selector": "section[aria-labelledby=\"run-h\"]",
+            "kind": "meta",
+            "label": "Latest run: \"Passed\" once plus timeLabel",
+            "source": "part.latestRun",
+            "optional": true
+          },
+          {
+            "selector": "section[aria-labelledby=\"steps-h\"] p.sub",
+            "kind": "body",
+            "label": "Steps intro (neutral, never task-specific)",
+            "source": "fixed:What runs, in order."
+          },
+          {
+            "selector": "section[aria-labelledby=\"mock-h\"] p.sub",
+            "kind": "body",
+            "label": "Mock mode intro (neutral, never task-specific)",
+            "source": "fixed:How this factory behaves with sample data."
+          },
+          {
+            "selector": "section[aria-labelledby=\"mock-h\"] p.body",
+            "kind": "body",
+            "label": "Mock mode body (neutral, never task-specific)",
+            "source": "fixed:In mock mode the same steps run on sample data, so the result can be checked without live data."
           }
         ]
       }
