@@ -115,11 +115,24 @@ function isBundleJsonParseFailure(issues: readonly string[]): boolean {
 	);
 }
 
+const MAX_PROGRESS_ATTEMPTS = 6;
+
+function normalizeIssueForProgress(issue: string): string {
+	return issue.replace(/\bLine \d+:\s*/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function fixedAllReportedFaults(previous: readonly string[], current: readonly string[]): boolean {
+	if (!previous.length || !current.length) return false;
+	const prevSet = new Set(previous.map(normalizeIssueForProgress));
+	return current.every((issue) => !prevSet.has(normalizeIssueForProgress(issue)));
+}
+
 /** Retry only code synthesis and its pure validation. Never repeat a host action or a write. */
 export async function repairUiCode<T>(
 	base: string,
 	generate: (prompt: string, attempt: number) => Promise<{ output: T; issues: string[] }>,
-	repairs = 2
+	repairs = 2,
+	maxTotalAttempts = MAX_PROGRESS_ATTEMPTS
 ) {
 	const repairAttempts: RepairAttemptRecord[] = [];
 	const allEverBroken = new Set<string>();
@@ -135,15 +148,19 @@ export async function repairUiCode<T>(
 	};
 	let result = await runWithParseRepair(base, 0);
 	let best = result;
+	let fixedAllPrevious = false;
+	const maxAttempts = repairs > 0 ? Math.max(repairs + 1, maxTotalAttempts) : 1;
 	for (const issue of result.issues) allEverBroken.add(issue);
 	repairAttempts.push({
 		attempt: 0,
 		status: result.issues.length ? 'failed' : 'passed',
 		...(result.issues.length ? { error: 'UI wiring failed: ' + result.issues.slice(0, 4).join(' / ') } : {})
 	});
-	for (let attempt = 1; result.issues.length && attempt <= repairs; attempt++) {
-		const errors = best.issues.slice(0, 20).map((issue) => issue.slice(0, 700));
-		const currentSet = new Set(best.issues);
+	for (let attempt = 1; result.issues.length && attempt < maxAttempts; attempt++) {
+		if (attempt > repairs && !fixedAllPrevious) break;
+		const reportedIssues = best.issues;
+		const errors = reportedIssues.slice(0, 20).map((issue) => issue.slice(0, 700));
+		const currentSet = new Set(reportedIssues);
 		const alreadyFixed = [...allEverBroken]
 			.filter((issue) => !currentSet.has(issue))
 			.slice(0, 15)
@@ -176,7 +193,8 @@ export async function repairUiCode<T>(
 			attempt
 		);
 		for (const issue of result.issues) allEverBroken.add(issue);
-		if (result.issues.length < best.issues.length) best = result;
+		fixedAllPrevious = fixedAllReportedFaults(reportedIssues, result.issues);
+		if (result.issues.length < best.issues.length || fixedAllPrevious) best = result;
 		repairAttempts.push({
 			attempt,
 			status: result.issues.length ? 'failed' : 'passed',
