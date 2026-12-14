@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/DraftEditor.svelte",
       "componentName": "DraftEditor",
-      "content": "DraftEditor\ndraft -> ui-local.edit-draft-data\nunsavedChanges -> ui-local.unsaved-changes\nconflictError -> ui-local.conflict-error\npreservedText -> ui-local.preserved-text\nnewRecipients -> ui-local.new-recipients\nloading -> ui-local.editor-status\nloadError -> ui-local.editor-status\nsaveDraft -> ui-local.edit-draft\nsendDraft -> ui-local.send-draft\nshowLatestText -> ui-local.show-latest\nkeepMyText -> ui-local.keep-my-text\ncancelEdit -> ui-local.cancel-edit\nclose -> ui-local.close-editor\nStates: populated, slackChannel, unsavedChanges, changedRecipient, saving, sending, sendFailed, unconfirmed, recipientMissing, connectorMissing, longText, changedElsewhere, escapeCloses, empty, loading, error, disabled, offline, pending approval",
+      "content": "DraftEditor\ndraft -> ui-local.edit-draft-data\nunsavedChanges -> ui-local.unsaved-changes\nconflictError -> ui-local.conflict-error\npreservedText -> ui-local.preserved-text\nnewRecipients -> ui-local.new-recipients\nloading -> ui-local.editor-status\nloadError -> ui-local.editor-status\nsaveDraft -> ui-local.edit-draft\nsendDraft -> ui-local.send-draft\nshowLatestText -> ui-local.show-latest\nkeepMyText -> ui-local.keep-my-text\ntoggleCcBcc -> ui-local.toggle-cc-bcc\nkeepEditing -> ui-local.keep-editing\ncancelEdit -> ui-local.cancel-edit\nclose -> ui-local.close-editor\nStates: populated, slackChannel, unsavedChanges, confirmDiscard, changedRecipient, saving, sending, sendFailed, unconfirmed, recipientMissing, connectorMissing, longText, changedElsewhere, escapeCloses, empty, loading, error, disabled, offline, pending approval",
       "id": "DraftEditor",
       "sharedDependencies": []
     }
@@ -200,6 +200,34 @@
       },
       {
         "kind": "action",
+        "selector": "button.ed-add-cc",
+        "label": "Reveal Cc and Bcc fields",
+        "component": "packages/reports/src/built/components/DraftEditor.svelte",
+        "prop": "toggleCcBcc",
+        "factory": "ui-local",
+        "step": "toggle-cc-bcc",
+        "port": "toggleCcBcc",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/toggle-cc-bcc/toggle-cc-bcc.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.ed-btn--keep-editing",
+        "label": "Keep editing unsaved draft",
+        "component": "packages/reports/src/built/components/DraftEditor.svelte",
+        "prop": "keepEditing",
+        "factory": "ui-local",
+        "step": "keep-editing",
+        "port": "keepEditing",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/keep-editing/keep-editing.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
         "selector": "button.ed-btn--cancel",
         "label": "Cancel editing",
         "component": "packages/reports/src/built/components/DraftEditor.svelte",
@@ -235,6 +263,8 @@
           "sendDraft -> ui-local.send-draft",
           "showLatestText -> ui-local.show-latest",
           "keepMyText -> ui-local.keep-my-text",
+          "toggleCcBcc -> ui-local.toggle-cc-bcc",
+          "keepEditing -> ui-local.keep-editing",
           "cancelEdit -> ui-local.cancel-edit",
           "close -> ui-local.close-editor"
         ],
@@ -1170,8 +1200,8 @@
     "states": [
       {
         "name": "populated",
-        "when": "Gmail draft open with To, Cc, Subject, Message, Save / Send / Cancel",
-        "shows": "Modal sheet on desktop/tablet, full screen on phone (390px); 44px Save, Send, Cancel buttons",
+        "when": "Gmail draft open with To, Cc, Bcc, Subject, In reply to link, Message, Save / Send / Cancel",
+        "shows": "Shows To, Cc, Bcc (always visible when present; otherwise \"Add Cc/Bcc\"), \"In reply to <subject>\" link, Message, 44px Save/Send/Cancel; full screen on phone",
         "fixtureProps": {
           "packages/reports/src/built/components/DraftEditor.svelte": {
             "draft": {
@@ -1188,6 +1218,9 @@
                 ],
                 "cc": [
                   "jordan@example.com"
+                ],
+                "bcc": [
+                  "ops-log@example.com"
                 ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
@@ -1210,8 +1243,8 @@
       },
       {
         "name": "slackChannel",
-        "when": "Non-gmail draft (Slack) hides Cc and Subject per outgoingDraftInput.ts",
-        "shows": "Shows Channel/Recipient and Message only (no Cc/Subject); Save / Send / Cancel active",
+        "when": "Non-gmail draft (Slack) hides Cc, Bcc, and Subject per outgoingDraftInput.ts",
+        "shows": "Shows Channel/Recipient and Message only (no Cc/Bcc/Subject); Save / Send / Cancel active",
         "fixtureProps": {
           "packages/reports/src/built/components/DraftEditor.svelte": {
             "draft": {
@@ -1227,6 +1260,7 @@
                   "#release-ops"
                 ],
                 "cc": [],
+                "bcc": [],
                 "body": "Smoke checks are green across all pins."
               }
             },
@@ -1260,6 +1294,9 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1280,9 +1317,9 @@
         }
       },
       {
-        "name": "changedRecipient",
-        "when": "To/Cc include a recipient not in the original conversation",
-        "shows": "Quiet line \"New recipient: new-person@example.com\" directly above Send",
+        "name": "confirmDiscard",
+        "when": "User taps Cancel or Close while unsavedChanges is true",
+        "shows": "Prompts \"Keep editing\" / \"Discard changes\" while keeping \"Save and send\" visible in sticky footer",
         "fixtureProps": {
           "packages/reports/src/built/components/DraftEditor.svelte": {
             "draft": {
@@ -1300,6 +1337,55 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
+                "subject": "Re: Q4 launch checklist",
+                "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
+                "thread": {
+                  "label": "Q4 launch checklist",
+                  "url": "/part-previews/sample-page-full.webp",
+                  "width": 584,
+                  "height": 428
+                }
+              }
+            },
+            "unsavedChanges": true,
+            "conflictError": null,
+            "preservedText": null,
+            "newRecipients": [],
+            "loading": false,
+            "loadError": null
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button.ed-btn--cancel"
+            }
+          ]
+        }
+      },
+      {
+        "name": "changedRecipient",
+        "when": "To/Cc include a recipient not in the original conversation (no Cc/Bcc yet)",
+        "shows": "Shows \"Add Cc/Bcc\" button and quiet line \"New recipient: new-person@example.com\" directly above Send",
+        "fixtureProps": {
+          "packages/reports/src/built/components/DraftEditor.svelte": {
+            "draft": {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "revision": 2,
+              "canSend": true,
+              "status": "draft",
+              "delivery": "idle",
+              "message": {
+                "channel": "gmail",
+                "account": "sam@example.com",
+                "to": [
+                  "alex@example.com"
+                ],
+                "cc": [],
+                "bcc": [],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1342,6 +1428,9 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1381,6 +1470,9 @@
                 ],
                 "cc": [
                   "jordan@example.com"
+                ],
+                "bcc": [
+                  "ops-log@example.com"
                 ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
@@ -1422,6 +1514,9 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1461,6 +1556,9 @@
                   "@taylor_example"
                 ],
                 "cc": [],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1498,6 +1596,9 @@
                 "to": [],
                 "cc": [
                   "jordan@example.com"
+                ],
+                "bcc": [
+                  "ops-log@example.com"
                 ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
@@ -1539,6 +1640,9 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1561,7 +1665,7 @@
       {
         "name": "longText",
         "when": "Long multi-paragraph reply open in full editor/reader view",
-        "shows": "Full text readable and editable with Send available once reviewed",
+        "shows": "Message box grows with the text so all paragraphs are visible; dialog scrolls while sticky footer buttons stay visible",
         "fixtureProps": {
           "packages/reports/src/built/components/DraftEditor.svelte": {
             "draft": {
@@ -1576,9 +1680,8 @@
                 "to": [
                   "alex@example.com"
                 ],
-                "cc": [
-                  "jordan@example.com"
-                ],
+                "cc": [],
+                "bcc": [],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nHere is the full summary of the device-connection migration:\n1) One operation per read.\n2) Numeric revision conflict protection.\n3) Full desktop/tablet/phone checks.",
                 "thread": {
@@ -1619,6 +1722,9 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1658,6 +1764,9 @@
                 ],
                 "cc": [
                   "jordan@example.com"
+                ],
+                "bcc": [
+                  "ops-log@example.com"
                 ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
@@ -1729,6 +1838,9 @@
                 "cc": [
                   "jordan@example.com"
                 ],
+                "bcc": [
+                  "ops-log@example.com"
+                ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
                 "thread": {
@@ -1768,6 +1880,9 @@
                 ],
                 "cc": [
                   "jordan@example.com"
+                ],
+                "bcc": [
+                  "ops-log@example.com"
                 ],
                 "subject": "Re: Q4 launch checklist",
                 "body": "Hi Alex,\nThursday 09:00 Lisbon works on our side. Ready to proceed with the DNS cutover.",
