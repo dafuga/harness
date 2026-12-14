@@ -1,0 +1,7 @@
+{
+  "factory": "ReadProjectApps",
+  "group": "hub-operations",
+  "plainSummary": "Lists apps in your project with their preview pictures.",
+  "contractSha256": "4a6c536f268d386b93d005a3f7942ed4a60b608ae7af7782e0434a9e153c3cdf",
+  "model": "muse-ember-1.1"
+}

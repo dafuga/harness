@@ -1,0 +1,7 @@
+{
+  "factory": "ReadQuota",
+  "group": "hub-operations",
+  "plainSummary": "Shows your usage limit and how much you have used.",
+  "contractSha256": "38280f8a4b00394b3ce26edd5aa7e4f7bdec8630cad2b21efbab096e7d4e60f0",
+  "model": "muse-ember-1.1"
+}

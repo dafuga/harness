@@ -1,0 +1,7 @@
+{
+  "factory": "UIPlanFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Turns an approved page design into a build plan.",
+  "contractSha256": "06c45f97e0fde551d5852be20b5adea9aa14788acdaa2239ea6e9bb641c7baf7",
+  "model": "muse-ember-1.1"
+}

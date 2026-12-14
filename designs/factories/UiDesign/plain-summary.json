@@ -1,0 +1,7 @@
+{
+  "factory": "UiDesign",
+  "group": "build-pipeline",
+  "plainSummary": "Draws a page design from a short request for approval.",
+  "contractSha256": "88387dd358c89eebd9b6cef7785e08a7bcc6e81153d663652e3b40219686f2a0",
+  "model": "muse-ember-1.1"
+}

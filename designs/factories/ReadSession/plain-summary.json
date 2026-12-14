@@ -1,0 +1,7 @@
+{
+  "factory": "ReadSession",
+  "group": "hub-operations",
+  "plainSummary": "Shows whether you are signed in right now.",
+  "contractSha256": "5b874a3fd0e5ae709f2555bc645e22af7a2168be177ca7cda9a2a59ffec58b54",
+  "model": "muse-ember-1.1"
+}

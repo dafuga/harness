@@ -1,0 +1,7 @@
+{
+  "factory": "SubmitAnswer",
+  "group": "hub-operations",
+  "plainSummary": "Sends your answer to an open question.",
+  "contractSha256": "5d5eea9f99178c3593a662e0ec88af895ba55e4a0901d2aa2211fd8abeaac27c",
+  "model": "muse-ember-1.1"
+}

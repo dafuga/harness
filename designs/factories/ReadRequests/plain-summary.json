@@ -1,0 +1,7 @@
+{
+  "factory": "ReadRequests",
+  "group": "hub-operations",
+  "plainSummary": "Shows recent requests made for you, without private details.",
+  "contractSha256": "013989895a0bfa3f8302ba56c2b8c0ad4fb2e13d90def3d2a62ddc98676cbf1c",
+  "model": "muse-ember-1.1"
+}

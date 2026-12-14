@@ -1,0 +1,7 @@
+{
+  "factory": "UIBuildFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Builds an approved page and checks each part as it goes.",
+  "contractSha256": "3f09f83f6f7c6a86a15dd9874899b01faf38cbb4b2fc1afcb7c6a08e8e36659b",
+  "model": "muse-ember-1.1"
+}

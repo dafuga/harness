@@ -1,0 +1,7 @@
+{
+  "factory": "ReadPartsOverview",
+  "group": "hub-operations",
+  "plainSummary": "Shows how many pages and parts your project has.",
+  "contractSha256": "fd84777ca8ba93700eb285c212e809d6c3c7e2290b67413e5ec1dea4b6b6a67c",
+  "model": "muse-ember-1.1"
+}

@@ -1,0 +1,7 @@
+{
+  "factory": "ReadAgents",
+  "group": "hub-operations",
+  "plainSummary": "Shows your agents and what they are working on.",
+  "contractSha256": "a53ed3b65dbdc4a6597545490a44ae19f43b7b52cc01f0ed23442179d411d806",
+  "model": "muse-ember-1.1"
+}

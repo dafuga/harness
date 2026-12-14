@@ -1,0 +1,7 @@
+{
+  "factory": "OpenAgentChat",
+  "group": "hub-operations",
+  "plainSummary": "Sends a message to the agent helping you now.",
+  "contractSha256": "2089168d312ec5fd8aa92cbe2aca63930c355036a45fd098e69075b82daed9cd",
+  "model": "muse-ember-1.1"
+}

@@ -1,0 +1,7 @@
+{
+  "factory": "SyncHubTables",
+  "group": "hub-operations",
+  "plainSummary": "Refreshes your hub information so it stays current.",
+  "contractSha256": "34dd2dca6a32dc6489bd138b393575061e06e6b4c7335999414bb7d6a60fb825",
+  "model": "muse-ember-1.1"
+}

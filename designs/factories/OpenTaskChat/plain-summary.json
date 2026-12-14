@@ -1,0 +1,7 @@
+{
+  "factory": "OpenTaskChat",
+  "group": "hub-operations",
+  "plainSummary": "Sends a message to the agent assigned to your task.",
+  "contractSha256": "a8235b9cf9eb167ca75f9bb5e948d0a0d09860e24b5f4a5b9270c8206614d47a",
+  "model": "muse-ember-1.1"
+}

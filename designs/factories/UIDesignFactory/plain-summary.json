@@ -1,0 +1,7 @@
+{
+  "factory": "UIDesignFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Draws an approved page design for your review.",
+  "contractSha256": "56c28f946a72cc66f1122d69e00b2f6e515d4472f3d5b75e8dad5a8794544aad",
+  "model": "muse-ember-1.1"
+}

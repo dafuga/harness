@@ -1,0 +1,7 @@
+{
+  "factory": "ReadTaskDetail",
+  "group": "hub-operations",
+  "plainSummary": "Shows one task and its most recent update.",
+  "contractSha256": "520bab880fa66154da38d27acb8d92797d528a5aa05f704473bcf186811b922c",
+  "model": "muse-ember-1.1"
+}

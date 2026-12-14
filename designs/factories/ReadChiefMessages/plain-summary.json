@@ -1,0 +1,7 @@
+{
+  "factory": "ReadChiefMessages",
+  "group": "hub-operations",
+  "plainSummary": "Shows your conversation with your Chief of Staff.",
+  "contractSha256": "6f27405f02d9dc33336be3355b67deb1a91b04ea0bc7693cec1d92aa6a4412e8",
+  "model": "muse-ember-1.1"
+}

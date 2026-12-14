@@ -1,0 +1,7 @@
+{
+  "factory": "ReadRegistry",
+  "group": "hub-operations",
+  "plainSummary": "Shows the list of parts available in your project.",
+  "contractSha256": "b3b2a67880e3b1966d78402cb0c40849ef5edc77666c6ef5a1e29fe6ff97b175",
+  "model": "muse-ember-1.1"
+}

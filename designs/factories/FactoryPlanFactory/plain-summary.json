@@ -1,0 +1,7 @@
+{
+  "factory": "FactoryPlanFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Turns an approved design into a step-by-step build plan.",
+  "contractSha256": "e815ae22d122cdc53dfb304120011f13625bdde4eb56c809134aeae861a3c0ed",
+  "model": "muse-ember-1.1"
+}

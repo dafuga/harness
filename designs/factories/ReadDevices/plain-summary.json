@@ -1,0 +1,7 @@
+{
+  "factory": "ReadDevices",
+  "group": "hub-operations",
+  "plainSummary": "Lists the devices signed in to your account.",
+  "contractSha256": "d49a5e806cde04174da66812e697abd628f115f17c1a735665a248d7dc96c575",
+  "model": "muse-ember-1.1"
+}

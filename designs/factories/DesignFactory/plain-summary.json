@@ -1,0 +1,7 @@
+{
+  "factory": "DesignFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Turns a short brief into a design for your review.",
+  "contractSha256": "0c34d7f88af42f9f6d6970823ea88a73b88af14a6b97995b59ad238dbb41876a",
+  "model": "muse-ember-1.1"
+}

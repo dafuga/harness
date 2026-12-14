@@ -1,0 +1,7 @@
+{
+  "factory": "ReadPartDetail",
+  "group": "hub-operations",
+  "plainSummary": "Shows the details of one part of your project.",
+  "contractSha256": "fcb2e29a00a114fbc6edb13d0e2aadca290fd10003dc6131fd79c281efe65c8e",
+  "model": "muse-ember-1.1"
+}

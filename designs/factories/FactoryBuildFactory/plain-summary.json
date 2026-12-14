@@ -1,0 +1,7 @@
+{
+  "factory": "FactoryBuildFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Builds a planned design part by part for your review.",
+  "contractSha256": "380ea0b247d27125377368747c5acd72765bbdbc8997458d28c758430f0f01df",
+  "model": "muse-ember-1.1"
+}

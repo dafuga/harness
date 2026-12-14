@@ -1,0 +1,7 @@
+{
+  "factory": "ReadOverviewStatus",
+  "group": "hub-operations",
+  "plainSummary": "Shows counts and the last update time for your overview.",
+  "contractSha256": "9c0076654b4c637860858dff737636333f87aa24386907c56681219678982961",
+  "model": "muse-ember-1.1"
+}

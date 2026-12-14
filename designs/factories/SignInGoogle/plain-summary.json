@@ -1,0 +1,7 @@
+{
+  "factory": "SignInGoogle",
+  "group": "hub-operations",
+  "plainSummary": "Signs you in with your Google account.",
+  "contractSha256": "8cedc7c34bbb658c92efc304ea6cb13e7c1426dab3d272e55dea5531f492bd35",
+  "model": "muse-ember-1.1"
+}

@@ -1,0 +1,7 @@
+{
+  "factory": "SubmitFeedback",
+  "group": "hub-operations",
+  "plainSummary": "Sends your feedback and picture to the team.",
+  "contractSha256": "3cc9fe23d2cf2a686ab9056eb1eb995ca4a35d7511a4b90c992b33f2ad41f917",
+  "model": "muse-ember-1.1"
+}

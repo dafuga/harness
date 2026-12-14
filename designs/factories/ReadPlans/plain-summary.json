@@ -1,0 +1,7 @@
+{
+  "factory": "ReadPlans",
+  "group": "hub-operations",
+  "plainSummary": "Lists your plans and how far each one has got.",
+  "contractSha256": "402c5deff177cf666283064c8957cfb0641c2d57324d8f1a67762534a1b8a3c8",
+  "model": "muse-ember-1.1"
+}

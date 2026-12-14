@@ -1,0 +1,7 @@
+{
+  "factory": "SignOut",
+  "group": "hub-operations",
+  "plainSummary": "Signs you out of your account.",
+  "contractSha256": "eca2287a5bd9c8595db00a0ce646a62aaee755509577e79e19f38b8d25570452",
+  "model": "muse-ember-1.1"
+}

@@ -1,0 +1,7 @@
+{
+  "factory": "ReadTasks",
+  "group": "hub-operations",
+  "plainSummary": "Lists your tasks, most recently updated first.",
+  "contractSha256": "9cd8e1902cda879bfbdfe134e816d4afe10ccab45980867517af79a68dcc3ad0",
+  "model": "muse-ember-1.1"
+}

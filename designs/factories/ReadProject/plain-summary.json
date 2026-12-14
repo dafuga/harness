@@ -1,0 +1,7 @@
+{
+  "factory": "ReadProject",
+  "group": "hub-operations",
+  "plainSummary": "Shows details for one of your projects.",
+  "contractSha256": "fecc8e89723713de0f0582dea1badaa984dafc825e8fcf7ce340879496c4a7ff",
+  "model": "muse-ember-1.1"
+}

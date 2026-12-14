@@ -1,0 +1,7 @@
+{
+  "factory": "ReadComputers",
+  "group": "hub-operations",
+  "plainSummary": "Lists the computers linked to your account.",
+  "contractSha256": "0fa0592561b579e821325a8f6534972f85f67c626fd14735dc99431f89bbf8c2",
+  "model": "muse-ember-1.1"
+}

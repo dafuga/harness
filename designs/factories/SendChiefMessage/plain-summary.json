@@ -1,0 +1,7 @@
+{
+  "factory": "SendChiefMessage",
+  "group": "hub-operations",
+  "plainSummary": "Sends a message to your Chief of Staff.",
+  "contractSha256": "31eadfdcb8c9fd9dcb5cae4a4167d999d33946b2113dfcb5701b5e7cdd3824d9",
+  "model": "muse-ember-1.1"
+}

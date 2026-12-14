@@ -1,0 +1,7 @@
+{
+  "factory": "ReadReminders",
+  "group": "hub-operations",
+  "plainSummary": "Shows your upcoming reminders and when they will fire.",
+  "contractSha256": "9549d8d3a1c08e80ac2b4fa55c2514b8de067d9da40678deccb37f6497c4f80a",
+  "model": "muse-ember-1.1"
+}

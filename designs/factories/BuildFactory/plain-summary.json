@@ -1,0 +1,7 @@
+{
+  "factory": "BuildFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Builds an approved page or feature step by step.",
+  "contractSha256": "ef7d1ce4d275d66b2ba55c222a6aa76fa87c26a70fcb60551ead97155374709d",
+  "model": "muse-ember-1.1"
+}

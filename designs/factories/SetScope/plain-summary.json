@@ -1,0 +1,7 @@
+{
+  "factory": "SetScope",
+  "group": "hub-operations",
+  "plainSummary": "Chooses whether you see work, personal, or both items.",
+  "contractSha256": "40a9cf00c4225b3f87a0e8cfb93452c0fddf83bbaec858cdd9670b94d1a7a941",
+  "model": "muse-ember-1.1"
+}

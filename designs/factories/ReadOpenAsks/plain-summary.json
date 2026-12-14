@@ -1,0 +1,7 @@
+{
+  "factory": "ReadOpenAsks",
+  "group": "hub-operations",
+  "plainSummary": "Lists questions waiting for your answer, oldest first.",
+  "contractSha256": "d614a9fcc110425e614ca364bec4bbd36032f984dad74e324153a2eb7912cafe",
+  "model": "muse-ember-1.1"
+}

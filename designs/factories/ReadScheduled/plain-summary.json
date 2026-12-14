@@ -1,0 +1,7 @@
+{
+  "factory": "ReadScheduled",
+  "group": "hub-operations",
+  "plainSummary": "Shows scheduled work and anything overdue.",
+  "contractSha256": "4d1e001ae45e7d3e3e74875a577a9d8d467ae319feb8f72caca17e31158b62a9",
+  "model": "muse-ember-1.1"
+}

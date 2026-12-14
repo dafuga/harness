@@ -1,11 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+export type ExplorerFactoryGroup = 'hub-operations' | 'build-pipeline';
+
 export interface ExplorerFactoryTile {
 	id: string;
 	name: string;
 	title: string;
 	kind: 'factory';
+	group: ExplorerFactoryGroup;
 	summary: string;
 	stepCount: number;
 	steps: Array<{ id: string; summary: string; inputs: string[]; outputs: string[] }>;
@@ -13,12 +16,14 @@ export interface ExplorerFactoryTile {
 
 export interface ExplorerFactoryExclusion {
 	name: string;
-	reason: 'legacy-page-shaped-factory' | 'cli-pipeline-meta-factory';
+	reason: 'legacy-page-shaped-factory';
 }
 
 export interface ExplorerFactoryCatalog {
 	totalScanned: number;
 	factories: ExplorerFactoryTile[];
+	hubOperations: ExplorerFactoryTile[];
+	buildPipeline: ExplorerFactoryTile[];
 	excluded: ExplorerFactoryExclusion[];
 }
 
@@ -78,14 +83,28 @@ export function sanitizeOneSentence(raw: string, fallbackTitle: string): string 
 	return first.length > 140 ? `${first.slice(0, 137).trimEnd()}...` : first;
 }
 
+const FORBIDDEN_JARGON_RE = /\b(?:descriptor|runtime|nonvisual|idempotent|D1|POST|GET|owner-scoped)\b/i;
+
+export function validatePlainSummary(text: string): string | null {
+	const trimmed = text.trim();
+	if (!trimmed) return 'empty plainSummary';
+	if (trimmed.length > 90) return `too long (${trimmed.length} > 90 chars)`;
+	if (trimmed.endsWith('...') || !trimmed.endsWith('.')) return 'must end with a period (never cut off)';
+	const jargon = FORBIDDEN_JARGON_RE.exec(trimmed);
+	if (jargon) return `contains developer jargon "${jargon[0]}"`;
+	if (SENSITIVE_OR_LOCAL_RE.test(trimmed)) return 'contains local path or secret';
+	return null;
+}
+
 export function buildRealOperationFactoryCatalog(repoRoot: string): ExplorerFactoryCatalog {
 	const designsDir = join(repoRoot, 'designs/factories');
 	const excluded: ExplorerFactoryExclusion[] = [];
-	const factories: ExplorerFactoryTile[] = [];
+	const hubOperations: ExplorerFactoryTile[] = [];
+	const buildPipeline: ExplorerFactoryTile[] = [];
 	let totalScanned = 0;
 
 	if (!existsSync(designsDir)) {
-		return { totalScanned, factories, excluded };
+		return { totalScanned, factories: [], hubOperations, buildPipeline, excluded };
 	}
 
 	for (const name of readdirSync(designsDir).sort()) {
@@ -97,17 +116,26 @@ export function buildRealOperationFactoryCatalog(repoRoot: string): ExplorerFact
 			excluded.push({ name, reason: 'legacy-page-shaped-factory' });
 			continue;
 		}
-		if (CLI_PIPELINE_META.has(name)) {
-			excluded.push({ name, reason: 'cli-pipeline-meta-factory' });
-			continue;
-		}
+		const group: ExplorerFactoryGroup = CLI_PIPELINE_META.has(name) ? 'build-pipeline' : 'hub-operations';
 
 		const spec = JSON.parse(readFileSync(specPath, 'utf8')) as {
+			plainSummary?: string;
 			summary?: string;
 			steps?: Array<{ id?: string; summary?: string; inputs?: string[]; outputs?: string[] }>;
 		};
+		const plainFile = join(designsDir, name, 'plain-summary.json');
+		let plainFromSibling: string | undefined;
+		if (existsSync(plainFile)) {
+			try {
+				plainFromSibling = (JSON.parse(readFileSync(plainFile, 'utf8')) as { plainSummary?: string }).plainSummary;
+			} catch {
+				// ignore malformed sibling
+			}
+		}
 		const title = toPlainWords(name);
-		const summary = sanitizeOneSentence(String(spec.summary ?? ''), title);
+		const candidatePlain = plainFromSibling ?? spec.plainSummary;
+		const plain = typeof candidatePlain === 'string' && !validatePlainSummary(candidatePlain) ? candidatePlain.trim() : null;
+		const summary = plain ?? sanitizeOneSentence(String(spec.summary ?? ''), title);
 		const steps = Array.isArray(spec.steps)
 			? spec.steps.map((s) => ({
 					id: String(s.id ?? ''),
@@ -117,16 +145,25 @@ export function buildRealOperationFactoryCatalog(repoRoot: string): ExplorerFact
 				}))
 			: [];
 
-		factories.push({
+		const tile: ExplorerFactoryTile = {
 			id: name,
 			name,
 			title,
 			kind: 'factory',
+			group,
 			summary,
 			stepCount: steps.length,
 			steps
-		});
+		};
+		if (group === 'build-pipeline') buildPipeline.push(tile);
+		else hubOperations.push(tile);
 	}
 
-	return { totalScanned, factories, excluded };
+	return {
+		totalScanned,
+		factories: [...hubOperations, ...buildPipeline],
+		hubOperations,
+		buildPipeline,
+		excluded
+	};
 }

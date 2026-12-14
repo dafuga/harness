@@ -1,0 +1,7 @@
+{
+  "factory": "ControlTask",
+  "group": "hub-operations",
+  "plainSummary": "Queues a change to who is working on your task.",
+  "contractSha256": "12ed48611798a45e0dd58e82dcd2111cc19ea90f033cc007779e45399e3b3c9f",
+  "model": "muse-ember-1.1"
+}

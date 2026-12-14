@@ -1,0 +1,7 @@
+{
+  "factory": "ListProjects",
+  "group": "hub-operations",
+  "plainSummary": "Lists the projects you can open.",
+  "contractSha256": "9f1844d072ac0552f0ca1d1d919f0eee600a01daaad46c03410b3a603a9359ad",
+  "model": "muse-ember-1.1"
+}

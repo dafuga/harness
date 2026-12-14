@@ -1,0 +1,7 @@
+{
+  "factory": "TestFactory",
+  "group": "build-pipeline",
+  "plainSummary": "Checks a finished piece works before it is shared.",
+  "contractSha256": "684dfd2df6314507d7457c212c4e74a2fd1c042ec9afa0c7320e39ca2c601453",
+  "model": "muse-ember-1.1"
+}
