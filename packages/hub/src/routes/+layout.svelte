@@ -70,15 +70,19 @@
 {#if isPreviewRoute}
 	{@render children()}
 {:else}
-	<HubShellHost pathname={page.url.pathname}
-		><HubPagesActivation
+	<HubShellHost pathname={page.url.pathname}>
+		<HubPagesActivation
 			pathname={page.url.pathname}
 			actorId={session.actor?.id ?? null}
 			deps={activationDeps}
-			{liveTick}>{@render children()}</HubPagesActivation
-		></HubShellHost
-	>
+			{liveTick}
+		>
+			{@render children()}
+		</HubPagesActivation>
+	</HubShellHost>
 	{#if session.actor && docked}
-		{#key session.actor.id}<HubAgentDock />{/key}
+		{#key session.actor.id}
+			<HubAgentDock />
+		{/key}
 	{/if}
 {/if}
