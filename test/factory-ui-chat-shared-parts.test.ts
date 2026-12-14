@@ -9,6 +9,7 @@ import {
 import {
 	formatRequiredFilesPrompt,
 	mergeUiBundleFiles,
+	resolveAcceptedCatalogFiles,
 	type AcceptedCatalogSeed
 } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
 import {
@@ -247,5 +248,44 @@ describe('chat shared building blocks check, locked seeds, and dependent card li
 			states: [{ name: 'icon', fixtureProps: { 'packages/reports/src/built/components/ActionButton.svelte': { label: '‹', ariaLabel: 'Back' } } }]
 		} as unknown as PlanShape;
 		expect(collectWiringConsistencyIssues(goodPlan)).toEqual([]);
+	});
+
+	it('locks companion .types.ts alongside accepted ActionButton.svelte in resolveAcceptedCatalogFiles', () => {
+		const fs = require('node:fs');
+		const os = require('node:os');
+		const path = require('node:path');
+		const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-lock-two-files-'));
+		const buildsDir = path.join(tmp, 'builds');
+		const runDir = path.join(buildsDir, '140700/ActionButton/resume-140720');
+		fs.mkdirSync(runDir, { recursive: true });
+		const abSvelte = `<script lang="ts">import type { ActionButtonProps } from './ActionButton.types'; let { label, variant, busyLabel, disabledReason, href, ariaLabel, onClick }: ActionButtonProps = $props();</script><button type="button" onclick={onClick}>{label}</button>`;
+		const abTypes = `export interface ActionButtonProps { label: unknown; variant: unknown; busyLabel: unknown; disabledReason: unknown; href: unknown; ariaLabel: unknown; onClick: () => void; }`;
+		fs.writeFileSync(
+			path.join(runDir, 'run-receipt.json'),
+			JSON.stringify({
+				steps: [{ name: 'code-part', outputs: { 'ui-part-code': JSON.stringify({ files: [{ path: ACTION_BTN_PATH, content: abSvelte }, { path: ACTION_BTN_PATH.replace('.svelte', '.types.ts'), content: abTypes }] }) } }]
+			})
+		);
+		const listPath = path.join(tmp, 'v13.txt');
+		fs.writeFileSync(listPath, 'ActionButton 140700/ActionButton/resume-140720 61a3a6dd91\n');
+		const prevList = process.env.HARNESS_ACCEPTED_LIST_PATH;
+		const prevBuilds = process.env.HARNESS_ACCEPTED_BUILDS_DIR;
+		process.env.HARNESS_ACCEPTED_LIST_PATH = listPath;
+		process.env.HARNESS_ACCEPTED_BUILDS_DIR = buildsDir;
+		try {
+			const props = ['label', 'variant', 'busyLabel', 'disabledReason', 'href', 'ariaLabel', 'onClick'];
+			const plan = {
+				target: 'InlineNotice',
+				bindings: props.map((prop) => ({ component: ACTION_BTN_PATH, kind: prop === 'onClick' ? 'action' : 'field', prop }))
+			};
+			const seeded = resolveAcceptedCatalogFiles(tmp, plan as never);
+			expect(seeded.get(ACTION_BTN_PATH)?.locked).toBe(true);
+			expect(seeded.get(ACTION_BTN_PATH.replace('.svelte', '.types.ts'))?.locked).toBe(true);
+			expect(seeded.get(ACTION_BTN_PATH.replace('.svelte', '.types.ts'))?.content).toBe(abTypes);
+		} finally {
+			if (prevList === undefined) delete process.env.HARNESS_ACCEPTED_LIST_PATH; else process.env.HARNESS_ACCEPTED_LIST_PATH = prevList;
+			if (prevBuilds === undefined) delete process.env.HARNESS_ACCEPTED_BUILDS_DIR; else process.env.HARNESS_ACCEPTED_BUILDS_DIR = prevBuilds;
+			fs.rmSync(tmp, { recursive: true, force: true });
+		}
 	});
 });

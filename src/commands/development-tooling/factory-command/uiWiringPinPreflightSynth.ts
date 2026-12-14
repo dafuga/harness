@@ -139,7 +139,14 @@ function buildBodyLines(params: {
 		if (fp !== firstArrayProp) bodyLines.push(renderRemainingField(fp, fixtureValuesFor(compPath, fp), usesTimeLabel));
 	}
 	bodyLines.push(...renderStandaloneRoutes(nonCrumbRoutes, firstArrayProp, plan.target === 'ProjectParts', projectIdExpr, itemIdSource));
-	bodyLines.push(...renderActionButtons([...collected.actionProps, ...collected.uiLocalActions], bindings, isPage ? undefined : firstObjProp));
+	const usesActionButton = childPaths.some((cp) => basename(cp, '.svelte') === 'ActionButton');
+	if (usesActionButton) {
+		for (const prop of new Set([...collected.actionProps, ...collected.uiLocalActions])) {
+			bodyLines.push(`<ActionButton label="${prop}" variant="secondary" busyLabel={null} disabledReason={null} href={null} ariaLabel={null} onClick={${prop}} />`);
+		}
+	} else {
+		bodyLines.push(...renderActionButtons([...collected.actionProps, ...collected.uiLocalActions], bindings, isPage ? undefined : firstObjProp));
+	}
 	if (plan.target === 'ProjectParts') bodyLines.push(...renderOverviewSections(nonCrumbRoutes));
 	if (isShell) bodyLines.push(`<main class="content" data-pathname={pathname}>{@render children?.()}</main>`);
 	return bodyLines;
@@ -160,7 +167,7 @@ function synthesizeComponentFile(
 	const usesTimeLabel = { value: false };
 	const fixtureValuesFor = (c: string, p: string) => applicableStates.map((s) => s.fixtureProps?.[c]?.[p]).filter((v) => v !== undefined);
 	const collected = collectBindingProps(compPath, bindings, fixtureValuesFor);
-	const childPaths = isPage ? allComponentPaths.filter((p) => p !== compPath) : [];
+	const childPaths = compPath === pagePath && !isShell ? allComponentPaths.filter((p) => p !== compPath) : [];
 	addFixtureProps(compPath, collected, applicableStates, fixtureValuesFor);
 	addChildActionProps(collected, childPaths, byComponent, isShell);
 	const imports = childPaths.map((cp) => `import ${basename(cp, '.svelte')} from '${relativeImport(compPath, cp)}';`);
