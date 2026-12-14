@@ -109,6 +109,7 @@ export interface FactoryBuiltStepResult {
 	failedLane?: FactoryJudgeLane;
 	workload: FactoryWorkloadEvidence;
 	modulePath: string;
+	codeSha256?: string;
 	judgeRowsPath: string;
 	/** samples.json: the input values the build model wrote per row, kept for review. */
 	samplesPath: string;

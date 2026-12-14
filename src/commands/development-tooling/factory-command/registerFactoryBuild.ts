@@ -11,6 +11,7 @@ import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
+import { syncFactoryRegistryFromReceipts } from './factoryRegistrySync';
 import { assembleTasksApi, isTasksApiFactory } from './tasksApiAssembly';
 import { assembleOperationApi, isOperationApiFactory } from './operationApiAssembly';
 
@@ -34,9 +35,24 @@ async function renderExistingBuild(name: string, out?: string) {
 	console.log(JSON.stringify(paths));
 }
 
-/** Registers `harness build factory <name>`. */
+/** Registers `harness build factory <name>` and `harness build sync-registry`. */
 export function registerFactoryBuild(build: Command): void {
 	configureFactoryBuild(build.command('factory <name>'));
+	build
+		.command('sync-registry')
+		.description('Refresh harness.build.registry.json and output/built-factories/status.json from build receipts.')
+		.option('--json', 'Print the sync summary as JSON.')
+		.action((options: { json?: boolean }) => {
+			const summary = syncFactoryRegistryFromReceipts(process.cwd());
+			if (options.json) {
+				console.log(JSON.stringify(summary, null, 2));
+				return;
+			}
+			console.log(`Built (${summary.built.length}): ${summary.built.join(', ')}`);
+			console.log(`Retired (${summary.retired.length}): ${summary.retired.join(', ')}`);
+			console.log(`Code only (${summary.codeOnly.length}): ${summary.codeOnly.map((c) => `${c.name} (${c.reason})`).join(', ')}`);
+			console.log(`No receipt (${summary.noReceipt.length}): ${summary.noReceipt.join(', ')}`);
+		});
 }
 
 function configureFactoryBuild(command: Command): void {

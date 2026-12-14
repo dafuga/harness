@@ -83,7 +83,7 @@ export interface FactoryPlanCoverage {
 export interface FactoryPlanRegistryEntry {
 	unitId: string;
 	unitKind: FactoryUnitKind;
-	status: 'planned' | 'built';
+	status: 'planned' | 'built' | 'retired';
 	firstWriter: string;
 	owners: string[];
 	reuseMark: FactoryReuseMark;
