@@ -56,12 +56,17 @@ export function extractPriorEyeReviewCoverage(receipts: readonly FactoryRunStepR
 	return { alreadyReviewed, priorShas };
 }
 
-function resolveArtifactPath(outDir: string, relPath: string): string {
-	const direct = resolve(outDir, relPath);
-	if (existsSync(direct)) return direct;
-	const underProof = resolve(outDir, 'proof-artifacts', relPath);
-	if (existsSync(underProof)) return underProof;
-	return direct;
+function resolveArtifactPath(outDir: string, relPath: string): { path: string; preferFull: boolean } {
+	const tryWithFull = (base: string) => {
+		const full = base.replace(/\.png$/i, '-full.png');
+		if (full !== base && existsSync(full)) return { path: full, preferFull: true };
+		return existsSync(base) ? { path: base, preferFull: false } : null;
+	};
+	return (
+		tryWithFull(resolve(outDir, relPath)) ??
+		tryWithFull(resolve(outDir, 'proof-artifacts', relPath)) ??
+		{ path: resolve(outDir, relPath), preferFull: false }
+	);
 }
 
 /** Plan sequential batches (<= 4 states each) of all captured states not yet reviewed, deduplicated by sha256. */
@@ -136,8 +141,8 @@ export function planStateJudgeBatches(opts: {
 					});
 					continue;
 				}
-				const filePath = resolveArtifactPath(opts.outDir, String(shot.path ?? ''));
-				const verified = readVerifiedImage(filePath, sha || undefined, {
+				const resolved = resolveArtifactPath(opts.outDir, String(shot.path ?? ''));
+				const verified = readVerifiedImage(resolved.path, resolved.preferFull ? undefined : sha || undefined, {
 					viewport,
 					kind: 'viewport',
 					part: group.ref.part,

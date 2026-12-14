@@ -8,6 +8,7 @@ import type {
 	StateJudgeModelCaller
 } from './factoryRunUiStateJudge.types';
 import {
+	classifyDuplicateAlias,
 	detectMissingStateSignalPlanFault,
 	isHostOwnedCloseOrExpectedReturn,
 	type PlanStateWithReach
@@ -168,6 +169,13 @@ export async function runPostTestFactoryStateJudge(opts: {
 		}
 		const blockingFailures = data.visualFailures.filter((f) => {
 			const lowerState = f.state.trim().toLowerCase();
+			const matchedAlias = batch.duplicateAliases.find(
+				(a) => a.state.toLowerCase() === lowerState && a.viewport.toLowerCase() === f.viewport.trim().toLowerCase()
+			);
+			if (matchedAlias && /pixel-identical|identical to|not differentiated/i.test(f.detail)) {
+				const cls = classifyDuplicateAlias(matchedAlias, planStates);
+				if (cls.kind === 'expected-same' || cls.kind === 'plan-fault') return false;
+			}
 			if (!nonBlockingStates.has(lowerState)) return true;
 			const entry = planStates?.find((s) => s.name?.toLowerCase() === lowerState);
 			// Host-owned close (a) or missing state-signal plan fault (b): do not block builder

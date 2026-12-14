@@ -94,15 +94,20 @@ export function isHostOwnedCloseOrExpectedReturn(
 	return undefined;
 }
 
-/** Classify a duplicate-screenshot alias or state into (a) expected-same, (b) plan-fault, or (c) builder-fault. */
+/** Classify a duplicate-screenshot alias or state into (a) expected-same, (b) plan-fault, or (c) builder-fault (order-independent). */
 export function classifyDuplicateAlias(
 	alias: StateJudgeDuplicateAlias,
 	states: readonly PlanStateWithReach[] | undefined
 ): StateParityClassification {
 	const entry = states?.find((s) => s.name === alias.state);
-	const expectedSame = isHostOwnedCloseOrExpectedReturn(entry, alias.identicalTo);
+	const peerStateName = alias.identicalTo.split('/')[1];
+	const peerEntry = peerStateName ? states?.find((s) => s.name === peerStateName) : undefined;
+	const expectedSame =
+		isHostOwnedCloseOrExpectedReturn(entry, alias.identicalTo) ??
+		isHostOwnedCloseOrExpectedReturn(peerEntry, `${alias.part}/${alias.state}/${alias.viewport}`);
 	if (expectedSame) return { kind: 'expected-same', reason: expectedSame };
-	const planFault = detectMissingStateSignalPlanFault(entry);
+	const planFault =
+		detectMissingStateSignalPlanFault(entry) ?? detectMissingStateSignalPlanFault(peerEntry);
 	if (planFault) return { kind: 'plan-fault', reason: planFault };
 	return {
 		kind: 'builder-fault',
