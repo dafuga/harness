@@ -151,6 +151,13 @@ public enum DecisionKeyRoute {
         withDecisionKey: @MainActor () async throws -> T,
         withSigningKey: @MainActor () async throws -> T
     ) async throws -> T {
+        @MainActor func proveAcceptance() async throws -> T {
+            let result = try await withDecisionKey()
+            // An unavailable private request can return false before checking the signature.
+            if (result as? Bool) != false { try confirm() }
+            return result
+        }
+
         if try isConfirmed() {
             do {
                 return try await withDecisionKey()
@@ -164,17 +171,13 @@ public enum DecisionKeyRoute {
             try await enrol()
         } catch BrokerError.http(409) {
             // A conflict alone cannot prove that the broker holds this particular key.
-            let result = try await withDecisionKey()
-            try confirm()
-            return result
+            return try await proveAcceptance()
         } catch let error as BrokerError where lacksEnrolment(error) {
             do {
                 return try await withSigningKey()
             } catch BrokerError.http(401) {
                 // This broker took the decision key at pairing and has no enrol route.
-                let result = try await withDecisionKey()
-                try confirm()
-                return result
+                return try await proveAcceptance()
             }
         }
         try confirm()

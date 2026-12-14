@@ -39,7 +39,7 @@
 				"name": "VaultDeviceRepository.constructor.devices",
 				"type": "readonly VaultDevice[]",
 				"required": true,
-				"description": "Enrolled phones with role and P-256 signing key."
+				"description": "Enrolled phones with roles, polling keys and optional distinct P-256 decision keys."
 			},
 			{
 				"name": "VaultDeviceRepository.constructor.origin",
@@ -51,18 +51,21 @@
 				"name": "VaultDeviceRepository.constructor.seal",
 				"type": "VaultSealAdapter",
 				"required": false,
-				"description": "Signature adapter; defaults to a new VaultSealAdapter."
+				"description": "Signature adapter; defaults to a new VaultSealAdapter.",
+				"default": "new VaultSealAdapter()"
 			},
 			{
 				"name": "VaultDeviceRepository.constructor.now",
 				"type": "() => number",
 				"required": false,
-				"description": "Clock in Unix milliseconds; defaults to Date.now."
+				"description": "Clock in Unix milliseconds; defaults to Date.now.",
+				"default": "Date.now"
 			},
 			{
 				"name": "VaultDeviceRepository.enroll.device",
 				"type": "VaultDevice",
-				"required": true
+				"required": true,
+				"description": "Phone role, polling key and optional decision key. An existing ID must match its earlier record."
 			},
 			{
 				"name": "VaultDeviceRepository.issue.deviceId",
@@ -98,7 +101,8 @@
 				"name": "VaultDeviceRepository.authenticate.scope",
 				"type": "'required'",
 				"required": false,
-				"description": "When required, the nonce must come from a signed challenge for this exact route."
+				"description": "When required, the nonce must come from a signed challenge for this exact route.",
+				"default": "undefined (generic nonce allowed, issued paths still enforced)"
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecisionRoute.path",
@@ -116,7 +120,8 @@
 				"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
 				"type": "'required'",
 				"required": false,
-				"description": "When required, the nonce must come from a signed challenge for this exact route."
+				"description": "When required, the nonce must come from a signed challenge for this exact route.",
+				"default": "undefined (generic nonce allowed, issued paths still enforced)"
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision.proof",
@@ -216,17 +221,25 @@
 					{
 						"name": "VaultDeviceRepository.enroll.device",
 						"type": "VaultDevice",
-						"required": true
+						"required": true,
+						"description": "Phone role, polling key and optional decision key. An existing ID must match its earlier record."
 					}
 				],
 				"outputs": [
 					{
 						"name": "VaultDeviceRepository.enroll",
-						"type": "void"
+						"type": "void",
+						"description": "Pins the validated phone or accepts the same record again."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "'Invalid device key.' or 'Decision key must differ from signing key.' for invalid or equivalent keys. Conflicting records for one device ID are rejected."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "VaultDeviceRepository.issue",
@@ -315,7 +328,8 @@
 						"name": "VaultDeviceRepository.authenticate.scope",
 						"type": "'required'",
 						"required": false,
-						"description": "When required, the nonce must come from a signed challenge for this exact route."
+						"description": "When required, the nonce must come from a signed challenge for this exact route.",
+						"default": "undefined (generic nonce allowed, issued paths still enforced)"
 					}
 				],
 				"outputs": [
@@ -363,7 +377,8 @@
 						"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
 						"type": "'required'",
 						"required": false,
-						"description": "When required, the nonce must come from a signed challenge for this exact route."
+						"description": "When required, the nonce must come from a signed challenge for this exact route.",
+						"default": "undefined (generic nonce allowed, issued paths still enforced)"
 					}
 				],
 				"outputs": [
@@ -451,8 +466,19 @@
 						"description": "A copy of that phone’s public record."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device is not enrolled.' when the proof's device id is not pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "403 'The device role does not allow approvals.' for a recovery device."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "VaultDeviceRepository.isSigned",
@@ -477,8 +503,19 @@
 						"description": "Whether the decision key signed a profile submission or the polling key signed a challenge or offer. Does not consume a nonce."
 					}
 				],
-				"errors": [],
-				"errorStatus": "unknown"
+				"errors": [
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "401 'Device is not enrolled.' when the proof's device id is not pinned."
+					},
+					{
+						"name": "VaultBrokerError",
+						"type": "thrown",
+						"description": "403 'The device role does not allow approvals.' for a recovery device."
+					}
+				],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
