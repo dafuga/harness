@@ -3,7 +3,7 @@ import type { AST } from 'svelte/compiler';
 
 type Segment =
 	| { kind: 'text'; value: string }
-	| { kind: 'param'; call: object };
+	| { kind: 'param'; call: object; argName: string; argRoot: string };
 
 const UNSAFE_PREFIX_RE = /^(?:\/\/|https?:|javascript:|data:|vbscript:)/i;
 const ID_PROP_RE = /^(?:id|slug|key|name|[a-z]+(?:Id|Slug|Key))$/;
@@ -38,7 +38,10 @@ function isAllowedIdArg(arg: unknown, allowedRoots: ReadonlySet<string>): boolea
 	return false;
 }
 
-function asEncodeCall(expr: unknown, allowedRoots: ReadonlySet<string>): object | undefined {
+function asEncodeCall(
+	expr: unknown,
+	allowedRoots: ReadonlySet<string>
+): { call: object; argName: string; argRoot: string } | undefined {
 	if (!expr || typeof expr !== 'object') return undefined;
 	const rec = expr as Record<string, unknown>;
 	if (rec.type !== 'CallExpression' || rec.optional === true) return undefined;
@@ -46,7 +49,17 @@ function asEncodeCall(expr: unknown, allowedRoots: ReadonlySet<string>): object 
 	if (callee?.type !== 'Identifier' || callee.name !== 'encodeURIComponent') return undefined;
 	const args = rec.arguments as unknown[] | undefined;
 	if (!Array.isArray(args) || args.length !== 1) return undefined;
-	return isAllowedIdArg(args[0], allowedRoots) ? rec : undefined;
+	if (!isAllowedIdArg(args[0], allowedRoots)) return undefined;
+	const arg = args[0] as Record<string, unknown>;
+	const argRoot = rootIdentifier(arg) ?? '';
+	const unwrapped = arg.type === 'ChainExpression' ? (arg.expression as Record<string, unknown>) : arg;
+	const argName =
+		unwrapped.type === 'Identifier'
+			? String(unwrapped.name ?? '')
+			: unwrapped.type === 'MemberExpression' && unwrapped.property
+				? `${argRoot}.${String((unwrapped.property as Record<string, unknown>).name ?? '')}`
+				: argRoot;
+	return { call: rec, argName, argRoot };
 }
 
 function pushText(out: Segment[], value: string): void {
@@ -72,16 +85,16 @@ function flattenExpr(expr: unknown, allowedRoots: ReadonlySet<string>, out: Segm
 		for (let i = 0; i < quasis.length; i++) {
 			pushText(out, quasis[i]?.value?.cooked ?? quasis[i]?.value?.raw ?? '');
 			if (i < exprs.length) {
-				const call = asEncodeCall(exprs[i], allowedRoots);
-				if (!call) return false;
-				out.push({ kind: 'param', call });
+				const enc = asEncodeCall(exprs[i], allowedRoots);
+				if (!enc) return false;
+				out.push({ kind: 'param', ...enc });
 			}
 		}
 		return true;
 	}
-	const call = asEncodeCall(rec, allowedRoots);
-	if (!call) return false;
-	out.push({ kind: 'param', call });
+	const enc = asEncodeCall(rec, allowedRoots);
+	if (!enc) return false;
+	out.push({ kind: 'param', ...enc });
 	return true;
 }
 
@@ -111,7 +124,30 @@ function flattenHrefAttr(href: AST.Attribute, allowedRoots: ReadonlySet<string>)
 	return out;
 }
 
-function matchPlannedRoute(segments: readonly Segment[], plannedRoutes: ReadonlySet<string>): string | undefined {
+function isValidParamSourceForSlot(
+	prevText: string,
+	routeHasSecondParam: boolean,
+	argName: string,
+	declaredProps: ReadonlySet<string>
+): boolean {
+	if (/\/projects\/$/i.test(prevText)) {
+		const isProjectScopedPage =
+			routeHasSecondParam ||
+			declaredProps.has('projectId') ||
+			declaredProps.has('overview') ||
+			declaredProps.has('project');
+		if (isProjectScopedPage) {
+			return /^(?:projectId|project\.id|overview\.projectId)$/.test(argName);
+		}
+	}
+	return true;
+}
+
+function matchPlannedRoute(
+	segments: readonly Segment[],
+	plannedRoutes: ReadonlySet<string>,
+	declaredProps: ReadonlySet<string>
+): string | undefined {
 	for (const route of plannedRoutes) {
 		if (!route.includes('/:')) continue;
 		const pattern: Array<'param' | string> = [];
@@ -124,9 +160,14 @@ function matchPlannedRoute(segments: readonly Segment[], plannedRoutes: Readonly
 		}
 		if (cursor < route.length) pattern.push(route.slice(cursor));
 		if (pattern.length !== segments.length) continue;
-		const matches = pattern.every((p, i) =>
-			p === 'param' ? segments[i].kind === 'param' : segments[i].kind === 'text' && segments[i].value === p
-		);
+		const paramCount = pattern.filter((p) => p === 'param').length;
+		const matches = pattern.every((p, i) => {
+			if (p !== 'param') return segments[i].kind === 'text' && segments[i].value === p;
+			const seg = segments[i];
+			if (seg.kind !== 'param') return false;
+			const prev = i > 0 && segments[i - 1].kind === 'text' ? (segments[i - 1] as { value: string }).value : '';
+			return isValidParamSourceForSlot(prev, paramCount >= 2, seg.argName, declaredProps);
+		});
 		if (matches) return route;
 	}
 	return undefined;
@@ -135,8 +176,10 @@ function matchPlannedRoute(segments: readonly Segment[], plannedRoutes: Readonly
 function collectDynamicInFragment(
 	fragment: AST.Fragment | undefined,
 	plannedRoutes: ReadonlySet<string>,
+	declaredProps: ReadonlySet<string>,
 	allowedRoots: ReadonlySet<string>,
 	safeCalls: Set<object>,
+	usedProps: Set<string>,
 	matched: Map<object, string>
 ): void {
 	if (!fragment || !Array.isArray(fragment.nodes)) return;
@@ -145,8 +188,8 @@ function collectDynamicInFragment(
 			const nextRoots = new Set(allowedRoots);
 			const ctx = node.context as Record<string, unknown> | undefined;
 			if (ctx?.type === 'Identifier' && typeof ctx.name === 'string') nextRoots.add(ctx.name);
-			collectDynamicInFragment(node.body as AST.Fragment, plannedRoutes, nextRoots, safeCalls, matched);
-			collectDynamicInFragment(node.fallback as AST.Fragment, plannedRoutes, allowedRoots, safeCalls, matched);
+			collectDynamicInFragment(node.body as AST.Fragment, plannedRoutes, declaredProps, nextRoots, safeCalls, usedProps, matched);
+			collectDynamicInFragment(node.fallback as AST.Fragment, plannedRoutes, declaredProps, allowedRoots, safeCalls, usedProps, matched);
 			continue;
 		}
 		if (node.type === 'RegularElement') {
@@ -157,20 +200,25 @@ function collectDynamicInFragment(
 				);
 				if (href) {
 					const segs = flattenHrefAttr(href, allowedRoots);
-					const route = segs ? matchPlannedRoute(segs, plannedRoutes) : undefined;
+					const route = segs ? matchPlannedRoute(segs, plannedRoutes, declaredProps) : undefined;
 					if (segs && route) {
-						for (const s of segs) if (s.kind === 'param') safeCalls.add(s.call);
+						for (const s of segs) {
+							if (s.kind === 'param') {
+								safeCalls.add(s.call);
+								if (declaredProps.has(s.argRoot)) usedProps.add(s.argRoot);
+							}
+						}
 						matched.set(el, route);
 					}
 				}
 			}
-			collectDynamicInFragment(el.fragment, plannedRoutes, allowedRoots, safeCalls, matched);
+			collectDynamicInFragment(el.fragment, plannedRoutes, declaredProps, allowedRoots, safeCalls, usedProps, matched);
 			continue;
 		}
 		for (const key of ['body', 'consequent', 'alternate', 'fallback', 'fragment']) {
 			const sub = node[key] as AST.Fragment | undefined;
 			if (sub && typeof sub === 'object' && Array.isArray((sub as { nodes?: unknown }).nodes)) {
-				collectDynamicInFragment(sub, plannedRoutes, allowedRoots, safeCalls, matched);
+				collectDynamicInFragment(sub, plannedRoutes, declaredProps, allowedRoots, safeCalls, usedProps, matched);
 			}
 		}
 	}
@@ -184,11 +232,12 @@ export function plannedDynamicRouteLinks(
 	fragment: AST.Fragment,
 	plannedRoutes: ReadonlySet<string>,
 	declaredProps: ReadonlySet<string>,
-	safeCalls: Set<object>
+	safeCalls: Set<object>,
+	usedProps: Set<string> = new Set()
 ): Map<object, string> {
 	const matched = new Map<object, string>();
 	const paramRoutes = new Set([...plannedRoutes].filter((r) => r.includes('/:')));
 	if (!paramRoutes.size) return matched;
-	collectDynamicInFragment(fragment, paramRoutes, declaredProps, safeCalls, matched);
+	collectDynamicInFragment(fragment, paramRoutes, declaredProps, declaredProps, safeCalls, usedProps, matched);
 	return matched;
 }

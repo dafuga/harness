@@ -944,9 +944,10 @@ function sourceBindings(
 	});
 	const taskLinks = routes.has('/tasks/:id') && context.path.endsWith('/HubTasksPage.svelte') && expected.has('field tasks')
 		? plannedTaskLinks(doc.fragment,safeCalls) : new Set<object>();
+	const usedRouteProps = new Set<string>();
 	const dynamicRoutes = context.path.endsWith('/HubTasksPage.svelte')
 		? new Map<object, string>()
-		: plannedDynamicRouteLinks(doc.fragment, plannedRouteHrefs, props, safeCalls);
+		: plannedDynamicRouteLinks(doc.fragment, plannedRouteHrefs, props, safeCalls, usedRouteProps);
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let rawH1Count = 0;
@@ -1066,6 +1067,9 @@ function sourceBindings(
 	for (const key of seen) {
 		const [, prop] = key.split(' ');
 		if (!expected.has(key) && !context.pinnedProps?.has(prop)) issues.push('Undeclared ' + key);
+	}
+	for (const rp of usedRouteProps) {
+		if (expected.has('field ' + rp)) seen.add('field ' + rp);
 	}
 	for (const key of expected) {
 		const [kind, prop] = key.split(' ');

@@ -16,6 +16,7 @@ import { type PlanCatalogue, type PlanRow, type PlanRowContext, resolvePlannedRo
 import { hubCataloguePresent, typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 import { designViewportSchema } from './uiWiringDesign';
+import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
 
 export const uiStates = ['loading', 'empty', 'error', 'populated', 'disabled', 'offline', 'pending approval'];
 export const HUB_FEEDBACK_DEFAULT_NOTE = 'Screenshot feedback';
@@ -79,56 +80,31 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
  if (!spec) return [...rows];
 	const comp = hubComponentPath(root, target) ?? spec.component;
 	if (spec.name === 'ChiefOfStaffWidget') {
-		const mapped = rows
-			.filter((row) => !(row.kind === 'action' && row.selector.includes('cos-composer-input')))
-			.map((row) => {
-				if (spec.isAction(row, rows.length))
-					return { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest };
-				if (row.selector.includes('cos-close-btn'))
-					return { ...row, component: comp, prop: 'close', factory: 'ui-local', step: 'close', port: 'close', apiRequest: 'local only' };
-				if (row.selector.includes('cos-composer-input'))
-					return { ...row, kind: 'field', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft', apiRequest: 'local only' };
-				return { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' };
-			}) as T[];
-		if (!mapped.some((r) => r.prop === 'messages')) {
-			mapped.unshift({
-				kind: 'field',
-				selector: 'div.cos-messages',
-				label: 'Chief of Staff messages',
-				component: comp,
-				prop: 'messages',
-				factory: 'ReadChiefMessages',
-				step: 'read-chief-messages',
-				port: 'messages',
-				apiRequest: 'GET /api/chief/messages'
-			} as T);
-		}
-		if (!mapped.some((r) => r.prop === 'session')) {
-			mapped.push({
-				kind: 'field',
-				selector: 'span.cos-widget-status',
-				label: 'Owner session',
-				component: comp,
-				prop: 'session',
-				factory: 'ReadSession',
-				step: 'read-session',
-				port: 'request',
-				apiRequest: 'GET /api/auth/status'
-			} as T);
-		}
-		if (!mapped.some((r) => r.prop === 'computers')) {
-			mapped.push({
-				kind: 'field',
-				selector: 'span.cos-widget-status',
-				label: 'Linked Macs',
-				component: comp,
-				prop: 'computers',
-				factory: 'ReadComputers',
-				step: 'read-computers',
-				port: 'request',
-				apiRequest: 'GET /api/remote/hosts'
-			} as T);
-		}
+		const mapped = rows.map((row) => {
+			if (spec.isAction(row, rows.length))
+				return { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest };
+			if (row.selector.includes('cos-close-btn'))
+				return { ...row, kind: 'action', component: comp, prop: 'close', factory: 'ui-local', step: 'close', port: 'close', apiRequest: 'local only' };
+			if (row.selector.includes('cos-composer-input')) {
+				const prop = row.kind === 'action' ? 'onDraftChange' : 'draft';
+				return { ...row, component: comp, prop, factory: 'ui-local', step: prop, port: prop, apiRequest: 'local only' };
+			}
+			if (row.prop === 'messages' || row.selector.includes('cos-messages'))
+				return { ...row, kind: 'field', selector: 'div.cos-messages', component: comp, prop: 'messages', factory: 'ReadChiefMessages', step: 'read-chief-messages', port: 'messages', apiRequest: 'GET /api/chief/messages' };
+			if (row.prop === 'session' || row.selector.includes('cos-widget-header'))
+				return { ...row, kind: 'field', selector: 'header.cos-widget-header', component: comp, prop: 'session', factory: 'ReadSession', step: 'read-session', port: 'request', apiRequest: 'GET /api/auth/status' };
+			if (row.prop === 'computers' || row.selector.includes('cos-widget-status'))
+				return { ...row, kind: 'field', selector: 'span.cos-widget-status', component: comp, prop: 'computers', factory: 'ReadComputers', step: 'read-computers', port: 'computers', apiRequest: 'GET /api/remote/hosts' };
+			return { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' };
+		}) as T[];
+		const ensure = (row: PlanRow) => {
+			if (!mapped.some((r) => r.prop === row.prop)) mapped.push(row as T);
+		};
+		ensure({ kind: 'field', selector: 'div.cos-messages', label: 'Chief of Staff messages', component: comp, prop: 'messages', factory: 'ReadChiefMessages', step: 'read-chief-messages', port: 'messages', apiRequest: 'GET /api/chief/messages' });
+		ensure({ kind: 'field', selector: 'header.cos-widget-header', label: 'Owner session', component: comp, prop: 'session', factory: 'ReadSession', step: 'read-session', port: 'request', apiRequest: 'GET /api/auth/status' });
+		ensure({ kind: 'field', selector: 'span.cos-widget-status', label: 'Linked Macs', component: comp, prop: 'computers', factory: 'ReadComputers', step: 'read-computers', port: 'computers', apiRequest: 'GET /api/remote/hosts' });
+		ensure({ kind: 'action', selector: 'textarea.cos-composer-input', label: 'Edit message draft', component: comp, prop: 'onDraftChange', factory: 'ui-local', step: 'onDraftChange', port: 'onDraftChange', apiRequest: 'local only' });
+		ensure({ kind: 'field', selector: 'textarea.cos-composer-input', label: 'Message draft', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft', apiRequest: 'local only' });
 		return mapped;
 	}
 	const actionCount = rows.filter((r) => r.kind === 'action').length;
@@ -365,10 +341,13 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const ctx: PlanRowContext = { root, target, hasTypedError: resolved.hasTypedError, catalogue, hasAdjustment: adjustment !== null, issues, fallbackKeys };
 	const bindings = effective.flatMap((rawRow) => resolvePlannedRow(ctx, rawRow));
 	issues.push(...collectDomainIssues(target, bindings, fallbackKeys));
-	return wiring.parse({
-		version: 1, target, inventory: inv, bindings, components: componentMappings({ bindings }),
+	const rawPlan = {
+		version: 1 as const, target, inventory: inv, bindings, components: componentMappings({ bindings }),
 		states: withStaticRouteFixtures(rebindHubComponentStates(root, target, data.states), bindings), issues
-	});
+	};
+	const { plan: withRouteParams } = ensureRouteParamBindings(rawPlan);
+	withRouteParams.issues.push(...missingRouteParamIssues(withRouteParams));
+	return wiring.parse(withRouteParams);
 }
 
 const isNonFactoryBinding = (b: { factory: string; apiRequest?: string }) =>
