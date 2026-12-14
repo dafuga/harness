@@ -768,3 +768,45 @@ test('uiRuntime bundles svelte-i18n into the browser importmap so reused compone
 	expect(UI_RUNTIME_PACKAGES).toContain('svelte-i18n');
 	expect(UI_RUNTIME_PACKAGES).toContain('svelte/store');
 });
+
+test('addReusedPlanModules bundles static and lazy JSON imports as local ES modules without relaxing CSP', async () => {
+	const { addReusedPlanModules } = await import(
+		'../src/commands/development-tooling/factory-command/factoryRunUiReusedModules'
+	);
+	await withTempRepo((repo) => {
+		const localePath = 'packages/reports/src/utils/reports-media/reportLocale.ts';
+		const enPath = 'packages/reports/src/utils/reports-media/report-locale/en.json';
+		const frPath = 'packages/reports/src/utils/reports-media/report-locale/fr.json';
+		const choicesPath = 'packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+		write(repo.root, enPath, JSON.stringify({ ask: { submit: 'Send answer' } }));
+		write(repo.root, frPath, JSON.stringify({ ask: { submit: 'Envoyer' } }));
+		write(
+			repo.root,
+			localePath,
+			`import english from './report-locale/en.json' with { type: 'json' };\nexport const loadFr = () => import('./report-locale/fr.json', { with: { type: 'json' } });\nexport const en = english;\n`
+		);
+		write(
+			repo.root,
+			choicesPath,
+			`<script lang="ts">import { en } from '$reports/utils/reports-media/reportLocale';</script><div>{en.ask.submit}</div>`
+		);
+		repo.git('add', '.');
+		repo.git('commit', '-qm', 'add locale json');
+		const commit = repo.git('rev-parse', 'HEAD');
+
+		const modules = new Map<string, string>([
+			[
+				'/packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte',
+				`import HubHomeChoices from '/packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte'; export default HubHomeChoices;`
+			]
+		]);
+		addReusedPlanModules(repo.root, commit, modules);
+
+		const localeJs = modules.get('/packages/reports/src/utils/reports-media/reportLocale') ?? '';
+		expect(localeJs).not.toMatch(/\bwith\s*\{\s*type\s*:\s*['"]json['"]\s*\}/);
+		expect(modules.get('/' + enPath)).toContain('export default');
+		expect(modules.get('/' + enPath)).toContain('Send answer');
+		expect(modules.get('/' + frPath)).toContain('export default');
+		expect(modules.get('/' + frPath)).toContain('Envoyer');
+	});
+});

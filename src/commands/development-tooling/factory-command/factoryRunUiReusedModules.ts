@@ -6,7 +6,7 @@ import ts from 'typescript';
 const COMMIT_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const SAFE_REPO_PATH = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[\w.-]+$/;
 const IMPORT_RE =
-	/\b(?:import|export)\b[^'"]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]/g;
+	/\b(?:import|export)\b[^'"]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]/g;
 const MAX_REUSED_MODULES = 64;
 
 function readGitBlob(root: string, commit: string, path: string): string | undefined {
@@ -38,6 +38,7 @@ function readGitBlob(root: string, commit: string, path: string): string | undef
 function resolveImportPath(fromPath: string, spec: string): string | undefined {
 	if (spec.startsWith('/packages/') || spec.startsWith('/src/')) return spec.slice(1);
 	if (spec.startsWith('$reports/')) return 'packages/reports/src/' + spec.slice('$reports/'.length);
+	if (spec.startsWith('$shared/')) return 'packages/reports/src/components/' + spec.slice('$shared/'.length);
 	if (spec.startsWith('$desktop/')) return 'packages/desktop/src/' + spec.slice('$desktop/'.length);
 	if (spec.startsWith('$hub/')) return 'packages/hub/src/' + spec.slice('$hub/'.length);
 	if (!spec.startsWith('./') && !spec.startsWith('../')) return undefined;
@@ -48,28 +49,42 @@ function resolveImportPath(fromPath: string, spec: string): string | undefined {
 function extractImports(code: string): string[] {
 	const found: string[] = [];
 	for (const match of code.matchAll(IMPORT_RE)) {
-		const spec = match[1] ?? match[2];
+		const spec = match[1] ?? match[2] ?? match[3];
 		if (spec) found.push(spec);
 	}
 	return found;
 }
 
 function rewriteAliasImports(code: string): string {
-	return code.replace(
-		/(\b(?:import|export)\b[^'"]*?\bfrom\s*|\bimport\s*)(['"])(\$(?:reports|desktop|hub)\/)([^'"]+)\2/g,
-		(_m, prefix: string, quote: string, alias: string, rest: string) => {
-			const base =
-				alias === '$reports/'
-					? '/packages/reports/src/'
-					: alias === '$desktop/'
-						? '/packages/desktop/src/'
-						: '/packages/hub/src/';
-			return `${prefix}${quote}${base}${rest}${quote}`;
-		}
-	);
+	return code
+		.replace(
+			/(\b(?:import|export)\b[^'"]*?\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(['"])(\$(?:reports|shared|desktop|hub)\/)([^'"]+)\2/g,
+			(_m, prefix: string, quote: string, alias: string, rest: string) => {
+				const base =
+					alias === '$reports/'
+						? '/packages/reports/src/'
+						: alias === '$shared/'
+							? '/packages/reports/src/components/'
+							: alias === '$desktop/'
+								? '/packages/desktop/src/'
+								: '/packages/hub/src/';
+				return `${prefix}${quote}${base}${rest}${quote}`;
+			}
+		)
+		.replace(
+			/(\bimport\b[^'"]*?\bfrom\s*['"][^'"]+\.json['"])\s+(?:with|assert)\s*\{\s*type\s*:\s*['"]json['"]\s*,?\s*\}/g,
+			'$1'
+		)
+		.replace(
+			/(\bimport\s*\(\s*['"][^'"]+\.json['"])\s*,\s*\{\s*(?:with|assert)\s*:\s*\{\s*type\s*:\s*['"]json['"]\s*,?\s*\}\s*,?\s*\}\s*\)/g,
+			'$1)'
+		);
 }
 
 function compileReusedBlob(path: string, source: string): string | undefined {
+	if (path.endsWith('.json')) {
+		return `export default ${JSON.stringify(JSON.parse(source))};\n`;
+	}
 	if (path.endsWith('.svelte')) {
 		return rewriteAliasImports(
 			compile(source, { filename: path, modernAst: true, css: 'injected' }).js.code
