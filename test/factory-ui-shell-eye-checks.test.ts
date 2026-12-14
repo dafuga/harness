@@ -212,6 +212,22 @@ let { children, pathname, workScope, personalScope, account, chiefOfStaff, moreP
 	const badIssues = verifyUi(SHELL_PLAN as never, JSON.stringify({ files: [{ path: SHELL_PATH, content: hardcodedAvatarSource }] }));
 	expect(badIssues.some((i) => /literal/i.test(i) && /accountIdentityNameAvatar/.test(i))).toBe(true);
 
+	// Regression (Scheduled 000913): CSS class names on a bound container (e.g. class="ny-grid") must NOT be treated as static text!
+	const listPath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+	const listPlan = {
+		target: 'Scheduled',
+		kind: 'page' as const,
+		issues: [] as string[],
+		design: [],
+		bindings: [
+			{ kind: 'field' as const, selector: 'ul.ny-grid', label: 'Scheduled list', component: listPath, prop: 'scheduled', factory: 'ReadScheduled', step: 'read-scheduled', port: 'items' }
+		],
+		states: []
+	};
+	const listSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; let { scheduled = [] }: HubScheduledPageProps = $props();</script><main data-part="HubScheduledPage"><ul class="ny-grid" data-field="scheduled">{#each scheduled as row}<li>{row.name}</li>{/each}</ul></main>`;
+	const listIssues = verifyUi(listPlan as never, JSON.stringify({ files: [{ path: listPath, content: listSrc }] }));
+	expect(listIssues.some((i) => /literal/i.test(i) || /ny-grid/.test(i))).toBe(false);
+
 	const fixedSource = `<script lang="ts">
 import type { HubPagesShellProps } from './HubPagesShell.types';
 let { children, pathname, workScope, personalScope, account, chiefOfStaff, morePhone, accountIdentityNameAvatar, activeScopeWorkPersonal }: HubPagesShellProps = $props();

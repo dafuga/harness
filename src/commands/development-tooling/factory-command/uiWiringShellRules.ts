@@ -58,6 +58,17 @@ function matchesTargetSelector(el: AST.RegularElement, selector: string): boolea
 	return true;
 }
 
+function collectRenderedStaticText(fragment: AST.Fragment | undefined, out: string[]): void {
+	if (!fragment || !Array.isArray(fragment.nodes)) return;
+	for (const child of fragment.nodes as Array<Record<string, unknown>>) {
+		if (child.type === 'Text' && typeof child.data === 'string' && child.data.trim()) {
+			out.push(child.data.trim());
+		} else if (child.type === 'RegularElement') {
+			collectRenderedStaticText((child as unknown as AST.RegularElement).fragment, out);
+		}
+	}
+}
+
 /**
  * General code-part rule: an element targeted by a `kind: "field"` binding may not render
  * static literal text copied from the design without a dynamic `{...}` reference to its bound prop.
@@ -76,16 +87,19 @@ export function checkBoundFieldLiterals(
 		for (const b of fieldBindings) {
 			if (!matchesTargetSelector(el, b.selector)) continue;
 			const staticTexts: string[] = [];
+			collectRenderedStaticText(el.fragment, staticTexts);
+			if (!staticTexts.length) continue;
 			let hasDynamicProp = false;
 			walkAst(el, (child) => {
-				if (child.type === 'Text' && typeof child.data === 'string' && child.data.trim()) {
-					staticTexts.push(child.data.trim());
-				}
-				if (child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop)) {
+				if (
+					(child.type === 'ExpressionTag' && exprReadsProp(child.expression, b.prop)) ||
+					(child.type === 'EachBlock' && exprReadsProp(child.expression, b.prop)) ||
+					(child.type === 'IfBlock' && exprReadsProp(child.test, b.prop))
+				) {
 					hasDynamicProp = true;
 				}
 			});
-			if (staticTexts.length && !hasDynamicProp) {
+			if (!hasDynamicProp) {
 				issues.push(
 					`Bound field "${b.prop}" (${b.selector}) renders static literal text ("${staticTexts[0].slice(0, 30)}") instead of dynamic data from {${b.prop}}`
 				);
