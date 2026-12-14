@@ -2378,7 +2378,7 @@
       {
         "name": "populated",
         "when": "ReadTaskDetail returns a task for the route taskId",
-        "shows": "Heading row aligned with full-width card (same left/right edges at desktop/tablet/phone; status pill under title at 390px), avatar circle with 2-letter initials only beside full agent name, Started time, Current work, labelled \"Latest note\" paragraph, Tasks back link, and Open chat button",
+        "shows": "Heading aligned with full-width card (pill under title at 390px), avatar with 2-letter initials beside agent name, Started time, Current work, \"Latest note\" label, Tasks link, and Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
             "status": "In progress",
