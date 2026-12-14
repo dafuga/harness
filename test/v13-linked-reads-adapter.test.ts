@@ -77,7 +77,7 @@ describe('v13LinkedReadsAdapter (LIVE READS v1)', () => {
 	});
 
 	test('sendLinkedAskAnswer sends valid HomeChatInput, handles sent/refused/unconfirmed/null, never sends confirmed:false', async () => {
-		const sentPayloads: Record<string, unknown>[] = [];
+		const sentPayloads: unknown[] = [];
 		const makeClient = (reply: { id: string; status: 'sent' | 'refused' | 'unconfirmed' } | null): LinkedReadsClient => ({
 			openAsks: async () => ({ state: 'ready', linked: 1, answered: 1, value: { asks: [SAMPLE_ASK], total: 1, unreadable: 0, readAt: '2026-12-14T09:55:00.000Z' } }),
 			send: async (msg) => {
@@ -141,7 +141,7 @@ describe('v13LinkedReadsAdapter (LIVE READS v1)', () => {
 		const { question: _omitted, ...withoutQuestion } = payload;
 		expect(homeChatInput.safeParse(withoutQuestion).success).toBe(false);
 
-		const sentPayloads: Record<string, unknown>[] = [];
+		const sentPayloads: unknown[] = [];
 		const makeClient = (reply: { id: string; status: 'sent' | 'refused' | 'unconfirmed' } | null): Pick<LinkedReadsClient, 'send'> => ({
 			send: async (msg) => {
 				sentPayloads.push(msg);
