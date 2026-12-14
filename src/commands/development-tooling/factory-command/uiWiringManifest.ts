@@ -128,6 +128,13 @@ function normalizeState(raw: unknown, root: string, target: string) {
 				askObj.options = formObj.options;
 			}
 		}
+		if (/^ChiefOfStaffWidget$/i.test(target)) {
+			const widgetEntry = Object.entries(fixtureProps).find(([k]) => k.endsWith('/ChiefOfStaffWidget.svelte'));
+			const widgetObj = record.safeParse(widgetEntry?.[1]).data;
+			if (widgetObj && typeof widgetObj.draft === 'string' && widgetObj.draft.trim().length > 0) {
+				widgetObj.draft = '';
+			}
+		}
 		return { name, when, shows, fixtureProps, ...(reach ? { reach } : {}) };
 	}
 	const notApplicable = clip(s.notApplicable);

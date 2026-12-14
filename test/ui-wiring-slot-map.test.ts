@@ -176,5 +176,15 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(cosMaps).toHaveLength(1);
 		expect(cosMaps[0].slots.map((s) => s.source)).toEqual(['messages', 'draft']);
 		expect(slotMapIssues(cosMaps, design)).toEqual([]);
+
+		const fullCos = deriveComponentSlotMaps('ChiefOfStaffWidget', design, [
+			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'span.cos-widget-status', prop: 'computers' },
+			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'div.cos-messages', prop: 'messages' },
+			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'textarea.cos-composer-input', prop: 'draft' }
+		]);
+		expect(fullCos[0].slots.find((s) => s.selector.includes('cos-actor'))?.droppedReason).toContain('computer owner');
+		expect(fullCos[0].slots.find((s) => s.selector === 'span.cos-widget-status')?.source).toBe('computers[0].name · computers[0].online');
+		expect(fullCos[0].slots.find((s) => s.kind === 'date')).toMatchObject({ source: 'messages[0].time', formatter: 'timeLabel' });
+		expect(slotMapIssues(fullCos, design)).toEqual([]);
 	});
 });

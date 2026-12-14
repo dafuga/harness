@@ -358,6 +358,23 @@ export function deriveComponentSlotMaps(
 		covered.add(m.component);
 		out.push(m);
 	}
+	if (/^ChiefOfStaffWidget$/i.test(target) && bindings.some((b) => b.prop === 'computers')) {
+		const comp =
+			bindings.find((b) => /ChiefOfStaffWidget\.svelte$/i.test(b.component))?.component ??
+			'packages/reports/src/built/components/ChiefOfStaffWidget.svelte';
+		covered.add(comp);
+		out.push({
+			component: comp,
+			containerSelector: 'section.cos-widget, aside.cos-widget, div.cos-widget',
+			slots: [
+				{ selector: 'header.cos-widget-header .cos-actor', kind: 'label', droppedReason: 'Do not show signed-in person in header as computer owner' },
+				{ selector: 'span.cos-widget-status', kind: 'meta', source: 'computers[0].name · computers[0].online', emptyText: 'No computer linked' },
+				{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', source: 'messages[0].time', formatter: 'timeLabel' },
+				{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff' },
+				{ selector: 'button.cos-send-btn', kind: 'button', source: 'fixed:Send' }
+			]
+		});
+	}
 	if (!out.length) {
 		out.push(...deriveGenericBindingSlotMaps(bindings, covered));
 	}
