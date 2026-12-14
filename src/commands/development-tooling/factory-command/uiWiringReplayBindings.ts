@@ -190,5 +190,21 @@ export function normalizePlanBindings(
 		return res.binding;
 	});
 	const appended = appendTargetSpecificBindings(mapped, plan, pageComp, isTaskDetail);
+	if (/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(plan.target)) {
+		const comp = pageComp ?? 'packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte';
+		if (!appended.bindings.some((b) => b.component === comp && b.prop === 'sampleMode')) {
+			return {
+				changed: true,
+				bindings: [
+					...appended.bindings,
+					{
+						kind: 'field', selector: 'main .ny-card, main', label: 'Sample mode flag', component: comp,
+						prop: 'sampleMode', factory: 'ui-local', step: 'sampleMode', port: 'sampleMode', apiRequest: 'local only',
+						module: 'output/built-factories/ui-local/steps/sampleMode/sampleMode.ts', moduleSha256: null, definitionSha256: null
+					}
+				]
+			};
+		}
+	}
 	return { bindings: appended.bindings, changed: changed || appended.changed };
 }

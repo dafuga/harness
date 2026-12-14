@@ -186,12 +186,28 @@ export function normalizeHubPageState(st: StateLike, plan: NormalizablePlan, pag
 		next = res.state;
 		changed = changed || res.changed;
 	}
-	if (/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(plan.target) && !next.notApplicable && next.fixtureProps) {
-		const formProps = next.fixtureProps[ASK_FORM_KEY];
-		const first = Array.isArray(formProps?.options) && formProps.options.length === 1 ? (formProps.options[0] as Record<string, unknown>) : undefined;
-		if (first && typeof first === 'object' && Array.isArray(first.options) && first.options.length > 0) {
-			changed = true;
-			next = { ...next, fixtureProps: { ...next.fixtureProps, [ASK_FORM_KEY]: { ...formProps, options: first.options } } };
+	if (/^(?:Hub)?NeedsYouAnswer(?:Page)?$/i.test(plan.target)) {
+		const lower = next.name.trim().toLowerCase();
+		if (lower === 'disabled' && !next.notApplicable) {
+			return { state: { name: 'disabled', notApplicable: 'Covered by populated (Submit answer disabled before selection) and sending (controls disabled while sending)' }, changed: true };
+		}
+		if (lower === 'pending approval' && !next.notApplicable) {
+			return { state: { name: 'pending approval', notApplicable: 'Covered by confirming (confirm warning shown before sending)' }, changed: true };
+		}
+		if (!next.notApplicable && next.fixtureProps) {
+			const fp = { ...next.fixtureProps };
+			const formProps = fp[ASK_FORM_KEY];
+			const first = Array.isArray(formProps?.options) && formProps.options.length === 1 ? (formProps.options[0] as Record<string, unknown>) : undefined;
+			if (first && typeof first === 'object' && Array.isArray(first.options) && first.options.length > 0) {
+				changed = true;
+				fp[ASK_FORM_KEY] = { ...formProps, options: first.options };
+			}
+			const pKey = pageComp && fp[pageComp] ? pageComp : Object.keys(fp).find((k) => k.endsWith('/HubNeedsYouAnswerPage.svelte'));
+			if (pKey && fp[pKey] && fp[pKey].sampleMode === undefined) {
+				changed = true;
+				fp[pKey] = { sampleMode: false, ...fp[pKey] };
+			}
+			if (changed) next = { ...next, fixtureProps: fp };
 		}
 	}
 	const cv = normalizeChiefAndVaultState(next, plan);

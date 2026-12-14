@@ -84,7 +84,7 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 		readField(component, 'main', 'Open ask', 'ask'),
 		{
 			kind: 'field',
-			selector: 'main',
+			selector: 'main .ny-card, main',
 			label: 'Sample mode flag',
 			component,
 			prop: 'sampleMode',
