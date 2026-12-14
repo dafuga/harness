@@ -16,16 +16,58 @@ function passed(result: Record<string, unknown>) {
 	);
 }
 
+function collectFindings(value: unknown, out: string[]): void {
+	if (typeof value === 'string' && value.trim()) {
+		out.push(value.trim());
+		return;
+	}
+	if (Array.isArray(value)) {
+		for (const item of value) collectFindings(item, out);
+		return;
+	}
+	if (isRecord(value)) {
+		for (const key of ['reason', 'message', 'detail', 'summary', 'notes', 'error']) {
+			if (typeof value[key] === 'string' && value[key].trim()) out.push(String(value[key]).trim());
+		}
+	}
+}
+
+function summarizeJudgeFindings(reply: Record<string, unknown>, review?: Record<string, unknown>): string {
+	const out: string[] = [];
+	for (const src of [review, reply]) {
+		if (!src) continue;
+		for (const key of ['visualFailures', 'issues', 'failures', 'reason', 'summary', 'notes', 'error']) {
+			if (key in src) collectFindings(src[key], out);
+		}
+		if (Array.isArray(src.results)) {
+			for (const row of src.results) {
+				if (!isRecord(row)) continue;
+				const label = typeof row.part === 'string' ? `${row.part}: ` : '';
+				const rowOut: string[] = [];
+				for (const key of ['visualFailures', 'issues', 'failures', 'reason', 'notes', 'error']) {
+					if (key in row) collectFindings(row[key], rowOut);
+				}
+				for (const item of rowOut) out.push(`${label}${item}`);
+			}
+		}
+	}
+	const unique = [...new Set(out)].slice(0, 6).join(' / ');
+	return unique.length > 400 ? unique.slice(0, 397) + '...' : unique;
+}
+
 function checkResults(
 	reply: Record<string, unknown>,
 	rows: Record<string, unknown>[],
 	mock: boolean
 ) {
-	if (reply.refused === true) fail('Eye review refused');
+	const maybeReview = isRecord(reply['part-review-result']) ? reply['part-review-result'] : undefined;
+	const detail = summarizeJudgeFindings(reply, maybeReview);
+	const withDetail = (base: string) => (detail ? `${base}: ${detail}` : base);
+	if (reply.refused === true) fail(withDetail('Eye review refused'));
 	const review = record(reply['part-review-result']);
-	if (!passed(review) || !Array.isArray(review.results)) fail('Eye review did not pass');
+	if (!passed(review) || !Array.isArray(review.results)) fail(withDetail('Eye review did not pass'));
 	if (Array.isArray(review.visualFailures) && review.visualFailures.length)
-		fail('Visual review failed');
+		fail(withDetail('Visual review failed'));
 	const results = review.results.map(record);
 	if (
 		results.some(
@@ -36,7 +78,7 @@ function checkResults(
 				row.ok === false
 		)
 	)
-		fail('A part failed review');
+		fail(withDetail('A part failed review'));
 	// Expand only the explicit mock template, after every tester and review gate passed.
 	const template = results[0];
 	if (

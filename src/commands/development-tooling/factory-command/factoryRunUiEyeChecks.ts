@@ -23,6 +23,8 @@ export type RenderedDomSnapshot = {
 	activeNavItems?: string[];
 	h1Rect?: EyeBox | null;
 	firstContentRect?: EyeBox | null;
+	firstVisibleTopGap?: number | null;
+	maxPreH1Gap?: number;
 	overlappingTexts?: Array<{ a: string; b: string }>;
 	rootBoxStyle?: { paddingTop: number; marginTop: number; verticallyCentered: boolean };
 	lowContrastControls?: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }>;
@@ -182,13 +184,10 @@ function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpec
 			);
 		}
 	}
-	if (snap.h1Rect && snap.viewport.width <= 640) {
-		const topGap = Math.round(snap.h1Rect.top - snap.rootRect.top);
-		if (topGap > 48) {
-			issues.push(
-				`Excessive top spacing above <h1> on phone (${topGap}px > 48px); remove outer top padding so the layout owns spacing`
-			);
-		}
+	if (snap.viewport.width <= 640 && snap.firstVisibleTopGap !== null && snap.firstVisibleTopGap !== undefined && snap.firstVisibleTopGap > 48) {
+		issues.push(
+			`Excessive top spacing above first element on phone (${snap.firstVisibleTopGap}px > 48px); remove outer top padding so the layout owns spacing`
+		);
 	}
 	if (spec?.requireFlushRoot && snap.rootBoxStyle) {
 		const { paddingTop, marginTop, verticallyCentered } = snap.rootBoxStyle;
@@ -202,13 +201,15 @@ function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpec
 				'Page root vertically centers content (justify-content: center); align page content to flex-start so the title starts at the top'
 			);
 		}
-		if (snap.h1Rect) {
-			const h1TopGap = Math.round(snap.h1Rect.top - snap.rootRect.top);
-			if (h1TopGap > 64) {
-				issues.push(
-					`Heading starts too far below page root at ${vp} (${h1TopGap}px > 64px); remove margin-top: auto or outer top spacing so the title starts at the top`
-				);
-			}
+		if (snap.firstVisibleTopGap !== null && snap.firstVisibleTopGap !== undefined && snap.firstVisibleTopGap > 32) {
+			issues.push(
+				`First visible element starts too far below page root at ${vp} (${snap.firstVisibleTopGap}px > 32px); remove margin-top: auto or outer top spacing so content starts at the top`
+			);
+		}
+		if (snap.maxPreH1Gap !== undefined && snap.maxPreH1Gap > 32) {
+			issues.push(
+				`Excessive vertical gap between elements above <h1> at ${vp} (${snap.maxPreH1Gap}px > 32px)`
+			);
 		}
 	}
 	return issues;
@@ -405,6 +406,33 @@ export async function collectRenderedDomSnapshot(
 			const firstContentCardEl = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,[data-card],ul,ol')).find(
 				(el) => vis(el) && !el.closest('header')
 			);
+			const rootRectVal = rectOf(root);
+			const visibleLeafTops = Array.from(
+				root.querySelectorAll('h1,h2,h3,a,button,p,span,header,nav,article,section,ul,ol')
+			)
+				.filter((el) => vis(el) && (txt(el).length > 0 || el.querySelector('svg,img')))
+				.map((el) => el.getBoundingClientRect());
+			const minTop = visibleLeafTops.length ? Math.min(...visibleLeafTops.map((r) => r.top)) : null;
+			const firstVisibleTopGap = minTop !== null ? Math.round(minTop - rootRectVal.top) : null;
+			let maxPreH1Gap = 0;
+			if (firstH1El) {
+				const h1Top = firstH1El.getBoundingClientRect().top;
+				const preEls = Array.from(root.querySelectorAll('a,button,p,div,header,nav,span'))
+					.filter((el) => {
+						if (!vis(el) || el.contains(firstH1El) || firstH1El.contains(el)) return false;
+						const r = el.getBoundingClientRect();
+						return r.bottom <= h1Top + 2 && txt(el).length > 0;
+					})
+					.filter((el, _i, arr) => !arr.some((other) => other !== el && other.contains(el)))
+					.map((el) => el.getBoundingClientRect())
+					.sort((a, b) => a.top - b.top);
+				for (let i = 1; i < preEls.length; i += 1) {
+					maxPreH1Gap = Math.max(maxPreH1Gap, Math.round(preEls[i].top - preEls[i - 1].bottom));
+				}
+				if (preEls.length) {
+					maxPreH1Gap = Math.max(maxPreH1Gap, Math.round(h1Top - preEls[preEls.length - 1].bottom));
+				}
+			}
 			const overlappingTexts: Array<{ a: string; b: string }> = [];
 			for (const card of cardEls) {
 				const textEls = Array.from(
@@ -517,6 +545,8 @@ export async function collectRenderedDomSnapshot(
 				activeNavItems,
 				h1Rect: firstH1El ? rectOf(firstH1El) : null,
 				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null,
+				firstVisibleTopGap,
+				maxPreH1Gap,
 				overlappingTexts,
 				rootBoxStyle: { paddingTop, marginTop, verticallyCentered },
 				lowContrastControls

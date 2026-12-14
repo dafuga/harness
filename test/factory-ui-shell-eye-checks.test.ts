@@ -588,3 +588,62 @@ test('contrast check fails buttons/pills below 4.5:1 (Scheduled 003729 dark brow
 		await page.close();
 	}
 });
+
+test('detail pages with back link and identity above h1 pass; excessive pre-h1 gap fails; eye review surfaces judge findings', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 390, height: 844 });
+		// NeedsYouAnswer-style detail page: back link (40px) + identity (40px) + small gaps = h1 at ~110px, first element at 0px -> PASS!
+		await page.setContent(
+			`<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;gap:12px}.back{display:block;height:36px;line-height:36px}.id{display:block;height:36px;line-height:36px}h1{margin:0}</style>
+			<main data-part="HubNeedsYouAnswerPage" class="ny">
+				<a class="back" href="/needs-you">← Needs you</a>
+				<div class="id">Harness</div>
+				<h1>Layout choice</h1>
+			</main>`,
+			{ waitUntil: 'load' }
+		);
+		const okSnap = await collectRenderedDomSnapshot(page, 'HubNeedsYouAnswerPage', false);
+		expect(auditRenderedDomIssues(okSnap, { expectedSections: [], requireFlushRoot: true })).toEqual([]);
+
+		// Excessive 64px gap between identity and h1 -> FAIL!
+		await page.setContent(
+			`<style>.ny{padding:0;margin:0;display:flex;flex-direction:column}.back{display:block;height:32px}.id{display:block;height:32px;margin-bottom:64px}h1{margin:0}</style>
+			<main data-part="HubNeedsYouAnswerPage" class="ny">
+				<a class="back" href="/needs-you">← Needs you</a>
+				<div class="id">Harness</div>
+				<h1>Layout choice</h1>
+			</main>`,
+			{ waitUntil: 'load' }
+		);
+		const badGapSnap = await collectRenderedDomSnapshot(page, 'HubNeedsYouAnswerPage', false);
+		expect(
+			auditRenderedDomIssues(badGapSnap, { expectedSections: [], requireFlushRoot: true }).some((i) =>
+				/vertical gap between elements above <h1>/i.test(i)
+			)
+		).toBe(true);
+	} finally {
+		await page.close();
+	}
+
+	await expect(
+		executeTestPartAndEyeReview(
+			{
+				'module-test-result': { ok: true, passed: true },
+				'ui-part-code': '{"files":[{"path":"src/A.svelte","content":"<div/>"}]}',
+				'judge-rows': [{ part: 'A', target: 'src/A.svelte' }]
+			},
+			{
+				'part-tester': async () => ({ ok: true, passed: true }),
+				model: async () => ({
+					'part-review-result': {
+						ok: false,
+						passed: false,
+						visualFailures: ['Missing Submit button on phone'],
+						results: [{ part: 'A', target: 'src/A.svelte', testerPassed: true, eyeReviewPassed: false }]
+					}
+				})
+			}
+		)
+	).rejects.toThrow(/Eye review did not pass: Missing Submit button on phone/);
+});
