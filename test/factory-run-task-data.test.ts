@@ -253,3 +253,32 @@ it('rejects a scheduled list that requires a cursor or drops the selected source
 	expect(await contractIssue(part,(_input,deps)=>read({},deps))).toMatch(/First page/);
 	expect(await contractIssue(part,async()=>{throw Error('cursor required');})).toMatch(/First page/);
 });
+
+it('readLines gives a concrete return-reply example and taskCallReason names exact key mismatches for ReadQuota and ReadOverviewStatus', async () => {
+	const { readLines } = await import(
+		'../src/commands/development-tooling/factory-command/domainFactoryInputs'
+	);
+	const quotaPrompt = (readLines({ name: 'ReadQuota', contract: { outputs: ['quota', 'quotaUsage', 'syncedAt'] } }) ?? []).join('\n');
+	expect(quotaPrompt).toContain('return reply;');
+	expect(quotaPrompt).toContain('["quota","quotaUsage","syncedAt"]');
+
+	const quotaMismatch = taskCallReason({
+		step: 'read-quota',
+		inputs: {},
+		calls: [{ action: 'd1:read', request: { operation: 'ReadQuota' } }],
+		scripts: { 'd1:read': { reply: { quota: {}, quotaUsage: {} } } },
+		value: { quota: {}, quotaUsage: {}, syncedAt: '2026-12-14T00:00:00Z' }
+	});
+	expect(quotaMismatch).toContain('quota, quotaUsage, syncedAt');
+	expect(quotaMismatch).toContain('quota, quotaUsage');
+
+	const overviewMismatch = taskCallReason({
+		step: 'read-overview-status',
+		inputs: {},
+		calls: [{ action: 'd1:read', request: { operation: 'ReadOverviewStatus' } }],
+		scripts: { 'd1:read': { reply: { status: { counts: {} } } } },
+		value: { overview: { counts: {} } }
+	});
+	expect(overviewMismatch).toContain('overview');
+	expect(overviewMismatch).toContain('status');
+});

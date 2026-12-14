@@ -140,9 +140,14 @@ export function taskCallReason(row: {
 	if (!expected.success || !isDeepStrictEqual(call.request, expected.data))
 		return 'Use a valid ' + operation + ' request matching the row inputs exactly.';
 	const script = row.scripts?.[action];
-	if (!matchesReply(script, row.value))
-		return 'Return the exact data module result, never construct a local receipt.';
+	if (!matchesReply(script, row.value)) return replyMismatchReason(action, script?.reply, row.value);
 	return undefined;
+}
+
+function replyMismatchReason(action: string, want: unknown, got: unknown) {
+	const keys = (v: unknown) =>
+		v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().join(', ') : typeof v;
+	return `Return the exact data module result, never construct a local receipt (returned [${keys(got)}] != $actions["${action}"].reply [${keys(want)}]; return reply directly and script $actions["${action}"].reply with exact output keys).`;
 }
 
 function matchesReply(script: FactoryModelScript | undefined, value: unknown) {
