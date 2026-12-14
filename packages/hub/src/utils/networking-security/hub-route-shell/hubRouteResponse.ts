@@ -16,6 +16,7 @@ export const CONTRACT_ERROR_MAP: Record<string, { code: string; status: number }
 	RATE_LIMITED: { code: 'rate-limited', status: 429 },
 	COLLABORATION_DISABLED: { code: 'collaboration-disabled', status: 503 },
 	REMOTE_DISABLED: { code: 'remote-disabled', status: 503 },
+	PERSONAL_UNAVAILABLE: { code: 'personal-unavailable', status: 503 },
 	UNAVAILABLE: { code: 'unavailable', status: 503 }
 };
 

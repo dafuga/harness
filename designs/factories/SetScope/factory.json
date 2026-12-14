@@ -1,54 +1,87 @@
 {
   "schemaVersion": 1,
   "name": "SetScope",
-  "summary": "Accepts a scope of work, personal, or both and returns a POST request descriptor for /api/hub-personal without performing I/O.",
+  "summary": "Server-side operation that validates scope ('work' | 'personal' | 'both') and updates the verified owner's active Hub scope via personalScopeData.setScope(scope), returning { scope }. Origin and owner session checks are enforced by hubRouteShell.",
   "context": {
-    "app": "hub",
+    "app": "Harness Hub",
     "environment": "live",
-    "actsFor": "signed-in-user",
-    "readableData": []
+    "actsFor": "owner",
+    "readableData": [
+      "personalScopeData.setScope(scope)"
+    ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "personal:write",
+      "scope": "personalScopeData.setScope",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "set-scope",
-      "summary": "Validate scope and return exactly the POST /api/hub-personal request descriptor with action set-scope.",
+      "summary": "Validate scope is one of 'work' | 'personal' | 'both' (reject invalid or unexpected keys as MALFORMED_REQUEST), invoke deps.personal.setScope(scope), and return { scope }.",
       "kind": "code",
       "inputs": [
         "scope"
       ],
       "outputs": [
-        "request"
+        "scope"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "noop"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "personal:write"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
         "name": "scope",
-        "type": "string",
-        "description": "One of work, personal, both in lowercase."
+        "type": "'work' | 'personal' | 'both'",
+        "description": "Requested active workspace scope in lowercase."
       }
     ],
     "outputs": [
       {
-        "name": "request",
-        "type": "object",
-        "description": "Exactly {request:{method:\"POST\",path:\"/api/hub-personal\",body:{action:\"set-scope\",scope}}}."
+        "name": "scope",
+        "type": "'work' | 'personal' | 'both'",
+        "description": "Saved active workspace scope returned to the client."
       }
     ],
     "errors": [
       {
-        "code": "INVALID_SCOPE",
-        "when": "Scope is missing or is not one of work, personal, both in lowercase, or unexpected inputs are supplied."
+        "code": "MALFORMED_REQUEST",
+        "when": "scope is missing, not one of work/personal/both, or unexpected keys are supplied (HTTP 400 invalid-input)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Origin is denied or the signed-in actor is not the configured owner (HTTP 403 origin-denied/forbidden)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "PERSONAL_UNAVAILABLE",
+        "when": "The personal workspace store is not enabled on this Hub (HTTP 503 personal-unavailable)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "An unexpected storage failure occurred (HTTP 503 unavailable)."
       }
     ]
   },
@@ -61,27 +94,41 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for scope."
+        "description": "Waiting for an authenticated same-origin POST /api/hub-personal set-scope call."
+      },
+      {
+        "id": "updating",
+        "description": "Updating the owner's active scope via personalScopeData.setScope(scope)."
       },
       {
         "id": "completed",
-        "description": "Valid request descriptor returned."
+        "description": "Returned { scope }."
       },
       {
         "id": "failed",
-        "description": "Invalid or unexpected input rejected without side effects."
+        "description": "Rejected malformed scope or propagated a coded auth/store error."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "completed",
+        "to": "updating",
         "on": "set-scope"
+      },
+      {
+        "from": "updating",
+        "to": "completed",
+        "on": "scope-updated"
+      },
+      {
+        "from": "updating",
+        "to": "failed",
+        "on": "error"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "reject-invalid-input"
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -91,27 +138,24 @@
       "steps": [
         "set-scope"
       ],
-      "description": "Derive the POST /api/hub-personal request descriptor locally from caller-supplied scope, with no I/O and no simulated saved result."
+      "description": "POST /api/hub-personal { action: 'set-scope', scope } runs hubRouteShell (owner + origin + JSON body) -> executeSetScope({ scope }, { personal: personalScopeData(store) })."
     }
   ],
   "failures": [
     {
-      "action": "set-scope",
-      "failure": "Invalid or unexpected input.",
-      "handling": "Reject without side effects, never fabricate a response, and never simulate a saved result."
+      "action": "personal:write",
+      "failure": "Invalid scope, cross-origin write, non-owner actor, or unavailable personal store.",
+      "handling": "Propagate coded error to hubRouteShell without fabricating a saved scope or leaking secrets."
     }
   ],
   "data": [
     {
-      "name": "request",
-      "owner": "SetScope",
+      "name": "personalScopeData",
+      "owner": "packages/hub/src/lib/projects-sessions/personalScopeData.ts",
       "fields": [
-        "method",
-        "path",
-        "body.action",
-        "body.scope"
+        "scope"
       ],
-      "persistence": "memory"
+      "persistence": "external"
     }
   ]
 }
