@@ -18,6 +18,7 @@ import {
 } from './uiWiringGuard';
 import { inventoryItems, planningInventory, rebindComponentPath } from './uiWiringInventory';
 import { uiStates } from './uiWiringPlan';
+import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
 import { componentPropTypes, matchTypedEndpoint, typedCatalogue } from './uiWiringTypedBind';
 
 const forbiddenProps = new Set(['constructor', 'prototype', '__proto__']);
@@ -377,5 +378,5 @@ export function proposeUiWiring(root: string, input: Record<string, unknown>) {
 		}
 		return { ...item, component, prop, ...owner, apiRequest };
 	});
-	return { bindings, states: proposeStates(target, kind) };
+	return { bindings, states: isFeedbackWidgetTarget(target) ? feedbackWidgetStates() : proposeStates(target, kind) };
 }
