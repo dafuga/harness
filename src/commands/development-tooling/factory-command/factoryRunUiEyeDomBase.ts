@@ -67,6 +67,26 @@ async function collectRootAndHeadings(page: Page, part: string, isShell: boolean
 						.filter((el) => vis(el) && !el.closest(emptySkip) && txt(el).length > 0)
 						.map(txt)
 						.join(' ');
+			const visibleIconControls = Array.from(root.querySelectorAll('button, a, [role="button"]'))
+				.filter((el) => {
+					if (!vis(el)) return false;
+					const r = el.getBoundingClientRect();
+					if (r.width < 43.5 || r.height < 43.5) return false;
+					const label = (el.getAttribute('aria-label') || el.getAttribute('title') || '').trim();
+					if (label.length < 2) return false;
+					return Array.from(el.querySelectorAll('svg, img')).some((icon) => vis(icon));
+				})
+				.map((el) => {
+					const r = el.getBoundingClientRect();
+					const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+					return {
+						el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`,
+						label: (el.getAttribute('aria-label') || el.getAttribute('title') || '').trim(),
+						width: Math.round(r.width),
+						height: Math.round(r.height)
+					};
+				})
+				.slice(0, 6);
 			return {
 				viewport: { width: window.innerWidth, height: window.innerHeight },
 				rootText: txt(root),
@@ -79,6 +99,7 @@ async function collectRootAndHeadings(page: Page, part: string, isShell: boolean
 					visible: vis(el)
 				})),
 				emptyStateBodyText,
+				visibleIconControls,
 				rootBoxStyle: {
 					paddingTop: Math.round(parseFloat(rootCs.paddingTop) || 0),
 					marginTop: Math.round(parseFloat(rootCs.marginTop) || 0),

@@ -72,7 +72,10 @@ export function auditPageStateAndSpacingIssues(
 	vp: string
 ): string[] {
 	const issues: string[] = [];
-	if (!snap.isShell && normEyeText(snap.rootText).length < 2) {
+	const hasAccessibleIconControl =
+		spec?.componentKind !== 'page' &&
+		Boolean(snap.visibleIconControls?.some((c) => c.width >= 44 && c.height >= 44 && c.label.trim().length >= 2));
+	if (!snap.isShell && !hasAccessibleIconControl && normEyeText(snap.rootText).length < 2) {
 		issues.push('Empty page or content area (no visible text rendered)');
 	}
 	issues.push(...emptyStateIssue(snap, spec));

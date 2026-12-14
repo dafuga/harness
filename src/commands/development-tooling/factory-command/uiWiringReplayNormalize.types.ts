@@ -21,6 +21,7 @@ export type StateLike = {
 	shows?: string;
 	notApplicable?: string;
 	fixtureProps?: Record<string, Record<string, unknown>>;
+	reach?: Record<string, unknown>;
 };
 
 export type StateRes = { state: StateLike; changed: boolean };
