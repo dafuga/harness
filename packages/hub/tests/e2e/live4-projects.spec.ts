@@ -1,0 +1,89 @@
+import { expect, test } from '../../../../test/support/browserTest';
+
+const cookie = (letter: string) => '__Host-harness_session=' + letter.repeat(43);
+const api = '/api/preview-explorer/';
+const routes = [
+	'projects',
+	'harness',
+	'harness/parts',
+	'harness/parts/pages',
+	'harness/parts/components',
+	'harness/parts/factories',
+	'harness/parts/pages/hub.page.root',
+	'harness/parts/components/hub.component.account-menu',
+	'harness/parts/factories/BuildFactory',
+	'harness/images/BuildFactory'
+];
+
+test('local D1 sessions only allow owner GET, including on warm cache', async ({
+	request,
+	baseURL
+}) => {
+	expect(new URL(baseURL!).hostname).toBe('127.0.0.1');
+	for (const route of routes) {
+		const url = api + route;
+		const ok = await request.get(url, { headers: { cookie: cookie('a') } });
+		expect(ok.status(), route).toBe(200);
+		expect(ok.headers()['cache-control']).toContain('no-store');
+		for (const [letter, status] of [
+			['', 401],
+			['b', 403]
+		] as const) {
+			const res = await request.get(url, { headers: letter ? { cookie: cookie(letter) } : {} });
+			expect(res.status(), route).toBe(status);
+			expect(await res.text()).toBe('');
+		}
+		expect((await request.post(url, { headers: { cookie: cookie('a') } })).status()).toBe(405);
+	}
+});
+for (const width of [390, 768, 1440]) {
+	test('browse owner project at ' + width, async ({ page, baseURL }) => {
+		const url = new URL(baseURL!);
+		expect(url.hostname).toBe('127.0.0.1');
+		await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+		await page
+			.context()
+			.addCookies([
+				{
+					name: '__Host-harness_session',
+					value: 'a'.repeat(43),
+					url: 'https://127.0.0.1/',
+					secure: true,
+					sameSite: 'Strict'
+				}
+			]);
+		async function capture(name: string) {
+			await page.evaluate(() => document.fonts.ready);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+				width + 1
+			);
+			await expect(page.getByText('Reports Portal', { exact: true })).toHaveCount(0);
+			await page.screenshot({
+				path: process.env.LIVE3_PICTURES + '/' + width + '-' + name + '.png'
+			});
+		}
+		await page.goto('/preview/projects');
+		await expect(page.getByText('dafuga/harness', { exact: true })).toBeVisible();
+		await capture('projects');
+		await page.locator('.open-project').click();
+		await expect(page.locator('#pg-parts')).toBeVisible();
+		await capture('project');
+		await page.locator('#pg-parts').click();
+		await expect(page.locator('[data-part=ProjectParts]')).toBeVisible();
+		await capture('parts');
+		for (const kind of ['pages', 'components', 'factories']) {
+			await page
+				.locator('.ex-tabs a[href$="/' + kind + '"]')
+				.first()
+				.click();
+			const item = page.locator('a[href*="/parts/' + kind + '/"]').first();
+			await expect(item).toBeVisible();
+			await capture(kind);
+			await item.click();
+			await expect(
+				page.getByRole('region', { name: 'Source code' }).locator('a').first()
+			).toHaveAttribute('href', /^https:\/\/github.com\/dafuga\/harness\/blob\/[a-f0-9]{40}\//);
+			await capture(kind + '-detail');
+		}
+	});
+}
