@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { Browser } from '@playwright/test';
 import { compile } from 'svelte/compiler';
@@ -76,7 +76,9 @@ function extractReceiptPart(receiptPath: string): {
 }
 
 function resolveAcceptedReceipt(pageDir: string, expectedHash?: string) {
-	const candidates = collectReceipts(pageDir);
+	let rootRunDir = pageDir;
+	while (basename(rootRunDir).startsWith('resume-')) rootRunDir = dirname(rootRunDir);
+	const candidates = [...new Set([...collectReceipts(pageDir), ...collectReceipts(rootRunDir)])];
 	if (expectedHash) {
 		for (const receiptPath of candidates) {
 			const extracted = extractReceiptPart(receiptPath);
