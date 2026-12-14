@@ -4584,7 +4584,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the projectId, kind component and partId",
-        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); no duplicate page h2",
+        "shows": "Single Screenshots heading (ExplorerCaptureGallery); missing output type/description shows \"Not described\"; long output lists wrap cleanly; compact no-captures notice with no large gap",
         "fixtureProps": {
           "src/pages/ProjectComponentDetail.svelte": {
             "projectId": "example-project",
@@ -4616,9 +4616,24 @@
               ],
               "outputs": [
                 {
-                  "name": "openConsumer",
-                  "type": "route",
-                  "required": false
+                  "name": "card",
+                  "type": "element",
+                  "description": "Rendered card container with header, body, and optional footer."
+                },
+                {
+                  "name": "link",
+                  "type": null,
+                  "description": null
+                },
+                {
+                  "name": "statusBadge",
+                  "type": "element",
+                  "description": "Status indicator pill reflecting the current lifecycle state."
+                },
+                {
+                  "name": "actionSlot",
+                  "type": "snippet",
+                  "description": "Optional trailing action button or route link."
                 }
               ],
               "errors": [
@@ -4881,9 +4896,24 @@
               ],
               "outputs": [
                 {
-                  "name": "openConsumer",
-                  "type": "route",
-                  "required": false
+                  "name": "card",
+                  "type": "element",
+                  "description": "Rendered card container with header, body, and optional footer."
+                },
+                {
+                  "name": "link",
+                  "type": null,
+                  "description": null
+                },
+                {
+                  "name": "statusBadge",
+                  "type": "element",
+                  "description": "Status indicator pill reflecting the current lifecycle state."
+                },
+                {
+                  "name": "actionSlot",
+                  "type": "snippet",
+                  "description": "Optional trailing action button or route link."
                 }
               ],
               "errors": [],
@@ -5106,15 +5136,16 @@
           {
             "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-gallery-grid",
             "kind": "preview",
-            "label": "Pass part.gallery (built by buildExplorerGallery, ExplorerGalleryItem[])",
+            "label": "Pass part.gallery (object-position:top, full width visible, one-line caption, capitalized Desktop/Tablet/Phone; compact empty notice with no large gap)",
             "source": "part.gallery[0].url"
           },
           {
             "selector": "section[aria-labelledby=\"outputs-heading\"] tbody",
             "kind": "body",
-            "label": "Outputs rows from part.outputs only (never hardcoded Card copy)",
+            "label": "Outputs rows from part.outputs (missing type/description shows \"Not described\"; long lists wrap cleanly)",
             "source": "part.outputs",
-            "optional": true
+            "optional": true,
+            "emptyText": "Not described"
           },
           {
             "selector": "section[aria-labelledby=\"errors-heading\"] .note",
