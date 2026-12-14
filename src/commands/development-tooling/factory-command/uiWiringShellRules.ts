@@ -21,16 +21,30 @@ const PURE_STATIC_CALLS: Record<string, ReadonlySet<string>> = {
 	Intl: new Set(['DateTimeFormat', 'NumberFormat'])
 };
 
-/** Allow `let <name> = $state(false)` (or `true`) for local UI toggles in shell components. */
-export function parseShellLocalToggleState(s: ts.Statement): string | undefined {
+const LOCAL_STATE_NAME_RE =
+	/(?:open|expanded|collapsed|filter|tab|selected|choice|confirm|active|steps)/i;
+
+function isSimpleLiteralExpr(arg: ts.Expression): boolean {
+	return (
+		arg.kind === ts.SyntaxKind.FalseKeyword ||
+		arg.kind === ts.SyntaxKind.TrueKeyword ||
+		arg.kind === ts.SyntaxKind.NullKeyword ||
+		ts.isStringLiteral(arg) ||
+		ts.isNoSubstitutionTemplateLiteral(arg) ||
+		ts.isNumericLiteral(arg)
+	);
+}
+
+/** Allow `let <name> = $state(<literal>)` (optionally typed) for shell toggles or planned UI toggle/filter/selection state. */
+export function parseShellLocalToggleState(s: ts.Statement, requireUiStateName = false): string | undefined {
 	if (!ts.isVariableStatement(s) || s.declarationList.declarations.length !== 1 || s.modifiers?.length)
 		return undefined;
 	const d = s.declarationList.declarations[0];
 	if (!ts.isIdentifier(d.name) || !d.initializer || !ts.isCallExpression(d.initializer)) return undefined;
 	if (!ts.isIdentifier(d.initializer.expression) || d.initializer.expression.text !== '$state') return undefined;
 	if (d.initializer.arguments.length !== 1) return undefined;
-	const arg = d.initializer.arguments[0];
-	if (arg.kind !== ts.SyntaxKind.FalseKeyword && arg.kind !== ts.SyntaxKind.TrueKeyword) return undefined;
+	if (!isSimpleLiteralExpr(d.initializer.arguments[0])) return undefined;
+	if (requireUiStateName && !LOCAL_STATE_NAME_RE.test(d.name.text)) return undefined;
 	return d.name.text;
 }
 
@@ -209,11 +223,23 @@ export function formatGlueIssue(node: Record<string, unknown>): string {
 	return 'Hand-written glue: ' + String(node.type);
 }
 
+function isSimpleValueExpr(expr: Record<string, unknown> | undefined): boolean {
+	if (!expr) return false;
+	if (expr.type === 'Literal' || expr.type === 'Identifier') return true;
+	return (
+		expr.type === 'MemberExpression' &&
+		expr.computed === false &&
+		(expr.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+		(expr.property as Record<string, unknown> | undefined)?.type === 'Identifier'
+	);
+}
+
 function isToggleAssignment(expr: Record<string, unknown> | undefined, localStates: ReadonlySet<string>): boolean {
 	if (!expr || expr.type !== 'AssignmentExpression' || expr.operator !== '=') return false;
 	const left = expr.left as Record<string, unknown> | undefined;
 	const right = expr.right as Record<string, unknown> | undefined;
 	if (left?.type !== 'Identifier' || typeof left.name !== 'string' || !localStates.has(left.name)) return false;
+	if (isSimpleValueExpr(right)) return true;
 	return (
 		right?.type === 'UnaryExpression' &&
 		right.operator === '!' &&
@@ -227,7 +253,9 @@ function isActionCall(expr: Record<string, unknown> | undefined, action: string)
 	if (!inner || inner.type !== 'CallExpression') return undefined;
 	const callee = inner.callee as Record<string, unknown> | undefined;
 	if (callee?.type !== 'Identifier' || callee.name !== action) return undefined;
-	return Array.isArray(inner.arguments) && inner.arguments.length === 0 ? inner : undefined;
+	const args = Array.isArray(inner.arguments) ? (inner.arguments as Array<Record<string, unknown>>) : [];
+	if (args.length === 0) return inner;
+	return args.length === 1 && isSimpleValueExpr(args[0]) ? inner : undefined;
 }
 
 /** Collect safe pure formatting/collection calls, Date/Intl constructors, and shell local toggle handlers. */
