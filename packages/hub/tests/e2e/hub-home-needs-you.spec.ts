@@ -125,6 +125,29 @@ test('closing the chat returns focus to the card that asked', async ({ page }) =
 	await expect(rowOf(page, 'harbor').getByRole('button', { name: /^Answer / })).toBeFocused();
 });
 
+test('double-clicking Send answer cannot confirm a deploy answer', async ({ page }) => {
+	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const panel = await openAsk(page, 'Chief of Staff');
+	await panel.getByRole('button', { name: /^Other…/ }).click();
+	const modal = page.getByRole('dialog', { name: 'Other answer' });
+	const field = modal.getByRole('textbox', { name: 'Your answer' });
+	const send = modal.getByRole('button', { name: 'Send answer' });
+	const confirm = modal.getByRole('button', { name: 'Confirm answer' });
+	await field.fill('Wait until Friday.');
+	await send.dblclick();
+	await expect(confirm).toBeVisible();
+	expect(fixture.sent).toHaveLength(0);
+	await modal.getByRole('button', { name: 'Edit' }).click();
+	await field.fill('Wait until Monday.');
+	await send.click();
+	await expect(confirm).toBeVisible();
+	await expect(modal).toContainText('Wait until Monday.');
+	expect(fixture.sent).toHaveLength(0);
+	await confirm.click();
+	await expect.poll(() => fixture.sent.length).toBe(1);
+	expect(fixture.sent[0]).toMatchObject({ text: 'Wait until Monday.', confirmed: true });
+});
+
 test('a written answer to a deploy question is sent only after its confirm step', async ({
 	page
 }) => {
