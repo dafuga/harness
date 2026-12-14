@@ -95,6 +95,14 @@ function canonicalDeclaredPort(
 		readAskAliases.has(row.port)
 	)
 		return NEEDS_READ_PORT;
+	if (
+		row.kind === 'field' &&
+		row.factory === 'ReadOverviewStatus' &&
+		row.step === 'read-overview-status' &&
+		declared.includes('overview') &&
+		row.port === 'status'
+	)
+		return 'overview';
 	if (row.kind !== 'action') return null;
 	if (row.factory === NEEDS_SUBMIT_FACTORY && row.step === NEEDS_SUBMIT_STEP && declared.includes(NEEDS_SUBMIT_PORT) && submitChoiceAliases.has(row.port))
 		return NEEDS_SUBMIT_PORT;
