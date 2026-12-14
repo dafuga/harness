@@ -1,3 +1,4 @@
+// @harness-uid u_5arlsrziks
 import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTypes';
 import { trackerHiddenItems } from '../../../utils/projects-sessions/trackerHiddenItems';
 import type {

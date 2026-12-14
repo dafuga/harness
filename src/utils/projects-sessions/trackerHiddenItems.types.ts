@@ -1,3 +1,4 @@
+// @harness-uid u_qtbgjffeqx
 /** One item that no Hub page may show or name. */
 export interface TrackerHiddenItem {
 	id: string;

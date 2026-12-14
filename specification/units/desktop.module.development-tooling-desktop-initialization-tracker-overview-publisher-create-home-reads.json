@@ -30,7 +30,7 @@
 			},
 			{
 				"name": "createHomeReads.shared",
-				"type": "SharedSources<GuardedSources>",
+				"type": "SharedSources<TrackerSources>",
 				"required": false,
 				"description": "The full read that the reads share, with hidden items taken out. Made from the fetcher when absent."
 			}
@@ -64,7 +64,7 @@
 				"outputs": [
 					{
 						"name": "shareHomeSources",
-						"type": "SharedSources<GuardedSources>",
+						"type": "SharedSources<TrackerSources>",
 						"description": "The shared full read, and a way to make the next one fresh."
 					}
 				],
@@ -82,7 +82,7 @@
 					},
 					{
 						"name": "createHomeReads.shared",
-						"type": "SharedSources<GuardedSources>",
+						"type": "SharedSources<TrackerSources>",
 						"required": false,
 						"description": "The full read that the reads share, with hidden items taken out. Made from the fetcher when absent."
 					}
@@ -134,6 +134,11 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-read-chief-messages",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-hidden-items",
 			"via": "import",
 			"origin": "derived"
 		},

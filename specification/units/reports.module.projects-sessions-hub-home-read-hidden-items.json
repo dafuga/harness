@@ -1,0 +1,90 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-read-hidden-items",
+	"uid": "u_5jm23ukazj",
+	"kind": "module",
+	"title": "readHiddenItems",
+	"responsibility": "Asks the local Tracker which items may not be shown or named, so that answers can be checked before they leave.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readHiddenItems.ts"],
+		"symbols": ["readHiddenItems"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readHiddenItems.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readHiddenItems",
+				"type": "Promise<TrackerHiddenItem[]>",
+				"description": "The hidden items by id and title. Rejects when the Tracker cannot say, also when it is too old to."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readHiddenItems",
+				"inputs": [
+					{
+						"name": "readHiddenItems.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHiddenItems",
+						"type": "Promise<TrackerHiddenItem[]>",
+						"description": "The hidden items by id and title. Rejects when the Tracker cannot say, also when it is too old to."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-hidden-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-json-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-targets",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readHiddenItems.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readHiddenItems.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
