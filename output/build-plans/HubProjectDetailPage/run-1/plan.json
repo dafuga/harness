@@ -11,7 +11,7 @@
     {
       "path": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
       "componentName": "HubProjectDetailPage",
-      "content": "HubProjectDetailPage\nproject -> ReadProject.read-project\nexploreParts -> route /projects/:id/parts\nprojects -> route /projects\nchangeHistory -> ui-local.select-tab\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "HubProjectDetailPage\nproject -> ReadProject.read-project\nexploreParts -> route /projects/:id/parts\nprojects -> route /projects\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "HubProjectDetailPage",
       "sharedDependencies": [
         "PageHeading"
@@ -22,7 +22,7 @@
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "PageHeading\ntitle -> ReadProject.read-project\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -51,11 +51,6 @@
         "kind": "field",
         "selector": "main .ny-project",
         "label": "Project"
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-change-history",
-        "label": "Change history"
       }
     ],
     "bindings": [
@@ -109,27 +104,13 @@
         "label": "PageHeading",
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
-        "factory": "ui-local",
-        "step": "title",
-        "port": "title",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/title/title.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
-      },
-      {
-        "kind": "action",
-        "selector": "button#pg-change-history",
-        "label": "Change history",
-        "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-        "prop": "changeHistory",
-        "factory": "ui-local",
-        "step": "select-tab",
-        "port": "onChangeHistory",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/select-tab/select-tab.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "factory": "ReadProject",
+        "step": "read-project",
+        "port": "project",
+        "apiRequest": "GET /api/projects/:projectId",
+        "module": "output/built-factories/ReadProject/steps/read-project/read-project.ts",
+        "moduleSha256": "0af84d2d550083c8f179f2c247ed904c304bd21fefa830302e4c837f06bb4c14",
+        "definitionSha256": "fecc8e89723713de0f0582dea1badaa984dafc825e8fcf7ce340879496c4a7ff"
       }
     ],
     "components": [
@@ -137,8 +118,7 @@
         "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
         "actions": [
           "exploreParts -> route /projects/:id/parts",
-          "projects -> route /projects",
-          "changeHistory -> ui-local.select-tab"
+          "projects -> route /projects"
         ],
         "fields": [
           "project -> ReadProject.read-project"
@@ -149,7 +129,7 @@
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
-          "title -> ui-local.title"
+          "title -> ReadProject.read-project"
         ],
         "missingFactories": []
       }
@@ -233,10 +213,10 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadProject",
+            "step": "read-project",
+            "port": "project",
+            "apiRequest": "GET /api/projects/:projectId",
             "missing": false,
             "matchedText": "Harbor Console",
             "box": {
@@ -245,19 +225,6 @@
               "width": 720,
               "height": 35
             }
-          }
-        ],
-        "unmatched": [
-          {
-            "kind": "action",
-            "label": "Change history",
-            "selector": "button#pg-change-history",
-            "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-            "prop": "changeHistory",
-            "factory": "ui-local",
-            "step": "select-tab",
-            "apiRequest": "local only",
-            "missing": false
           }
         ],
         "obstacles": [
@@ -414,19 +381,6 @@
             }
           }
         ],
-        "unmatched": [
-          {
-            "kind": "action",
-            "label": "Change history",
-            "selector": "button#pg-change-history",
-            "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-            "prop": "changeHistory",
-            "factory": "ui-local",
-            "step": "select-tab",
-            "apiRequest": "local only",
-            "missing": false
-          }
-        ],
         "obstacles": [
           {
             "x": 24,
@@ -525,10 +479,10 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadProject",
+            "step": "read-project",
+            "port": "project",
+            "apiRequest": "GET /api/projects/:projectId",
             "missing": false,
             "matchedText": "Harbor Console",
             "box": {
@@ -632,10 +586,10 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadProject",
+            "step": "read-project",
+            "port": "project",
+            "apiRequest": "GET /api/projects/:projectId",
             "missing": false,
             "matchedText": "Harbor Console",
             "box": {
@@ -644,19 +598,6 @@
               "width": 712,
               "height": 33
             }
-          }
-        ],
-        "unmatched": [
-          {
-            "kind": "action",
-            "label": "Change history",
-            "selector": "button#pg-change-history",
-            "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-            "prop": "changeHistory",
-            "factory": "ui-local",
-            "step": "select-tab",
-            "apiRequest": "local only",
-            "missing": false
           }
         ],
         "obstacles": [
@@ -813,19 +754,6 @@
             }
           }
         ],
-        "unmatched": [
-          {
-            "kind": "action",
-            "label": "Change history",
-            "selector": "button#pg-change-history",
-            "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-            "prop": "changeHistory",
-            "factory": "ui-local",
-            "step": "select-tab",
-            "apiRequest": "local only",
-            "missing": false
-          }
-        ],
         "obstacles": [
           {
             "x": 24,
@@ -924,10 +852,10 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadProject",
+            "step": "read-project",
+            "port": "project",
+            "apiRequest": "GET /api/projects/:projectId",
             "missing": false,
             "matchedText": "Harbor Console",
             "box": {
@@ -1031,10 +959,10 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadProject",
+            "step": "read-project",
+            "port": "project",
+            "apiRequest": "GET /api/projects/:projectId",
             "missing": false,
             "matchedText": "Harbor Console",
             "box": {
@@ -1043,19 +971,6 @@
               "width": 358,
               "height": 30
             }
-          }
-        ],
-        "unmatched": [
-          {
-            "kind": "action",
-            "label": "Change history",
-            "selector": "button#pg-change-history",
-            "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-            "prop": "changeHistory",
-            "factory": "ui-local",
-            "step": "select-tab",
-            "apiRequest": "local only",
-            "missing": false
           }
         ],
         "obstacles": [
@@ -1212,19 +1127,6 @@
             }
           }
         ],
-        "unmatched": [
-          {
-            "kind": "action",
-            "label": "Change history",
-            "selector": "button#pg-change-history",
-            "component": "packages/reports/src/built/pages/HubProjectDetailPage.svelte",
-            "prop": "changeHistory",
-            "factory": "ui-local",
-            "step": "select-tab",
-            "apiRequest": "local only",
-            "missing": false
-          }
-        ],
         "obstacles": [
           {
             "x": 16,
@@ -1323,10 +1225,10 @@
             "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadProject",
+            "step": "read-project",
+            "port": "project",
+            "apiRequest": "GET /api/projects/:projectId",
             "missing": false,
             "matchedText": "Harbor Console",
             "box": {
@@ -1372,58 +1274,58 @@
     ],
     "states": [
       {
-        "name": "populated",
-        "when": "project is present",
-        "shows": "PageHeading title and labelled project detail fields with Projects and Explore parts links",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubProjectDetailPage.svelte": {
-            "project": {
-              "role": "owner",
-              "collaborationCommit": "a1b2c3d4e5f6a7b8c9d0",
-              "id": "project-example-1",
-              "name": "Example Project",
-              "sourceRepository": "example/project",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "ownerId": "owner-alex-rivera"
-            }
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Project details"
-          }
-        }
+        "name": "loading",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
         "when": "project is null or missing",
-        "shows": "PageHeading title with the same value as populated and a status or error notice, with no blank data card",
+        "shows": "status or error notice and no blank data card, with the heading title unchanged",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubProjectDetailPage.svelte": {
             "project": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Project details"
+            "title": "Example Project"
           }
         }
-      },
-      {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "error",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
+        "name": "populated",
+        "when": "project is returned by ReadProject.read-project",
+        "shows": "heading, detail card with labelled Repository, Commit, Owner and Created fields, role pill, Projects link and Explore parts link",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubProjectDetailPage.svelte": {
+            "project": {
+              "role": "owner",
+              "collaborationCommit": "abc1234def5678",
+              "id": "proj-example-123",
+              "name": "Example Project",
+              "sourceRepository": "example-org/example-repo",
+              "createdAt": "2026-12-13T09:00:00.000Z",
+              "ownerId": "owner-example-123"
+            }
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Example Project"
+          }
+        }
+      },
+      {
+        "name": "disabled",
+        "notApplicable": "no disableable control in the inventory; both links are plain routes and the project field is read-only"
+      },
+      {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "disabled",
-        "notApplicable": "no disabled input prop on this page"
-      },
-      {
         "name": "pending approval",
-        "notApplicable": "no pending approval state applies to this page"
+        "notApplicable": "no approval workflow or pending-approval control in the inventory"
       }
     ],
     "issues": []
