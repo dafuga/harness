@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/HubPagesShell.svelte",
       "componentName": "HubPagesShell",
-      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubPagesShell\naccountIdentityNameAvatar -> ReadSession.read-session\nactiveScopeWorkPersonal -> ui-local.activeScopeWorkPersonal\nagents -> route /agents\nharnessLogoHome -> route /home\nhome -> route /home\nplans -> route /plans\nprojects -> route /projects\nreminders -> route /reminders\nscheduled -> route /scheduled\nsettings -> route /settings\ntasks -> route /tasks\nvault -> route /vault\naccount -> ui-local.account\nchiefOfStaff -> ui-local.chiefOfStaff\nmorePhone -> ui-local.morePhone\npersonalScope -> SetScope.set-scope\nworkScope -> SetScope.set-scope\nStates: populated, personalActive, projectsActive, phoneMenuOpen, phoneMenuEscapeCloses, loading, empty, error, disabled, offline",
       "id": "HubPagesShell",
       "sharedDependencies": []
     }
@@ -362,16 +362,6 @@
       {
         "component": "packages/reports/src/built/components/HubPagesShell.svelte",
         "actions": [
-          "agents -> route /agents",
-          "harnessLogoHome -> route /home",
-          "home -> route /home",
-          "plans -> route /plans",
-          "projects -> route /projects",
-          "reminders -> route /reminders",
-          "scheduled -> route /scheduled",
-          "settings -> route /settings",
-          "tasks -> route /tasks",
-          "vault -> route /vault",
           "account -> ui-local.account",
           "chiefOfStaff -> ui-local.chiefOfStaff",
           "morePhone -> ui-local.morePhone",
@@ -1602,76 +1592,162 @@
     ],
     "states": [
       {
-        "name": "loading",
-        "when": "Session identity request is pending",
-        "shows": "Navigation and scope controls rendered, account identity shown as loading placeholder, controls remain keyboard operable",
+        "name": "populated",
+        "when": "Signed-in sample mode on /home with Work scope active",
+        "shows": "Brand header, Work scope active (#scope-work aria-pressed=\"true\", #scope-personal aria-pressed=\"false\"), topbarActions slot immediately left of #account-btn (\"Sam Example\", avatar \"S\"), 9-item sidebar without \"Needs you\" (/home aria-current=\"page\"), Chief of Staff button, and nested children content.",
         "fixtureProps": {
           "packages/reports/src/built/components/HubPagesShell.svelte": {
-            "accountIdentityNameAvatar": "",
-            "activeScopeWorkPersonal": "work"
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home"
           }
         }
+      },
+      {
+        "name": "personalActive",
+        "when": "Personal scope toggle active on /home",
+        "shows": "Personal scope button (#scope-personal) has aria-pressed=\"true\", Work (#scope-work) has aria-pressed=\"false\".",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "personal",
+            "pathname": "/home"
+          }
+        }
+      },
+      {
+        "name": "projectsActive",
+        "when": "User is on /projects",
+        "shows": "Projects navigation link (/projects) has aria-current=\"page\" and active highlight; Home link is inactive.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/projects"
+          }
+        }
+      },
+      {
+        "name": "phoneMenuOpen",
+        "when": "User taps More (#nav-more) in the phone bottom tabbar",
+        "shows": "Phone More overflow menu (nav.more-menu) opens with links to Projects, Scheduled, Plans, Settings, and Vault; #nav-more has aria-expanded=\"true\".",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button#nav-more.nav-item"
+            }
+          ],
+          "actions": [
+            {
+              "prop": "morePhone",
+              "outcome": "resolves",
+              "expectedCalls": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "phoneMenuEscapeCloses",
+        "when": "User opens phone More menu and presses Escape",
+        "shows": "Pressing Escape closes nav.more-menu (aria-expanded=\"false\") and returns focus to button#nav-more.",
+        "fixtureProps": {
+          "packages/reports/src/built/components/HubPagesShell.svelte": {
+            "accountIdentityNameAvatar": "Sam Example",
+            "activeScopeWorkPersonal": "work",
+            "pathname": "/home"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button#nav-more.nav-item"
+            },
+            {
+              "selector": "button#nav-more.nav-item",
+              "press": "Escape"
+            }
+          ],
+          "actions": [
+            {
+              "prop": "morePhone",
+              "outcome": "resolves",
+              "expectedCalls": 1
+            }
+          ],
+          "expectClosedAfter": [
+            "nav.more-menu"
+          ],
+          "expectFocusedAfter": "button#nav-more.nav-item"
+        }
+      },
+      {
+        "name": "loading",
+        "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
       },
       {
         "name": "empty",
-        "when": "Session resolves with no account identity name or avatar",
-        "shows": "Account button with empty or initial placeholder identity, navigation and active scope still rendered",
-        "fixtureProps": {
-          "packages/reports/src/built/components/HubPagesShell.svelte": {
-            "accountIdentityNameAvatar": "Signed out",
-            "activeScopeWorkPersonal": "personal"
-          }
-        }
+        "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
       },
       {
         "name": "error",
-        "when": "Session identity request fails",
-        "shows": "Account identity fallback, error announcement, navigation and scope controls remain available",
-        "fixtureProps": {
-          "packages/reports/src/built/components/HubPagesShell.svelte": {
-            "accountIdentityNameAvatar": "Identity unavailable",
-            "activeScopeWorkPersonal": "work"
-          }
-        }
-      },
-      {
-        "name": "populated",
-        "when": "Session identity loads and an active scope is selected",
-        "shows": "Account name and avatar, active Work or Personal scope indicated, current navigation route marked active",
-        "fixtureProps": {
-          "packages/reports/src/built/components/HubPagesShell.svelte": {
-            "accountIdentityNameAvatar": "Daniel Fugere",
-            "activeScopeWorkPersonal": "work"
-          }
-        }
+        "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
       },
       {
         "name": "disabled",
-        "when": "Scope change or session request is pending",
-        "shows": "Scope and account controls disabled with pending announcement, previous active scope retained",
-        "fixtureProps": {
-          "packages/reports/src/built/components/HubPagesShell.svelte": {
-            "accountIdentityNameAvatar": "Daniel Fugere (pending)",
-            "activeScopeWorkPersonal": "personal"
-          }
-        }
+        "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
       },
       {
         "name": "offline",
-        "when": "Network is unavailable and session or scope request cannot complete",
-        "shows": "Cached or fallback identity and scope, offline announcement, local navigation remains available",
-        "fixtureProps": {
-          "packages/reports/src/built/components/HubPagesShell.svelte": {
-            "accountIdentityNameAvatar": "Offline account",
-            "activeScopeWorkPersonal": "work"
-          }
-        }
-      },
-      {
-        "name": "pending approval",
-        "notApplicable": "The shell component has no approval gate or pending-approval data in the inventory"
+        "notApplicable": "HubPagesShell receives no loading/empty/error/disabled/offline props in v13; live state comes later."
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/components/HubPagesShell.svelte",
+        "containerSelector": "div.app-shell, div.shell",
+        "slots": [
+          {
+            "selector": "header .topbar-actions",
+            "kind": "meta",
+            "label": "Optional topbarActions snippet immediately left of #account-btn (hosts FeedbackWidget)",
+            "source": "topbarActions",
+            "optional": true
+          },
+          {
+            "selector": "button#account-btn",
+            "kind": "button",
+            "label": "Account button with dynamic uppercase initial + accountIdentityNameAvatar (\"Sam Example\")",
+            "source": "accountIdentityNameAvatar"
+          },
+          {
+            "selector": "div.scope",
+            "kind": "meta",
+            "label": "Work / Personal scope toggle driven by activeScopeWorkPersonal",
+            "source": "activeScopeWorkPersonal"
+          },
+          {
+            "selector": "nav.sidebar",
+            "kind": "meta",
+            "label": "9 primary routes without \"Needs you\"; active route driven by pathname",
+            "source": "pathname"
+          },
+          {
+            "selector": "main.content",
+            "kind": "body",
+            "label": "Nested route page content rendered via {@render children?.()}",
+            "source": "children",
+            "optional": true
+          }
+        ]
+      }
+    ]
   }
 }
