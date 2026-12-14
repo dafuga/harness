@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
       "componentName": "ChiefOfStaffWidget",
-      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsession -> ReadSession.read-session\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nStates: loading, empty, error, populated, disabled, offline, pending approval, typing, sending, sent, failed",
+      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsession -> ReadSession.read-session\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nStates: populated, empty, offline, error, disabled, loading, pending approval, typing, sending, sent, failed",
       "id": "ChiefOfStaffWidget",
       "sharedDependencies": []
     }
@@ -1068,65 +1068,43 @@
           {
             "selector": "span.cos-widget-status",
             "kind": "meta",
+            "label": "Computer · linked/offline; .cos-status-dot green ONLY when online",
             "source": "computers[0].name · computers[0].online",
             "emptyText": "No computer linked"
           },
           {
             "selector": "div.cos-messages .cos-date-divider",
             "kind": "date",
+            "label": "Day divider (\"Today\", \"Dec 13\"), never time",
             "source": "messages[0].time",
-            "formatter": "timeLabel"
+            "formatter": "dayLabel"
           },
           {
             "selector": "textarea.cos-composer-input",
             "kind": "body",
             "source": "draft",
-            "emptyText": "Message Chief of Staff"
+            "emptyText": "Message Chief of Staff",
+            "optional": true
           },
           {
             "selector": "button.cos-send-btn",
             "kind": "button",
             "source": "fixed:Send"
           }
-        ]
+        ],
+        "tileVariantField": "computers[0].online"
       }
     ],
     "states": [
       {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
-      },
-      {
-        "name": "empty",
-        "when": "messages list is empty and no linked computer is available",
-        "shows": "Header with neutral status, empty messages area, and visible sentence stating there are no messages yet, empty composer with placeholder Message Chief of Staff",
-        "fixtureProps": {
-          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [],
-            "messages": [],
-            "session": {
-              "actor": "",
-              "configured": false,
-              "clientId": "",
-              "emailProof": null
-            },
-            "draft": ""
-          }
-        }
-      },
-      {
-        "name": "error",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
-      },
-      {
         "name": "populated",
-        "when": "linked computer online and at least one message exists",
-        "shows": "Studio Mac linked in header with middot separator, date divider derived from message time, user and assistant bubbles with author and formatted time, empty composer with placeholder Message Chief of Staff",
+        "when": "computers and messages are supplied and session is configured",
+        "shows": "Status dot green ONLY when computer is online (red/grey when offline), day divider (\"Today\", \"Dec 13\") never time, and empty draft composer",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "studio-mac-1",
+                "hostId": "host-studio-mac",
                 "name": "Studio Mac",
                 "online": true
               }
@@ -1134,23 +1112,23 @@
             "messages": [
               {
                 "id": "msg-1",
-                "author": "Alex Example",
-                "text": "Please check the latest tracker item.",
+                "author": "Sam Example",
+                "text": "Please review the build plan.",
                 "time": "2026-12-13T09:00:00.000Z",
-                "deliveryState": "delivered"
+                "deliveryState": "sent"
               },
               {
                 "id": "msg-2",
                 "author": "Chief of Staff",
                 "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:05:00.000Z",
+                "time": "2026-12-13T09:02:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
-              "actor": "Alex Example",
+              "actor": "Sam Example",
               "configured": true,
-              "clientId": "hub-web",
+              "clientId": "client-example",
               "emailProof": null
             },
             "draft": ""
@@ -1158,31 +1136,17 @@
         }
       },
       {
-        "name": "disabled",
-        "when": "draft is empty or a send is pending",
-        "shows": "Send button disabled with accessible name, composer and close remain available, existing messages remain visible",
+        "name": "empty",
+        "when": "computers and messages are empty arrays",
+        "shows": "Header shows 'No computer linked' with a muted status dot, a visible sentence states there are no messages yet, composer is empty and Send is disabled",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [
-              {
-                "hostId": "studio-mac-1",
-                "name": "Studio Mac",
-                "online": true
-              }
-            ],
-            "messages": [
-              {
-                "id": "msg-3",
-                "author": "Alex Example",
-                "text": "Draft held while sending.",
-                "time": "2026-12-14T08:30:00.000Z",
-                "deliveryState": "delivered"
-              }
-            ],
+            "computers": [],
+            "messages": [],
             "session": {
               "actor": "Sam Example",
               "configured": true,
-              "clientId": "hub-web-alt",
+              "clientId": "client-example",
               "emailProof": null
             },
             "draft": ""
@@ -1191,11 +1155,107 @@
       },
       {
         "name": "offline",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+        "when": "computers[0].online is false",
+        "shows": "Header shows 'Studio Mac · offline' with a muted status dot, existing messages remain visible, composer text is kept",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "computers": [
+              {
+                "hostId": "host-studio-mac",
+                "name": "Studio Mac",
+                "online": false
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-3",
+                "author": "Sam Example",
+                "text": "Status check when you are back.",
+                "time": "2026-12-13T10:15:00.000Z",
+                "deliveryState": "sent"
+              }
+            ],
+            "session": {
+              "actor": "Alex Rivera",
+              "configured": true,
+              "clientId": "client-example-2",
+              "emailProof": null
+            },
+            "draft": "Status check when you are back."
+          }
+        }
+      },
+      {
+        "name": "error",
+        "when": "SendChiefMessage.send-chief-message fails",
+        "shows": "Inline error is shown near the composer with Retry, the draft text is kept unchanged so Retry reuses the same message id, the failed message is marked failed",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "computers": [
+              {
+                "hostId": "host-studio-mac",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-4",
+                "author": "Sam Example",
+                "text": "Please send the summary.",
+                "time": "2026-12-13T11:00:00.000Z",
+                "deliveryState": "failed"
+              }
+            ],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-example",
+              "emailProof": null
+            },
+            "draft": "Please send the summary."
+          }
+        }
+      },
+      {
+        "name": "disabled",
+        "when": "draft is empty or a send is pending",
+        "shows": "Send button is disabled, textarea remains labelled and editable when not pending, Close remains available",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "computers": [
+              {
+                "hostId": "host-studio-mac",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [
+              {
+                "id": "msg-5",
+                "author": "Chief of Staff",
+                "text": "Ready when you are.",
+                "time": "2026-12-13T11:30:00.000Z",
+                "deliveryState": "delivered"
+              }
+            ],
+            "session": {
+              "actor": "Alex Rivera",
+              "configured": false,
+              "clientId": "client-example-2",
+              "emailProof": null
+            },
+            "draft": "   "
+          }
+        }
+      },
+      {
+        "name": "loading",
+        "notApplicable": "No loading prop is bound on this component; computers, messages and session are supplied as populated or empty fixtures owned by the preview route"
       },
       {
         "name": "pending approval",
-        "notApplicable": "No approval step applies to this chat widget; sending requires validation only and creates no approval request."
+        "notApplicable": "No approval step exists in this component; sending a message goes directly to SendChiefMessage.send-chief-message"
       },
       {
         "name": "typing",
@@ -1205,7 +1265,7 @@
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "studio-mac-1",
+                "hostId": "host-studio-mac",
                 "name": "Studio Mac",
                 "online": true
               }
@@ -1213,23 +1273,23 @@
             "messages": [
               {
                 "id": "msg-1",
-                "author": "Alex Example",
-                "text": "Please check the latest tracker item.",
+                "author": "Sam Example",
+                "text": "Please review the build plan.",
                 "time": "2026-12-13T09:00:00.000Z",
-                "deliveryState": "delivered"
+                "deliveryState": "sent"
               },
               {
                 "id": "msg-2",
                 "author": "Chief of Staff",
                 "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:05:00.000Z",
+                "time": "2026-12-13T09:02:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
-              "actor": "Alex Example",
+              "actor": "Sam Example",
               "configured": true,
-              "clientId": "hub-web",
+              "clientId": "client-example",
               "emailProof": null
             },
             "draft": ""
@@ -1266,7 +1326,7 @@
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "studio-mac-1",
+                "hostId": "host-studio-mac",
                 "name": "Studio Mac",
                 "online": true
               }
@@ -1274,23 +1334,23 @@
             "messages": [
               {
                 "id": "msg-1",
-                "author": "Alex Example",
-                "text": "Please check the latest tracker item.",
+                "author": "Sam Example",
+                "text": "Please review the build plan.",
                 "time": "2026-12-13T09:00:00.000Z",
-                "deliveryState": "delivered"
+                "deliveryState": "sent"
               },
               {
                 "id": "msg-2",
                 "author": "Chief of Staff",
                 "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:05:00.000Z",
+                "time": "2026-12-13T09:02:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
-              "actor": "Alex Example",
+              "actor": "Sam Example",
               "configured": true,
-              "clientId": "hub-web",
+              "clientId": "client-example",
               "emailProof": null
             },
             "draft": ""
@@ -1325,7 +1385,7 @@
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "studio-mac-1",
+                "hostId": "host-studio-mac",
                 "name": "Studio Mac",
                 "online": true
               }
@@ -1333,23 +1393,23 @@
             "messages": [
               {
                 "id": "msg-1",
-                "author": "Alex Example",
-                "text": "Please check the latest tracker item.",
+                "author": "Sam Example",
+                "text": "Please review the build plan.",
                 "time": "2026-12-13T09:00:00.000Z",
-                "deliveryState": "delivered"
+                "deliveryState": "sent"
               },
               {
                 "id": "msg-2",
                 "author": "Chief of Staff",
                 "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:05:00.000Z",
+                "time": "2026-12-13T09:02:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
-              "actor": "Alex Example",
+              "actor": "Sam Example",
               "configured": true,
-              "clientId": "hub-web",
+              "clientId": "client-example",
               "emailProof": null
             },
             "draft": ""
@@ -1387,7 +1447,7 @@
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
               {
-                "hostId": "studio-mac-1",
+                "hostId": "host-studio-mac",
                 "name": "Studio Mac",
                 "online": true
               }
@@ -1395,23 +1455,23 @@
             "messages": [
               {
                 "id": "msg-1",
-                "author": "Alex Example",
-                "text": "Please check the latest tracker item.",
+                "author": "Sam Example",
+                "text": "Please review the build plan.",
                 "time": "2026-12-13T09:00:00.000Z",
-                "deliveryState": "delivered"
+                "deliveryState": "sent"
               },
               {
                 "id": "msg-2",
                 "author": "Chief of Staff",
                 "text": "I will review it and reply here.",
-                "time": "2026-12-13T09:05:00.000Z",
+                "time": "2026-12-13T09:02:00.000Z",
                 "deliveryState": "delivered"
               }
             ],
             "session": {
-              "actor": "Alex Example",
+              "actor": "Sam Example",
               "configured": true,
-              "clientId": "hub-web",
+              "clientId": "client-example",
               "emailProof": null
             },
             "draft": ""
