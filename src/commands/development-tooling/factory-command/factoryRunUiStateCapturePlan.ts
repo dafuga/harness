@@ -38,19 +38,36 @@ export function planStateEntries(plan: unknown): Map<string, Record<string, unkn
 	return entries;
 }
 
+function isEmptyChildPropValue(value: unknown): boolean {
+	if (value === null || value === undefined) return true;
+	if (typeof value === 'string') return value.trim() === '';
+	if (Array.isArray(value)) return value.length === 0;
+	return false;
+}
+
 export function isChildNotRenderedInState(
 	target: UiScreenshotGateTarget,
 	entry: Record<string, unknown> | undefined
 ): boolean {
 	if (uiScreenshotTargetKind(target.path) !== 'component') return false;
-	if (!entry || !isRecord(entry['fixtureProps'])) return false;
+	if (!entry) return false;
+	const notApp = entry['notApplicableParts'];
+	if (Array.isArray(notApp) && notApp.some((p) => p === target.part || p === target.path)) {
+		return true;
+	}
+	if (!isRecord(entry['fixtureProps'])) return false;
 	const props = entry['fixtureProps'][target.path];
 	if (!isRecord(props)) return false;
 	const values = Object.values(props);
-	return values.length > 0 && values.every((v) => v === null || v === undefined);
+	if (!values.length) return false;
+	if (values.every((v) => v === null || v === undefined)) return true;
+	const hasPageInFixture = Object.keys(entry['fixtureProps']).some(
+		(p) => uiScreenshotTargetKind(p) === 'page'
+	);
+	return hasPageInFixture && values.every(isEmptyChildPropValue);
 }
 
-function planBindings(plan: unknown): Array<{ selector: string; component: string }> {
+function planBindings(plan: unknown): Array<{ selector: string; component: string; prop?: string }> {
 	if (!isRecord(plan)) return [];
 	const raw = isRecord(plan['uiWiring']) ? plan['uiWiring']['bindings'] : plan['bindings'];
 	if (!Array.isArray(raw)) return [];
@@ -59,7 +76,11 @@ function planBindings(plan: unknown): Array<{ selector: string; component: strin
 			(b): b is Record<string, unknown> =>
 				isRecord(b) && typeof b['selector'] === 'string' && typeof b['component'] === 'string'
 		)
-		.map((b) => ({ selector: String(b['selector']), component: String(b['component']) }));
+		.map((b) => ({
+			selector: String(b['selector']),
+			component: String(b['component']),
+			...(typeof b['prop'] === 'string' ? { prop: b['prop'] } : {})
+		}));
 }
 
 function bindingMatchesSelector(bindingSelector: string, targetSelector: string): boolean {
@@ -83,11 +104,55 @@ function extractClickSelector(click: Record<string, unknown>): string {
 	return '';
 }
 
+function extractAssertionSelectors(reach: Record<string, unknown>): string[] {
+	const out: string[] = [];
+	const keys = ['expectDisabledBefore', 'expectDisabledAfter', 'expectClosedAfter'] as const;
+	for (const key of keys) {
+		if (!Array.isArray(reach[key])) continue;
+		for (const item of reach[key] as unknown[]) {
+			if (typeof item === 'string' && item.trim()) out.push(item.trim());
+		}
+	}
+	if (Array.isArray(reach['expectValuesAfter'])) {
+		for (const item of reach['expectValuesAfter'] as unknown[]) {
+			const sel = isRecord(item) && typeof item['selector'] === 'string' ? item['selector'].trim() : '';
+			if (sel) out.push(sel);
+		}
+	}
+	const focused = typeof reach['expectFocusedAfter'] === 'string' ? reach['expectFocusedAfter'].trim() : '';
+	if (focused) out.push(focused);
+	return out;
+}
+
+function selectorOwners(
+	bindings: Array<{ selector: string; component: string; prop?: string }>,
+	sel: string
+): string[] {
+	return [...new Set(bindings.filter((b) => bindingMatchesSelector(b.selector, sel)).map((b) => b.component))];
+}
+
+function assertionBelongsToTarget(
+	bindings: Array<{ selector: string; component: string; prop?: string }>,
+	reach: Record<string, unknown>,
+	targetPath: string
+): boolean {
+	for (const sel of extractAssertionSelectors(reach)) {
+		const owners = selectorOwners(bindings, sel);
+		if (owners.length && !owners.includes(targetPath)) return false;
+	}
+	const action = isRecord(reach['action']) ? reach['action'] : undefined;
+	const prop = action && typeof action['prop'] === 'string' ? action['prop'].trim() : '';
+	if (prop) {
+		const owners = [...new Set(bindings.filter((b) => b.prop === prop).map((b) => b.component))];
+		if (owners.length && !owners.includes(targetPath)) return false;
+	}
+	return true;
+}
+
 /**
  * Determine whether a state's reach sequence applies to `target`.
- * - If any reach click selector is not owned by ANY component in uiWiring.bindings, fail loudly.
- * - Pages run reach steps for their own and child-owned selectors.
- * - Child components run reach steps ONLY when every click selector is owned by that component.
+ * Pages run reach steps for their own and child-owned selectors; child components run reach
+ * only when every click selector and any bound assertion/action selector/prop is owned by them.
  */
 export function resolveReachForTarget(
 	plan: unknown,
@@ -96,21 +161,13 @@ export function resolveReachForTarget(
 	entry: Record<string, unknown> | undefined
 ): boolean {
 	if (!entry || !isRecord(entry['reach'])) return false;
+	const bindings = planBindings(plan);
 	const selectors = reachRawClicks(entry)
 		.filter((c): c is Record<string, unknown> => isRecord(c))
 		.map(extractClickSelector)
 		.filter(Boolean);
-	if (!selectors.length) return true;
-	const bindings = planBindings(plan);
 	if (!bindings.length) return true;
-	const ownersPerSelector = selectors.map((sel) => ({
-		sel,
-		owners: [
-			...new Set(
-				bindings.filter((b) => bindingMatchesSelector(b.selector, sel)).map((b) => b.component)
-			)
-		]
-	}));
+	const ownersPerSelector = selectors.map((sel) => ({ sel, owners: selectorOwners(bindings, sel) }));
 	for (const { sel, owners } of ownersPerSelector) {
 		if (!owners.length) {
 			failStateCapture(
@@ -119,7 +176,10 @@ export function resolveReachForTarget(
 		}
 	}
 	if (uiScreenshotTargetKind(target.path) === 'page') return true;
-	return ownersPerSelector.every(({ owners }) => owners.includes(target.path));
+	return (
+		ownersPerSelector.every(({ owners }) => owners.includes(target.path)) &&
+		assertionBelongsToTarget(bindings, entry['reach'], target.path)
+	);
 }
 
 export function buildStateFixture(
