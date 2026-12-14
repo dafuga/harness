@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/needs-you-canary/cdpConnection.ts"],
-		"symbols": ["cdpConnection"]
+		"symbols": ["cdpConnection", "openHiddenTarget"]
 	},
 	"contract": {
 		"origin": "derived",
@@ -18,16 +18,35 @@
 				"name": "cdpConnection.address",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "openHiddenTarget.browser",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "openHiddenTarget.timeoutMs",
+				"type": "number",
+				"required": false
 			}
 		],
 		"outputs": [
 			{
 				"name": "cdpConnection",
 				"type": "unknown"
+			},
+			{
+				"name": "openHiddenTarget",
+				"type": "unknown"
 			}
 		],
-		"errors": [],
-		"errorStatus": "none-found",
+		"errors": [
+			{
+				"name": "CanaryBrowserError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
 		"operations": [
 			{
 				"name": "cdpConnection",
@@ -46,6 +65,34 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "openHiddenTarget",
+				"inputs": [
+					{
+						"name": "openHiddenTarget.browser",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "openHiddenTarget.timeoutMs",
+						"type": "number",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "openHiddenTarget",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "CanaryBrowserError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

@@ -9,11 +9,28 @@
 	"status": "active",
 	"owns": {
 		"source": ["scripts/hub-home-monitor.ts", "scripts/hub-home-monitor.types.ts"],
-		"symbols": ["readHubHome", "observeHome", "HomeCheck", "MonitorState", "Notify"]
+		"symbols": [
+			"shouldSkipCheck",
+			"readHubHome",
+			"observeHome",
+			"HomeCheck",
+			"MonitorState",
+			"Notify"
+		]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "shouldSkipCheck.previous",
+				"type": "MonitorState | undefined",
+				"required": true
+			},
+			{
+				"name": "shouldSkipCheck.now",
+				"type": "number",
+				"required": true
+			},
 			{
 				"name": "observeHome.previous",
 				"type": "MonitorState | undefined",
@@ -37,6 +54,10 @@
 		],
 		"outputs": [
 			{
+				"name": "shouldSkipCheck",
+				"type": "boolean"
+			},
+			{
 				"name": "readHubHome",
 				"type": "Promise<HomeCheck>"
 			},
@@ -53,6 +74,29 @@
 		],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "shouldSkipCheck",
+				"inputs": [
+					{
+						"name": "shouldSkipCheck.previous",
+						"type": "MonitorState | undefined",
+						"required": true
+					},
+					{
+						"name": "shouldSkipCheck.now",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "shouldSkipCheck",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
 			{
 				"name": "readHubHome",
 				"inputs": [],

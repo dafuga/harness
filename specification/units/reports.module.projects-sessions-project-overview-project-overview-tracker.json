@@ -14,8 +14,10 @@
 		],
 		"symbols": [
 			"readTrackerSources",
-			"readFlaggedItems",
+			"readTrackerList",
+			"readTrackerSteps",
 			"readTrackerItem",
+			"readTrackerActivity",
 			"TrackerItemStatus",
 			"TrackerNote",
 			"TrackerItemRecord",
@@ -40,13 +42,32 @@
 				"name": "readTrackerSources.includeHomeFields",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open."
 			},
 			{
-				"name": "readFlaggedItems.fetcher",
+				"name": "readTrackerList.fetcher",
 				"type": "typeof fetch",
 				"required": true,
 				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerList.list",
+				"type": "'flagged' | 'plans' | 'chiefChat'",
+				"required": true,
+				"description": "Which fixed short list to read."
+			},
+			{
+				"name": "readTrackerSteps.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerSteps.planId",
+				"type": "string",
+				"required": true,
+				"description": "The exact id of the plan."
 			},
 			{
 				"name": "readTrackerItem.fetcher",
@@ -59,6 +80,12 @@
 				"type": "string",
 				"required": true,
 				"description": "The exact item id; the start of one finds nothing."
+			},
+			{
+				"name": "readTrackerActivity.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
 			}
 		],
 		"outputs": [
@@ -90,7 +117,8 @@
 						"name": "readTrackerSources.includeHomeFields",
 						"type": "boolean",
 						"required": false,
-						"default": false
+						"default": false,
+						"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open."
 					}
 				],
 				"outputs": [
@@ -110,20 +138,52 @@
 				"errorStatus": "declared"
 			},
 			{
-				"name": "readFlaggedItems",
+				"name": "readTrackerList",
 				"inputs": [
 					{
-						"name": "readFlaggedItems.fetcher",
+						"name": "readTrackerList.fetcher",
 						"type": "typeof fetch",
 						"required": true,
 						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerList.list",
+						"type": "'flagged' | 'plans' | 'chiefChat'",
+						"required": true,
+						"description": "Which fixed short list to read."
 					}
 				],
 				"outputs": [
 					{
-						"name": "readFlaggedItems",
+						"name": "readTrackerList",
 						"type": "Promise<Tracker.TrackerItemRecord[]>",
-						"description": "The validated flagged items. Rejects when the Tracker cannot be read or answers with malformed data."
+						"description": "The items of that list with their Home fields. Rejects when the Tracker cannot be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerSteps",
+				"inputs": [
+					{
+						"name": "readTrackerSteps.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerSteps.planId",
+						"type": "string",
+						"required": true,
+						"description": "The exact id of the plan."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerSteps",
+						"type": "Promise<Tracker.TrackerItemRecord[]>",
+						"description": "The steps of the plan, or none for text that is no item id."
 					}
 				],
 				"errors": [],
@@ -150,6 +210,26 @@
 						"name": "readTrackerItem",
 						"type": "Promise<Tracker.TrackerItemRecord | null>",
 						"description": "The validated item, or null when the text is no exact id. Rejects when the Tracker cannot be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerActivity",
+				"inputs": [
+					{
+						"name": "readTrackerActivity.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerActivity",
+						"type": "Promise<Pick<Tracker.TrackerSources, 'runs' | 'machines'>>",
+						"description": "The runs and the computers, without any items."
 					}
 				],
 				"errors": [],

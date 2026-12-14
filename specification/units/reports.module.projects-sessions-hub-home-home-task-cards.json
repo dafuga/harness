@@ -1,0 +1,212 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-home-task-cards",
+	"uid": "u_rtoimcxz7r",
+	"kind": "module",
+	"title": "homeTaskCards",
+	"responsibility": "Puts each Tracker item in exactly one of the five Tasks columns and builds its card, with why it rests or which question it waits for.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/homeTaskCards.ts",
+			"packages/reports/src/lib/projects-sessions/hub-home/homeTaskCards.types.ts"
+		],
+		"symbols": [
+			"homeTaskColumn",
+			"homeTaskCard",
+			"onHomeTaskBoard",
+			"HomeTaskColumn",
+			"HomeTaskRest",
+			"HomeTaskCard"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "homeTaskColumn.work",
+				"type": "ItemWork",
+				"required": true,
+				"description": "An item with its runs."
+			},
+			{
+				"name": "homeTaskCard.work",
+				"type": "ItemWork",
+				"required": true,
+				"description": "An item with its runs."
+			},
+			{
+				"name": "onHomeTaskBoard.work",
+				"type": "ItemWork",
+				"required": true,
+				"description": "An item and the current time."
+			}
+		],
+		"outputs": [
+			{
+				"name": "homeTaskColumn",
+				"type": "HomeTaskColumn",
+				"description": "Done, needs you, blocked, in progress or to do, checked in that order."
+			},
+			{
+				"name": "homeTaskCard",
+				"type": "HomeTaskCard",
+				"description": "The card, without the text of a question Chief of Staff holds back."
+			},
+			{
+				"name": "onHomeTaskBoard",
+				"type": "boolean",
+				"description": "True for every open item and for one done in the last seven days."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "homeTaskColumn",
+				"inputs": [
+					{
+						"name": "homeTaskColumn.work",
+						"type": "ItemWork",
+						"required": true,
+						"description": "An item with its runs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeTaskColumn",
+						"type": "HomeTaskColumn",
+						"description": "Done, needs you, blocked, in progress or to do, checked in that order."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "homeTaskCard",
+				"inputs": [
+					{
+						"name": "homeTaskCard.work",
+						"type": "ItemWork",
+						"required": true,
+						"description": "An item with its runs."
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeTaskCard",
+						"type": "HomeTaskCard",
+						"description": "The card, without the text of a question Chief of Staff holds back."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "onHomeTaskBoard",
+				"inputs": [
+					{
+						"name": "onHomeTaskBoard.work",
+						"type": "ItemWork",
+						"required": true,
+						"description": "An item and the current time."
+					}
+				],
+				"outputs": [
+					{
+						"name": "onHomeTaskBoard",
+						"type": "boolean",
+						"description": "True for every open item and for one done in the last seven days."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-structured-ask",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-build-home-machines",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-board-cards",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-board-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-item-work",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-schedule",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-tracker-text",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-work-now",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-work-rows",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/homeTaskCards.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/homeTaskCards.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

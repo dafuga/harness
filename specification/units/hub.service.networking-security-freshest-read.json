@@ -1,0 +1,80 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.service.networking-security-freshest-read",
+	"uid": "u_qyj44ivpkb",
+	"kind": "service",
+	"title": "freshestRead",
+	"responsibility": "Picks, from the answers of several linked computers, the one that saw the newest change.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/services/networking-security/freshestRead.ts"],
+		"symbols": ["freshestRead"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "freshestRead.reads",
+				"type": "T[]",
+				"required": true,
+				"description": "At least one checked answer, each with the newest change its computer saw."
+			}
+		],
+		"outputs": [
+			{
+				"name": "freshestRead",
+				"type": "T",
+				"description": "The whole answer that saw the newest change."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "freshestRead",
+				"inputs": [
+					{
+						"name": "freshestRead.reads",
+						"type": "T[]",
+						"required": true,
+						"description": "At least one checked answer, each with the newest change its computer saw."
+					}
+				],
+				"outputs": [
+					{
+						"name": "freshestRead",
+						"type": "T",
+						"description": "The whole answer that saw the newest change."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/services/networking-security/freshestRead.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/services/networking-security/freshestRead.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

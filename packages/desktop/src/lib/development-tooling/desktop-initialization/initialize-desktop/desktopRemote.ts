@@ -14,7 +14,7 @@ import {
 	startQuotaRefresh
 } from '../tracker-overview-publisher/liveQuotaSources';
 import { createHomeChatWriter } from '../tracker-overview-publisher/createHomeChatWriter';
-import { createHomeReads } from '../tracker-overview-publisher/createHomeReads';
+import { createHomeReads, shareHomeSources } from '../tracker-overview-publisher/createHomeReads';
 import { createHomeSnapshotReader } from '../tracker-overview-publisher/createHomeSnapshotReader';
 import { readLocalAttachment } from '../tracker-overview-publisher/readLocalAttachment';
 
@@ -32,7 +32,10 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		process.env.HARNESS_HUB_HOME_PROVIDER_FILE,
 		liveQuotaSources()
 	);
-	const homeChat = createHomeChatWriter();
+	const shared = shareHomeSources();
+	const writeChat = createHomeChatWriter();
+	const homeChat: typeof writeChat = (input, origin) =>
+		writeChat(input, origin).finally(() => shared.expire());
 	const remote = new RemoteHostService({
 		store: new RemoteHostStoreAdapter({
 			file: resolve(directory, 'remote.enc'),
@@ -45,7 +48,7 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		shared: {
 			...stores,
 			home,
-			homeReads: createHomeReads(),
+			homeReads: createHomeReads(fetch, shared),
 			homeChat: (input, platform) => homeChat(input, linkedAnswerOrigin(platform)),
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
 			trackerPhone: process.env.HARNESS_TRACKER_PHONE_DEVICE?.trim(),

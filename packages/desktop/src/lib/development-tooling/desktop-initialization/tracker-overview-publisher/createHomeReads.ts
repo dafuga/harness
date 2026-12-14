@@ -1,23 +1,90 @@
 // @harness-uid u_zzarmdgcjo
+import type { z } from 'zod';
+import {
+	boardReadInput,
+	plainReadInput,
+	taskReadInput
+} from '$reports/lib/projects-sessions/hub-home/homeReadInputs';
+import { readAgents } from '$reports/lib/projects-sessions/hub-home/readAgents';
+import { readChiefMessages } from '$reports/lib/projects-sessions/hub-home/readChiefMessages';
 import { readOpenAsks } from '$reports/lib/projects-sessions/hub-home/readOpenAsks';
+import { readPlans } from '$reports/lib/projects-sessions/hub-home/readPlans';
+import { readReminders } from '$reports/lib/projects-sessions/hub-home/readReminders';
+import { readShownChat } from '$reports/lib/projects-sessions/hub-home/readShownChat';
 import { readShownFlagged } from '$reports/lib/projects-sessions/hub-home/readShownFlagged';
+import { readShownPlans } from '$reports/lib/projects-sessions/hub-home/readShownPlans';
+import { readShownTask } from '$reports/lib/projects-sessions/hub-home/readShownTask';
+import { readTaskDetail } from '$reports/lib/projects-sessions/hub-home/readTaskDetail';
+import { readTasksBoard } from '$reports/lib/projects-sessions/hub-home/readTasksBoard';
+import { shareSources } from '$reports/lib/projects-sessions/hub-home/shareSources';
+import type { SharedSources } from '$reports/lib/projects-sessions/hub-home/shareSources.types';
+import { guardHidden } from '$reports/lib/projects-sessions/hub-home/hiddenGuard';
+import type { GuardedSources } from '$reports/lib/projects-sessions/hub-home/hiddenGuard.types';
+import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
+import type { TrackerItemRecord } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import { RemoteFailure } from '../../../../../../remote/src/index';
 import { homeReadVersion } from '../../../../../../remote/src/models/networking-security/RemoteValues';
 
-/** One thin handler: the request names the version and nothing else, then one operation runs. */
-function handler<T extends object>(operation: () => Promise<T>) {
+/** One thin handler: the input and its version are checked, then one operation runs. */
+function handler<S extends z.ZodType<{ version: number }>, T extends object>(
+	schema: S,
+	operation: (input: z.output<S>) => Promise<T>
+) {
 	return async (input: Record<string, unknown>) => {
-		if (Object.keys(input).join() !== 'version') throw new RemoteFailure('invalid-message');
-		if (input.version !== homeReadVersion) throw new RemoteFailure('unknown-method');
-		return { version: homeReadVersion, ...(await operation()) };
+		const request = schema.safeParse(input);
+		if (!request.success) throw new RemoteFailure('invalid-message');
+		if (request.data.version !== homeReadVersion) throw new RemoteFailure('unknown-method');
+		return { version: homeReadVersion, ...(await operation(request.data)) };
 	};
+}
+
+/** The one full read that the reads share. What is hidden is taken out before any of them sees it. */
+export function shareHomeSources(fetcher: typeof fetch = fetch): SharedSources<GuardedSources> {
+	return shareSources(async () => {
+		const all = await readTrackerSources(fetcher, true);
+		return all && guardHidden(all, Date.now());
+	});
 }
 
 /**
  * The Home operations this Mac answers one at a time over the encrypted device connection. Each
- * reads the Tracker when asked and returns that operation's data only; nothing is stored.
+ * returns that operation's data only. Short lists are read when asked; nothing is stored.
  */
-export function createHomeReads(fetcher: typeof fetch = fetch) {
-	const data = { items: () => readShownFlagged(fetcher), now: () => Date.now() };
-	return { homeOpenAsks: handler(() => readOpenAsks(data)) };
+export function createHomeReads(
+	fetcher: typeof fetch = fetch,
+	shared: SharedSources<GuardedSources> = shareHomeSources(fetcher)
+) {
+	const now = () => Date.now();
+	const sources = async () => (await shared.read())?.sources ?? null;
+	const items = async () => (await sources())?.items ?? null;
+	/** Items read on their own are checked too: only the full read knows every hidden name. */
+	const cleaned = async (read: Promise<TrackerItemRecord[] | null>) => {
+		const [own, guard] = await Promise.all([read, shared.read()]);
+		return own && guard && guard.clean(own);
+	};
+	const task = async (itemId: string) => {
+		const [own, guard] = await Promise.all([readShownTask(fetcher, itemId), shared.read()]);
+		return (
+			own && guard && { ...own, items: guard.clean(own.items), runs: guard.cleanRuns(own.runs) }
+		);
+	};
+	return {
+		homeOpenAsks: handler(plainReadInput, () =>
+			readOpenAsks({ items: () => readShownFlagged(fetcher), now })
+		),
+		homeTasksBoard: handler(boardReadInput, (input) =>
+			readTasksBoard({ sources, now }, 'column' in input ? input : undefined)
+		),
+		homeTaskDetail: handler(taskReadInput, ({ itemId }) =>
+			readTaskDetail({ sources: () => task(itemId), now })
+		),
+		homeChiefMessages: handler(plainReadInput, () =>
+			readChiefMessages({ items: () => cleaned(readShownChat(fetcher)), now })
+		),
+		homeReminders: handler(plainReadInput, () => readReminders({ items, now })),
+		homeAgents: handler(plainReadInput, () => readAgents({ sources, now })),
+		homePlans: handler(plainReadInput, () =>
+			readPlans({ items: () => cleaned(readShownPlans(fetcher)), now })
+		)
+	};
 }

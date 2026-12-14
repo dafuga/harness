@@ -5,6 +5,7 @@ import type * as Tracker from './projectOverviewTracker.types';
 import {
 	TRACKER_GET_URLS,
 	trackerItemUrl,
+	trackerStepsUrl,
 	MACHINE_STATUSES,
 	trackerMachineAgentsSchema,
 	trackerMachineRamSchema,
@@ -45,11 +46,25 @@ export async function readTrackerSources(
 	};
 }
 
-/** The items with an open flag, with their Home fields. Parked and snoozed ones are not listed. */
-export async function readFlaggedItems(
-	fetcher: typeof fetch
+/** One short fixed list of items with their Home fields, instead of every item there is. */
+export async function readTrackerList(
+	fetcher: typeof fetch,
+	list: 'flagged' | 'plans' | 'chiefChat'
 ): Promise<Tracker.TrackerItemRecord[]> {
-	const items = await getTrackerJson(fetcher, TRACKER_GET_URLS.flagged, homeTrackerReadMs);
+	return readItems(fetcher, TRACKER_GET_URLS[list]);
+}
+
+/** The steps of one plan. None for text that is no item id. */
+export async function readTrackerSteps(
+	fetcher: typeof fetch,
+	planId: string
+): Promise<Tracker.TrackerItemRecord[]> {
+	const url = trackerStepsUrl(planId);
+	return url ? readItems(fetcher, url) : [];
+}
+
+async function readItems(fetcher: typeof fetch, url: string) {
+	const items = await getTrackerJson(fetcher, url, homeTrackerReadMs);
 	return asList(items, 'items').map((item) => parseTrackerItem(item, true));
 }
 
@@ -62,6 +77,20 @@ export async function readTrackerItem(
 	if (!url) return null;
 	const item = parseTrackerItem(await getTrackerJson(fetcher, url, homeTrackerReadMs), true);
 	return item.id === id ? item : null;
+}
+
+/** The runs and computers alone, for work whose items are already known. */
+export async function readTrackerActivity(
+	fetcher: typeof fetch
+): Promise<Pick<Tracker.TrackerSources, 'runs' | 'machines'>> {
+	const [runs, machines] = await Promise.all([
+		getTrackerJson(fetcher, TRACKER_GET_URLS.homeRuns, homeTrackerReadMs),
+		getTrackerJson(fetcher, TRACKER_GET_URLS.machines, homeTrackerReadMs)
+	]);
+	return {
+		runs: asList(runs, 'runs').map((run) => parseRun(run, true)),
+		machines: asList(machines, 'machines').map((machine) => parseMachine(machine, true))
+	};
 }
 
 function parseRun(

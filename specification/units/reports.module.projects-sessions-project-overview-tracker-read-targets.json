@@ -12,6 +12,7 @@
 		"symbols": [
 			"TRACKER_TIMEOUT_MS",
 			"TRACKER_GET_URLS",
+			"trackerStepsUrl",
 			"trackerItemUrl",
 			"ITEM_STATUSES",
 			"MACHINE_STATUSES",
@@ -24,6 +25,11 @@
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "trackerStepsUrl.id",
+				"type": "string",
+				"required": true
+			},
 			{
 				"name": "trackerItemUrl.id",
 				"type": "string",
@@ -38,6 +44,10 @@
 			{
 				"name": "TRACKER_GET_URLS",
 				"type": "unknown"
+			},
+			{
+				"name": "trackerStepsUrl",
+				"type": "string | null"
 			},
 			{
 				"name": "trackerItemUrl",
@@ -71,6 +81,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "trackerStepsUrl",
+				"inputs": [
+					{
+						"name": "trackerStepsUrl.id",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerStepsUrl",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "trackerItemUrl",
 				"inputs": [
