@@ -18,6 +18,19 @@ export const GEMINI_FALLBACK_RUNG: FactoryAiLadderRung = {
 	effort: 'medium'
 };
 
+const JUDGE_STEP_IDS = new Set([
+	'test-part-and-eye-review',
+	'diagnose-failures',
+	'render-result-sheet',
+	'check-handoff-seams',
+	'run-baseline-compare'
+]);
+
+/** Judge/review steps automatically fall back to Hydrogen on E_MODEL_LIMIT even when --model pins Ember. */
+export function isJudgeStep(stepId: string, factoryName?: string): boolean {
+	return JUDGE_STEP_IDS.has(stepId) || factoryName === 'TestFactory';
+}
+
 const RATE_LIMIT_CODES = new Set(['E_MUSE_RATE_LIMIT', 'E_MODEL_LIMIT', 'E_RATE_LIMIT']);
 const NON_FALLBACK_CODES = new Set([
 	'E_PAID_CALL_IN_MOCK',
@@ -107,7 +120,9 @@ export async function geminiFallbackGate(
 		status: 'blocked',
 		blockedReason
 	});
-	if (pinnedModel || (maxModel && !maxModel.startsWith(GEMINI_FALLBACK_MODEL))) {
+	const judgeRateLimit =
+		info.reason === 'ember-rate-limited' && isJudgeStep(run.deps.step.id, run.deps.factoryName);
+	if (!judgeRateLimit && (pinnedModel || (maxModel && !maxModel.startsWith(GEMINI_FALLBACK_MODEL)))) {
 		return block('explicit-model-cap');
 	}
 	if (isProviderDisabled(GEMINI_FALLBACK_MODEL, parseDisabledProviders(disabledProviders, env))) {

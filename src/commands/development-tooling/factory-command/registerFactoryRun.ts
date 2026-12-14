@@ -68,6 +68,7 @@ export function registerFactoryRun(build: Command): void {
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
 		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
 		.option('--mock', 'Fake model and recorded outside actions: 0 paid calls, nothing changed.')
+		.option('--resume', 'Resume from a step stopped only by a model limit without re-running prior steps.')
 		.option('--budget-usd <amount>', 'Maximum model spend for the run.')
 		.option('--goal <text>', 'Brief text.')
 		.option('--spec <file>', 'Brief file.')
@@ -90,6 +91,7 @@ export function registerFactoryRun(build: Command): void {
 				flow: options.flow,
 				outDir: options.out,
 				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
+				resume: options.resume === true,
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				model: factoryCommandModel(options),
 				maxModel: options.maxModel,

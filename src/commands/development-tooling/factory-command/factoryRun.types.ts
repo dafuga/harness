@@ -105,6 +105,8 @@ export interface FactoryRunOptions {
 	flow?: string;
 	outDir: string;
 	mock?: boolean;
+	/** Resume from a step stopped only by a model/rate limit, reusing prior passed steps. */
+	resume?: boolean;
 	budgetUsd?: number;
 	/** Initial run inputs (goal, spec, from, trackerItem, ...). */
 	inputs?: Record<string, unknown>;
@@ -229,6 +231,8 @@ export interface FactoryStepDepsContext extends Pick<
 	rungIndex?: number;
 	/** Allowed model ladder override/cap from --model, --max-model, or HARNESS_FACTORY_MAX_MODEL. */
 	modelLadder?: FactoryAiLadderRung[];
+	/** Name of the owning factory (e.g. UIBuildFactory, TestFactory). */
+	factoryName?: string;
 	/** True when --model pinned a single rung explicitly. */
 	pinnedModel?: boolean;
 	/** Providers disabled for this run. */
@@ -245,7 +249,7 @@ export interface FactoryStepDepsContext extends Pick<
 
 export interface FactoryRunCliOptions extends Pick<
 	FactoryRunOptions,
-	'flow' | 'mock' | 'model' | 'maxModel'
+	'flow' | 'mock' | 'resume' | 'model' | 'maxModel'
 > {
 	steps?: string;
 	plan?: string;

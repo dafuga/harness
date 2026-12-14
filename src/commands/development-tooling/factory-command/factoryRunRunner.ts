@@ -25,6 +25,12 @@ import type {
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { parseDisabledProviders, summarizeTargetCounts } from './factoryRunFallback';
+import {
+	clearLimitResumeState,
+	isLimitStepFailure,
+	loadLimitResumeState,
+	saveLimitResumeState
+} from './factoryRunResume';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
@@ -177,6 +183,7 @@ async function runFlowStep(
 			tally: ctx.tally,
 			ladder: options.ladderFixture?.[step.id],
 			modelLadder: cfg.modelLadder,
+			factoryName: cfg.spec.name,
 			pinnedModel: cfg.pinnedModel,
 			maxModel: cfg.maxModel,
 			disabledProviders: cfg.disabledProviders,
@@ -204,8 +211,16 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
 	const flow = pickFlow(cfg.spec, options.flow);
 	const ctx = runContext(cfg, options);
+	let startIndex = 0;
+	if (options.resume === true) {
+		const saved = loadLimitResumeState(cfg.outDir, name, flow.name, flow.steps);
+		startIndex = flow.steps.indexOf(saved.stoppedAt);
+		Object.assign(ctx.bag, saved.bag, options.inputs);
+		ctx.receipts.push(...saved.receipts);
+	}
 	let stoppedAt: string | undefined;
-	for (const id of flow.steps) {
+	for (let i = startIndex; i < flow.steps.length; i += 1) {
+		const id = flow.steps[i];
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
@@ -213,6 +228,22 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
+	}
+	const stoppedReceipt = stoppedAt ? ctx.receipts.find((r) => r.stepId === stoppedAt) : undefined;
+	if (stoppedAt && isLimitStepFailure(stoppedReceipt)) {
+		const priorReceipts = ctx.receipts.filter(
+			(r) => r.status === 'passed' && flow.steps.indexOf(r.stepId) < flow.steps.indexOf(stoppedAt!)
+		);
+		saveLimitResumeState(cfg.outDir, {
+			name,
+			flow: flow.name,
+			stoppedAt,
+			failedReceipt: stoppedReceipt!,
+			priorReceipts,
+			bag: ctx.bag
+		});
+	} else {
+		clearLimitResumeState(cfg.outDir);
 	}
 	const parts = { name, flow: flow.name, stoppedAt, receipts: ctx.receipts, tally: ctx.tally };
 	return writeRunReceipt(cfg, parts);
