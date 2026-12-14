@@ -154,4 +154,41 @@ describe('v13ConfirmToken guard (synchronous single-use consumption, full ask+op
 		expect(sentPayloads).toHaveLength(2);
 		expect(sentPayloads[1]?.id).toBe(sentPayloads[0]?.id);
 	});
+
+	test('positive WeakSet rejects token clones and bound trusted event requires eventPhase !== 0', async () => {
+		const now = 1_700_000_000_000;
+		const ask = makeAsk('secret');
+		const { client, sentPayloads } = makeFakeClient([ask], ['sent']);
+		const session = createLinkedReadsSession(client);
+		const pending: PendingAnswerState = { key: '', id: null };
+
+		// 1. Shallow clone of a genuine token is rejected by positive WeakSet
+		const realTok = tokenFor(ask, 0, now);
+		const clonedTok = { ...realTok };
+		const cloneRes = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: clonedTok, now });
+		expect(cloneRes.ok).toBe(false);
+		expect(sentPayloads).toHaveLength(0);
+		revokeConfirmToken(realTok);
+
+		// 2. Untrusted event or finished event (eventPhase === 0) is rejected
+		const finishedEvent = { isTrusted: true, eventPhase: 0 };
+		const untrustedEvent = { isTrusted: false, eventPhase: 3 };
+		for (const ev of [finishedEvent, untrustedEvent]) {
+			const tok = issueConfirmToken({
+				itemId: ask.itemId, confirm: 'secret', question: ask.question, version: ask.since, optionIndex: 0, optionLabel: 'Proceed now', now, event: ev
+			});
+			const res = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: tok, now });
+			expect(res.ok).toBe(false);
+			expect(sentPayloads).toHaveLength(0);
+		}
+
+		// 3. Active trusted event (eventPhase !== 0) succeeds once
+		const activeEvent = { isTrusted: true, eventPhase: 3 };
+		const liveTok = issueConfirmToken({
+			itemId: ask.itemId, confirm: 'secret', question: ask.question, version: ask.since, optionIndex: 0, optionLabel: 'Proceed now', now, event: activeEvent
+		});
+		const ok = await submitFirstRealPageAnswer({ ask, payload: { option: 0, confirmed: true }, linked: session, pending, confirmToken: liveTok, now });
+		expect(ok.ok).toBe(true);
+		expect(sentPayloads).toHaveLength(1);
+	});
 });

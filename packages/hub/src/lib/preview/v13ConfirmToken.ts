@@ -1,6 +1,5 @@
 // Single-use, fresh confirmation approval token for sensitive NeedsYou answers (deploy / money / secret).
-// Bound to full ask + option identity (itemId, confirm, question, version/since, optionIndex, optionLabel).
-// Enforces true synchronous single-use consumption via private WeakSet; never permits typed bypass.
+// Positive WeakSet whitelist rejects clones; optional trusted Event binding requires eventPhase !== 0.
 
 export const CONFIRM_TOKEN_TTL_MS = 60_000;
 
@@ -25,10 +24,19 @@ export interface ConfirmTokenIdentity {
 	optionLabel: string;
 }
 
-const CONSUMED_TOKENS = new WeakSet<ConfirmApprovalToken>();
+export interface DispatchEventLike {
+	readonly isTrusted: boolean;
+	readonly eventPhase: number;
+}
 
-export function issueConfirmToken(input: ConfirmTokenIdentity & { now?: number }): ConfirmApprovalToken {
-	return Object.freeze({
+/** Positive whitelist of live, unconsumed tokens — clones ({ ...token }) are never members. */
+const LIVE_TOKENS = new WeakSet<ConfirmApprovalToken>();
+const TOKEN_EVENTS = new WeakMap<ConfirmApprovalToken, DispatchEventLike>();
+
+export function issueConfirmToken(
+	input: ConfirmTokenIdentity & { now?: number; event?: DispatchEventLike }
+): ConfirmApprovalToken {
+	const token: ConfirmApprovalToken = Object.freeze({
 		itemId: input.itemId,
 		confirm: input.confirm,
 		question: input.question,
@@ -37,21 +45,31 @@ export function issueConfirmToken(input: ConfirmTokenIdentity & { now?: number }
 		optionLabel: input.optionLabel,
 		issuedAt: input.now ?? Date.now()
 	});
+	LIVE_TOKENS.add(token);
+	if (input.event) TOKEN_EVENTS.set(token, input.event);
+	return token;
 }
 
-/** Synchronously revoke an unused token (e.g. at end of confirm dispatch, cancel, change, or refresh). */
+/** Synchronously revoke an unused token (bubble cleanup, next-task fallback, cancel, change, refresh). */
 export function revokeConfirmToken(token: ConfirmApprovalToken | null | undefined): void {
-	if (token) CONSUMED_TOKENS.add(token);
+	if (!token) return;
+	LIVE_TOKENS.delete(token);
+	TOKEN_EVENTS.delete(token);
 }
 
-/** Synchronously consume a token once and validate full ask + option identity and freshness. */
+/** Synchronously consume a whitelisted token once and validate event dispatch state, identity, and freshness. */
 export function consumeValidConfirmToken(
 	token: ConfirmApprovalToken | null | undefined,
 	expected: ConfirmTokenIdentity,
 	now = Date.now()
 ): boolean {
-	if (!token || CONSUMED_TOKENS.has(token)) return false;
-	CONSUMED_TOKENS.add(token);
+	if (!token || !LIVE_TOKENS.has(token)) return false;
+	const boundEvent = TOKEN_EVENTS.get(token);
+	LIVE_TOKENS.delete(token);
+	TOKEN_EVENTS.delete(token);
+	if (boundEvent && (!boundEvent.isTrusted || boundEvent.eventPhase === 0)) {
+		return false;
+	}
 	if (
 		token.itemId !== expected.itemId ||
 		token.confirm !== expected.confirm ||
