@@ -147,26 +147,36 @@ export function factoryDetailOf(
 			title: ix.items.get(unit.id)?.title ?? unit.title,
 			kind: unit.kind
 		}));
+	const mockModes = [
+		...new Set(
+			factory.steps.map((step) => step.mockMode).filter((mode): mode is string => Boolean(mode))
+		)
+	];
+	const mode: 'mock' | 'live' | null =
+		factory.mode ?? (mockModes.includes('live') ? 'live' : mockModes.length ? 'mock' : null);
 	return {
 		id: factory.name,
 		name: factory.name,
 		summary: factory.summary,
+		mode,
 		stepCount: factory.steps.length,
 		apiRequests: [
 			...new Set(
 				factory.steps.map((step) => step.apiRequest).filter((api): api is string => Boolean(api))
 			)
 		],
-		mockModes: [
-			...new Set(
-				factory.steps.map((step) => step.mockMode).filter((mode): mode is string => Boolean(mode))
-			)
-		],
+		mockModes,
 		consumerCount: consumers.length,
 		approved: factory.approved,
 		built: factory.lastRun !== null,
 		status: factory.lastRun?.status ?? owned.find((part) => part.status)?.status ?? null,
-		steps: factory.steps,
+		steps: factory.steps.map((step) => ({
+			...step,
+			name: step.name ?? null,
+			placement: step.placement ?? null,
+			mockMode: step.mockMode ?? null,
+			apiRequest: step.apiRequest ?? null
+		})),
 		interface: {
 			inputs: factory.interfaceInputs,
 			outputs: factory.interfaceOutputs,

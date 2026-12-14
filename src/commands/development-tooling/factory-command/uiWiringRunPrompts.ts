@@ -63,9 +63,13 @@ function taskDetailRules(target: string) {
 	if (/^(Hub)?Scheduled(Page)?$/.test(target))
 		return 'On ScheduledCard, never put duplicate id attributes (like id="pg-open-chat") inside repeated cards—use data-action="openChat" instead. Never render a permanent status/success sentence (like "Chat composer ready.") without a state that carries it; state clearly what Open chat visibly does.';
 	if (/^ProjectPageDetail$/.test(target))
-		return 'In the ProjectPageDetail header, show each field at most once: route beside the title (NOT also as a yellow pill), summary under the title once (NOT repeated above and below pills), and pills ONLY for Lifecycle and Verification (with at least 8px gap between title/summary and pills).';
-	if (/^Project(?:Component|Factory)Detail$/.test(target))
-		return 'In the detail page header, show each field at most once: drop any standalone "approved" status beside the title that repeats the "Lifecycle: approved" pill, and keep at least 8px vertical spacing between title/summary and the pills.';
+		return 'In the ProjectPageDetail header, show each field at most once: route beside the title (NOT also as a yellow pill), summary under the title once (NOT repeated above and below pills), and pills ONLY for Lifecycle and Verification (with at least 8px gap between title/summary and pills). Breadcrumb uses part?.projectName || projectId (never a hardcoded project name).';
+	if (/^ProjectComponentDetail$/.test(target))
+		return 'In the detail page header, show each field at most once: drop any standalone "approved" status beside the title that repeats the "Lifecycle: approved" pill, and keep at least 8px vertical spacing between title/summary and the pills. Breadcrumb uses part?.projectName || projectId (never a hardcoded project name).';
+	if (/^ProjectFactoryDetail$/.test(target))
+		return 'In the detail page header, show each field at most once: drop any standalone "approved" status beside the title that repeats the "Lifecycle: approved" pill, and keep at least 8px vertical spacing between title/summary and the pills. Breadcrumb uses part?.projectName || projectId (never a hardcoded project name). Each step row in part.steps carries separate nullable fields: id, name, summary, kind, inputs (string[]), outputs (string[]), apiRequest (string | null), placement (string | null), mockMode (string | null). Render every column from its own field only; when a field is null or empty render "Not recorded", NEVER another field (never duplicate inputs into API request or outputs into Placement). Give populated sample steps clearly distinct values across name, inputs, outputs, apiRequest, and placement. For Mock / Live chips, bind to part.mode ("mock" | "live" | null) so at most one chip is active (part.mode === "mock" vs part.mode === "live"), never both.';
+	if (/^Project(?:Parts|Pages|Components|Factories)$/.test(target))
+		return 'Explorer breadcrumb uses projectName from the endpoint data with projectId fallback (overview?.projectName || projectId on ProjectParts, items[0]?.projectName || projectId on list pages), never a hardcoded project name.';
 	return '';
 }
 const SHARED_DATA_STYLE_RULES =

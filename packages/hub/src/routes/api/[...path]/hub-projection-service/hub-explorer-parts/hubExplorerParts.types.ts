@@ -64,6 +64,7 @@ export interface ExplorerPlanSheet {
 export interface ExplorerOverview {
 	schema: 1;
 	projectId: string;
+	projectName?: string;
 	commit: string;
 	status: 'ready' | 'empty';
 	counts: {
@@ -81,6 +82,7 @@ interface ExplorerItemBase {
 	id: string;
 	title: string;
 	summary: string;
+	projectName?: string;
 	changed: boolean;
 	planned: boolean;
 	hasPlan: boolean;
@@ -136,6 +138,7 @@ export interface ExplorerComponentDetail extends ExplorerComponentSummary {
 
 export interface ExplorerFactoryStep {
 	id: string;
+	name?: string | null;
 	summary: string;
 	kind: string;
 	inputs: string[];
@@ -149,6 +152,8 @@ export interface ExplorerFactorySummary {
 	id: string;
 	name: string;
 	summary: string;
+	projectName?: string;
+	mode?: 'mock' | 'live' | null;
 	stepCount: number;
 	apiRequests: string[];
 	mockModes: string[];
@@ -177,6 +182,7 @@ export interface ExplorerFactoryDetail extends ExplorerFactorySummary {
 export interface ExplorerPartsData {
 	schema: 1;
 	projectId: string;
+	projectName?: string;
 	commit: string;
 	overview: ExplorerOverview;
 	pages: ExplorerPageSummary[];
@@ -205,6 +211,7 @@ export interface ExplorerFactorySource {
 	name: string;
 	summary: string;
 	approved: boolean;
+	mode?: 'mock' | 'live' | null;
 	steps: ExplorerFactoryStep[];
 	interfaceInputs: { name: string; type: string }[];
 	interfaceOutputs: { name: string; type: string }[];
