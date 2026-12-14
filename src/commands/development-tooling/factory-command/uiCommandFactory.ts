@@ -27,12 +27,36 @@ const initialBuildModes = new Set([
 	'new_build'
 ]);
 
+const ALLOWED_UI_CLI_INPUT_KEYS = new Set([
+	'approvedPlan', 'planPath', 'planCommit', 'planSha256', 'uiTheme', 'projectId',
+	'from', 'parts', 'mode', 'target', 'concurrency', 'item', 'trackerItem', 'name',
+	'kind', 'budget', 'goal', 'spec', 'brief', 'manifestPath', 'manifest', 'wiringPath',
+	'filterRules', 'reusedComponents', 'video', 'designTier', 'canvas', 'publish',
+	'--publish', 'no-publish', '--no-publish', '--shared-only', '--mock', 'target name',
+	'budget USD'
+]);
+
+/** Refuse unknown --input key=value names loudly instead of silently ignoring them. */
+export function assertKnownUiCliInputs(rawInputs?: readonly string[]): void {
+	for (const pair of rawInputs ?? []) {
+		const at = pair.indexOf('=');
+		const key = (at < 0 ? pair : pair.slice(0, at)).trim();
+		if (!ALLOWED_UI_CLI_INPUT_KEYS.has(key)) {
+			const hint = /coord|finding|review|req/i.test(key)
+				? ' Use --findings-file <path> to pass coordinator requirements/findings.'
+				: '';
+			throw new ExpectedCliError(`Unknown --input key "${key}".${hint}`);
+		}
+	}
+}
+
 function request(
 	kind: BuildKind,
 	name: string,
 	options: BuildOptions,
 	context: { mock: boolean; budget: number }
 ) {
+	assertKnownUiCliInputs(options.input);
 	const { mock, budget } = context;
 	const supplied = runInputs(options);
 	const item =
@@ -197,6 +221,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		budgetUsd,
 		model,
 		maxModel: options.maxModel,
+		findingsFile: options.findingsFile,
 		fixture,
 		outsideAdapter: mock ? undefined : hostOutsideAdapter(process.cwd(), outDir)
 	});

@@ -242,13 +242,25 @@ export interface FactoryRunReceipt {
 		newCommit?: string;
 		verifiedHashes?: { planSha256?: string; planCommit?: string; codeSha256?: string };
 	};
+	coordinatorFindings?: {
+		file: string;
+		sha256: string;
+	};
 	receiptPath: string;
 }
 
 /** Per-run counters the deps write to. */
 export interface FactoryRunTally extends Pick<
 	FactoryRunReceipt,
-	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions' | 'reusedComponents' | 'visualRepairRounds' | 'resumed'
+	| 'uiWiring'
+	| 'costUsd'
+	| 'paidCalls'
+	| 'modelCalls'
+	| 'actions'
+	| 'reusedComponents'
+	| 'visualRepairRounds'
+	| 'resumed'
+	| 'coordinatorFindings'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

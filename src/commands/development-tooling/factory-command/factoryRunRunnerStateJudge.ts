@@ -76,12 +76,17 @@ export async function maybeRunPostTestFactoryStateJudge(args: {
 	if (result.receipt.status !== 'passed') return;
 	const approvedPlan = ctx.bag.approvedPlan as Parameters<typeof runPostTestFactoryStateJudge>[0]['approvedPlan'];
 	const primaryModel = cfg.modelLadder?.[0]?.model ?? 'muse-ember-1.1';
+	const coordinatorFindings =
+		typeof ctx.bag._coordinatorFindings === 'string' && ctx.bag._coordinatorFindings.trim()
+			? ctx.bag._coordinatorFindings.trim()
+			: undefined;
 	const judgeRes = await runPostTestFactoryStateJudge({
 		outDir: cfg.outDir,
 		approvedPlan,
 		priorReceipts: ctx.receipts,
 		callModel: buildStateJudgeModelCaller(cfg, ctx, options),
-		modelName: primaryModel
+		modelName: primaryModel,
+		...(coordinatorFindings ? { coordinatorFindings } : {})
 	});
 	if (!judgeRes.passed) archiveRejectedProofArtifacts(cfg.outDir);
 	result.receipt = {

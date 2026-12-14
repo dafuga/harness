@@ -15,6 +15,7 @@ import {
 	isHostOwnedCloseOrExpectedReturn,
 	type PlanStateWithReach
 } from './factoryRunUiStateJudgeClassify';
+import type { UiFilterRule } from './uiWiringFilterRules';
 import type { ComponentSlotMap } from './uiWiringSlotMap';
 
 export const MAX_STATES_PER_JUDGE_CALL = 4;
@@ -169,10 +170,12 @@ export function buildStateJudgeBatchPrompt(opts: {
 	batch: StateJudgeBatch;
 	states?: readonly PlanStateWithReach[];
 	slotMaps?: readonly ComponentSlotMap[];
+	filterRules?: readonly UiFilterRule[];
+	coordinatorFindings?: string;
 }): string {
-	const { batch, states, slotMaps } = opts;
+	const { batch, states, slotMaps, filterRules, coordinatorFindings } = opts;
 	const stateNames = batch.states.map((s) => `${s.part}:${s.state}`).join(', ');
-	const classified = batch.duplicateAliases.map((d) => ({ d, cls: classifyDuplicateAlias(d, states, { slotMaps }) }));
+	const classified = batch.duplicateAliases.map((d) => ({ d, cls: classifyDuplicateAlias(d, states, { slotMaps, filterRules }) }));
 	const hasBuilderCheck = classified.some((x) => x.cls.kind === 'builder-fault');
 	const lines: string[] = [
 		`Multi-state eye review batch #${batch.batchIndex + 1} covering states: ${stateNames}.`,
@@ -195,6 +198,11 @@ export function buildStateJudgeBatchPrompt(opts: {
 				const tag = cls.kind === 'expected-same' ? '[EXPECTED SAME — NOT A FAULT]' : cls.kind === 'plan-fault' ? '[PLAN FAULT — NON-BLOCKING — DO NOT FAIL]' : '[BUILDER FAULT CHECK]';
 				return `- ${tag} ${d.part} state="${d.state}" (${d.viewport}) is pixel-identical (sha256=${d.sha256.slice(0, 12)}) to ${d.identicalTo} (${cls.reason})`;
 			})
+		);
+	}
+	if (coordinatorFindings?.trim()) {
+		lines.push(
+			`Required by the coordinator (verify EVERY point below; fail with a structured visualFailure if any requirement is violated):\n${coordinatorFindings.trim()}`
 		);
 	}
 	if (batch.images.length) {

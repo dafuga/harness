@@ -99,7 +99,8 @@ export class BuildCommand {
 			.option('--shared-only', 'Plan only shared parts.')
 			.option('--parts <part...>', 'Named parts to build.')
 			.option('--target <target>', 'Build target.')
-			.option('--mode <mode>', 'Build mode.');
+			.option('--mode <mode>', 'Build mode.')
+			.option('--findings-file <path>', 'Coordinator requirements/findings file injected into round 1 code-part and review/judge.');
 	}
 	private print(result: object | string) {
 		if (typeof result === 'string') console.log(result);

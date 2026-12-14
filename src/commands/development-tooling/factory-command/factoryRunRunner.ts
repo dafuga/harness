@@ -19,7 +19,7 @@ import { maybeRunPostTestFactoryStateJudge } from './factoryRunRunnerStateJudge'
 import {
 	buildModelHistory,
 	factoryStepInput,
-	loadCoordinatorFindings,
+	loadCoordinatorFindingsMeta,
 	mergeStepOutputs,
 	parseRunConfig,
 	runContext,
@@ -128,7 +128,8 @@ function hydrateSavedResume(
 export async function runFactory(name: string, options: FactoryRunOptions) {
 	const baseCfg = parseRunConfig(name, options);
 	const flow = pickFlow(baseCfg.spec, options.flow);
-	const coordinatorFindings = loadCoordinatorFindings(options.findingsFile);
+	const coordinatorFindingsMeta = loadCoordinatorFindingsMeta(options.findingsFile);
+	const coordinatorFindings = coordinatorFindingsMeta?.text;
 	const saved =
 		options.resume === true
 			? loadLimitResumeState(baseCfg.outDir, name, flow.name, flow.steps, options.inputs, {
@@ -143,6 +144,13 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		...(modelHistory.length ? { modelHistory } : {})
 	};
 	const ctx = runContext(cfg, options);
+	if (coordinatorFindingsMeta) {
+		ctx.bag._coordinatorFindings = coordinatorFindingsMeta.text;
+		ctx.tally.coordinatorFindings = {
+			file: coordinatorFindingsMeta.file,
+			sha256: coordinatorFindingsMeta.sha256
+		};
+	}
 	if (modelHistory.length) ctx.bag.__modelHistory = modelHistory;
 	let startIndex = 0;
 	if (saved) {

@@ -115,5 +115,9 @@ export function buildEyeReviewGuidance(id: string, facts: Record<string, unknown
 		'Non-page heading rule: non-page components (components outside /pages/, except PageHeading) MUST use <h2> or <h3> for headings, NEVER <h1>. ' +
 		'Navigation link rule: navigation controls (Open task, Open project, View ..., etc.) MUST be rendered as <a> links, NEVER <button>; NEVER fail a card or page for rendering an <a> navigation link when a design mockup used <button>. ' +
 		'Report EVERY visual fault as its own structured entry { selector, kind: "missing" | "wrong" | "layout" | "text", detail } in visualFailures (never combine two faults in one entry).';
-	return [formRule, stateSection, slots].filter(Boolean).join('\n') + (slots || stateSection ? '\n' : '');
+	const coordinatorFindings =
+		typeof facts._coordinatorFindings === 'string' && facts._coordinatorFindings.trim()
+			? `Required by the coordinator (verify EVERY point below; fail with a structured visualFailure if any requirement is violated):\n${facts._coordinatorFindings.trim()}`
+			: '';
+	return [formRule, stateSection, slots, coordinatorFindings].filter(Boolean).join('\n') + (slots || stateSection || coordinatorFindings ? '\n' : '');
 }

@@ -118,11 +118,20 @@ export function buildStep(
 				);
 			}
 		}
+		const coordinatorFindings =
+			typeof input._coordinatorFindings === 'string' && input._coordinatorFindings.trim()
+				? input._coordinatorFindings.trim()
+				: undefined;
+		const coordinatorPrompt =
+			coordinatorFindings && !visualRepair
+				? `Required by the coordinator (MANDATORY — satisfy EVERY point below in round 1):\n${coordinatorFindings}`
+				: '';
 		const { output, issues, repairAttempts } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
 				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
+				coordinatorPrompt,
 				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''
 			]
 				.filter(Boolean)

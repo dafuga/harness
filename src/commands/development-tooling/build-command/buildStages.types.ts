@@ -38,6 +38,7 @@ export interface BuildOptions {
 	verbose?: boolean;
 	video?: boolean;
 	budgetUsd?: string;
+	findingsFile?: string;
 }
 
 export interface BuildRequest {

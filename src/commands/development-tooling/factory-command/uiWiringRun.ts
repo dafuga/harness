@@ -31,7 +31,10 @@ export function wireStep(cfg: FactoryRunConfig, ctx: FactoryRunContext, options:
 				return result;
 			};
 		}
-		if (operation === 'UIBuildFactory/code-part' && (!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit)) {
+		if (
+			operation === 'UIBuildFactory/code-part' &&
+			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit || ctx.bag._coordinatorFindings)
+		) {
 			loaded.fn = buildStep(root, cfg, ctx, fn);
 		}
 		wireDesignStep(cfg, ctx, options, step)(loaded);

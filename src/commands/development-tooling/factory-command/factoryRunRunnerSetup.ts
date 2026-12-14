@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
@@ -154,14 +155,27 @@ export function mergeStepOutputs(bag: FactoryJsonRecord, outputs: FactoryJsonRec
 	}
 }
 
-export function loadCoordinatorFindings(findingsFile?: string): string | undefined {
+export type CoordinatorFindingsMeta = { file: string; text: string; sha256: string };
+
+export function loadCoordinatorFindingsMeta(findingsFile?: string): CoordinatorFindingsMeta | undefined {
 	if (!findingsFile) return undefined;
 	if (!existsSync(findingsFile)) {
 		throw new ExpectedCliError(`Findings file not found: ${findingsFile}`);
 	}
 	const text = readFileSync(findingsFile, 'utf8').trim();
 	if (!text) throw new ExpectedCliError(`Findings file is empty: ${findingsFile}`);
-	return text;
+	if (Buffer.byteLength(text, 'utf8') > 64 * 1024) {
+		throw new ExpectedCliError(`Findings file exceeds 64 KiB limit: ${findingsFile}`);
+	}
+	return {
+		file: basename(findingsFile),
+		text,
+		sha256: createHash('sha256').update(text, 'utf8').digest('hex')
+	};
+}
+
+export function loadCoordinatorFindings(findingsFile?: string): string | undefined {
+	return loadCoordinatorFindingsMeta(findingsFile)?.text;
 }
 
 export function buildModelHistory(
@@ -209,6 +223,7 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 		...(parts.tally.reusedComponents?.length ? { reusedComponents: parts.tally.reusedComponents } : {}),
 		...(parts.tally.visualRepairRounds?.length ? { visualRepairRounds: parts.tally.visualRepairRounds } : {}),
 		...(parts.tally.resumed ? { resumed: parts.tally.resumed } : {}),
+		...(parts.tally.coordinatorFindings ? { coordinatorFindings: parts.tally.coordinatorFindings } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

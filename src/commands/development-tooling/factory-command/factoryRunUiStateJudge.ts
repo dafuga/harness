@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { FactoryRunStepReceipt } from './factoryRun.types';
+import { resolveFilterRulesFromPlan } from './factoryRunUiFilterSweep';
 import { verifyJudgeVisionProof } from './factoryRunUiJudgeImages';
 import type { JudgeImageProof } from './factoryRunUiJudgeImages.types';
 import type {
@@ -74,6 +75,7 @@ export async function runPostTestFactoryStateJudge(opts: {
 	callModel: StateJudgeModelCaller;
 	modelName?: string;
 	maxBudgetUsd?: number;
+	coordinatorFindings?: string;
 }): Promise<PostTestFactoryStateJudgeResult> {
 	const { alreadyReviewed, priorShas } = extractPriorEyeReviewCoverage(opts.priorReceipts ?? []);
 	const { allCapturedStates, batches } = planStateJudgeBatches({
@@ -91,6 +93,8 @@ export async function runPostTestFactoryStateJudge(opts: {
 	let totalCostUsd = 0;
 	const planStates = opts.approvedPlan?.uiWiring?.states;
 	const slotMaps = opts.approvedPlan?.uiWiring?.slotMaps;
+	let filterRules: ReturnType<typeof resolveFilterRulesFromPlan>;
+	try { filterRules = resolveFilterRulesFromPlan(opts.approvedPlan); } catch { filterRules = undefined; }
 	const warnedPlanStates = new Set<string>();
 
 	for (const batch of batches) {
@@ -109,7 +113,7 @@ export async function runPostTestFactoryStateJudge(opts: {
 		}
 		let allAliasesNonBlocking = batch.duplicateAliases.length > 0;
 		for (const alias of batch.duplicateAliases) {
-			const cls = classifyDuplicateAlias(alias, planStates, { slotMaps });
+			const cls = classifyDuplicateAlias(alias, planStates, { slotMaps, filterRules });
 			if (cls.kind === 'builder-fault') allAliasesNonBlocking = false;
 			if (cls.kind === 'expected-same' || cls.kind === 'plan-fault') nonBlockingStates.add(alias.state.toLowerCase());
 			if (cls.kind === 'plan-fault' && !warnedPlanStates.has(stateKey(alias.part, alias.state))) {
@@ -125,7 +129,7 @@ export async function runPostTestFactoryStateJudge(opts: {
 			proofs.push({ model: 'skipped-non-blocking-aliases', imageCount: 0, images: [], visibleDetails: ['All states in batch are non-blocking duplicate aliases (expected-same or plan-fault).'], reviewedStates: batch.states.map((s) => `${s.part}:${s.state}`) });
 			continue;
 		}
-		const prompt = buildStateJudgeBatchPrompt({ batch, states: planStates, slotMaps });
+		const prompt = buildStateJudgeBatchPrompt({ batch, states: planStates, slotMaps, filterRules, coordinatorFindings: opts.coordinatorFindings });
 		const callRes = await opts.callModel(
 			{
 				stepId: 'run-test-factory',
@@ -191,7 +195,7 @@ export async function runPostTestFactoryStateJudge(opts: {
 				(a) => a.state.toLowerCase() === lowerState && a.viewport.toLowerCase() === f.viewport.trim().toLowerCase()
 			);
 			if (matchedAlias && /pixel-identical|identical to|not differentiated/i.test(f.detail)) {
-				const cls = classifyDuplicateAlias(matchedAlias, planStates, { slotMaps });
+				const cls = classifyDuplicateAlias(matchedAlias, planStates, { slotMaps, filterRules });
 				if (cls.kind === 'expected-same' || cls.kind === 'plan-fault') return false;
 			}
 			return true;
