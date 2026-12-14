@@ -86,7 +86,7 @@ test('mounts only the selected tester props, escapes Snippet text and binds thre
 				targetKind: 'component',
 				viewport: ['desktop', 'tablet', 'phone'][i],
 				state: 'default',
-				capturedHost: 'harbor-mbp-2',
+				capturedHost: 'remote-builder',
 				capturedAt: expect.stringMatching(/^\d{4}-/),
 				buildId: expect.stringMatching(/^ui-build:/),
 				projectId: expect.any(String),

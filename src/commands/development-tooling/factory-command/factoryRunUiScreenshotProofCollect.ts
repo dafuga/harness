@@ -2,6 +2,7 @@
 // for UI screenshot proof verification.
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { UI_PART_TRANSPORT_HOST } from './factoryRunUiPartTransport';
 import type {
 	UiScreenshotRecord,
 	UiScreenshotViewport
@@ -12,7 +13,7 @@ export const UI_SCREENSHOT_VIEWPORTS: readonly UiScreenshotViewport[] = [
 	{ name: 'tablet', width: 768, height: 1024 },
 	{ name: 'phone', width: 390, height: 844 }
 ] as const;
-export const UI_SCREENSHOT_HOST = 'harbor-mbp-2';
+export const UI_SCREENSHOT_HOST = UI_PART_TRANSPORT_HOST;
 
 function fail(reason: string): never {
 	throw Object.assign(new Error('TEST_FACTORY_FAILED: ' + reason), { code: 'TEST_FACTORY_FAILED' });

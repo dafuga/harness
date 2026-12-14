@@ -1,10 +1,10 @@
-// Remote entry on harbor-mbp-2, invoked only by the fixed transport argv:
+// Remote entry on the render host, invoked only by the fixed transport argv:
 //   bun factoryRunUiPartRemote.ts --stage <stage> --plan-commit <pin>
 //     --part <part> --target <target>
 // Reads bundle+manifest+request from the isolated stage, re-verifies every
 // hash via verifyUiPartProof, runs the real UI part tester (Chromium only
 // on this host) and writes out/result.json with relativized screenshot
-// paths. Refuses non-MB2 hosts, META_API_KEY, tampered bundles and wrong
+// paths. Refuses non-render hosts, META_API_KEY, tampered bundles and wrong
 // pins; never runs arbitrary commands and never deletes outside the stage.
 import { existsSync, lstatSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -99,7 +99,7 @@ export async function runUiPartRemoteStage(options: {
 	requireRemote(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');
 	requireRemote(
 		(options.isTesterHost ?? isUiPartTesterHost)(),
-		'UI rendering requires harbor-mbp-2'
+		'UI rendering requires the configured remote render host'
 	);
 	const repoRoot = resolve(options.repoRoot);
 	const rootStats = lstatSync(repoRoot, { throwIfNoEntry: false });

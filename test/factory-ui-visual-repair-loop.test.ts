@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 const PLANS_002450_ERROR =
-	'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed; check remote repo checkout, pinned planCommit, and MB2 tester setup (step=run-remote exit=1 stderr=UI part remote failed: Eye review hard check failed (state="populated", part="HubPlansPage", viewport=390x844): Content or controls overflow/clip outside card (button, svg))';
+	'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner failed; check remote repo checkout, pinned planCommit, and remote tester setup (step=run-remote exit=1 stderr=UI part remote failed: Eye review hard check failed (state="populated", part="HubPlansPage", viewport=390x844): Content or controls overflow/clip outside card (button, svg))';
 
 describe('UI visual/eye-review repair loop', () => {
 	test('classifies Plans 002450 overflow as visual-repair and host/transport/timeout as transport-retry', async () => {
@@ -16,7 +16,7 @@ describe('UI visual/eye-review repair loop', () => {
 		expect(visual.findings).toContain('overflow/clip outside card (button, svg)');
 
 		for (const infraErr of [
-			'PART_REVIEW_FAILED: UI part verification failed [stage=host]: run on harbor-mbp-2',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=host]: run on remote-builder',
 			'Transport step failed: push-bundle exit=255 ssh connection refused',
 			'UI part verification timed out at page-open',
 			'Remote out dir already exists: /tmp/run-123'

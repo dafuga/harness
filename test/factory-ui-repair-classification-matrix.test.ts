@@ -29,28 +29,28 @@ const REAL_RECEIPT_CASES: Case[] = [
 	{
 		label: '031018/ProjectPageDetail — hard DOM eye check asymmetric margins',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed; check remote repo checkout, pinned planCommit, and MB2 tester setup (step=run-remote exit=1 stderr=UI part remote failed: Eye review hard check failed (state="populated", part="ProjectPageDetail", viewport=768x1024): Asymmetric page margins on <section.card> at 768x1024 (left=118px, right=46px, diff=72px > 4px))',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed; check remote repo checkout, pinned planCommit, and remote tester setup (step=run-remote exit=1 stderr=UI part remote failed: Eye review hard check failed (state="populated", part="ProjectPageDetail", viewport=768x1024): Asymmetric page margins on <section.card> at 768x1024 (left=118px, right=46px, diff=72px > 4px))',
 		expectedKind: 'visual-repair',
 		expectedDetailInPrompt: 'Asymmetric page margins on <section.card>'
 	},
 	{
 		label: '025618/Vault — reach click failure (missing button#pg-history)',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed: history: step=click[0] click on button#pg-history 0 expected clickable element, found 0 elements)',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed: history: step=click[0] click on button#pg-history 0 expected clickable element, found 0 elements)',
 		expectedKind: 'visual-repair',
 		expectedDetailInPrompt: 'click on button#pg-history 0 expected clickable element'
 	},
 	{
 		label: '025447/NeedsYouAnswer — multi-part bracketed page Visual fixture prop type mismatch',
 		error:
-			'[AskAnswerForm] PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Visual fixture prop type mismatch (state="empty", prop="confirm", expected="unknown", received="null")) ; [HubNeedsYouAnswerPage] PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Visual fixture prop type mismatch (state="empty", prop="ask", expected="unknown", received="null"))',
+			'[AskAnswerForm] PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Visual fixture prop type mismatch (state="empty", prop="confirm", expected="unknown", received="null")) ; [HubNeedsYouAnswerPage] PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Visual fixture prop type mismatch (state="empty", prop="ask", expected="unknown", received="null"))',
 		expectedKind: 'visual-repair',
 		expectedDetailInPrompt: 'prop="ask"'
 	},
 	{
 		label: '024911/ProjectPageDetail — unsupported Svelte prop contract',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Unsupported or ambiguous Svelte prop contract: prop "part": Record<string, any> is not allowed)',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Unsupported or ambiguous Svelte prop contract: prop "part": Record<string, any> is not allowed)',
 		expectedKind: 'visual-repair',
 		expectedDetailInPrompt: 'Unsupported or ambiguous Svelte prop contract'
 	},
@@ -78,13 +78,13 @@ const REAL_RECEIPT_CASES: Case[] = [
 	{
 		label: '023828/TaskDetail — push lock timeout (host infra -> transport-retry)',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=host]: host or transport gate failed (Timed out waiting for push lock on harbor-mbp-2)',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=host]: host or transport gate failed (Timed out waiting for push lock on remote-builder)',
 		expectedKind: 'transport-retry'
 	},
 	{
 		label: '030004/ChiefOfStaffWidget — Remote out dir already exists (infra -> transport-retry)',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed: Remote out dir already exists)',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed: Remote out dir already exists)',
 		expectedKind: 'transport-retry'
 	},
 	{
@@ -95,13 +95,13 @@ const REAL_RECEIPT_CASES: Case[] = [
 	{
 		label: 'request.json transfer truncated (wire corruption -> transport-retry)',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed: request.json transfer truncated: expected 5242880 bytes, got 12000)',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed: request.json transfer truncated: expected 5242880 bytes, got 12000)',
 		expectedKind: 'transport-retry'
 	},
 	{
 		label: 'non-page child Visual fixture prop mismatch (tester fault -> transport-retry)',
 		error:
-			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Visual fixture prop type mismatch (state="empty", part="TaskCard", prop="task", expected="object", received="null"))',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on remote-builder failed (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Visual fixture prop type mismatch (state="empty", part="TaskCard", prop="task", expected="object", received="null"))',
 		expectedKind: 'transport-retry'
 	}
 ];

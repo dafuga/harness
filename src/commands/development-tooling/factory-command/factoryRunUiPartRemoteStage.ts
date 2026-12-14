@@ -1,4 +1,4 @@
-// Staged-bundle verification for the harbor-mbp-2 remote runner: manifest
+// Staged-bundle verification for the remote render runner: manifest
 // and request hashes are recomputed with verifyUiPartProof, the bundle
 // bytes must match exactly, and tester screenshots are relativized under
 // the stage out dir with every digest rechecked.

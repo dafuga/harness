@@ -1,5 +1,5 @@
 // Fixed argv plan, isolated local staging and stage disposal for the
-// primary -> harbor-mbp-2 UI part transport. No process is spawned here.
+// primary -> remote render host UI part transport. No process is spawned here.
 import { randomBytes } from 'node:crypto';
 import {
 	existsSync,

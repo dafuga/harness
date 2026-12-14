@@ -81,7 +81,7 @@ beforeEach(async () => {
 	out = join(root, 'run');
 	mkdirSync(out);
 	modules.clear();
-	host.mockReturnValue('harbor-mbp-2.local');
+	host.mockReturnValue('remote-builder.local');
 	vi.stubGlobal('Bun', { build });
 	build.mockImplementation(async ({ entrypoints }: { entrypoints: string[] }) => ({
 		success: true,
@@ -215,7 +215,7 @@ test.each([
 test('refuses symlinked target ancestors and execution on the primary Mac', async () => {
 	host.mockReturnValue('primary-dev-host');
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
-	host.mockReturnValue('harbor-mbp-2');
+	host.mockReturnValue('remote-builder');
 	symlinkSync(out, join(root, 'packages'));
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	expect(launch).not.toHaveBeenCalled();

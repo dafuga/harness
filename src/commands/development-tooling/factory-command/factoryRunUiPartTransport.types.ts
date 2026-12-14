@@ -39,7 +39,7 @@ export type UiPartTransportFile = {
 	bytes: number;
 };
 
-/** Deterministic proof bundle shipped to harbor-mbp-2. */
+/** Deterministic proof bundle shipped to the configured remote render host. */
 export type UiPartTransportManifest = {
 	version: 1;
 	host: string;

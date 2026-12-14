@@ -30,7 +30,7 @@ export function wireRemoteStageDir(remoteHome: string, runId: string) {
 	return join(remoteHome, '.cache', 'harness-ui-part-transport', runId);
 }
 
-/** Stand-in for the real tester on MB2: writes real PNG bytes, no Chromium. */
+/** Stand-in for the real tester on remote-builder: writes real PNG bytes, no Chromium. */
 export const fakeWireTester: WireTester = async (_rootDir, request, outDir) => {
 	const rows = request['judge-rows'] as { part: string; target: string }[];
 	const row = rows.find((r) => r.part === request.part && r.target === request.target)!;
@@ -55,7 +55,7 @@ export const fakeWireTester: WireTester = async (_rootDir, request, outDir) => {
 };
 export const fakeWireTesterSpy = () => vi.fn(fakeWireTester);
 
-/** Simulate MB2: move staged files into the fake remote home, run the real remote core. */
+/** Simulate remote-builder: move staged files into the fake remote home, run the real remote core. */
 export function fakeWireTransportRunner(
 	remoteHome: string,
 	root: string,

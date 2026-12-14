@@ -1,5 +1,5 @@
 // @harness-uid u_transport_ui_part
-// Secure deterministic primary -> harbor-mbp-2 transport for the host-gated
+// Secure deterministic primary -> remote-builder transport for the host-gated
 // real runUiPartTester. Only pinned hosts, fixed argv templates and strictly
 // validated tokens cross the wire; the remote runner is a fixed checked-in
 // path owned by the livepart wiring. Dry-run = build a plan and inspect it;
@@ -7,6 +7,7 @@
 import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import type {
 	UiPartTransportFile,
 	UiPartTransportInput,
@@ -14,7 +15,7 @@ import type {
 	UiPartTransportPreparedRow
 } from './factoryRunUiPartTransport.types';
 
-export const UI_PART_TRANSPORT_HOST = 'harbor-mbp-2';
+export const UI_PART_TRANSPORT_HOST = resolveUiPartTransportHost();
 export const UI_PART_REMOTE_RUNNER =
 	'src/commands/development-tooling/factory-command/factoryRunUiPartRemote.ts';
 export const UI_PART_REMOTE_STAGE_ROOT = '.cache/harness-ui-part-transport';

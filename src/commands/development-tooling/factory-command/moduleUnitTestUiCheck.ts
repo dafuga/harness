@@ -166,7 +166,7 @@ export async function uiModuleCheckIssues(
 	return inspectUiBundle(paths, source);
 }
 
-/** Non-browser check for code-part repair loop: pinned field access check (same check as MB2 tester). */
+/** Non-browser check for code-part repair loop: pinned field access check (same check as remote tester). */
 export function uiTargetFieldIssues(
 	root: string,
 	planCommit: unknown,

@@ -168,7 +168,7 @@ describe('Single-SSH UI part transport hardened (/bin/bash, required HEAD, plain
 		let calls = 0;
 		const runner: SingleSshRunner = async (argv, stdin) => {
 			calls += 1;
-			expect(argv.slice(0, 5)).toEqual(['tracker', 'host-work', 'ssh', 'harbor-mbp-2', '--']);
+			expect(argv.slice(0, 5)).toEqual(['tracker', 'host-work', 'ssh', 'remote-builder', '--']);
 			expect(argv.at(-1)).toMatch(/^\/bin\/bash -c /);
 			return runBash(argv.at(-1)!, stdin, envHome.fakeHome);
 		};

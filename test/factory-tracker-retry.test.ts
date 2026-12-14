@@ -97,7 +97,7 @@ describe('factoryRunTrackerRetry', () => {
 				return { code: 0, stdout: Buffer.from('ok'), stderr: '' };
 			}
 		});
-		const ok = await runner(['tracker', 'host-work', 'ssh', 'harbor-mbp-2', '--', 'echo', 'ok']);
+		const ok = await runner(['tracker', 'host-work', 'ssh', 'remote-builder', '--', 'echo', 'ok']);
 		expect(ok.exitCode).toBe(0);
 		expect(calls).toBe(2);
 		expect(waits).toEqual([5]);

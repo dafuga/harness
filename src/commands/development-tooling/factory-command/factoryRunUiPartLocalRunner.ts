@@ -1,4 +1,4 @@
-// Primary-side runner for the harbor-mbp-2 UI part transport. Spawns only
+// Primary-side runner for the remote UI part transport. Spawns only
 // the pinned tracker host-work argv (no shell), strips META_API_KEY from the
 // child env, stages a hash-verified bundle, executes the fixed plan and
 // copies the re-verified screenshots back under the caller's run directory.
@@ -86,7 +86,7 @@ function requireTrackerRunId(env: Record<string, string | undefined>): string {
 	return value;
 }
 
-/** Real runner: `tracker host-work ssh harbor-mbp-2 -- ...` with no shell. */
+/** Real runner: `tracker host-work ssh <host> -- ...` with no shell. */
 export function createTrackerUiPartRunner(
 	options: {
 		command?: UiPartCommand;
@@ -316,7 +316,7 @@ export function isSingleSshFallbackableTransportError(error: unknown): boolean {
 	return SINGLE_SSH_TRANSPORT_ERR_RE.test(text) || isTrackerTransientError(text);
 }
 
-/** Stage, execute over MB2 and copy verified screenshots home. Stage always disposed. */
+/** Stage, execute over remote render host and copy verified screenshots home. Stage always disposed. */
 export async function runUiPartOverTransport(
 	input: UiPartTransportInput,
 	options: {

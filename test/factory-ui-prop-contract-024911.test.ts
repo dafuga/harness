@@ -8,7 +8,7 @@ import { verifyUi } from '../src/commands/development-tooling/factory-command/ui
 const ROOT = join(import.meta.dirname, '..');
 
 describe('ProjectPageDetail 024911 prop contract guard in code-part and repair classification', () => {
-	it('names file, prop, and type on Record<string, any> and refuses it in code-part before MB2', () => {
+	it('names file, prop, and type on Record<string, any> and refuses it in code-part before remote render', () => {
 		const receiptPath = join(ROOT, 'output/ember/opus/builds/024911/ProjectPageDetail/run-receipt.json');
 		const wiringPath = join(ROOT, 'output/ember/opus/builds/024911/ProjectPageDetail/ui-wiring.json');
 		if (!existsSync(receiptPath) || !existsSync(wiringPath)) return;
@@ -23,7 +23,7 @@ describe('ProjectPageDetail 024911 prop contract guard in code-part and repair c
 			/ProjectPageDetail\.svelte.*prop "part".*Record<string, any>.*ProjectPageDetailProps/
 		);
 
-		// 2. verifyUi catches it locally in code-part before MB2
+		// 2. verifyUi catches it locally in code-part before remote render
 		const plan = { ...JSON.parse(readFileSync(wiringPath, 'utf8')), issues: [] };
 		const reused = new Set<string>((r.reusedComponents ?? []).map((c: any) => c.path));
 		const issues = verifyUi(plan, act.request.part, undefined, undefined, reused);

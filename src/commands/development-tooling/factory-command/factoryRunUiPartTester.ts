@@ -32,8 +32,8 @@ const STAGE_REMEDIATION = {
 	proof: 'proof or digest mismatch; re-run module tests and verify plan, code, row, and screenshot digests',
 	bundle: 'generated Svelte bundle invalid or transfer failed; check files JSON, src paths, and data-part markers',
 	compile: 'Svelte compilation failed; fix syntax or TypeScript errors in generated component code',
-	host: 'host or transport gate failed; run on harbor-mbp-2 or check tracker ssh, HARNESS_UI_TEST_REPO, and unset META_API_KEY',
-	'remote-runner': 'remote runner on harbor-mbp-2 failed; check remote repo checkout, pinned planCommit, and MB2 tester setup',
+	host: 'host or transport gate failed; run on the configured render host or check tracker ssh, HARNESS_UI_TEST_REPO, and unset META_API_KEY',
+	'remote-runner': 'remote runner failed; check remote repo checkout, pinned planCommit, and remote tester setup',
 	render: 'browser render or capture failed; check Chromium availability, component mount, and viewport capture'
 } as const;
 export type UiPartFailureStage = keyof typeof STAGE_REMEDIATION;
@@ -198,7 +198,7 @@ export function bindUiPartTester(req: Record<string, unknown>, inputs: Record<st
 	return { ...req, [getPartTesterProof()]: { inputs } };
 }
 
-/** Consume bag-bound tester inputs once per part; render direct on MB2 or ship via transport. */
+/** Consume bag-bound tester inputs once per part; render direct on render host or ship via transport. */
 export async function runBoundUiPartTesterWithDeps(
 	root: string, request: Record<string, unknown>, outDir: string | undefined, deps: BoundUiPartTesterDeps
 ): Promise<Record<string, unknown>> {

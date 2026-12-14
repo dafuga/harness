@@ -29,5 +29,5 @@ export function pinUiPartTestRepo(root: string) {
 export function configureTestProfile(root: string) {
 	const profile = join(root, 'profile', '.config', 'harness');
 	mkdirSync(profile, { recursive: true });
-	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+	writeFileSync(join(profile, 'tracker.json'), JSON.stringify({ node: 'remote-builder' }));
 }

@@ -146,7 +146,7 @@ test('runUiPartOverTransport + runUiPartRemoteStage round-trip multi-state state
 			if (argv.includes('push')) {
 				return { exitCode: 0, stdout: '', stderr: '' };
 			}
-			if (argv.includes('scp') && tail.includes('harbor-mbp-2:')) {
+			if (argv.includes('scp') && tail.includes('remote-builder:')) {
 				// push-bundle: copy staged files passed as positional args before destination
 				for (const arg of argv) {
 					if (arg.endsWith('/bundle.json') || arg.endsWith('/manifest.json') || arg.endsWith('/request.json')) {
@@ -201,7 +201,7 @@ test('runUiPartOverTransport + runUiPartRemoteStage round-trip multi-state state
 				});
 				return { exitCode: 0, stdout: '', stderr: '' };
 			}
-			if (argv.includes('rsync') && argv[argv.length - 2].includes('harbor-mbp-2:')) {
+			if (argv.includes('rsync') && argv[argv.length - 2].includes('remote-builder:')) {
 				// fetch-result: copy remoteStageDir/out to local returned dir
 				const localDest = argv[argv.length - 1].replace(/\/$/, '');
 				mkdirSync(localDest, { recursive: true });

@@ -1,7 +1,7 @@
 // Real Playwright screenshot proof for UI builds: one canonical viewport
 // set, fail-closed verify (missing / mismatched / stale / missing plan state)
 // and immutable artifact publication only after verification.
-// Capture runs only on harbor-mbp-2; this module never invents a capture.
+// Capture runs only on the configured remote render host; this module never invents a capture.
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
