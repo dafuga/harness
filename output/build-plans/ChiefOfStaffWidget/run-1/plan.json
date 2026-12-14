@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
       "componentName": "ChiefOfStaffWidget",
-      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nsession -> ReadSession.read-session\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, queued, refused, unconfirmed",
+      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nsession -> ReadSession.read-session\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, emptyNoComputer, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, queued, refused, unconfirmed",
       "id": "ChiefOfStaffWidget",
       "sharedDependencies": []
     }
@@ -1461,7 +1461,7 @@
       {
         "name": "loading",
         "when": "loading prop is true while fetching computers, messages, and session",
-        "shows": "Calm loading status (\"Loading Chief of Staff…\") with composer disabled until ready; never wipes existing messages on refresh",
+        "shows": "Header shows \"Checking your computer...\" with muted dot (never \"No computer linked\"); calm loading status (\"Loading Chief of Staff…\") with composer disabled until ready; never wipes existing messages on refresh",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -1481,8 +1481,35 @@
       },
       {
         "name": "empty",
-        "when": "Live mode with no linked computers and no messages yet",
-        "shows": "Header shows \"No computer linked\" with grey dot (never green), and message list shows one calm empty sentence (\"No messages yet.\") with no invented welcome message",
+        "when": "Live mode with a linked computer and no messages yet",
+        "shows": "Header shows \"Studio Mac · linked\" with green dot, body shows one calm sentence (\"No messages yet.\") with no invented welcome message, composer ready",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "sampleMode": false,
+            "loading": false,
+            "loadError": null,
+            "computers": [
+              {
+                "hostId": "mac-studio-1",
+                "name": "Studio Mac",
+                "online": true
+              }
+            ],
+            "messages": [],
+            "session": {
+              "actor": "Sam Example",
+              "configured": true,
+              "clientId": "client-hub-web",
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        }
+      },
+      {
+        "name": "emptyNoComputer",
+        "when": "Live mode after computers list loaded empty and no messages yet",
+        "shows": "Header shows \"No computer linked\" with grey dot (never green), body shows \"Link your Mac to chat with Chief of Staff.\", Send button disabled with >=4.5:1 app disabled token contrast",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -1503,7 +1530,7 @@
       {
         "name": "error",
         "when": "loadError prop carries a conversation load failure message",
-        "shows": "Plain-word error notice (\"Could not load chat right now. Try again in a moment.\") with \"Try again\" button (button.cos-retry-btn, 44px on phone) calling onRetry once",
+        "shows": "Header shows \"Connection unknown\" with grey dot (never \"No computer linked\"); error notice (\"Could not load chat right now. Try again in a moment.\") with \"Try again\" button (button.cos-retry-btn, 44px on phone) calling onRetry once",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -1798,7 +1825,7 @@
       {
         "name": "liveSent",
         "when": "sampleMode is false, user sends a message and receives confirmed sent receipt",
-        "shows": "Visible banner above composer (\"Message sent to Chief of Staff.\") ONLY after sent receipt, composer cleared, 1 send call",
+        "shows": "Own sent message appears as the last yellow bubble with \"Sent\" under it ONLY after sent receipt, composer cleared, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -1863,7 +1890,7 @@
       {
         "name": "sendFailed",
         "when": "sampleMode is false, user types a draft, clicks Send, and SendChiefMessage rejects",
-        "shows": "Visible error banner above composer without scrolling at 1440/768/390, draft text kept for retry, 1 send call",
+        "shows": "Banner shows \"Not sent: no connection. Your message is kept.\", draft kept in field, no bubble added, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "computers": [
@@ -1988,7 +2015,7 @@
       {
         "name": "queued",
         "when": "sampleMode is false, user sends a message and API returns HTTP 202 queued",
-        "shows": "Visible banner (\"Queued — waiting for delivery…\"), NOT \"Message sent to Chief of Staff.\", 1 send call",
+        "shows": "Own sent message appears as the last yellow bubble with \"Waiting to be delivered\" under it, composer cleared, 1 send call, never \"Sent\"",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -2053,7 +2080,7 @@
       {
         "name": "refused",
         "when": "sampleMode is false and API returns status refused",
-        "shows": "Visible refused banner above composer, draft text kept for retry, 1 send call",
+        "shows": "Banner shows \"Not sent: your Mac has not answered recently. Your message is kept.\" (never \"snapshot\"), draft kept in field, no bubble added, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
@@ -2124,7 +2151,7 @@
       {
         "name": "unconfirmed",
         "when": "sampleMode is false and queued delivery times out as unconfirmed",
-        "shows": "Visible unconfirmed banner above composer, draft text kept for retry, 1 send call",
+        "shows": "Visible unconfirmed banner above composer with Try again reusing the same message id so nothing is sent twice, draft kept in field, no bubble added, 1 send call",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
             "sampleMode": false,
