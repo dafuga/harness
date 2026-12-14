@@ -614,25 +614,54 @@ export async function collectRenderedDomSnapshot(
 				.map(txt)
 				.filter(Boolean);
 			const firstH1El = Array.from(root.querySelectorAll('h1')).find((el) => vis(el) && txt(el).length > 0);
-			const firstContentCardEl = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,.card,[data-card],ul,ol')).find(
-				(el) => vis(el) && !el.closest('header')
-			);
+			const h1TopRef = firstH1El ? firstH1El.getBoundingClientRect().top : -Infinity;
+			const contentBlockCandidates = Array.from(
+				root.querySelectorAll('section,article,.hx-card,.ny-tile,.card,[data-card],ul,ol,form,dl')
+			).filter((el) => {
+				if (!vis(el) || el.closest('header,nav')) return false;
+				if (firstH1El && (el.contains(firstH1El) || firstH1El.contains(el))) return false;
+				const r = el.getBoundingClientRect();
+				return r.height > 12 && r.top >= h1TopRef - 4;
+			});
+			const outermostContentBlocks = contentBlockCandidates
+				.filter((el, _i, arr) => !arr.some((other) => other !== el && other.contains(el)))
+				.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+			const firstContentCardEl = outermostContentBlocks[0] ?? null;
 			let titleToContentGap: number | null = null;
 			let h1OverlapElement: string | null = null;
 			if (firstH1El && !shell) {
 				const h1r = firstH1El.getBoundingClientRect();
 				const headingBlock =
 					firstH1El.closest('header, [data-part="PageHeading"], .ny-head') ?? firstH1El;
-				const hbr = headingBlock.getBoundingClientRect();
-				const headingBottom = Math.max(h1r.bottom, hbr.bottom);
+				// Measure heading bottom from its visible painted children (h1/subtitle/pill), not transparent container padding-bottom
+				const headingPaintedEls = [
+					firstH1El,
+					...Array.from(headingBlock.querySelectorAll('h1,h2,p,span,a,button,strong,small')).filter(
+						(el) => vis(el) && txt(el).length > 0
+					)
+				];
+				const headingBottom = Math.max(...headingPaintedEls.map((el) => el.getBoundingClientRect().bottom));
+				const isVisiblyPaintedBox = (el: Element) => {
+					const cs = getComputedStyle(el);
+					const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+					const hasBorder =
+						parseFloat(cs.borderTopWidth) > 0 ||
+						parseFloat(cs.borderLeftWidth) > 0 ||
+						parseFloat(cs.borderBottomWidth) > 0;
+					const hasDirectText = Array.from(el.childNodes).some(
+						(n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim().length > 0
+					);
+					return hasBg || hasBorder || hasDirectText;
+				};
 				const belowCandidates = Array.from(
 					root.querySelectorAll(
-						'article,.hx-card,.ny-tile,.card,[data-card],ul,ol,.grid,.ny-grid,.hx-notice,.empty,.empty-state,[data-empty],[role="status"],[role="alert"],section,form,dl,table,p'
+						'article,.hx-card,.ny-tile,.card,[data-card],ul,ol,.grid,.ny-grid,.hx-notice,.empty,.empty-state,[data-empty],[role="status"],[role="alert"],section,form,dl,table,p,h2,h3,a,button,span,li,dt,dd'
 					)
 				)
 					.filter((el) => {
 						if (!vis(el) || headingBlock.contains(el) || el.contains(firstH1El)) return false;
 						if (el.closest('.ex-crumb, .ex-tabs, [role="tablist"], nav')) return false;
+						if (!isVisiblyPaintedBox(el)) return false;
 						const r = el.getBoundingClientRect();
 						return r.height > 0 && r.bottom > h1r.top + 1;
 					})
@@ -649,7 +678,7 @@ export async function collectRenderedDomSnapshot(
 					}
 				}
 				const firstBelow = belowCandidates.find(
-					(el) => el.getBoundingClientRect().top >= h1r.top - 2
+					(el) => el.getBoundingClientRect().top >= headingBottom - 2
 				);
 				if (firstBelow) {
 					titleToContentGap = Math.round(firstBelow.getBoundingClientRect().top - headingBottom);
@@ -971,18 +1000,26 @@ export async function collectRenderedDomSnapshot(
 			}
 			const asymmetricMargins: Array<{ el: string; leftMargin: number; rightMargin: number }> = [];
 			if (!shell && window.innerWidth <= 800) {
+				// Measure inside the page root's own content area (automatically excludes any outer shell/frame sidebar gutter)
+				const rr = root.getBoundingClientRect();
+				const rcs = getComputedStyle(root);
+				const contentLeft =
+					rr.left + (parseFloat(rcs.paddingLeft) || 0) + (parseFloat(rcs.borderLeftWidth) || 0);
+				const contentRight =
+					rr.right - (parseFloat(rcs.paddingRight) || 0) - (parseFloat(rcs.borderRightWidth) || 0);
+				const contentWidth = Math.max(1, contentRight - contentLeft);
 				const blocks = Array.from(
 					root.querySelectorAll('article,.hx-card,.ny-tile,[data-card],section,dl,ul,ol,form,.card')
 				)
 					.filter((el) => vis(el) && !el.closest('nav,header'))
 					.map((el) => ({ el, r: el.getBoundingClientRect() }))
-					.filter(({ r }) => r.width >= window.innerWidth * 0.5 && r.height > 12);
+					.filter(({ r }) => r.width >= contentWidth * 0.5 && r.height > 12);
 				if (blocks.length) {
 					const maxW = Math.max(...blocks.map((b) => b.r.width));
 					for (const { el, r } of blocks) {
 						if (r.width < maxW - 24) continue;
-						const leftMargin = Math.round(r.left);
-						const rightMargin = Math.round(window.innerWidth - r.right);
+						const leftMargin = Math.round(r.left - contentLeft);
+						const rightMargin = Math.round(contentRight - r.right);
 						if (Math.abs(leftMargin - rightMargin) > 4) {
 							const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
 							asymmetricMargins.push({

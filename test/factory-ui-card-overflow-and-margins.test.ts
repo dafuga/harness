@@ -89,20 +89,26 @@ test('TaskDetail 023828 deterministic checks: (a) text overflowing 50%/999px cir
 			expect(issuesBad.some((i) => i.includes('Text overflows rounded/circle box'))).toBe(true);
 			expect(issuesBad.some((i) => i.includes('Asymmetric page margins'))).toBe(true);
 
-			// Good case: single-letter avatar fits 28px circle + symmetric 24px left/right margins
+			// Good case: single-letter avatar fits 28px circle + symmetric 24px left/right margins inside a 72px tablet sidebar gutter frame
+			const gutter = width === 768 ? 72 : 0;
+			const innerW = width - gutter;
 			await page.setContent(`<!doctype html><html><body style="margin:0;padding:0;font-family:-apple-system,sans-serif;background:#f2efe3;color:#0d1a26">
-				<main data-part="HubTaskDetailPage" style="margin:0;padding:0;width:100%">
-					<h1 style="margin:0 0 20px 24px">Task detail</h1>
-					<article style="box-sizing:border-box;margin:0 24px;width:${width - 48}px;padding:20px;background:#fafcfe;border:1px solid #cfd6e0;border-radius:14px">
-						<h2>Verify release</h2>
-						<span class="avatar" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#1b5a99;color:#fff;font-size:14px">A</span>
-					</article>
-				</main>
+				<div style="box-sizing:border-box;width:100%;padding-left:${gutter}px">
+					<main data-part="HubTaskDetailPage" style="margin:0;padding:0;width:100%">
+						<h1 style="margin:0 0 20px 24px">Task detail</h1>
+						<section class="ny-card" style="box-sizing:border-box;margin:0 24px;width:${innerW - 48}px;padding:24px;background:#fafcfe;border:1px solid #cfd6e0;border-radius:14px">
+							<h2>Verify release</h2>
+							<ul style="margin:0;padding:0;list-style:none"><li>Option A</li></ul>
+							<span class="avatar" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#1b5a99;color:#fff;font-size:14px">A</span>
+						</section>
+					</main>
+				</div>
 			</body></html>`);
 			const snapGood = await collectRenderedDomSnapshot(page, 'HubTaskDetailPage', false);
 			const issuesGood = auditRenderedDomIssues(snapGood, { expectedSections: [], componentKind: 'page', state: 'populated' });
 			expect(issuesGood.some((i) => i.includes('Text overflows rounded/circle box'))).toBe(false);
 			expect(issuesGood.some((i) => i.includes('Asymmetric page margins'))).toBe(false);
+			expect(issuesGood.some((i) => i.includes('Heading alignment mismatch'))).toBe(false);
 		} finally {
 			await ctx.close();
 		}
