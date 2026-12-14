@@ -1,0 +1,36 @@
+{
+	"read-chief-messages:call": {
+		"after": "2026-12-14T00:00:00.000Z",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"messages": "messages-sample",
+					"syncedAt": "syncedAt-sample"
+				}
+			}
+		}
+	},
+	"read-chief-messages:failure": {},
+	"read-chief-messages:transition": {
+		"after": "2026-12-14T00:00:00.000Z",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"messages": "messages-sample",
+					"syncedAt": "syncedAt-sample"
+				}
+			}
+		}
+	},
+	"read-chief-messages:flow-replay": {
+		"after": "2026-12-14T00:00:00.000Z",
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"messages": "messages-sample",
+					"syncedAt": "syncedAt-sample"
+				}
+			}
+		}
+	}
+}
