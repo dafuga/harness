@@ -1100,8 +1100,18 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 
 	async function projectPage(link: ReturnType<typeof openLinked>, name: string, itemId?: string):
 		Promise<SessionReadOutcome<Record<string, unknown>>> {
-		if (name === 'NeedsYouList' || name === 'NeedsYouAnswer')
-			return readFirstRealPageLive({ pageName: name, itemId, linked: link.session });
+		if (name === 'NeedsYouList' || name === 'NeedsYouAnswer') {
+			const result = await readFirstRealPageLive({ pageName: name, itemId, linked: link.session });
+			if (name !== 'NeedsYouList' || result.status !== 'ready' || !Array.isArray(result.value.asks)) return result;
+			const now = Date.now();
+			const asks = result.value.asks.map((ask: any) => {
+				const minutes = Math.max(0, Math.floor((now - Date.parse(ask.since)) / 60000));
+				const age = !Number.isFinite(minutes) ? 'Time unavailable' : minutes < 1 ? 'Just now' :
+					minutes < 60 ? minutes + 'm ago' : minutes < 1440 ? Math.floor(minutes / 60) + 'h ago' : Math.floor(minutes / 1440) + 'd ago';
+				return { ...ask, createdAt: age, agentId: ask.agentName || ask.agentId };
+			});
+			return { ...result, value: { ...result.value, asks } };
+		}
 		if (name === 'Home') {
 			const value = await link.home.refresh();
 			// The adapter does not distinguish an unlink from incomplete counts.

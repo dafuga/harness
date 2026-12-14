@@ -305,3 +305,12 @@ test('MOCK inline confirm matches a visible current selection and consumes it on
 	expect(sendAnswer).toHaveBeenCalledOnce();
 	expect(sendAnswer).toHaveBeenCalledWith(ask, expect.objectContaining({ optionIndex: 0, confirmed: true }));
 });
+
+test('MOCK displays the owner and age without changing the signed question version', async () => {
+	const { client, wrapper } = setup();
+	const since = new Date(Date.now() - 25 * 60000).toISOString();
+	client.openAsks.mockResolvedValueOnce(ready({ asks: [{ itemId: 'a', since, agentName: 'Example team' }] }));
+	expect((await wrapper.readPage('NeedsYouList')).value.asks[0]).toMatchObject({
+		since, agentId: 'Example team', createdAt: '25m ago'
+	});
+});
