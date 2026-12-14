@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { PageHeadingProps } from './PageHeading.types';
-
   let { countLabel, subtitle, title }: PageHeadingProps = $props();
 </script>
 
@@ -20,24 +19,22 @@
 
 <style>
   .ny-head {
+    --bg: #f2efe3;
     --surface: #ffffff;
     --ink: #162432;
     --muted: #506274;
     --border: #d5d0c0;
+    --accent: #f3c33b;
     box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px 32px;
-    max-width: 1208px;
-    margin: 0 auto;
-    color: var(--ink);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
-
-  .ny-head * {
-    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
   }
 
   .ny-heading {
@@ -80,10 +77,9 @@
     color: var(--muted);
   }
 
-  @media (max-width: 1023px) {
+  @media (width <= 1024px) {
     .ny-head {
       gap: 14px;
-      max-width: 696px;
     }
 
     .ny-title-row {
@@ -100,17 +96,15 @@
     }
   }
 
-  @media (max-width: 639px) {
+  @media (width <= 640px) {
     .ny-head {
       flex-direction: column;
       align-items: flex-start;
       gap: 10px;
-      max-width: 358px;
     }
 
     .ny-heading {
       width: 100%;
-      text-align: left;
     }
 
     .ny-title-row {
