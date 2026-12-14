@@ -167,7 +167,7 @@ async function runGate(baseUrl: string, picturesDir?: string) {
 			await page.waitForTimeout(350);
 			const txt = await page.locator('body').innerText();
 			if (!txt.includes(expectStr)) failures.push(`Live ${route} missing "${expectStr}"`);
-			if (route === '/preview/agents' && (!txt.includes('Needs you') || txt.includes('Needs-You'))) {
+			if (route === '/preview/agents' && (!/Needs\s+you/i.test(txt) || /Needs-You/i.test(txt))) {
 				failures.push('Live Agents did not format Needs-You -> Needs you');
 			}
 			if (route === '/preview/scheduled') {
