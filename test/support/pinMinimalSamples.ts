@@ -66,6 +66,13 @@ export const CHIEF_OF_STAFF_MINIMAL_SAMPLE = `<script lang="ts">
 		}
 	}
 
+	function handleComposerKeydown(e: KeyboardEvent) {
+		if (e.key === 'Enter' && !e.shiftKey) {
+			e.preventDefault();
+			void handleSend();
+		}
+	}
+
 	async function handleSend(e?: Event) {
 		e?.preventDefault();
 		const text = draftText.trim();
@@ -145,7 +152,7 @@ export const CHIEF_OF_STAFF_MINIMAL_SAMPLE = `<script lang="ts">
 		<div class="cos-status-banner" data-status="sample">Sample mode: nothing will be sent.</div>
 	{/if}
 	<form class="cos-composer" onsubmit={handleSend}>
-		<textarea class="cos-composer-input" data-field="draft" data-action="onDraftChange" value={draftText} oninput={handleInput} disabled={loading || sending} placeholder="Message Chief of Staff"></textarea>
+		<textarea class="cos-composer-input" data-field="draft" data-action="onDraftChange" value={draftText} oninput={handleInput} onkeydown={handleComposerKeydown} disabled={loading || sending} placeholder="Message Chief of Staff"></textarea>
 		<button type="submit" class="cos-send-btn" data-action="sendChiefMessage" disabled={!canSend}>Send</button>
 	</form>
 </section>

@@ -51,6 +51,7 @@ export type ControlsContext = {
 	hasLinkSegments?: boolean;
 	source?: string;
 	dynamicRouteHint?: string;
+	actionShapes?: Map<string, string>;
 };
 
 export type SourceBindingsContext = {

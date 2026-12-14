@@ -3,6 +3,7 @@ import { isSafePlainRoute } from './uiWiringDraft';
 import { literal, reads, readsIdentifier, reference } from './uiWiringSourceAst';
 import { readsNestedField } from './uiWiringSourceNested';
 import { mark, wiredEvent } from './uiWiringSourceActions';
+import { actionPayloadShape, readsFieldFromAttrsOrDirectives, recordPlannedAction } from './uiWiringSourceRepeated';
 import type { ControlsContext } from './uiWiringSource.types';
 
 const control = new Set(['button', 'a', 'input', 'textarea', 'select', 'form', 'summary']);
@@ -118,12 +119,13 @@ function checkActionControl(
 		allEventsSafe &&
 		events.some((e) => ctx.handlerActionBindings?.get(e) === action) &&
 		!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name));
-	if (isMultiEvent) mark(seen, 'action ' + action, issues);
+	const shape = actionPayloadShape(action, events, ctx.handlerActionBindings);
+	if (isMultiEvent) recordPlannedAction(seen, ctx.actionShapes, action, shape, issues);
 	else if (!wiredEvent(action, events, attrs, ctx.safeEvents)) {
 		const evNames = events.map((e) => e.name).join(', ');
 		issues.push(`Unwired action or hand-written handler on ${node.name}${evNames ? ` (${evNames})` : ''}`);
 	} else {
-		mark(seen, 'action ' + action, issues);
+		recordPlannedAction(seen, ctx.actionShapes, action, shape, issues);
 	}
 }
 
@@ -144,16 +146,7 @@ function readsFieldFromElement(
 	if (attrs.some((a) => ['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field)) {
 		return true;
 	}
-	if (
-		attrs.some(
-			(a) =>
-				(a.name.startsWith('aria-') || (a.name.startsWith('data-') && a.name !== 'data-field')) &&
-				!Array.isArray(a.value) &&
-				a.value !== true &&
-				a.value.type === 'ExpressionTag' &&
-				readsIdentifier(a.value.expression, field)
-		)
-	) {
+	if (readsFieldFromAttrsOrDirectives(node, attrs, field)) {
 		return true;
 	}
 	return node.attributes.some((a) => {
@@ -183,7 +176,8 @@ function checkDataField(
 		(ctx.expectedFields.has(field) || !ctx.eachAliases?.has(field)) &&
 		readsFieldFromElement(node, attrs, field, ctx.statePropOrigin, ctx.derivedPropOrigins)
 	) {
-		mark(seen, 'field ' + field, issues);
+		if (ctx.expectedFields.has(field)) seen.add('field ' + field);
+		else mark(seen, 'field ' + field, issues);
 		return;
 	}
 	const firstAlias = ctx.eachAliases ? [...ctx.eachAliases.keys()][0] : undefined;
