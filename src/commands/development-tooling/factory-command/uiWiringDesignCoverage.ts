@@ -84,6 +84,8 @@ function isInteractiveCovered(
 		if (b.kind !== 'route' && b.kind !== 'action') continue;
 		const sel = b.selector.trim();
 		if (parentSection?.id && /#[A-Za-z0-9_-]+/.test(sel) && !sel.includes(`#${parentSection.id}`) && !el.id) continue;
+		const nthSec = /section:nth-of-type\((\d+)\)/i.exec(sel);
+		if (parentSection && nthSec && Number(nthSec[1]) !== parentSection.index) continue;
 		if (el.id && new RegExp(`#${el.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[\\s.:#[\\],>~+])`).test(sel)) {
 			return true;
 		}
