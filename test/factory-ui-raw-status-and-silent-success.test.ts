@@ -221,4 +221,29 @@ let { task = {} }: { task?: { title?: string; status?: string } } = $props();
 		);
 		await expect(executeStateReach(visiblePage, 'ChiefOfStaffWidget', 'sent', reach)).resolves.toBeUndefined();
 	});
+
+	it('061315/Settings/resume-062329 regression: catches lowercase "online"/"offline" in status-badge pill even when derived from boolean computers[].online', () => {
+		const settingsFixture = {
+			computers: [{ hostId: 'host-1', name: 'Studio Mac', online: true }]
+		};
+		const bad = auditRenderedDomIssues(
+			baseSnap([
+				{ el: '<span.status-badge>', text: 'online' },
+				{ el: '<span.status-badge>', text: 'offline' },
+				{ el: '<span.name>', text: 'Studio Mac' }
+			]),
+			{ expectedSections: [], state: 'populated', fixtureProps: settingsFixture }
+		);
+		expect(bad.some((i) => i.includes('Raw status word "online"') && i.includes('expected "Online"'))).toBe(true);
+		expect(bad.some((i) => i.includes('Raw status word "offline"') && i.includes('expected "Offline"'))).toBe(true);
+
+		const good = auditRenderedDomIssues(
+			baseSnap([
+				{ el: '<span.status-badge>', text: 'Online' },
+				{ el: '<span.name>', text: 'Studio Mac' }
+			]),
+			{ expectedSections: [], state: 'populated', fixtureProps: settingsFixture }
+		);
+		expect(good.filter((i) => i.includes('Raw status word'))).toEqual([]);
+	});
 });

@@ -41,16 +41,23 @@ export function collectFixtureRawStatuses(
 	}
 }
 
+const STATUS_BADGE_EL_RE = /(?:status|pill|badge|chip|tag|state)/i;
+const KNOWN_RAW_STATUS_WORDS = new Set([
+	'online', 'offline', 'running', 'blocked', 'active', 'upcoming',
+	'pending', 'approved', 'denied', 'expired', 'revoked', 'idle',
+	'paused', 'queued', 'waiting', 'failed', 'error', 'done',
+	'completed', 'cancelled', 'canceled', 'unknown', 'in_progress', 'in-progress'
+]);
+
 /** Hard eye-check: refuse visible label/pill text equal to a raw lowercase or underscore status value. */
 export function auditRawStatusLabelIssues(
 	snap: RenderedDomSnapshot,
 	spec: EyeReviewExpectation | undefined,
 	vp: string
 ): string[] {
-	if (!spec?.fixtureProps || !snap.statusLabelLeaves?.length) return [];
+	if (!snap.statusLabelLeaves?.length) return [];
 	const raw = { exact: new Set<string>(), byLower: new Map<string, string>() };
-	collectFixtureRawStatuses(spec.fixtureProps, raw);
-	if (!raw.exact.size) return [];
+	if (spec?.fixtureProps) collectFixtureRawStatuses(spec.fixtureProps, raw);
 	const issues: string[] = [];
 	const seen = new Set<string>();
 	for (const leaf of snap.statusLabelLeaves) {
@@ -58,7 +65,11 @@ export function auditRawStatusLabelIssues(
 		if (!text || /\s/.test(text) || seen.has(text)) continue;
 		const isRawLower = raw.exact.has(text) && text === text.toLowerCase();
 		const isRawUnderscore = text.includes('_') && raw.byLower.has(text.toLowerCase());
-		if (!isRawLower && !isRawUnderscore) continue;
+		const isKnownRawBadge =
+			STATUS_BADGE_EL_RE.test(leaf.el) &&
+			KNOWN_RAW_STATUS_WORDS.has(text) &&
+			text === text.toLowerCase();
+		if (!isRawLower && !isRawUnderscore && !isKnownRawBadge) continue;
 		seen.add(text);
 		issues.push(
 			`Raw status word "${text}" rendered on ${leaf.el} at ${vp}; format status labels through statusLabel() from '$reports/helpers/strings/humanize' (expected "${statusLabel(text)}")`
