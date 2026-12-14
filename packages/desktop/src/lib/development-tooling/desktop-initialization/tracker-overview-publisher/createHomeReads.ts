@@ -7,6 +7,7 @@ import {
 } from '$reports/lib/projects-sessions/hub-home/homeReadInputs';
 import { readAgents } from '$reports/lib/projects-sessions/hub-home/readAgents';
 import { readChiefMessages } from '$reports/lib/projects-sessions/hub-home/readChiefMessages';
+import { readHiddenItems } from '$reports/lib/projects-sessions/hub-home/readHiddenItems';
 import { readOpenAsks } from '$reports/lib/projects-sessions/hub-home/readOpenAsks';
 import { readPlans } from '$reports/lib/projects-sessions/hub-home/readPlans';
 import { readReminders } from '$reports/lib/projects-sessions/hub-home/readReminders';
@@ -19,9 +20,11 @@ import { readTasksBoard } from '$reports/lib/projects-sessions/hub-home/readTask
 import { shareSources } from '$reports/lib/projects-sessions/hub-home/shareSources';
 import type { SharedSources } from '$reports/lib/projects-sessions/hub-home/shareSources.types';
 import { guardHidden } from '$reports/lib/projects-sessions/hub-home/hiddenGuard';
-import type { GuardedSources } from '$reports/lib/projects-sessions/hub-home/hiddenGuard.types';
 import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
-import type { TrackerItemRecord } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
+import type {
+	TrackerItemRecord,
+	TrackerSources
+} from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import { RemoteFailure } from '../../../../../../remote/src/index';
 import { homeReadVersion } from '../../../../../../remote/src/models/networking-security/RemoteValues';
 
@@ -38,11 +41,14 @@ function handler<S extends z.ZodType<{ version: number }>, T extends object>(
 	};
 }
 
-/** The one full read that the reads share. What is hidden is taken out before any of them sees it. */
-export function shareHomeSources(fetcher: typeof fetch = fetch): SharedSources<GuardedSources> {
+/** What is hidden now; null when the Tracker cannot say, and then nothing is answered. */
+const readGuard = (fetcher: typeof fetch) => readHiddenItems(fetcher).then(guardHidden, () => null);
+
+/** The one full read the lists share. What is hidden is taken out before any of them sees it. */
+export function shareHomeSources(fetcher: typeof fetch = fetch): SharedSources<TrackerSources> {
 	return shareSources(async () => {
-		const all = await readTrackerSources(fetcher, true);
-		return all && guardHidden(all, Date.now());
+		const [all, guard] = await Promise.all([readTrackerSources(fetcher, true), readGuard(fetcher)]);
+		return guard && guard.cleanSources(all, Date.now());
 	});
 }
 
@@ -52,18 +58,17 @@ export function shareHomeSources(fetcher: typeof fetch = fetch): SharedSources<G
  */
 export function createHomeReads(
 	fetcher: typeof fetch = fetch,
-	shared: SharedSources<GuardedSources> = shareHomeSources(fetcher)
+	shared: SharedSources<TrackerSources> = shareHomeSources(fetcher)
 ) {
 	const now = () => Date.now();
-	const sources = async () => (await shared.read())?.sources ?? null;
+	const sources = () => shared.read();
 	const items = async () => (await sources())?.items ?? null;
-	/** Items read on their own are checked too: only the full read knows every hidden name. */
 	const cleaned = async (read: Promise<TrackerItemRecord[] | null>) => {
-		const [own, guard] = await Promise.all([read, shared.read()]);
+		const [own, guard] = await Promise.all([read, readGuard(fetcher)]);
 		return own && guard && guard.clean(own);
 	};
 	const task = async (itemId: string) => {
-		const [own, guard] = await Promise.all([readShownTask(fetcher, itemId), shared.read()]);
+		const [own, guard] = await Promise.all([readShownTask(fetcher, itemId), readGuard(fetcher)]);
 		return (
 			own && guard && { ...own, items: guard.clean(own.items), runs: guard.cleanRuns(own.runs) }
 		);

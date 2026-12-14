@@ -1,5 +1,7 @@
 import type { Row } from './linkedReadsMac.types';
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
+import { trackerHiddenItems } from '../../../../src/utils/projects-sessions/trackerHiddenItems';
+import type { TrackerHiddenRow } from '../../../../src/utils/projects-sessions/trackerHiddenItems.types';
 import { recordedTracker, recordedTrackerFetch } from './recordedTracker';
 
 export const now = Date.parse('2026-11-26T12:00:00.000Z');
@@ -37,6 +39,8 @@ export function mac(extra: Row[] = [], recorded = false) {
 	const listed = (search: URLSearchParams) =>
 		(items as Row[]).filter(
 			(item) =>
+				// Like the real Tracker, which lists no deleted item.
+				!item.deleted &&
 				(!search.has('flagged') || (item.needs_daniel && !item.resolved)) &&
 				['kind', 'agent', 'parent'].every(
 					(key) => !search.has(key) || item[key] === search.get(key)
@@ -47,6 +51,8 @@ export function mac(extra: Row[] = [], recorded = false) {
 		const { pathname, search, searchParams } = new URL(String(target));
 		asked.push(pathname + search);
 		if (pathname === '/items') return Response.json(listed(searchParams));
+		if (pathname === '/hidden-items')
+			return Response.json(trackerHiddenItems(items as unknown as TrackerHiddenRow[]));
 		if (pathname.startsWith('/items/')) {
 			const item = (items as Row[]).find(({ id }) => pathname === `/items/${id}`);
 			return item ? Response.json(item) : Response.json({ error: 'no item' }, { status: 404 });

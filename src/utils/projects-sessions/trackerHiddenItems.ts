@@ -1,0 +1,31 @@
+import type { TrackerHiddenItem, TrackerHiddenRow } from './trackerHiddenItems.types';
+import { trackerPersonalAgent } from './trackerUnattendedHold';
+
+const plain = (title?: string | null) => (title ?? '').trim().toLowerCase();
+
+/**
+ * @pure Every deleted, sensitive, ignored, personal and family item, and everything below one: a
+ * step of a private plan is private too.
+ */
+export function trackerHiddenItems(rows: TrackerHiddenRow[]): TrackerHiddenItem[] {
+	const gone = (row: TrackerHiddenRow) => Number(row.deleted) !== 0 || row.status === 'ignored';
+	const own = (row: TrackerHiddenRow) =>
+		Number(row.sensitive) !== 0 || trackerPersonalAgent(row.agent);
+	const steps = Map.groupBy(rows, (row) => row.parent ?? '');
+	const below = (start: TrackerHiddenRow[]) => {
+		const ids = new Set(start.map((row) => row.id));
+		// A set also visits what is added while it is walked.
+		for (const id of ids) for (const step of steps.get(id) ?? []) ids.add(step.id);
+		return ids;
+	};
+	const secret = below(rows.filter(own));
+	const hidden = below(rows.filter((row) => gone(row) || own(row)));
+	const open = new Set(rows.filter(({ id }) => !hidden.has(id)).map(({ title }) => plain(title)));
+	return rows
+		.filter(({ id }) => hidden.has(id))
+		.map(({ id, title }) => ({
+			id,
+			title: title && !open.has(plain(title)) ? title : null,
+			secret: secret.has(id)
+		}));
+}

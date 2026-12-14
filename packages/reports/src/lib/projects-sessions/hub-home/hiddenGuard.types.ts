@@ -5,13 +5,14 @@ import type {
 	TrackerSources
 } from '../project-overview/projectOverviewTracker.types';
 
-/** What one full Tracker read says may leave this computer. */
-export interface GuardedSources {
-	/** The same read without hidden items, their steps and sessions, and text that quotes one. */
-	sources: TrackerSources;
-	/** Applies the same to items read on their own. */
+/** What may leave this computer, by the items that may not. */
+export interface HiddenGuard {
+	/** Items without hidden ones and their steps, and without text that names one. */
 	clean: (items: TrackerItemRecord[]) => TrackerItemRecord[];
+	/** Sessions of other items only, without a reason that names a hidden one. */
 	cleanRuns: (runs: TrackerRunRecord[]) => TrackerRunRecord[];
+	/** The same for one full Tracker read. */
+	cleanSources: (all: TrackerSources, now: number) => TrackerSources;
 }
 
 export interface HiddenNames {

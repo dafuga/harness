@@ -25,24 +25,26 @@ test('every read method has a handler, and each refuses anything it does not kno
 		});
 });
 
-const all = '/items?status=all&limit=-1';
-test('each operation reads its own items, and all share one full read to know what is hidden', async () => {
+test('each operation asks the Tracker for its own items and for what is hidden', async () => {
 	const { ask, asked } = mac([task('seen'), task('plan1', { kind: 'plan' })]);
 	const reads = async (method: (typeof homeReadMethods)[number]) => {
 		asked.length = 0;
 		await ask(method, fieldsOf(method));
-		return asked.filter((path) => path.startsWith('/items'));
+		return asked.filter((path) => /items/.test(path)).sort();
 	};
-	expect((await reads('homeOpenAsks')).sort()).toEqual(['/items?flagged=1&limit=-1', all]);
-	expect(await reads('homeTaskDetail')).toEqual(['/items/seen']);
+	const hidden = '/hidden-items';
+	expect(await reads('homeOpenAsks')).toEqual([hidden, '/items?flagged=1&limit=-1']);
+	expect(await reads('homeTaskDetail')).toEqual([hidden, '/items/seen']);
 	expect(await reads('homeChiefMessages')).toEqual([
+		hidden,
 		'/items?kind=plan&agent=cos&status=all&limit=-1'
 	]);
 	expect(await reads('homePlans')).toEqual([
+		hidden,
 		'/items?kind=plan&status=all&limit=-1',
 		'/items?parent=plan1&status=all&limit=-1'
 	]);
-	expect(await reads('homeTasksBoard')).toEqual([]);
+	expect(await reads('homeTasksBoard')).toEqual([hidden, '/items?status=all&limit=-1']);
 	expect(await reads('homeAgents')).toEqual([]);
 	expect(await reads('homeReminders')).toEqual([]);
 });

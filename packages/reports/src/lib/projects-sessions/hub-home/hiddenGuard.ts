@@ -1,23 +1,14 @@
 // @harness-uid u_p4n4j72hbz
+import type { TrackerHiddenItem } from '../../../../../../src/utils/projects-sessions/trackerHiddenItems.types';
 import type {
 	TrackerItemRecord,
 	TrackerRunRecord,
 	TrackerSources
 } from '../project-overview/projectOverviewTracker.types';
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
-import type { GuardedSources, QuoteTest } from './hiddenGuard.types';
+import type { HiddenGuard, QuoteTest } from './hiddenGuard.types';
 import { hiddenNames, quotes } from './hiddenNames';
 import { shownItems } from './shownItems';
-
-/** Hidden items and everything below them: a step of a private plan is private too. */
-function hiddenIds(items: TrackerItemRecord[]): Set<string> {
-	const shown = new Set(shownItems(items));
-	const hidden = new Set(items.filter((item) => !shown.has(item)).map((item) => item.id));
-	const steps = Map.groupBy(items, (item) => item.parent ?? '');
-	// A set also visits what is added while it is walked.
-	for (const id of hidden) for (const step of steps.get(id) ?? []) hidden.add(step.id);
-	return hidden;
-}
 
 /** The item without any text that quotes a hidden one. A question is shown whole or not at all. */
 function withoutQuotes(item: TrackerItemRecord, quoting: QuoteTest): TrackerItemRecord {
@@ -49,27 +40,28 @@ function withoutOldNotes(item: TrackerItemRecord, now: number): TrackerItemRecor
  * computer: not the item, its steps or its sessions, and no other text that names it by title or
  * id. Text that describes one in other words cannot be recognised.
  */
-export function guardHidden(all: TrackerSources, now: number): GuardedSources {
-	const ids = hiddenIds(all.items);
-	const hidden = all.items.filter((item) => ids.has(item.id));
-	const open = all.items.filter((item) => !ids.has(item.id));
-	const secret = (item: TrackerItemRecord) => !item.deleted && item.status !== 'ignored';
-	const hides = quotes(hiddenNames(hidden, open, (item) => (secret(item) ? 5 : 8)));
+export function guardHidden(hidden: TrackerHiddenItem[]): HiddenGuard {
+	const ids = new Set(hidden.map((item) => item.id));
+	const hides = quotes(hiddenNames(hidden, (item) => (item.secret ? 5 : 8)));
 	// Work is not dropped for sharing words with an ignored or deleted item.
-	const naming = quotes(hiddenNames(hidden.filter(secret), open, () => 5));
+	const secret = hidden.filter((item) => item.secret);
+	const naming = quotes(hiddenNames(secret, () => 5));
 	const clean = (items: TrackerItemRecord[]) =>
 		shownItems(items)
 			.filter(({ id, parent, title }) => !ids.has(id) && !ids.has(parent ?? '') && !naming(title))
 			.map((item) => withoutQuotes(item, hides));
-	const items = clean(all.items.map((item) => withoutOldNotes(item, now)));
-	const shown = new Set(items.map((item) => item.id));
 	const cleanRuns = (runs: TrackerRunRecord[]) =>
 		runs
-			.filter((run) => shown.has(run.item_id))
+			.filter((run) => !ids.has(run.item_id))
 			.map((run) => ({
 				...run,
 				failure_reason: hides(run.failure_reason) ? null : run.failure_reason,
 				outcome: hides(run.outcome) ? null : run.outcome
 			}));
-	return { sources: { ...all, items, runs: cleanRuns(all.runs) }, clean, cleanRuns };
+	const cleanSources = (all: TrackerSources, now: number) => {
+		const items = clean(all.items.map((item) => withoutOldNotes(item, now)));
+		const shown = new Set(items.map((item) => item.id));
+		return { ...all, items, runs: cleanRuns(all.runs).filter((run) => shown.has(run.item_id)) };
+	};
+	return { clean, cleanRuns, cleanSources };
 }

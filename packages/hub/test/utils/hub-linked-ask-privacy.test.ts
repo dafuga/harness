@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
+import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
 import { liveTracker, options } from '../support/liveTracker';
 
 const now = Date.UTC(2026, 10, 25, 12);
@@ -25,6 +26,7 @@ function tracker() {
 
 const hiding: [string, Fields][] = [
 	['sensitive', { sensitive: 1 }],
+	['deleted', { deleted: 1 }],
 	['ignored', { status: 'ignored' }],
 	['personal', { agent: 'personal' }],
 	['family', { agent: 'family' }],
@@ -59,6 +61,42 @@ test.each(hiding)('no open question comes from or names a %s item', async (_name
 	// The same answer as if none of it existed: no count, gap or time gives one away.
 	expect(await live.read()).toEqual(without);
 	expect(without).toMatchObject({ total: 1, asks: [{ itemId: 'shown1' }] });
+	live.close();
+});
+
+test.each(hiding)('no read of a real Tracker names a %s item', async (_name, change) => {
+	const live = tracker();
+	const note = async (id: string, text: string) =>
+		expect((await live.post(`/items/${id}/progress`, { text })).status).toBe(200);
+	live.add('zebra1aaaa', { title: 'Zebra dentist', kind: 'plan' });
+	live.add('chat1', { title: 'Hub chat with Chief of Staff', agent: 'cos', kind: 'plan' });
+	live.add('plan1', { title: 'Invented plan', kind: 'plan' });
+	live.add('work1', { title: 'Invented work' });
+	live.add('stuck1', { title: 'Invented wait', status: 'blocked', blocked_reason: 'See zebra1' });
+	live.add('soon1', {
+		title: 'Zebra errand',
+		parent: 'zebra1aaaa',
+		remind_at: '2026-11-26T09:00:00Z'
+	});
+	for (const text of ['Invented step', 'Asked the Zebra dentist', 'After zebra1aaaa']) {
+		await note('work1', text);
+		await note('plan1', text);
+		await note('chat1', `Hub message: ${text}`);
+	}
+	const everything = async () => {
+		const reads = createHomeReads(live.fetcher);
+		const answers = homeReadMethods.map((method) =>
+			reads[method]({ version: 1, ...(method === 'homeTaskDetail' && { itemId: 'work1' }) })
+		);
+		return JSON.stringify(await Promise.all(answers));
+	};
+	expect(await everything()).toMatch(/zebra/i);
+	live.add('zebra1aaaa', change);
+	const text = await everything();
+	expect(text).not.toMatch(/zebra/i);
+	expect(text).not.toContain('unavailable');
+	for (const shown of ['Invented plan', 'Invented work', 'Invented wait', 'Invented step'])
+		expect(text).toContain(shown);
 	live.close();
 });
 
