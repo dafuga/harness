@@ -27,6 +27,22 @@ function exprReadsProp(value: unknown, prop: string): boolean {
 	return found;
 }
 
+const FLAG_FIELD_NAMES = new Set(['loading', 'sampleMode', 'disabled', 'offline']);
+
+function matchesAttributeSelectors(el: AST.RegularElement, tail: string): boolean {
+	const attrMatches = [...tail.matchAll(/\[([A-Za-z0-9_:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g)];
+	for (const m of attrMatches) {
+		const name = m[1];
+		const expected = m[2] ?? m[3] ?? m[4]?.trim();
+		if (expected !== undefined) {
+			if (attrLiteral(el, name) !== expected) return false;
+		} else if (!el.attributes.some((a) => a.type === 'Attribute' && a.name === name)) {
+			return false;
+		}
+	}
+	return true;
+}
+
 function matchesTargetSelector(
 	el: AST.RegularElement,
 	selector: string,
@@ -34,21 +50,23 @@ function matchesTargetSelector(
 ): boolean {
 	const tail = selector.trim().split(/\s+/).pop() ?? '';
 	if (!tail) return false;
-	const tagMatch = /^([a-z][a-z0-9-]*)/i.exec(tail);
+	const withoutAttrs = tail.replace(/\[[^\]]*\]/g, '');
+	const tagMatch = /^([a-z][a-z0-9-]*)/i.exec(withoutAttrs);
 	if (tagMatch && el.name.toLowerCase() !== tagMatch[1].toLowerCase()) return false;
-	const nthOfType = /:nth-of-type\((\d+)\)/i.exec(tail);
+	const nthOfType = /:nth-of-type\((\d+)\)/i.exec(withoutAttrs);
 	if (nthOfType && pos.nthOfType !== Number(nthOfType[1])) return false;
-	const nthChild = /:nth-child\((\d+)\)/i.exec(tail);
+	const nthChild = /:nth-child\((\d+)\)/i.exec(withoutAttrs);
 	if (nthChild && pos.nthChild !== Number(nthChild[1])) return false;
-	const idMatch = /#([A-Za-z0-9_-]+)/.exec(tail);
-	const classMatches = [...tail.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
-	if (!idMatch && !classMatches.length) return false;
+	const idMatch = /#([A-Za-z0-9_-]+)/.exec(withoutAttrs);
+	const classMatches = [...withoutAttrs.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((m) => m[1]);
+	const hasAttrSelector = /\[[^\]]+\]/.test(tail);
+	if (!idMatch && !classMatches.length && !hasAttrSelector) return false;
 	if (idMatch && attrLiteral(el, 'id') !== idMatch[1]) return false;
 	if (classMatches.length) {
 		const classes = new Set(attrLiteral(el, 'class').split(/\s+/).filter(Boolean));
 		if (classMatches.some((cls) => !classes.has(cls))) return false;
 	}
-	return true;
+	return matchesAttributeSelectors(el, tail);
 }
 
 function walkElementsWithPosition(
@@ -99,11 +117,14 @@ export function checkBoundFieldLiterals(
 	path: string,
 	issues: string[]
 ): void {
-	const fieldBindings = bindings.filter((b) => b.component === path && b.kind === 'field' && b.selector.trim());
+	const fieldBindings = bindings.filter(
+		(b) => b.component === path && b.kind === 'field' && b.selector.trim() && !FLAG_FIELD_NAMES.has(b.prop)
+	);
 	if (!fieldBindings.length) return;
 	walkElementsWithPosition(fragment, (el, pos) => {
 		for (const b of fieldBindings) {
-			if (!matchesTargetSelector(el, b.selector, pos)) continue;
+			const selectors = b.selector.split(',').map((s) => s.trim()).filter(Boolean);
+			if (!selectors.some((sel) => matchesTargetSelector(el, sel, pos))) continue;
 			const staticTexts: string[] = [];
 			collectRenderedStaticText(el.fragment, staticTexts);
 			if (!staticTexts.length) continue;
