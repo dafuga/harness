@@ -10,6 +10,8 @@ const HARDCODED_COUNT_RE =
 	/\b(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\s+(?:tasks?|agents?|projects?|plans?|reminders?|runs?|requests?|apps?)\b/i;
 const PAGE_ROOT_SELECTOR_RE =
 	/^(?:main(?:\.[\w-]+|\[data-part=[^\]]+\])?|\.ny|\.page|\.ny-wrap|\.page-wrap)$/i;
+export const CALENDAR_WEEK_SCROLL_ATTR = 'data-calendar-scroll="week-body"';
+const CALENDAR_SCROLL_OWNER_RE = /(?:ScheduledCalendar|HubScheduledPage)\.svelte$/i;
 const LIST_SCROLLBOX_SELECTOR_RE = /(?:grid|list|cards|rows|items|\bul\b|\bol\b|\bsection\b)/i;
 const ISO_PROP_NAME_RE = /^(?:created|updated|due|armed|synced|nextRun|lastRun)At$/;
 
@@ -57,7 +59,7 @@ export function checkDesignStyling(
 		const isShell = isShellPath(context.path);
 		const isSharedComponent = !isShell && !context.path.includes('/pages/');
 		checkComponentStaticCss(combinedCss, doc, { isComponentKind: context.plan.kind === 'component', isSharedComponent, isShell }, issues);
-		if (!isShell && context.path.includes('/pages/')) checkPageRootStaticCss(combinedCss, source, issues);
+		if (!isShell && context.path.includes('/pages/')) checkPageRootStaticCss(combinedCss, source, issues, context.path);
 	}
 	const classes = designClasses(context.plan);
 	if (classes.length && !classes.some((cls) => new RegExp(`\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(source))) {
@@ -118,8 +120,34 @@ function ruleHasHeadingGap(decls: ReadonlyArray<{ prop: string; value: string }>
 	return false;
 }
 
+function calendarWeekScrollClasses(source: string): { count: number; classes: Set<string> } {
+	const matches = [...source.matchAll(/<[a-z][\w-]*\b[^>]*\bdata-calendar-scroll=["']week-body["'][^>]*>/gi)];
+	const classes = new Set<string>();
+	for (const m of matches) {
+		const cls = /\bclass=["']([^"']+)["']/i.exec(m[0])?.[1] ?? '';
+		for (const c of cls.split(/\s+/).filter(Boolean)) classes.add(c);
+	}
+	return { count: matches.length, classes };
+}
+
+function isExemptCalendarWeekScroll(selectors: string[], source: string, path?: string): boolean {
+	const isCalendarOwner =
+		(typeof path === 'string' && CALENDAR_SCROLL_OWNER_RE.test(path)) ||
+		/\bdata-part=["']ScheduledCalendar["']/.test(source);
+	if (!isCalendarOwner) return false;
+	const { count, classes } = calendarWeekScrollClasses(source);
+	if (count !== 1) return false;
+	return selectors.every((sel) => {
+		if (/\[data-calendar-scroll=["']?week-body["']?\]/i.test(sel)) return true;
+		for (const c of classes) {
+			if (new RegExp(`\\.${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(sel)) return true;
+		}
+		return false;
+	});
+}
+
 /** Static code-part CSS check for page root flush spacing, <PageHeading> spacing, and list scroll-boxes. */
-export function checkPageRootStaticCss(css: string, source: string, issues: string[]): void {
+export function checkPageRootStaticCss(css: string, source: string, issues: string[], path?: string): void {
 	const flags = { pad: false, margin: false, center: false };
 	let hasHeadingGap = false;
 	for (const rule of parseCssRules(css)) {
@@ -131,7 +159,7 @@ export function checkPageRootStaticCss(css: string, source: string, issues: stri
 		if (!rule.inAtRule && selectors.some((s) => LIST_SCROLLBOX_SELECTOR_RE.test(s))) {
 			const hasMaxH = rule.declarations.some((d) => d.prop === 'max-height' && !/^none$/i.test(d.value));
 			const hasScroll = rule.declarations.some((d) => (d.prop === 'overflow' || d.prop === 'overflow-y') && /\b(?:auto|scroll)\b/i.test(d.value));
-			if (hasMaxH && hasScroll) {
+			if (hasMaxH && hasScroll && !isExemptCalendarWeekScroll(selectors, source, path)) {
 				issues.push(`Page list/grid "${selectors[0]}" sets max-height with overflow-y: auto/scroll (inner scroll box inside page); remove max-height and overflow-y so the page scrolls naturally`);
 			}
 		}
