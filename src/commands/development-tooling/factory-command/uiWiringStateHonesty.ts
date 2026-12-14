@@ -40,8 +40,9 @@ function fieldsByComponentFromPlan(plan: Record<string, unknown>): Map<string, S
 	return map;
 }
 
-function canonicalTitlesFromStates(states: unknown[]): Map<string, string> {
+function canonicalTitlesFromStates(states: unknown[], override?: string): Map<string, string> {
 	const titles = new Map<string, string>();
+	const forced = override?.trim();
 	const ordered = [
 		...states.filter(
 			(s) => isPlainObject(s) && typeof s.name === 'string' && s.name.trim().toLowerCase() === 'populated'
@@ -59,7 +60,7 @@ function canonicalTitlesFromStates(states: unknown[]): Map<string, string> {
 		if (!isPlainObject(s.fixtureProps)) continue;
 		for (const [compPath, compProps] of Object.entries(s.fixtureProps)) {
 			if (!isPlainObject(compProps) || typeof compProps.title !== 'string') continue;
-			const t = compProps.title.trim();
+			const t = forced || compProps.title.trim();
 			if (t && !titles.has(compPath)) titles.set(compPath, t);
 		}
 	}
@@ -109,13 +110,14 @@ function normalizeFixtureEntry(
  * - Empty state clears non-empty list arrays to [] and card sample objects to null.
  */
 export function normalizePlanStates<T extends Record<string, unknown>>(
-	plan: T
+	plan: T,
+	options?: { canonicalTitle?: string }
 ): { plan: T; changes: string[] } {
 	const changes: string[] = [];
 	if (plan.kind === 'component' || !Array.isArray(plan.states)) return { plan, changes };
 	const fieldsByComp = fieldsByComponentFromPlan(plan);
 	const checkRouteOwned = hasAnyFieldProp(fieldsByComp) && !hasStatusFieldProp(fieldsByComp);
-	const canonicalTitles = canonicalTitlesFromStates(plan.states);
+	const canonicalTitles = canonicalTitlesFromStates(plan.states, options?.canonicalTitle);
 	const nextStates = plan.states.map((raw) => {
 		if (!isPlainObject(raw)) return raw;
 		if (typeof raw.notApplicable === 'string' && raw.notApplicable.trim()) return raw;

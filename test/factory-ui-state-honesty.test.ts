@@ -242,4 +242,9 @@ test('normalizePlanStates deterministically fixes titles, route-owned failure st
 	expect(emptyState.fixtureProps['packages/reports/src/built/pages/HubRemindersPage.svelte'].liveReminders).toEqual([]);
 	expect(emptyState.fixtureProps['packages/reports/src/built/components/ReminderCard.svelte'].reminder).toBeNull();
 	expect(emptyState.fixtureProps['packages/reports/src/built/components/PageHeading.svelte'].title).toBe('Reminders');
+	const { plan: overridden } = normalizePlanStates(plan, { canonicalTitle: 'Vault' });
+	const overriddenPop = overridden.states.find((s) => s.name === 'populated') as {
+		fixtureProps: Record<string, Record<string, unknown>>;
+	};
+	expect(overriddenPop.fixtureProps['packages/reports/src/built/components/PageHeading.svelte'].title).toBe('Vault');
 });
