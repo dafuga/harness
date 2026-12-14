@@ -37,6 +37,8 @@ export type RenderedDomSnapshot = {
 	bodyFontFamily?: string;
 	unresolvedHxTokens?: string[];
 	brokenImages?: Array<{ src: string; alt: string }>;
+	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
+	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 };
 
 export type EyeReviewExpectation = {
@@ -285,6 +287,62 @@ function navigationAndButtonIssues(snap: RenderedDomSnapshot, spec?: EyeReviewEx
 	return issues;
 }
 
+const STRESS_NAME = 'Alexandra Maximiliano-Vance';
+const STRESS_HOST = 'Primary MacBook Pro';
+const STRESS_TITLE =
+	'Coordinate cross-workspace verification and release readiness across all active pipelines!';
+
+function stressValueForKey(key: string, value: unknown): unknown {
+	if (typeof value === 'string') {
+		const k = key.toLowerCase();
+		if (/(?:host|computer|machine|device|node)/.test(k)) return STRESS_HOST;
+		if (/(?:title|tasklabel|question|summary|headline|subject)/.test(k)) return STRESS_TITLE;
+		if (/(?:name|agent|author|assignee|owner|user|person)/.test(k)) return STRESS_NAME;
+		return value;
+	}
+	if (Array.isArray(value)) return value.map((item) => stressValueForKey(key, item));
+	if (value && typeof value === 'object') {
+		const out: Record<string, unknown> = {};
+		for (const [childKey, childVal] of Object.entries(value as Record<string, unknown>)) {
+			out[childKey] = stressValueForKey(childKey, childVal);
+		}
+		return out;
+	}
+	return value;
+}
+
+/** Produce a long-value stress copy of populated card/page props (~28 char names, Primary MacBook Pro, 90 char titles). */
+export function buildCardStressProps(props: Record<string, unknown>): Record<string, unknown> {
+	return stressValueForKey('', props) as Record<string, unknown>;
+}
+
+/** Stress-pass hard check: checks ONLY overflow and text overlap (no judge, no count/section rules). */
+export function auditStressOverflowIssues(snap: RenderedDomSnapshot): string[] {
+	const issues: string[] = [];
+	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+	for (const card of snap.cards) {
+		if (card.outsideControls.length) {
+			issues.push(
+				`Stress sample overflow outside card inner edge at ${vp} (${card.outsideControls.slice(0, 3).join(', ')})`
+			);
+			break;
+		}
+	}
+	if (snap.clippedTexts.length) {
+		const s = snap.clippedTexts[0];
+		issues.push(`Stress sample text clipped at ${vp} ("${s.text.slice(0, 32)}", ${s.scrollW}px > ${s.clientW}px)`);
+	}
+	if (snap.overlappingTexts?.length) {
+		const o = snap.overlappingTexts[0];
+		issues.push(`Stress sample overlapping text at ${vp}: "${o.a.slice(0, 28)}" overlaps "${o.b.slice(0, 28)}"`);
+	}
+	if (snap.roundedBoxOverflows?.length) {
+		const b = snap.roundedBoxOverflows[0];
+		issues.push(`Stress sample text overflows rounded box ${b.el} at ${vp} ("${b.text.slice(0, 24)}")`);
+	}
+	return issues;
+}
+
 /** Deterministic hard DOM eye-review checks for pages and shell. */
 export function auditRenderedDomIssues(
 	snap: RenderedDomSnapshot,
@@ -365,6 +423,20 @@ export function auditRenderedDomIssues(
 			`Broken image rendered at ${vp}: <img src="${img.src}"> failed to load (naturalWidth=0); use a real local image or fall back to "No screenshot yet" on error`
 		);
 	}
+	if (snap.roundedBoxOverflows?.length) {
+		const b = snap.roundedBoxOverflows[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Text overflows rounded/circle box ${b.el} at ${vp} ("${b.text.slice(0, 24)}", text=${b.textW}px > box=${b.boxW}px); keep avatar/pill text within its box`
+		);
+	}
+	if (!snap.isShell && spec?.componentKind === 'page' && snap.viewport.width <= 800 && snap.asymmetricMargins?.length) {
+		const m = snap.asymmetricMargins[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Asymmetric page margins on ${m.el} at ${vp} (left=${m.leftMargin}px, right=${m.rightMargin}px, diff=${Math.abs(m.leftMargin - m.rightMargin)}px > 4px); keep left and right content margins balanced`
+		);
+	}
 	issues.push(...countAndGapIssues(snap, spec));
 	issues.push(...sectionIssues(snap, spec));
 	issues.push(...headingAlignmentIssues(snap, spec));
@@ -403,13 +475,29 @@ export async function collectRenderedDomSnapshot(
 				text: txt(el),
 				visible: vis(el)
 			}));
-			const cardEls = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,[data-card]')).filter(vis);
+			const cardSelector = 'article,.hx-card,.ny-tile,[data-card]';
+			const cardEls = [
+				...(root.matches(cardSelector) && vis(root) ? [root] : []),
+				...Array.from(root.querySelectorAll(cardSelector)).filter(vis)
+			];
 			const cards = cardEls.map((card) => {
 				const cr = card.getBoundingClientRect();
 				const titleEl = card.querySelector('h1,h2,h3,h4,[data-card-title],.ny-q,.ny-title,[data-title],strong');
 				const titleText = titleEl && vis(titleEl) ? txt(titleEl) : '';
 				const outsideControls: string[] = [];
 				const cardCs = getComputedStyle(card);
+				const padL = parseFloat(cardCs.paddingLeft) || 0;
+				const padR = parseFloat(cardCs.paddingRight) || 0;
+				const padT = parseFloat(cardCs.paddingTop) || 0;
+				const padB = parseFloat(cardCs.paddingBottom) || 0;
+				const borL = parseFloat(cardCs.borderLeftWidth) || 0;
+				const borR = parseFloat(cardCs.borderRightWidth) || 0;
+				const borT = parseFloat(cardCs.borderTopWidth) || 0;
+				const borB = parseFloat(cardCs.borderBottomWidth) || 0;
+				const innerL = cr.left + borL + padL;
+				const innerR = cr.right - borR - padR;
+				const innerT = cr.top + borT + padT;
+				const innerB = cr.bottom - borB - padB;
 				if (
 					(cardCs.overflowY === 'hidden' || cardCs.overflowY === 'clip') &&
 					card.scrollHeight > card.clientHeight + 2
@@ -437,7 +525,7 @@ export async function collectRenderedDomSnapshot(
 					if (
 						br.width > 0 &&
 						br.height > 0 &&
-						(br.left < cr.left - 4 || br.right > cr.right + 4 || br.top < cr.top - 4 || br.bottom > cr.bottom + 4)
+						(br.left < cr.left - 2 || br.right > cr.right + 2 || br.top < cr.top - 2 || br.bottom > cr.bottom + 2)
 					) {
 						outsideControls.push(ctrl.tagName.toLowerCase());
 						continue;
@@ -450,7 +538,7 @@ export async function collectRenderedDomSnapshot(
 							if (
 								gr.width > 0 &&
 								gr.height > 0 &&
-								(gr.left < cr.left - 4 || gr.right > cr.right + 4 || gr.top < cr.top - 4 || gr.bottom > cr.bottom + 4)
+								(gr.left < innerL - 1 || gr.right > innerR + 1 || gr.top < innerT - 1 || gr.bottom > innerB + 1)
 							) {
 								outsideControls.push(`text("${(node.textContent ?? '').trim().slice(0, 24)}")`);
 								break;
@@ -844,6 +932,61 @@ export async function collectRenderedDomSnapshot(
 					if (brokenImages.length >= 4) break;
 				}
 			}
+			const roundedBoxOverflows: Array<{ el: string; text: string; textW: number; boxW: number }> = [];
+			for (const el of Array.from(root.querySelectorAll('span,div,a,button,p,strong,small')).filter(vis)) {
+				const br = el.getBoundingClientRect();
+				if (br.width <= 0 || br.height <= 0 || br.width > 260) continue;
+				const cs = getComputedStyle(el);
+				const rawRadius = cs.borderTopLeftRadius || '';
+				const radiusPx = parseFloat(rawRadius) || 0;
+				const isCircleOrPill =
+					rawRadius.includes('%')
+						? radiusPx >= 49
+						: radiusPx >= 999 || (br.width <= 80 && br.height <= 80 && radiusPx >= Math.min(br.width, br.height) / 2 - 1);
+				if (!isCircleOrPill) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
+				const minL = Math.min(...rects.map((r) => r.left));
+				const maxR = Math.max(...rects.map((r) => r.right));
+				const minT = Math.min(...rects.map((r) => r.top));
+				const maxB = Math.max(...rects.map((r) => r.bottom));
+				if (minL < br.left - 1 || maxR > br.right + 1 || minT < br.top - 1 || maxB > br.bottom + 1) {
+					const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+					roundedBoxOverflows.push({
+						el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`,
+						text: txt(el).slice(0, 24),
+						textW: Math.round(maxR - minL),
+						boxW: Math.round(br.width)
+					});
+					if (roundedBoxOverflows.length >= 4) break;
+				}
+			}
+			const asymmetricMargins: Array<{ el: string; leftMargin: number; rightMargin: number }> = [];
+			if (!shell && window.innerWidth <= 800) {
+				const blocks = Array.from(
+					root.querySelectorAll('article,.hx-card,.ny-tile,[data-card],section,dl,ul,ol,form,.card')
+				)
+					.filter((el) => vis(el) && !el.closest('nav,header'))
+					.map((el) => ({ el, r: el.getBoundingClientRect() }))
+					.filter(({ r }) => r.width >= window.innerWidth * 0.5 && r.height > 12);
+				if (blocks.length) {
+					const maxW = Math.max(...blocks.map((b) => b.r.width));
+					for (const { el, r } of blocks) {
+						if (r.width < maxW - 24) continue;
+						const leftMargin = Math.round(r.left);
+						const rightMargin = Math.round(window.innerWidth - r.right);
+						if (Math.abs(leftMargin - rightMargin) > 4) {
+							const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+							asymmetricMargins.push({
+								el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`,
+								leftMargin,
+								rightMargin
+							});
+							if (asymmetricMargins.length >= 4) break;
+						}
+					}
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -877,7 +1020,9 @@ export async function collectRenderedDomSnapshot(
 				invalidHrefs,
 				bodyFontFamily,
 				unresolvedHxTokens,
-				brokenImages
+				brokenImages,
+				roundedBoxOverflows,
+				asymmetricMargins
 			};
 		},
 		{ partName: part, shell: isShell }
