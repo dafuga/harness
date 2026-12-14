@@ -23,6 +23,8 @@ export type StateLike = {
 	fixtureProps?: Record<string, Record<string, unknown>>;
 };
 
+export type StateRes = { state: StateLike; changed: boolean };
+
 export type NormalizablePlan = {
 	target: string;
 	kind?: 'page' | 'component';

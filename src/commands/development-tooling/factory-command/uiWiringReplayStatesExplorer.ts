@@ -1,12 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import { buildExplorerGallery } from '../../../../packages/reports/src/components/explorer-ui/explorer-gallery/explorerCaptureGallery';
-import type { StateLike } from './uiWiringReplayNormalize.types';
+import type { StateLike, StateRes } from './uiWiringReplayNormalize.types';
 import { V12_SAMPLE_FACTORIES } from './uiWiringReplaySamples';
 
 const PH_KEY = 'packages/reports/src/built/components/PageHeading.svelte';
 const GAL_KEY = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
-
-type StateRes = { state: StateLike; changed: boolean };
 
 function normalizeFactoryDetailState(st: StateLike, pageComp: string): StateRes {
 	const curPart = st.fixtureProps?.[pageComp]?.part as Record<string, unknown> | null | undefined;
@@ -111,33 +109,40 @@ function normalizeDetailGalleryState(st: StateLike, target: string, pageComp: st
 	};
 }
 
+function normalizeExplorerEmpty(st: StateLike, pageComp?: string): StateRes {
+	const wanted = 'PageHeading title "Part not found" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card';
+	const nextFp = { ...(st.fixtureProps ?? {}) };
+	let fpChanged = false;
+	if (nextFp[PH_KEY]?.title !== 'Part not found') { nextFp[PH_KEY] = { ...(nextFp[PH_KEY] ?? {}), title: 'Part not found' }; fpChanged = true; }
+	if (pageComp && nextFp[pageComp] && nextFp[pageComp].part !== null) { nextFp[pageComp] = { ...nextFp[pageComp], part: null }; fpChanged = true; }
+	return st.shows !== wanted || fpChanged ? { changed: true, state: { ...st, shows: wanted, fixtureProps: nextFp } } : { changed: false, state: st };
+}
+
+function normalizeTaskDetailEmpty(st: StateLike, pageComp?: string): StateRes {
+	const wanted = 'PageHeading title "Task not found" (once), notice box containing only "It may have been removed or the link is wrong." and a link back to /tasks, with no blank data card';
+	const nextFp = { ...(st.fixtureProps ?? {}) };
+	let fpChanged = false;
+	if (pageComp && nextFp[pageComp] && nextFp[pageComp].title !== null) { nextFp[pageComp] = { ...nextFp[pageComp], title: null }; fpChanged = true; }
+	return st.shows !== wanted || fpChanged ? { changed: true, state: { ...st, shows: wanted, ...(fpChanged ? { fixtureProps: nextFp } : {}) } } : { changed: false, state: st };
+}
+
+function normalizeTaskDetailPopulated(st: StateLike, pageComp?: string): StateRes {
+	const wanted = 'Heading aligned with full-width card (pill under title at 390px), project eyebrow above h1, no 42px glyph, avatar with 2-letter initials beside agent name, Started time, Current work, "Latest note" label, Tasks link, and Open chat button';
+	const nextFp = { ...(st.fixtureProps ?? {}) };
+	let fpChanged = false;
+	const phTitle = nextFp[PH_KEY]?.title;
+	if (pageComp && nextFp[pageComp] && typeof phTitle === 'string' && phTitle.trim() && nextFp[pageComp].title !== phTitle) {
+		nextFp[pageComp] = { ...nextFp[pageComp], title: phTitle };
+		fpChanged = true;
+	}
+	return st.shows !== wanted || fpChanged ? { changed: true, state: { ...st, shows: wanted, ...(fpChanged ? { fixtureProps: nextFp } : {}) } } : { changed: false, state: st };
+}
+
 function normalizeDetailEmptyOrTitle(st: StateLike, isExplorerPartDetail: boolean, isTaskDetail: boolean, pageComp?: string): StateRes {
-	if (isExplorerPartDetail && st.name === 'empty' && !st.notApplicable) {
-		const wanted = 'PageHeading title "Part not found" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card';
-		const nextFp = { ...(st.fixtureProps ?? {}) };
-		let fpChanged = false;
-		if (nextFp[PH_KEY]?.title !== 'Part not found') { nextFp[PH_KEY] = { ...(nextFp[PH_KEY] ?? {}), title: 'Part not found' }; fpChanged = true; }
-		if (pageComp && nextFp[pageComp] && nextFp[pageComp].part !== null) { nextFp[pageComp] = { ...nextFp[pageComp], part: null }; fpChanged = true; }
-		return st.shows !== wanted || fpChanged ? { changed: true, state: { ...st, shows: wanted, fixtureProps: nextFp } } : { changed: false, state: st };
-	}
-	if (isTaskDetail && st.name === 'empty' && !st.notApplicable) {
-		const wanted = 'PageHeading title "Task not found" (once), notice box containing only "It may have been removed or the link is wrong." and a link back to /tasks, with no blank data card';
-		const nextFp = { ...(st.fixtureProps ?? {}) };
-		let fpChanged = false;
-		if (pageComp && nextFp[pageComp] && nextFp[pageComp].title !== null) { nextFp[pageComp] = { ...nextFp[pageComp], title: null }; fpChanged = true; }
-		return st.shows !== wanted || fpChanged ? { changed: true, state: { ...st, shows: wanted, ...(fpChanged ? { fixtureProps: nextFp } : {}) } } : { changed: false, state: st };
-	}
-	if (isTaskDetail && st.name === 'populated' && !st.notApplicable) {
-		const wanted = 'Heading aligned with full-width card (pill under title at 390px), project eyebrow above h1, no 42px glyph, avatar with 2-letter initials beside agent name, Started time, Current work, "Latest note" label, Tasks link, and Open chat button';
-		const nextFp = { ...(st.fixtureProps ?? {}) };
-		let fpChanged = false;
-		const phTitle = nextFp[PH_KEY]?.title;
-		if (pageComp && nextFp[pageComp] && typeof phTitle === 'string' && phTitle.trim() && nextFp[pageComp].title !== phTitle) {
-			nextFp[pageComp] = { ...nextFp[pageComp], title: phTitle };
-			fpChanged = true;
-		}
-		return st.shows !== wanted || fpChanged ? { changed: true, state: { ...st, shows: wanted, ...(fpChanged ? { fixtureProps: nextFp } : {}) } } : { changed: false, state: st };
-	}
+	if (st.notApplicable) return { changed: false, state: st };
+	if (isExplorerPartDetail && st.name === 'empty') return normalizeExplorerEmpty(st, pageComp);
+	if (isTaskDetail && st.name === 'empty') return normalizeTaskDetailEmpty(st, pageComp);
+	if (isTaskDetail && st.name === 'populated') return normalizeTaskDetailPopulated(st, pageComp);
 	return { changed: false, state: st };
 }
 
