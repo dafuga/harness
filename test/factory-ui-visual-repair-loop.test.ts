@@ -311,4 +311,69 @@ describe('UI visual/eye-review repair loop', () => {
 		expect(res.rounds[0].kind).toBe('transport-retry');
 		expect(res.rounds.filter((r) => r.kind === 'visual-repair')).toHaveLength(3);
 	});
+
+	test('ChiefOfStaffWidget 101030: code-caused render errors (undeclared fixture prop, each_key_duplicate, mount exception) route to visual-repair even with findings file', async () => {
+		const { buildVisualRepairPrompt, classifyVisualRepairFailure, runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const chiefErr =
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner failed; check remote repo checkout, pinned planCommit, and remote tester setup (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Undeclared visual fixture prop (state="populated"))';
+		const dupKeyErr =
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Render or resource error (state="populated", viewport=1440x900): pageerror@each_key_duplicate)';
+		const mountErr =
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: (step=run-remote exit=1 stderr=UI part remote failed [stage=render]: Render or resource error (state="populated", viewport=1440x900): pageerror@TypeError: Cannot read properties of undefined)';
+
+		for (const err of [chiefErr, dupKeyErr, mountErr]) {
+			expect(classifyVisualRepairFailure(err).kind).toBe('visual-repair');
+		}
+
+		const prompts: string[] = [];
+		const bag: Record<string, unknown> = {
+			'ui-part-code': JSON.stringify({ files: [{ path: 'ChiefOfStaffWidget.svelte', content: '<section></section>' }] })
+		};
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: chiefErr,
+			coordinatorFindings: 'Keep status dot green only when online.',
+			bag,
+			runStep: async (stepId) => {
+				if (stepId === 'code-part') {
+					prompts.push(buildVisualRepairPrompt(bag._uiVisualRepair as never));
+					return { failed: false };
+				}
+				return { failed: false };
+			}
+		});
+		expect(res.recovered).toBe(true);
+		expect(res.rounds).toHaveLength(1);
+		expect(res.rounds[0].kind).toBe('visual-repair');
+		expect(prompts[0]).toContain('Undeclared visual fixture prop');
+		expect(prompts[0]).toContain('Keep status dot green only when online.');
+	});
+
+	test('ChiefOfStaffWidget 101030: host errors (tunnel drop, checkout mismatch, pin missing) stay host errors with zero model calls', async () => {
+		const { runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		for (const hostErr of [
+			'MB2 not reachable: Connection closed by UNKNOWN port 65535',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: (step=run-remote exit=1 stderr=Command commit mismatch: expected abc got def)',
+			'PART_REVIEW_FAILED: UI part verification failed [stage=host]: (step=run-remote exit=42 stderr=HARNESS_PLAN_COMMIT_MISSING=1)'
+		]) {
+			const calls: string[] = [];
+			const res = await runUiVisualRepairLoop({
+				triggerStep: 'test-part-and-eye-review',
+				initialError: hostErr,
+				coordinatorFindings: 'Keep status dot green only when online.',
+				bag: {},
+				runStep: async (stepId) => {
+					calls.push(stepId);
+					return { failed: true, error: hostErr };
+				}
+			});
+			expect(res.recovered).toBe(false);
+			expect(calls).toEqual([]);
+			expect(res.rounds).toEqual([]);
+		}
+	});
 });
