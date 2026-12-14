@@ -1,7 +1,8 @@
 import type { AST } from 'svelte/compiler';
 import { isSafePlainRoute } from './uiWiringDraft';
-import { literal } from './uiWiringSourceAst';
+import { literal, reference } from './uiWiringSourceAst';
 import { mark } from './uiWiringSourceActions';
+import { childSourceSafelyGuardsHrefProp } from './uiWiringSafeComponentHref';
 import type { ShellNavConstInfo } from './uiWiringSource.types';
 
 const BROKEN_TEXT_RE = /\[object\s+[A-Z]\w*\]|\(\s*[^)]*\s*\)\s*\=\>|\bfunction\s*[A-Za-z_$]*\s*\(/;
@@ -146,13 +147,35 @@ export function checkComponentHrefAttr(
 	plannedRouteHrefs: ReadonlySet<string>,
 	routes: Map<string, string[]>,
 	seen: Set<string>,
-	issues: string[]
+	issues: string[],
+	options?: {
+		childPath?: string;
+		planKind?: string;
+		expectedFields?: ReadonlySet<string>;
+		lockedChildSources?: ReadonlyMap<string, string>;
+	}
 ): void {
 	const compHrefAttr = attrs.find((a) => a.type === 'Attribute' && a.name === 'href');
 	if (!compHrefAttr) return;
 	const compHref = literal(compHrefAttr);
 	if (!compHref) {
-		issues.push(`Unsafe dynamic href prop passed to ${name}; pass a literal planned route string (e.g. href="/tasks") or a recognized row link`);
+		const passedProp = reference(compHrefAttr);
+		const childSource = options?.childPath ? options.lockedChildSources?.get(options.childPath) : undefined;
+		if (
+			options?.planKind === 'component' &&
+			passedProp &&
+			options.expectedFields?.has(passedProp) &&
+			childSource &&
+			childSourceSafelyGuardsHrefProp(childSource, 'href')
+		) {
+			seen.add('field ' + passedProp);
+			return;
+		}
+		const hint =
+			options?.planKind === 'component'
+				? 'pass a literal planned route string (e.g. href="/tasks"), a recognized row link, or pass a planned field prop unchanged (href={href}) to a locked child component whose source guards href with the safe allow-list'
+				: 'pass a literal planned route string (e.g. href="/tasks") or a recognized row link';
+		issues.push(`Unsafe dynamic href prop passed to ${name}; ${hint}`);
 	} else if (isSafePlainRoute(compHref, plannedRouteHrefs) && routes.get(compHref)?.length) {
 		mark(seen, routes.get(compHref)!.shift()!, issues);
 	}

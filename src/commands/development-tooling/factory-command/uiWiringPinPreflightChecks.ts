@@ -1,4 +1,5 @@
 import { verifyUi } from './uiWiringSource';
+import { resolveLockedChildSources } from './uiWiringSafeComponentHref';
 import type { PinPreflightParams, PlanShape } from './uiWiringPinPreflight.types';
 
 /** Refuse visual fixtureProps keys that are not demanded by plan bindings or contextProps. */
@@ -49,11 +50,14 @@ export function checkMinimalSamplePreflight(
 			: [];
 	}
 	const mergedReused = new Set<string>([...reusedPaths, ...(params.minimalSample.reused ?? [])]);
+	const roots = [params.workDir, params.root].filter((r): r is string => Boolean(r));
+	const lockedChildSources = resolveLockedChildSources(mergedReused, undefined, roots);
 	return verifyUi(
 		{ ...plan, issues: [] } as unknown as Parameters<typeof verifyUi>[0],
 		JSON.stringify({ files: params.minimalSample.files }),
 		undefined,
 		pinnedCatalogProps,
-		mergedReused
+		mergedReused,
+		lockedChildSources
 	);
 }

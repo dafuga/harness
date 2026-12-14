@@ -23,6 +23,7 @@ import { literal, walk } from './uiWiringSourceAst';
 import { checkPageRootStaticCss } from './uiWiringSourceCss';
 import { checkStateFixturePropTypes } from './uiWiringSourceFixtures';
 import { sourceBindings } from './uiWiringSourceBindings';
+import { resolveLockedChildSources } from './uiWiringSafeComponentHref';
 import type { ParentPassedInfo, UiWiringPlan } from './uiWiringSource.types';
 
 export { walk, checkPageRootStaticCss, checkStateFixturePropTypes };
@@ -127,6 +128,7 @@ function verifySingleSvelteFile(
 	parentInfo: ParentPassedInfo,
 	pinnedCatalogProps: ReadonlyMap<string, ReadonlySet<string>> | undefined,
 	companionCss: string | undefined,
+	lockedChildSources: ReadonlyMap<string, string>,
 	issues: string[]
 ): void {
 	const { path, content } = file;
@@ -154,7 +156,8 @@ function verifySingleSvelteFile(
 						? undefined
 						: parentInfo.parentPassedHrefsByChild.get(path),
 					descendantPaths: parentInfo.descendantsByFile.get(canonicalComponentPath(path)),
-					companionCss
+					companionCss,
+					lockedChildSources
 				});
 		for (const issue of findings) issues.push(path + ' — ' + issue);
 		issues.push(...checkDlBaseStyleOverride(path, content));
@@ -176,7 +179,8 @@ export function verifyUi(
 	code: unknown,
 	approved?: unknown,
 	pinnedCatalogProps?: ReadonlyMap<string, ReadonlySet<string>>,
-	reusedPaths?: ReadonlySet<string>
+	reusedPaths?: ReadonlySet<string>,
+	lockedChildSources?: ReadonlyMap<string, string>
 ) {
 	const issues = [...plan.issues];
 	const paths = new Set(plan.bindings.map((b) => b.component));
@@ -192,6 +196,7 @@ export function verifyUi(
 	issues.push(...compositionSourceIssues(plan.target, allPaths));
 	issues.push(...gallerySourceIssues(plan.target, allPaths));
 	const parentInfo = collectParentPassedInfo(files, plan.target);
+	const resolvedLockedSources = resolveLockedChildSources(reusedPaths, lockedChildSources);
 	const { companionCssByOwner, svelteFiles } = partitionCompanionFiles(files, new Set(paths), seen, issues);
 	for (const file of svelteFiles) {
 		if (reusedPaths?.has(file.path)) {
@@ -201,7 +206,7 @@ export function verifyUi(
 		if (seen.has(file.path)) issues.push('Duplicate component ' + file.path);
 		seen.add(file.path);
 		paths.delete(file.path);
-		verifySingleSvelteFile(file, plan, approved, parentInfo, pinnedCatalogProps, companionCssByOwner.get(file.path)?.join('\n'), issues);
+		verifySingleSvelteFile(file, plan, approved, parentInfo, pinnedCatalogProps, companionCssByOwner.get(file.path)?.join('\n'), resolvedLockedSources, issues);
 	}
 	issues.push(...checkGlobalImportantChildOverride(files));
 	if (!approved) {

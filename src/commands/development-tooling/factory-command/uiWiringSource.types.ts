@@ -65,6 +65,7 @@ export type SourceBindingsContext = {
 	parentPassedHrefs?: ReadonlySet<string>;
 	descendantPaths?: ReadonlySet<string>;
 	companionCss?: string;
+	lockedChildSources?: ReadonlyMap<string, string>;
 };
 
 export type ParentPassedInfo = {

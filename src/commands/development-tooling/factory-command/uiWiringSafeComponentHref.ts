@@ -1,5 +1,7 @@
-import type { AST } from 'svelte/compiler';
-import { literal, reference, walk } from './uiWiringSourceAst';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parse, type AST } from 'svelte/compiler';
+import { literal, readsIdentifier, reference, walk } from './uiWiringSourceAst';
 
 const BINDABLE_ATTR_RE =
 	/^(?:class|href|disabled|title|type|value|src|alt|id|name|placeholder|target|rel|data-[a-z0-9_-]+|aria-[a-z0-9_-]+)$/i;
@@ -8,9 +10,9 @@ const NON_CONTENT_ATTR_PROPS =
 
 export function formatSafeComponentHrefRule(prop: string): string {
 	return (
-		`for a component with planned prop "${prop}", guard the link with: ` +
+		`for a component with planned prop "${prop}", either guard the link with: ` +
 		`{#if typeof ${prop} === 'string' && (${prop}.startsWith('https://') || (${prop}.startsWith('/') && !${prop}.startsWith('//') && !${prop}.startsWith('/\\\\')))}<a href={${prop}} target="_blank" rel="noopener noreferrer">...</a>{/if} ` +
-		`(javascript:, data:, http:, "//" and "/\\" are refused)`
+		`(javascript:, data:, http:, "//" and "/\\" are refused), or pass "${prop}" unchanged (href={${prop}}) to a locked child component whose source proves that safe guard`
 	);
 }
 
@@ -109,6 +111,59 @@ export function hasSafeBlankRel(attrs: readonly AST.Attribute[]): boolean {
 	if (literal(attrs.find((a) => a.name === 'target')) !== '_blank') return true;
 	const tokens = literal(attrs.find((a) => a.name === 'rel')).split(/\s+/).filter(Boolean);
 	return tokens.includes('noopener') && tokens.includes('noreferrer');
+}
+
+/**
+ * Verify that a locked child component source safely guards every `<a href={...}>`
+ * referencing `propName` (default `'href'`), with at least one guarded anchor, none outside,
+ * and safe `rel` on any `target="_blank"`.
+ */
+export function childSourceSafelyGuardsHrefProp(childSource: string, propName = 'href'): boolean {
+	try {
+		const doc = parse(childSource, { modern: true });
+		const { anchors: safeAnchors } = collectSafeGuardedHrefAnchors(doc.fragment, new Set([propName]));
+		let totalHrefAnchors = 0;
+		let unsafe = false;
+		walk(doc.fragment, (n) => {
+			if (n.type !== 'RegularElement' || n.name !== 'a') return;
+			const attrs = Array.isArray(n.attributes) ? (n.attributes as AST.Attribute[]) : [];
+			const hrefAttr = attrs.find((a) => a.type === 'Attribute' && a.name === 'href');
+			if (!hrefAttr) return;
+			const ref = reference(hrefAttr);
+			if (ref !== propName && !readsIdentifier(hrefAttr.value, propName)) return;
+			totalHrefAnchors += 1;
+			if (!safeAnchors.has(n) || !hasSafeBlankRel(attrs)) unsafe = true;
+		});
+		return totalHrefAnchors > 0 && !unsafe;
+	} catch {
+		return false;
+	}
+}
+
+/** Load locked/reused Svelte child sources from an explicit map and/or disk under `roots`. */
+export function resolveLockedChildSources(
+	reusedPaths?: ReadonlySet<string>,
+	explicit?: ReadonlyMap<string, string>,
+	roots: string | readonly string[] = process.cwd()
+): Map<string, string> {
+	const out = new Map<string, string>();
+	if (explicit) for (const [p, src] of explicit) out.set(p, src);
+	const rootList = typeof roots === 'string' ? [roots] : roots;
+	for (const p of reusedPaths ?? []) {
+		if (out.has(p) || !p.endsWith('.svelte')) continue;
+		for (const root of rootList) {
+			if (!root) continue;
+			const full = resolve(root, p);
+			if (!existsSync(full)) continue;
+			try {
+				out.set(p, readFileSync(full, 'utf8'));
+				break;
+			} catch {
+				// Unreadable file fails closed (not treated as guarded).
+			}
+		}
+	}
+	return out;
 }
 
 /**

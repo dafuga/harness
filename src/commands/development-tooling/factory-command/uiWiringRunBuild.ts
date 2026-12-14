@@ -35,6 +35,7 @@ import { isDraftPlan, promptModel, recordSchema, repairBudget } from './uiWiring
 import { buildInstructions } from './uiWiringRunPrompts';
 import { publishWiringArtifacts } from './uiWiringSheet';
 import { verifyUi } from './uiWiringSource';
+import { resolveLockedChildSources } from './uiWiringSafeComponentHref';
 
 const CODE_PART_RULES = [
 	'$props() static defaults ONLY: every default in $props() MUST be an empty literal (\'\', 0, false, null, [], {}, () => {}). NEVER write a non-empty object or array default such as `now = { dayIndex: -1, topPct: 0 }` or `run = { id: "" }`; correct example: `let { now = {}, run = {}, items = [] }: Props = $props();` (and read `now?.topPct ?? 0` inside the template or `$derived`).',
@@ -275,9 +276,21 @@ export function buildStep(
 				!draft && Array.isArray(input['prepared-targets'])
 					? await uiModuleCheckIssues(input['prepared-targets'], rawCode, fileContract.partToPath)
 					: [];
+			const lockedChildSources = resolveLockedChildSources(
+				reusedPaths,
+				new Map([...lockedSeeds.entries()].map(([p, s]) => [p, s.content])),
+				root
+			);
 			return [
 				...lockedViolations,
-				...verifyUi(promptPlan, rawCode, draft ? input.approvedPlan : undefined, pinnedCatalogProps, reusedPaths),
+				...verifyUi(
+					promptPlan,
+					rawCode,
+					draft ? input.approvedPlan : undefined,
+					pinnedCatalogProps,
+					reusedPaths,
+					lockedChildSources
+				),
 				...moduleIssues,
 				...(!draft ? uiColorTokenIssues(root, rawCode) : []),
 				...(!draft ? uiLocalToggleAndFontIssues(promptPlan, rawCode, root) : []),

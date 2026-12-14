@@ -154,7 +154,17 @@ function walkSourceTemplate(
 			const attrs = (n.attributes as AST.Attribute[] | undefined) ?? [];
 			if (name === 'PageHeading') { stats.pageHeadingCount++; if (isPageHeadingTitleEmpty(attrs)) stats.pageHeadingEmptyTitle = true; }
 			if (!dec.imported.has(name)) issues.push('Undeclared component ' + name);
-			else { forwardedProps(n, forwarded); recordChildForwardedProps(n, dec.imported.get(name)!, dec.interactiveInfo.localHandlers, forwardedByChild); checkComponentHrefAttr(name, attrs, plannedRouteHrefs, routes, seen, issues); }
+			else {
+				const childPath = dec.imported.get(name)!;
+				forwardedProps(n, forwarded);
+				recordChildForwardedProps(n, childPath, dec.interactiveInfo.localHandlers, forwardedByChild);
+				checkComponentHrefAttr(name, attrs, plannedRouteHrefs, routes, seen, issues, {
+					childPath,
+					planKind: context.plan.kind,
+					expectedFields,
+					lockedChildSources: context.lockedChildSources
+				});
+			}
 		}
 		if (n.type === 'RenderTag') {
 			const hit = shell || wrapper ? safeChildrenCall(n, shell) : undefined;

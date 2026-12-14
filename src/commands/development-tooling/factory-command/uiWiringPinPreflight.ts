@@ -4,6 +4,7 @@ import { basename, join } from 'node:path';
 import { compile } from 'svelte/compiler';
 import ts from 'typescript';
 import { verifyUi } from './uiWiringSource';
+import { resolveLockedChildSources } from './uiWiringSafeComponentHref';
 import { uiColorTokenIssues } from './uiColorTokenCheck';
 import { uiModuleCheckIssues } from './moduleUnitTestUiCheck';
 import { uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
@@ -202,7 +203,18 @@ export async function runPinPreflight(params: PinPreflightParams): Promise<PinPr
 		...collectWiringConsistencyIssues(plan),
 		...checkDemandedFixtureProps(plan),
 		...checkMinimalSamplePreflight(plan, params, pinnedCatalogProps, reusedPaths),
-		...verifyUi(plan as Parameters<typeof verifyUi>[0], bundleJson, undefined, pinnedCatalogProps, reusedPaths),
+		...verifyUi(
+			plan as Parameters<typeof verifyUi>[0],
+			bundleJson,
+			undefined,
+			pinnedCatalogProps,
+			reusedPaths,
+			resolveLockedChildSources(
+				reusedPaths,
+				undefined,
+				[params.workDir, params.root].filter((r): r is string => Boolean(r))
+			)
+		),
 		...moduleIssues,
 		...uiColorTokenIssues(params.root, bundleJson),
 		...uiLocalToggleAndFontIssues(plan as Parameters<typeof uiLocalToggleAndFontIssues>[0], bundleJson, params.root)
