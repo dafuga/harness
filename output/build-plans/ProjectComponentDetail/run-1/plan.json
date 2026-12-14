@@ -4584,7 +4584,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the projectId, kind component and partId",
-        "shows": "Single Screenshots heading (ExplorerCaptureGallery); missing output type/description shows \"Not described\"; long output lists wrap cleanly; compact no-captures notice with no large gap",
+        "shows": "Pictured states first (1-line caption), then one line \"No pictures yet: Empty\" from part.missingStates (no empty boxes); missing type/desc=\"Not described\"",
         "fixtureProps": {
           "src/pages/ProjectComponentDetail.svelte": {
             "projectId": "example-project",
@@ -4736,31 +4736,10 @@
                   "capturedAt": "2026-12-13T09:00:00.000Z",
                   "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
                   "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
-                },
-                {
-                  "id": "empty|desktop",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "desktop",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at desktop."
-                },
-                {
-                  "id": "empty|tablet",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "tablet",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at tablet."
-                },
-                {
-                  "id": "empty|phone",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "phone",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at phone."
                 }
+              ],
+              "missingStates": [
+                "Empty"
               ]
             }
           },
@@ -4804,30 +4783,6 @@
                 "capturedAt": "2026-12-13T09:00:00.000Z",
                 "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
                 "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
-              },
-              {
-                "id": "empty|desktop",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "desktop",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at desktop."
-              },
-              {
-                "id": "empty|tablet",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "tablet",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at tablet."
-              },
-              {
-                "id": "empty|phone",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "phone",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at phone."
               }
             ]
           }
@@ -5010,31 +4965,10 @@
                   "capturedAt": "2026-12-13T09:00:00.000Z",
                   "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
                   "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
-                },
-                {
-                  "id": "empty|desktop",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "desktop",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at desktop."
-                },
-                {
-                  "id": "empty|tablet",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "tablet",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at tablet."
-                },
-                {
-                  "id": "empty|phone",
-                  "state": "empty",
-                  "stateTitle": "Empty",
-                  "device": "phone",
-                  "missing": true,
-                  "note": "No TestFactory capture recorded for Empty at phone."
                 }
+              ],
+              "missingStates": [
+                "Empty"
               ]
             }
           },
@@ -5078,30 +5012,6 @@
                 "capturedAt": "2026-12-13T09:00:00.000Z",
                 "caption": "Captured from build v12 at time 2026-12-13T09:00:00.000Z",
                 "note": "Captured from build v12 at time 2026-12-13T09:00:00.000Z"
-              },
-              {
-                "id": "empty|desktop",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "desktop",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at desktop."
-              },
-              {
-                "id": "empty|tablet",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "tablet",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at tablet."
-              },
-              {
-                "id": "empty|phone",
-                "state": "empty",
-                "stateTitle": "Empty",
-                "device": "phone",
-                "missing": true,
-                "note": "No TestFactory capture recorded for Empty at phone."
               }
             ]
           }
@@ -5154,6 +5064,13 @@
             "source": "part.errors",
             "optional": true,
             "emptyText": "No declared errors"
+          },
+          {
+            "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-missing-states",
+            "kind": "meta",
+            "label": "One line at end: \"No pictures yet: ...\" (no empty boxes)",
+            "source": "part.missingStates",
+            "optional": true
           }
         ]
       }
