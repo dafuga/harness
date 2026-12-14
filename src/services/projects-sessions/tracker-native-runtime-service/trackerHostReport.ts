@@ -44,7 +44,7 @@ export function trackerHostReport(
 		const item = run.state === 'queued' && items.getStored(run.item_id);
 		const observed = await withTrackerRunUsage(
 			withLaunchOrigin(event, item && routeFor(item), item),
-			{ driver, run, items, now: at },
+			{ driver, run, items },
 			signal
 		);
 		signal.throwIfAborted();

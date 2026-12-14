@@ -41,24 +41,23 @@ export function trackerHostLaunchPort(
 	};
 }
 
+/** Counters come from a scan of every transcript, so read them only when the run can end. */
 export async function withTrackerRunUsage(
 	event: TrackerDispatchEvent | undefined,
 	{
 		driver,
 		run,
-		items,
-		now
+		items
 	}: {
 		driver: TrackerHostLaunchPort;
 		run: TrackerRunReceipt;
 		items: TrackerItemReadRepository;
-		now: number;
 	},
 	signal: AbortSignal
 ): Promise<TrackerDispatchEvent | undefined> {
 	if (event?.type !== 'monitor' || run.cli === 'none' || !driver.readUsage) return event;
-	const status = trackerItemStatus(items, run.item_id);
-	if (event.session === 'live' && withinActiveRunWindow(run, status, now)) return event;
+	if (event.session === 'live' && event.exitCode == null && itemActive(items, run.item_id))
+		return event;
 	try {
 		const usage = await driver.readUsage(run, signal);
 		return usage ? { ...event, usage } : event;
@@ -68,11 +67,9 @@ export async function withTrackerRunUsage(
 	}
 }
 
-function withinActiveRunWindow(run: TrackerRunReceipt, status: string | null, now: number) {
-	return (
-		(status === 'open' || status === 'in_progress') &&
-		now <= (run.eta_at ?? run.queued_at + 8 * 60 * 60_000)
-	);
+function itemActive(items: TrackerItemReadRepository, id: string) {
+	const status = trackerItemStatus(items, id);
+	return status === 'open' || status === 'in_progress';
 }
 
 export function trackerItemStatus(items: TrackerItemReadRepository, id: string): string | null {
