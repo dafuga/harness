@@ -24,6 +24,7 @@ type HubSpec = { name: string; re: RegExp; component: string; prop: string; fact
 const HUB_SPECS: readonly HubSpec[] = [
 	{ name: 'HubSignIn', re: /(?:^|\/)HubSignIn(?:\.svelte)?$/, component: 'packages/reports/src/built/components/HubSignIn.svelte', prop: 'signInGoogle', factory: 'SignInGoogle', step: 'sign-in-google', port: 'credential', apiRequest: 'POST /api/auth/google', inputs: ['credential', 'csrf'], isAction: (r, n) => r.kind === 'action' && (n === 1 || /(?:google|sign[-_ ]?in)/i.test(`${r.selector} ${r.label} ${r.prop}`)) },
 	{ name: 'HubChiefOfStaff', re: /(?:^|\/)HubChiefOfStaff(?:\.svelte)?$/, component: 'packages/reports/src/built/components/HubChiefOfStaff.svelte', prop: 'sendChiefMessage', factory: 'SendChiefMessage', step: 'send-chief-message', port: 'text', apiRequest: 'POST /api/hub-home/chat', inputs: ['id', 'text'], isAction: (r) => r.kind === 'action' && /(?:^|\.)send(?=$|[.\s#:[])/i.test(r.selector) },
+	{ name: 'ChiefOfStaffWidget', re: /(?:^|\/)ChiefOfStaffWidget(?:\.svelte)?$/, component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', prop: 'sendChiefMessage', factory: 'SendChiefMessage', step: 'send-chief-message', port: 'text', apiRequest: 'POST /api/hub-home/chat', inputs: ['id', 'text'], isAction: (r) => r.kind === 'action' && /(?:^|\.)(?:cos-)?send/i.test(r.selector) },
 	{ name: 'HubFeedback', re: /(?:^|\/)HubFeedback(?:\.svelte)?$/, component: 'packages/reports/src/built/components/HubFeedback.svelte', prop: 'submitFeedback', factory: 'SubmitFeedback', step: 'submit-feedback', port: 'screenshot', apiRequest: 'POST /api/feedback', inputs: ['screenshot', 'note', 'path'], isAction: (r) => r.kind === 'action' && /(?:^|\.)primary(?=$|[.\s#:[])/i.test(r.selector) }
 ];
 const label = z.string().trim().min(1).max(240);
@@ -140,7 +141,7 @@ function verifyHubComponentApi(root: string, target: string, catalogue: PlanCata
 	const stepOk = checkHubStepInputs(root, spec, issues);
 	if (spec.name === 'HubSignIn') return verifyHubSignInAuth(root, catalogue, issues);
 	if (!catalogue) return catalogue;
-	if (spec.name === 'HubChiefOfStaff') {
+	if (spec.name === 'HubChiefOfStaff' || spec.name === 'ChiefOfStaffWidget') {
 		const ep = catalogue.endpoints.find((e) => e.method === 'POST' && e.path === '/api/hub-home/chat');
 		if (!ep || !hasReqStrings(ep.request?.fields ?? [], ['id', 'text']))
 			issues.push('HubChiefOfStaff POST /api/hub-home/chat must type required id and text strings');
