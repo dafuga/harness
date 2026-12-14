@@ -44,7 +44,9 @@ function makeRecord(opts: {
 		planSha256: 'p'.repeat(64),
 		buildId: opts.buildId ?? 'ui-build:aaaaaaaaaaaa:111111111111:dddddddddddd',
 		projectId: opts.projectId ?? 'hub',
-		capturedAt: '2026-12-14T09:00:00.000Z'
+		capturedAt: '2026-12-14T09:00:00.000Z',
+		bytes: 128,
+		capturedHost: 'harbor-mbp-2'
 	};
 }
 
