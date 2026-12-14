@@ -34,6 +34,7 @@ import {
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep } from '../build-command/designSelfCheckShell';
 import { factorySharedInputs } from './factorySharedInputs';
+import { isVisualRepairTriggerStep, runUiVisualRepairLoop } from './factoryRunUiRepairLoop';
 
 /**
  * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
@@ -224,7 +225,37 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options)) stoppedAt = id;
+		else if (await runFlowStep(cfg, ctx, step, options)) {
+			const lastReceipt = ctx.receipts[ctx.receipts.length - 1];
+			if (
+				cfg.spec.name === 'UIBuildFactory' &&
+				!cfg.mock &&
+				isVisualRepairTriggerStep(id) &&
+				!isLimitStepFailure(lastReceipt)
+			) {
+				const loopRes = await runUiVisualRepairLoop({
+					triggerStep: id,
+					initialError: lastReceipt?.error ?? `${id} failed`,
+					bag: ctx.bag,
+					runStep: async (stepId) => {
+						const targetStep = cfg.spec.steps.find((s) => s.id === stepId);
+						if (!targetStep) return { failed: true, error: `Unknown step ${stepId}` };
+						const stepFailed = await runFlowStep(cfg, ctx, targetStep, options);
+						const rec = ctx.receipts[ctx.receipts.length - 1];
+						return { failed: stepFailed, error: rec?.error };
+					}
+				});
+				if (loopRes.rounds.length) {
+					ctx.tally.visualRepairRounds = [
+						...(ctx.tally.visualRepairRounds ?? []),
+						...loopRes.rounds
+					];
+				}
+				if (!loopRes.recovered) stoppedAt = id;
+			} else {
+				stoppedAt = id;
+			}
+		}
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id))) {
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
@@ -252,7 +283,9 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 	mkdirSync(cfg.outDir, { recursive: true });
 	const receiptPath = join(cfg.outDir, 'run-receipt.json');
-	const failed = parts.stoppedAt ?? parts.receipts.find((r) => r.status === 'failed')?.stepId;
+	const latestByStep = new Map<string, FactoryRunStepReceipt>();
+	for (const r of parts.receipts) latestByStep.set(r.stepId, r);
+	const failed = parts.stoppedAt ?? [...latestByStep.values()].find((r) => r.status === 'failed')?.stepId;
 	const receipt: FactoryRunReceipt = {
 		name: parts.name,
 		flow: parts.flow,
@@ -266,6 +299,7 @@ function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptParts) {
 		tokenUsage: tokenReport(parts.tally.tokenCalls),
 		...(parts.tally.uiWiring ? { uiWiring: parts.tally.uiWiring } : {}),
 		...(parts.tally.reusedComponents?.length ? { reusedComponents: parts.tally.reusedComponents } : {}),
+		...(parts.tally.visualRepairRounds?.length ? { visualRepairRounds: parts.tally.visualRepairRounds } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

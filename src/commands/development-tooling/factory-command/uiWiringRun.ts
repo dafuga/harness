@@ -16,6 +16,7 @@ import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
 import { resolvePlanModel } from './uiWiringViews';
 import { repairUiCode } from './factoryRunUiPrompt';
+import { buildVisualRepairPrompt, type UiVisualRepairBrief } from './factoryRunUiRepairLoop';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 import { plannedFixtureTargets } from './uiWiringStateFixturesValue';
 import { pinnedApiPrompt } from './factoryRunUiApiPrompt';
@@ -193,13 +194,21 @@ function buildStep(root: string, cfg: FactoryRunConfig, ctx: FactoryRunContext, 
 							: [])
 					])
 				: undefined;
+		const visualRepair =
+			input._uiVisualRepair && typeof input._uiVisualRepair === 'object'
+				? (input._uiVisualRepair as UiVisualRepairBrief)
+				: undefined;
 		const { output, issues } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
-				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) })
-			].join('\n'),
+				cfg.mock ? '' : pinnedApiPrompt(root, { ...input, ...(reusedList.length ? { reusedComponents: reusedList } : {}) }),
+				visualRepair ? buildVisualRepairPrompt(visualRepair) : ''
+			]
+				.filter(Boolean)
+				.join('\n'),
 			async (prompt, attempt) => {
-				const output = record.parse(await fn(input, promptModel(deps, prompt, attempt > 0 ? 'high' : undefined)));
+				const repairEffort = attempt > 0 || visualRepair?.effort === 'high' ? 'high' : undefined;
+				const output = record.parse(await fn(input, promptModel(deps, prompt, repairEffort)));
 				if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
 				const apiIssues =
 					!cfg.mock && !draft && input.planCommit && input['prepared-targets']

@@ -203,13 +203,22 @@ export interface FactoryRunReceipt {
 	}>;
 	targetCounts?: Record<string, FactoryRunTargetCounts>;
 	fallbackSummary?: FactoryRunFallbackSummary;
+	visualRepairRounds?: Array<{
+		round: number;
+		triggerStep: 'test-part-and-eye-review' | 'run-test-factory';
+		kind: 'visual-repair' | 'transport-retry';
+		failingPart?: string;
+		reason: string;
+		effort?: 'medium' | 'high';
+		outcome: 'passed' | 'failed';
+	}>;
 	receiptPath: string;
 }
 
 /** Per-run counters the deps write to. */
 export interface FactoryRunTally extends Pick<
 	FactoryRunReceipt,
-	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions' | 'reusedComponents'
+	'uiWiring' | 'costUsd' | 'paidCalls' | 'modelCalls' | 'actions' | 'reusedComponents' | 'visualRepairRounds'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }

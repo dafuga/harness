@@ -1,0 +1,147 @@
+import { describe, expect, test } from 'vitest';
+
+const PLANS_002450_ERROR =
+	'PART_REVIEW_FAILED: UI part verification failed [stage=remote-runner]: remote runner on harbor-mbp-2 failed; check remote repo checkout, pinned planCommit, and MB2 tester setup (step=run-remote exit=1 stderr=UI part remote failed: Eye review hard check failed (state="populated", part="HubPlansPage", viewport=390x844): Content or controls overflow/clip outside card (button, svg))';
+
+describe('UI visual/eye-review repair loop', () => {
+	test('classifies Plans 002450 overflow as visual-repair and host/transport/timeout as transport-retry', async () => {
+		const { classifyVisualRepairFailure } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+
+		const visual = classifyVisualRepairFailure(PLANS_002450_ERROR);
+		expect(visual.kind).toBe('visual-repair');
+		expect(visual.failingPart).toBe('HubPlansPage');
+		expect(visual.findings).toContain('390x844');
+		expect(visual.findings).toContain('overflow/clip outside card (button, svg)');
+
+		for (const infraErr of [
+			'PART_REVIEW_FAILED: UI part verification failed [stage=host]: run on harbor-mbp-2',
+			'Transport step failed: push-bundle exit=255 ssh connection refused',
+			'UI part verification timed out at page-open',
+			'Remote out dir already exists: /tmp/run-123'
+		]) {
+			const res = classifyVisualRepairFailure(infraErr);
+			expect(res.kind).toBe('transport-retry');
+		}
+	});
+
+	test('repairs failing part up to 3 rounds, elevates round 3 to effort=high, and records every round', async () => {
+		const { runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const executed: Array<{ stepId: string; repair?: Record<string, unknown> }> = [];
+		const bag: Record<string, unknown> = {
+			'ui-part-code': JSON.stringify({
+				files: [
+					{ path: 'packages/reports/src/built/pages/HubPlansPage.svelte', content: '<main>v0</main>' },
+					{ path: 'packages/reports/src/built/components/PlanCard.svelte', content: '<article>card</article>' }
+				]
+			})
+		};
+		let reviewCalls = 0;
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: PLANS_002450_ERROR,
+			bag,
+			runStep: async (stepId) => {
+				const repair = bag._uiVisualRepair
+					? { ...(bag._uiVisualRepair as Record<string, unknown>) }
+					: undefined;
+				executed.push({ stepId, repair });
+				if (stepId === 'code-part') {
+					bag['ui-part-code'] = JSON.stringify({
+						files: [{ path: 'packages/reports/src/built/pages/HubPlansPage.svelte', content: `<main>r${repair?.round}</main>` }]
+					});
+					return { failed: false };
+				}
+				if (stepId === 'test-part-and-eye-review') {
+					reviewCalls++;
+					if (reviewCalls < 3) return { failed: true, error: PLANS_002450_ERROR };
+					return { failed: false };
+				}
+				return { failed: false };
+			}
+		});
+
+		expect(res.recovered).toBe(true);
+		expect(res.rounds).toHaveLength(3);
+		expect(res.rounds[0]).toMatchObject({ round: 1, kind: 'visual-repair', failingPart: 'HubPlansPage', effort: 'medium', outcome: 'failed' });
+		expect(res.rounds[1]).toMatchObject({ round: 2, kind: 'visual-repair', failingPart: 'HubPlansPage', effort: 'medium', outcome: 'failed' });
+		expect(res.rounds[2]).toMatchObject({ round: 3, kind: 'visual-repair', failingPart: 'HubPlansPage', effort: 'high', outcome: 'passed' });
+		expect(bag._uiVisualRepair).toBeUndefined();
+		const codeCalls = executed.filter((e) => e.stepId === 'code-part');
+		expect(codeCalls).toHaveLength(3);
+		expect(codeCalls[2].repair?.effort).toBe('high');
+	});
+
+	test('transport/host/timeout failure retries the same source without calling code-part', async () => {
+		const { runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const executed: string[] = [];
+		const originalCode = JSON.stringify({ files: [{ path: 'a.svelte', content: '<main>orig</main>' }] });
+		const bag: Record<string, unknown> = { 'ui-part-code': originalCode };
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: 'PART_REVIEW_FAILED: UI part verification failed [stage=host]: ssh timed out',
+			bag,
+			runStep: async (stepId) => {
+				executed.push(stepId);
+				return { failed: false };
+			}
+		});
+		expect(res.recovered).toBe(true);
+		expect(executed).toEqual(['test-part-and-eye-review']);
+		expect(bag['ui-part-code']).toBe(originalCode);
+		expect(res.rounds).toHaveLength(1);
+		expect(res.rounds[0]).toMatchObject({ round: 1, kind: 'transport-retry', outcome: 'passed' });
+	});
+
+	test('run-test-factory visual failure re-runs code-part through land-wave and run-test-factory', async () => {
+		const { runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const executed: string[] = [];
+		const bag: Record<string, unknown> = {
+			'ui-part-code': JSON.stringify({ files: [{ path: 'HubTaskDetailPage.svelte', content: '<main/>' }] })
+		};
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'run-test-factory',
+			initialError: 'Eye review hard check failed (state="error", part="HubTaskDetailPage", viewport=1440x900): Rendered card without a title',
+			bag,
+			runStep: async (stepId) => {
+				executed.push(stepId);
+				return { failed: false };
+			}
+		});
+		expect(res.recovered).toBe(true);
+		expect(executed).toEqual([
+			'code-part',
+			'run-module-unit-tests',
+			'test-part-and-eye-review',
+			'land-wave',
+			'run-test-factory'
+		]);
+		expect(res.rounds[0]).toMatchObject({ triggerStep: 'run-test-factory', failingPart: 'HubTaskDetailPage', outcome: 'passed' });
+	});
+
+	test('buildVisualRepairPrompt includes failing part, exact findings, and previous source', async () => {
+		const { buildVisualRepairPrompt } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const prompt = buildVisualRepairPrompt({
+			round: 2,
+			triggerStep: 'test-part-and-eye-review',
+			failingPart: 'HubPlansPage',
+			findings: 'Eye review hard check failed (state="populated", part="HubPlansPage", viewport=390x844): Content or controls overflow/clip outside card (button, svg)',
+			previousCode: '{"files":[{"path":"HubPlansPage.svelte","content":"<main/>"}]}',
+			effort: 'medium'
+		});
+		expect(prompt).toContain('HubPlansPage');
+		expect(prompt).toContain('390x844');
+		expect(prompt).toContain('overflow/clip outside card');
+		expect(prompt).toContain('HubPlansPage.svelte');
+		expect(prompt).toContain('Repair ONLY');
+	});
+});
