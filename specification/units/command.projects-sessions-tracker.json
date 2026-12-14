@@ -100,7 +100,10 @@
 			"NativeTrackerRunReport",
 			"NativeTrackerPick",
 			"NativeTrackerRunRead",
+			"NativeTrackerDraftSummary",
+			"NativeTrackerDraftResponse",
 			"nativeTrackerDraftRequest",
+			"formatNativeTrackerDraft",
 			"wantsNativeTrackerHelp",
 			"printNativeTrackerHelp",
 			"nativeTrackerInspectionRequest",
@@ -139,9 +142,11 @@
 			"Checkout",
 			"LandingGit",
 			"CommonTicket",
+			"LandingTarget",
 			"PullSummary",
 			"CheckedReceipt",
 			"runLandingCheck",
+			"ensureLandingChecked",
 			"describeCommandFailure",
 			"trackerLandingGit",
 			"RemoteCheckTarget",
@@ -215,6 +220,11 @@
 				"name": "formatNativeTrackerInspection.data",
 				"type": "NativeTrackerInspection",
 				"required": true
+			},
+			{
+				"name": "formatNativeTrackerInspection.first",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "formatNativeTrackerAdapterReply.reply",
@@ -407,8 +417,18 @@
 				"required": false
 			},
 			{
-				"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+				"name": "nativeTrackerDraftRequest.[action, arg, ...rest]",
 				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerDraft.action",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "formatNativeTrackerDraft.data",
+				"type": "NativeTrackerDraftResponse",
 				"required": true
 			},
 			{
@@ -629,7 +649,7 @@
 			},
 			{
 				"name": "trackerLandPull.target",
-				"type": "{ id: string; pr: number }",
+				"type": "LandingTarget",
 				"required": true
 			},
 			{
@@ -648,8 +668,13 @@
 				"required": true
 			},
 			{
-				"name": "reconcileLanding.target",
-				"type": "{ id: string; pr: number }",
+				"name": "reconcileLanding.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reconcileLanding.pr",
+				"type": "number",
 				"required": true
 			},
 			{
@@ -676,6 +701,26 @@
 				"name": "runLandingCheck.options",
 				"type": "LandingOptions",
 				"required": false
+			},
+			{
+				"name": "ensureLandingChecked.common",
+				"type": "CommonTicket",
+				"required": true
+			},
+			{
+				"name": "ensureLandingChecked.target",
+				"type": "{ id: string; head: string; base: string; factoryChanges: boolean }",
+				"required": true
+			},
+			{
+				"name": "ensureLandingChecked.queue",
+				"type": "LandingPort",
+				"required": true
+			},
+			{
+				"name": "ensureLandingChecked.git",
+				"type": "LandingGit",
+				"required": true
 			},
 			{
 				"name": "describeCommandFailure.error",
@@ -1260,6 +1305,11 @@
 						"name": "formatNativeTrackerInspection.data",
 						"type": "NativeTrackerInspection",
 						"required": true
+					},
+					{
+						"name": "formatNativeTrackerInspection.first",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -1732,7 +1782,7 @@
 				"name": "nativeTrackerDraftRequest",
 				"inputs": [
 					{
-						"name": "nativeTrackerDraftRequest.[action, file, ...rest]",
+						"name": "nativeTrackerDraftRequest.[action, arg, ...rest]",
 						"type": "string[]",
 						"required": true
 					}
@@ -1749,6 +1799,29 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatNativeTrackerDraft",
+				"inputs": [
+					{
+						"name": "formatNativeTrackerDraft.action",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "formatNativeTrackerDraft.data",
+						"type": "NativeTrackerDraftResponse",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatNativeTrackerDraft",
+						"type": "string"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -2309,7 +2382,7 @@
 				"inputs": [
 					{
 						"name": "trackerLandPull.target",
-						"type": "{ id: string; pr: number }",
+						"type": "LandingTarget",
 						"required": true
 					},
 					{
@@ -2346,8 +2419,13 @@
 				"name": "reconcileLanding",
 				"inputs": [
 					{
-						"name": "reconcileLanding.target",
-						"type": "{ id: string; pr: number }",
+						"name": "reconcileLanding.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reconcileLanding.pr",
+						"type": "number",
 						"required": true
 					},
 					{
@@ -2406,6 +2484,39 @@
 						"type": "thrown"
 					}
 				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ensureLandingChecked",
+				"inputs": [
+					{
+						"name": "ensureLandingChecked.common",
+						"type": "CommonTicket",
+						"required": true
+					},
+					{
+						"name": "ensureLandingChecked.target",
+						"type": "{ id: string; head: string; base: string; factoryChanges: boolean }",
+						"required": true
+					},
+					{
+						"name": "ensureLandingChecked.queue",
+						"type": "LandingPort",
+						"required": true
+					},
+					{
+						"name": "ensureLandingChecked.git",
+						"type": "LandingGit",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ensureLandingChecked",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
 				"errorStatus": "unknown"
 			},
 			{
@@ -2962,6 +3073,11 @@
 		},
 		{
 			"unit": "repository.projects-sessions-tracker-item-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "repository.projects-sessions-tracker-outgoing-draft",
 			"via": "import",
 			"origin": "derived"
 		},

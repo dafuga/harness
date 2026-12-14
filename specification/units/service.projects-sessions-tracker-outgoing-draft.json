@@ -20,16 +20,20 @@
 			"TrackerOutgoingDraftService.constructor",
 			"TrackerOutgoingDraftService.create",
 			"TrackerOutgoingDraftService.list",
+			"TrackerOutgoingDraftService.show",
 			"TrackerOutgoingDraftService.reviewQueue",
 			"TrackerOutgoingDraftService.edit",
 			"TrackerOutgoingDraftService.discard",
+			"TrackerOutgoingDraftService.withdraw",
 			"TrackerOutgoingDraftService.send",
 			"TrackerOutgoingActor",
 			"TrackerOutgoingSender",
 			"TrackerOutgoingDraftServiceOptions",
+			"OutgoingDraftAgentRequest",
 			"outgoingDraftPath",
 			"outgoingDraftSyncPath",
 			"outgoingDraftBodyLimit",
+			"outgoingDraftSubPath",
 			"outgoingDraftAgentApi",
 			"outgoingReceipt",
 			"parseOutgoingDraft",
@@ -70,6 +74,16 @@
 				"required": true
 			},
 			{
+				"name": "TrackerOutgoingDraftService.show.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftService.show.actor",
+				"type": "TrackerOutgoingActor",
+				"required": true
+			},
+			{
 				"name": "TrackerOutgoingDraftService.edit.input",
 				"type": "unknown",
 				"required": true,
@@ -98,6 +112,16 @@
 				"required": true
 			},
 			{
+				"name": "TrackerOutgoingDraftService.withdraw.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "TrackerOutgoingDraftService.withdraw.actor",
+				"type": "TrackerOutgoingActor",
+				"required": true
+			},
+			{
 				"name": "TrackerOutgoingDraftService.send.input",
 				"type": "unknown",
 				"required": true,
@@ -109,6 +133,16 @@
 				"required": true
 			},
 			{
+				"name": "outgoingDraftSubPath.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "outgoingDraftSubPath.base",
+				"type": "string",
+				"required": true
+			},
+			{
 				"name": "outgoingDraftAgentApi.service",
 				"type": "TrackerOutgoingDraftService",
 				"required": true
@@ -117,6 +151,12 @@
 				"name": "outgoingDraftAgentApi.method",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "outgoingDraftAgentApi.subPath",
+				"type": "string",
+				"required": false,
+				"default": ""
 			},
 			{
 				"name": "outgoingDraftAgentApi.payload",
@@ -290,6 +330,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerOutgoingDraftService.show",
+				"inputs": [
+					{
+						"name": "TrackerOutgoingDraftService.show.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerOutgoingDraftService.show.actor",
+						"type": "TrackerOutgoingActor",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerOutgoingDraftService.show",
+						"type": "TrackerOutgoingDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerOutgoingDraftService.reviewQueue",
 				"inputs": [],
 				"outputs": [
@@ -356,6 +419,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "TrackerOutgoingDraftService.withdraw",
+				"inputs": [
+					{
+						"name": "TrackerOutgoingDraftService.withdraw.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "TrackerOutgoingDraftService.withdraw.actor",
+						"type": "TrackerOutgoingActor",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TrackerOutgoingDraftService.withdraw",
+						"type": "TrackerOutgoingDraft"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "TrackerOutgoingDraftService.send",
 				"inputs": [
 					{
@@ -380,6 +466,29 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "outgoingDraftSubPath",
+				"inputs": [
+					{
+						"name": "outgoingDraftSubPath.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "outgoingDraftSubPath.base",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "outgoingDraftSubPath",
+						"type": "string | undefined"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "outgoingDraftAgentApi",
 				"inputs": [
 					{
@@ -391,6 +500,12 @@
 						"name": "outgoingDraftAgentApi.method",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "outgoingDraftAgentApi.subPath",
+						"type": "string",
+						"required": false,
+						"default": ""
 					},
 					{
 						"name": "outgoingDraftAgentApi.payload",

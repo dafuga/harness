@@ -1,3 +1,4 @@
+// @harness-uid u_zk6wtoirxj
 function failure(stage: string, reason: string) {
 	return Object.assign(new Error('UI part verification ' + reason + ' at ' + stage), {
 		code: 'PART_REVIEW_FAILED',

@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-ui-props",
+	"uid": "u_towyysi4n7",
+	"kind": "command",
+	"title": "factoryUiProps",
+	"responsibility": "Owns the factoryUiProps command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryUiProps.ts"],
+		"symbols": ["uiInstance", "uiProps"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "uiInstance.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "uiProps.source",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "uiProps.standalone",
+				"type": "boolean",
+				"required": false,
+				"default": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "uiInstance",
+				"type": "unknown"
+			},
+			{
+				"name": "uiProps",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "unsupported prop contract",
+				"type": "thrown",
+				"description": "Throws when the props of a Svelte component are ambiguous or use a type outside the supported forms."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "uiInstance",
+				"inputs": [
+					{
+						"name": "uiInstance.source",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "uiInstance",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "uiProps",
+				"inputs": [
+					{
+						"name": "uiProps.source",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "uiProps.standalone",
+						"type": "boolean",
+						"required": false,
+						"default": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "uiProps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-prop-defaults",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.scan-component",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryUiProps.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryUiProps.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

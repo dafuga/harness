@@ -1770,13 +1770,13 @@
 			"unit": "service.regression-proof",
 			"from": "src/services/RegressionProofService.ts",
 			"to": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
-			"definition": "90865f9262155f7818cdb5acd5bbb4306b7debff974d9087de23ca938db324a2",
+			"definition": "e5a63a265cfbf656e95e5d5f380b154af9122b6e33c6233e90b85b575bb6fcf8",
 			"relocationDefinition": "fe7669ca45e2a0ea78e302821cd1fb8a23eb10a79522d1afd2e7f95d093c865c",
 			"review": {
-				"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+				"commit": "c8650b559747dff3bcb962cd30a47d4899754c97",
 				"path": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
-				"definition": "90865f9262155f7818cdb5acd5bbb4306b7debff974d9087de23ca938db324a2",
-				"reason": "Run regression proofs with an explicitly supplied environment, falling back to the process environment, so sibling repair workers use their own checkout settings."
+				"definition": "e5a63a265cfbf656e95e5d5f380b154af9122b6e33c6233e90b85b575bb6fcf8",
+				"reason": "Reads scenarios only when a regression run captured screenshots, and seals the exact build or runner configuration files the fix may change."
 			},
 			"previousReviews": [
 				{
@@ -1808,6 +1808,12 @@
 					"path": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
 					"definition": "20d82a9911c8fbf0b9f59a2e7da692bd3654873a1bb3bca25ec2bd63e60fa1f4",
 					"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
+				},
+				{
+					"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+					"path": "src/workflows/verification-evidence/record-regression/RegressionProofService.ts",
+					"definition": "90865f9262155f7818cdb5acd5bbb4306b7debff974d9087de23ca938db324a2",
+					"reason": "Run regression proofs with an explicitly supplied environment, falling back to the process environment, so sibling repair workers use their own checkout settings."
 				}
 			]
 		},
@@ -2266,13 +2272,13 @@
 			"unit": "command.loop",
 			"from": "src/commands/loop.ts",
 			"to": "src/cli/program/loop.ts",
-			"definition": "2de34a44084c28ef32c0fc5da7bfa238cd36cf909bfede891f0140e08f1857ec",
+			"definition": "957f44bc73ad213ec374789039354a92fa254585d50ffdeb3f377f3b56ca6dad",
 			"relocationDefinition": "f4704c6ab8a779e681e90ae7d8f18e9606693fc44eded629342354c860663bf2",
 			"review": {
-				"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+				"commit": "c8650b559747dff3bcb962cd30a47d4899754c97",
 				"path": "src/cli/program/loop.ts",
-				"definition": "2de34a44084c28ef32c0fc5da7bfa238cd36cf909bfede891f0140e08f1857ec",
-				"reason": "Register the loop siblings and review-bugs commands alongside the existing loop commands."
+				"definition": "957f44bc73ad213ec374789039354a92fa254585d50ffdeb3f377f3b56ca6dad",
+				"reason": "Adds the red-only --fix-input option to the regression command, naming the tracked build or runner configuration files the fix may change."
 			},
 			"previousReviews": [
 				{
@@ -2304,6 +2310,12 @@
 					"path": "src/cli/program/loop.ts",
 					"definition": "d5825eddd65589361674ad3100e73a0128dd0e89803324716a737e48d81d3465",
 					"reason": "Retain intentional local command bounds, safe environments and scoped scenario diagnostics."
+				},
+				{
+					"commit": "6a64ad41350d11e2360f6d8b4f01a85035fcd927",
+					"path": "src/cli/program/loop.ts",
+					"definition": "2de34a44084c28ef32c0fc5da7bfa238cd36cf909bfede891f0140e08f1857ec",
+					"reason": "Register the loop siblings and review-bugs commands alongside the existing loop commands."
 				}
 			]
 		},
@@ -7097,7 +7109,14 @@
 			"unit": "command.audit",
 			"from": "src/commands/audit.ts",
 			"to": "src/cli/program/audit.ts",
-			"definition": "c6c2daddaf59d35cbc8c0455a40cb72d607d27381aeddb8537d7ed6e14a0e3a8"
+			"definition": "94e0737a59ef16d49e3818dac7dbc22ec16015116f676825e9b6c6a4947eddbc",
+			"relocationDefinition": "c6c2daddaf59d35cbc8c0455a40cb72d607d27381aeddb8537d7ed6e14a0e3a8",
+			"review": {
+				"commit": "e30bc42230c1bd51820ce91e1a14afdfcf04bae8",
+				"path": "src/cli/program/audit.ts",
+				"definition": "94e0737a59ef16d49e3818dac7dbc22ec16015116f676825e9b6c6a4947eddbc",
+				"reason": "Adds the --update-baseline option, which records the known findings of the root audit."
+			}
 		},
 		{
 			"unit": "reports.service.report-publish",
@@ -7193,13 +7212,13 @@
 			"unit": "workflow.run-audit",
 			"from": "src/workflows/runAudit.ts",
 			"to": "src/cli/program/runAudit.ts",
-			"definition": "1064bed9f6c43fce31aede8c9f27eaf10f2c250ae9b4a179b9fb0bda0e590fa5",
+			"definition": "49deb6cb5ca2412ab53e7d242562bd303d01047046217c7d6df45d956b4a9c63",
 			"relocationDefinition": "3ffb7ca3e71084177f94c31818c4ebf3bf90b75d73854117cd9df1c4e0107a0b",
 			"review": {
-				"commit": "819ca07ebe020c3ee52921ecc07a6e6bc5f37c47",
+				"commit": "e30bc42230c1bd51820ce91e1a14afdfcf04bae8",
 				"path": "src/cli/program/runAudit.ts",
-				"definition": "1064bed9f6c43fce31aede8c9f27eaf10f2c250ae9b4a179b9fb0bda0e590fa5",
-				"reason": "Reject non-directory targets with ExpectedCliError before starting auditProject, preserving existing audit behavior."
+				"definition": "49deb6cb5ca2412ab53e7d242562bd303d01047046217c7d6df45d956b4a9c63",
+				"reason": "Checks the audit against its recorded baseline, so known findings pass and new ones fail."
 			},
 			"previousReviews": [
 				{
@@ -7207,6 +7226,12 @@
 					"path": "src/cli/program/runAudit.ts",
 					"definition": "9bc78ea4b641709ef63210257e3dd9c5b03fd24177639285de10688b1d66ade5",
 					"reason": "Separates named types into a sibling companion while preserving runtime JavaScript and public imports."
+				},
+				{
+					"commit": "819ca07ebe020c3ee52921ecc07a6e6bc5f37c47",
+					"path": "src/cli/program/runAudit.ts",
+					"definition": "1064bed9f6c43fce31aede8c9f27eaf10f2c250ae9b4a179b9fb0bda0e590fa5",
+					"reason": "Reject non-directory targets with ExpectedCliError before starting auditProject, preserving existing audit behavior."
 				}
 			]
 		},

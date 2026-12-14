@@ -1,3 +1,4 @@
+// @harness-uid u_dvct6ngzye
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';

@@ -1,3 +1,4 @@
+// @harness-uid u_lyafz2idvz
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type {
 	EnvRecord,

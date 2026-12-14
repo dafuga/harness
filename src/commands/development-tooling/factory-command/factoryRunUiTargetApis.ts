@@ -1,3 +1,4 @@
+// @harness-uid u_yzcmlnfxsn
 import { execFileSync } from 'node:child_process';
 import { basename, dirname } from 'node:path';
 import { z } from 'zod';

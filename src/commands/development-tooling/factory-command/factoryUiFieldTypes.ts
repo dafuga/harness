@@ -1,3 +1,4 @@
+// @harness-uid u_5an2pl253t
 import { z } from 'zod';
 
 const name = z.string().regex(/^[A-Za-z_$][\w$]{0,79}$/);

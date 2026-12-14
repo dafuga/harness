@@ -4993,6 +4993,162 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/homeChat.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderGroups",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderGroups.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderShortTitle",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderShortTitle.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderTimes",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/builtRemindersView.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "The built Reminders page is fed from the shared Reports reminder model through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeChatContext.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeChatContext.types.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubCalendarModel.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubCalendarModel.types.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubBuiltReminders.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "The built Reminders page reuses the Reports reminder detail, dialog and calendar through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubScope.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubScope.types.ts",
+			"reason": "The Hub Home shares the Reports scope type through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/reminders/+page.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/HubRemindersPage.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
+			"reason": "The Reminders route renders the Reports page with its styles through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/reminders/+page.svelte",
+			"specifier": "$reports/lib/styles/home-scheme.css",
+			"to": "packages/reports/src/lib/styles/home-scheme.css",
+			"reason": "The Reminders route renders the Reports page with its styles through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/reminders/+page.svelte",
+			"specifier": "$reports/lib/styles/hub-home/index.css",
+			"to": "packages/reports/src/lib/styles/hub-home/index.css",
+			"reason": "The Reminders route renders the Reports page with its styles through the app build alias."
+		},
+		{
+			"from": "packages/hub/test/components/projects-sessions/built-reminders-view.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The test builds reminders of the shared Reports type through the app build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The Reminders page uses the shared reminder types and times through the app build alias."
+		},
+		{
+			"from": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/reminderTimes",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts",
+			"reason": "The Reminders page uses the shared reminder types and times through the app build alias."
+		},
+		{
+			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The test builds Home values of the shared Reports type through the app build alias."
+		},
+		{
+			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-tracker-chat.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The test builds Home values of the shared Reports type through the app build alias."
 		}
 	]
 }

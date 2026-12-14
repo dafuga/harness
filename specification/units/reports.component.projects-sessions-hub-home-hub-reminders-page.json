@@ -4,8 +4,8 @@
 	"uid": "u_ggh5elbpyn",
 	"kind": "component",
 	"title": "HubRemindersPage",
-	"responsibility": "Owns the HubRemindersPage Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "The Reminders page: says how many reminders are due now and lists the reminders with Done and Snooze.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "organism",
@@ -22,33 +22,38 @@
 		"symbols": ["HubRemindersPage"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubRemindersPage.reminders",
 				"type": "HomeReminder[] | null",
-				"required": true
+				"required": true,
+				"description": "The reminders to show. Null until a linked computer that lists reminders has answered; the page then says it is waiting and shows no list."
 			},
 			{
 				"name": "HubRemindersPage.now",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "The current time in milliseconds, which decides which reminders are due now."
 			},
 			{
 				"name": "HubRemindersPage.send",
 				"type": "SendHomeChat",
-				"required": true
+				"required": true,
+				"description": "Hands a Done or Snooze tap to the Hub and resolves with its receipt."
 			},
 			{
 				"name": "HubRemindersPage.receipt",
 				"type": "(id: string) => Promise<HomeChatReceipt>",
-				"required": true
+				"required": true,
+				"description": "Reads the later receipt of a sent tap by its message id."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubRemindersPage",
-				"type": "markup"
+				"type": "markup",
+				"description": "A summary line, announced as a status, and below it the reminder groups once reminders are known."
 			}
 		],
 		"errors": [],
@@ -74,6 +79,16 @@
 		},
 		{
 			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-reminder-times",
 			"via": "import",
 			"origin": "derived"
 		}

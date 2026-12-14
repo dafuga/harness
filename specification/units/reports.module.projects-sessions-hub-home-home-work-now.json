@@ -9,11 +9,16 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeWorkNow.ts"],
-		"symbols": ["automatedNote", "homeWorkNow"]
+		"symbols": ["automatedNote", "latestFailedRetest", "homeWorkNow"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "latestFailedRetest.item",
+				"type": "TrackerItemRecord",
+				"required": true
+			},
 			{
 				"name": "homeWorkNow.item",
 				"type": "TrackerItemRecord",
@@ -26,6 +31,10 @@
 				"type": "unknown"
 			},
 			{
+				"name": "latestFailedRetest",
+				"type": "boolean"
+			},
+			{
 				"name": "homeWorkNow",
 				"type": "string | null"
 			}
@@ -33,6 +42,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "latestFailedRetest",
+				"inputs": [
+					{
+						"name": "latestFailedRetest.item",
+						"type": "TrackerItemRecord",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "latestFailedRetest",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "homeWorkNow",
 				"inputs": [

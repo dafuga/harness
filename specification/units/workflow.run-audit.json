@@ -188,6 +188,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "audit.development-tooling-apply-audit-baseline",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "audit.development-tooling-audit-baseline",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "audit.profile",
 			"via": "import",
 			"origin": "derived"

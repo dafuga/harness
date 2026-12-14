@@ -547,6 +547,9 @@
 					"symbol": "hookRule"
 				},
 				{
+					"unit": "command.development-tooling-build"
+				},
+				{
 					"unit": "function.fields",
 					"symbol": "parseField"
 				},

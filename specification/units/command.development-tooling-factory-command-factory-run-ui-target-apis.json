@@ -1,0 +1,166 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-factory-run-ui-target-apis",
+	"uid": "u_yzcmlnfxsn",
+	"kind": "command",
+	"title": "factoryRunUiTargetApis",
+	"responsibility": "Owns the factoryRunUiTargetApis command registration.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/factory-command/factoryRunUiTargetApis.ts"],
+		"symbols": ["readUiTargetApis", "assertUiTargetApis"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readUiTargetApis.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readUiTargetApis.planCommit",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "readUiTargetApis.prepared",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Output of the target step read back from the run; the targets are checked before use."
+			},
+			{
+				"name": "assertUiTargetApis.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "assertUiTargetApis.planCommit",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A build step request value; anything but text is refused."
+			},
+			{
+				"name": "assertUiTargetApis.prepared",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "Output of the target step read back from the run; the targets are checked before use."
+			},
+			{
+				"name": "assertUiTargetApis.code",
+				"type": "unknown",
+				"required": true,
+				"unknownReason": "A model reply; it must be text holding a JSON file bundle or it is refused."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readUiTargetApis",
+				"type": "unknown"
+			},
+			{
+				"name": "assertUiTargetApis",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readUiTargetApis",
+				"inputs": [
+					{
+						"name": "readUiTargetApis.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readUiTargetApis.planCommit",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "readUiTargetApis.prepared",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Output of the target step read back from the run; the targets are checked before use."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readUiTargetApis",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "assertUiTargetApis",
+				"inputs": [
+					{
+						"name": "assertUiTargetApis.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "assertUiTargetApis.planCommit",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A build step request value; anything but text is refused."
+					},
+					{
+						"name": "assertUiTargetApis.prepared",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "Output of the target step read back from the run; the targets are checked before use."
+					},
+					{
+						"name": "assertUiTargetApis.code",
+						"type": "unknown",
+						"required": true,
+						"unknownReason": "A model reply; it must be text holding a JSON file bundle or it is refused."
+					}
+				],
+				"outputs": [
+					{
+						"name": "assertUiTargetApis",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "command.development-tooling-factory-command-factory-ui-props",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/factoryRunUiTargetApis.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/factoryRunUiTargetApis.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

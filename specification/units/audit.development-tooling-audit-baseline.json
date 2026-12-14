@@ -1,0 +1,281 @@
+{
+	"schemaVersion": 1,
+	"id": "audit.development-tooling-audit-baseline",
+	"uid": "u_l6s7w2r7am",
+	"kind": "audit",
+	"title": "auditBaseline",
+	"responsibility": "Records known audit findings by file, rule and name, and tells new or worse findings from recorded ones.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/audit/development-tooling/auditBaseline.ts",
+			"src/audit/development-tooling/auditBaseline.types.ts"
+		],
+		"symbols": [
+			"auditBaselineFile",
+			"measureFindings",
+			"compareBaseline",
+			"readAuditBaseline",
+			"updateAuditBaseline",
+			"describeEntry",
+			"AuditBaselineEntry",
+			"AuditBaselineFile",
+			"MeasuredFinding",
+			"BaselineComparison",
+			"AuditBaselineSummary"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "measureFindings.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory the finding paths are relative to."
+			},
+			{
+				"name": "measureFindings.findings",
+				"type": "AuditFinding[]",
+				"required": true,
+				"description": "Findings of one audit run."
+			},
+			{
+				"name": "compareBaseline.recorded",
+				"type": "AuditBaselineEntry[]",
+				"required": true,
+				"description": "Entries of the recorded list."
+			},
+			{
+				"name": "compareBaseline.current",
+				"type": "MeasuredFinding[]",
+				"required": true,
+				"description": "Measured findings of this run."
+			},
+			{
+				"name": "readAuditBaseline.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory holding the recorded list."
+			},
+			{
+				"name": "updateAuditBaseline.root",
+				"type": "string",
+				"required": true,
+				"description": "Project directory the list is written to."
+			},
+			{
+				"name": "updateAuditBaseline.current",
+				"type": "MeasuredFinding[]",
+				"required": true,
+				"description": "Measured findings of this run."
+			},
+			{
+				"name": "describeEntry.entry",
+				"type": "AuditBaselineEntry",
+				"required": true,
+				"description": "Recorded or measured entry."
+			}
+		],
+		"outputs": [
+			{
+				"name": "auditBaselineFile",
+				"type": "string",
+				"description": "File name of the recorded list."
+			},
+			{
+				"name": "measureFindings",
+				"type": "MeasuredFinding[]",
+				"description": "Each finding with its stable name and measured size."
+			},
+			{
+				"name": "compareBaseline",
+				"type": "BaselineComparison",
+				"description": "New or worse findings, known ones, and recorded entries that are fixed or improved."
+			},
+			{
+				"name": "readAuditBaseline",
+				"type": "AuditBaselineEntry[] | undefined",
+				"description": "The recorded entries, or undefined when the project has no list."
+			},
+			{
+				"name": "updateAuditBaseline",
+				"type": "number",
+				"description": "Number of entries written."
+			},
+			{
+				"name": "describeEntry",
+				"type": "string",
+				"description": "File, rule, name and size in one line."
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown",
+				"description": "Refuses a list changed by hand, or an update that would add or raise an entry."
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "measureFindings",
+				"inputs": [
+					{
+						"name": "measureFindings.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory the finding paths are relative to."
+					},
+					{
+						"name": "measureFindings.findings",
+						"type": "AuditFinding[]",
+						"required": true,
+						"description": "Findings of one audit run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "measureFindings",
+						"type": "MeasuredFinding[]",
+						"description": "Each finding with its stable name and measured size."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "compareBaseline",
+				"inputs": [
+					{
+						"name": "compareBaseline.recorded",
+						"type": "AuditBaselineEntry[]",
+						"required": true,
+						"description": "Entries of the recorded list."
+					},
+					{
+						"name": "compareBaseline.current",
+						"type": "MeasuredFinding[]",
+						"required": true,
+						"description": "Measured findings of this run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "compareBaseline",
+						"type": "BaselineComparison",
+						"description": "New or worse findings, known ones, and recorded entries that are fixed or improved."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readAuditBaseline",
+				"inputs": [
+					{
+						"name": "readAuditBaseline.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory holding the recorded list."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readAuditBaseline",
+						"type": "AuditBaselineEntry[] | undefined",
+						"description": "The recorded entries, or undefined when the project has no list."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "updateAuditBaseline",
+				"inputs": [
+					{
+						"name": "updateAuditBaseline.root",
+						"type": "string",
+						"required": true,
+						"description": "Project directory the list is written to."
+					},
+					{
+						"name": "updateAuditBaseline.current",
+						"type": "MeasuredFinding[]",
+						"required": true,
+						"description": "Measured findings of this run."
+					}
+				],
+				"outputs": [
+					{
+						"name": "updateAuditBaseline",
+						"type": "number",
+						"description": "Number of entries written."
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "describeEntry",
+				"inputs": [
+					{
+						"name": "describeEntry.entry",
+						"type": "AuditBaselineEntry",
+						"required": true,
+						"description": "Recorded or measured entry."
+					}
+				],
+				"outputs": [
+					{
+						"name": "describeEntry",
+						"type": "string",
+						"description": "File, rule, name and size in one line."
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "audit.types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/audit/development-tooling/auditBaseline.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/audit/development-tooling/auditBaseline.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

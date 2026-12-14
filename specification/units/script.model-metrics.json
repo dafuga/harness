@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "script.model-metrics",
+	"uid": "u_wdrgjmdbn6",
+	"kind": "script",
+	"title": "model-metrics",
+	"responsibility": "Owns the model-metrics build or maintenance script.",
+	"responsibilityOrigin": "derived",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/model-metrics"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/model-metrics",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/model-metrics"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

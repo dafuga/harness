@@ -112,6 +112,7 @@
 			"TrackerDueLaunchPreview",
 			"currentPick",
 			"retryStart",
+			"museAdmissionFallback",
 			"recoveryIntent",
 			"unattendedIntent",
 			"recoveryPick",
@@ -122,8 +123,11 @@
 			"declinedHostLaunch",
 			"hostResourceHold",
 			"failedRunOutcome",
+			"manualMapFallback",
 			"retryRung",
 			"giveUp",
+			"ordinaryRetry",
+			"retryItemPatch",
 			"continuesStartedRun",
 			"activeRun",
 			"hasOpenSession",
@@ -544,6 +548,26 @@
 				"required": true
 			},
 			{
+				"name": "museAdmissionFallback.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true
+			},
+			{
+				"name": "museAdmissionFallback.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "museAdmissionFallback.reason",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "museAdmissionFallback.clock",
+				"type": "{ policy: TrackerDispatchPolicy; now: number }",
+				"required": true
+			},
+			{
 				"name": "recoveryIntent.snapshot",
 				"type": "TrackerDispatchSnapshot",
 				"required": true
@@ -684,6 +708,11 @@
 				"required": true
 			},
 			{
+				"name": "manualMapFallback.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
 				"name": "retryRung.item",
 				"type": "TrackerDispatchItem",
 				"required": true
@@ -717,6 +746,41 @@
 			{
 				"name": "giveUp.reopen",
 				"type": "TrackerDispatchWrites['item']",
+				"required": false
+			},
+			{
+				"name": "ordinaryRetry.item",
+				"type": "TrackerDispatchItem",
+				"required": true
+			},
+			{
+				"name": "ordinaryRetry.run",
+				"type": "TrackerRunReceipt",
+				"required": true
+			},
+			{
+				"name": "ordinaryRetry.failure",
+				"type": "{ outcome: TrackerDispatchOutcome; startup?: boolean }",
+				"required": true
+			},
+			{
+				"name": "ordinaryRetry.policy",
+				"type": "TrackerDispatchPolicy",
+				"required": true
+			},
+			{
+				"name": "retryItemPatch.item",
+				"type": "TrackerDispatchItem | null",
+				"required": true
+			},
+			{
+				"name": "retryItemPatch.failure",
+				"type": "{ reopen?: boolean; note?: string }",
+				"required": true
+			},
+			{
+				"name": "retryItemPatch.fallback",
+				"type": "TrackerLaunchPick | null",
 				"required": false
 			},
 			{
@@ -926,7 +990,7 @@
 			},
 			{
 				"name": "failRun.failure",
-				"type": "{ outcome: 'failed' | 'rejected' | 'timed_out' | 'abandoned'; reason: string; exitCode?: number | null; startup?: boolean; reopen?: boolean; note?: string; usage?: TrackerReceiptUsage; }",
+				"type": "{ outcome: 'failed' | 'rejected' | 'timed_out' | 'abandoned' | 'blocked'; reason: string; exitCode?: number | null; startup?: boolean; reopen?: boolean; note?: string; usage?: TrackerReceiptUsage; }",
 				"required": true
 			},
 			{
@@ -1882,6 +1946,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "museAdmissionFallback",
+				"inputs": [
+					{
+						"name": "museAdmissionFallback.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true
+					},
+					{
+						"name": "museAdmissionFallback.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "museAdmissionFallback.reason",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "museAdmissionFallback.clock",
+						"type": "{ policy: TrackerDispatchPolicy; now: number }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "museAdmissionFallback",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "recoveryIntent",
 				"inputs": [
 					{
@@ -2139,6 +2236,24 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "manualMapFallback",
+				"inputs": [
+					{
+						"name": "manualMapFallback.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "manualMapFallback",
+						"type": "boolean"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "retryRung",
 				"inputs": [
 					{
@@ -2194,6 +2309,67 @@
 				"outputs": [
 					{
 						"name": "giveUp",
+						"type": "TrackerDispatchWrites['item']"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ordinaryRetry",
+				"inputs": [
+					{
+						"name": "ordinaryRetry.item",
+						"type": "TrackerDispatchItem",
+						"required": true
+					},
+					{
+						"name": "ordinaryRetry.run",
+						"type": "TrackerRunReceipt",
+						"required": true
+					},
+					{
+						"name": "ordinaryRetry.failure",
+						"type": "{ outcome: TrackerDispatchOutcome; startup?: boolean }",
+						"required": true
+					},
+					{
+						"name": "ordinaryRetry.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ordinaryRetry",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "retryItemPatch",
+				"inputs": [
+					{
+						"name": "retryItemPatch.item",
+						"type": "TrackerDispatchItem | null",
+						"required": true
+					},
+					{
+						"name": "retryItemPatch.failure",
+						"type": "{ reopen?: boolean; note?: string }",
+						"required": true
+					},
+					{
+						"name": "retryItemPatch.fallback",
+						"type": "TrackerLaunchPick | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "retryItemPatch",
 						"type": "TrackerDispatchWrites['item']"
 					}
 				],
@@ -2566,7 +2742,7 @@
 					},
 					{
 						"name": "failRun.failure",
-						"type": "{ outcome: 'failed' | 'rejected' | 'timed_out' | 'abandoned'; reason: string; exitCode?: number | null; startup?: boolean; reopen?: boolean; note?: string; usage?: TrackerReceiptUsage; }",
+						"type": "{ outcome: 'failed' | 'rejected' | 'timed_out' | 'abandoned' | 'blocked'; reason: string; exitCode?: number | null; startup?: boolean; reopen?: boolean; note?: string; usage?: TrackerReceiptUsage; }",
 						"required": true
 					},
 					{
@@ -2921,6 +3097,11 @@
 	"dependencies": [
 		{
 			"unit": "function.agents-providers-parse-tracker-model-spec",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.agents-providers-pick-tracker-model",
 			"via": "import",
 			"origin": "derived"
 		},

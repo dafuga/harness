@@ -1,3 +1,4 @@
+// @harness-uid u_m4esa7yrv7
 import { lstatSync, readFileSync } from 'node:fs';
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';

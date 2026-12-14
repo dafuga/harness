@@ -1,3 +1,4 @@
+// @harness-uid u_kxemwavqma
 import ts from 'typescript';
 
 function scalar(node: ts.Expression) {

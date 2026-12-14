@@ -38,6 +38,11 @@
 				"name": "TrackerNoteAdapter.note.text",
 				"type": "string",
 				"required": true
+			},
+			{
+				"name": "TrackerNoteAdapter.note.comment",
+				"type": "QaHumanComment",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -87,6 +92,11 @@
 						"name": "TrackerNoteAdapter.note.text",
 						"type": "string",
 						"required": true
+					},
+					{
+						"name": "TrackerNoteAdapter.note.comment",
+						"type": "QaHumanComment",
+						"required": false
 					}
 				],
 				"outputs": [

@@ -1,3 +1,4 @@
+// @harness-uid u_towyysi4n7
 import { parse } from 'svelte/compiler';
 import ts from 'typescript';
 import { safeUiPropDefault } from './factoryUiPropDefaults';

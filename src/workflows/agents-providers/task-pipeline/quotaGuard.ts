@@ -1,3 +1,4 @@
+// @harness-uid u_l3t4zkpfbb
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { PipelineQuotaReading, PipelineRung, QuotaGateDecision } from './taskPipeline.types';

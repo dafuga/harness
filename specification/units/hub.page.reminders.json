@@ -12,6 +12,7 @@
 		"uses": [
 			"hub.component.hub-frame",
 			"hub.component.login-panel",
+			"reports.component.projects-sessions-hub-home-hub-reminders-page",
 			"reports.component.shared-primitives-atoms-html-div"
 		]
 	},
@@ -45,12 +46,27 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.component.public-site-home-page",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "hub.function.browser-context",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "hub.function.projects-sessions-hub-home-source",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.style.hub-home-index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-hub-reminders-page",
 			"via": "import",
 			"origin": "derived"
 		},

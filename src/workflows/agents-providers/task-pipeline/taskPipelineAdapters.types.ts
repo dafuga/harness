@@ -1,3 +1,4 @@
+// @harness-uid u_gjiqapk5rv
 import type {
 	PipelineModuleStatus,
 	PipelinePlan,

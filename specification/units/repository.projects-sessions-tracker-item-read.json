@@ -130,6 +130,11 @@
 				"description": "Clock in milliseconds for filtering future reminders and parked decisions from flagged lists. Defaults to the current time."
 			},
 			{
+				"name": "TrackerItemReadRepository.list.includeNotes",
+				"type": "(row: TrackerItemRow) => boolean",
+				"required": false
+			},
+			{
 				"name": "TrackerItemReadRepository.digest.nowMs",
 				"type": "number",
 				"required": true,
@@ -280,7 +285,7 @@
 			},
 			{
 				"name": "serializeTrackerItem.notes",
-				"type": "SqliteStatement",
+				"type": "SqliteStatement | undefined",
 				"required": true
 			},
 			{
@@ -527,6 +532,11 @@
 						"type": "number",
 						"required": false,
 						"description": "Clock in milliseconds for filtering future reminders and parked decisions from flagged lists. Defaults to the current time."
+					},
+					{
+						"name": "TrackerItemReadRepository.list.includeNotes",
+						"type": "(row: TrackerItemRow) => boolean",
+						"required": false
 					}
 				],
 				"outputs": [
@@ -873,7 +883,7 @@
 					},
 					{
 						"name": "serializeTrackerItem.notes",
-						"type": "SqliteStatement",
+						"type": "SqliteStatement | undefined",
 						"required": true
 					},
 					{
