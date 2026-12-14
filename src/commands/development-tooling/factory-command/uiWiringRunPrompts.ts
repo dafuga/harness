@@ -15,6 +15,7 @@ import { designPromptSection } from './uiWiringDesign';
 import { exampleFieldMarkup, fieldPropShape, operationRowShapesPrompt, perFileOwnershipSection, propShapesPromptSection } from './uiWiringPropShapes';
 import { baseElementRulesPromptLines } from './uiBaseStylesheetRules';
 import { isInteractiveComponent } from './uiInteractiveScriptRules';
+import { validHubTokensPromptLines } from './uiColorTokenCheck';
 import { slotMapPromptSection } from './uiWiringSlotMap';
 
 type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
@@ -275,6 +276,7 @@ export function buildInstructions(
 		shellSpecificInstructions(plan),
 		interactiveComponentPromptSection(plan),
 		baseElementRulesPromptLines(root),
+		validHubTokensPromptLines(root),
 		stateFixtureAndDateRules(plan),
 		designSection,
 		perFileOwnershipSection(plan, reusedPaths),
