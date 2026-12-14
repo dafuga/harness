@@ -1,3 +1,4 @@
+import { picturePath, publicPictures } from './publicPictures';
 import { mainCatalog, readBlobs } from './mainCatalog';
 import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -22,7 +23,7 @@ function sourcePaths(
 }
 
 export async function snapshot() {
-	const { commit, date, entries, data, metadata } = await mainCatalog();
+	const { commit, date, updated, entries, data, metadata } = await mainCatalog();
 	const files = new Set(entries.map((e) => e.path));
 	const project = {
 		id: 'harness',
@@ -31,22 +32,23 @@ export async function snapshot() {
 		sourceRepository: 'dafuga/harness',
 		ownerId: 'dafuga',
 		createdAt: date,
+		updated,
 		collaborationCommit: commit
 	};
 	const lists: Record<string, unknown[]> = {};
 	const details: Record<string, unknown> = {};
 	const changedParts: unknown[] = [];
-	const pictures = readBlobs(
-		entries.filter((e) => /^designs\/factories\/[^/]+\/sheet\.png$/.test(e.path))
-	);
-	const images: Record<string, string> = {};
+	const selected = new Set<string>();
+	for (const kind of kinds)
+		for (const part of data.details[kind]) {
+			selected.add(picturePath(kind, part.id));
+			for (const path of sourcePaths(part.id, kind, metadata, files)) selected.add(path);
+		}
+	const blobs = readBlobs(entries.filter((e) => selected.has(e.path)));
+	const { images, get } = publicPictures(commit, blobs);
 	for (const kind of kinds) {
 		const rows = data.details[kind].map((part, index) => {
-			const sheet = pictures.get('designs/factories/' + part.id + '/sheet.png');
-			const preview = sheet
-				? { thumbUrl: '/api/preview-explorer/harness/images/' + part.id }
-				: null;
-			if (sheet) images[part.id] = sheet.toString('base64');
+			const { preview, gallery } = get(kind, part.id) ?? { preview: null, gallery: [] };
 			const factory =
 				'steps' in part
 					? {
@@ -63,8 +65,10 @@ export async function snapshot() {
 			details[kind + '/' + part.id] = {
 				...part,
 				...props,
+				gallery,
 				sources: paths.map((path) => ({
 					path,
+					code: blobs.get(path)?.toString('utf8') ?? null,
 					url:
 						'https://github.com/dafuga/harness/blob/' +
 						commit +

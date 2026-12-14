@@ -70,6 +70,7 @@ export async function mainCatalog() {
 		commit,
 		entries,
 		metadata,
+		updated: git('show', '-s', '--format=%cs', commit),
 		data,
 		date: git(
 			'show',

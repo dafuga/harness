@@ -52,6 +52,15 @@ for (const width of [390, 768, 1440]) {
 			}
 		]);
 		async function capture(name: string) {
+			await expect(
+				page.getByText(/Loading (Projects|Pages|Components|Factories|Parts)/i)
+			).toHaveCount(0);
+			await page.evaluate(
+				() =>
+					new Promise((resolve) =>
+						requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))
+					)
+			);
 			await page.evaluate(() => document.fonts.ready);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
 				width + 1
@@ -69,6 +78,9 @@ for (const width of [390, 768, 1440]) {
 		await revision.click();
 		await expect(page.locator('details[data-revision]').first()).toHaveAttribute('open', '');
 		await revision.click();
+		await expect(page.locator('[data-refresh]')).toContainText(
+			/Updated \d{4}-\d{2}-\d{2}.*next preview build/
+		);
 		await capture('projects');
 		await page.locator('.open-project').click();
 		await expect(page.locator('#pg-parts')).toBeVisible();
@@ -83,13 +95,23 @@ for (const width of [390, 768, 1440]) {
 				.click();
 			const item = page.locator('a[href*="/parts/' + kind + '/"]').first();
 			await expect(item).toBeVisible();
+			if (kind !== 'factories') {
+				await expect(page.locator('a.part-row').first()).toBeVisible();
+				await expect(page.getByText('No screenshot yet')).toHaveCount(0);
+			}
 			await capture(kind);
 			await item.click();
 			await expect(
 				page.getByRole('region', { name: 'Source code' }).locator('a').first()
 			).toHaveAttribute('href', /^https:\/\/github.com\/dafuga\/harness\/blob\/[a-f0-9]{40}\//);
-			if (kind !== 'factories')
-				await expect(page.getByText('No picture yet', { exact: true })).toBeVisible();
+			if (kind !== 'factories') {
+				const thumb = page.locator('.ex-gallery-shot img').first();
+				await thumb.scrollIntoViewIfNeeded();
+				await thumb.evaluate((img: HTMLImageElement) => img.decode());
+				await expect(page.locator('.ex-gallery-caption').first()).toHaveText(
+					/Recorded \d{4}-\d{2}-\d{2}/
+				);
+			}
 			if (kind === 'components' && width > 760) {
 				const types = page.locator('td[data-label="Type"]');
 				expect(await types.count()).toBeGreaterThan(0);
@@ -107,6 +129,15 @@ for (const width of [390, 768, 1440]) {
 				)
 			);
 			await capture(kind + '-detail');
+			const code = page.getByRole('region', { name: 'Source code' }).locator('code').first();
+			await expect(code).toBeVisible();
+			expect((await code.textContent())!.length).toBeGreaterThan(24);
+			await code.evaluate((el) => el.closest('details')!.scrollIntoView({ block: 'start' }));
+			await capture(kind + '-code');
+			await page.evaluate(() => window.scrollTo(0, 0));
 		}
+		await page.goto('/preview/projects/harness/parts/components/hub.component.login-panel');
+		await expect(page.getByText('No picture yet', { exact: true })).toBeVisible();
+		await capture('missing');
 	});
 }

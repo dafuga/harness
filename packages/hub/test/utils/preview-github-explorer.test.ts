@@ -99,3 +99,42 @@ it('checks the session account again after unlinking, even with a warm cache', a
 	expect((await request()).status).toBe(403);
 	expect(linked.mock.calls).toEqual([['other-linked-user'], ['other-linked-user']]);
 });
+
+import { picturePath, verifiedPng } from '../../src/lib/preview/github-explorer/publicPictures';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+it('only maps reviewed public pictures to their registered parts', () => {
+	expect(picturePath('components', 'hub.component.account-menu')).toMatch(
+		/after--hub-menu--phone\.png$/
+	);
+	expect(picturePath('pages', 'hub.page.root')).toMatch(/after--home--laptop\.png$/);
+	expect(picturePath('components', 'constructor')).toBe('');
+	expect(picturePath('components', 'unmapped')).toBe('');
+});
+it('checks the exact public LFS object, never substituting another capture', () => {
+	const root = mkdtempSync(join(tmpdir(), 'preview-picture-'));
+	try {
+		const png = Buffer.from('89504e470d0a1a0a01', 'hex');
+		const hash = createHash('sha256').update(png).digest('hex');
+		const pointer = Buffer.from(
+			'version https://git-lfs.github.com/spec/v1\noid sha256:' +
+				hash +
+				'\nsize ' +
+				png.length +
+				'\n'
+		);
+		expect(verifiedPng(pointer, root)).toBeUndefined();
+		const dir = join(root, hash.slice(0, 2), hash.slice(2, 4));
+		mkdirSync(dir, { recursive: true });
+		writeFileSync(join(dir, hash), png);
+		expect(verifiedPng(pointer, root)).toEqual(png);
+		writeFileSync(join(dir, hash), Buffer.from('89504e470d0a1a0a02', 'hex'));
+		expect(() => verifiedPng(pointer, root)).toThrow('hash mismatch');
+		expect(() => verifiedPng(Buffer.from('wrong format'), root)).toThrow('Invalid public PNG');
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});

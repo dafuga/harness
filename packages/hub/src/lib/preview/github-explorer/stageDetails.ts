@@ -1,3 +1,4 @@
+import { rowEdits } from './stageRows';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -18,10 +19,16 @@ export function stageDetails(root: string) {
 	}
 	const built = 'packages/reports/src/built/';
 	const revision = `<details data-revision style="overflow-wrap:anywhere"><summary title={project.collaborationCommit} style="cursor:pointer">{project.collaborationCommit.slice(0,8)}</summary>{project.collaborationCommit}</details>`;
+	const freshness: [string, string] = [
+		'</dl>',
+		'</dl>{#if project.updated}<p data-refresh>Updated {project.updated} · Refreshes with the next preview build from GitHub main.</p>{/if}'
+	];
 	update(built + 'components/ProjectCard.svelte', [
+		freshness,
 		['<span class="meta-commit">{project.collaborationCommit}</span>', revision]
 	]);
 	update(built + 'pages/HubProjectDetailPage.svelte', [
+		freshness,
 		[
 			"{project.collaborationCommit || 'No commit yet'}",
 			'{#if project.collaborationCommit}' + revision + '{:else}No commit yet{/if}'
@@ -48,8 +55,11 @@ export function stageDetails(root: string) {
 	update('src/pages/ProjectFactoryDetail.svelte', [
 		[
 			/(<img src=\{part.preview.thumbUrl\}[^\n]+\s*<\/div>\s*)\{\/if\}/,
-			'$1{:else}<p class="card full">No picture yet</p>{/if}'
+			'$1{#if part.preview.caption}<p>{part.preview.caption}</p>{/if}{:else}<p class="card full">No picture yet</p>{/if}'
 		]
 	]);
+	for (const page of ['ProjectPages', 'ProjectComponents', 'ProjectParts']) {
+		update('src/pages/' + page + '.svelte', rowEdits(page === 'ProjectParts'));
+	}
 	return files;
 }
