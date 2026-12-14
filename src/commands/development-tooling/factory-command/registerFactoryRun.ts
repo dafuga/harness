@@ -76,7 +76,7 @@ export function registerFactoryRun(build: Command): void {
 		.option('--out <dir>', 'Output folder for run-receipt.json and written files.')
 		.option('--build-host <host>', 'Run a Hydrogen build on a remote build host via tracker host-work ssh.')
 		.option('--prepare-host <host>', 'Prepare or update ~/.cache/harness-remote-builds/repo on a remote build host.')
-		.option('--commit <full-hash>', 'Explicit full 40/64-char commit hash for --build-host or --prepare-host (default: released ref slot-fix/combined-4).')
+		.option('--commit <full-hash>', 'Explicit full 40/64-char commit hash for --build-host or --prepare-host (default: released ref slot-fix/combined-5).')
 		.option('--dry-run', 'With --prepare-host: list what would be written without touching the remote host.')
 		.option('--probe', 'Read-only check of --build-host under one lease (status only, no account data).')
 		.option('--smoke', 'With --build-host: verify remote CLI, commit, tester host, staged files, and tracker item with 0 model calls.')
@@ -210,7 +210,7 @@ export function registerFactoryRun(build: Command): void {
 		.command('remote-checks')
 		.description('Run release checks (tsc, sweep, preflight) on a remote build host under tracker host-work lease.')
 		.requiredOption('--build-host <host>', 'Remote build host (e.g. harbor-mbp-2).')
-		.option('--commit <full-hash>', 'Expected full commit hash (default: released ref slot-fix/combined-4).')
+		.option('--commit <full-hash>', 'Expected full commit hash (default: released ref slot-fix/combined-5).')
 		.option('--checks <list>', 'Comma-separated checks: tsc,sweep,preflight (default: all).')
 		.option('--json', 'Print check report as JSON.')
 		.action(async (options: { buildHost: string; commit?: string; checks?: string; json?: boolean }) => {
