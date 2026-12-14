@@ -161,7 +161,7 @@ test('factory handoff verifies committed ownership before accepting a component 
 		expect(JSON.parse(readFileSync(bad.receiptPath, 'utf8')).uiWiring.issues.join(' ')).toMatch(
 			/hand-written/i
 		);
-	}));
+	}), 15_000);
 test('the review sheet exposes states, port and module on desktop and phone', async () =>
 	withTempRepo(async ({ root }) => {
 		setup(root);

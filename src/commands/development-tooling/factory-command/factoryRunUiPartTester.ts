@@ -19,6 +19,7 @@ import {
 } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
 import { addReusedPlanModules } from './factoryRunUiReusedModules';
+import { companionFileIssues, companionOwnerSveltePath, cssToModuleJs } from './uiComponentCompanions';
 import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
 import { runUiPartOverTransport, uiPartTransportInputFromBag, type BoundUiPartTesterDeps } from './factoryRunUiPartLocalRunner';
 import { redactUiPartTransportText } from './factoryRunUiPartTransportExecute';
@@ -133,7 +134,7 @@ function candidate(req: Record<string, unknown>) {
 }
 
 function checkPath(root: string, path: string) {
-	const source = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+	const source = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*(?:\.(?:svelte|types\.ts)|(?:\.[a-z0-9-]+)?\.css)$/i;
 	requireProof(source.test(path), 'bundle', `file="${path}": invalid Svelte source path`);
 	let current = root;
 	for (const segment of path.split('/')) {
@@ -168,14 +169,30 @@ function compilePart(path: string, content: string) {
 }
 
 function components(root: string, input: ReturnType<typeof candidate>) {
+	const sveltePaths = new Set(input.prepared.map((r) => r.path));
 	const paths = new Set(input.prepared.map((r) => r.path));
+	const seenCompanions = new Set<string>();
 	const modules = new Map<string, string>();
 	for (const { path, content } of input.files) {
-		requireProof(
-			paths.delete(path),
-			'bundle',
-			`file="${path}": unexpected or duplicate file not in prepared-targets`
-		);
+		if (!paths.delete(path)) {
+			const owner = companionOwnerSveltePath(path, sveltePaths);
+			requireProof(
+				owner && !seenCompanions.has(path),
+				'bundle',
+				`file="${path}": unexpected or duplicate file not in prepared-targets`
+			);
+			seenCompanions.add(path);
+			const compIssues = companionFileIssues(path, content);
+			requireProof(compIssues.length === 0, 'bundle', compIssues[0] ?? `file="${path}": invalid companion file`);
+			checkPath(root, path);
+			if (path.endsWith('.css')) {
+				modules.set('/' + path, cssToModuleJs(content));
+			} else if (path.endsWith('.types.ts')) {
+				modules.set('/' + path, 'export {};\n');
+				modules.set('/' + path.slice(0, -3), 'export {};\n');
+			}
+			continue;
+		}
 		checkPath(root, path);
 		const result = compilePart(path, content);
 		const found = markers(result.ast.fragment);

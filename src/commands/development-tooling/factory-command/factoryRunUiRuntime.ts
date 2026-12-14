@@ -25,6 +25,18 @@ export const UI_RUNTIME_PACKAGES = [
 ] as const;
 const names = UI_RUNTIME_PACKAGES;
 
+export const APP_STATE_STUB_PATH = '/__harness_app_state.js';
+export const APP_STATE_STUB_JS = [
+	'export const page = {',
+	'  get url() {',
+	'    const p = globalThis.__harnessAppStatePathname;',
+	'    if (typeof p !== "string") throw new Error("SvelteKit $app/state unavailable outside request");',
+	'    return new URL(p, "https://candidate.invalid");',
+	'  }',
+	'};',
+	''
+].join('\n');
+
 type RuntimeBundle = { files: Map<string, string>; imports: string };
 
 const sha256 = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -191,7 +203,10 @@ export async function uiRuntime(run: string, modules: Map<string, string>) {
 	if (current?.run !== run) current = { run, bytes: bundle() };
 	const { files, imports } = await current.bytes;
 	for (const [path, body] of files) modules.set(path, body);
-	return imports;
+	modules.set(APP_STATE_STUB_PATH, APP_STATE_STUB_JS);
+	const parsed = JSON.parse(imports) as { imports: Record<string, string> };
+	parsed.imports['$app/state'] = APP_STATE_STUB_PATH;
+	return JSON.stringify(parsed);
 }
 
 export function forgetUiRuntime(run: string | undefined) {

@@ -4,6 +4,7 @@ import type { AST } from 'svelte/compiler';
 import { z } from 'zod';
 import { readUiTargetApis } from './factoryRunUiTargetApis';
 import { assertUiTargetFields } from './factoryRunUiTargetFields';
+import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
 
 function coded(code: string, message: string): Error {
 	return Object.assign(new Error(`${code}: ${message}`), { code });
@@ -15,7 +16,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const componentPath = z
 	.string()
-	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w+()[\]-]+\/)*[\w+.-]+\.svelte$/);
+	.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w+()[\]-]+\/)*[\w+.-]+\.(?:svelte|css|types\.ts)$/);
 
 const preparedRow = z.object({
 	part: z.string().min(1),
@@ -102,11 +103,18 @@ async function inspectUiBundle(paths: Map<string, string>, source: string): Prom
 		const msg = error instanceof Error ? error.message : String(error);
 		return [`Invalid ui-part-code JSON bundle: ${msg}`];
 	}
+	const allExpectedSvelte = new Set(paths.values());
 	const expectedFiles = new Set(paths.values());
+	const seenCompanions = new Set<string>();
 	const seenCounts = new Map<string, number>();
 	const { compile } = await import('svelte/compiler');
 	for (const { path, content } of files) {
 		if (!expectedFiles.delete(path)) {
+			if (companionOwnerSveltePath(path, allExpectedSvelte) && !seenCompanions.has(path)) {
+				seenCompanions.add(path);
+				issues.push(...companionFileIssues(path, content));
+				continue;
+			}
 			issues.push(`${path}: Unexpected file in ui-part-code (not listed in prepared-targets)`);
 			continue;
 		}

@@ -427,9 +427,10 @@ test('shell prompt and strict validator keep the nested slot, exact routes and a
 			shellExample.replace(',children,pathname}', ',pathname}'),
 			shellExample.replace(',children,pathname}', ',children}'),
 			shellExample.replace(/ aria-current=\{[^}]*\}/g, ''),
+			// Shell allows `import { page } from '$app/state'` for routeFallbackFromAppState, but still refuses navigation/runtime imports like $app/navigation.
 			shellExample.replace(
 				"import type { HubPagesShellProps } from './HubPagesShell.types';",
-				"import { page } from '$app/state';"
+				"import { goto } from '$app/navigation';"
 			),
 			shellExample.replace(
 				"import type { HubPagesShellProps } from './HubPagesShell.types';",

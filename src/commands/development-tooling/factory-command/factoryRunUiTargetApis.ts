@@ -5,13 +5,14 @@ import ts from 'typescript';
 import { reminderFacts, sameReminderApi } from './factoryUiReminderApi';
 import { reviewedProps } from './factoryUiReviewedProps';
 import { uiInstance, uiProps } from './factoryUiProps';
+import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
 
 const target = z.object({
 	part: z.string().min(1),
 	path: z
 		.string()
 		.max(512)
-		.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/),
+		.regex(/^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*(?:\.(?:svelte|types\.ts)|(?:\.[a-z0-9-]+)?\.css)$/i),
 	target: z.string(),
 	componentName: z.string(),
 	planSha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -269,14 +270,37 @@ export function assertUiTargetApis(
 ) {
 	try {
 		const paths = targets(prepared);
+		const sveltePaths = new Set(paths.keys());
 		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid('missing planCommit or ui-part-code');
 		const candidate = new Map<string, string>();
+		const bundleTypes = new Map<string, ts.SourceFile>();
 		for (const file of files.parse(JSON.parse(code)).files) {
-			if (!paths.delete(file.path)) invalid(`unexpected file in ui-part-code: ${file.path}`);
+			if (!paths.delete(file.path)) {
+				if (companionOwnerSveltePath(file.path, sveltePaths) && !candidate.has(file.path)) {
+					const compIssues = companionFileIssues(file.path, file.content);
+					if (compIssues.length) invalid(compIssues[0]);
+					candidate.set(file.path, file.content);
+					if (file.path.endsWith('.types.ts')) {
+						bundleTypes.set(
+							file.path,
+							ts.createSourceFile(file.path, file.content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+						);
+					}
+					continue;
+				}
+				invalid(`unexpected file in ui-part-code: ${file.path}`);
+			}
 			candidate.set(file.path, file.content);
 		}
 		if (paths.size) invalid(`missing target file(s) in ui-part-code: ${[...paths.keys()].join(', ')}`);
-		const { facts, resolve } = readFacts(root, planCommit, prepared);
+		const { facts, resolve: gitResolve } = readFacts(root, planCommit, prepared);
+		const resolve = (specifier: string, fromPath: string) => {
+			if (bundleTypes.size > 0 && (specifier.startsWith('./') || specifier.startsWith('../'))) {
+				const resolvedPath = siblingPath(specifier, fromPath);
+				if (resolvedPath && bundleTypes.has(resolvedPath)) return bundleTypes.get(resolvedPath);
+			}
+			return gitResolve(specifier, fromPath);
+		};
 		for (const target of facts) {
 			const source = candidate.get(target.path);
 			if (!source) invalid(`missing source for ${target.path}`);

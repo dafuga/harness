@@ -144,7 +144,8 @@ function mountData(
 	source: string,
 	selected: unknown,
 	resolvedFields?: ReturnType<typeof uiProps>,
-	stateLabel = 'default'
+	stateLabel = 'default',
+	skipShellPathnameDefault = false
 ) {
 	assertNoForbiddenKeys(selected);
 	const parsed = z.record(z.string(), z.json()).safeParse(selected);
@@ -179,7 +180,12 @@ function mountData(
 		props.children = 'Child content';
 		snippets.push('children');
 	}
-	if (target.endsWith('Shell.svelte') && fields.some((f) => f.name === 'pathname') && !Object.hasOwn(props, 'pathname')) {
+	if (
+		!skipShellPathnameDefault &&
+		target.endsWith('Shell.svelte') &&
+		fields.some((f) => f.name === 'pathname') &&
+		!Object.hasOwn(props, 'pathname')
+	) {
 		props.pathname = '/home';
 	}
 	return { props: sanitizeSamplePersonNames(props), snippets };
@@ -253,7 +259,15 @@ export async function uiPartMount(
 	}
 	const selected: unknown = uiVisualFixtureProps(request);
 	const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
-	const { props, snippets } = mountData(target, source, selected, resolvedFields, state);
+	const appStatePathname =
+		typeof request.appStatePathname === 'string'
+			? request.appStatePathname
+			: isPlainObject(request.visualFixture) && typeof request.visualFixture.appStatePathname === 'string'
+				? request.visualFixture.appStatePathname
+				: undefined;
+	const skipShellPathnameDefault =
+		appStatePathname !== undefined || state === 'routeFallbackFromAppState';
+	const { props, snippets } = mountData(target, source, selected, resolvedFields, state, skipShellPathnameDefault);
 	const fields = resolveMountFields(target, source, resolvedFields);
 	const reach = extractStateReach(request);
 	const normalizedReach = reach ? normalizeStateReach(reach) : undefined;
@@ -267,8 +281,13 @@ export async function uiPartMount(
 			}
 		}
 	}
+	const appStateSetup =
+		appStatePathname !== undefined
+			? `globalThis.__harnessAppStatePathname=${JSON.stringify(appStatePathname)};`
+			: 'delete globalThis.__harnessAppStatePathname;';
 	const reachActionsSpec = normalizedReach ? normalizedReach.actions : null;
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
+ ${appStateSetup}
  window.__harnessActionCalls=0;
  window.__harnessActionLog=[];
  window.__harnessUnstubbedActionCalls=[];

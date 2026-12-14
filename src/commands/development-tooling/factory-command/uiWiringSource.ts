@@ -36,6 +36,14 @@ import {
 	validateInteractiveStatements,
 	type InteractiveScriptInfo
 } from './uiInteractiveScriptRules';
+import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
+import {
+	matchCompanionCssImport,
+	matchShellAppStateImport,
+	parseShellDerivedBy,
+	parseShellNavItemsConst,
+	parseShellRoutePathnameHelper
+} from './uiWiringShellScript';
 
 const wave = z.strictObject({
 	files: z
@@ -295,6 +303,10 @@ function declared(
 	const props = new Set<string>();
 	const defaulted = new Set<string>();
 	const localStates = new Set<string>();
+	const shellNavConsts = new Map<string, { hrefs: string[]; hasSafeSvgIcons: boolean }>();
+	const shellHelpers = new Set<string>();
+	const shellDerivedNames = new Set<string>();
+	let shellPathnameUsed = false;
 	const interactiveInfo: InteractiveScriptInfo = {
 		localStates,
 		derivedNames: new Set<string>(),
@@ -307,6 +319,8 @@ function declared(
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
+			if (shell && matchShellAppStateImport(s)) continue;
+			if (matchCompanionCssImport(s, path)) continue;
 			const fmtNames = matchFormatTimeImport(s);
 			if (fmtNames) {
 				for (const fn of fmtNames) formatHelpers.add(fn);
@@ -332,6 +346,22 @@ function declared(
 				localStates.add(stateName);
 				continue;
 			}
+			const navConst = parseShellNavItemsConst(s);
+			if (navConst) {
+				shellNavConsts.set(navConst.name, { hrefs: navConst.hrefs, hasSafeSvgIcons: navConst.hasSafeSvgIcons });
+				continue;
+			}
+			const helperName = parseShellRoutePathnameHelper(s);
+			if (helperName) {
+				shellHelpers.add(helperName);
+				continue;
+			}
+			const derivedRes = parseShellDerivedBy(s, shellHelpers);
+			if (derivedRes) {
+				shellDerivedNames.add(derivedRes.name);
+				if (derivedRes.readsPathname) shellPathnameUsed = true;
+				continue;
+			}
 		} else if (allowPlannedLocalState) {
 			if (parseInteractiveScriptStatement(file!, s, interactiveInfo, onErr)) {
 				interactiveStmts.push(s);
@@ -353,7 +383,18 @@ function declared(
 		]);
 		validateInteractiveStatements(file, interactiveStmts, allowedCallees, onErr);
 	}
-	return { props, imported, defaulted, localStates, formatHelpers, interactiveInfo };
+	return {
+		props,
+		imported,
+		defaulted,
+		localStates,
+		formatHelpers,
+		interactiveInfo,
+		shellNavConsts,
+		shellHelpers,
+		shellDerivedNames,
+		shellPathnameUsed
+	};
 }
 function literal(attr: AST.Attribute | undefined) {
 	const val = attr?.value;
@@ -796,7 +837,8 @@ function controls(
 		statePropOrigin,
 		parentPassedProps,
 		parentPassedHrefs,
-		allPlanRouteHrefs
+		allPlanRouteHrefs,
+		shellNavHrefs
 	}: {
 		routes: Map<string, string[]>;
 		plannedRouteHrefs: ReadonlySet<string>;
@@ -814,6 +856,7 @@ function controls(
 		parentPassedProps?: ReadonlySet<string>;
 		parentPassedHrefs?: ReadonlySet<string>;
 		allPlanRouteHrefs?: ReadonlySet<string>;
+		shellNavHrefs?: readonly string[];
 	}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
@@ -822,6 +865,16 @@ function controls(
 	const action = literal(attr('data-action'));
 	const hrefAttr = attr('href');
 	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
+		if (shell && shellNavHrefs?.length) {
+			for (const h of shellNavHrefs) {
+				if (!isSafePlainRoute(h, plannedRouteHrefs))
+					issues.push('Unsafe plain route on a: ' + h);
+				else if (routes.get(h)?.length) mark(seen, routes.get(h)!.shift()!, issues);
+				else if (!plannedRouteHrefs.has(h))
+					issues.push('Unplanned plain route on a: ' + h);
+			}
+			return;
+		}
 		const href = taskLink ? '/tasks/:id' : (dynamicRoute ?? literal(hrefAttr));
 		const hrefPropRef = !href ? reference(hrefAttr) : '';
 		const isParentPassedSafeHref =
@@ -1016,27 +1069,30 @@ function designClasses(plan: z.infer<typeof wiring>): string[] {
 function checkDesignStyling(
 	source: string,
 	doc: ReturnType<typeof parse>,
-	context: { path: string; plan: z.infer<typeof wiring> },
+	context: { path: string; plan: z.infer<typeof wiring>; companionCss?: string },
 	issues: string[]
 ) {
 	if (!context.plan.design?.length) return;
 	const base = (context.path.split('/').pop() ?? context.path).replace(/\.svelte$/, '');
 	const isPrimary = base === context.plan.target || context.path.includes('/pages/') || isShellPath(context.path);
 	if (!isPrimary) return;
-	if (!doc.css || !doc.css.content.styles.trim()) {
+	const combinedCss = [doc.css?.content.styles ?? '', context.companionCss ?? '']
+		.filter((s) => s.trim().length > 0)
+		.join('\n');
+	if (!combinedCss.trim()) {
 		issues.push('Unstyled component: missing <style> block from approved design; copy the approved design CSS into <style> with responsive @media queries');
 	} else {
 		const isShell = isShellPath(context.path);
 		const isSharedComponent = !isShell && !context.path.includes('/pages/');
 		checkComponentStaticCss(
-			doc.css.content.styles,
+			combinedCss,
 			doc,
 			{ isComponentKind: context.plan.kind === 'component', isSharedComponent, isShell },
 			issues
 		);
 		const isPageComponent = !isShell && context.path.includes('/pages/');
 		if (isPageComponent) {
-			checkPageRootStaticCss(doc.css.content.styles, source, issues);
+			checkPageRootStaticCss(combinedCss, source, issues);
 		}
 	}
 	const classes = designClasses(context.plan);
@@ -1271,13 +1327,25 @@ function sourceBindings(
 		catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>;
 		parentPassedProps?: ReadonlySet<string>;
 		parentPassedHrefs?: ReadonlySet<string>;
+		companionCss?: string;
 	}
 ) {
 	const shell = isShellPath(context.path);
 	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const { props, imported, defaulted, localStates, formatHelpers, interactiveInfo } = declared(
+	const {
+		props,
+		imported,
+		defaulted,
+		localStates,
+		formatHelpers,
+		interactiveInfo,
+		shellNavConsts,
+		shellHelpers,
+		shellDerivedNames,
+		shellPathnameUsed
+	} = declared(
 		source,
 		context.path,
 		context.plan.target,
@@ -1293,7 +1361,10 @@ function sourceBindings(
 		...interactiveInfo.derivedNames,
 		...interactiveInfo.localHandlers.keys(),
 		...interactiveInfo.bindRefs,
-		...formatHelpers
+		...formatHelpers,
+		...shellNavConsts.keys(),
+		...shellHelpers,
+		...shellDerivedNames
 	]);
 	checkTemplateScope(doc.fragment, scopeIds, issues);
 	checkStaticDataLiterals(doc.fragment, issues);
@@ -1387,7 +1458,82 @@ function sourceBindings(
 	let rawH1Count = 0;
 	let pageHeadingCount = 0;
 	let pageHeadingEmptyTitle = false;
-	let pathnameUsed = false;
+	let pathnameUsed = shellPathnameUsed;
+	const safeHtmlTags = new Set<object>();
+	const shellNavAnchors = new Map<object, readonly string[]>();
+	if (shell && shellNavConsts.size > 0) {
+		const collectShellNavLoop = (node: unknown, activeNav?: { alias: string; hrefs: string[]; hasSafeSvgIcons: boolean }): void => {
+			if (!node || typeof node !== 'object') return;
+			if (Array.isArray(node)) {
+				for (const item of node) collectShellNavLoop(item, activeNav);
+				return;
+			}
+			const n = node as Record<string, unknown>;
+			if (n.type === 'EachBlock') {
+				const expr = n.expression as Record<string, unknown> | undefined;
+				let navName = '';
+				if (expr?.type === 'Identifier' && typeof expr.name === 'string') {
+					navName = expr.name;
+				} else if (
+					expr?.type === 'CallExpression' &&
+					(expr.callee as Record<string, unknown> | undefined)?.type === 'MemberExpression' &&
+					((expr.callee as Record<string, unknown>).object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+					((expr.callee as Record<string, unknown>).property as Record<string, unknown> | undefined)?.name === 'slice' &&
+					Array.isArray(expr.arguments) &&
+					expr.arguments.every((a: Record<string, unknown>) => a?.type === 'Literal' && typeof a.value === 'number')
+				) {
+					navName = String(((expr.callee as Record<string, unknown>).object as Record<string, unknown>).name ?? '');
+					if (shellNavConsts.has(navName)) safeCalls.add(expr);
+				}
+				const navEntry = shellNavConsts.get(navName);
+				const alias =
+					(n.context as Record<string, unknown> | undefined)?.type === 'Identifier'
+						? String((n.context as Record<string, unknown>).name)
+						: '';
+				if (navEntry && alias) {
+					collectShellNavLoop(n.body, { alias, ...navEntry });
+					return;
+				}
+			}
+			if (activeNav && n.type === 'RegularElement' && n.name === 'a' && Array.isArray(n.attributes)) {
+				const hrefAttr = (n.attributes as Array<Record<string, unknown>>).find(
+					(a) => a.type === 'Attribute' && a.name === 'href'
+				);
+				const val = (
+					hrefAttr ? (Array.isArray(hrefAttr.value) ? hrefAttr.value[0] : hrefAttr.value) : undefined
+				) as Record<string, unknown> | undefined;
+				const ex = val?.type === 'ExpressionTag' ? (val.expression as Record<string, unknown>) : undefined;
+				if (
+					ex?.type === 'MemberExpression' &&
+					(ex.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+					(ex.object as Record<string, unknown>).name === activeNav.alias &&
+					(ex.property as Record<string, unknown> | undefined)?.name === 'href'
+				) {
+					shellNavAnchors.set(n, activeNav.hrefs);
+				}
+			}
+			if (activeNav?.hasSafeSvgIcons && n.type === 'RegularElement' && n.name === 'svg') {
+				const frag = n.fragment as { nodes?: Array<Record<string, unknown>> } | undefined;
+				for (const ch of frag?.nodes ?? []) {
+					if (ch?.type === 'HtmlTag') {
+						const ex = ch.expression as Record<string, unknown> | undefined;
+						if (
+							ex?.type === 'MemberExpression' &&
+							(ex.object as Record<string, unknown> | undefined)?.type === 'Identifier' &&
+							(ex.object as Record<string, unknown>).name === activeNav.alias &&
+							(ex.property as Record<string, unknown> | undefined)?.name === 'icon'
+						) {
+							safeHtmlTags.add(ch);
+						}
+					}
+				}
+			}
+			for (const [k, v] of Object.entries(n)) {
+				if (!['loc', 'metadata', 'parent'].includes(k)) collectShellNavLoop(v, activeNav);
+			}
+		};
+		collectShellNavLoop(doc.fragment);
+	}
 	const elementEachAliases = collectEachAliases(doc.fragment, expectedFields);
 	walk(doc.fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) {
@@ -1469,7 +1615,8 @@ function sourceBindings(
 				parentPassedHrefs: context.parentPassedHrefs,
 				allPlanRouteHrefs: new Set(
 					context.plan.bindings.filter((b) => b.kind === 'route').map((b) => b.route ?? b.step)
-				)
+				),
+				shellNavHrefs: shellNavAnchors.get(n)
 			});
 		}
 		if (
@@ -1478,6 +1625,7 @@ function sourceBindings(
 			!(n.type === 'AssignmentExpression' && safeAssignments.has(n)) &&
 			!(n.type === 'NewExpression' && safeNews.has(n)) &&
 			!(n.type === 'BindDirective' && safeBinds.has(n)) &&
+			!(n.type === 'HtmlTag' && safeHtmlTags.has(n)) &&
 			[
 				'OnDirective',
 				'SpreadAttribute',
@@ -1626,7 +1774,23 @@ export function verifyUi(
 			// Individual file parse errors are reported below.
 		}
 	}
-	for (const { path, content } of files) {
+	const plannedSveltePaths = new Set(paths);
+	const companionCssByOwner = new Map<string, string[]>();
+	const svelteFiles: typeof files = [];
+	for (const file of files) {
+		const owner = companionOwnerSveltePath(file.path, plannedSveltePaths);
+		if (owner) {
+			if (seen.has(file.path)) issues.push('Duplicate component ' + file.path);
+			seen.add(file.path);
+			issues.push(...companionFileIssues(file.path, file.content));
+			if (file.path.endsWith('.css')) {
+				companionCssByOwner.set(owner, [...(companionCssByOwner.get(owner) ?? []), file.content]);
+			}
+			continue;
+		}
+		svelteFiles.push(file);
+	}
+	for (const { path, content } of svelteFiles) {
 		if (reusedPaths?.has(path)) {
 			issues.push(`${path} — Reused catalog component is read-only at plan commit and must not be rewritten in a page build`);
 			continue;
@@ -1659,7 +1823,8 @@ export function verifyUi(
 						pinnedProps: pinnedCatalogProps?.get(path),
 						catalogPinnedProps: pinnedCatalogProps,
 						parentPassedProps: parentPassedByChild.get(path),
-						parentPassedHrefs: parentHasDynamicHrefByChild.has(path) ? undefined : parentPassedHrefsByChild.get(path)
+						parentPassedHrefs: parentHasDynamicHrefByChild.has(path) ? undefined : parentPassedHrefsByChild.get(path),
+						companionCss: companionCssByOwner.get(path)?.join('\n')
 					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 			issues.push(...checkDlBaseStyleOverride(path, content));
