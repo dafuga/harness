@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Browser } from '@playwright/test';
+import sharp from 'sharp';
 import { collectPartPreviews } from '../packages/hub/scripts/collect-part-previews';
-import { syntheticPng } from './support/syntheticPng';
 import { withTempDir } from './support/temporary';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import {
@@ -316,7 +316,11 @@ test('collectPartPreviews emits content-hashed thumb+full WebP assets and manife
 		mkdirSync(join(passRun, 'proof-artifacts', 'HubTasksPage', 'populated'), { recursive: true });
 		mkdirSync(join(passRun, 'proof-artifacts', 'TasksFactory', 'populated'), { recursive: true });
 		writeFileSync(join(passRun, 'run-receipt.json'), JSON.stringify({ status: 'passed' }));
-		const png = syntheticPng(1440, 900);
+		const png = await sharp({
+			create: { width: 640, height: 400, channels: 3, background: { r: 242, g: 239, b: 227 } }
+		})
+			.png()
+			.toBuffer();
 		writeFileSync(join(passRun, 'proof-artifacts', 'HubTasksPage', 'populated', 'desktop.png'), png);
 		writeFileSync(join(passRun, 'proof-artifacts', 'TasksFactory', 'populated', 'desktop.png'), png);
 
