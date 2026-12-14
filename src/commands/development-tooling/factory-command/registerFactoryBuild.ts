@@ -67,6 +67,8 @@ function configureFactoryBuild(command: Command): void {
 			'Generate typed owner-scoped GET route, D1 module, migration and client after a read operation build.'
 		)
 		.option('--resume', 'Reuse already-built steps in --out that pass every judge row right now.')
+		.option('--from <step>', 'Step id to reopen from when used with --resume.')
+		.option('--findings-file <path>', 'Coordinator review findings file injected verbatim into the first repair round when resuming.')
 		.option('--json', 'Print the complete build receipt as JSON.')
 		.action(
 			async (

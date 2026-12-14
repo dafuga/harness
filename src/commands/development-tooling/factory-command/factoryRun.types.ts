@@ -107,6 +107,10 @@ export interface FactoryRunOptions {
 	mock?: boolean;
 	/** Resume from a step stopped only by a model/rate limit, reusing prior passed steps. */
 	resume?: boolean;
+	/** Explicit step id to reopen from when resuming (e.g. test-part-and-eye-review). */
+	resumeFrom?: string;
+	/** Path to coordinator review findings file injected verbatim into the first repair round. */
+	findingsFile?: string;
 	budgetUsd?: number;
 	/** Initial run inputs (goal, spec, from, trackerItem, ...). */
 	inputs?: Record<string, unknown>;
@@ -215,6 +219,7 @@ export interface FactoryRunReceipt {
 	resumed?: {
 		fromStep: string;
 		reason: string;
+		coordinatorReview?: string;
 		oldCommit?: string;
 		newCommit?: string;
 		verifiedHashes?: { planSha256?: string; planCommit?: string; codeSha256?: string };
@@ -265,7 +270,7 @@ export interface FactoryStepDepsContext extends Pick<
 
 export interface FactoryRunCliOptions extends Pick<
 	FactoryRunOptions,
-	'flow' | 'mock' | 'resume' | 'model' | 'maxModel'
+	'flow' | 'mock' | 'resume' | 'findingsFile' | 'model' | 'maxModel'
 > {
 	steps?: string;
 	plan?: string;

@@ -21,6 +21,14 @@ export function resumeOutputDir(baseDir: string, now = new Date()): string {
 const LIMIT_CODES = new Set(['E_MODEL_LIMIT', 'E_MUSE_RATE_LIMIT', 'E_RATE_LIMIT']);
 const LIMIT_TEXT_RE = /\b(?:E_MODEL_LIMIT|E_MUSE_RATE_LIMIT|E_RATE_LIMIT)\b/;
 const POST_LAND_RESUME_STEPS = new Set(['run-test-factory', 'finish-build']);
+const UI_BUILD_RESUME_STEPS = new Set([
+	'code-part',
+	'run-module-unit-tests',
+	'test-part-and-eye-review',
+	'land-wave',
+	'run-test-factory',
+	'finish-build'
+]);
 
 export interface FactoryResumeHashes {
 	planSha256?: string;
@@ -50,7 +58,7 @@ export function isLimitStepFailure(receipt: FactoryRunStepReceipt | undefined): 
 	return typeof receipt.error === 'string' && LIMIT_TEXT_RE.test(receipt.error);
 }
 
-/** True when a run may be resumed: either a model/rate limit or UIBuildFactory post-land step. */
+/** True when a run may be resumed: a model/rate limit or any UIBuildFactory build/test/land step. */
 export function isResumableStepFailure(
 	factoryName: string,
 	receipt: FactoryRunStepReceipt | undefined
@@ -59,14 +67,17 @@ export function isResumableStepFailure(
 	return Boolean(
 		factoryName === 'UIBuildFactory' &&
 			receipt?.status === 'failed' &&
-			POST_LAND_RESUME_STEPS.has(receipt.stepId)
+			UI_BUILD_RESUME_STEPS.has(receipt.stepId)
 	);
 }
 
 function limitCodeOf(receipt: FactoryRunStepReceipt): string {
 	if (receipt.errorCode && LIMIT_CODES.has(receipt.errorCode)) return receipt.errorCode;
 	const match = typeof receipt.error === 'string' ? LIMIT_TEXT_RE.exec(receipt.error) : null;
-	return match?.[0] ?? (POST_LAND_RESUME_STEPS.has(receipt.stepId) ? 'POST_LAND_RESUME' : 'E_MODEL_LIMIT');
+	if (match?.[0]) return match[0];
+	if (POST_LAND_RESUME_STEPS.has(receipt.stepId)) return 'POST_LAND_RESUME';
+	if (UI_BUILD_RESUME_STEPS.has(receipt.stepId)) return 'UI_BUILD_RESUME';
+	return 'E_MODEL_LIMIT';
 }
 
 function extractHashes(bag: FactoryJsonRecord): FactoryResumeHashes {
@@ -242,7 +253,8 @@ function reconstructPostLandFromReceipt(
 	name: string,
 	flow: string,
 	flowSteps: readonly string[],
-	expectedInputs?: Record<string, unknown>
+	expectedInputs?: Record<string, unknown>,
+	resumeFrom?: string
 ): FactoryLimitResumeState | undefined {
 	if (name !== 'UIBuildFactory') return undefined;
 	const receiptFile = join(outDir, 'run-receipt.json');
@@ -253,8 +265,14 @@ function reconstructPostLandFromReceipt(
 	} catch {
 		return undefined;
 	}
-	const stoppedAt = receipt.stoppedAt;
-	if (receipt.name !== name || receipt.flow !== flow || !stoppedAt || !POST_LAND_RESUME_STEPS.has(stoppedAt))
+	const explicitTarget = resumeFrom && flowSteps.includes(resumeFrom) ? resumeFrom : undefined;
+	const stoppedAt = explicitTarget ?? receipt.stoppedAt;
+	if (
+		receipt.name !== name ||
+		receipt.flow !== flow ||
+		!stoppedAt ||
+		(!explicitTarget && !POST_LAND_RESUME_STEPS.has(stoppedAt))
+	)
 		return undefined;
 	const steps = Array.isArray(receipt.steps) ? receipt.steps : [];
 	const latestByStep = new Map<string, FactoryRunStepReceipt>();
@@ -268,7 +286,14 @@ function reconstructPostLandFromReceipt(
 	const priorStepIds = flowSteps.slice(0, stopIdx);
 	for (const id of priorStepIds) {
 		const st = id === 'run-test-factory' ? latestByStep.get(id) : lastPassedByStep.get(id);
-		if (!st || st.status !== 'passed') return undefined;
+		if (!st || st.status !== 'passed') {
+			if (explicitTarget) {
+				throw new ExpectedCliError(
+					`Cannot resume ${name} from ${explicitTarget}: prior step ${id} has not passed (cannot skip forward).`
+				);
+			}
+			return undefined;
+		}
 	}
 	const actions = Array.isArray(receipt.actions) ? receipt.actions : [];
 	const validateReq = actions.find((a) => a.stepId === 'validate-build-request')?.request as Record<string, unknown> | undefined;
@@ -296,9 +321,10 @@ function reconstructPostLandFromReceipt(
 	}
 	const initialPlan = (prepReq?.plan ?? {}) as Record<string, unknown>;
 	const planCommit = typeof validateReq?.branch === 'string' ? validateReq.branch : typeof initialPlan.from === 'string' ? initialPlan.from : undefined;
-	if (!initialPlan.item || !lastLanded) return undefined;
-	const lastCode = lastLanded.code;
-	const landedPartNames = lastLanded.parts;
+	const chosen = lastLanded ?? (explicitTarget && pendingCode ? { code: pendingCode, parts: [], round: pendingRound } : undefined);
+	if (!initialPlan.item || !chosen) return undefined;
+	const lastCode = chosen.code;
+	const landedPartNames = chosen.parts;
 	const planSha256 =
 		typeof expectedInputs?.planSha256 === 'string' && expectedInputs.planSha256
 			? expectedInputs.planSha256
@@ -357,11 +383,51 @@ function reconstructPostLandFromReceipt(
 		flow,
 		stoppedAt,
 		errorCode: 'POST_LAND_RESUME',
-		resumeReason: `resumed from ${stoppedAt} via verified run-receipt.json using last landed source (round ${lastLanded.round}, codeSha256=${hashes.codeSha256?.slice(0, 12) ?? 'none'}; no old screenshots reused)`,
+		resumeReason: `resumed from ${stoppedAt} via verified run-receipt.json using last stored source (round ${chosen.round}, codeSha256=${hashes.codeSha256?.slice(0, 12) ?? 'none'}; no old screenshots reused)`,
 		...(oldCommit ? { oldCommit } : {}),
 		hashes,
 		receipts: priorStepIds.map((id) => lastPassedByStep.get(id)!),
 		bag
+	};
+}
+
+function applyResumeFromOverride(
+	name: string,
+	saved: FactoryLimitResumeState,
+	flowSteps: readonly string[],
+	resumeFrom?: string,
+	coordinatorFindings?: string
+): FactoryLimitResumeState {
+	if (!resumeFrom) {
+		if (!coordinatorFindings) return saved;
+		return {
+			...saved,
+			resumeReason: `${saved.resumeReason ?? `resumed from ${saved.stoppedAt}`} (coordinator review)`
+		};
+	}
+	const targetIdx = flowSteps.indexOf(resumeFrom);
+	if (targetIdx < 0) {
+		throw new ExpectedCliError(`Cannot resume ${name}: unknown --from step "${resumeFrom}" for flow ${saved.flow}.`);
+	}
+	const passedSteps = new Set(saved.receipts.filter((r) => r.status === 'passed').map((r) => r.stepId));
+	for (let i = 0; i < targetIdx; i += 1) {
+		const priorId = flowSteps[i];
+		if (!passedSteps.has(priorId)) {
+			throw new ExpectedCliError(
+				`Cannot resume ${name} from ${resumeFrom}: prior step ${priorId} has not passed (cannot skip forward).`
+			);
+		}
+	}
+	const keptReceipts = saved.receipts.filter((r) => {
+		const idx = flowSteps.indexOf(r.stepId);
+		return idx >= 0 && idx < targetIdx;
+	});
+	const suffix = coordinatorFindings ? ' with coordinator review' : '';
+	return {
+		...saved,
+		stoppedAt: resumeFrom,
+		resumeReason: `reopened at ${resumeFrom}${suffix} (codeSha256=${saved.hashes?.codeSha256?.slice(0, 12) ?? 'none'})`,
+		receipts: keptReceipts
 	};
 }
 
@@ -370,17 +436,25 @@ export function loadLimitResumeState(
 	name: string,
 	flow: string,
 	flowSteps: readonly string[],
-	expectedInputs?: Record<string, unknown>
+	expectedInputs?: Record<string, unknown>,
+	opts?: { resumeFrom?: string; coordinatorFindings?: string }
 ): FactoryLimitResumeState {
 	const file = join(outDir, RESUME_STATE_FILE);
 	if (!existsSync(file)) {
-		const reconstructed = reconstructPostLandFromReceipt(outDir, name, flow, flowSteps, expectedInputs);
+		const reconstructed = reconstructPostLandFromReceipt(
+			outDir,
+			name,
+			flow,
+			flowSteps,
+			expectedInputs,
+			opts?.resumeFrom
+		);
 		if (reconstructed) {
 			verifyResumeHashes(name, reconstructed, expectedInputs);
-			return reconstructed;
+			return applyResumeFromOverride(name, reconstructed, flowSteps, opts?.resumeFrom, opts?.coordinatorFindings);
 		}
 		throw new ExpectedCliError(
-			`Cannot resume ${name}: no checkpoint (${RESUME_STATE_FILE}) in ${outDir}. Only steps stopped by E_MODEL_LIMIT or UIBuildFactory post-land steps (run-test-factory, finish-build) are resumable.`
+			`Cannot resume ${name}: no checkpoint (${RESUME_STATE_FILE}) in ${outDir}. Only steps stopped by E_MODEL_LIMIT or UIBuildFactory build/test/land steps are resumable.`
 		);
 	}
 	let parsed: Partial<FactoryLimitResumeState>;
@@ -389,11 +463,17 @@ export function loadLimitResumeState(
 	} catch {
 		throw new ExpectedCliError(`Cannot resume ${name}: invalid ${RESUME_STATE_FILE}.`);
 	}
+	const isUiBuildStep =
+		name === 'UIBuildFactory' &&
+		typeof parsed.stoppedAt === 'string' &&
+		UI_BUILD_RESUME_STEPS.has(parsed.stoppedAt);
 	const isPostLand =
 		name === 'UIBuildFactory' &&
 		typeof parsed.stoppedAt === 'string' &&
 		POST_LAND_RESUME_STEPS.has(parsed.stoppedAt);
-	const validReason = typeof parsed.errorCode === 'string' && (LIMIT_CODES.has(parsed.errorCode) || isPostLand);
+	const validReason =
+		typeof parsed.errorCode === 'string' &&
+		(LIMIT_CODES.has(parsed.errorCode) || isPostLand || (isUiBuildStep && parsed.errorCode === 'UI_BUILD_RESUME'));
 	if (
 		parsed.version !== 1 ||
 		parsed.name !== name ||
@@ -449,5 +529,5 @@ export function loadLimitResumeState(
 		saved.bag['prepared-targets'] = hydrated;
 		saved.bag['judge-rows'] = hydrated.map((row) => ({ ...row, status: 'pending-review' }));
 	}
-	return saved;
+	return applyResumeFromOverride(name, saved, flowSteps, opts?.resumeFrom, opts?.coordinatorFindings);
 }

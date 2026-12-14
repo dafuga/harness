@@ -100,6 +100,9 @@ describe('finish-build reusedComponents partition and post-land --resume', () =>
 			expect(isResumableStepFailure('UIBuildFactory', failedReceipt)).toBe(true);
 			expect(
 				isResumableStepFailure('UIBuildFactory', { ...failedReceipt, stepId: 'code-part' })
+			).toBe(true);
+			expect(
+				isResumableStepFailure('UIBuildFactory', { ...failedReceipt, stepId: 'validate-build-request' })
 			).toBe(false);
 
 			saveLimitResumeState(dir, {

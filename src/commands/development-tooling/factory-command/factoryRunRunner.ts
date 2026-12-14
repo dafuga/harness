@@ -3,7 +3,7 @@ import { wireStep } from './uiWiringRun';
 import { tokenReport } from './factoryRunUsage';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../../../core/errors';
@@ -237,13 +237,27 @@ async function runFlowStep(
 	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
 }
 
+function loadCoordinatorFindings(findingsFile?: string): string | undefined {
+	if (!findingsFile) return undefined;
+	if (!existsSync(findingsFile)) {
+		throw new ExpectedCliError(`Findings file not found: ${findingsFile}`);
+	}
+	const text = readFileSync(findingsFile, 'utf8').trim();
+	if (!text) throw new ExpectedCliError(`Findings file is empty: ${findingsFile}`);
+	return text;
+}
+
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
 export async function runFactory(name: string, options: FactoryRunOptions) {
 	const baseCfg = parseRunConfig(name, options);
 	const flow = pickFlow(baseCfg.spec, options.flow);
+	const coordinatorFindings = loadCoordinatorFindings(options.findingsFile);
 	const saved =
 		options.resume === true
-			? loadLimitResumeState(baseCfg.outDir, name, flow.name, flow.steps, options.inputs)
+			? loadLimitResumeState(baseCfg.outDir, name, flow.name, flow.steps, options.inputs, {
+					resumeFrom: options.resumeFrom,
+					coordinatorFindings
+				})
 			: undefined;
 	const cfg = saved ? { ...baseCfg, outDir: resumeOutputDir(baseCfg.outDir) } : baseCfg;
 	const ctx = runContext(cfg, options);
@@ -264,60 +278,79 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		ctx.tally.resumed = {
 			fromStep: saved.stoppedAt,
 			reason: saved.resumeReason ?? `resumed from ${saved.stoppedAt}`,
+			...(coordinatorFindings ? { coordinatorReview: coordinatorFindings } : {}),
 			...(saved.oldCommit ? { oldCommit: saved.oldCommit } : {}),
 			...(newCommit ? { newCommit } : {}),
 			...(saved.hashes ? { verifiedHashes: saved.hashes } : {})
 		};
 	}
 	let stoppedAt: string | undefined;
+	let coordinatorReviewPending = Boolean(coordinatorFindings);
 	for (let i = startIndex; i < flow.steps.length; i += 1) {
 		const id = flow.steps[i];
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runFlowStep(cfg, ctx, step, options)) {
+		else {
+			const stepFailed = await runFlowStep(cfg, ctx, step, options);
 			const lastReceipt = ctx.receipts[ctx.receipts.length - 1];
-			if (
+			const needsCoordinatorRepair =
+				!stepFailed &&
+				coordinatorReviewPending &&
 				cfg.spec.name === 'UIBuildFactory' &&
 				!cfg.mock &&
-				isVisualRepairTriggerStep(id) &&
-				!isLimitStepFailure(lastReceipt)
-			) {
-				const loopRes = await runUiVisualRepairLoop({
-					triggerStep: id,
-					initialError: lastReceipt?.error ?? `${id} failed`,
-					bag: ctx.bag,
-					runStep: async (stepId) => {
-						const targetStep = cfg.spec.steps.find((s) => s.id === stepId);
-						if (!targetStep) return { failed: true, error: `Unknown step ${stepId}` };
-						const visualBrief = ctx.bag._uiVisualRepair as { preferFallbackModel?: boolean } | undefined;
-						const canTakeoverHydrogen =
-							stepId === 'code-part' &&
-							visualBrief?.preferFallbackModel === true &&
-							cfg.modelLadder?.[0]?.model === 'muse-ember-1.1' &&
-							(cfg.maxModel === 'gemini-4-hydrogen' ||
-								cfg.modelLadder.some((r) => r.model === 'gemini-4-hydrogen'));
-						const stepCfg = canTakeoverHydrogen
-							? {
-									...cfg,
-									modelLadder: [{ model: 'gemini-4-hydrogen' as const, effort: 'high' as const }],
-									pinnedModel: false
-								}
-							: cfg;
-						const stepFailed = await runFlowStep(stepCfg, ctx, targetStep, options);
-						const rec = ctx.receipts[ctx.receipts.length - 1];
-						return { failed: stepFailed, error: rec?.error };
+				id === 'test-part-and-eye-review';
+			if (stepFailed || needsCoordinatorRepair) {
+				if (
+					cfg.spec.name === 'UIBuildFactory' &&
+					!cfg.mock &&
+					isVisualRepairTriggerStep(id) &&
+					!isLimitStepFailure(lastReceipt)
+				) {
+					const baseError = stepFailed ? (lastReceipt?.error ?? `${id} failed`) : '';
+					const initialError =
+						coordinatorReviewPending && coordinatorFindings
+							? baseError
+								? `Coordinator review:\n${coordinatorFindings}\n\nFresh ${id} findings:\n${baseError}`
+								: `Coordinator review:\n${coordinatorFindings}`
+							: baseError;
+					coordinatorReviewPending = false;
+					const loopRes = await runUiVisualRepairLoop({
+						triggerStep: id,
+						initialError,
+						bag: ctx.bag,
+						runStep: async (stepId) => {
+							const targetStep = cfg.spec.steps.find((s) => s.id === stepId);
+							if (!targetStep) return { failed: true, error: `Unknown step ${stepId}` };
+							const visualBrief = ctx.bag._uiVisualRepair as { preferFallbackModel?: boolean } | undefined;
+							const canTakeoverHydrogen =
+								stepId === 'code-part' &&
+								visualBrief?.preferFallbackModel === true &&
+								cfg.modelLadder?.[0]?.model === 'muse-ember-1.1' &&
+								(cfg.maxModel === 'gemini-4-hydrogen' ||
+									cfg.modelLadder.some((r) => r.model === 'gemini-4-hydrogen'));
+							const stepCfg = canTakeoverHydrogen
+								? {
+										...cfg,
+										modelLadder: [{ model: 'gemini-4-hydrogen' as const, effort: 'high' as const }],
+										pinnedModel: false
+									}
+								: cfg;
+							const repairFailed = await runFlowStep(stepCfg, ctx, targetStep, options);
+							const rec = ctx.receipts[ctx.receipts.length - 1];
+							return { failed: repairFailed, error: rec?.error };
+						}
+					});
+					if (loopRes.rounds.length) {
+						ctx.tally.visualRepairRounds = [
+							...(ctx.tally.visualRepairRounds ?? []),
+							...loopRes.rounds
+						];
 					}
-				});
-				if (loopRes.rounds.length) {
-					ctx.tally.visualRepairRounds = [
-						...(ctx.tally.visualRepairRounds ?? []),
-						...loopRes.rounds
-					];
+					if (!loopRes.recovered) stoppedAt = id;
+				} else if (stepFailed) {
+					stoppedAt = id;
 				}
-				if (!loopRes.recovered) stoppedAt = id;
-			} else {
-				stoppedAt = id;
 			}
 		}
 	}

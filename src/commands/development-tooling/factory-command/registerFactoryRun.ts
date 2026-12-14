@@ -68,11 +68,12 @@ export function registerFactoryRun(build: Command): void {
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
 		.option('--plan <file>', 'factory.json (default: designs/factories/<name>/factory.json).')
 		.option('--mock', 'Fake model and recorded outside actions: 0 paid calls, nothing changed.')
-		.option('--resume', 'Resume from a step stopped only by a model limit without re-running prior steps.')
+		.option('--resume', 'Resume from a stopped or finished run without re-running prior passed steps.')
+		.option('--findings-file <path>', 'Coordinator review findings file injected verbatim into the first repair round when resuming.')
 		.option('--budget-usd <amount>', 'Maximum model spend for the run.')
 		.option('--goal <text>', 'Brief text.')
 		.option('--spec <file>', 'Brief file.')
-		.option('--from <item>', 'Brief from a tracker item.')
+		.option('--from <item>', 'Brief from a tracker item (or step id to reopen from when used with --resume).')
 		.option('--tracker-item <id>', 'Tracker item the run reports to.')
 		.option('--input <key=value>', 'Extra run input (repeatable).', collect)
 		.option('--inputs <file>', 'JSON file of run inputs.')
@@ -84,6 +85,8 @@ export function registerFactoryRun(build: Command): void {
 		)
 		.option('--json', 'Print the run receipt as JSON.')
 		.action(async (name: string, options: FactoryRunCliOptions) => {
+			const isResume = options.resume === true;
+			const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
 			const receipt = await runFactory(name, {
 				root: process.cwd(),
 				planPath: options.plan,
@@ -91,11 +94,13 @@ export function registerFactoryRun(build: Command): void {
 				flow: options.flow,
 				outDir: options.out,
 				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
-				resume: options.resume === true,
+				resume: isResume,
+				resumeFrom: isResume ? options.from : undefined,
+				findingsFile: options.findingsFile,
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				model: factoryCommandModel(options),
 				maxModel: options.maxModel,
-				inputs: runInputs(options),
+				inputs: runInputs(inputOptions),
 				fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture']
 			});
 			if (receipt.status === 'failed') process.exitCode = 1;
