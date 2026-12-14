@@ -1,6 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { resolveProofDirForReceipt } from '../packages/hub/scripts/collect-part-previews';
 import {
 	buildV13FactoryDetails,
 	buildV13PartGallery,
@@ -63,5 +65,28 @@ describe('v13ExplorerDetailData', () => {
 		expect(contract.inputs.length + contract.outputs.length).toBeGreaterThan(0);
 		expect(contract.inputs.some((r) => r.name === 'pathname' && r.type.length > 0)).toBe(true);
 		expect(validateV13DetailData({ components: [{ id: 'HubPagesShell', title: 'Hub pages shell', ...contract, states: [{ name: 'populated', title: 'Populated' }] }] })).toEqual([]);
+	});
+
+	test('prefers proof-artifacts-topleft sidecar only when index.json bundleSha256 matches', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'sidecar-proof-'));
+		try {
+			const resumeDir = join(dir, 'resume-035811');
+			mkdirSync(resumeDir, { recursive: true });
+			const receiptPath = join(resumeDir, 'receipt.json');
+			writeFileSync(receiptPath, '{}');
+			const oldDir = join(dir, 'proof-artifacts');
+			const sidecarDir = join(dir, 'proof-artifacts-topleft');
+			mkdirSync(oldDir, { recursive: true });
+			mkdirSync(sidecarDir, { recursive: true });
+			writeFileSync(
+				join(sidecarDir, 'index.json'),
+				JSON.stringify({ bundleSha256: '4d0b25626ec9733fcb4b58745376868da258211a' })
+			);
+			expect(resolveProofDirForReceipt(receiptPath, '4d0b25626e')).toBe(sidecarDir);
+			expect(resolveProofDirForReceipt(receiptPath, 'deadbeef99')).toBe(oldDir);
+			expect(resolveProofDirForReceipt(receiptPath)).toBe(oldDir);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

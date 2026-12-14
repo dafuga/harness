@@ -70,17 +70,34 @@ function formatBuildLabel(iso: string): string {
 	return `Build of ${formatted}`;
 }
 
-function findProofDirUpResumeChain(receiptPath: string): string | null {
+function findProofDirUpResumeChain(receiptPath: string, acceptedHash?: string): string | null {
+	const want = (acceptedHash ?? '').trim().toLowerCase();
+	const checkSidecar = (dir: string): string | null => {
+		const sidecar = join(dir, 'proof-artifacts-topleft');
+		const indexPath = join(sidecar, 'index.json');
+		if (!want || want.length < 8 || !existsSync(indexPath)) return null;
+		try {
+			const idx = JSON.parse(readFileSync(indexPath, 'utf8')) as { bundleSha256?: string };
+			const got = (idx.bundleSha256 ?? '').trim().toLowerCase();
+			if (got.length >= 8 && (got.startsWith(want) || want.startsWith(got))) return sidecar;
+		} catch {
+			return null;
+		}
+		return null;
+	};
 	let cur = dirname(receiptPath);
+	let fallback: string | null = null;
 	while (true) {
+		const sidecar = checkSidecar(cur);
+		if (sidecar) return sidecar;
 		const candidate = join(cur, 'proof-artifacts');
-		if (existsSync(candidate)) return candidate;
+		if (!fallback && existsSync(candidate)) fallback = candidate;
 		if (!basename(cur).startsWith('resume-')) break;
 		const parent = dirname(cur);
 		if (parent === cur) break;
 		cur = parent;
 	}
-	return null;
+	return fallback;
 }
 
 /**
@@ -100,7 +117,8 @@ export async function buildV13PartGallery(options: {
 	bytesWritten: number;
 	filesWritten: number;
 }> {
-	const proofDir = findProofDirUpResumeChain(options.receiptPath);
+	const hashFromBuildId = options.buildId.includes(':') ? options.buildId.split(':').pop() : options.buildId;
+	const proofDir = findProofDirUpResumeChain(options.receiptPath, hashFromBuildId);
 	const partDir = proofDir ? join(proofDir, options.partName) : null;
 	const captures: ExplorerProofCapture[] = [];
 	const discoveredStates = new Map<string, ExplorerGalleryState>(
