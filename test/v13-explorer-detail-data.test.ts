@@ -10,7 +10,8 @@ import {
 } from '../packages/hub/scripts/collect-part-previews.factory-thumb';
 import {
 	assertGalleryImageQuality,
-	measureDominantColorRatio
+	measureDominantColorRatio,
+	writeComponentGalleryClips
 } from '../packages/hub/scripts/collect-part-previews.gallery';
 import {
 	buildV13FactoryDetails,
@@ -241,7 +242,7 @@ describe('v13ExplorerDetailData', () => {
 		}
 	});
 
-	test('gallery quality check rejects blank/single-color images and empty visible text, and accepts natural component clips', async () => {
+	test('gallery quality check rejects blank/single-color images and empty visible text, and pads component clips to 4:3', async () => {
 		const blankPng = await sharp({
 			create: { width: 400, height: 300, channels: 3, background: { r: 242, g: 239, b: 227 } }
 		})
@@ -250,29 +251,46 @@ describe('v13ExplorerDetailData', () => {
 		expect(await measureDominantColorRatio(blankPng)).toBeGreaterThanOrEqual(0.95);
 		await expect(assertGalleryImageQuality('BlankCard:desktop', blankPng, 'Title')).rejects.toThrow(/nearly blank/);
 
-		const manifest = JSON.parse(readFileSync(resolve(ROOT, 'packages/hub/src/lib/generated/partPreviewManifest.json'), 'utf8')) as Record<
-			string,
-			{ galleryClips?: Partial<Record<'desktop' | 'tablet' | 'phone', string>> }
-		>;
-		const agentClips = manifest.AgentCard?.galleryClips;
-		expect(agentClips?.desktop && agentClips?.tablet && agentClips?.phone).toBeTruthy();
-		const deskBytes = readFileSync(resolve(ROOT, 'packages/hub/static', agentClips!.desktop!.replace(/^\//, '')));
-		const deskMeta = await sharp(deskBytes).metadata();
-		expect(deskMeta.width).toBe(800);
-		expect(deskMeta.height).toBe(600);
-		const q = await assertGalleryImageQuality('AgentCard:desktop', deskBytes, 'Sam Example Review build plan');
+		// Build a non-blank synthetic component card image (square 400x400 with distinct colored bands)
+		const cardSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+			<rect width="400" height="400" fill="#f2efe3"/>
+			<rect x="20" y="20" width="360" height="360" rx="16" fill="#ffffff" stroke="#e4b23c" stroke-width="4"/>
+			<rect x="20" y="20" width="360" height="90" rx="16" fill="#fae6b1"/>
+			<rect x="44" y="290" width="160" height="52" rx="26" fill="#f4c430"/>
+			<text x="44" y="240" font-size="28" fill="#0d1a26">Review build plan</text>
+		</svg>`;
+		const cardPng = await sharp(Buffer.from(cardSvg)).png().toBuffer();
+		const q = await assertGalleryImageQuality('AgentCard:desktop', cardPng, 'Sam Example Review build plan');
 		expect(q.dominantRatio).toBeLessThan(0.95);
-		await expect(assertGalleryImageQuality('AgentCard:desktop', deskBytes, '   ')).rejects.toThrow(/no visible title\/text/);
+		await expect(assertGalleryImageQuality('AgentCard:desktop', cardPng, '   ')).rejects.toThrow(/no visible title\/text/);
 
-		const { gallery } = await buildV13PartGallery({
-			receiptPath: resolve(ROOT, 'output/ember/opus/builds/024557/Agents/run-receipt.json'),
-			partName: 'AgentCard',
-			buildId: '024557:c9e8830855',
-			releaseLabel: 'v13',
-			declaredStates: [{ id: 'populated', title: 'Populated' }],
-			componentGalleryClips: agentClips
-		});
-		const present = gallery.filter((g) => !g.missing);
-		expect(present.map((g) => g.url)).toEqual([agentClips!.desktop, agentClips!.tablet, agentClips!.phone]);
+		const tmpGallery = mkdtempSync(join(tmpdir(), 'v13-gallery-clip-'));
+		try {
+			const agentClips = await writeComponentGalleryClips(
+				'AgentCard',
+				{ desktop: cardPng, tablet: cardPng, phone: cardPng },
+				tmpGallery,
+				'/part-previews/gallery',
+				'Sam Example Review build plan'
+			);
+			expect(agentClips.desktop && agentClips.tablet && agentClips.phone).toBeTruthy();
+			const deskFile = join(tmpGallery, agentClips.desktop!.split('/').pop()!);
+			const deskMeta = await sharp(deskFile).metadata();
+			expect(deskMeta.width).toBe(800);
+			expect(deskMeta.height).toBe(600);
+
+			const { gallery } = await buildV13PartGallery({
+				receiptPath: resolve(ROOT, 'output/ember/opus/builds/024557/Agents/run-receipt.json'),
+				partName: 'AgentCard',
+				buildId: '024557:c9e8830855',
+				releaseLabel: 'v13',
+				declaredStates: [{ id: 'populated', title: 'Populated' }],
+				componentGalleryClips: agentClips
+			});
+			const present = gallery.filter((g) => !g.missing);
+			expect(present.map((g) => g.url)).toEqual([agentClips.desktop, agentClips.tablet, agentClips.phone]);
+		} finally {
+			rmSync(tmpGallery, { recursive: true, force: true });
+		}
 	});
 });
