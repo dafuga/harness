@@ -49,6 +49,70 @@ function escapeXmlAttr(value: string): string {
 		.replace(/>/g, '&gt;');
 }
 
+const revealedPasswords = new WeakSet<Element>();
+const watchedDocs = new WeakSet<Document>();
+const SHOW_HIDE_RE = /\b(?:show|hide)\b/i;
+
+/** Track inputs that are or ever were `type="password"` while the document is open. */
+export function watchPasswordFields(doc: Document): () => void {
+	for (const el of doc.querySelectorAll('input[type="password"]')) revealedPasswords.add(el);
+	if (watchedDocs.has(doc) || typeof MutationObserver === 'undefined') return () => {};
+	watchedDocs.add(doc);
+	const observer = new MutationObserver((records) => {
+		for (const rec of records) {
+			if (rec.type === 'attributes' && rec.attributeName === 'type' && rec.target instanceof Element) {
+				if (rec.oldValue?.toLowerCase() === 'password' || rec.target.getAttribute('type')?.toLowerCase() === 'password') {
+					revealedPasswords.add(rec.target);
+				}
+			} else if (rec.type === 'childList') {
+				for (const node of rec.addedNodes) {
+					if (!(node instanceof Element)) continue;
+					if (node.matches?.('input[type="password"]')) revealedPasswords.add(node);
+					for (const child of node.querySelectorAll?.('input[type="password"]') ?? []) revealedPasswords.add(child);
+				}
+			}
+		}
+	});
+	const target = doc.documentElement ?? doc.body;
+	if (target) {
+		observer.observe(target, { subtree: true, childList: true, attributes: true, attributeFilter: ['type'], attributeOldValue: true });
+	}
+	return () => observer.disconnect();
+}
+
+function isNextToShowHideControl(el: Element): boolean {
+	if (el.tagName?.toUpperCase() !== 'INPUT') return false;
+	const type = (el.getAttribute('type') ?? 'text').toLowerCase();
+	if (type !== 'text') return false;
+	const parent = el.parentElement;
+	if (!parent) return false;
+	for (const btn of parent.querySelectorAll('button, [role="button"]')) {
+		const label = `${btn.textContent ?? ''} ${btn.getAttribute('aria-label') ?? ''}`;
+		if (SHOW_HIDE_RE.test(label)) return true;
+	}
+	return false;
+}
+
+function isSensitiveElement(el: Element): boolean {
+	return revealedPasswords.has(el) || el.matches?.(SENSITIVE_SELECTOR) || isNextToShowHideControl(el);
+}
+
+function pushClampedRect(
+	box: DOMRect,
+	offsetX: number,
+	offsetY: number,
+	viewportWidth: number,
+	viewportHeight: number,
+	out: SensitiveRect[]
+): void {
+	if (box.width <= 0 || box.height <= 0) return;
+	const x = clamp(Math.floor(box.left + offsetX), 0, viewportWidth);
+	const y = clamp(Math.floor(box.top + offsetY), 0, viewportHeight);
+	const right = clamp(Math.ceil(box.right + offsetX), 0, viewportWidth);
+	const bottom = clamp(Math.ceil(box.bottom + offsetY), 0, viewportHeight);
+	if (right > x && bottom > y) out.push({ x, y, width: right - x, height: bottom - y });
+}
+
 function collectRectsInRoot(
 	root: Document | ShadowRoot,
 	offsetX: number,
@@ -57,30 +121,29 @@ function collectRectsInRoot(
 	viewportHeight: number,
 	out: SensitiveRect[]
 ): void {
-	for (const node of root.querySelectorAll(SENSITIVE_SELECTOR)) {
-		if (typeof (node as Element).getBoundingClientRect !== 'function') continue;
-		const box = (node as Element).getBoundingClientRect();
-		if (box.width <= 0 || box.height <= 0) continue;
-		const x = clamp(Math.floor(box.left + offsetX), 0, viewportWidth);
-		const y = clamp(Math.floor(box.top + offsetY), 0, viewportHeight);
-		const right = clamp(Math.ceil(box.right + offsetX), 0, viewportWidth);
-		const bottom = clamp(Math.ceil(box.bottom + offsetY), 0, viewportHeight);
-		if (right > x && bottom > y) out.push({ x, y, width: right - x, height: bottom - y });
-	}
 	for (const el of root.querySelectorAll('*')) {
+		if (isSensitiveElement(el) && typeof el.getBoundingClientRect === 'function') {
+			pushClampedRect(el.getBoundingClientRect(), offsetX, offsetY, viewportWidth, viewportHeight, out);
+		}
 		const shadow = (el as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
 		if (shadow) {
 			collectRectsInRoot(shadow, offsetX, offsetY, viewportWidth, viewportHeight, out);
 		}
-		if (el.tagName?.toUpperCase() === 'IFRAME') {
+		if (el.tagName?.toUpperCase() === 'IFRAME' && typeof el.getBoundingClientRect === 'function') {
+			const fb = el.getBoundingClientRect();
+			let frameDoc: Document | null = null;
 			try {
-				const frameDoc = (el as HTMLIFrameElement).contentDocument;
-				if (frameDoc && typeof el.getBoundingClientRect === 'function') {
-					const fb = el.getBoundingClientRect();
-					collectRectsInRoot(frameDoc, offsetX + fb.left, offsetY + fb.top, viewportWidth, viewportHeight, out);
-				}
+				frameDoc = (el as HTMLIFrameElement).contentDocument;
+				// Accessing location.href throws SecurityError on cross-origin frames even if contentDocument is non-null.
+				if (frameDoc && frameDoc.location) void frameDoc.location.href;
 			} catch {
-				// Cross-origin iframe cannot be read; ignore safely.
+				frameDoc = null;
+			}
+			if (frameDoc) {
+				collectRectsInRoot(frameDoc, offsetX + fb.left, offsetY + fb.top, viewportWidth, viewportHeight, out);
+			} else {
+				// Cross-origin iframe cannot be inspected: cover its entire area.
+				pushClampedRect(fb, offsetX, offsetY, viewportWidth, viewportHeight, out);
 			}
 		}
 	}
@@ -111,6 +174,14 @@ export function createRedactedClone(doc: Document): HTMLElement | null {
 	const source = doc.body ?? doc.documentElement;
 	if (!source) return null;
 	const clone = source.cloneNode(true) as HTMLElement;
+	// Copy tracked/revealed-password flags onto matching cloned inputs by DOM index before stripping
+	const liveInputs = Array.from(source.querySelectorAll('input'));
+	const clonedInputs = Array.from(clone.querySelectorAll('input'));
+	for (let i = 0; i < Math.min(liveInputs.length, clonedInputs.length); i += 1) {
+		if (revealedPasswords.has(liveInputs[i]!) || isNextToShowHideControl(liveInputs[i]!)) {
+			clonedInputs[i]!.setAttribute('data-sensitive', 'true');
+		}
+	}
 	for (const el of clone.querySelectorAll(`script, ${IGNORE_SELECTOR}`)) el.remove();
 	for (const iframe of clone.querySelectorAll('iframe')) {
 		iframe.removeAttribute('src');
