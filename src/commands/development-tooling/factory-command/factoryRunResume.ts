@@ -163,10 +163,41 @@ function readSummaryCliCommit(outDir: string): string | undefined {
 	}
 }
 
+function targetContentFromPlan(
+	part: string,
+	path: string,
+	approvedPlan?: unknown
+): string {
+	const planObj =
+		approvedPlan && typeof approvedPlan === 'object' && !Array.isArray(approvedPlan)
+			? (approvedPlan as Record<string, unknown>)
+			: undefined;
+	const wiring =
+		planObj?.uiWiring && typeof planObj.uiWiring === 'object' && !Array.isArray(planObj.uiWiring)
+			? (planObj.uiWiring as Record<string, unknown>)
+			: planObj;
+	const components = Array.isArray(wiring?.components)
+		? (wiring.components as Array<Record<string, unknown>>)
+		: [];
+	const comp = components.find((c) => c?.component === path);
+	const lines: string[] = [part];
+	for (const f of Array.isArray(comp?.fields) ? (comp.fields as string[]) : []) lines.push(f);
+	for (const a of Array.isArray(comp?.actions) ? (comp.actions as string[]) : []) lines.push(a);
+	const states = Array.isArray(wiring?.states)
+		? (wiring.states as Array<{ name?: string }>).map((s) => s.name).filter(Boolean)
+		: [];
+	if (states.length) lines.push('States: ' + states.join(', '));
+	if (lines.length === 1 && /^packages\/(?:reports|hub)\/src\/built\/pages\/Hub[A-Z]\w*Page\.svelte$/.test(path)) {
+		lines.push(`${part} -> plan`, 'States: populated');
+	}
+	return lines.join('\n');
+}
+
 function buildPreparedTargetsFromCode(
 	lastCode: string,
 	planSha256: string,
-	landedPartNames: readonly string[]
+	landedPartNames: readonly string[],
+	approvedPlan?: unknown
 ) {
 	let files: Array<{ path?: string; content?: string }>;
 	try {
@@ -186,7 +217,7 @@ function buildPreparedTargetsFromCode(
 				target: f.path,
 				path: f.path,
 				componentName,
-				content: part,
+				content: targetContentFromPlan(part, f.path, approvedPlan),
 				sharedDependencies: [] as string[],
 				planSha256
 			};
@@ -272,7 +303,12 @@ function reconstructPostLandFromReceipt(
 		typeof expectedInputs?.planSha256 === 'string' && expectedInputs.planSha256
 			? expectedInputs.planSha256
 			: undefined;
-	const rebuilt = buildPreparedTargetsFromCode(lastCode, planSha256 ?? '0'.repeat(64), landedPartNames);
+	const rebuilt = buildPreparedTargetsFromCode(
+		lastCode,
+		planSha256 ?? '0'.repeat(64),
+		landedPartNames,
+		expectedInputs?.approvedPlan
+	);
 	const landedPaths = rebuilt?.moduleTestResult.paths;
 	const landedPartsOrdered = rebuilt?.moduleTestResult.parts ?? landedPartNames;
 	const landedTarget = landedPaths?.[0] ?? (initialPlan.target as string | undefined) ?? 'page';
@@ -396,6 +432,22 @@ export function loadLimitResumeState(
 			codeSha256: modRes.codeSha256,
 			planSha256: modRes.planSha256
 		};
+	}
+	if (isPostLand && Array.isArray(saved.bag['prepared-targets'])) {
+		const planSource = expectedInputs?.approvedPlan ?? saved.bag.approvedPlan;
+		const hydrated = (saved.bag['prepared-targets'] as Array<Record<string, unknown>>).map((row) => {
+			if (
+				typeof row.path === 'string' &&
+				typeof row.part === 'string' &&
+				row.content === row.part &&
+				/^packages\/(?:reports|hub)\/src\/built\/pages\/Hub[A-Z]\w*Page\.svelte$/.test(row.path)
+			) {
+				return { ...row, content: targetContentFromPlan(row.part, row.path, planSource) };
+			}
+			return row;
+		});
+		saved.bag['prepared-targets'] = hydrated;
+		saved.bag['judge-rows'] = hydrated.map((row) => ({ ...row, status: 'pending-review' }));
 	}
 	return saved;
 }

@@ -269,22 +269,37 @@ export function assertUiTargetApis(
 ) {
 	try {
 		const paths = targets(prepared);
-		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid();
+		if (typeof planCommit !== 'string' || typeof code !== 'string') invalid('missing planCommit or ui-part-code');
 		const candidate = new Map<string, string>();
 		for (const file of files.parse(JSON.parse(code)).files) {
-			if (!paths.delete(file.path)) invalid();
+			if (!paths.delete(file.path)) invalid(`unexpected file in ui-part-code: ${file.path}`);
 			candidate.set(file.path, file.content);
 		}
-		if (paths.size) invalid();
+		if (paths.size) invalid(`missing target file(s) in ui-part-code: ${[...paths.keys()].join(', ')}`);
 		const { facts, resolve } = readFacts(root, planCommit, prepared);
 		for (const target of facts) {
 			const source = candidate.get(target.path);
-			if (!source) invalid();
-			checkGenerated(root, target, source, resolve);
+			if (!source) invalid(`missing source for ${target.path}`);
+			try {
+				checkGenerated(root, target, source, resolve);
+			} catch (err) {
+				const sig = target.props.map((p) => `${p.name}${p.optional ? '?' : ''}: ${p.type}`).join('; ');
+				const hint =
+					'declaration' in target && target.declaration
+						? `preserve exact pinned declaration: ${target.declaration}`
+						: `preserve exact $props: { ${sig} }`;
+				const cause = err instanceof Error && err.message && err.message !== 'Cannot verify the declared target API against the pinned plan.' ? `; ${err.message}` : '';
+				invalid(`${target.path}: ${hint}${cause}`);
+			}
 		}
 		return facts;
-	} catch {
-		throw Object.assign(new Error('Generated target does not preserve its pinned component API.'), {
+	} catch (err) {
+		const raw = err instanceof Error ? err.message : '';
+		const detail = raw.replace(/^Cannot verify the declared target API against the pinned plan\.\s*/, '').trim();
+		const msg = detail
+			? `Generated target does not preserve its pinned component API (${detail.slice(0, 280)}).`
+			: 'Generated target does not preserve its pinned component API.';
+		throw Object.assign(new Error(msg), {
 			code: 'PART_REVIEW_FAILED'
 		});
 	}
