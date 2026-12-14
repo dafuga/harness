@@ -2,7 +2,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
+import { withTrackerCliChannel } from '../../support/trackerCliChannel';
+import { expect, it, vi } from 'vitest';
 import { nativeTrackerArgs } from '../../../src/commands/projects-sessions/tracker-command/nativeTrackerRequest';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerWatchRepository } from '../../../src/repositories/projects-sessions/TrackerWatchRepository';
@@ -74,6 +75,20 @@ it('tracker watch CLI and Local API handles /watches routes end-to-end in Tracke
 	repo.initialize();
 	const watches = new TrackerWatchService(store, items, repo, { now });
 	const api = new TrackerLocalApiService(store, items, { now, watches });
+
+	await withTrackerCliChannel(async ({ run, offline }) => {
+		expect(await run('watch', 'list')).toEqual({
+			code: 1,
+			out: 'tracker: inbound watches unavailable'
+		});
+		offline();
+		expect(await run('watch', 'list')).toMatchObject({
+			code: 3,
+			out: expect.stringContaining('native service unavailable')
+		});
+		vi.stubGlobal('fetch', () => api.handle(new Request('http://127.0.0.1/watches')));
+		expect(await run('watch', 'list')).toEqual({ code: 0, out: '[]' });
+	});
 
 	store.appendLocal({
 		itemId: 'xbzn1r0000',

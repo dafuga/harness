@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, it, vi } from 'vitest';
+import { TrackerGmailWatchAdapter } from '../../../src/adapters/projects-sessions/TrackerGmailWatchAdapter';
 import { MockInboundWatchAdapter } from '../../../src/adapters/projects-sessions/MockInboundWatchAdapter';
 import type { InboundWatchAdapter } from '../../../src/adapters/projects-sessions/MockInboundWatchAdapter.types';
 import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
@@ -47,6 +48,7 @@ function rateLimitedGmail() {
 }
 
 it('TrackerWatchPollService delivers fake reply end-to-end: redacted note, unblock, CoS alert, and idempotent dedup', async () => {
+	await mockGmailRoute();
 	const { items, repo, watches, alerts, lease, now } = createPollFixture();
 	const watch = watches.add({
 		itemId: 'xbzn1r0000',
@@ -150,3 +152,67 @@ it('TrackerWatchPollService respects hostEffectsHeld, exclusive lease contention
 	await poller.pollOnce();
 	expect(failingGmail.poll).toHaveBeenCalledTimes(2);
 });
+
+// Step 1 only. The metadata transport, launch and outage notification are test doubles.
+async function mockGmailRoute() {
+	const { db, items, repo, watches, lease, now, advance } = createPollFixture();
+	const account = 'owner@example.test';
+	const threadId = 'abcdef0123456789';
+	const itemId = 'xbzn1r0000';
+	const criteria = { threadId };
+	const watch = watches.add({ itemId, channel: 'gmail', account, criteria, oneShot: false });
+	const startSession = vi.fn();
+	const alert = vi.fn();
+	const fetcher = mockThread(threadId, now);
+	const adapter = new TrackerGmailWatchAdapter({
+		account,
+		readAccessToken: async () => 'MOCK',
+		fetcher
+	});
+	const poller = new TrackerWatchPollService(repo, watches, {
+		lease,
+		adapters: [adapter],
+		now,
+		notify: ({ itemId }) => startSession(itemId)
+	});
+	let outage = false;
+	async function tick() {
+		const run = await poller.pollOnce();
+		if (run.errors.length && !outage) alert('Gmail unavailable');
+		if (run.errors.length || run.delivered || run.duplicates) outage = !!run.errors.length;
+		return run;
+	}
+	expect((await tick()).delivered).toBe(0);
+	expect((await tick()).errors[0]?.retryable).toBe(true);
+	await tick();
+	expect(fetcher).toHaveBeenCalledTimes(2);
+	advance(15000);
+	expect((await tick()).errors).toHaveLength(1);
+	expect(startSession).not.toHaveBeenCalled();
+	advance(30000);
+	expect((await tick()).delivered).toBe(1);
+	expect(items.get(itemId).status).toBe('open');
+	expect((await tick()).duplicates).toBe(1);
+	watches.remove(watch.id);
+	await tick();
+	expect(fetcher).toHaveBeenCalledTimes(5);
+	for (const [url] of fetcher.mock.calls)
+		expect(new URL(String(url)).pathname).toBe(
+			'/gmail/v1/users/owner%40example.test/threads/' + threadId
+		);
+	expect(startSession).toHaveBeenCalledExactlyOnceWith(itemId);
+	expect(alert).toHaveBeenCalledExactlyOnceWith('Gmail unavailable');
+	db.close();
+}
+
+function mockThread(threadId: string, now: () => number) {
+	const sent = { id: 'a1', threadId, labelIds: ['SENT'], internalDate: String(now()) };
+	const headers = [{ name: 'From', value: 'peer@example.test' }];
+	const reply = { ...sent, id: 'a2', labelIds: ['INBOX'], payload: { headers } };
+	return vi
+		.fn<typeof fetch>()
+		.mockResolvedValueOnce(Response.json({ messages: [sent] }))
+		.mockResolvedValueOnce(new Response(null, { status: 503 }))
+		.mockResolvedValueOnce(new Response(null, { status: 503 }))
+		.mockImplementation(async () => Response.json({ messages: [sent, reply] }));
+}
