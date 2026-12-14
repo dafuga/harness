@@ -92,6 +92,45 @@ export function sanitizeOneSentence(raw: string, fallbackTitle: string): string 
 
 const FORBIDDEN_JARGON_RE = /\b(?:descriptor|runtime|nonvisual|idempotent|D1|POST|GET|owner-scoped)\b/i;
 
+export function buildPlainFallbackSummary(name: string, title: string, rawSummary: string): string {
+	const cleaned = sanitizeOneSentence(rawSummary, title)
+		.replace(/^(?:Server-side|Client-side)\s+operation\s+that\s+/i, '')
+		.replace(/\s*\([^)]*\)/g, '')
+		.replace(/\s+via\s+[^.,;]+/gi, '')
+		.replace(/\s+/g, ' ')
+		.trim();
+	const normalized = cleaned
+		? `${cleaned.charAt(0).toUpperCase()}${cleaned.slice(1).replace(/[.!?]+$/, '')}.`
+		: '';
+	if (normalized && !validatePlainSummary(normalized)) return normalized;
+
+	const linked = /Linked$/i.test(name);
+	const baseTitle = title.replace(/\s+linked$/i, '').trim();
+	const lower = baseTitle.toLowerCase();
+	let phrase: string;
+	if (/^create\s+(.+)$/i.test(lower)) {
+		phrase = `Creates a ${lower.replace(/^create\s+/i, '')} in your Hub.`;
+	} else if (/^list\s+(.+)$/i.test(lower)) {
+		phrase = `Lists ${lower.replace(/^list\s+/i, '')} in your Hub.`;
+	} else if (/^read\s+(.+)$/i.test(lower)) {
+		const target = lower.replace(/^read\s+/i, '');
+		phrase = linked ? `Loads ${target} from your connected Mac.` : `Loads ${target} for your Hub.`;
+	} else if (/^send\s+(.+)$/i.test(lower)) {
+		const target = lower.replace(/^send\s+/i, '');
+		phrase = linked ? `Sends ${target} over your connected Mac.` : `Sends ${target} from your Hub.`;
+	} else if (/^submit\s+(.+)$/i.test(lower)) {
+		const target = lower.replace(/^submit\s+/i, '');
+		phrase = linked ? `Submits ${target} over your connected Mac.` : `Submits ${target} in your Hub.`;
+	} else if (/^(?:update|set)\s+(.+)$/i.test(lower)) {
+		phrase = `Updates ${lower.replace(/^(?:update|set)\s+/i, '')} in your Hub.`;
+	} else {
+		phrase = `Runs the ${lower} operation.`;
+	}
+	if (!validatePlainSummary(phrase)) return phrase;
+	const safeWords = phrase.slice(0, 88).replace(/\s+\S*$/, '').replace(/[.!?]+$/, '');
+	return `${safeWords || 'Runs this Hub operation'}.`;
+}
+
 export function validatePlainSummary(text: string): string | null {
 	const trimmed = text.trim();
 	if (!trimmed) return 'empty plainSummary';
@@ -146,7 +185,7 @@ export function buildRealOperationFactoryCatalog(repoRoot: string): ExplorerFact
 		const title = toPlainWords(name);
 		const candidatePlain = plainFromSibling ?? spec.plainSummary;
 		const plain = typeof candidatePlain === 'string' && !validatePlainSummary(candidatePlain) ? candidatePlain.trim() : null;
-		const summary = plain ?? sanitizeOneSentence(String(spec.summary ?? ''), title);
+		const summary = plain ?? buildPlainFallbackSummary(name, title, String(spec.summary ?? ''));
 		const steps = Array.isArray(spec.steps)
 			? spec.steps.map((s) => ({
 					id: String(s.id ?? ''),

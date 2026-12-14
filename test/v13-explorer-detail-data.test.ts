@@ -13,6 +13,7 @@ import {
 	measureDominantColorRatio,
 	writeComponentGalleryClips
 } from '../packages/hub/scripts/collect-part-previews.gallery';
+import { buildRealOperationFactoryCatalog } from '../src/commands/development-tooling/factory-command/v12ExplorerCatalog';
 import {
 	buildV13FactoryDetails,
 	buildV13PartGallery,
@@ -51,11 +52,13 @@ describe('v13ExplorerDetailData', () => {
 		expect(missingSlot?.missing).toBe(true);
 	});
 
-	test('builds honest ProjectFactoryDetail for all 41 real factories with non-empty step names and passes data gate', () => {
+	test('builds honest ProjectFactoryDetail for all real catalog factories with non-empty step names and passes data gate', () => {
 		const manifestPath = resolve(ROOT, 'packages/hub/src/lib/generated/partPreviewManifest.json');
 		const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+		const catalog = buildRealOperationFactoryCatalog(ROOT);
 		const { details } = buildV13FactoryDetails(ROOT, manifest);
-		expect(details.length).toBe(41);
+		expect(details.length).toBe(catalog.factories.length);
+		expect(details.length).toBeGreaterThanOrEqual(41);
 		const readTasks = details.find((d) => d.id === 'ReadTasks');
 		expect(readTasks?.steps[0]?.name).toBe('Read tasks');
 		expect(readTasks?.steps[0]?.apiRequest).toBe('GET /api/tasks');
@@ -68,7 +71,7 @@ describe('v13ExplorerDetailData', () => {
 		});
 		expect(badErrors.length).toBeGreaterThanOrEqual(5);
 
-		// Data gate must be GREEN on all 41 real factories
+		// Data gate must be GREEN on every single real factory
 		expect(validateV13DetailData({ factories: details })).toEqual([]);
 	});
 

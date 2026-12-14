@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
+	buildPlainFallbackSummary,
 	buildRealOperationFactoryCatalog,
 	sanitizeOneSentence,
 	toPlainWords,
@@ -45,5 +46,12 @@ describe('v12ExplorerCatalog (Hub operations + Build pipeline from designs/facto
 		expect(validatePlainSummary('Nonvisual runtime ListProjects.')).toMatch(/jargon/);
 		expect(validatePlainSummary('Cut off sentence...')).toMatch(/period/);
 		expect(validatePlainSummary('Lists the projects you can open.')).toBeNull();
+		const createSummary = buildPlainFallbackSummary(
+			'CreateProject',
+			'Create project',
+			'Server-side operation that creates a project for the verified signed-in actor via projectsData.create({ name, repositoryId }).'
+		);
+		expect(validatePlainSummary(createSummary)).toBeNull();
+		expect(createSummary.length).toBeLessThanOrEqual(90);
 	});
 });
