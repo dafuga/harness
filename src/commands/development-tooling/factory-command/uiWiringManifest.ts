@@ -224,7 +224,7 @@ function catalogPinFor(name: string, target: string): CatalogPin {
 	if (name === 'ReminderCard') return { prop: 'reminder', selector: 'main .ny-grid', factory: 'ReadReminders', step: 'read-reminders', port: 'liveReminders', apiRequest: 'GET /api/reminders' };
 	if (name === 'ExplorerCaptureGallery') {
 		const kind = /ComponentDetail$/i.test(target) ? 'components' : 'pages';
-		return { prop: 'items', selector: 'section.capture-gallery', factory: 'ReadPartDetail', step: 'read-part-detail', port: 'part', apiRequest: `GET /api/projects/:projectId/parts/${kind}/:partId` };
+		return { prop: 'items', selector: 'section[aria-labelledby="screenshots-heading"], section.capture-gallery', factory: 'ReadPartDetail', step: 'read-part-detail', port: 'part', apiRequest: `GET /api/projects/:projectId/parts/${kind}/:partId` };
 	}
 	return { prop: 'title', selector: 'main .ny-grid', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
 }

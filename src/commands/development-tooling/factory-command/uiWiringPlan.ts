@@ -248,7 +248,7 @@ export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer
 			data.bindings.some((b) => b.kind === item.kind && b.selector === item.selector) ||
 			(item.kind === 'action' && /(?:^|[\s>+~])a\.(?:active|ex-tab-active|ex-crumb-current)\b/i.test(item.selector.trim())) ||
 			(item.kind === 'action' &&
-				/(?:^|[\s>+~])a(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
+				/(?:^|[\s>+~])(?:a|article\.tile)(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
 				data.bindings.some((b) => b.kind === 'route' && b.selector === item.selector));
 		if (!covered) issues.push('Unmapped ' + item.kind + ' ' + item.selector + ' (' + item.label + ')');
 	}
