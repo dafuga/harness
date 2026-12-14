@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { isSafePlainRoute } from './uiWiringDraft';
 import type { AnnotatedCallout, AnnotatedView } from './uiWiringViews.types';
 
 const CHROME_SELECTOR_RE =
@@ -122,6 +123,10 @@ export function validHubRouteIssues(
 	for (const b of bindings) {
 		if (b.kind !== 'route') continue;
 		const raw = (b.route ?? b.step ?? '').trim();
+		if (!isSafePlainRoute(raw, new Set([raw]))) {
+			issues.push(`Route "${raw}" on ${b.selector} (${b.label}) is not a safe plain route for code-part`);
+			continue;
+		}
 		const pathname = raw.split('?')[0].replace(/\/+$/, '') || '/';
 		if (!VALID_HUB_ROUTE_RE.test(pathname)) {
 			issues.push(`Route "${raw}" on ${b.selector} (${b.label}) does not match any real Hub route pattern`);

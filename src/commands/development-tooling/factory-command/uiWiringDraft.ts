@@ -41,7 +41,17 @@ function scriptDetails(source: string, path: string, target: string) {
 	if (!ts.isObjectBindingPattern(d.name)) throw Error();
 	return { props: d.name.elements.map((e) => (e.propertyName ?? e.name).getText()), imported };
 }
-export function isSafePlainRoute(value: string) {
+export function isSafePlainRoute(value: string, plannedRoutes?: ReadonlySet<string>): boolean {
+	if (value.includes('?') && plannedRoutes?.has(value)) {
+		const parts = value.split('?');
+		if (parts.length !== 2) return false;
+		const [pathPart, queryPart] = parts;
+		return (
+			isSafePlainRoute(pathPart) &&
+			Boolean(queryPart) &&
+			queryPart.split('&').every((pair) => /^[a-z0-9_-]+=[a-z0-9_-]+$/i.test(pair))
+		);
+	}
 	if (!/^\/[A-Za-z0-9\-._~:\/]*$/.test(value) || value.includes('//')) return false;
 	const parts = value.split('/').slice(1);
 	return parts.every((seg, i) =>

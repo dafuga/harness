@@ -15,6 +15,8 @@ import { collectionSpecFor } from '../src/commands/development-tooling/factory-c
 import { headerDuplicateFieldIssues } from '../src/commands/development-tooling/factory-command/uiWiringHeaderDuplicates';
 import { needsAnswerCanonicalReach } from '../src/commands/development-tooling/factory-command/uiWiringNeedsStates';
 import { stateReach } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
+import { isSafePlainRoute } from '../src/commands/development-tooling/factory-command/uiWiringDraft';
+import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 
 describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
 	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
@@ -306,5 +308,65 @@ describe('route query preservation, real route pattern check, and write-on-selec
 		});
 		expect(stateReach.safeParse({}).success).toBe(false);
 		expect(stateReach.safeParse(needsAnswerCanonicalReach('sent')).success).toBe(true);
+	});
+
+	it('isSafePlainRoute allows exact planned query routes with safe key=value pairs and rejects all others', () => {
+		const planned = new Set(['/tasks?status=blocked', '/tasks']);
+		expect(isSafePlainRoute('/tasks?status=blocked', planned)).toBe(true);
+		expect(isSafePlainRoute('/tasks?status=blocked')).toBe(false);
+		expect(isSafePlainRoute('/tasks?status=done', planned)).toBe(false);
+		expect(isSafePlainRoute('/tasks?status=bad%20val', new Set(['/tasks?status=bad%20val']))).toBe(false);
+		expect(isSafePlainRoute('//evil.com/tasks', new Set(['//evil.com/tasks']))).toBe(false);
+		expect(isSafePlainRoute('javascript:alert(1)', new Set(['javascript:alert(1)']))).toBe(false);
+		expect(isSafePlainRoute('https://evil.com/tasks', new Set(['https://evil.com/tasks']))).toBe(false);
+		expect(
+			validHubRouteIssues([
+				{ kind: 'route', selector: 'a#x', label: 'Bad', route: '/tasks?status=a b' }
+			]).some((i) => i.includes('not a safe plain route'))
+		).toBe(true);
+	});
+
+	it('verifyUi accepts TaskCard template/concat task links, rejects fixed/literal task links, and wires script-used initialStatus without hidden span', () => {
+		const cardPath = 'packages/reports/src/built/components/TaskCard.svelte';
+		const pagePath = 'packages/reports/src/built/pages/HubTasksPage.svelte';
+		const basePlan = {
+			version: 1 as const,
+			target: 'HubTasksPage',
+			kind: 'page' as const,
+			inventory: [],
+			bindings: [
+				{ kind: 'field' as const, selector: 'main', label: 'Task', component: cardPath, prop: 'task', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', module: 'm', moduleSha256: null, definitionSha256: null },
+				{ kind: 'route' as const, selector: 'a.open-task', label: 'Open task', component: cardPath, prop: 'openTask', factory: 'route', step: '/tasks/:id', port: 'navigate', route: '/tasks/:id', module: 'r', moduleSha256: null, definitionSha256: null },
+				{ kind: 'field' as const, selector: 'ul', label: 'Tasks', component: pagePath, prop: 'tasks', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', module: 'm', moduleSha256: null, definitionSha256: null },
+				{ kind: 'field' as const, selector: 'main', label: 'Initial status', component: pagePath, prop: 'initialStatus', factory: 'ui-local', step: 'initialStatus', port: 'initialStatus', module: 'm', moduleSha256: null, definitionSha256: null }
+			],
+			components: [
+				{ component: cardPath, actions: [], fields: ['task -> ReadTasks.read-tasks'], missingFactories: [] },
+				{ component: pagePath, actions: [], fields: ['tasks -> ReadTasks.read-tasks', 'initialStatus -> ui-local.initialStatus'], missingFactories: [] }
+			],
+			states: [{ name: 'populated', when: 'loaded', shows: 'cards' }],
+			issues: []
+		};
+		const pageSvelte = `<script lang="ts">
+import TaskCard from '../components/TaskCard.svelte';
+let { tasks = [], initialStatus = '' }: { tasks?: Array<{ id: string; title: string }>; initialStatus?: string } = $props();
+let activeFilter = $state(initialStatus || 'all');
+</script>
+<main data-part="HubTasksPage"><ul data-field="tasks">{#each tasks as row (row.id)}<li><TaskCard task={row} /></li>{/each}</ul></main>
+<style>main{padding:0;margin:0;}</style>`;
+		const cardTemplate = `<script lang="ts">let { task = null }: { task?: { id: string; title: string } | null } = $props();</script>
+<article data-part="TaskCard" data-field="task">{#if task}<h2>{task.title}</h2><a href={\`/tasks/\${encodeURIComponent(task.id)}\`}>Open task</a>{/if}</article>
+<style>article{width:100%;box-sizing:border-box;}</style>`;
+		const cardFixed = cardTemplate.replace('href={`/tasks/${encodeURIComponent(task.id)}`}', 'href="/tasks/task-1"');
+		const cardLiteral = cardTemplate.replace('href={`/tasks/${encodeURIComponent(task.id)}`}', 'href="/tasks/:id"');
+
+		const okIssues = verifyUi(basePlan, JSON.stringify({ files: [{ path: cardPath, content: cardTemplate }, { path: pagePath, content: pageSvelte }] }));
+		expect(okIssues.filter((i) => /Task link|Unsafe plain route|initialStatus|Missing field/.test(i))).toEqual([]);
+
+		const fixedIssues = verifyUi(basePlan, JSON.stringify({ files: [{ path: cardPath, content: cardFixed }, { path: pagePath, content: pageSvelte }] }));
+		expect(fixedIssues.some((i) => i.includes('Unplanned plain route on a: /tasks/task-1'))).toBe(true);
+
+		const literalIssues = verifyUi(basePlan, JSON.stringify({ files: [{ path: cardPath, content: cardLiteral }, { path: pagePath, content: pageSvelte }] }));
+		expect(literalIssues.some((i) => i.includes('Task link requires the current row id'))).toBe(true);
 	});
 });

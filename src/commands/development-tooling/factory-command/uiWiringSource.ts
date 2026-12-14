@@ -792,7 +792,10 @@ function controls(
 		expectedActions,
 		interactiveLocalActions,
 		eachAliases,
-		statePropOrigin
+		statePropOrigin,
+		parentPassedProps,
+		parentPassedHrefs,
+		allPlanRouteHrefs
 	}: {
 		routes: Map<string, string[]>;
 		plannedRouteHrefs: ReadonlySet<string>;
@@ -807,6 +810,9 @@ function controls(
 		interactiveLocalActions?: boolean;
 		eachAliases?: ReadonlyMap<string, EachAliasBinding>;
 		statePropOrigin?: ReadonlyMap<string, string>;
+		parentPassedProps?: ReadonlySet<string>;
+		parentPassedHrefs?: ReadonlySet<string>;
+		allPlanRouteHrefs?: ReadonlySet<string>;
 	}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
@@ -816,8 +822,18 @@ function controls(
 	const hrefAttr = attr('href');
 	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
 		const href = taskLink ? '/tasks/:id' : (dynamicRoute ?? literal(hrefAttr));
-		if (!taskLink && href === '/tasks/:id') issues.push('Task link requires the current row id');
-		if (!isSafePlainRoute(href)) issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
+		const hrefPropRef = !href ? reference(hrefAttr) : '';
+		const isParentPassedSafeHref =
+			Boolean(hrefPropRef) &&
+			Boolean(parentPassedProps?.has(hrefPropRef)) &&
+			Boolean(parentPassedHrefs?.size) &&
+			[...(parentPassedHrefs ?? [])].every((h) => isSafePlainRoute(h, allPlanRouteHrefs));
+		if (!taskLink && dynamicRoute !== '/tasks/:id' && href === '/tasks/:id')
+			issues.push('Task link requires the current row id');
+		if (isParentPassedSafeHref) {
+			// Child component receives literal planned route(s) via parent-passed href prop (e.g. StatusCard).
+		} else if (!isSafePlainRoute(href, plannedRouteHrefs))
+			issues.push('Unsafe plain route on a: ' + (href || '(dynamic)'));
 		else if (routes.get(href)?.length) mark(seen, routes.get(href)!.shift()!, issues);
 		else if (plannedRouteHrefs.has(href)) {
 			// Repeat links to an already planned route (e.g. shell nav or post-submit /needs-you link) are allowed.
@@ -1253,6 +1269,7 @@ function sourceBindings(
 		pinnedProps?: ReadonlySet<string>;
 		catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>;
 		parentPassedProps?: ReadonlySet<string>;
+		parentPassedHrefs?: ReadonlySet<string>;
 	}
 ) {
 	const shell = isShellPath(context.path);
@@ -1407,7 +1424,14 @@ function sourceBindings(
 					pageHeadingEmptyTitle = true;
 			}
 			if (!imported.has(name)) issues.push('Undeclared component ' + name);
-			else forwardedProps(n, forwarded);
+			else {
+				forwardedProps(n, forwarded);
+				const compAttrs = ((n.attributes as AST.Attribute[] | undefined) ?? []).filter((a) => a.type === 'Attribute');
+				const compHref = literal(compAttrs.find((a) => a.name === 'href'));
+				if (compHref && isSafePlainRoute(compHref, plannedRouteHrefs) && routes.get(compHref)?.length) {
+					mark(seen, routes.get(compHref)!.shift()!, issues);
+				}
+			}
 		}
 		if (n.type === 'RenderTag') {
 			const call = shell || wrapper ? safeChildrenCall(n) : undefined;
@@ -1432,7 +1456,12 @@ function sourceBindings(
 				expectedActions: actionProps,
 				interactiveLocalActions: planNeedsLocalUiState(context.plan, context.path),
 				eachAliases: elementEachAliases.get(n),
-				statePropOrigin: interactiveInfo.statePropOrigin
+				statePropOrigin: interactiveInfo.statePropOrigin,
+				parentPassedProps: context.parentPassedProps,
+				parentPassedHrefs: context.parentPassedHrefs,
+				allPlanRouteHrefs: new Set(
+					context.plan.bindings.filter((b) => b.kind === 'route').map((b) => b.route ?? b.step)
+				)
 			});
 		}
 		if (
@@ -1495,6 +1524,11 @@ function sourceBindings(
 	for (const rp of usedRouteProps) {
 		if (expected.has('field ' + rp)) seen.add('field ' + rp);
 	}
+	for (const origin of interactiveInfo.statePropOrigin.values()) {
+		if (/^(?:initialStatus|projectId|taskId|itemId|partId)$/i.test(origin) && expected.has('field ' + origin)) {
+			seen.add('field ' + origin);
+		}
+	}
 	for (const key of expected) {
 		const [kind, prop] = key.split(' ');
 		if (!seen.has(key) && kind === 'field' && imported.size > 0 && forwarded.has(prop)) {
@@ -1548,6 +1582,7 @@ export function verifyUi(
 	issues.push(...compositionSourceIssues(plan.target, allPaths));
 	issues.push(...gallerySourceIssues(plan.target, allPaths));
 	const parentPassedByChild = new Map<string, Set<string>>();
+	const parentPassedHrefsByChild = new Map<string, Set<string>>();
 	for (const { path, content } of files) {
 		if (!path.includes('/pages/') && !/Page\.svelte$/i.test(path)) continue;
 		try {
@@ -1564,10 +1599,18 @@ export function verifyUi(
 				const childPath = localImports.get(n.name);
 				if (!childPath) return;
 				const set = parentPassedByChild.get(childPath) ?? new Set<string>();
+				const hrefSet = parentPassedHrefsByChild.get(childPath) ?? new Set<string>();
 				for (const attr of (Array.isArray(n.attributes) ? n.attributes : []) as Array<Record<string, unknown>>) {
-					if (attr?.type === 'Attribute' && typeof attr.name === 'string') set.add(attr.name);
+					if (attr?.type === 'Attribute' && typeof attr.name === 'string') {
+						set.add(attr.name);
+						if (attr.name === 'href') {
+							const lit = literal(attr as unknown as AST.Attribute);
+							if (lit) hrefSet.add(lit);
+						}
+					}
 				}
 				parentPassedByChild.set(childPath, set);
+				if (hrefSet.size) parentPassedHrefsByChild.set(childPath, hrefSet);
 			});
 		} catch {
 			// Individual file parse errors are reported below.
@@ -1605,7 +1648,8 @@ export function verifyUi(
 						plan,
 						pinnedProps: pinnedCatalogProps?.get(path),
 						catalogPinnedProps: pinnedCatalogProps,
-						parentPassedProps: parentPassedByChild.get(path)
+						parentPassedProps: parentPassedByChild.get(path),
+						parentPassedHrefs: parentPassedHrefsByChild.get(path)
 					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
 			issues.push(...checkDlBaseStyleOverride(path, content));

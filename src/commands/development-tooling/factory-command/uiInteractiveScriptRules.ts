@@ -28,7 +28,7 @@ export function isInteractiveComponent(plan: z.infer<typeof wiring>, path?: stri
 					/^(?:toggle|expand|collapse|all|tracker|claude|pending|history|submitAnswer|sendChiefMessage|submitFeedback)/i.test(
 						b.prop
 					))) ||
-				(b.kind === 'field' && /^(?:options|confirm)$/i.test(b.prop)))
+				(b.kind === 'field' && /^(?:options|confirm|initialStatus)$/i.test(b.prop)))
 	);
 }
 
@@ -42,7 +42,11 @@ function isSimpleStateInit(node: ts.Expression): boolean {
 	if (ts.isArrayLiteralExpression(node) && node.elements.length === 0) return true;
 	if (ts.isObjectLiteralExpression(node) && node.properties.length === 0) return true;
 	if (ts.isPropertyAccessExpression(node)) return isSimpleStateInit(node.expression);
-	if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
+	if (
+		ts.isBinaryExpression(node) &&
+		(node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
+			node.operatorToken.kind === ts.SyntaxKind.BarBarToken)
+	) {
 		return isSimpleStateInit(node.left) && isSimpleStateInit(node.right);
 	}
 	return false;
