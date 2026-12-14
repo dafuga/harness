@@ -10,6 +10,7 @@ import type {
 	HomeChatReceipt,
 	HomeReminder
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { Feedback } from '../../components/projects-sessions/feedbackDelivery';
 import * as payload from '../../routes/api/hub-home/linkedReadPayload';
 import type { BrowserApi } from '../../utils/browserApi';
 import { freshestRead } from './freshestRead';
@@ -81,7 +82,6 @@ export class LinkedReadsService {
 	agents() {
 		return this.freshest({ method: 'homeAgents', parse: payload.parseAgents });
 	}
-
 	plans() {
 		return this.freshest({ method: 'homePlans', parse: payload.parsePlans });
 	}
@@ -116,6 +116,15 @@ export class LinkedReadsService {
 			}
 		}
 		return null;
+	}
+
+	/** Use the session's existing link. Never retry a private submission on another host. */
+	async submitFeedback(host: string, input: Feedback): Promise<unknown> {
+		const match = () => this.computers.connected().find(([id]) => id === host)?.[1];
+		if (!match()) await this.tasksBoard();
+		const link = match();
+		if (!link) throw new Error('Feedback unavailable');
+		return within(link.chat({ ...input, kind: 'feedback' }), writeMs);
 	}
 
 	close(): void {

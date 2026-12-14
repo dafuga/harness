@@ -16,8 +16,6 @@ export {
 	watchPasswordFields
 };
 
-const PNG_PREFIX = 'data:image/png;base64,';
-
 function escapeXmlAttr(value: string): string {
 	return value
 		.replace(/&/g, '&amp;')
@@ -27,12 +25,11 @@ function escapeXmlAttr(value: string): string {
 }
 
 function collectSameOriginCss(doc: Document, win?: Window): string {
-	const sheets = doc.styleSheets ? Array.from(doc.styleSheets) : [];
-	const origin = win?.location?.origin ?? doc.location?.origin;
-	const baseHref = win?.location?.href ?? doc.location?.href ?? origin;
+	const sheets = Array.from(doc.styleSheets);
+	const { origin, href: baseHref } = win?.location ?? doc.location;
 	const chunks: string[] = [];
 	for (const sheet of sheets) {
-		if (sheet.href && origin && origin !== 'null') {
+		if (sheet.href && origin) {
 			try {
 				if (new URL(sheet.href, baseHref).origin !== origin) continue;
 			} catch {
@@ -40,9 +37,7 @@ function collectSameOriginCss(doc: Document, win?: Window): string {
 			}
 		}
 		try {
-			const rules = sheet.cssRules;
-			if (!rules) continue;
-			for (const rule of Array.from(rules)) chunks.push(rule.cssText);
+			for (const rule of Array.from(sheet.cssRules)) chunks.push(rule.cssText);
 		} catch {
 			// Skip unreadable cross-origin stylesheets.
 		}
@@ -59,25 +54,27 @@ function resolveBackground(doc: Document, win?: Window): string {
 	return '#ffffff';
 }
 
+function scrollOffset(doc: Document, win?: Window) {
+	const scrollX = Math.max(0, Math.round(win?.scrollX ?? doc.documentElement.scrollLeft));
+	const scrollY = Math.max(0, Math.round(win?.scrollY ?? doc.documentElement.scrollTop));
+	return scrollX !== 0 || scrollY !== 0
+		? `transform:translate(${-scrollX}px,${-scrollY}px);transform-origin:0 0;`
+		: '';
+}
+
 function buildSvgDataUrl(
 	doc: Document,
 	win: Window | undefined,
 	clone: HTMLElement,
-	width: number,
-	height: number
+	{ width, height }: { width: number; height: number }
 ): string {
 	if (typeof XMLSerializer === 'undefined') throw new Error('XMLSerializer unavailable');
 	const xhtml = new XMLSerializer().serializeToString(clone);
-	const css = collectSameOriginCss(doc, win);
+	const css = escapeXmlAttr(collectSameOriginCss(doc, win));
 	const bg = escapeXmlAttr(resolveBackground(doc, win));
 	const theme = escapeXmlAttr(doc.documentElement?.getAttribute('data-theme') ?? 'light');
 	const rootClass = escapeXmlAttr(doc.documentElement?.className ?? '');
-	const scrollX = Math.max(0, Math.round(win?.scrollX ?? doc.documentElement?.scrollLeft ?? 0));
-	const scrollY = Math.max(0, Math.round(win?.scrollY ?? doc.documentElement?.scrollTop ?? 0));
-	const translate =
-		scrollX !== 0 || scrollY !== 0
-			? `transform:translate(${-scrollX}px,${-scrollY}px);transform-origin:0 0;`
-			: '';
+	const translate = scrollOffset(doc, win);
 	const svg = `<svg data-theme="${theme}" class="${rootClass}" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="${rootClass}" style="width:${width}px;height:${height}px;overflow:hidden;margin:0;padding:0;background:${bg};"><style>${css}</style><div style="${translate}width:100%;height:100%;">${xhtml}</div></div></foreignObject></svg>`;
 	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -98,19 +95,26 @@ function hasContentPixels(ctx: CanvasRenderingContext2D, width: number, height: 
 	if (data.length < 4) return false;
 	const [r0, g0, b0, a0] = [data[0], data[1], data[2], data[3]];
 	for (let i = 0; i < data.length; i += 4) {
-		if (data[i] !== r0 || data[i + 1] !== g0 || data[i + 2] !== b0 || data[i + 3] !== a0) return true;
+		if (data[i] !== r0 || data[i + 1] !== g0 || data[i + 2] !== b0 || data[i + 3] !== a0)
+			return true;
 	}
 	return false;
 }
 
+function viewport(win?: Window) {
+	return {
+		width: Math.max(1, Math.round(win?.innerWidth || 1280)),
+		height: Math.max(1, Math.round(win?.innerHeight || 720))
+	};
+}
+
 /** Capture the current viewport as a PNG data URL with sensitive regions redacted. */
 export async function captureViewportPng(
-	doc: Document | undefined = typeof document !== 'undefined' ? document : undefined,
-	win: Window | undefined = typeof window !== 'undefined' ? window : undefined
+	doc: Document | undefined = globalThis.document,
+	win: Window | undefined = globalThis.window
 ): Promise<CapturedViewport> {
 	if (!doc) throw new Error('document unavailable');
-	const width = Math.max(1, Math.round((win ? win.innerWidth : 1280) || 1280));
-	const height = Math.max(1, Math.round((win ? win.innerHeight : 720) || 720));
+	const { width, height } = viewport(win);
 	const clone = createRedactedClone(doc);
 	if (!clone) throw new Error('document root unavailable');
 	const sensitiveRects = extractSensitiveRects(doc, width, height);
@@ -119,17 +123,15 @@ export async function captureViewportPng(
 	canvas.height = height;
 	const ctx = canvas.getContext('2d');
 	if (!ctx) throw new Error('2D canvas context unavailable');
-	const img = await loadImage(buildSvgDataUrl(doc, win, clone, width, height));
+	const img = await loadImage(buildSvgDataUrl(doc, win, clone, { width, height }));
 	ctx.drawImage(img, 0, 0, width, height);
 	if (!hasContentPixels(ctx, width, height)) throw new Error('rendered capture is blank');
-	if (sensitiveRects.length) {
-		ctx.save();
-		ctx.fillStyle = '#111827';
-		for (const rect of sensitiveRects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-		ctx.restore();
-	}
+	ctx.save();
+	ctx.fillStyle = '#111827';
+	for (const rect of sensitiveRects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+	ctx.restore();
 	const dataUrl = canvas.toDataURL('image/png');
-	if (!dataUrl.startsWith(PNG_PREFIX) || dataUrl.length <= PNG_PREFIX.length) {
+	if (!/^data:image\/png;base64,.+/.test(dataUrl)) {
 		throw new Error('Failed to encode PNG data URL');
 	}
 	return { dataUrl, width, height, redactedCount: sensitiveRects.length };
