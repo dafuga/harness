@@ -218,7 +218,7 @@ function catalogPinFor(name: string, target: string): CatalogPin {
 	if (name === 'PageHeading') return { prop: 'title', selector: 'main h1, h1#ny-title, h1', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' };
 	if (name === 'TaskCard') return { prop: 'task', selector: 'main .ny-grid', factory: 'ReadTasks', step: 'read-tasks', port: 'tasks', apiRequest: 'GET /api/tasks' };
 	if (name === 'PlanCard') return { prop: 'plan', selector: 'main .ny-grid', factory: 'ReadPlans', step: 'read-plans', port: 'plans', apiRequest: 'GET /api/plans' };
-	if (name === 'ProjectCard') return { prop: 'project', selector: 'main .ny-grid', factory: 'ListProjects', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' };
+	if (name === 'ProjectCard') return { prop: 'project', selector: 'section.projects-grid, main .ny-grid', factory: 'ListProjects', step: 'list-projects', port: 'projects', apiRequest: 'GET /api/projects' };
 	if (name === 'AgentCard') return { prop: 'agent', selector: 'main .ny-grid', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' };
 	if (name === 'ScheduledCard') return { prop: 'run', selector: 'main .ny-grid', factory: 'ReadScheduled', step: 'read-scheduled', port: 'runs', apiRequest: 'GET /api/scheduled' };
 	if (name === 'VaultRequestCard') return { prop: 'request', selector: 'main .ny-grid', factory: 'ReadRequests', step: 'read-requests', port: 'requests', apiRequest: 'GET /api/vault/requests' };

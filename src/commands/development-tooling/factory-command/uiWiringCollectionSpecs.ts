@@ -28,7 +28,7 @@ export const collectionSpecs: CollectionSpec[] = [
 		mode: 'replace',
 		prop: 'projects',
 		label: 'Projects',
-		selector: 'ul.ny-grid',
+		selector: 'section.projects-grid, ul.ny-grid',
 		port: 'projects',
 		factory: 'ListProjects',
 		step: 'list-projects',

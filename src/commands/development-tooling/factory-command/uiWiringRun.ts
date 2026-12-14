@@ -32,6 +32,7 @@ import {
 	boundElementDataIssues,
 	pageOwnDataPropIssues
 } from './uiWiringBoundElement';
+import { headerDuplicateFieldIssues } from './uiWiringHeaderDuplicates';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { planLocalToggleAndFontIssues, uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
@@ -132,7 +133,8 @@ async function resolvePlan(
 	const boundIssues = boundElementDataIssues(captured.views);
 	const pageDataIssues = pageOwnDataPropIssues(target, kind, base.bindings);
 	const ownerIssues = bindingOwnerContainmentIssues(target, kind, design, base.bindings);
-	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues, ...ownerIssues];
+	const headerDupIssues = headerDuplicateFieldIssues(target, kind, design);
+	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues, ...ownerIssues, ...headerDupIssues];
 	return wiring.parse({
 		...base,
 		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),

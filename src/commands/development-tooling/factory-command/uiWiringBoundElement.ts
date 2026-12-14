@@ -202,9 +202,9 @@ function selectorMatchesInnerHtml(html: string, selector: string): boolean {
 	return false;
 }
 
-function extractCardContainers(html: string, cardSelector: string): string {
-	const cls = /\.([A-Za-z0-9_-]+)/.exec(cardSelector)?.[1];
-	const id = /#([A-Za-z0-9_-]+)/.exec(cardSelector)?.[1];
+function extractSingleContainer(html: string, selector: string): string {
+	const cls = /\.([A-Za-z0-9_-]+)/.exec(selector)?.[1];
+	const id = /#([A-Za-z0-9_-]+)/.exec(selector)?.[1];
 	const marker = id
 		? new RegExp(`<([a-z0-9]+)\\b[^>]*\\bid\\s*=\\s*["']${id}["'][^>]*>`, 'i')
 		: cls
@@ -220,6 +220,14 @@ function extractCardContainers(html: string, cardSelector: string): string {
 	for (let m = tagRe.exec(html); m; m = tagRe.exec(html)) {
 		depth += m[1] ? -1 : 1;
 		if (depth === 0) return html.slice(open.index, m.index + m[0].length);
+	}
+	return '';
+}
+
+function extractCardContainers(html: string, cardSelector: string): string {
+	for (const part of cardSelector.split(',')) {
+		const found = extractSingleContainer(html, part.trim());
+		if (found) return found;
 	}
 	return '';
 }

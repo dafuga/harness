@@ -12,6 +12,7 @@ import {
 	needsListBindings
 } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
 import { collectionSpecFor } from '../src/commands/development-tooling/factory-command/uiWiringCollectionSpecs';
+import { headerDuplicateFieldIssues } from '../src/commands/development-tooling/factory-command/uiWiringHeaderDuplicates';
 
 describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
 	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
@@ -227,5 +228,60 @@ describe('route query preservation, real route pattern check, and write-on-selec
 			}
 		]);
 		expect(good).toEqual([]);
+	});
+
+	it('resolves comma-separated card container selectors in bindingOwnerContainmentIssues', () => {
+		const design = [
+			{
+				viewport: 'desktop',
+				html: '<main><section class="projects-grid"><article class="project-card"><h2>Northwind</h2><a class="open-project" href="/projects/n1">Open project</a></article></section></main>'
+			}
+		];
+		const bad = bindingOwnerContainmentIssues('HubProjectsPage', 'page', design, [
+			{
+				kind: 'field',
+				selector: 'section.projects-grid, main .ny-grid',
+				label: 'Project card',
+				component: 'packages/reports/src/built/components/ProjectCard.svelte',
+				prop: 'project'
+			},
+			{
+				kind: 'route',
+				selector: 'a.open-project',
+				label: 'Open project',
+				component: 'packages/reports/src/built/pages/HubProjectsPage.svelte',
+				prop: 'openProject'
+			}
+		]);
+		expect(bad.some((i) => i.includes('does not contain its element') && i.includes('ProjectCard.svelte'))).toBe(true);
+	});
+
+	it('headerDuplicateFieldIssues catches duplicate route, duplicate summary, and bare status repeating Lifecycle pill', () => {
+		const dupRouteAndSummary = [
+			{
+				viewport: 'desktop',
+				html: '<main><div class="page-head"><h1>Home</h1><span class="route">/home</span><span class="pill">/home</span><span class="pill">Lifecycle: approved</span></div><p>Landing overview for Hub.</p><p>Landing overview for Hub.</p><div class="grid"></div></main>'
+			}
+		];
+		const routeIssues = headerDuplicateFieldIssues('ProjectPageDetail', 'page', dupRouteAndSummary);
+		expect(routeIssues.some((i) => i.includes('/home'))).toBe(true);
+		expect(routeIssues.some((i) => i.includes('Landing overview for Hub.'))).toBe(true);
+
+		const dupStatus = [
+			{
+				viewport: 'desktop',
+				html: '<main><div class="page-head"><h1>Card</h1><span class="badge">approved</span></div><div class="pills"><span class="pill">Lifecycle: approved</span><span class="pill">Verification: verified</span></div><section class="card"></section></main>'
+			}
+		];
+		const statusIssues = headerDuplicateFieldIssues('ProjectComponentDetail', 'page', dupStatus);
+		expect(statusIssues.some((i) => i.includes('Lifecycle: approved') && i.includes('approved'))).toBe(true);
+
+		const clean = [
+			{
+				viewport: 'desktop',
+				html: '<main><div class="page-head"><h1>Home</h1><span class="route">/home</span></div><p class="summary">Landing overview for Hub.</p><div class="pills"><span class="pill">Lifecycle: approved</span><span class="pill">Verification: verified</span></div><section class="card"></section></main>'
+			}
+		];
+		expect(headerDuplicateFieldIssues('ProjectPageDetail', 'page', clean)).toEqual([]);
 	});
 });
