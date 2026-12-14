@@ -350,7 +350,7 @@ export function coverage(items: ReturnType<typeof inventoryItems>, data: z.infer
 					(b) => b.kind === 'action' && b.selector === item.selector && b.factory === 'ui-local'
 				)) ||
 			(item.kind === 'action' && /(?:^|[\s>+~])a\.(?:active|ex-tab-active|ex-crumb-current)\b/i.test(item.selector.trim())) ||
-			(item.kind === 'action' && /ex-crumb[^>]*a:nth-of-type\(5\)/i.test(item.selector.trim())) ||
+			((item.kind === 'action' || item.kind === 'route') && /ex-crumb[^>]*a:nth-of-type\(5\)/i.test(item.selector.trim())) ||
 			(item.kind === 'action' &&
 				/(?:^|[\s>+~])(?:a|article\.tile)(?:[.#:\[\s]|$)/i.test(item.selector.trim()) &&
 				data.bindings.some((b) => b.kind === 'route' && b.selector === item.selector));
