@@ -1,5 +1,7 @@
 // @harness-uid u_kw7hf3onif
-import { dirname } from 'node:path';
+import { accessSync, constants } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type { FactoryRunModelRequest } from './factoryRun.types';
@@ -123,38 +125,75 @@ function buildPrompt(request: FactoryRunModelRequest, prompt: string, retryNote 
 	return [guard, scrubBase64Png(prompt), retryNote].filter(Boolean).join('\n\n');
 }
 
+export function resolveAgyBinary(homeDir = homedir()): string {
+	const localBin = join(homeDir, '.local', 'bin', 'agy');
+	try {
+		accessSync(localBin, constants.X_OK);
+		return localBin;
+	} catch {
+		return 'agy';
+	}
+}
+
+export function agyTimeoutMs(stepId?: string): number {
+	return stepId === 'code-part' ? 600_000 : 240_000;
+}
+
+function classifyAgyRunError(err: unknown, bin: string, timeoutMs: number): { isTimeout: boolean; message: string } {
+	const rec = err as { code?: unknown; signal?: unknown; message?: unknown } | undefined;
+	const code = typeof rec?.code === 'string' ? rec.code : '';
+	const msg = err instanceof Error ? err.message : String(err ?? '');
+	if (code === 'ETIMEDOUT' || /timed?\s*out/i.test(msg)) {
+		return { isTimeout: true, message: `Antigravity CLI (agy) timed out after ${Math.round(timeoutMs / 1000)}s.` };
+	}
+	if (code === 'ENOENT' || /ENOENT|not found/i.test(msg)) {
+		return { isTimeout: false, message: `Antigravity CLI (agy) not found (binary=${bin}, checked ~/.local/bin/agy and PATH).` };
+	}
+	if (typeof rec?.signal === 'string' && rec.signal) {
+		return { isTimeout: false, message: `Antigravity CLI (agy) exited by signal ${rec.signal}.` };
+	}
+	return { isTimeout: false, message: `Antigravity CLI (agy) failed (${code || 'exec'}): ${msg.slice(0, 200) || 'unknown error'}.` };
+}
+
 async function runAgy(
 	cwd: string,
 	agyModel: string,
 	prompt: string,
-	imagePaths: readonly string[] = []
+	imagePaths: readonly string[] = [],
+	stepId?: string
 ) {
 	const command = new BoundedCommandAdapter();
+	const bin = resolveAgyBinary();
+	const timeoutMs = agyTimeoutMs(stepId);
 	const imageDirs = [...new Set(imagePaths.map((p) => dirname(p)))];
 	const args = [
-		'--model',
-		agyModel,
-		'--output-format',
-		'json',
-		'--disable-slash-commands',
-		'--settings',
-		'{"useG1Credits":false}',
+		'--model', agyModel, '--output-format', 'json', '--disable-slash-commands',
+		'--settings', '{"useG1Credits":false}',
 		...imageDirs.flatMap((dir) => ['--add-dir', dir]),
-		'--print',
-		prompt
+		'--print', prompt
 	];
-	const result = await withHydrogenSlot(undefined, () =>
-		command
-			.run('agy', args, { cwd, env, timeoutMs: 240_000, maxBuffer: 16 * 1024 * 1024 })
-			.catch(() => undefined)
-	);
-	if (!result) return fail('E_MODEL_EXEC', 'Antigravity CLI (agy) unavailable.');
+	let result: Awaited<ReturnType<BoundedCommandAdapter['run']>> | undefined;
+	for (let attempt = 0; attempt < 2; attempt++) {
+		try {
+			result = await withHydrogenSlot(undefined, () =>
+				command.run(bin, args, { cwd, env, timeoutMs, maxBuffer: 16 * 1024 * 1024 })
+			);
+			break;
+		} catch (err) {
+			const info = classifyAgyRunError(err, bin, timeoutMs);
+			if (info.isTimeout && attempt === 0) continue;
+			return fail('E_MODEL_EXEC', info.message);
+		}
+	}
+	if (!result) return fail('E_MODEL_EXEC', `Antigravity CLI (agy) failed with empty result (binary=${bin}).`);
 	const output = result.stdout.toString('utf8');
 	if (result.code !== 0) {
-		const combined = output + ' ' + String(result.stderr ?? '');
+		const combined = (output + ' ' + String(result.stderr ?? '')).trim();
 		if (/quota|rate|credit|limit/i.test(combined))
 			return fail('E_MODEL_LIMIT', 'Gemini subscription usage limit reached.');
-		return fail('E_MODEL_EXEC', 'Gemini subscription request failed.');
+		if (/timed?\s*out/i.test(combined))
+			return fail('E_MODEL_EXEC', `Antigravity CLI (agy) timed out after ${Math.round(timeoutMs / 1000)}s.`);
+		return fail('E_MODEL_EXEC', `Antigravity CLI (agy) exited with code ${result.code}: ${combined.slice(0, 200) || 'no stderr'}.`);
 	}
 	return output;
 }
@@ -165,7 +204,7 @@ export async function geminiSubscription(
 	prompt: string
 ) {
 	const agyModel = agyModelName(request.model, request.effort);
-	const firstOutput = await runAgy(cwd, agyModel, buildPrompt(request, prompt), request.imagePaths);
+	const firstOutput = await runAgy(cwd, agyModel, buildPrompt(request, prompt), request.imagePaths, request.stepId);
 	request.onUsage?.(agyModel, cliUsage('gemini', firstOutput));
 	try {
 		return { model: agyModel, costUsd: 0, data: decodeGeminiReply(request, firstOutput) };
@@ -178,7 +217,8 @@ export async function geminiSubscription(
 				prompt,
 				'Previous output failed JSON schema validation. Return ONLY a valid JSON object matching the exact top-level schema keys.'
 			),
-			request.imagePaths
+			request.imagePaths,
+			request.stepId
 		);
 		request.onUsage?.(agyModel, cliUsage('gemini', retryOutput));
 		return { model: agyModel, costUsd: 0, data: decodeGeminiReply(request, retryOutput) };

@@ -198,7 +198,16 @@ export function isForwardedCatalogProp(
 	catalogPinnedProps?: ReadonlyMap<string, ReadonlySet<string>>
 ) {
 	if (!forwarded.has(prop)) return false;
-	if (bindings.some((b) => b.kind !== 'route' && b.prop === prop && importedPaths.has(canonicalComponentPath(b.component)))) {
+	if (
+		importedPaths.size > 0 &&
+		bindings.some(
+			(b) =>
+				b.kind !== 'route' &&
+				b.prop === prop &&
+				(importedPaths.has(canonicalComponentPath(b.component)) ||
+					b.component.includes('/components/'))
+		)
+	) {
 		return true;
 	}
 	if (!catalogPinnedProps) return false;

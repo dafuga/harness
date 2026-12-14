@@ -72,7 +72,12 @@ function isLocalHandledControl(
 	) {
 		return true;
 	}
-	if (!action && allEventsSafe && roleVal === 'dialog' && events.every((e) => e.name.toLowerCase() === 'onkeydown')) {
+	if (
+		!action &&
+		allEventsSafe &&
+		(roleVal === 'dialog' || node.name === 'section' || node.name === 'div') &&
+		events.every((e) => e.name.toLowerCase() === 'onkeydown')
+	) {
 		return true;
 	}
 	return (
@@ -102,7 +107,8 @@ function checkActionControl(
 		!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name));
 	if (isMultiEvent) mark(seen, 'action ' + action, issues);
 	else if (!wiredEvent(action, events, attrs, ctx.safeEvents)) {
-		issues.push('Unwired action or hand-written handler on ' + node.name);
+		const evNames = events.map((e) => e.name).join(', ');
+		issues.push(`Unwired action or hand-written handler on ${node.name}${evNames ? ` (${evNames})` : ''}`);
 	} else {
 		mark(seen, 'action ' + action, issues);
 	}
