@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { captureUiPart } from './factoryRunUiPartCapture';
 import type { ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
@@ -44,6 +46,17 @@ export async function renderPartStates(
 					await uiStage('route-install', () =>
 						context.route('**/*', (route) => {
 							const url = new URL(route.request().url());
+							if (url.origin === origin) {
+								const previewMatch = /^\/part-previews\/([a-f0-9]{12}-(?:thumb|full)\.webp)$/.exec(
+									url.pathname
+								);
+								if (previewMatch) {
+									const assetPath = join(root, 'packages/hub/static/part-previews', previewMatch[1]);
+									if (existsSync(assetPath)) {
+										return route.fulfill({ contentType: 'image/webp', body: readFileSync(assetPath) });
+									}
+								}
+							}
 							const body = modules.get(url.pathname);
 							if (url.origin !== origin || !body) {
 								record('request', url.origin === origin ? url.pathname : 'external');
@@ -147,17 +160,32 @@ async function main() {
 		if (!isUiPartTesterHost()) throw Error();
 		const payload = await Bun.stdin.json();
 		const { root, modules, part, mounted, state, stateMounts, designSpecs } = payload;
+		const serializeShot = (s: {
+			width: number;
+			height: number;
+			bytes: Buffer;
+			sha256: string;
+			fullPage?: { width: number; height: number; bytes: Buffer; sha256: string };
+		}) => ({
+			width: s.width,
+			height: s.height,
+			sha256: s.sha256,
+			bytes: s.bytes.toString('base64'),
+			...(s.fullPage
+				? { fullPage: { ...s.fullPage, bytes: s.fullPage.bytes.toString('base64') } }
+				: {})
+		});
 		if (Array.isArray(stateMounts)) {
 			const results = await renderPartStates(root, new Map(modules), part, stateMounts, designSpecs);
 			return {
 				stateShots: results.map((entry) => ({
 					state: entry.state,
-					shots: entry.shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') }))
+					shots: entry.shots.map(serializeShot)
 				}))
 			};
 		}
 		const shots = await renderPart(root, new Map(modules), part, mounted, state, designSpecs);
-		return { shots: shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') })) };
+		return { shots: shots.map(serializeShot) };
 	} catch (error) {
 		const failure = error as Error & {
 			code?: string;

@@ -44,7 +44,10 @@ const SHOT_META_KEYS = [
 	'buildId',
 	'projectId',
 	'codeSha256',
-	'planSha256'
+	'planSha256',
+	'fullPageWidth',
+	'fullPageHeight',
+	'fullPageSha256'
 ] as const;
 
 function copyShotMeta(shot: Record<string, unknown>) {
@@ -175,9 +178,29 @@ export function relativizeUiPartRemoteShots(outDir: string, raw: unknown): UiPar
 			'Tester screenshot is unsafe'
 		);
 		requireRemote(sha256(readFileSync(file)) === shotHash, 'Tester screenshot digest mismatch');
+		let fullRel: string | undefined;
+		if (typeof shot['fullPagePath'] === 'string' && typeof shot['fullPageSha256'] === 'string') {
+			const relFull = relative(outDir, shot['fullPagePath']);
+			requireRemote(
+				/^part-[A-Za-z0-9]+\/[\w.-]+-full\.png$/.test(relFull),
+				'Tester full-page screenshot path refused'
+			);
+			const fullFile = join(outDir, relFull);
+			const fullStats = lstatSync(fullFile, { throwIfNoEntry: false });
+			requireRemote(
+				Boolean(fullStats) && fullStats!.isFile() && !fullStats!.isSymbolicLink(),
+				'Tester full-page screenshot is unsafe'
+			);
+			requireRemote(
+				sha256(readFileSync(fullFile)) === shot['fullPageSha256'],
+				'Tester full-page screenshot digest mismatch'
+			);
+			fullRel = relFull.split(sep).join('/');
+		}
 		return {
 			...copyShotMeta(shot),
 			path: rel.split(sep).join('/'),
+			...(fullRel ? { fullPagePath: fullRel } : {}),
 			width,
 			height,
 			sha256: String(shotHash)

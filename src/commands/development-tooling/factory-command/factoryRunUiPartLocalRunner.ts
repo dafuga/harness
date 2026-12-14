@@ -183,7 +183,10 @@ const RETURNED_META_KEYS = [
 	'buildId',
 	'projectId',
 	'codeSha256',
-	'planSha256'
+	'planSha256',
+	'fullPageWidth',
+	'fullPageHeight',
+	'fullPageSha256'
 ] as const;
 
 function returnedShotMeta(shot: Record<string, unknown>) {
@@ -240,9 +243,24 @@ function copyReturned(plan: UiPartTransportPlan, proof: Record<string, unknown>,
 		const dest = join(group.dir, basename(path));
 		writeFileSync(dest, bytes, { flag: 'wx' });
 		requireTransport(sha256(readFileSync(dest)) === shotHash, 'Copied screenshot digest mismatch');
+		let destFull: string | undefined;
+		if (typeof shot['fullPagePath'] === 'string' && typeof shot['fullPageSha256'] === 'string') {
+			const fullBytes = readFileSync(join(returned, shot['fullPagePath']));
+			requireTransport(
+				sha256(fullBytes) === shot['fullPageSha256'],
+				'Returned full-page screenshot digest mismatch'
+			);
+			destFull = join(group.dir, basename(shot['fullPagePath']));
+			writeFileSync(destFull, fullBytes, { flag: 'wx' });
+			requireTransport(
+				sha256(readFileSync(destFull)) === shot['fullPageSha256'],
+				'Copied full-page screenshot digest mismatch'
+			);
+		}
 		const copied: ReturnedShot = {
 			...returnedShotMeta(shot),
 			path: dest,
+			...(destFull ? { fullPagePath: destFull } : {}),
 			width,
 			height,
 			sha256: String(shotHash)

@@ -1,9 +1,14 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Browser } from '@playwright/test';
 import sharp from 'sharp';
 import { collectPartPreviews } from '../packages/hub/scripts/collect-part-previews';
+import {
+	captureUiPart,
+	saveUiPart
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartCapture';
 import { withTempDir } from './support/temporary';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import {
@@ -334,5 +339,53 @@ test('collectPartPreviews emits content-hashed thumb+full WebP assets and manife
 		expect(existsSync(join(outAssetsDir, manifest.HubTasksPage.thumbUrl.split('/').at(-1)!))).toBe(true);
 		expect(existsSync(join(outAssetsDir, manifest.HubTasksPage.fullUrl.split('/').at(-1)!))).toBe(true);
 		expect(existsSync(outManifestPath)).toBe(true);
+	});
+});
+
+test('captureUiPart + saveUiPart capture and persist full-page screenshots alongside viewport shots', async () => {
+	await withTempDir('full-page-shots-', async (outDir) => {
+		const tallHtml = `<!doctype html><html><head><style>
+			body { margin: 0; font-family: system-ui, sans-serif; }
+			main { display: flex; flex-direction: column; gap: 24px; padding: 0; margin: 0; }
+			h1 { margin: 0; }
+			.below-fold { height: 1400px; background: #fafcfe; border: 1px solid #cfd6e0; }
+		</style></head><body>
+			<main data-part="HubTallPage">
+				<h1>Tall Page</h1>
+				<section class="below-fold"><p>Content extending well below the fold.</p></section>
+			</main>
+		</body></html>`;
+		const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+		await context.route('**/*', (route) => {
+			const url = new URL(route.request().url());
+			if (url.origin === ORIGIN && url.pathname === '/') {
+				return route.fulfill({ contentType: 'text/html; charset=utf-8', body: tallHtml });
+			}
+			return route.abort();
+		});
+		const page = await context.newPage();
+		try {
+			const shots = await captureUiPart(page, 'HubTallPage', false, undefined, 'populated');
+			expect(shots).toHaveLength(3);
+			for (const s of shots) {
+				expect(s.fullPage).toBeDefined();
+				expect(s.fullPage!.height).toBeGreaterThan(s.height);
+				expect(createHash('sha256').update(s.fullPage!.bytes).digest('hex')).toBe(s.fullPage!.sha256);
+			}
+			const saved = saveUiPart(outDir, shots, {
+				part: 'HubTallPage',
+				target: 'packages/reports/src/built/pages/HubTallPage.svelte',
+				state: 'populated'
+			});
+			for (const entry of saved) {
+				const rec = entry as Record<string, unknown>;
+				expect(typeof rec.fullPagePath).toBe('string');
+				expect(String(rec.fullPagePath)).toMatch(/-full\.png$/);
+				expect(existsSync(String(rec.fullPagePath))).toBe(true);
+				expect(Number(rec.fullPageHeight)).toBeGreaterThan(Number(rec.height));
+			}
+		} finally {
+			await context.close();
+		}
 	});
 });

@@ -196,7 +196,26 @@ async function observe(
 		);
 		const facts = mediaFacts(bytes, 'image/png');
 		requireProof(isDeepStrictEqual(facts, { kind: 'image', width, height }), 'Invalid capture');
-		const shot = { width, height, bytes, sha256: hash(bytes) };
+		const fullBytes = await uiStage('screenshot-full-' + width, () =>
+			page.screenshot({ type: 'png', fullPage: true, timeout: 10000 })
+		);
+		const fullFacts = mediaFacts(fullBytes, 'image/png');
+		requireProof(
+			fullFacts?.kind === 'image' && fullFacts.width > 0 && fullFacts.height > 0,
+			'Invalid full-page capture'
+		);
+		const shot = {
+			width,
+			height,
+			bytes,
+			sha256: hash(bytes),
+			fullPage: {
+				width: fullFacts.width,
+				height: fullFacts.height,
+				bytes: fullBytes,
+				sha256: hash(fullBytes)
+			}
+		};
 		const core = matches.map(({ part: p, visible, meaningful, fits }) => ({
 			part: p,
 			visible,
@@ -360,15 +379,28 @@ export function saveUiPart(
 	const capturedAt = proof.capturedAt ?? new Date().toISOString();
 	const state = proof.state?.trim() || 'default';
 	const targetKind = uiScreenshotTargetKind(proof.target);
-	const screenshots = shots.map(({ bytes, ...shot }) => {
+	const screenshots = shots.map(({ bytes, fullPage, ...shot }) => {
 		const path = join(dir, shot.width + '.png');
 		writeFileSync(path, bytes, { flag: 'wx' });
 		requireProof(hash(readFileSync(path)) === shot.sha256, 'Capture digest mismatch');
+		let fullMeta: Record<string, unknown> = {};
+		if (fullPage) {
+			const fullPath = join(dir, shot.width + '-full.png');
+			writeFileSync(fullPath, fullPage.bytes, { flag: 'wx' });
+			requireProof(hash(readFileSync(fullPath)) === fullPage.sha256, 'Full-page capture digest mismatch');
+			fullMeta = {
+				fullPagePath: fullPath,
+				fullPageSha256: fullPage.sha256,
+				fullPageWidth: fullPage.width,
+				fullPageHeight: fullPage.height
+			};
+		}
 		const viewport = uiScreenshotViewportForSize(shot.width, shot.height);
 		return {
 			...shot,
 			path,
 			bytes: bytes.length,
+			...fullMeta,
 			targetKind,
 			targetId: proof.part,
 			target: proof.target,

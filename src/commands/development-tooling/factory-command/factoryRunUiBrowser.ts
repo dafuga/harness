@@ -8,11 +8,18 @@ import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/Boun
 import { mediaFacts } from '../../../utils/verification-evidence/mediaFacts';
 import { renderPart, renderPartStates } from './factoryRunUiRender';
 
-const shot = z.strictObject({
+const rawShot = z.strictObject({
 	width: z.number(),
 	height: z.number(),
 	bytes: z.string(),
 	sha256: z.string()
+});
+const shot = z.strictObject({
+	width: z.number(),
+	height: z.number(),
+	bytes: z.string(),
+	sha256: z.string(),
+	fullPage: rawShot.optional()
 });
 const errorResponse = z.strictObject({
 	error: z.string().max(512),
@@ -45,7 +52,18 @@ function checked(shots: z.infer<typeof shot>[]) {
 			createHash('sha256').update(bytes).digest('hex') !== s.sha256
 		)
 			throw Error('Invalid capture');
-		return { ...s, bytes };
+		let fullPage: { width: number; height: number; bytes: Buffer; sha256: string } | undefined;
+		if (s.fullPage) {
+			const fullBytes = Buffer.from(s.fullPage.bytes, 'base64');
+			const fullExpected = { kind: 'image', width: s.fullPage.width, height: s.fullPage.height };
+			if (
+				!isDeepStrictEqual(mediaFacts(fullBytes, 'image/png'), fullExpected) ||
+				createHash('sha256').update(fullBytes).digest('hex') !== s.fullPage.sha256
+			)
+				throw Error('Invalid full-page capture');
+			fullPage = { ...s.fullPage, bytes: fullBytes };
+		}
+		return { width: s.width, height: s.height, sha256: s.sha256, bytes, ...(fullPage ? { fullPage } : {}) };
 	});
 }
 

@@ -89,6 +89,25 @@ function verifyReturned(plan: UiPartTransportPlan): Record<string, unknown> {
 			sha256(readFileSync(file)) === shotHash,
 			'Returned screenshot digest mismatch'
 		);
+		if (shot['fullPagePath'] !== undefined) {
+			const fullPath = shot['fullPagePath'];
+			const fullHash = shot['fullPageSha256'];
+			requireTransport(
+				typeof fullPath === 'string' &&
+					/^part-[A-Za-z0-9]+\/[\w.-]+-full\.png$/.test(fullPath) &&
+					digest.test(String(fullHash)),
+				'Returned full-page screenshot path refused'
+			);
+			const fullFile = join(returned, fullPath);
+			requireTransport(
+				fullFile.startsWith(returned + sep) && existsSync(fullFile),
+				'Returned full-page screenshot missing'
+			);
+			requireTransport(
+				sha256(readFileSync(fullFile)) === fullHash,
+				'Returned full-page screenshot digest mismatch'
+			);
+		}
 	}
 	return result;
 }
