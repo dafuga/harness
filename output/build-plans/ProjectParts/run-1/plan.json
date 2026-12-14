@@ -3920,8 +3920,8 @@
                     "scenario": "disabled",
                     "state": "disabled",
                     "viewport": "desktop",
-                    "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp",
-                    "url": "/part-previews/8f0adac295b6-thumb.webp"
+                    "thumbUrl": "/part-previews/sample-page-thumb.webp",
+                    "url": "/part-previews/sample-page-thumb.webp"
                   }
                 },
                 {
@@ -3980,8 +3980,8 @@
                     "scenario": "pending-approval",
                     "state": "pending approval",
                     "viewport": "desktop",
-                    "thumbUrl": "/part-previews/0ef00d0a29d1-thumb.webp",
-                    "url": "/part-previews/0ef00d0a29d1-thumb.webp"
+                    "thumbUrl": "/part-previews/sample-page-thumb.webp",
+                    "url": "/part-previews/sample-page-thumb.webp"
                   }
                 },
                 {
@@ -4000,8 +4000,8 @@
                     "scenario": "pending-approval",
                     "state": "pending approval",
                     "viewport": "desktop",
-                    "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp",
-                    "url": "/part-previews/8f0adac295b6-thumb.webp"
+                    "thumbUrl": "/part-previews/sample-page-thumb.webp",
+                    "url": "/part-previews/sample-page-thumb.webp"
                   }
                 },
                 {
@@ -4029,7 +4029,7 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "overview.projectName",
             "emptyText": "Project"
           }
