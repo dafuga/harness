@@ -1187,33 +1187,19 @@
       },
       {
         "name": "error",
-        "when": "SendChiefMessage.send-chief-message fails",
-        "shows": "Inline error is shown near the composer with Retry, the draft text is kept unchanged so Retry reuses the same message id, the failed message is marked failed",
+        "when": "Reading computers or chat history fails",
+        "shows": "Plain-word error notice (\"Could not load chat right now. Try again in a moment.\") without status codes or URLs; composer stays safe",
         "fixtureProps": {
           "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
-            "computers": [
-              {
-                "hostId": "host-studio-mac",
-                "name": "Studio Mac",
-                "online": true
-              }
-            ],
-            "messages": [
-              {
-                "id": "msg-4",
-                "author": "Sam Example",
-                "text": "Please send the summary.",
-                "time": "2026-12-13T11:00:00.000Z",
-                "deliveryState": "failed"
-              }
-            ],
+            "computers": [],
+            "messages": [],
             "session": {
               "actor": "Sam Example",
               "configured": true,
               "clientId": "client-example",
               "emailProof": null
             },
-            "draft": "Please send the summary."
+            "draft": "Checking status"
           }
         }
       },
@@ -1251,7 +1237,21 @@
       },
       {
         "name": "loading",
-        "notApplicable": "No loading prop is bound on this component; computers, messages and session are supplied as populated or empty fixtures owned by the preview route"
+        "when": "Initial load of computers, messages, and session before first data arrives",
+        "shows": "Calm loading status (\"Loading Chief of Staff…\") with composer disabled until ready; never wipes existing messages on refresh",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ChiefOfStaffWidget.svelte": {
+            "computers": [],
+            "messages": [],
+            "session": {
+              "actor": null,
+              "configured": false,
+              "clientId": null,
+              "emailProof": null
+            },
+            "draft": ""
+          }
+        }
       },
       {
         "name": "pending approval",
