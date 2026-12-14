@@ -163,7 +163,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			{ kind: 'route', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'nav.ex-crumb a:nth-of-type(5)', prop: 'partCrumb' },
 			{ kind: 'field', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'main', prop: 'part' }
 		]);
-		expect(detailMaps[0].slots).toHaveLength(4);
+		expect(detailMaps[0].slots).toHaveLength(6);
 		expect(detailMaps[0].slots[0].source).toBe('part.projectName');
 		expect(detailMaps[0].slots[1]).toMatchObject({
 			selector: 'nav.ex-crumb span[aria-current="page"]',
