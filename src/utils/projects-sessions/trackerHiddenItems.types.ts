@@ -14,6 +14,7 @@ export interface TrackerHiddenRow {
 	title?: string | null;
 	status?: string | null;
 	agent?: string | null;
+	project?: string | null;
 	parent?: string | null;
 	deleted?: number | string | boolean | null;
 	sensitive?: number | string | boolean | null;

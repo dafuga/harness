@@ -2,14 +2,11 @@
 import { wallClockToEpochMs } from '../../helpers/attention-timing/wallClockToEpochMs';
 import { trackerTimeZone } from './normalizeTrackerDue';
 import { trackerRepeatLabel } from './trackerRepeatLabel';
+import { trackerPrivateName } from './trackerUnattendedHold';
 import type { TrackerReminderSource, TrackerReminderTime } from './trackerUpcomingReminder.types';
 
 /** How far ahead an item counts as upcoming. A passed one is listed however old it is. */
 const horizon = 14 * 86_400_000;
-
-/** Daniel's own life: these agents' dated items are listed under Personal. */
-const personalGroup =
-	/^(?:personal(?:$|[-_ ])|(?:dad|family|doc|claire|boating|coach|life[-_ ]?coach)$)/i;
 
 /**
  * Which Reminders group an open item belongs to, whenever it is due. A personal agent's item
@@ -19,7 +16,7 @@ const personalGroup =
 export function trackerReminderGroup(item: TrackerReminderSource): 'work' | 'personal' | undefined {
 	const { status, kind, agent, autoLaunch } = item;
 	if (status === 'done' || status === 'ignored' || kind === 'recurring') return undefined;
-	if (personalGroup.test((agent ?? '').trim())) return 'personal';
+	if (trackerPrivateName(agent)) return 'personal';
 	return !autoLaunch && forDaniel(item) ? 'work' : undefined;
 }
 

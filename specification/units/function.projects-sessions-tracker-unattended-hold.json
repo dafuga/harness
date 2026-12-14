@@ -13,6 +13,7 @@
 			"trackerPlanLaunchHold",
 			"trackerNonWorkAgent",
 			"trackerPersonalAgent",
+			"trackerPrivateName",
 			"trackerReminderTitle",
 			"trackerUnattendedHold"
 		]
@@ -31,6 +32,12 @@
 				"type": "string | null | undefined",
 				"required": true,
 				"description": "The Tracker item agent value."
+			},
+			{
+				"name": "trackerPrivateName.name",
+				"type": "string | null | undefined",
+				"required": true,
+				"description": "The agent or the project of a Tracker item, in any spelling."
 			},
 			{
 				"name": "trackerReminderTitle.title",
@@ -112,6 +119,26 @@
 						"name": "trackerPersonalAgent",
 						"type": "boolean",
 						"description": "True for personal and family agents, whose items show only as reminders."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "trackerPrivateName",
+				"inputs": [
+					{
+						"name": "trackerPrivateName.name",
+						"type": "string | null | undefined",
+						"required": true,
+						"description": "The agent or the project of a Tracker item, in any spelling."
+					}
+				],
+				"outputs": [
+					{
+						"name": "trackerPrivateName",
+						"type": "boolean",
+						"description": "True when no linked Hub page may show, name or count work of this agent or project."
 					}
 				],
 				"errors": [],
