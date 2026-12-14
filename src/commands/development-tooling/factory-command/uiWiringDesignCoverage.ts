@@ -72,17 +72,44 @@ function selectorMatchesClass(selector: string, cls: string): boolean {
 	return new RegExp(`\\.${escaped}(?=$|[\\s.:#[\\],>~+])`).test(selector);
 }
 
+function crumbLinkIndex(html: string, el: ParsedElement): number | null {
+	if (el.tag !== 'a') return null;
+	const navRe = /<nav\b[^>]*class=['"][^'"]*ex-crumb[^'"]*['"][^>]*>([\s\S]*?)<\/nav>/gi;
+	const cleaned = html
+		.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+	for (let m = navRe.exec(cleaned); m; m = navRe.exec(cleaned)) {
+		const navStart = m.index;
+		const navEnd = m.index + m[0].length;
+		if (el.start < navStart || el.end > navEnd) continue;
+		const inner = m[1] ?? '';
+		const bodyStart = m.index + m[0].indexOf(inner);
+		const aRe = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
+		let pos = 0;
+		for (let am = aRe.exec(inner); am; am = aRe.exec(inner)) {
+			pos += 1;
+			if (bodyStart + am.index === el.start) return pos;
+		}
+	}
+	return null;
+}
+
 function isInteractiveCovered(
 	el: ParsedElement,
 	sections: readonly ParsedElement[],
-	bindings: readonly CoverageBinding[]
+	bindings: readonly CoverageBinding[],
+	html = ''
 ): boolean {
 	const elLabel = normWord(el.label);
 	const isActiveOnly = el.classes.includes('active');
 	const parentSection = sections.find((s) => el.start >= s.start && el.end <= s.end);
+	const crumbPos = html ? crumbLinkIndex(html, el) : null;
 	for (const b of bindings) {
 		if (b.kind !== 'route' && b.kind !== 'action') continue;
 		const sel = b.selector.trim();
+		if (crumbPos && new RegExp(`ex-crumb[^>]*a:nth-of-type\\(${crumbPos}\\)`, 'i').test(sel)) {
+			return true;
+		}
 		if (parentSection?.id && /#[A-Za-z0-9_-]+/.test(sel) && !sel.includes(`#${parentSection.id}`) && !el.id) continue;
 		const nthSec = /section:nth-of-type\((\d+)\)/i.exec(sel);
 		if (parentSection && nthSec && Number(nthSec[1]) !== parentSection.index) continue;
@@ -181,7 +208,7 @@ export function designCoverageIssues(
 	const sections = extractElements(vp.html, 'section');
 	for (const tag of ['a', 'button'] as const) {
 		for (const el of extractElements(vp.html, tag)) {
-			if (!isInteractiveCovered(el, sections, bindings)) {
+			if (!isInteractiveCovered(el, sections, bindings, vp.html)) {
 				const desc = el.label || el.id || el.href || tag;
 				pushUnique(`Unbound design <${tag}> "${desc}" (add a route/action binding or mark data-static)`);
 			}

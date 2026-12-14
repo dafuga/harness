@@ -1,0 +1,206 @@
+// @harness-uid u_kw7hf3onif
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { designCoverageIssues } from './uiWiringDesignCoverage';
+import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
+import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
+import { stateFixtureIssues } from './uiWiringStateFixtures';
+
+type BindingLike = {
+	kind: 'action' | 'field' | 'route';
+	selector: string;
+	label: string;
+	component: string;
+	prop: string;
+	factory: string;
+	step: string;
+	port: string;
+	route?: string;
+	apiRequest?: string;
+	module?: string;
+	moduleSha256?: string | null;
+	definitionSha256?: string | null;
+};
+
+type StateLike = {
+	name: string;
+	when?: string;
+	shows?: string;
+	notApplicable?: string;
+	fixtureProps?: Record<string, Record<string, unknown>>;
+};
+
+export type NormalizablePlan = {
+	target: string;
+	kind?: 'page' | 'component';
+	bindings: BindingLike[];
+	components?: Array<{ component: string; actions: string[]; fields: string[]; missingFactories: string[] }>;
+	design?: Array<{ viewport: string; html: string; css: string }>;
+	states: StateLike[];
+	issues: string[];
+};
+
+const HARDCODED_CRUMB_RE = /^(?:harness|card)$/i;
+
+/**
+ * Post-proposal deterministic normalizer:
+ * (1) Normalize hardcoded Explorer breadcrumb labels ("Harness" -> "Project", "Card" -> "Part")
+ *     and ensure any missing positional breadcrumb route (nav.ex-crumb a:nth-of-type(2)) is bound.
+ * (2) Drop duplicate page-level taskTitle/title field binding on main #ny-title / h1 when
+ *     PageHeading.svelte already owns title.
+ */
+export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { plan: T; changed: boolean } {
+	let changed = false;
+	const hasPageHeadingTitle = plan.bindings.some(
+		(b) => b.kind === 'field' && b.component.endsWith('/PageHeading.svelte') && b.prop === 'title'
+	);
+	const pageComp = plan.bindings.find((b) => b.component.includes('/pages/'))?.component;
+
+	let bindings = plan.bindings
+		.filter((b) => {
+			if (
+				hasPageHeadingTitle &&
+				b.kind === 'field' &&
+				!b.component.endsWith('/PageHeading.svelte') &&
+				/^(?:taskTitle|title)$/i.test(b.prop) &&
+				/(?:#ny-title|\bh1\b)/i.test(b.selector)
+			) {
+				changed = true;
+				return false;
+			}
+			if (
+				b.kind === 'action' &&
+				b.selector === 'button.trigger' &&
+				b.prop === 'onTrigger' &&
+				plan.bindings.some((o) => o.kind === 'action' && o.selector === 'button.trigger' && o.prop === 'capturePage')
+			) {
+				changed = true;
+				return false;
+			}
+			return true;
+		})
+		.map((b) => {
+			if (b.kind === 'route' && /ex-crumb/i.test(b.selector) && HARDCODED_CRUMB_RE.test(b.label.trim())) {
+				changed = true;
+				const isProject = b.label.trim().toLowerCase() === 'harness';
+				return {
+					...b,
+					label: isProject ? 'Project' : 'Part',
+					prop: isProject ? 'project' : 'partCrumb',
+					...(isProject ? { route: '/projects/:id', step: '/projects/:id' } : {})
+				};
+			}
+			return b;
+		});
+
+	const desktop = plan.design?.find((d) => d.viewport === 'desktop')?.html ?? '';
+	if (
+		pageComp &&
+		/nav\b[^>]*ex-crumb/i.test(desktop) &&
+		!bindings.some((b) => b.kind === 'route' && /ex-crumb[^>]*a:nth-of-type\(2\)/i.test(b.selector))
+	) {
+		changed = true;
+		bindings = [
+			...bindings,
+			{
+				kind: 'route',
+				selector: 'nav.ex-crumb a:nth-of-type(2)',
+				label: 'Project',
+				component: pageComp,
+				prop: 'project',
+				factory: 'route',
+				step: '/projects/:id',
+				port: 'navigate',
+				route: '/projects/:id',
+				apiRequest: 'local only',
+				module: 'route /projects/:id',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		];
+	}
+
+	const states = plan.states.map((st) => {
+		if (!hasPageHeadingTitle || !st.fixtureProps || !pageComp || !st.fixtureProps[pageComp]) return st;
+		if (!('taskTitle' in st.fixtureProps[pageComp])) return st;
+		changed = true;
+		const nextPageProps = { ...st.fixtureProps[pageComp] };
+		delete nextPageProps.taskTitle;
+		return { ...st, fixtureProps: { ...st.fixtureProps, [pageComp]: nextPageProps } };
+	});
+
+	const cleaned = ensureExplorerPlanClean({ ...plan, bindings, states });
+	const withParams = ensureRouteParamBindings(cleaned.plan);
+	const mergedChanged = changed || cleaned.changed || withParams.changed;
+	const finalPlan = withParams.plan as T;
+
+	if (Array.isArray(finalPlan.components)) {
+		finalPlan.components = finalPlan.components.map((comp) => {
+			const owned = finalPlan.bindings.filter((b) => b.component === comp.component);
+			return {
+				...comp,
+				actions: owned.filter((b) => b.kind === 'action').map((b) => `${b.prop} -> ${b.factory}.${b.step}`),
+				fields: owned.filter((b) => b.kind === 'field').map((b) => `${b.prop} -> ${b.factory}.${b.step}`)
+			};
+		});
+	}
+	return { plan: finalPlan, changed: mergedChanged };
+}
+
+/** Replay normalization and all plan checks on a stored run folder with an honest receipt entry. */
+export function replayNormalizePlanRun(runDir: string, root: string): { ok: boolean; issues: string[] } {
+	const wiringPath = join(runDir, 'ui-wiring.json');
+	const planPath = join(runDir, 'plan.json');
+	const receiptPath = join(runDir, 'run-receipt.json');
+	const stored = JSON.parse(readFileSync(wiringPath, 'utf8')) as NormalizablePlan;
+	const { plan } = normalizeProposalPlan(stored);
+
+	const issues = [
+		...explorerPlanIssues(plan),
+		...designCoverageIssues(plan.target, plan.kind ?? 'page', plan.design ?? [], plan.bindings),
+		...missingRouteParamIssues(plan),
+		...stateFixtureIssues(plan as Parameters<typeof stateFixtureIssues>[0], root)
+	];
+	plan.issues = [...new Set(issues)];
+	writeFileSync(wiringPath, JSON.stringify(plan, null, 2) + '\n', 'utf8');
+
+	if (existsSync(planPath)) {
+		const planDoc = JSON.parse(readFileSync(planPath, 'utf8')) as Record<string, unknown>;
+		planDoc.uiWiring = plan;
+		if (Array.isArray(planDoc.sections)) {
+			planDoc.sections = (planDoc.sections as Array<Record<string, unknown>>).map((sec) => {
+				const secPath = String(sec.path ?? '');
+				const owned = plan.bindings.filter((b) => b.component === secPath);
+				if (!owned.length) return sec;
+				const lines = [
+					String(sec.componentName ?? plan.target),
+					...owned.filter((b) => b.kind === 'field').map((b) => `${b.prop} -> ${b.factory}.${b.step}`),
+					...owned.filter((b) => b.kind === 'route').map((b) => `${b.prop} -> route ${b.route ?? b.step}`),
+					...owned.filter((b) => b.kind === 'action').map((b) => `${b.prop} -> ${b.factory}.${b.step}`),
+					`States: ${plan.states.map((s) => s.name).join(', ')}`
+				];
+				return { ...sec, content: lines.join('\n') };
+			});
+		}
+		writeFileSync(planPath, JSON.stringify(planDoc, null, 2) + '\n', 'utf8');
+	}
+
+	if (existsSync(receiptPath)) {
+		const receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as {
+			status?: string;
+			steps?: Array<Record<string, unknown>>;
+		};
+		const step = {
+			stepId: 'normalize-stored-proposal',
+			status: plan.issues.length === 0 ? 'passed' : 'failed',
+			attempts: 1,
+			costUsd: 0,
+			note: 'normalised from stored proposal',
+			issues: plan.issues
+		};
+		receipt.steps = [...(receipt.steps ?? []).filter((s) => s.stepId !== 'normalize-stored-proposal'), step];
+		if (plan.issues.length > 0) receipt.status = 'failed';
+		writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n', 'utf8');
+	}
+	return { ok: plan.issues.length === 0, issues: plan.issues };
+}

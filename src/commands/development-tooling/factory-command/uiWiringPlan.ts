@@ -19,6 +19,7 @@ import { designViewportSchema } from './uiWiringDesign';
 import { componentSlotMapSchema } from './uiWiringSlotMap';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
 import { explorerPlanIssues } from './uiWiringExplorerChecks';
+import { normalizeProposalPlan } from './uiWiringReplayNormalize';
 
 export const uiStates = ['loading', 'empty', 'error', 'populated', 'disabled', 'offline', 'pending approval'];
 export const HUB_FEEDBACK_DEFAULT_NOTE = 'Screenshot feedback';
@@ -120,11 +121,13 @@ export function correctHubComponentBindings<T extends PlanRow>(root: string, tar
  if (!spec) return [...rows];
 	const comp = hubComponentPath(root, target) ?? spec.component;
 	if (spec.name === 'FeedbackWidget') {
-		const mapped = rows.map((row) =>
-			spec.isAction(row, rows.length)
-				? { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest }
-				: { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' }
-		) as T[];
+		const mapped = rows.map((row) => {
+			if (spec.isAction(row, rows.length))
+				return { ...row, component: comp, prop: spec.prop, factory: spec.factory, step: spec.step, port: spec.port, apiRequest: spec.apiRequest };
+			if (row.kind === 'action' && row.selector === 'button.trigger')
+				return { ...row, component: comp, label: 'Capture page', prop: 'capturePage', factory: 'ui-local', step: 'capture-page', port: 'capturePage', apiRequest: 'local only' };
+			return { ...row, component: comp, factory: 'ui-local', apiRequest: 'local only' };
+		}) as T[];
 		const ensure = (row: PlanRow) => {
 			if (!mapped.some((r) => r.prop === row.prop)) mapped.push(row as T);
 		};
@@ -399,7 +402,8 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		version: 1 as const, target, inventory: inv, bindings, components: componentMappings({ bindings }),
 		states: withStaticRouteFixtures(rebindHubComponentStates(root, target, data.states), bindings), issues
 	};
-	const { plan: withRouteParams } = ensureRouteParamBindings(rawPlan);
+	const { plan: normalized } = normalizeProposalPlan(rawPlan);
+	const { plan: withRouteParams } = ensureRouteParamBindings(normalized);
 	withRouteParams.issues.push(...missingRouteParamIssues(withRouteParams), ...explorerPlanIssues(withRouteParams));
 	return wiring.parse(withRouteParams);
 }
