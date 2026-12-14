@@ -3656,52 +3656,62 @@
     "states": [
       {
         "name": "populated",
-        "when": "ReadRequests.read-requests returns vault requests containing at least one pending request and at least one decided request",
-        "shows": "PageHeading title, Pending and History tabs, and every vault request card in the filtered collection; Pending shows the pending card, History shows the approved and denied cards, formatted timestamps, status badges, and no Review button",
+        "when": "ReadRequests returns at least 2 pending and at least 2 decided requests and activeFilter is pending by default",
+        "shows": "PageHeading title Vault requests, Pending button selected, History button unselected, and a grid of VaultRequestCard items for pending rows with agent, status badge, taskLabel title, scope text, safeOutcome chip and human-formatted time; se",
         "fixtureProps": {
           "packages/reports/src/built/components/VaultRequestCard.svelte": {
             "request": {
-              "id": "vault-request-pending-1",
+              "id": "vault-request-1",
               "agent": "Sam Example",
-              "taskLabel": "Prepare the example quarterly report",
+              "taskLabel": "Deploy preview build",
               "status": "pending",
-              "safeOutcome": "",
+              "safeOutcome": "Preview environment",
               "requestedAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:00:00.000Z",
-              "syncedAt": "2026-12-13T09:05:00.000Z"
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:06:00.000Z"
             }
           },
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": [
               {
-                "id": "vault-request-pending-1",
+                "id": "vault-request-1",
                 "agent": "Sam Example",
-                "taskLabel": "Prepare the example quarterly report",
+                "taskLabel": "Deploy preview build",
                 "status": "pending",
-                "safeOutcome": "",
+                "safeOutcome": "Preview environment",
                 "requestedAt": "2026-12-13T09:00:00.000Z",
-                "updatedAt": "2026-12-13T09:00:00.000Z",
-                "syncedAt": "2026-12-13T09:05:00.000Z"
+                "updatedAt": "2026-12-13T09:05:00.000Z",
+                "syncedAt": "2026-12-13T09:06:00.000Z"
               },
               {
-                "id": "vault-request-approved-1",
+                "id": "vault-request-2",
                 "agent": "Alex Rivera",
-                "taskLabel": "Publish the example project update",
-                "status": "approved",
-                "safeOutcome": "Approved on phone",
-                "requestedAt": "2026-12-12T08:30:00.000Z",
-                "updatedAt": "2026-12-12T10:15:00.000Z",
-                "syncedAt": "2026-12-12T10:16:00.000Z"
+                "taskLabel": "Export report data",
+                "status": "pending",
+                "safeOutcome": "Reports workspace",
+                "requestedAt": "2026-12-13T10:00:00.000Z",
+                "updatedAt": "2026-12-13T10:05:00.000Z",
+                "syncedAt": "2026-12-13T10:06:00.000Z"
               },
               {
-                "id": "vault-request-denied-1",
-                "agent": "Jordan Lee",
-                "taskLabel": "Share the example budget draft",
+                "id": "vault-request-3",
+                "agent": "Jordan Patel",
+                "taskLabel": "Rotate cache keys",
+                "status": "approved",
+                "safeOutcome": "Production cache",
+                "requestedAt": "2026-12-12T11:00:00.000Z",
+                "updatedAt": "2026-12-12T11:20:00.000Z",
+                "syncedAt": "2026-12-12T11:21:00.000Z"
+              },
+              {
+                "id": "vault-request-4",
+                "agent": "Morgan Lee",
+                "taskLabel": "Export billing data",
                 "status": "denied",
-                "safeOutcome": "Denied on phone",
-                "requestedAt": "2026-12-11T14:00:00.000Z",
-                "updatedAt": "2026-12-11T15:20:00.000Z",
-                "syncedAt": "2026-12-11T15:21:00.000Z"
+                "safeOutcome": "Billing exports",
+                "requestedAt": "2026-12-11T12:00:00.000Z",
+                "updatedAt": "2026-12-11T12:20:00.000Z",
+                "syncedAt": "2026-12-11T12:21:00.000Z"
               }
             ]
           },
@@ -3712,20 +3722,11 @@
       },
       {
         "name": "empty",
-        "when": "ReadRequests.read-requests returns an empty requests collection, or the selected Pending or History filter matches no requests",
-        "shows": "PageHeading title unchanged, Pending and History tabs, and a visible empty-state sentence stating there are no pending requests or no request history yet according to the selected filter, with no cards",
+        "when": "ReadRequests returns an empty requests array",
+        "shows": "PageHeading title Vault requests, Pending and History buttons, and the visible empty sentence No pending requests for the default pending filter and No request history yet for history, with no sample card",
         "fixtureProps": {
           "packages/reports/src/built/components/VaultRequestCard.svelte": {
-            "request": {
-              "id": "vault-request-empty-card-1",
-              "agent": "Alex Rivera",
-              "taskLabel": "Review the example access request",
-              "status": "pending",
-              "safeOutcome": "",
-              "requestedAt": "2026-12-10T09:00:00.000Z",
-              "updatedAt": "2026-12-10T09:00:00.000Z",
-              "syncedAt": "2026-12-10T09:02:00.000Z"
-            }
+            "request": null
           },
           "packages/reports/src/built/pages/HubVaultPage.svelte": {
             "requests": []
@@ -3749,11 +3750,11 @@
       },
       {
         "name": "disabled",
-        "notApplicable": "the page has no disabled input prop; Pending and History remain local filter controls and cards are read-only"
+        "notApplicable": "No disabled input prop or disableable action is owned by this page; Pending and History are local filter buttons and cards expose no action"
       },
       {
         "name": "pending approval",
-        "notApplicable": "pending approval is a request status shown on the pending card and filtered by Pending, not a separate page state"
+        "notApplicable": "Pending approval is a status value inside populated requests data, not a separate page input state; no approval action is rendered on this page because approval happens on the phone"
       }
     ],
     "issues": []
