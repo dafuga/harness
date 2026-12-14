@@ -83,6 +83,27 @@ inTemp(
 	}
 );
 
+inTemp('each restart that does not help gives a slow node longer to start', async (root) => {
+	const { api, config, check, clock, restarts } = await recovery(root, dispatching(noon));
+	const unanswered = { ...config, apiPort: 1 };
+	const minutesOfRestarts = async (minutes: number) => {
+		const from = clock.now;
+		const before = restarts.length;
+		for (let round = 0; round < minutes; round++) {
+			await check(unanswered);
+			clock.now += minute;
+		}
+		return restarts.slice(before).map((at) => (at - from) / minute);
+	};
+	// Gaps of 4, 8, 16, 30 and 30 minutes: a cold start on a starved computer took over 3.
+	expect(await minutesOfRestarts(91)).toEqual([1, 5, 13, 29, 59, 89]);
+	// An answer ends the episode, so the next hang is restarted as quickly as the first.
+	api.state.status = dispatching(clock.now);
+	expect(await check()).toEqual({ ok: true, restarted: false });
+	clock.now += minute;
+	expect(await minutesOfRestarts(3)).toEqual([1]);
+});
+
 inTemp('one failed check between passing checks never restarts', async (root) => {
 	const { config, check, restarts } = await recovery(root, dispatching(noon));
 	for (let round = 0; round < 3; round++) {
