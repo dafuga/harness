@@ -127,6 +127,52 @@ async function runFillStep(
 
 const CLICKABLE_SEL = 'button, a, [role="button"], [role="radio"], [role="option"], input[type="radio"]';
 
+async function readReachDomSnap(page: Page, rootSel: string): Promise<string> {
+	return page.evaluate((rSel) => {
+		const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+		const win = window as unknown as { __harnessActionCalls?: number };
+		const attrs = ['aria-checked', 'aria-pressed', 'aria-selected', 'aria-expanded', 'aria-disabled'];
+		const aria = Array.from(
+			root.querySelectorAll('[aria-checked],[aria-pressed],[aria-selected],[aria-expanded],[aria-disabled],input,button')
+		)
+			.map((el) => {
+				const h = el as HTMLInputElement;
+				return [h.tagName, h.id, ...attrs.map((a) => h.getAttribute(a) ?? ''), h.disabled ? '1' : '0', h.checked ? '1' : '0'].join(':');
+			})
+			.join('|');
+		return `${win.__harnessActionCalls ?? 0}#${root.innerHTML.length}#${root.innerText}#${aria}`;
+	}, rootSel);
+}
+
+async function dispatchClickInPage(
+	page: Page,
+	rootSel: string,
+	click: UiStateReachClick
+): Promise<{ ok: boolean; reason?: string }> {
+	return page.evaluate(
+		({ rSel, selector, nth, doubleClick, clickableSel }) => {
+			const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+			const matches = Array.from(root.querySelectorAll(selector)) as HTMLElement[];
+			if (!matches.length) return { ok: false, reason: `click on ${selector} ${nth} expected clickable element, found 0 elements` };
+			const only = matches.length === 1 ? matches[0] : undefined;
+			const target = only
+				? only.matches(clickableSel) || only.tagName === 'INPUT'
+					? only
+					: (Array.from(only.querySelectorAll(clickableSel))[nth] as HTMLElement | undefined)
+				: matches[nth];
+			if (!target) return { ok: false, reason: `click on ${selector} ${nth} expected clickable target, found none` };
+			const btn = target as HTMLButtonElement;
+			if (btn.disabled || target.getAttribute('aria-disabled') === 'true') {
+				return { ok: false, reason: `click on ${selector} ${nth} expected enabled target, found disabled` };
+			}
+			target.click();
+			if (doubleClick && !btn.disabled && target.getAttribute('aria-disabled') !== 'true') target.click();
+			return { ok: true };
+		},
+		{ rSel: rootSel, selector: click.selector, nth: click.nth ?? 0, doubleClick: Boolean(click.doubleClick), clickableSel: CLICKABLE_SEL }
+	);
+}
+
 async function runClickStep(
 	page: Page,
 	rootSel: string,
@@ -134,56 +180,16 @@ async function runClickStep(
 	stepIdx: number,
 	click: UiStateReachClick
 ): Promise<void> {
-	const res = await page.evaluate(
-		({ rSel, selector, nth, doubleClick, clickableSel }) =>
-			new Promise<{ ok: boolean; reason?: string }>((resolve) => {
-				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
-				const matches = Array.from(root.querySelectorAll(selector)) as HTMLElement[];
-				if (!matches.length) {
-					resolve({ ok: false, reason: `click on ${selector} ${nth ?? 0} expected clickable element, found 0 elements` });
-					return;
-				}
-				const only = matches.length === 1 ? matches[0] : undefined;
-				const direct = only && (only.matches(clickableSel) || only.tagName === 'INPUT');
-				const target = only
-					? direct
-						? only
-						: (Array.from(only.querySelectorAll(clickableSel))[nth ?? 0] as HTMLElement | undefined)
-					: matches[nth ?? 0];
-				if (!target) {
-					resolve({ ok: false, reason: `click on ${selector} ${nth ?? 0} expected clickable target, found none` });
-					return;
-				}
-				const btn = target as HTMLButtonElement;
-				if (btn.disabled || target.getAttribute('aria-disabled') === 'true') {
-					resolve({ ok: false, reason: `click on ${selector} ${nth ?? 0} expected enabled target, found disabled` });
-					return;
-				}
-				const attrs = ['aria-checked', 'aria-pressed', 'aria-selected', 'aria-expanded', 'aria-disabled'];
-				const snap = () => {
-					const win = window as unknown as { __harnessActionCalls?: number };
-					const aria = Array.from(root.querySelectorAll('[aria-checked],[aria-pressed],[aria-selected],[aria-expanded],[aria-disabled],input,button'))
-						.map((el) => {
-							const h = el as HTMLInputElement;
-							return [h.tagName, h.id, ...attrs.map((a) => h.getAttribute(a) ?? ''), h.disabled ? '1' : '0', h.checked ? '1' : '0'].join(':');
-						})
-						.join('|');
-					return `${win.__harnessActionCalls ?? 0}#${root.innerHTML.length}#${root.innerText}#${aria}`;
-				};
-				const before = snap();
-				target.click();
-				if (doubleClick && !btn.disabled && target.getAttribute('aria-disabled') !== 'true') target.click();
-				setTimeout(() => {
-					resolve(
-						snap() === before
-							? { ok: false, reason: `click on ${selector} ${nth ?? 0} changed nothing (expected visible, ARIA, or action state change)` }
-							: { ok: true }
-					);
-				}, 50);
-			}),
-		{ rSel: rootSel, selector: click.selector, nth: click.nth, doubleClick: Boolean(click.doubleClick), clickableSel: CLICKABLE_SEL }
-	);
+	const before = await readReachDomSnap(page, rootSel);
+	const res = await dispatchClickInPage(page, rootSel, click);
 	if (!res.ok) failReach(`${state}: step=click[${stepIdx}] ${res.reason}`);
+	await page.waitForTimeout(50);
+	const after = await readReachDomSnap(page, rootSel);
+	if (after === before) {
+		failReach(
+			`${state}: step=click[${stepIdx}] click on ${click.selector} ${click.nth ?? 0} changed nothing (expected visible, ARIA, or action state change)`
+		);
+	}
 }
 
 export async function runReachStep(

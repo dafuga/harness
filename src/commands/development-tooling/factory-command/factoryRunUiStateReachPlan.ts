@@ -98,6 +98,37 @@ function checkDialogEscapeReach(
 	}
 }
 
+function checkSinglePlanState(
+	st: Record<string, unknown>,
+	populatedSig: string | undefined,
+	allowedSelectors: ReadonlySet<string>,
+	actionProps: ReadonlySet<string>,
+	issues: string[]
+): void {
+	if ('notApplicable' in st) return;
+	const name = typeof st.name === 'string' ? st.name : 'unknown';
+	const when = typeof st.when === 'string' ? st.when : '';
+	if (st.reach !== undefined) {
+		const parsed = uiStateReachSchema.safeParse(st.reach);
+		if (!parsed.success) {
+			issues.push(`State "${name}" has invalid reach schema: ${parsed.error.issues[0]?.message ?? 'invalid'}`);
+			return;
+		}
+		validateDeclaredReach(name, normalizeStateReach(parsed.data), allowedSelectors, actionProps, issues);
+		return;
+	}
+	const sameFixture =
+		populatedSig !== undefined &&
+		Boolean(st.fixtureProps) &&
+		typeof st.fixtureProps === 'object' &&
+		canonicalReachValue(st.fixtureProps) === populatedSig;
+	if (name !== 'populated' && sameFixture && USER_ACTION_WHEN_RE.test(when)) {
+		issues.push(
+			`State "${name}" describes a user action ("${when}") with identical fixtureProps to "populated" but defines no "reach" click/stub sequence`
+		);
+	}
+}
+
 /** Validate state.reach definitions and flag user-action states that duplicate populated without reach. */
 export function planStateReachIssues(plan: PlanReachInput): string[] {
 	const issues: string[] = [];
@@ -112,33 +143,7 @@ export function planStateReachIssues(plan: PlanReachInput): string[] {
 		populated && populated.fixtureProps && typeof populated.fixtureProps === 'object'
 			? canonicalReachValue(populated.fixtureProps)
 			: undefined;
-
-	for (const st of states) {
-		if ('notApplicable' in st) continue;
-		const name = typeof st.name === 'string' ? st.name : 'unknown';
-		const when = typeof st.when === 'string' ? st.when : '';
-		if (st.reach !== undefined) {
-			const parsed = uiStateReachSchema.safeParse(st.reach);
-			if (!parsed.success) {
-				issues.push(`State "${name}" has invalid reach schema: ${parsed.error.issues[0]?.message ?? 'invalid'}`);
-				continue;
-			}
-			validateDeclaredReach(name, normalizeStateReach(parsed.data), allowedSelectors, actionProps, issues);
-			continue;
-		}
-		if (
-			name !== 'populated' &&
-			populatedSig !== undefined &&
-			st.fixtureProps &&
-			typeof st.fixtureProps === 'object' &&
-			canonicalReachValue(st.fixtureProps) === populatedSig &&
-			USER_ACTION_WHEN_RE.test(when)
-		) {
-			issues.push(
-				`State "${name}" describes a user action ("${when}") with identical fixtureProps to "populated" but defines no "reach" click/stub sequence`
-			);
-		}
-	}
+	for (const st of states) checkSinglePlanState(st, populatedSig, allowedSelectors, actionProps, issues);
 	checkDialogEscapeReach(plan, states, actionProps, issues);
 	return issues;
 }

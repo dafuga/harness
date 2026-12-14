@@ -75,6 +75,23 @@ export function canonicalReachValue(value: unknown): string {
 	return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalReachValue((value as Record<string, unknown>)[k])}`).join(',')}}`;
 }
 
+const STUB_OUTCOME_MAP = {
+	resolve: 'resolves',
+	reject: 'rejects',
+	pending: 'pending'
+} as const;
+
+function buildPlannerAction(
+	stub: z.infer<typeof plannerStateReachSchema>['stub']
+): UiStateReachAction | undefined {
+	if (!stub) return undefined;
+	return {
+		prop: stub.action,
+		outcome: STUB_OUTCOME_MAP[stub.outcome],
+		...(stub.error ? { rejectMessage: stub.error } : {})
+	};
+}
+
 function normalizePlannerReach(
 	reach: z.infer<typeof plannerStateReachSchema>
 ): NormalizedStateReach {
@@ -83,18 +100,8 @@ function normalizePlannerReach(
 		selector: s.click,
 		...(hasStub && idx === reach.steps.length - 1 ? { doubleClick: true } : {})
 	}));
-	const stubOutcome = reach.stub?.outcome;
-	const mappedOutcome =
-		stubOutcome === 'resolve' ? 'resolves' : stubOutcome === 'reject' ? 'rejects' : 'pending';
-	const action: UiStateReachAction | undefined = reach.stub
-		? {
-				prop: reach.stub.action,
-				outcome: mappedOutcome,
-				...(reach.stub.error ? { rejectMessage: reach.stub.error } : {})
-			}
-		: undefined;
-	const expectedPayloadKeys =
-		action?.prop === 'submitAnswer' ? ['itemId', 'option'] : undefined;
+	const action = buildPlannerAction(reach.stub);
+	const expectedPayloadKeys = action?.prop === 'submitAnswer' ? ['itemId', 'option'] : undefined;
 	return {
 		clicks,
 		...(action ? { action } : {}),
@@ -102,6 +109,24 @@ function normalizePlannerReach(
 		expectedActionCalls: hasStub ? 1 : 0,
 		...(expectedPayloadKeys ? { expectedPayloadKeys } : {})
 	};
+}
+
+function copyOptionalReachFields(
+	reach: Exclude<UiStateReach, z.infer<typeof plannerStateReachSchema>>,
+	out: NormalizedStateReach
+): void {
+	const keys = [
+		'action',
+		'expectedPayloadKeys',
+		'expectDisabledBefore',
+		'expectDisabledAfter',
+		'expectValuesAfter',
+		'expectClosedAfter',
+		'expectFocusedAfter'
+	] as const;
+	for (const key of keys) {
+		if (reach[key] !== undefined) Object.assign(out, { [key]: reach[key] });
+	}
 }
 
 export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
@@ -112,21 +137,12 @@ export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
 			? [reach.action]
 			: [];
 	const defaultCalls =
-		reach.expectedActionCalls !== undefined
-			? reach.expectedActionCalls
-			: !reach.actions?.length && reach.action
-				? 1
-				: undefined;
-	return {
+		reach.expectedActionCalls ?? (!reach.actions?.length && reach.action ? 1 : undefined);
+	const out: NormalizedStateReach = {
 		clicks: reach.clicks,
-		...(reach.action ? { action: reach.action } : {}),
 		actions,
-		...(defaultCalls !== undefined ? { expectedActionCalls: defaultCalls } : {}),
-		...(reach.expectedPayloadKeys ? { expectedPayloadKeys: reach.expectedPayloadKeys } : {}),
-		...(reach.expectDisabledBefore ? { expectDisabledBefore: reach.expectDisabledBefore } : {}),
-		...(reach.expectDisabledAfter ? { expectDisabledAfter: reach.expectDisabledAfter } : {}),
-		...(reach.expectValuesAfter ? { expectValuesAfter: reach.expectValuesAfter } : {}),
-		...(reach.expectClosedAfter ? { expectClosedAfter: reach.expectClosedAfter } : {}),
-		...(reach.expectFocusedAfter ? { expectFocusedAfter: reach.expectFocusedAfter } : {})
+		...(defaultCalls !== undefined ? { expectedActionCalls: defaultCalls } : {})
 	};
+	copyOptionalReachFields(reach, out);
+	return out;
 }
