@@ -7,23 +7,17 @@ function minimalSnap(overrides: Partial<RenderedDomSnapshot> = {}): RenderedDomS
 	return {
 		isShell: false,
 		viewport: { width: 390, height: 844 },
-		rootRect: { top: 0, left: 0, right: 390, bottom: 844, width: 390, height: 844 },
-		docScrollWidth: 390,
-		docClientWidth: 390,
 		rootText: 'Submit answer',
+		rootRect: { top: 0, left: 0, right: 390, bottom: 844, width: 390, height: 844 },
+		firstContentTop: null,
 		h1s: [],
 		headings: [],
-		sectionTexts: [],
-		navItems: [],
-		buttons: [],
 		cards: [],
 		looseIconsOrButtons: 0,
-		visibleItemCount: 0,
-		countLabels: [],
-		firstContentTop: null,
-		emptyBoxes: 0,
 		clippedTexts: [],
-		missingStyles: [],
+		countLabels: [],
+		visibleItemCount: 0,
+		sectionTexts: [],
 		...overrides
 	};
 }
