@@ -122,7 +122,8 @@ export async function geminiFallbackGate(
 	});
 	const judgeRateLimit =
 		info.reason === 'ember-rate-limited' && isJudgeStep(run.deps.step.id, run.deps.factoryName);
-	if (!judgeRateLimit && (pinnedModel || (maxModel && !maxModel.startsWith(GEMINI_FALLBACK_MODEL)))) {
+	const explicitHydrogenCap = Boolean(maxModel && maxModel.startsWith(GEMINI_FALLBACK_MODEL));
+	if (!judgeRateLimit && !explicitHydrogenCap && (pinnedModel || maxModel)) {
 		return block('explicit-model-cap');
 	}
 	if (isProviderDisabled(GEMINI_FALLBACK_MODEL, parseDisabledProviders(disabledProviders, env))) {
