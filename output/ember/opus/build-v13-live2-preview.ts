@@ -1107,8 +1107,11 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			const asks = result.value.asks.map((ask: any) => {
 				const minutes = Math.max(0, Math.floor((now - Date.parse(ask.since)) / 60000));
 				const age = !Number.isFinite(minutes) ? 'Time unavailable' : minutes < 1 ? 'Just now' :
-					minutes < 60 ? minutes + 'm ago' : minutes < 1440 ? Math.floor(minutes / 60) + 'h ago' : Math.floor(minutes / 1440) + 'd ago';
-				return { ...ask, createdAt: age, agentId: ask.agentName || ask.agentId };
+					minutes < 60 ? minutes + ' min ago' : minutes < 1440 ? Math.floor(minutes / 60) + ' h ago' : Math.floor(minutes / 1440) + ' d ago';
+				const owner = String(ask.agentName ?? '').trim();
+				const readable = owner && !/^agent[-_:]|^[a-f0-9-]{12,}$/i.test(owner) &&
+					(owner !== ask.agentId || owner.includes(' '));
+				return { ...ask, createdAt: age, agentId: readable ? owner : 'Team' };
 			});
 			return { ...result, value: { ...result.value, asks } };
 		}

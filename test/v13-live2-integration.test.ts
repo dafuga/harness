@@ -311,6 +311,15 @@ test('MOCK displays the owner and age without changing the signed question versi
 	const since = new Date(Date.now() - 25 * 60000).toISOString();
 	client.openAsks.mockResolvedValueOnce(ready({ asks: [{ itemId: 'a', since, agentName: 'Example team' }] }));
 	expect((await wrapper.readPage('NeedsYouList')).value.asks[0]).toMatchObject({
-		since, agentId: 'Example team', createdAt: '25m ago'
+		since, agentId: 'Example team', createdAt: '25 min ago'
+	});
+});
+
+test('MOCK an agent id cannot substitute for an owner name', async () => {
+	const { client, wrapper } = setup();
+	const since = new Date(Date.now() - 121 * 60000).toISOString();
+	client.openAsks.mockResolvedValueOnce(ready({ asks: [{ itemId: 'a', since, agentId: 'agent-bot-id' }] }));
+	expect((await wrapper.readPage('NeedsYouList')).value.asks[0]).toMatchObject({
+		since, agentId: 'Team', createdAt: '2 h ago'
 	});
 });
