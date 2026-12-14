@@ -1,5 +1,6 @@
 // @harness-uid u_qoyaywfkzk
 import type { FactoryTokenCall, FactoryTokenReport, FactoryTokens } from './factoryRunModel.types';
+import type { JudgeImageProof } from './factoryRunUiJudgeImages.types';
 import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
@@ -173,6 +174,7 @@ export interface FactoryRunStepReceipt {
 	winningModel?: string;
 	fallback?: FactoryRunFallbackRecord;
 	rungHistory?: FactoryRunRungRecord[];
+	judgeImageProof?: JudgeImageProof;
 	error?: string;
 	errorCode?: string;
 }

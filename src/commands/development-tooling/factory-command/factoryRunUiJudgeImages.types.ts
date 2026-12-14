@@ -13,6 +13,7 @@ export type JudgeImageProof = {
 	model: string;
 	imageCount: number;
 	images: JudgeImageProofEntry[];
+	visibleDetails: string[];
 };
 
 export type CollectedJudgeImages = {

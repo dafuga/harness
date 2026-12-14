@@ -149,7 +149,8 @@ export function buildJudgeVisionPromptSection(
 		'- Broken words or identifiers wrapped mid-word inside tables while adjacent columns have spare width.',
 		'- Non-control badges/labels stretched to 44px height on phone (only interactive buttons/links need 44px touch targets).',
 		'- Uneven breadcrumb gaps, wrapped lines starting with "·", "|", or ",", or a lonely "/" left at the end of a wrapped breadcrumb line (note: "/" at the start of the new line in a wrapped breadcrumb is acceptable; never fail a breadcrumb for leading "/").',
-		'- Cut/clipped pictures, broken image frames, or text with a visible space before ":", ",", ".", "%" or glued dashes like "Page— page".'
+		'- Cut/clipped pictures, broken image frames, or text with a visible space before ":", ",", ".", "%" or glued dashes like "Page— page".',
+		'- Misaligned vertical centres inside align-items:center rows (e.g. date/pill sitting lower than title due to margin-top) or uneven top/bottom inner spacing across rows of the same list.'
 	];
 	if (layoutHints.length) lines.push('AUTOMATED LAYOUT HINTS (inspect closely in the screenshots):', ...layoutHints.map((h) => `- ${h}`));
 	return `\n${lines.join('\n')}\n`;
@@ -191,10 +192,17 @@ export function verifyJudgeVisionProof(opts: {
 			);
 		}
 	}
-	const proof: JudgeImageProof = { model: opts.model, imageCount: opts.images.length, images: [...opts.images] };
+	const proof: JudgeImageProof = {
+		model: opts.model,
+		imageCount: opts.images.length,
+		images: [...opts.images],
+		visibleDetails: details
+	};
 	if (isRecord(opts.data)) {
 		const review = isRecord(opts.data['part-review-result']) ? opts.data['part-review-result'] : opts.data;
 		review.judgeImageProof = proof;
 	}
 	return proof;
 }
+
+export { extractJudgeImageProof, validateEyeReviewStepReceipt } from './factoryRunUiJudgeProof';

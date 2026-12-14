@@ -69,6 +69,8 @@ export type RenderedDomSnapshot = {
 	punctuationOnlyWrapLines?: Array<{ el: string; text: string }>;
 	brokenTableIdentifiers?: Array<{ el: string; ident: string; spareColPx: number }>;
 	stretchedPhoneLabels?: Array<{ el: string; text: string; boxH: number; contentH: number }>;
+	rowCenterMisalignments?: Array<{ row: string; a: string; b: string; diffPx: number }>;
+	unevenListRowPaddings?: Array<{ row: string; topSpace: number; bottomSpace: number; diffPx: number }>;
 	busyIndicators?: Array<{ el: string; text: string }>;
 	hasSuccessNotice?: boolean;
 	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;

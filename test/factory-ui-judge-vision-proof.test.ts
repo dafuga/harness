@@ -8,6 +8,8 @@ import { museExecArgs } from '../src/commands/development-tooling/factory-comman
 import {
 	buildJudgeVisionPromptSection,
 	collectJudgeImagesFromFacts,
+	extractJudgeImageProof,
+	validateEyeReviewStepReceipt,
 	verifyJudgeVisionProof
 } from '../src/commands/development-tooling/factory-command/factoryRunUiJudgeImages';
 
@@ -125,6 +127,21 @@ describe('eye-review judge vision attachment and fail-closed proof', () => {
 				imageCount: 4
 			});
 			expect(res['part-review-result'].judgeImageProof.images[0].sha256).toBe(TINY_SHA);
+
+			// Receipt validation: passed eye review without judgeImageProof = INVALID; with proof = VALID
+			expect(
+				validateEyeReviewStepReceipt({ stepId: 'test-part-and-eye-review', status: 'passed', outputs: ['part-review-result'] }).ok
+			).toBe(false);
+			const extracted = extractJudgeImageProof(res);
+			expect(extracted?.visibleDetails.length).toBe(1);
+			expect(
+				validateEyeReviewStepReceipt({
+					stepId: 'test-part-and-eye-review',
+					status: 'passed',
+					outputs: ['part-review-result'],
+					judgeImageProof: extracted
+				}).ok
+			).toBe(true);
 
 			// Direct unit test for verifyJudgeVisionProof empty visibleDetails
 			expect(() =>

@@ -17,6 +17,7 @@ import {
 	headingAlignmentIssues,
 	headingIssues,
 	navigationAndButtonIssues,
+	rowAndListAlignmentIssues,
 	sectionIssues
 } from './factoryRunUiEyeLayout';
 import {
@@ -35,6 +36,7 @@ import { collectTableAndStatusMetrics } from './factoryRunUiEyeDomTables';
 import { collectPunctAndWrapSepMetrics } from './factoryRunUiEyeDomPunct';
 import { collectFlexBlankAndDialogHintMetrics, judgeLayoutHints } from './factoryRunUiEyeDomFlex';
 import { collectJudgeExtraHintMetrics } from './factoryRunUiEyeDomHints';
+import { collectRowAndListAlignmentMetrics } from './factoryRunUiEyeDomRows';
 import {
 	collectBusyAndSiblingGapMetrics,
 	collectGluedAndLeakMetrics
@@ -58,7 +60,8 @@ export function auditRenderedDomIssues(
 		...countAndGapIssues(snap, spec),
 		...sectionIssues(snap, spec),
 		...headingAlignmentIssues(snap, spec),
-		...navigationAndButtonIssues(snap, spec)
+		...navigationAndButtonIssues(snap, spec),
+		...rowAndListAlignmentIssues(snap)
 	];
 }
 
@@ -68,7 +71,7 @@ export async function collectRenderedDomSnapshot(
 	part: string,
 	isShell: boolean
 ): Promise<RenderedDomSnapshot> {
-	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints] =
+	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints, rowAlign] =
 		await Promise.all([
 			collectBaseDomMetrics(page, part, isShell),
 			collectCardMetrics(page, part),
@@ -83,7 +86,8 @@ export async function collectRenderedDomSnapshot(
 			collectTableAndStatusMetrics(page, part),
 			collectPunctAndWrapSepMetrics(page, part),
 			collectFlexBlankAndDialogHintMetrics(page, part),
-			collectJudgeExtraHintMetrics(page, part)
+			collectJudgeExtraHintMetrics(page, part),
+			collectRowAndListAlignmentMetrics(page, part)
 		]);
 	return {
 		isShell,
@@ -102,7 +106,8 @@ export async function collectRenderedDomSnapshot(
 		...tableStatus,
 		...punctWrap,
 		...flexDialog,
-		...extraHints
+		...extraHints,
+		...rowAlign
 	};
 }
 

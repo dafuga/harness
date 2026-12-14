@@ -163,3 +163,21 @@ export function navigationAndButtonIssues(snap: RenderedDomSnapshot, spec?: EyeR
 	}
 	return issues;
 }
+
+export function rowAndListAlignmentIssues(snap: RenderedDomSnapshot): string[] {
+	const issues: string[] = [];
+	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+	if (snap.rowCenterMisalignments?.length) {
+		const m = snap.rowCenterMisalignments[0];
+		issues.push(
+			`Vertical center misalignment in align-items:center row ${m.row} at ${vp} (${m.a} vs ${m.b}, center diff=${m.diffPx}px > 2px); remove asymmetric margin-top/margin-bottom on row children so align-items:center aligns them`
+		);
+	}
+	if (snap.unevenListRowPaddings?.length) {
+		const u = snap.unevenListRowPaddings[0];
+		issues.push(
+			`Uneven vertical spacing inside list row ${u.row} at ${vp} (top=${u.topSpace}px vs bottom=${u.bottomSpace}px, diff=${u.diffPx}px > 4px); use equal padding-top and padding-bottom with margin:0 on row children`
+		);
+	}
+	return issues;
+}

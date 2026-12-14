@@ -10,6 +10,7 @@ import { factoryRunDeps } from './factoryRunDeps';
 import { isRateLimitError, runGeminiFallbackStep } from './factoryRunFallback';
 import type { FactoryStepRun } from './factoryRunStep.types';
 import { errorCode, errorText, runAiStepLadder } from './factoryRunStepLadder';
+import { extractJudgeImageProof } from './factoryRunUiJudgeImages';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -117,6 +118,15 @@ async function handleStepFailure(params: {
 	});
 }
 
+function attachEyeReviewProof(
+	stepId: string,
+	res: { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }
+): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
+	if (stepId !== 'test-part-and-eye-review' || res.receipt.status !== 'passed') return res;
+	const judgeImageProof = extractJudgeImageProof(res.outputs);
+	return judgeImageProof ? { ...res, receipt: { ...res.receipt, judgeImageProof } } : res;
+}
+
 /**
  * Runs one step through its tries (factory-runtime attemptLimit: retries.maxAttempts or retry:N).
  * AI steps climb their resolved model ladder on check failures; fatal coded errors stand immediately.
@@ -144,17 +154,18 @@ export async function runFactoryRunStep(
 						attemptStep
 					})
 				: await runCodeStepAttempt(scopedRun, attempt, before);
-		if ('receipt' in res) return res;
+		if ('receipt' in res) return attachEyeReviewProof(step.id, res);
 		last = res.error;
 		if (res.rungHistory) rungHistory = res.rungHistory;
 		if (shouldStopRetrying(res.error, attempt, limit)) {
-			return handleStepFailure({
+			const handled = await handleStepFailure({
 				run: scopedRun,
 				attempt,
 				before,
 				error: res.error,
 				rungHistory
 			});
+			return attachEyeReviewProof(step.id, handled);
 		}
 		await run.sleep(step.retries?.backoffMs ?? 0);
 	}
