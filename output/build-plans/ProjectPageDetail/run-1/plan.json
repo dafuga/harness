@@ -3566,7 +3566,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the project and page identifiers",
-        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); real part.composition.level (never \"Planned\"); Declared states label once",
+        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); real part.composition.level; Declared states label once",
         "fixtureProps": {
           "src/pages/ProjectPageDetail.svelte": {
             "part": {
