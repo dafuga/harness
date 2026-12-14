@@ -203,7 +203,7 @@ export function isForwardedCatalogProp(
 		importedPaths.size > 0 &&
 		bindings.some(
 			(b) =>
-				b.kind !== 'route' &&
+				b.kind === 'field' &&
 				b.prop === prop &&
 				(importedPaths.has(canonicalComponentPath(b.component)) ||
 					Boolean(descendantPaths?.has(canonicalComponentPath(b.component))))

@@ -146,7 +146,7 @@ export function buildStep(
 		const latestKnownFiles = new Map<string, string>();
 		for (const [path, seed] of seededAccepted) latestKnownFiles.set(path, seed.content);
 		for (const f of parseUiBundleFiles(visualRepair?.previousCode) ?? []) latestKnownFiles.set(f.path, f.content);
-		const { output, issues, repairAttempts } = await repairUiCode(
+		const { output, issues, repairAttempts, ruleConflict } = await repairUiCode(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
@@ -199,6 +199,14 @@ export function buildStep(
 			repairBudget(cfg)
 		);
 		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);
+		if (ruleConflict) {
+			throw Object.assign(
+				Error(
+					`rule conflict: alternating validation findings — set A: [${ruleConflict.setA.slice(0, 3).join(' / ')}] vs set B: [${ruleConflict.setB.slice(0, 3).join(' / ')}]`
+				),
+				{ code: 'E_RULE_CONFLICT', status: 'rule conflict', ruleConflict, repairAttempts }
+			);
+		}
 		if (issues.length) {
 			throw Object.assign(Error('UI wiring failed: ' + issues.slice(0, 4).join(' / ')), {
 				code: cfg.mock ? 'INVALID_BUILD_REQUEST' : 'E_CHECK_FAILED',

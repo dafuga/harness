@@ -9,6 +9,7 @@ import { collectSafeInteractiveTemplateNodes } from './uiInteractiveScriptRules'
 import { walk } from './uiWiringSourceAst';
 import { collectEachAliases } from './uiWiringSourceNested';
 import { checkTemplateScope, forwardedProps, isForwardedCatalogProp, safeChildrenCall } from './uiWiringSourceScope';
+import { isForwardedChildActionProp, recordChildForwardedProps } from './uiWiringChildActionForwarding';
 import { declared, isShellPath, isWrapperPath, planNeedsLocalUiState } from './uiWiringSourceScript';
 import { checkSrOnlyTechnicalText, collectUsedTechnicalProps } from './uiWiringSourceSrOnly';
 import { collectSafeRowActions, plannedTaskLinks } from './uiWiringSourceActions';
@@ -18,12 +19,7 @@ import { checkDeclaredFixtureProps, checkStateFixturePropTypes } from './uiWirin
 import { checkComponentHrefAttr, checkFragmentBrokenText, collectShellNavLoops, DISALLOWED_GLUE_TYPES, isPageHeadingTitleEmpty } from './uiWiringSourceShellNav';
 import type { DeclaredScriptInfo, SourceBindingsContext } from './uiWiringSource.types';
 
-function checkNonScalarLengthReads(
-	fragment: AST.Fragment,
-	nonScalar: ReadonlyMap<string, string>,
-	defaulted: ReadonlySet<string>,
-	issues: string[]
-): void {
+function checkNonScalarLengthReads(fragment: AST.Fragment, nonScalar: ReadonlyMap<string, string>, defaulted: ReadonlySet<string>, issues: string[]): void {
 	walk(fragment, (n) => {
 		const obj = n.object as Record<string, unknown> | undefined;
 		const propNode = n.property as Record<string, unknown> | undefined;
@@ -36,13 +32,7 @@ function checkNonScalarLengthReads(
 	});
 }
 
-function checkPageHeadingIssues(
-	shell: boolean,
-	context: SourceBindingsContext,
-	used: ReadonlySet<string>,
-	stats: { pageHeadingCount: number; pageHeadingEmptyTitle: boolean; rawH1Count: number },
-	issues: string[]
-): void {
+function checkPageHeadingIssues(shell: boolean, context: SourceBindingsContext, used: ReadonlySet<string>, stats: { pageHeadingCount: number; pageHeadingEmptyTitle: boolean; rawH1Count: number }, issues: string[]): void {
 	const planRequiresPageHeading =
 		!shell &&
 		context.path.includes('/pages/') &&
@@ -63,6 +53,7 @@ function checkBindingCompleteness(
 	seen: Set<string>,
 	dec: DeclaredScriptInfo,
 	forwarded: Set<string>,
+	forwardedByChild: Map<string, Map<string, Set<string>>>,
 	forwardedSafeActions: Set<string>,
 	usedRouteProps: Set<string>,
 	shell: boolean,
@@ -106,9 +97,10 @@ function checkBindingCompleteness(
 	if (context.path.endsWith('/ChiefOfStaffWidget.svelte')) dec.props.delete('session');
 	const importedPaths = new Set(dec.imported.values());
 	for (const prop of dec.props) {
-		if (!context.pinnedProps?.has(prop) && !context.parentPassedProps?.has(prop) && !forwardedSafeActions.has(prop) && !isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps, context.descendantPaths)) {
-			issues.push('Unmapped prop ' + prop);
-		}
+		const mapped = context.pinnedProps?.has(prop) || context.parentPassedProps?.has(prop) || forwardedSafeActions.has(prop)
+			|| isForwardedChildActionProp(prop, context.path, forwardedByChild, importedPaths, context.plan.bindings, context.descendantPaths)
+			|| isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps, context.descendantPaths);
+		if (!mapped) issues.push('Unmapped prop ' + prop);
 	}
 }
 
@@ -132,6 +124,7 @@ function walkSourceTemplate(
 	source: string,
 	seen: Set<string>,
 	forwarded: Set<string>,
+	forwardedByChild: Map<string, Map<string, Set<string>>>,
 	issues: string[]
 ) {
 	const elementEachAliases = collectEachAliases(fragment, expectedFields);
@@ -149,7 +142,7 @@ function walkSourceTemplate(
 			const attrs = (n.attributes as AST.Attribute[] | undefined) ?? [];
 			if (name === 'PageHeading') { stats.pageHeadingCount++; if (isPageHeadingTitleEmpty(attrs)) stats.pageHeadingEmptyTitle = true; }
 			if (!dec.imported.has(name)) issues.push('Undeclared component ' + name);
-			else { forwardedProps(n, forwarded); checkComponentHrefAttr(name, attrs, plannedRouteHrefs, routes, seen, issues); }
+			else { forwardedProps(n, forwarded); recordChildForwardedProps(n, dec.imported.get(name)!, dec.interactiveInfo.localHandlers, forwardedByChild); checkComponentHrefAttr(name, attrs, plannedRouteHrefs, routes, seen, issues); }
 		}
 		if (n.type === 'RenderTag') {
 			const hit = shell || wrapper ? safeChildrenCall(n, shell) : undefined;
@@ -209,11 +202,12 @@ export function sourceBindings(source: string, expected: Set<string>, routes: Ma
 	const shellNavAnchors = new Map<object, readonly string[]>();
 	if (shell && dec.shellNavConsts.size > 0) collectShellNavLoops(doc.fragment, dec.shellNavConsts, safe.calls, safe.htmlTags, shellNavAnchors);
 	const forwarded = new Set<string>();
-	const stats = walkSourceTemplate(doc.fragment, dec, routes, plannedRouteHrefs, expectedFields, actionProps, nonScalar, safe, handlerActionBindings, taskLinks, dynamicRoutes, shellNavAnchors, shell, wrapper, allowLocal, context, source, seen, forwarded, issues);
+	const forwardedByChild = new Map<string, Map<string, Set<string>>>();
+	const stats = walkSourceTemplate(doc.fragment, dec, routes, plannedRouteHrefs, expectedFields, actionProps, nonScalar, safe, handlerActionBindings, taskLinks, dynamicRoutes, shellNavAnchors, shell, wrapper, allowLocal, context, source, seen, forwarded, forwardedByChild, issues);
 	collectUsedTechnicalProps(doc.fragment, dec.interactiveInfo.statePropOrigin, dec.interactiveInfo.derivedPropOrigins, expected, seen);
 	const used = usedCatalogComponents(doc.fragment, walk);
 	checkPageHeadingIssues(shell, context, used, stats, issues);
 	for (const name of dec.imported.keys()) if (!used.has(name)) issues.push('Unused catalog component import ' + name);
-	checkBindingCompleteness(expected, seen, dec, forwarded, forwardedSafeActions, usedRouteProps, shell, wrapper, stats.pathnameUsed, stats.slotRenders, context, issues);
+	checkBindingCompleteness(expected, seen, dec, forwarded, forwardedByChild, forwardedSafeActions, usedRouteProps, shell, wrapper, stats.pathnameUsed, stats.slotRenders, context, issues);
 	return issues;
 }
