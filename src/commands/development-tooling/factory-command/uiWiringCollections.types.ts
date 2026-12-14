@@ -40,6 +40,14 @@ export interface CollectionActionSpec {
 	component?: string;
 }
 
+export interface CollectionRouteSpec {
+	prop: string;
+	label: string;
+	selector: string;
+	route: string;
+	component: string;
+}
+
 /**
  * One list page's collection contract. `replace` drops every non-route sample
  * row for the component; `merge` drops only `drop` matches (detail pages that
@@ -61,6 +69,7 @@ export interface CollectionSpec {
 	count?: CollectionCountSpec;
 	filters?: CollectionFilterSpec[];
 	rowAction?: CollectionActionSpec;
+	rowRoute?: CollectionRouteSpec;
 	drop?: RegExp[];
 }
 

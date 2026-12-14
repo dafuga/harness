@@ -16,6 +16,7 @@ import { type PlanCatalogue, type PlanRow, type PlanRowContext, resolvePlannedRo
 import { hubCataloguePresent, typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 import { designViewportSchema } from './uiWiringDesign';
+import { componentSlotMapSchema } from './uiWiringSlotMap';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
 import { explorerPlanIssues } from './uiWiringExplorerChecks';
 
@@ -81,7 +82,7 @@ export const wiring = z.strictObject({
 	inventory: z.array(z.object({ kind: z.enum(['action', 'field', 'route']), selector: label, label })).max(1000),
 	bindings: z.array(binding.extend({ module: z.string().min(1).max(512), moduleSha256: sha.nullable(), definitionSha256: sha.nullable() })).max(500),
 	components: z.array(componentSummary).max(200).optional(), views: z.array(annotatedViewSchema).max(60).optional(),
-	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(), design: z.array(designViewportSchema).max(6).optional(), states: z.array(state).max(80), issues: z.array(z.string()).max(2000)
+	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(), design: z.array(designViewportSchema).max(6).optional(), slotMaps: z.array(componentSlotMapSchema).max(40).optional(), states: z.array(state).max(80), issues: z.array(z.string()).max(2000)
 });
 
 const hubSpecFor = (target: string) => HUB_SPECS.find((s) => s.re.test(target.trim()));

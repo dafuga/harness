@@ -126,6 +126,19 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 			port: spec.rowAction.port,
 			apiRequest: spec.rowAction.apiRequest
 		});
+	if (spec.rowRoute)
+		rows.push({
+			kind: 'route',
+			selector: spec.rowRoute.selector,
+			label: spec.rowRoute.label,
+			component: spec.rowRoute.component,
+			prop: spec.rowRoute.prop,
+			factory: 'route',
+			step: spec.rowRoute.route,
+			port: 'navigate',
+			route: spec.rowRoute.route,
+			apiRequest: local
+		});
 	return rows;
 }
 
@@ -201,7 +214,8 @@ export function correctCollectionInventory(
 		corrected.filter(
 			(r) =>
 				collectionStem(r.component) === collectionStem(spec.name) ||
-				(spec.rowAction?.component !== undefined && r.component === spec.rowAction.component)
+				(spec.rowAction?.component !== undefined && r.component === spec.rowAction.component) ||
+				(spec.rowRoute?.component !== undefined && r.component === spec.rowRoute.component)
 		)
 	).filter((i) => !present.has(`${i.kind} ${i.selector} ${i.label}`));
 	return [...kept, ...additions];

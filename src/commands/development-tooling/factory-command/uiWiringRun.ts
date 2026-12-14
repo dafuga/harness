@@ -33,6 +33,7 @@ import {
 	pageOwnDataPropIssues
 } from './uiWiringBoundElement';
 import { headerDuplicateFieldIssues } from './uiWiringHeaderDuplicates';
+import { deriveComponentSlotMaps, slotMapIssues } from './uiWiringSlotMap';
 import { designFramingIssues, resolveUiWiringDesign } from './uiWiringDesign';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { planLocalToggleAndFontIssues, uiLocalToggleAndFontIssues } from './uiWiringLocalToggleFont';
@@ -134,11 +135,14 @@ async function resolvePlan(
 	const pageDataIssues = pageOwnDataPropIssues(target, kind, base.bindings);
 	const ownerIssues = bindingOwnerContainmentIssues(target, kind, design, base.bindings);
 	const headerDupIssues = headerDuplicateFieldIssues(target, kind, design);
-	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues, ...ownerIssues, ...headerDupIssues];
+	const slotMaps = deriveComponentSlotMaps(target, design, base.bindings);
+	const slotIssues = slotMapIssues(slotMaps, design);
+	const extraIssues = [...framingIssues, ...coverageIssues, ...fontPlanIssues, ...boundIssues, ...pageDataIssues, ...ownerIssues, ...headerDupIssues, ...slotIssues];
 	return wiring.parse({
 		...base,
 		...(extraIssues.length ? { issues: [...base.issues, ...extraIssues] } : {}),
 		...(design.length ? { design } : {}),
+		...(slotMaps.length ? { slotMaps } : {}),
 		...(captured.views.length ? { views: captured.views } : {}),
 		...(captured.stateThumbnails.length ? { stateThumbnails: captured.stateThumbnails } : {})
 	});

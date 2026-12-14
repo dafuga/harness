@@ -36,7 +36,7 @@ const ROUTE_HINTS: Record<string, { factory: string; step: string; apiPath: stri
 };
 
 const LOCAL_ONLY_STEP_RE =
-	/\b(select-tab|filter-requests|return-home|open-native|open-detail|open-project|more-phone|appearance|handle-all|handle-tracker|handle-claude|handle-pending|handle-history|handle-more)\b/i;
+	/\b(select-tab|filter-requests|filter-scheduled|return-home|open-native|open-detail|open-project|more-phone|appearance|handle-all|handle-tracker|handle-claude|handle-pending|handle-history|handle-more)\b/i;
 
 function pickEndpoint(
 	endpoints: DiscoveredEndpoint[],

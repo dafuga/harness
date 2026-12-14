@@ -28,12 +28,19 @@ export const collectionSpecs: CollectionSpec[] = [
 		mode: 'replace',
 		prop: 'projects',
 		label: 'Projects',
-		selector: 'section.projects-grid, ul.ny-grid',
+		selector: 'section.projects-grid',
 		port: 'projects',
 		factory: 'ListProjects',
 		step: 'list-projects',
 		apiRequest: 'GET /api/projects',
-		key: 'name'
+		key: 'name',
+		rowRoute: {
+			prop: 'openProject',
+			label: 'Open project',
+			selector: 'a.open-project',
+			route: '/projects/:id',
+			component: 'packages/reports/src/built/components/ProjectCard.svelte'
+		}
 	},
 	{
 		name: 'HubPlansPage',
@@ -93,23 +100,23 @@ export const collectionSpecs: CollectionSpec[] = [
 			{
 				prop: 'all',
 				label: 'All',
-				port: 'source',
-				factory: 'ReadScheduled',
-				step: 'read-scheduled'
+				port: 'onAll',
+				factory: 'ui-local',
+				step: 'filter-scheduled'
 			},
 			{
 				prop: 'tracker',
 				label: 'Tracker',
-				port: 'source',
-				factory: 'ReadScheduled',
-				step: 'read-scheduled'
+				port: 'onTracker',
+				factory: 'ui-local',
+				step: 'filter-scheduled'
 			},
 			{
 				prop: 'claude',
 				label: 'Claude',
-				port: 'source',
-				factory: 'ReadScheduled',
-				step: 'read-scheduled'
+				port: 'onClaude',
+				factory: 'ui-local',
+				step: 'filter-scheduled'
 			}
 		],
 		rowAction: {

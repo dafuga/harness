@@ -1,0 +1,247 @@
+// @harness-uid u_slotmap1
+import { z } from 'zod';
+
+export const slotKindSchema = z.enum([
+	'label',
+	'title',
+	'body',
+	'chip',
+	'date',
+	'badge',
+	'button',
+	'meta',
+	'preview'
+]);
+
+export const componentSlotSchema = z.strictObject({
+	selector: z.string().min(1).max(200),
+	kind: slotKindSchema,
+	source: z.string().min(1).max(200).optional(),
+	formatter: z.string().min(1).max(80).optional(),
+	emptyText: z.string().min(1).max(160).optional(),
+	droppedReason: z.string().min(1).max(200).optional()
+});
+
+export const componentSlotMapSchema = z.strictObject({
+	component: z.string().min(1).max(260),
+	containerSelector: z.string().min(1).max(200),
+	slots: z.array(componentSlotSchema).max(40),
+	tileVariantField: z.string().min(1).max(120).optional()
+});
+
+export type ComponentSlot = z.infer<typeof componentSlotSchema>;
+export type ComponentSlotMap = z.infer<typeof componentSlotMapSchema>;
+
+type DesignView = { viewport: string; html: string };
+type BindingLike = { kind: string; component: string; selector: string; prop: string };
+
+const VARIANT_CLASS_RE = /\b(?:ny-tile|ny-badge|role-pill|card|tile)--[a-z0-9-]+\b/i;
+
+function cardName(component: string): string {
+	return component.split('/').pop()?.replace(/\.svelte$/, '') ?? component;
+}
+
+function extractFirstCardHtml(html: string): { containerSelector: string; markup: string } | null {
+	const cleaned = html.replace(/<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)>/gi, ' ');
+	const mainMatch = /<main\b[^>]*>([\s\S]*?)<\/main>/i.exec(cleaned);
+	const body = mainMatch ? mainMatch[1] : cleaned;
+	const openRe = /<(article|li)\b([^>]*\bclass\s*=\s*["']([^"']*\b(?:card|tile|project-card|ny-card|ny-tile)\b[^"']*)["'][^>]*)>/i;
+	const open = openRe.exec(body);
+	if (!open) return null;
+	const tag = open[1].toLowerCase();
+	const primaryClass = open[3].split(/\s+/).find((c) => /(?:card|tile)/i.test(c)) ?? open[3].split(/\s+/)[0];
+	const tagRe = new RegExp(`<(\\/)?${tag}\\b[^>]*>`, 'gi');
+	tagRe.lastIndex = open.index;
+	let depth = 0;
+	for (let m = tagRe.exec(body); m; m = tagRe.exec(body)) {
+		depth += m[1] ? -1 : 1;
+		if (depth === 0) {
+			return {
+				containerSelector: `${tag}.${primaryClass}`,
+				markup: body.slice(open.index, m.index + m[0].length)
+			};
+		}
+	}
+	return null;
+}
+
+type RawSlot = { selector: string; tag: string; cls: string; text: string };
+
+function extractCardRawSlots(cardHtml: string): RawSlot[] {
+	const out: RawSlot[] = [];
+	const inner = cardHtml
+		.replace(/^<[^>]+>/, '')
+		.replace(/<\/[^>]+>$/, '')
+		.replace(/<span\b[^>]*\b(?:ny-agent-dot|dot)\b[^>]*>\s*<\/span>/gi, '');
+	const seen = new Set<string>();
+	const dtDdRe = /<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b([^>]*)>([\s\S]*?)<\/dd>/gi;
+	for (let m = dtDdRe.exec(inner); m; m = dtDdRe.exec(inner)) {
+		const lbl = m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+		const cls = /\bclass\s*=\s*["']([^"']+)["']/i.exec(m[2])?.[1] ?? '';
+		const sel = `dl .meta-row[data-label="${lbl}"] dd`;
+		if (!seen.has(sel)) {
+			seen.add(sel);
+			out.push({ selector: sel, tag: 'dd', cls, text: lbl });
+		}
+	}
+	const elRe = /<(h2|h3|p|span|button|a)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+	for (let m = elRe.exec(inner); m; m = elRe.exec(inner)) {
+		const tag = m[1].toLowerCase();
+		const attrs = m[2] ?? '';
+		const cls = /\bclass\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1] ?? '';
+		if (/\b(?:ny-glyph|ny-agent-dot|ny-chief-short|ny-chief-full)\b/.test(cls)) continue;
+		const text = m[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+		if (!text) continue;
+		if (tag === 'span' && /\bmeta-commit\b/.test(cls)) continue;
+		const firstCls = cls.split(/\s+/).filter(Boolean)[0];
+		const sel = firstCls ? `${tag}.${firstCls}` : tag === 'span' ? '.ny-card-meta > span:last-child' : tag;
+		if (seen.has(sel)) continue;
+		seen.add(sel);
+		out.push({ selector: sel, tag, cls, text });
+	}
+	return out;
+}
+
+function mapAgentSlot(raw: RawSlot): ComponentSlot {
+	if (raw.tag === 'h2' || raw.tag === 'h3' || /\bny-q\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'title', source: 'agent.currentTask', emptyText: 'No current task' };
+	if (/\bny-project\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'label', source: 'agent.name' };
+	if (/\bny-kind\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'meta', source: 'agent.state, agent.machine', formatter: 'capitalize' };
+	if (raw.tag === 'button' || /\bny-review\b/.test(raw.cls))
+		return { selector: 'button[data-action="openChat"]', kind: 'button', source: 'fixed:Open chat' };
+	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
+}
+
+function mapVaultSlot(raw: RawSlot): ComponentSlot {
+	if (/\bny-agent\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'label', source: 'request.agent' };
+	if (/\bny-badge\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'badge', source: 'request.status', formatter: 'capitalize' };
+	if (raw.tag === 'h2' || /\bny-card-title\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'title', source: 'request.taskLabel' };
+	if (/\bny-card-scope\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'body', droppedReason: 'VaultRequestSummary has no description field; scope is shown in .ny-scope-chip' };
+	if (/\bny-scope-chip\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'chip', source: 'request.safeOutcome', emptyText: 'General' };
+	if (raw.tag === 'span' && raw.selector.includes('last-child'))
+		return { selector: raw.selector, kind: 'date', source: 'request.requestedAt', formatter: 'timeLabel' };
+	if (raw.tag === 'button')
+		return { selector: raw.selector, kind: 'button', droppedReason: 'Approval happens on your phone; omit Review button' };
+	return { selector: raw.selector, kind: 'meta', droppedReason: `Unbound slot "${raw.text}"` };
+}
+
+function mapScheduledSlot(raw: RawSlot): ComponentSlot {
+	if (/\bny-project\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'label', source: 'run.source', formatter: 'capitalize' };
+	if (/\bny-kind\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'date', source: 'run.dueAt', formatter: 'timeLabel' };
+	if (raw.tag === 'h2' || /\bny-q\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'title', source: 'run.title' };
+	if (/\bny-recurrence\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'body', source: 'run.recurrence', emptyText: 'One-time run' };
+	if (raw.tag === 'button' || /\bny-review\b/.test(raw.cls))
+		return { selector: 'button[data-action="openChat"]', kind: 'button', source: 'fixed:Open chat' };
+	return { selector: raw.selector, kind: 'meta', droppedReason: `Unbound slot "${raw.text}"` };
+}
+
+function mapProjectSlot(raw: RawSlot): ComponentSlot {
+	if (/\bpreview-caption\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'preview', source: 'fixed:No screenshot yet', emptyText: 'No screenshot yet' };
+	if (raw.tag === 'h2' || /\bcard-title\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'title', source: 'project.name' };
+	if (/\brole-pill\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'badge', source: 'project.role', formatter: 'capitalize' };
+	if (raw.tag === 'dd' && /^lead$/i.test(raw.text))
+		return { selector: raw.selector, kind: 'meta', droppedReason: 'ProjectSummary has no lead field' };
+	if (raw.tag === 'dd' && /^repository$/i.test(raw.text))
+		return { selector: raw.selector, kind: 'meta', source: 'project.sourceRepository', emptyText: 'Not linked' };
+	if (raw.tag === 'dd' && /^(?:updated|created)$/i.test(raw.text))
+		return { selector: raw.selector, kind: 'date', source: 'project.createdAt', formatter: 'timeLabel' };
+	if (raw.tag === 'dd' && /^commit$/i.test(raw.text))
+		return { selector: raw.selector, kind: 'meta', source: 'project.collaborationCommit', emptyText: 'No commit yet' };
+	if (raw.tag === 'a' || /\bopen-project\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'button', source: 'fixed:Open project' };
+	return { selector: raw.selector, kind: 'meta', droppedReason: `Unbound slot "${raw.text}"` };
+}
+
+const CARD_MAPPERS: Record<string, { map: (raw: RawSlot) => ComponentSlot; variantField: string }> = {
+	AgentCard: { map: mapAgentSlot, variantField: 'agent.state' },
+	VaultRequestCard: { map: mapVaultSlot, variantField: 'request.status' },
+	ScheduledCard: { map: mapScheduledSlot, variantField: 'run.source' },
+	ProjectCard: { map: mapProjectSlot, variantField: 'project.role' }
+};
+
+export function deriveComponentSlotMaps(
+	_target: string,
+	design: readonly DesignView[],
+	bindings: readonly BindingLike[]
+): ComponentSlotMap[] {
+	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html;
+	if (!html) return [];
+	const card = extractFirstCardHtml(html);
+	if (!card) return [];
+	const rawSlots = extractCardRawSlots(card.markup);
+	if (!rawSlots.length) return [];
+
+	const cardComponents = [...new Set(bindings.map((b) => b.component).filter((c) => CARD_MAPPERS[cardName(c)]))];
+	const hasVariants = VARIANT_CLASS_RE.test(card.markup);
+
+	return cardComponents.map((component) => {
+		const spec = CARD_MAPPERS[cardName(component)];
+		return {
+			component,
+			containerSelector: card.containerSelector,
+			slots: rawSlots.map(spec.map),
+			...(hasVariants ? { tileVariantField: spec.variantField } : {})
+		};
+	});
+}
+
+export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: readonly DesignView[]): string[] {
+	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html ?? '';
+	const hasVariants = VARIANT_CLASS_RE.test(html);
+	const issues: string[] = [];
+	for (const map of slotMaps) {
+		const usedFields = new Set<string>();
+		for (const slot of map.slots) {
+			if (!slot.source && !slot.droppedReason) {
+				issues.push(`Slot ${slot.selector} (${slot.kind}) on ${map.component} must map to a field/fixed text or provide droppedReason`);
+			}
+			if (slot.source && !slot.source.startsWith('fixed:')) {
+				for (const field of slot.source.split(',').map((f) => f.trim()).filter(Boolean)) {
+					if (usedFields.has(field)) {
+						issues.push(`Slot map for ${map.component} maps field "${field}" more than once; each field may appear at most once per card`);
+					}
+					usedFields.add(field);
+				}
+			}
+		}
+		if (hasVariants && !map.tileVariantField) {
+			issues.push(`Slot map for ${map.component} must map tileVariantField because the design uses tile variant classes`);
+		}
+	}
+	return [...new Set(issues)];
+}
+
+export function slotMapPromptSection(slotMaps: readonly ComponentSlotMap[] | undefined): string {
+	if (!slotMaps?.length) return '';
+	const lines = [
+		'Component slot map (exact field-to-slot truth shared by builder and eye-review judge; each field at most once per card):'
+	];
+	for (const map of slotMaps) {
+		const variant = map.tileVariantField ? ` | tile variant by: ${map.tileVariantField}` : '';
+		lines.push(`- ${map.component} (${map.containerSelector}${variant}):`);
+		for (const s of map.slots) {
+			if (s.droppedReason) {
+				lines.push(`  * ${s.selector} [${s.kind}]: OMIT (${s.droppedReason})`);
+			} else {
+				const fmt = s.formatter ? ` format=${s.formatter}` : '';
+				const emp = s.emptyText ? ` empty="${s.emptyText}"` : '';
+				lines.push(`  * ${s.selector} [${s.kind}] -> ${s.source}${fmt}${emp}`);
+			}
+		}
+	}
+	return lines.join('\n');
+}

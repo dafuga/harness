@@ -7,6 +7,7 @@ import { isMuseModel, museSubscription, withMuseSchemaRetry } from './factoryRun
 import { z } from 'zod';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
 import {
+	eyeReviewGuidance,
 	partMarkers,
 	stepPrompt,
 	uiBoundary,
@@ -225,7 +226,8 @@ export function paidStepModel(
 			ctx.spec.name === 'UIBuildFactory' ? validatedPreparedTargets(request.facts) : undefined;
 		const boundary = ctx.spec.name === 'UIBuildFactory' ? uiBoundary(step.id, prepared) : '';
 		const markers = ctx.spec.name === 'UIBuildFactory' ? partMarkers(step.id, prepared) : '';
-		const basePrompt = `${boundary}${markers}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
+		const eyeGuide = ctx.spec.name === 'UIBuildFactory' ? eyeReviewGuidance(step.id, request.facts) : '';
+		const basePrompt = `${boundary}${eyeGuide}${markers}${promptText}${text ? '' : hint + fields.hint}\n\nFacts:\n${facts}`;
 		const data = await withMuseSchemaRetry(model, text, basePrompt, (prompt) =>
 			callModelOnce(ctx, step, rung, {
 				systemPrompt: request.systemPrompt,
