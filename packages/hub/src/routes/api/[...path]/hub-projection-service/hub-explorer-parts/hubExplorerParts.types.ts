@@ -75,7 +75,13 @@ export interface ExplorerOverview {
 		planned: number;
 		withPlan: number;
 	};
-	changedParts: { id: string; title: string; kind: string; category: string }[];
+	changedParts: {
+		id: string;
+		title: string;
+		kind: string;
+		category: string;
+		preview?: ExplorerRecordedPreview | null;
+	}[];
 }
 
 interface ExplorerItemBase {

@@ -48,12 +48,16 @@ export function buildExplorerParts(
 	const listedComponents = inventory.listed.filter((item) => item.category === 'components');
 	const changedParts = inventory.listed
 		.filter((item) => item.changed)
-		.map((item) => ({
-			id: item.id,
-			title: item.title,
-			kind: item.kind,
-			category: item.category
-		}));
+		.map((item) => {
+			const preview = resolveStaticPartPreview(item, ix.units.get(item.id)?.preview ?? null);
+			return {
+				id: item.id,
+				title: item.title,
+				kind: item.kind,
+				category: item.category,
+				...(preview ? { preview } : {})
+			};
+		});
 	const overview: ExplorerOverview = {
 		schema: 1,
 		projectId,
