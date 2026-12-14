@@ -1,4 +1,5 @@
 import type { parse } from 'svelte/compiler';
+import { SHARED_COMPONENT_ROOT_CSS_RULE_BY_ID } from './uiComponentRootCssRules';
 
 export interface ParsedCssDecl {
 	prop: string;
@@ -160,9 +161,7 @@ export function checkComponentStaticCss(
 			)
 		);
 		if (sets100vh) {
-			issues.push(
-				'Component sets 100vh/100dvh viewport height on a non-shell component; size the component to its own content height instead'
-			);
+			issues.push(SHARED_COMPONENT_ROOT_CSS_RULE_BY_ID['no-viewport-height'].finding);
 		}
 	}
 
@@ -174,17 +173,13 @@ export function checkComponentStaticCss(
 			)
 		);
 		if (rootAutoMargin) {
-			issues.push(
-				'Shared component sets auto margins (e.g. margin: 0 auto); remove auto margins so the owning page controls alignment and width'
-			);
+			issues.push(SHARED_COMPONENT_ROOT_CSS_RULE_BY_ID['no-auto-margin'].finding);
 		}
 		const rootPageMaxWidth = rootRules.some((r) =>
 			r.declarations.some((d) => d.prop === 'max-width' && MAX_WIDTH_PAGE_PX_RE.test(d.value.replace(/\s*!important$/i, '').trim()))
 		);
 		if (rootPageMaxWidth) {
-			issues.push(
-				'Shared component sets a page-level max-width (>=600px); remove page max-width and use width: 100% so the component fills its parent container'
-			);
+			issues.push(SHARED_COMPONENT_ROOT_CSS_RULE_BY_ID['no-page-max-width'].finding);
 		}
 		const hasRootWidth100 = rootRules.some(
 			(r) =>
@@ -192,9 +187,7 @@ export function checkComponentStaticCss(
 				r.declarations.some((d) => d.prop === 'width' && /^100%(?:\s*!important)?$/i.test(d.value))
 		);
 		if (!hasRootWidth100) {
-			issues.push(
-				'Shared component root CSS must set width: 100% so it fills its parent in block, flex-center, and grid-center containers'
-			);
+			issues.push(SHARED_COMPONENT_ROOT_CSS_RULE_BY_ID['require-root-width-100'].finding);
 		}
 	}
 
@@ -206,7 +199,7 @@ export function checkComponentStaticCss(
 		];
 		if (redefined.length) {
 			issues.push(
-				`Component redefines shared app tokens (${redefined.slice(0, 4).join(', ')}) in <style>; never redefine --hx-* tokens or literal colors for them — inherit them from the shared Hub stylesheet`
+				`Component redefines shared app tokens (${redefined.slice(0, 4).join(', ')}) in <style>; ${SHARED_COMPONENT_ROOT_CSS_RULE_BY_ID['no-redefined-hx-tokens'].finding}`
 			);
 		}
 	}
