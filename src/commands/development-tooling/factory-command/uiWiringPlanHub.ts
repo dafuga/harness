@@ -8,6 +8,7 @@ import { hubCataloguePresent } from './uiWiringTypedBind';
 import type { HubSpec } from './uiWiringPlan.types';
 import type { stateSchema } from './uiWiringPlanSchema';
 import { tasksBoardDefaultBindings } from './uiWiringTasksBoardStates';
+import { draftReplyCardDefaultBindings, isDraftReplyCardTarget } from './uiWiringDraftReplyStates';
 
 const BROWSER_AUTH_CLIENT = 'packages/hub/src/utils/accounts-access/browserAuth.ts';
 const PAGE_HEADING_BUILT = 'packages/reports/src/built/components/PageHeading.svelte';
@@ -24,16 +25,16 @@ const HUB_SPECS: readonly HubSpec[] = [
 const hubSpecFor = (target: string) => HUB_SPECS.find((s) => s.re.test(target.trim()));
 const isPageHeadingTarget = (target: string) => /(?:^|\/)PageHeading(?:\.svelte)?$/.test(target.trim());
 
-export const isHubComponentTarget = (target: string): boolean => Boolean(hubSpecFor(target)) || isPageHeadingTarget(target);
+export const isHubComponentTarget = (target: string): boolean => Boolean(hubSpecFor(target)) || isPageHeadingTarget(target) || isDraftReplyCardTarget(target);
 
 export function hubComponentPath(root: string, target: string): string | undefined {
 	if (isPageHeadingTarget(target)) return PAGE_HEADING_BUILT;
+	if (isDraftReplyCardTarget(target)) return 'packages/reports/src/built/components/DraftReplyCard.svelte';
 	const spec = hubSpecFor(target);
 	if (!spec) return undefined;
 	const found = rebindComponentPath(root, `src/components/${spec.name}.svelte`, false);
 	return found?.startsWith('packages/reports/src/built/components/') ? found : spec.component;
 }
-
 function correctShellRow<T extends PlanRow>(row: T): T {
 	if (row.kind === 'route') return row;
 	if (row.kind === 'action' && /#scope-(work|personal)/.test(row.selector)) {
@@ -129,6 +130,7 @@ function correctGenericHubBindings<T extends PlanRow>(spec: HubSpec, comp: strin
 
 export function correctHubComponentBindings<T extends PlanRow>(root: string, target: string, rows: readonly T[]): T[] {
 	if (isPageHeadingTarget(target)) return correctPageHeadingBindings(rows);
+	if (isDraftReplyCardTarget(target)) return draftReplyCardDefaultBindings() as unknown as T[];
 	if (target === 'HubPagesShell') return rows.map(correctShellRow);
 	const spec = hubSpecFor(target);
 	if (!spec) return [...rows];

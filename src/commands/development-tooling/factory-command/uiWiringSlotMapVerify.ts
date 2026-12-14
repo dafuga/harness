@@ -77,7 +77,10 @@ function collectImageRefs(node: unknown, out: Array<{ key: string; url: string }
 		return;
 	}
 	for (const [key, val] of Object.entries(node as Record<string, unknown>)) {
-		if (IMAGE_FIELD_KEYS.has(key) && typeof val === 'string' && val.trim()) out.push({ key, url: val.trim() });
+		if (IMAGE_FIELD_KEYS.has(key) && typeof val === 'string' && val.trim()) {
+			if (key === 'url' && /^https?:\/\//i.test(val.trim()) && !/\.(?:webp|png|jpe?g|gif|svg|avif)(?:[?#]|$)/i.test(val.trim())) continue;
+			out.push({ key, url: val.trim() });
+		}
 		else collectImageRefs(val, out);
 	}
 }
