@@ -120,9 +120,16 @@ export function needsAnswerCanonicalReach(stateName: string): Record<string, unk
 	if (key === 'sent') {
 		return {
 			clicks: [radio0, submitBtn, { ...confirmBtn, doubleClick: true }],
-			action: { prop: 'submitAnswer', outcome: 'resolves' },
+			action: { prop: 'submitAnswer', outcome: 'resolves', resolveValue: { id: 'ans-stub-1', status: 'sent' } },
 			expectedActionCalls: 1,
 			expectedPayloadKeys: ['itemId', 'option', 'confirmed']
+		};
+	}
+	if (key === 'samplesent') {
+		return {
+			clicks: [radio0, submitBtn, confirmBtn],
+			action: { prop: 'submitAnswer', outcome: 'resolves' },
+			expectedActionCalls: 0
 		};
 	}
 	if (key === 'failed') {
@@ -136,7 +143,7 @@ export function needsAnswerCanonicalReach(stateName: string): Record<string, unk
 	if (key === 'sentdirect' || key === 'sentnoconfirm') {
 		return {
 			clicks: [radio0, { ...submitBtn, doubleClick: true }],
-			action: { prop: 'submitAnswer', outcome: 'resolves' },
+			action: { prop: 'submitAnswer', outcome: 'resolves', resolveValue: { id: 'ans-stub-2', status: 'sent' } },
 			expectedActionCalls: 1,
 			expectedPayloadKeys: ['itemId', 'option']
 		};
@@ -152,7 +159,7 @@ export function needsCommandPromptText(): string {
 		'- HubNeedsYouAnswerPage owns ALL interaction state: selected: number | null (starts null) and phase: "idle" | "confirming" | "sending" | "sent" | "failed" (starts "idle"), resetting both whenever ask?.itemId changes. AskAnswerForm is completely stateless with named AskAnswerFormProps { question: string; options: readonly OpenAskOption[]; confirm: "deploy" | "money" | "secret" | null; selected: number | null; disabled: boolean; onSelect: (index: number) => void }.',
 		'- Inside AskAnswerForm (and OptionChoice): render {#each options as option, i} with a real <button type="button" role="radio" aria-checked={selected === i} data-action="selectOption" {disabled} onclick={() => onSelect(i)} onkeydown={...}> (arrow keys move selection). Show option.label, option.effect, and a small Recommended badge when option.recommended is true. NEVER bind submitAnswer to option buttons and NEVER pass a click event to submitAnswer.',
 		'- ask.confirm is a category ("deploy" | "money" | "secret" | null)—NEVER print the raw category word. Before Submit is clicked (phase === "idle"), show NOTHING for confirm. Only in phase === "confirming", map ask.confirm via a small UI helper (NOT in the data module): "deploy" -> "This starts a deploy. Send this answer?", "money" -> "This spends money. Send this answer?", "secret" -> "This touches a secret. Send this answer?", any unknown non-null category -> "Please confirm this answer.", alongside Confirm (button[data-action="confirmSubmit"]) and Cancel (button[data-action="cancelConfirm"]).',
-		'- Submit button (button#pg-submit-answer): disabled while selected === null || phase === "sending" || phase === "sent". When ask.confirm is set: first click enters phase="confirming" (0 calls to submitAnswer); Confirm calls await submitAnswer({ itemId: ask.itemId, option: selected, confirmed: true }). Without ask.confirm (null): first click calls await submitAnswer({ itemId: ask.itemId, option: selected }). Guard against double clicks (at most 1 call). While sending: button text "Sending..." disabled. On resolve: phase="sent", show "Answer sent" plus link back to /needs-you. On reject: phase="failed", show error text, keep selection, show active "Try again" button.',
+		'- Submit button (button#pg-submit-answer): disabled while selected === null || phase === "sending" || phase === "sent". When ask.confirm is set: first click enters phase="confirming" (0 calls to submitAnswer); Confirm calls submit. Without ask.confirm (null): first click submits directly. Guard against double clicks (at most 1 call). When sampleMode is true: do NOT call submitAnswer (0 calls) and show "Sample mode: nothing was sent." plus link back to /needs-you (never "Answer sent"). In live mode (sampleMode false/omitted): while sending, button text "Sending..." disabled; when submitAnswer returns status "queued", show "Answer queued" + link back to /needs-you; when status "sent" (or void), show "Answer sent" + link back to /needs-you; when status "refused" or "unconfirmed" or rejected, enter phase="failed", keep selection, show readable reason (already answered, question closed, question changed, or fallback error) and active "Try again" button.',
 		'- Submit through verified SubmitAnswer.submit-answer (port choice, inputs ask, choice, answerId) to POST /api/hub-home/chat following needsAnswerClient.ts (HomeChatInput kind "answer", id=answerId): choice is {option, confirmed?} (confirmed: true required when ask.confirm is set) or {text} (1-2000 trimmed chars for Other, no option or confirmed). Never bind legacy NeedsYouAnswerFactory, OptionChoiceFactory, GET /api/tracker-overview or per-sample steps.',
 		'- List tiles (HubNeedsYouListPage) are compact summaries only: ask title and question plus the recommended option label and effect. No buttons, picks, inputs or forms inside list tiles; answering happens in the detail view.'
 	].join('\n');

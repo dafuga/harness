@@ -77,11 +77,22 @@ const routeRow = (component: string): NeedsBindingRow => ({
 	apiRequest: 'local only'
 });
 
-/** Answer page: page owns ask + submitAnswer and passes fields to PageHeading and AskAnswerForm. */
+/** Answer page: page owns ask + sampleMode + submitAnswer and passes fields to PageHeading and AskAnswerForm. */
 export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT): NeedsBindingRow[] {
 	return [
 		routeRow(component),
 		readField(component, 'main', 'Open ask', 'ask'),
+		{
+			kind: 'field',
+			selector: 'main',
+			label: 'Sample mode flag',
+			component,
+			prop: 'sampleMode',
+			factory: 'ui-local',
+			step: 'sampleMode',
+			port: 'sampleMode',
+			apiRequest: 'local only'
+		},
 		readField(PAGE_HEADING_COMPONENT, 'main h1, h1#ny-title, h1', 'Question title', 'title'),
 		readField(ASK_ANSWER_FORM_COMPONENT, 'p.ask-question, p.ny-summary', 'Question', 'question'),
 		readField(ASK_ANSWER_FORM_COMPONENT, 'ul.ask-options, ul.ny-answer-grid, [role="radio"]', 'Answer options', 'options'),

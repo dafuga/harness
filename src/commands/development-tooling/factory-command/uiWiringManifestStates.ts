@@ -128,6 +128,41 @@ export function mergeManifestStates(
 			}
 		}
 	}
+	if (isNeedsAnswerTarget(target)) {
+		const pop = states.find((s) => stateKey(s.name) === 'populated' && 'fixtureProps' in s && s.fixtureProps);
+		const fp = (pop && 'fixtureProps' in pop ? pop.fixtureProps : undefined) as Record<string, Record<string, unknown>> | undefined;
+		const pageKey = fp ? Object.keys(fp).find((k) => k.endsWith('/HubNeedsYouAnswerPage.svelte')) : undefined;
+		if (fp && pageKey) {
+			for (let i = 0; i < states.length; i += 1) {
+				const st = states[i];
+				const k = stateKey(st.name);
+				if (k === 'disabled') {
+					states[i] = { name: 'disabled', notApplicable: 'Covered by populated (Submit answer disabled before selection) and sending (controls disabled while sending)' };
+					continue;
+				}
+				if (k === 'pendingapproval') {
+					states[i] = { name: 'pending approval', notApplicable: 'Covered by confirming (confirm warning shown before sending)' };
+					continue;
+				}
+				if ('fixtureProps' in st && st.fixtureProps) {
+					const stFp = st.fixtureProps as Record<string, Record<string, unknown>>;
+					if (stFp[pageKey]) {
+						st.fixtureProps = { ...stFp, [pageKey]: { sampleMode: false, ...stFp[pageKey] } };
+					}
+				}
+			}
+			if (!seen.has(stateKey('sampleSent'))) {
+				seen.add(stateKey('sampleSent'));
+				states.push({
+					name: 'sampleSent',
+					when: 'sampleMode is true, user selects an option, clicks Submit answer and confirms',
+					shows: 'Visible notice "Sample mode: nothing was sent." plus link back to /needs-you, 0 submitAnswer calls, never "Answer sent"',
+					fixtureProps: { ...fp, [pageKey]: { ...(fp[pageKey] ?? {}), sampleMode: true } },
+					reach: needsAnswerCanonicalReach('sampleSent') as ReturnType<typeof normalizeState> extends { reach?: infer R } ? R : never
+				});
+			}
+		}
+	}
 	return rebindHubComponentStates(root, target, states);
 }
 
