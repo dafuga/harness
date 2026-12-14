@@ -37,7 +37,9 @@ describe('v12ExplorerCatalog (Hub operations + Build pipeline from designs/facto
 	});
 
 	test('formats plain words and sanitizes local paths', () => {
-		expect(toPlainWords('ReadOpenAsks')).toBe('Read open asks');
+		expect(toPlainWords('ReadOpenAsks')).toBe('Read questions waiting for you');
+		expect(toPlainWords('UIBuildFactory')).toBe('UI build factory');
+		expect(toPlainWords('SignInGoogle')).toBe('Sign in with Google');
 		expect(sanitizeOneSentence('Reads /Users/alice/secret.json data. Extra sentence.', 'Read')).toBe('Reads data.');
 		expect(validatePlainSummary('Nonvisual runtime ListProjects.')).toMatch(/jargon/);
 		expect(validatePlainSummary('Cut off sentence...')).toMatch(/period/);

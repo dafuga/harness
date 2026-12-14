@@ -62,12 +62,27 @@ const CLI_PIPELINE_META = new Set([
 	'UiDesign'
 ]);
 
+const PLAIN_TITLE_OVERRIDES: Record<string, string> = {
+	SignInGoogle: 'Sign in with Google',
+	ReadOpenAsks: 'Read questions waiting for you',
+	UiDesign: 'UI design'
+};
+
 export function toPlainWords(name: string): string {
+	if (PLAIN_TITLE_OVERRIDES[name]) return PLAIN_TITLE_OVERRIDES[name];
 	const words = name
 		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
 		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
 		.trim();
-	return words ? words.charAt(0).toUpperCase() + words.slice(1).toLowerCase() : name;
+	if (!words) return name;
+	return words
+		.split(/\s+/)
+		.map((w, idx) => {
+			if (/^(?:UI|ID|API)$/i.test(w)) return w.toUpperCase();
+			if (/^google$/i.test(w)) return 'Google';
+			return idx === 0 ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase();
+		})
+		.join(' ');
 }
 
 const SENSITIVE_OR_LOCAL_RE = /(?:\/(?:Users|private|tmp)\/[^\s,;]+|C:\\[^\s,;]+|sk-[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|AKIA[A-Z0-9]{16})/g;
