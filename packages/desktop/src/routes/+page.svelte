@@ -12,10 +12,8 @@
 		nativeAccountContext,
 		remoteContext
 	} from '../models/development-tooling/Environment.types';
-	import type {
-		Environment,
-		NativeAccountContext
-	} from '../models/development-tooling/Environment.types';
+	import type { NativeAccountContext } from '../models/development-tooling/Environment.types';
+	import { offerPageOverview } from '../lib/development-tooling/desktop-initialization/offerPageOverview';
 	import { ProjectSyncService } from '../services/projects-sessions/ProjectSyncService';
 	import { isWorkspacePath } from '../utils/projects-sessions/workspaceRoute';
 	import { sharedNativeHome } from '../lib/stores/projects-sessions/nativeHome.svelte';
@@ -98,7 +96,11 @@
 		}
 		const sync = new ProjectSyncService({ refresh: () => workspace.loadProjects() });
 		if (account.signedIn) sync.start();
-		const releaseOverview = environment.account ? offerOverview(environment) : undefined;
+		const releaseOverview = environment.account
+			? offerPageOverview(environment, (offered) => {
+					overview = offered;
+				})
+			: undefined;
 		void remote.host.start();
 		void remote.phone.start();
 		window.addEventListener('popstate', show);
@@ -122,25 +124,6 @@
 		} finally {
 			retrying = false;
 		}
-	}
-
-	function offerOverview(environment: Environment): () => void {
-		const bridge = environment.bridge;
-		let active = true;
-		const read = bridge?.projectOverview;
-		void read?.().then(
-			() => {
-				if (active) overview = Boolean(bridge?.projectOverview);
-			},
-			() => {}
-		);
-		const off = bridge?.onCacheStatus?.(({ status }) => {
-			if (status === 'denied') overview = Boolean(bridge?.projectOverview);
-		});
-		return () => {
-			active = false;
-			off?.();
-		};
 	}
 </script>
 
