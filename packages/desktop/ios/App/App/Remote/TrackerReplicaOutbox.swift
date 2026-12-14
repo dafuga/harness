@@ -25,12 +25,12 @@ extension TrackerReplicaStore {
             version: 1, intentId: UUID().uuidString.lowercased(), itemId: item.header.id,
             action: action, text: choice?.option.label ?? text, revision: action == "note" ? nil : item.revision,
             expectedStatus: rule.expectsStatus ? item.header.status : nil,
-            option: choice?.number, confirmed: choice == nil ? nil : true
+            option: choice?.number, confirmed: action == "answer" ? true : nil
         )
         return TrackerReplicaConfirmation(
             scope: scope, itemTitle: item.header.title,
             question: rule.needsOpenFlag ? item.flag?.question : nil, intent: intent, discard: false,
-            confirm: choice == nil ? nil : item.flag?.confirm
+            confirm: action == "answer" ? item.flag?.confirm : nil
         )
     }
 

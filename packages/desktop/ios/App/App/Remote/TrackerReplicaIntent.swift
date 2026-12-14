@@ -11,6 +11,7 @@ struct TrackerReplicaIntent: Codable {
     let expectedStatus: String?
     /// The tapped option's 1-based number for an answer; absent for free text and older payloads.
     var option: Int? = nil
+    /// An answer, tapped or written, is queued only after the phone's own confirm dialog.
     var confirmed: Bool? = nil
 }
 
@@ -44,7 +45,7 @@ struct TrackerReplicaConfirmation {
     let question: String?
     let intent: TrackerReplicaIntent
     let discard: Bool
-    /// The ask's confirm kind when an option answer needs the device owner's check.
+    /// The ask's confirm kind when an answer needs the device owner's check.
     var confirm: String? = nil
 }
 
