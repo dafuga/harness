@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "name": "ReadProjectsLinked",
-  "summary": "Reads Hub Projects via projects:read on the Mac through homeProjectDirectory and homeProjectDetail, applying guardHidden to every read and answer, never listing projects on connect and storing no plaintext.",
+  "summary": "Reads linked projects from the Mac app over an encrypted Mac-to-browser channel only, using projects:read, strict version validation, current device grant checks before and after, and the full hidden-item guard on every read and answer, with zero plaintext on the web server, Relay Worker or D1 and no storage, logs, extra fields, invented defaults or fallback reads.",
   "context": {
-    "app": "hub",
+    "app": "home",
     "environment": "test",
     "actsFor": "owner",
     "readableData": [
@@ -12,194 +12,201 @@
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0.1,
+    "onCap": "stop"
   },
   "permissions": [
     {
       "action": "projects:read",
-      "scope": "projects",
+      "scope": "host:mac",
       "limits": {
-        "maxPerRun": 1
+        "maxPerRun": 1,
+        "readOnly": true
       }
     }
   ],
   "steps": [
     {
       "id": "read-projects-linked",
-      "summary": "One host:mac step with strict input validation and current device grant checks before and after, bound to the current host. Selects directory or detail by presence of a valid projectId only, rejects duplicate ids, mismatched id, empty name, paths, extra fields and missing guard, enforces exact homeReadVersion with no paths or counts, returns null for hidden or missing projects, passes every read and answer through guardHidden, counts totals only after the guard, fails closed on missing privacy rules, maps unsupported version to update-app, never uses listProjects on connect or homeSnapshot, and sends encrypted Mac to browser only with no logs, storage, extra fields, invented defaults or fallback reads using synthetic tests only.",
+      "summary": "On the current Mac host only, check the current device grant, strictly validate version and optional projectId, run guardHidden, then call homeProjectDirectory for no projectId or homeProjectDetail only for a valid supplied projectId, reject duplicate ids, mismatched id, empty name, paths, extra fields and missing guard, bind detail to the current host, re-check the grant, run guardHidden again, count totals only after the guard, and return version with projects or project for encrypted Mac-to-browser delivery; never listProjects on connect and never use homeSnapshot.",
       "kind": "code",
       "inputs": [
         "version",
         "projectId"
       ],
       "outputs": [
+        "version",
         "projects",
         "project"
       ],
       "placement": "host:mac",
       "mock": {
-        "mode": "local-fake"
+        "mode": "local-fake",
+        "refusePaidCalls": true
       },
       "outsideActions": [
         "projects:read"
-      ]
+      ],
+      "failurePolicy": "stop"
     }
   ],
   "interface": {
     "inputs": [
       {
         "name": "version",
-        "type": "string",
-        "description": "Exact homeReadVersion required; unsupported version maps to update-app."
+        "type": "number",
+        "description": "Required exact homeReadVersion; unsupported versions map to update-app."
       },
       {
         "name": "projectId",
         "type": "string",
-        "description": "Optional valid project id; presence selects homeProjectDetail, absence selects homeProjectDirectory."
+        "description": "Optional valid project id; detail is selected only for a valid supplied projectId, and a hidden or missing project returns null as for an unknown id."
       }
     ],
     "outputs": [
       {
+        "name": "version",
+        "type": "number",
+        "description": "Required exact homeReadVersion echoed in the result."
+      },
+      {
         "name": "projects",
-        "type": "string",
-        "description": "Directory result {version,projects:[{id,name}]} after guardHidden, with no paths or counts."
+        "type": "array",
+        "description": "Optional guarded project directory entries with id and name from homeProjectDirectory, counted only after guardHidden."
       },
       {
         "name": "project",
-        "type": "string",
-        "description": "Detail result {version,project:{id,name}|null} bound to the current host; hidden or missing returns null."
+        "type": "object",
+        "description": "Optional guarded project object with id and name or null from homeProjectDetail; hidden or missing returns null."
       }
     ],
     "errors": [
       {
         "code": "UNSUPPORTED_VERSION",
-        "when": "The version is not the exact homeReadVersion; maps to update-app."
+        "when": "Version is not the exact homeReadVersion; map to update-app."
       },
       {
-        "code": "INVALID_REQUEST",
-        "when": "Input fails strict validation, contains paths or extra fields, has a mismatched id, an empty name, or duplicate ids."
-      },
-      {
-        "code": "MISSING_GUARD",
-        "when": "guardHidden is missing from a read or an answer."
+        "code": "INVALID_INPUT",
+        "when": "Input fails strict validation, including duplicate ids, mismatched id, empty name, paths, extra fields, or a missing guard."
       },
       {
         "code": "MISSING_PRIVACY_RULES",
-        "when": "Privacy rules are missing; fail closed."
+        "when": "Privacy rules for guardHidden are missing; fail closed with no read or answer."
       },
       {
-        "code": "GRANT_DENIED",
+        "code": "DEVICE_GRANT_DENIED",
         "when": "The current device grant check before or after the read fails."
       },
       {
-        "code": "HIDDEN_OR_MISSING",
-        "when": "The project is hidden or missing; the reply is the same as for an unknown item."
+        "code": "HOST_MISMATCH",
+        "when": "The detail result is not bound to the current host."
+      },
+      {
+        "code": "UPDATE_APP",
+        "when": "The Mac app version is unsupported by this reader."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "answered",
+      "completed",
       "failed",
       "update-app"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a validated projects:read request."
+        "description": "Waiting for a required version and optional projectId."
+      },
+      {
+        "id": "validating",
+        "description": "Strictly validating input, host binding, device grant and privacy rules."
       },
       {
         "id": "reading",
-        "description": "Reading projects on the Mac after the before grant check, through guardHidden."
+        "description": "Reading guarded project data on the current Mac host."
       },
       {
-        "id": "answered",
-        "description": "Returning the directory or detail answer after the after grant check; hidden answers match unknown replies."
+        "id": "completed",
+        "description": "Returning the guarded encrypted result to the browser only."
       },
       {
         "id": "failed",
-        "description": "Failing closed on invalid input, missing guard or privacy rules, or grant failure, with no storage or logs."
+        "description": "Failing closed with no plaintext, storage or fallback read."
       },
       {
         "id": "update-app",
-        "description": "Unsupported version maps to update-app."
+        "description": "Unsupported version requiring an app update."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
+        "to": "validating",
+        "on": "request-received"
+      },
+      {
+        "from": "validating",
         "to": "reading",
-        "on": "valid request and before grant check passes"
+        "on": "validation-and-grant-passed"
       },
       {
-        "from": "reading",
-        "to": "answered",
-        "on": "guardHidden passes and after grant check passes"
-      },
-      {
-        "from": "waiting",
-        "to": "failed",
-        "on": "strict validation, missing guard, missing privacy rules, or grant check fails"
-      },
-      {
-        "from": "reading",
-        "to": "failed",
-        "on": "duplicate ids, mismatched id, empty name, paths, extra fields, missing guard, or after grant check fails"
-      },
-      {
-        "from": "waiting",
+        "from": "validating",
         "to": "update-app",
-        "on": "unsupported version"
+        "on": "unsupported-version"
+      },
+      {
+        "from": "validating",
+        "to": "failed",
+        "on": "invalid-input-or-missing-privacy-rules-or-grant-denied"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "guarded-result-returned"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "host-mismatch-or-guard-failure"
       }
     ]
   },
   "flows": [
     {
-      "name": "directory",
+      "name": "read-projects-linked",
       "steps": [
         "read-projects-linked"
       ],
-      "description": "homeProjectDirectory({version}) returns {version,projects:[{id,name}]} after guardHidden; total counted only after the guard; never listProjects on connect."
-    },
-    {
-      "name": "detail",
-      "steps": [
-        "read-projects-linked"
-      ],
-      "description": "Presence of a valid projectId selects homeProjectDetail({version,projectId}) returning {version,project:{id,name}|null}, bound to the current host; hidden or missing returns null."
+      "description": "Directory read when no valid projectId is supplied, or detail read only for a valid supplied projectId, always guarded, grant-checked before and after, host-bound, and delivered encrypted from Mac to browser only using synthetic tests only."
     }
   ],
   "failures": [
     {
       "action": "projects:read",
       "failure": "Unsupported version",
-      "handling": "Map to update-app; no fallback read."
+      "handling": "Stop and map to update-app; do not invent a default version or fallback read."
     },
     {
       "action": "projects:read",
-      "failure": "Duplicate ids, mismatched id, empty name, paths, extra fields, or missing guard",
-      "handling": "Reject the request; fail closed with no invented defaults."
+      "failure": "Duplicate ids, mismatched id, empty name, paths, extra fields or missing guard",
+      "handling": "Reject the result and fail closed with no answer."
     },
     {
       "action": "projects:read",
-      "failure": "Missing privacy rules or missing guardHidden",
-      "handling": "Fail closed; hide personal agent and project, descendants, quotes and counts."
+      "failure": "Missing privacy rules or device grant",
+      "handling": "Fail closed before and after the read; hide personal agent and project, descendants, quotes and counts."
     },
     {
       "action": "projects:read",
-      "failure": "Current device grant check before or after fails",
-      "handling": "Do not release the read or answer."
+      "failure": "Hidden or missing projectId",
+      "handling": "Return project null with the same reply as an unknown id, and count totals only after guardHidden."
     },
     {
       "action": "projects:read",
-      "failure": "Hidden or missing project",
-      "handling": "Return null or the same reply as for an unknown item; counts only after guardHidden."
-    },
-    {
-      "action": "projects:read",
-      "failure": "Any plaintext, log or storage risk",
-      "handling": "Encrypted Mac to browser only; zero plaintext on the web server, Relay Worker or D1; no logs or storage."
+      "failure": "Host mismatch",
+      "handling": "Reject the detail and fail closed; bind detail only to the current host."
     }
   ],
   "data": [
@@ -208,6 +215,8 @@
       "owner": "host:mac",
       "fields": [
         "version",
+        "projects",
+        "project",
         "id",
         "name"
       ],
