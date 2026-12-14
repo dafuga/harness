@@ -42,7 +42,7 @@ test.each(['ios', 'web', 'test'])(
 			id: (input as { id: string }).id,
 			status: 'sent' as const
 		}));
-		const s = await setup(false, false, home, homeChat);
+		const s = await setup(false, false, home, { homeChat });
 		s.records.get(s.deviceId)!.platform = platform;
 		const phone = s.phone();
 		expect((await phone.attach()).methods).toContain('homeChat');
@@ -64,7 +64,7 @@ test('a computer without the Home writer offers no homeChat', async () => {
 
 test('one Home read is its own request, offered without the whole Home view', async () => {
 	const homeOpenAsks = vi.fn(async () => ({ version: 1, status: 'ready', asks: [] }));
-	const s = await setup(false, false, undefined, undefined, { homeOpenAsks });
+	const s = await setup(false, false, undefined, { homeReads: { homeOpenAsks } });
 	const phone = s.phone();
 	const { methods } = await phone.attach();
 	expect(methods).toContain('homeOpenAsks');
@@ -83,7 +83,7 @@ test('one Home read is its own request, offered without the whole Home view', as
 
 test('a read that names a task gets that task over the encrypted connection', async () => {
 	const homeTaskDetail = vi.fn(async () => ({ version: 1, status: 'ready', task: null }));
-	const s = await setup(false, false, undefined, undefined, { homeTaskDetail });
+	const s = await setup(false, false, undefined, { homeReads: { homeTaskDetail } });
 	const phone = s.phone();
 	expect((await phone.attach()).methods).not.toContain('homeOpenAsks');
 	const input = { version: 1, itemId: 'one' };

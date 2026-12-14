@@ -1,0 +1,95 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-read-reminders",
+	"uid": "u_aixdifoe34",
+	"kind": "module",
+	"title": "readReminders",
+	"responsibility": "The reminders operation: what comes up soonest, and how many there are in all.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readReminders.ts"],
+		"symbols": ["readReminders"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readReminders.data",
+				"type": "{ items: () => Promise<TrackerItemRecord[] | null>; now: () => number; }",
+				"required": true,
+				"description": "Gives the displayable Tracker items, null when unreadable, and the current time."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readReminders",
+				"type": "Promise<HomeReadResult<HomeRemindersRead>>",
+				"description": "Ready with at most 100 reminders, their number and the reading times, or unavailable when the Tracker could not be read."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readReminders",
+				"inputs": [
+					{
+						"name": "readReminders.data",
+						"type": "{ items: () => Promise<TrackerItemRecord[] | null>; now: () => number; }",
+						"required": true,
+						"description": "Gives the displayable Tracker items, null when unreadable, and the current time."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readReminders",
+						"type": "Promise<HomeReadResult<HomeRemindersRead>>",
+						"description": "Ready with at most 100 reminders, their number and the reading times, or unavailable when the Tracker could not be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-read-stamp",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reminders",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readReminders.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readReminders.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

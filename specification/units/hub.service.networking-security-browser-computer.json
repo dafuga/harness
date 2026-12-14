@@ -65,7 +65,7 @@
 			},
 			{
 				"name": "BrowserComputerService.request.input",
-				"type": "{ version: number }",
+				"type": "{ version: number } & Partial<HomeTasksPage> & { itemId?: string }",
 				"required": true
 			},
 			{
@@ -184,7 +184,7 @@
 					},
 					{
 						"name": "BrowserComputerService.request.input",
-						"type": "{ version: number }",
+						"type": "{ version: number } & Partial<HomeTasksPage> & { itemId?: string }",
 						"required": true
 					},
 					{
@@ -289,7 +289,17 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "hub.service.networking-security-pair-browser-computer",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
 			"via": "import",
 			"origin": "derived"
 		}

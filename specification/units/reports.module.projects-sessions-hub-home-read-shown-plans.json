@@ -1,0 +1,85 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-read-shown-plans",
+	"uid": "u_uhhljjcz5j",
+	"kind": "module",
+	"title": "readShownPlans",
+	"responsibility": "Reads the Tracker plans the Hub may show together with their own steps, without reading other items.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readShownPlans.ts"],
+		"symbols": ["readShownPlans"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readShownPlans.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readShownPlans",
+				"type": "Promise<TrackerItemRecord[] | null>",
+				"description": "The displayable plans and steps, each once, or null when the Tracker could not be read."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readShownPlans",
+				"inputs": [
+					{
+						"name": "readShownPlans.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readShownPlans",
+						"type": "Promise<TrackerItemRecord[] | null>",
+						"description": "The displayable plans and steps, each once, or null when the Tracker could not be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-shown-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownPlans.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownPlans.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

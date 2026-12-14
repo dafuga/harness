@@ -87,16 +87,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "function.projects-sessions-tracker-unattended-hold",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-upcoming-reminder",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.module.projects-sessions-hub-home-build-home-machines",
 			"via": "import",
 			"origin": "derived"
@@ -112,17 +102,12 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-home-schedule",
+			"unit": "reports.module.projects-sessions-hub-home-home-item-work",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-home-tracker-text",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-hub-home-home-work-rows",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -133,11 +118,6 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-items",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "reports.module.projects-sessions-project-overview-project-overview-privacy",
 			"via": "import",
 			"origin": "derived"
 		},

@@ -66,7 +66,8 @@ function retestRow(row: HomeWorkRow, failedRetest: boolean): HomeWorkRow {
 }
 
 /** @pure One listed item with its most pressing row. */
-export function boardCard({ item, row }: HomeBoardWork): HomeBoardCard {
+export function boardCard(work: HomeBoardWork): HomeBoardCard {
+	const { item, row } = work;
 	const notes = item.notes_log ?? [];
 	const pr = pullRequest(notes);
 	const failedRetest = latestFailedRetest(item);

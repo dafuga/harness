@@ -1,0 +1,117 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.service.networking-security-pair-browser-computer",
+	"uid": "u_ccsgqw42px",
+	"kind": "service",
+	"title": "pairBrowserComputer",
+	"responsibility": "Pairs this browser with one computer of the signed-in account and returns the credentials for an encrypted connection.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"packages/hub/src/services/networking-security/pairBrowserComputer.ts",
+			"packages/hub/src/services/networking-security/pairBrowserComputer.types.ts"
+		],
+		"symbols": ["browserClient", "pairBrowserComputer", "BrowserPairing"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "pairBrowserComputer.api",
+				"type": "BrowserApi",
+				"required": true,
+				"description": "Same-origin Hub API of the signed-in account."
+			},
+			{
+				"name": "pairBrowserComputer.pairing",
+				"type": "BrowserPairing",
+				"required": true,
+				"description": "The computer to pair with, the stored keys to use and the signal that ends the attempt."
+			}
+		],
+		"outputs": [
+			{
+				"name": "browserClient",
+				"type": "unknown",
+				"description": "How this browser names itself to a computer."
+			},
+			{
+				"name": "pairBrowserComputer",
+				"type": "unknown",
+				"description": "Credentials for one encrypted connection. Rejects when the computer does not accept within 20 seconds."
+			}
+		],
+		"errors": [
+			{
+				"name": "RemoteFailure",
+				"type": "thrown",
+				"description": "Another computer answered, or this one did not accept the connection in time."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "pairBrowserComputer",
+				"inputs": [
+					{
+						"name": "pairBrowserComputer.api",
+						"type": "BrowserApi",
+						"required": true,
+						"description": "Same-origin Hub API of the signed-in account."
+					},
+					{
+						"name": "pairBrowserComputer.pairing",
+						"type": "BrowserPairing",
+						"required": true,
+						"description": "The computer to pair with, the stored keys to use and the signal that ends the attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "pairBrowserComputer",
+						"type": "unknown",
+						"description": "Credentials for one encrypted connection. Rejects when the computer does not accept within 20 seconds."
+					}
+				],
+				"errors": [
+					{
+						"name": "RemoteFailure",
+						"type": "thrown",
+						"description": "Another computer answered, or this one did not accept the connection in time."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.browser-api",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "remote.entry.index",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/services/networking-security/pairBrowserComputer.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/services/networking-security/pairBrowserComputer.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -20,6 +20,17 @@ import type { Connect, LinkedRequest } from './LinkedReadsService.types';
 
 const writeMs = 20_000;
 
+/** Any Tracker can take a Chief of Staff message; the rest needs what it was shown for. */
+function wasShown(
+	{ kind, agentId, itemId, question, armed }: HomeChatInput,
+	seen: { asks?: LinkedOpenAsks['asks']; reminders?: HomeReminder[] }
+): boolean {
+	if (kind === 'message') return agentId === 'cos';
+	if (kind === 'answer')
+		return !!seen.asks?.some((ask) => ask.itemId === itemId && ask.question === question);
+	return !!armed && !!seen.reminders?.some((row) => row.itemId === itemId && row.at === armed);
+}
+
 /**
  * The live Hub pages' reads: one small request per operation to every online computer linked to
  * the account, over the end-to-end encrypted device connection. The Hub stores nothing of it.
@@ -91,13 +102,15 @@ export class LinkedReadsService {
 	 */
 	async send(message: HomeChatInput): Promise<HomeChatReceipt | null> {
 		for (const [hostId, link] of this.computers.connected()) {
-			if (!this.showed(hostId, message)) continue;
+			const seen = { asks: this.asks.get(hostId), reminders: this.reminded.get(hostId) };
+			if (!wasShown(message, seen)) continue;
 			try {
 				const reply = await within(link.chat(message), writeMs);
 				return homeChatReceipt(message.id, reply as Partial<HomeChatReceipt> | null);
 			} catch (cause) {
-				if (unsupported(cause)) continue;
-				if (failureCode(cause) === 'invalid-message') return { id: message.id, status: 'refused' };
+				if (unsupported(cause as Error)) continue;
+				if (failureCode(cause as Error) === 'invalid-message')
+					return { id: message.id, status: 'refused' };
 				this.computers.drop(hostId, link);
 				return { id: message.id, status: 'unconfirmed' };
 			}
@@ -131,19 +144,5 @@ export class LinkedReadsService {
 		const started = read().finally(() => this.underWay.delete(key));
 		this.underWay.set(key, started);
 		return started;
-	}
-
-	/** Any Tracker can take a Chief of Staff message; the rest needs what it was shown for. */
-	private showed(hostId: string, message: HomeChatInput): boolean {
-		const { kind, itemId, question, armed } = message;
-		if (kind === 'message') return message.agentId === 'cos';
-		if (kind === 'answer')
-			return Boolean(
-				this.asks.get(hostId)?.some((ask) => ask.itemId === itemId && ask.question === question)
-			);
-		return Boolean(
-			armed &&
-			this.reminded.get(hostId)?.some((entry) => entry.itemId === itemId && entry.at === armed)
-		);
 	}
 }

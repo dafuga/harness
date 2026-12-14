@@ -1,0 +1,85 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-read-shown-chat",
+	"uid": "u_f7d3qvfeig",
+	"kind": "module",
+	"title": "readShownChat",
+	"responsibility": "Reads the few Tracker items that can hold the Chief of Staff chat, leaving out private ones.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readShownChat.ts"],
+		"symbols": ["readShownChat"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readShownChat.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readShownChat",
+				"type": "Promise<TrackerItemRecord[] | null>",
+				"description": "The displayable items, or null when the Tracker could not be read."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readShownChat",
+				"inputs": [
+					{
+						"name": "readShownChat.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readShownChat",
+						"type": "Promise<TrackerItemRecord[] | null>",
+						"description": "The displayable items, or null when the Tracker could not be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-shown-items",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownChat.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readShownChat.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

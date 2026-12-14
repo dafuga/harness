@@ -1,3 +1,4 @@
+// @harness-uid u_qzwl26rv7d
 import type { RemoteAccountComputer } from '../../../../remote/src/models/networking-security/RemoteControl.types';
 import { homeReadVersion } from '../../../../remote/src/models/networking-security/RemoteValues';
 import { RemoteFailure } from '../../../../remote/src/index';
@@ -24,10 +25,16 @@ export function within<T>(work: Promise<T>, ms: number): Promise<T> {
 	});
 }
 
-export const failureCode = (cause: unknown) => (cause instanceof RemoteFailure ? cause.code : null);
+/** The code a computer or the connection gave; null for any other error. */
+export function failureCode(cause: Error): string | null {
+	return cause instanceof RemoteFailure ? cause.code : null;
+}
+
 /** A Mac app without the request, or one that no longer takes this version of it. */
-export const unsupported = (cause: unknown) =>
-	['unknown-method', 'method-denied'].includes(failureCode(cause) ?? '');
+export function unsupported(cause: Error): boolean {
+	return ['unknown-method', 'method-denied'].includes(failureCode(cause) ?? '');
+}
+
 const isNewer = (value: unknown) =>
 	Number((value as { version?: unknown } | null)?.version) > homeReadVersion;
 
@@ -107,7 +114,7 @@ export class LinkedComputersService {
 			if (this.open.get(hostId) === link) this.answered.add(hostId);
 			return { kind: 'ready', hostId, value };
 		} catch (cause) {
-			if (unsupported(cause)) return { kind: 'update-app' };
+			if (unsupported(cause as Error)) return { kind: 'update-app' };
 			lost();
 			return { kind: 'no-answer' };
 		}

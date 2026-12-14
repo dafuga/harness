@@ -1,5 +1,5 @@
 // @harness-uid u_zzarmdgcjo
-import { z } from 'zod';
+import type { z } from 'zod';
 import {
 	boardReadInput,
 	plainReadInput,
@@ -17,6 +17,7 @@ import { readShownTask } from '$reports/lib/projects-sessions/hub-home/readShown
 import { readTaskDetail } from '$reports/lib/projects-sessions/hub-home/readTaskDetail';
 import { readTasksBoard } from '$reports/lib/projects-sessions/hub-home/readTasksBoard';
 import { shareSources } from '$reports/lib/projects-sessions/hub-home/shareSources';
+import type { SharedSources } from '$reports/lib/projects-sessions/hub-home/shareSources.types';
 import { shownItems } from '$reports/lib/projects-sessions/hub-home/shownItems';
 import { visibleTrackerItems } from '$reports/lib/projects-sessions/hub-home/homeTrackerProjection';
 import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
@@ -37,7 +38,7 @@ function handler<S extends z.ZodType<{ version: number }>, T extends object>(
 }
 
 /** The one full read that the board, agents and reminders share. */
-export function shareHomeSources(fetcher: typeof fetch = fetch) {
+export function shareHomeSources(fetcher: typeof fetch = fetch): SharedSources {
 	return shareSources(() => readTrackerSources(fetcher, true));
 }
 
@@ -45,7 +46,10 @@ export function shareHomeSources(fetcher: typeof fetch = fetch) {
  * The Home operations this Mac answers one at a time over the encrypted device connection. Each
  * returns that operation's data only. Short lists are read when asked; nothing is stored.
  */
-export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHomeSources(fetcher)) {
+export function createHomeReads(
+	fetcher: typeof fetch = fetch,
+	shared: SharedSources = shareHomeSources(fetcher)
+) {
 	const now = () => Date.now();
 	const sources = async () => {
 		const all = await shared.read();
@@ -60,7 +64,7 @@ export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHom
 			readOpenAsks({ items: () => readShownFlagged(fetcher), now })
 		),
 		homeTasksBoard: handler(boardReadInput, (input) =>
-			readTasksBoard({ sources: shared.read, now }, 'column' in input ? input : undefined)
+			readTasksBoard({ sources, now }, 'column' in input ? input : undefined)
 		),
 		homeTaskDetail: handler(taskReadInput, ({ itemId }) =>
 			readTaskDetail({ sources: () => readShownTask(fetcher, itemId), now })
