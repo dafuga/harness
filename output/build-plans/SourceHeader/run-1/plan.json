@@ -78,6 +78,34 @@
         "module": "output/built-factories/ui-local/steps/source-tone/source-tone.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "span.sp-pill",
+        "label": "Short status word",
+        "component": "packages/reports/src/built/components/StatusPill.svelte",
+        "prop": "label",
+        "factory": "ui-local",
+        "step": "pill-label",
+        "port": "label",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/pill-label/pill-label.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "span.sp-pill[data-tone]",
+        "label": "Tone (neutral/info/success/warning/error/recommended)",
+        "component": "packages/reports/src/built/components/StatusPill.svelte",
+        "prop": "tone",
+        "factory": "ui-local",
+        "step": "pill-tone",
+        "port": "tone",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/pill-tone/pill-tone.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -89,6 +117,15 @@
           "account -> ui-local.source-account",
           "statusLabel -> ui-local.source-status",
           "statusTone -> ui-local.source-tone"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/StatusPill.svelte",
+        "actions": [],
+        "fields": [
+          "label -> ui-local.pill-label",
+          "tone -> ui-local.pill-tone"
         ],
         "missingFactories": []
       }
