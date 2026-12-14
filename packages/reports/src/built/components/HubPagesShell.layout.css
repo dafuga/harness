@@ -11,14 +11,14 @@
 	flex-direction: column;
 	gap: 4px;
 	overflow-y: auto;
-	background: rgba(255, 253, 247, 0.52);
-	border-right: 1px solid rgba(13, 26, 38, 0.07);
+	background: var(--hx-color-surface-card);
+	border-right: 1px solid var(--hx-color-border);
 }
 .hub-shell .nav-item {
 	display: flex;
 	gap: 11px;
 	width: 100%;
-	color: #43505e;
+	color: var(--hx-color-text-supporting);
 	font-size: 14px;
 	font-weight: 500;
 	line-height: 1.2;
@@ -31,7 +31,7 @@
 	text-decoration: none;
 }
 .hub-shell .nav-item:focus-visible {
-	outline: 2px solid #8a6200;
+	outline: 2px solid var(--hx-color-primary-ink);
 	outline-offset: 2px;
 }
 .hub-shell .ico {
@@ -43,16 +43,16 @@
 	stroke-width: 1.8;
 	stroke-linecap: round;
 	stroke-linejoin: round;
-	color: #6a7582;
+	color: var(--hx-color-text-muted);
 }
 .hub-shell .nav-item.is-active {
-	background: rgba(243, 195, 59, 0.22);
-	color: #0d1a26;
+	background: var(--hx-color-primary-soft);
+	color: var(--hx-color-text);
 	font-weight: 600;
-	box-shadow: inset 0 0 0 1px rgba(212, 160, 23, 0.45);
+	box-shadow: inset 0 0 0 1px var(--hx-color-primary-line);
 }
 .hub-shell .nav-item.is-active .ico {
-	color: #8a6200;
+	color: var(--hx-color-primary-ink);
 }
 .hub-shell .content {
 	flex: 1;
@@ -73,13 +73,13 @@
 	padding: 12px 18px;
 	border-radius: 999px;
 	border: 0;
-	background: #111b2d;
-	color: #ffffff;
+	background: var(--hx-color-text-dialog);
+	color: var(--hx-color-primary-contrast);
 	font: 600 14px/1 inherit;
-	box-shadow: 0 10px 24px rgba(13, 26, 38, 0.25);
+	box-shadow: 0 10px 24px var(--hx-color-shadow);
 }
 .hub-shell .chief-btn .ico {
-	color: #f3c33b;
+	color: var(--hx-color-primary-gold);
 }
 .hub-shell .chief-short {
 	display: none;
@@ -91,8 +91,8 @@
 	min-height: 64px;
 	padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
 	gap: 2px;
-	background: rgba(255, 253, 247, 0.82);
-	border-top: 1px solid rgba(13, 26, 38, 0.08);
+	background: var(--hx-color-surface-card);
+	border-top: 1px solid var(--hx-color-border);
 }
 .hub-shell .tabbar .nav-item {
 	flex-direction: column;
@@ -168,10 +168,10 @@
 		width: min(280px, 100% - 24px);
 		max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
 		overflow-y: auto;
-		background: #fffdf7;
-		border: 1px solid rgba(13, 26, 38, 0.08);
+		background: var(--hx-color-surface-card);
+		border: 1px solid var(--hx-color-border);
 		border-radius: 14px;
 		padding: 8px;
-		box-shadow: 0 10px 24px rgba(13, 26, 38, 0.25);
+		box-shadow: 0 10px 24px var(--hx-color-shadow);
 	}
 }

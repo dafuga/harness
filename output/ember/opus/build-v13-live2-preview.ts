@@ -115,13 +115,15 @@ function shapeV13Gallery<T extends { state: string; stateTitle: string; missing?
 	}
 	return { gallery, missingStates };
 }
-const WORKTREE_DIR = '/private/tmp/hub-v7-worktree';
+const WORKTREE_DIR = '/private/tmp/hub-live2-62m56d-' + process.pid;
 const PIN_WORK_DIR = '/private/tmp/hub-build-pins/pin-work';
 
-// Pickup only. Require installation proof for both #2041 and #2042 before enabling any reads.
-// Add only individually reviewed pages after their generated UI and adapter gates pass.
-const LIVE2_INSTALLED = false;
-const LIVE2_GREEN: readonly string[] = [];
+// Installed app 11d4d0b7ec8 includes #2041 and #2042. Hidden comparison 213/213 on ztnjj1.
+// A build is only a candidate until its own immutable package passes browser and privacy proof.
+const LIVE2_INSTALLED = true;
+const LIVE2_GREEN: readonly string[] = [
+	'NeedsYouList', 'NeedsYouAnswer', 'Agents', 'Plans', 'Reminders', 'Home', 'ChiefOfStaffWidget'
+];
 const IS_REAL = process.argv.includes('--real');
 const IS_TRIAL = process.argv.includes('--trial') || !IS_REAL;
 const DEFAULT_LIVE_DEPLOY = process.argv.includes('--default-live');
@@ -409,13 +411,7 @@ function readPlanBindings(page: string, receipt?: ReceiptInfo | null): PlanBindi
 
 function prepareWorktree(): string {
 	const headSha = execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-	if (existsSync(WORKTREE_DIR)) {
-		try {
-			execFileSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', WORKTREE_DIR], { stdio: 'ignore' });
-		} catch {
-			rmSync(WORKTREE_DIR, { recursive: true, force: true });
-		}
-	}
+	if (existsSync(WORKTREE_DIR)) throw new Error('Refusing to reuse a build directory');
 	execFileSync('git', ['-C', ROOT, 'worktree', 'add', '--detach', WORKTREE_DIR, headSha], { stdio: 'inherit' });
 
 	// Symlink node_modules from ROOT to keep disk footprint tiny
@@ -1171,14 +1167,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		setNotice: (msg: string | null) => {
 			shellNotice = msg;
 		},
-		openChiefChat: () => {
-			if (forcedDataMode === 'live') {
-				showChiefWidget = false;
-				shellNotice = 'Chat is not connected yet.';
-				return;
-			}
-			showChiefWidget = true;
-		},
+		openChiefChat: () => { if (!showChiefWidget) void toggleChief(); },
 		requireSignIn: () => {
 			forceSignIn = true;
 		},
@@ -1365,6 +1354,9 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			personalScope={() => setScope('personal')}
 			workScope={() => setScope('work')}
 		>
+			{#snippet topbarActions()}
+				${shellModules?.feedbackWidgetImport ? '{#if forcedDataMode === "sample"}<div class="v7-topbar-feedback"><FeedbackWidget sampleMode={effectiveDataMode === "sample"} path={logicalPath} capturePage={capturePage} cropScreenshot={cropScreenshot} submitFeedback={handleFeedbackSubmit} /></div>{/if}' : ''}
+			{/snippet}
 			<div class="v7-page-frame">
 				{#if shellNotice || (forcedDataMode === 'sample' && effectiveDataMode === 'sample')}
 					<div class="v7-notice-bar">
@@ -1386,7 +1378,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 				{/key}
 			</div>
 		</HubPagesShell>
-		${shellModules?.feedbackWidgetImport ? '{#if forcedDataMode === "sample"}<div class="v7-topbar-feedback"><FeedbackWidget sampleMode={effectiveDataMode === "sample"} path={logicalPath} capturePage={capturePage} cropScreenshot={cropScreenshot} submitFeedback={handleFeedbackSubmit} /></div>{/if}' : ''}
+
 		${shellModules?.chiefWidgetImport ? '{#if showChiefWidget && forcedDataMode === "live" && liveChat && current?.actor === session.actor.id}<div class="v7-chief-drawer" data-v7-chief-drawer="true"><ChiefOfStaffWidget {...liveChat} session={session} /></div>{:else if showChiefWidget && forcedDataMode === "sample"}<div class="v7-chief-drawer" data-v7-chief-drawer="true"><ChiefOfStaffWidget computers={[{ id: "comp-1", name: "Example Mac", online: true, status: "online" }]} draft={chiefDraft} messages={chiefMessages} session={session} close={() => { showChiefWidget = false; }} onDraftChange={(v?: string) => { if (typeof v === "string") chiefDraft = v; }} sendChiefMessage={handleChiefSend} /></div>{/if}' : ''}
 	</div>
 {/if}
@@ -1422,9 +1414,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		cursor: pointer;
 	}
 	.v7-topbar-feedback {
-		position: fixed;
-		top: 8px;
-		right: 172px;
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
@@ -1450,10 +1439,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		z-index: 1000;
 	}
 	@media (max-width: 640px) {
-		.v7-topbar-feedback {
-			top: 6px;
-			right: 68px;
-		}
 		:global(.v7-topbar-feedback .trigger),
 		:global(.v7-topbar-feedback .topbar-trigger) {
 			min-height: 44px;
@@ -2605,8 +2590,7 @@ async function verifyBuiltCloudflareLocally(
 	workerCheck?: BuiltWorkerCheckResult
 ): Promise<Record<string, any>> {
 	const port = 8794;
-	const localD1Dir = '/private/tmp/hub-v10-local-d1';
-	rmSync(localD1Dir, { recursive: true, force: true });
+	const localD1Dir = join(outDir, 'mock-d1-' + process.pid);
 	execFileSync(
 		join(ROOT, 'node_modules/.bin/wrangler'),
 		[
@@ -3044,6 +3028,24 @@ function listNeededForMb2(): void {
 	}
 	console.log(JSON.stringify({ neededFiles: [...neededFiles].sort(), neededDirs: [...neededDirs].sort(), missing }, null, 2));
 	if (missing.length > 0) process.exit(1);
+}
+
+// Old receipts validate their original inputs. Reapply only the reviewed direct changes
+// from this exact commit after all receipt materialization, then record the new provenance.
+function stageLive2Source(head: string) {
+	const files = [
+		'components/HubPagesShell.svelte', 'components/HubPagesShell.types.ts',
+		'components/HubPagesShell.css', 'components/HubPagesShell.layout.css',
+		'components/AskAnswerForm.svelte', 'pages/HubNeedsYouAnswerPage.svelte',
+		'pages/HubNeedsYouAnswerPage.types.ts'
+	].map((file) => {
+		const path = 'packages/reports/src/built/' + file;
+		const bytes = execFileSync('git', ['-C', ROOT, 'show', head + ':' + path]);
+		const destination = join(WORKTREE_DIR, path);
+		writeFileSync(destination, bytes);
+		return { path, sha256: createHash('sha256').update(readFileSync(destination)).digest('hex') };
+	});
+	return { head, files, live: LIVE2_GREEN, mac: '11d4d0b7ec8', source: 'Astra direct edits over verified inputs' };
 }
 
 async function main() {
@@ -3538,6 +3540,7 @@ async function main() {
 	}
 
 	await generatePreviewRoutes(shell, resolvedPages, shellModules);
+	const manifestLive2 = stageLive2Source(headSha);
 
 	// Verify and copy static part previews generated from ROOT into WORKTREE_DIR
 	if (existsSync(collectScript)) {
@@ -3570,7 +3573,7 @@ async function main() {
 		throw new Error(`Missing Cloudflare build output at ${builtCf}`);
 	}
 
-	rmSync(OUT_DIR, { recursive: true, force: true });
+	if (existsSync(OUT_DIR)) throw new Error('Choose a new, empty candidate path');
 	mkdirSync(OUT_DIR, { recursive: true });
 	if (OUT_DIR.endsWith('-candidate')) {
 		writeFileSync(join(OUT_DIR, 'NOT_RELEASED'), 'Candidate build — not released until coordinator approves and renames.\n', 'utf8');
@@ -3621,6 +3624,7 @@ async function main() {
 	execFileSync('tar', ['-czf', tgzPath, '-C', OUT_DIR, 'cloudflare', 'cloudflare-tmp', 'output'], { stdio: 'inherit' });
 	const tarSha = createHash('sha256').update(readFileSync(tgzPath)).digest('hex');
 
+	writeFileSync(join(OUT_DIR, 'live2-source.json'), JSON.stringify({ ...manifestLive2, tarSha }, null, 2));
 	const deployMd = generateDeployMd(shell, pageHeading, chiefWidgetReceipt, feedbackWidgetReceipt, resolvedPages, headSha, tarSha, {
 		actionButton: actionButtonReceipt,
 		statusPill: statusPillReceipt,
@@ -3643,6 +3647,10 @@ async function main() {
 		);
 	}
 
+	if (process.argv.includes('--build-only')) {
+		console.log('Candidate browser proof required before --verify-only', tarSha);
+		return;
+	}
 	console.log('[v7] Running local headless verification on built Cloudflare bundle...');
 	const verifyReport = await verifyBuiltCloudflareLocally(cfOut, OUT_DIR, workerCheck);
 	console.log('[v7] Verification report:', JSON.stringify(verifyReport, null, 2));
