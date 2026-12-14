@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
+import type { RecordedCommand } from './background-browser-tabs-guard.test.types';
 import { openHiddenTarget } from '../scripts/needs-you-canary/cdpConnection';
 import { withTempDir } from './support/temporary';
 
@@ -95,12 +96,6 @@ test('the guard rejects /json/new and visible Target.createTarget calls', async 
 		]);
 	});
 });
-
-interface RecordedCommand {
-	method: string;
-	params: Record<string, unknown>;
-	sessionId?: string;
-}
 
 function cdpReplyResult(method: string): Record<string, unknown> {
 	if (method === 'Target.createTarget') return { targetId: 'target-1' };

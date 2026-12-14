@@ -41,6 +41,13 @@ export async function cdpConnection(address: string) {
 	return { send, close: () => socket.close() };
 }
 
+/** The id a command must answer with. */
+function replyId(reply: Record<string, unknown>, name: string, method: string): string {
+	const id = reply[name];
+	if (typeof id === 'string' && id) return id;
+	throw new CanaryBrowserError(`${method} returned no ${name}`);
+}
+
 /**
  * Open a windowless, tabless CDP target in an existing browser via `Target.createTarget`
  * with `hidden: true` so background jobs never pop up a visible window.
@@ -66,11 +73,9 @@ export async function openHiddenTarget(
 			url: 'about:blank',
 			hidden: true
 		});
-		targetId = typeof created.targetId === 'string' ? created.targetId : undefined;
-		if (!targetId) throw new CanaryBrowserError('Target.createTarget returned no targetId');
+		targetId = replyId(created, 'targetId', 'Target.createTarget');
 		const attached = await connection.send('Target.attachToTarget', { targetId, flatten: true });
-		const sessionId = typeof attached.sessionId === 'string' ? attached.sessionId : undefined;
-		if (!sessionId) throw new CanaryBrowserError('Target.attachToTarget returned no sessionId');
+		const sessionId = replyId(attached, 'sessionId', 'Target.attachToTarget');
 		await connection
 			.send(
 				'Emulation.setDeviceMetricsOverride',
