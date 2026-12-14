@@ -1,13 +1,7 @@
 // @harness-uid u_kw7hf3onif
 // Hub page composition contract (reuse-first). Every Hub page is composed
-// of catalog components: SectionHeading owns the heading region, CardFrame
-// frames simple row regions, and each list page binds its rows to the real
-// catalog card/list component (HubAgentCard, HubHomeProjectCard,
-// HubHomePlans, HubHomeBoardCards, HubHomeChoices, ReminderGroupCard).
-// A plan or bundle that binds everything to the page file itself is a
-// monolith and is rejected. Shared primitives live in the portable built
-// tree; both the packages/hub and packages/reports built prefixes are
-// accepted while the move completes.
+// of catalog components; a plan or bundle that binds everything to the page
+// file itself is a monolith and is rejected.
 import { posix } from 'node:path';
 import ts from 'typescript';
 import type {
@@ -15,156 +9,22 @@ import type {
 	CompositionRequirement,
 	CompositionSpec
 } from './uiWiringComposition.types';
+import {
+	BUILT_COMPONENTS_ROOT,
+	canonicalComponentPath,
+	compositionSpecFor,
+	isCompositionTarget
+} from './uiWiringCompositionSpecs';
 import { galleryIssues, gallerySpecFor } from './uiWiringGallery';
 
 export type { CompositionBindingRow, CompositionRequirement, CompositionSpec };
+export { canonicalComponentPath, compositionSpecFor, isCompositionTarget };
 
-const hubHome = 'packages/reports/src/components/projects-sessions/hub-home/';
-const builtRoot = 'packages/reports/src/built/components/';
-const pageHeading: CompositionRequirement = {
-	name: 'PageHeading',
-	component: builtRoot + 'PageHeading.svelte',
-	role: 'the page header (h1 title, optional subtitle, optional count pill, optional right slot for tabs or one action)'
-};
-const req = (
-	name: string,
-	component: string,
-	role: string,
-	alt?: { name: string; component: string }
-): CompositionRequirement => ({
-	name,
-	component,
-	role,
-	...(alt ? { alt } : {})
-});
-const specs: CompositionSpec[] = [
-	{
-		page: 'HubHomePage',
-		required: [
-			pageHeading,
-			req(
-				'StatusCard',
-				builtRoot + 'StatusCard.svelte',
-				'each overview status card used four times (Needs you, Blocked, In progress, Agents) backed by ReadOverviewStatus'
-			)
-		]
-	},
-	{
-		page: 'HubTasksPage',
-		required: [
-			pageHeading,
-			req('TaskCard', builtRoot + 'TaskCard.svelte', 'each task card (one TaskSummary + open action)')
-		]
-	},
-	{
-		page: 'HubProjectsPage',
-		required: [
-			pageHeading,
-			req(
-				'ProjectCard',
-				builtRoot + 'ProjectCard.svelte',
-				'each project card (one ProjectSummary + open action)'
-			)
-		]
-	},
-	{
-		page: 'HubPlansPage',
-		required: [
-			pageHeading,
-			req('PlanCard', builtRoot + 'PlanCard.svelte', 'each plan card (one PlanSummary + toggleSteps action)')
-		]
-	},
-	{
-		page: 'HubAgentsPage',
-		required: [
-			pageHeading,
-			req('AgentCard', builtRoot + 'AgentCard.svelte', 'each agent card (one AgentSummary + openChat action)')
-		]
-	},
-	{
-		page: 'HubScheduledPage',
-		required: [
-			pageHeading,
-			req(
-				'ScheduledCard',
-				builtRoot + 'ScheduledCard.svelte',
-				'each scheduled run card (one ScheduledRunSummary + openChat action)'
-			)
-		]
-	},
-	{
-		page: 'HubVaultPage',
-		required: [
-			pageHeading,
-			req(
-				'VaultRequestCard',
-				builtRoot + 'VaultRequestCard.svelte',
-				'each vault request card (one VaultRequestSummary; no Review button since approval happens on phone)'
-			)
-		]
-	},
-	{ page: 'HubProjectDetailPage', required: [pageHeading] },
-	{ page: 'HubTaskDetailPage', required: [pageHeading] },
-	{ page: 'HubSettingsPage', required: [pageHeading] },
-	{
-		page: 'HubRemindersPage',
-		required: [
-			pageHeading,
-			req('ReminderCard', builtRoot + 'ReminderCard.svelte', 'each reminder card (one ReminderSummary)')
-		]
-	},
-	{
-		page: 'HubNeedsYouAnswerPage',
-		required: [
-			pageHeading,
-			req(
-				'AskAnswerForm',
-				builtRoot + 'AskAnswerForm.svelte',
-				'the typed ask answer form (question, full-width options, optional confirm step, local selection, SubmitAnswer)'
-			)
-		]
-	},
-	{
-		page: 'HubNeedsYouListPage',
-		required: [
-			pageHeading,
-			req(
-				'AskCard',
-				builtRoot + 'AskCard.svelte',
-				'each open ask card (one OpenAskSummary + link to answer page, never a form)'
-			)
-		]
-	},
-	{ page: 'ProjectParts', required: [pageHeading] },
-	{ page: 'ProjectPages', required: [pageHeading] },
-	{ page: 'ProjectPageDetail', required: [pageHeading] },
-	{ page: 'ProjectComponents', required: [pageHeading] },
-	{ page: 'ProjectComponentDetail', required: [pageHeading] },
-	{ page: 'ProjectFactories', required: [pageHeading] },
-	{ page: 'ProjectFactoryDetail', required: [pageHeading] }
-];
-
-export function canonicalComponentPath(path: string): string {
-	return path.replace('packages/hub/src/built/', 'packages/reports/src/built/');
-}
-function pageKey(target: string): string {
-	return target.replace(/^Hub/, '').replace(/Page$/, '').toLowerCase();
-}
-export function compositionSpecFor(target: string): CompositionSpec | undefined {
-	const name = target.trim();
-	const key = pageKey(name);
-	// Hub pages, *Page targets, and the 7 Project* Explorer pages compose; bare sample names (TaskDetail, Cart) pass through.
-	if (!/^Hub/.test(name) && !/Page$/.test(name) && !/^project(?:parts|pages|pagedetail|components|componentdetail|factories|factorydetail)$/.test(key))
-		return undefined;
-	return specs.find((s) => pageKey(s.page) === key);
-}
-export function isCompositionTarget(target: string): boolean {
-	return compositionSpecFor(target) !== undefined;
-}
 function suffix(path: string): string {
 	const parts = canonicalComponentPath(path).split('/');
 	return parts.slice(-2).join('/');
 }
+
 function present(paths: string[], requirement: CompositionRequirement): boolean {
 	const candidates = [requirement.component, ...(requirement.alt ? [requirement.alt.component] : [])];
 	return candidates.some((comp) => {
@@ -174,6 +34,7 @@ function present(paths: string[], requirement: CompositionRequirement): boolean 
 		);
 	});
 }
+
 function missing(spec: CompositionSpec, paths: string[]): CompositionRequirement[] {
 	return spec.required.filter((r) => !present(paths, r));
 }
@@ -190,7 +51,7 @@ export function compositionIssues(
 			/\/(?:SectionHeading|CardFrame)\.svelte$/.test(canonicalComponentPath(r.component))
 		)
 			? [
-					`Page ${target} must not use SectionHeading or CardFrame for page headers or wrappers; compose PageHeading (${builtRoot}PageHeading.svelte) and typed cards instead`
+					`Page ${target} must not use SectionHeading or CardFrame for page headers or wrappers; compose PageHeading (${BUILT_COMPONENTS_ROOT}PageHeading.svelte) and typed cards instead`
 				]
 			: [];
 	const baseIssues =
@@ -254,6 +115,7 @@ export function approvedCatalogComponents(target: string): CompositionRequiremen
 		return true;
 	});
 }
+
 function resolveImportPath(fromPath: string, specifier: string): string | undefined {
 	if (specifier.startsWith('./') || specifier.startsWith('../')) {
 		const resolved = posix.normalize(posix.join(posix.dirname(fromPath), specifier));
@@ -277,6 +139,7 @@ export function bareRepoImportHint(
 	const expected = relativeImportSpecifier(fromPath, matched ? matched.component : canonical);
 	return `bare repo-path import "${specifier}" fails in browser ESM (must start with "./", "../", or "$reports/"); use the exact relative import "${expected}"`;
 }
+
 /** Match a default runtime import against the target's exact approved catalog components. */
 export function matchCatalogImport(
 	statement: ts.ImportDeclaration,
@@ -293,6 +156,7 @@ export function matchCatalogImport(
 		(req) => canonicalComponentPath(req.component) === resolved && req.name === localName
 	);
 }
+
 /** Collect Svelte component tag names actually rendered in a parsed fragment. */
 export function usedCatalogComponents(
 	fragment: unknown,
