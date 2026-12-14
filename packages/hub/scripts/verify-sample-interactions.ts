@@ -166,14 +166,33 @@ async function runFeedbackFlow(page: Page, baseUrl: string): Promise<SampleFlowR
 /** Run all three Sample-mode end-to-end interaction flows against a live preview base URL. */
 export async function verifySampleInteractions(
 	baseUrl: string,
-	options: { root?: string } = {}
+	options: { root?: string; localAuthMock?: boolean } = {}
 ): Promise<SampleInteractionsReport> {
+	if (options.localAuthMock) {
+		const host = new URL(baseUrl).hostname;
+		if (host !== '127.0.0.1' && host !== 'localhost') {
+			throw new Error('--local-auth-mock is only allowed against 127.0.0.1 or localhost');
+		}
+	}
 	const chromium = await loadChromium(options.root ?? process.cwd());
 	const browser = await chromium.launch({ chromiumSandbox: true });
 	const flows: SampleFlowResult[] = [];
 	try {
 		for (const runner of [runNeedsYouFlow, runChiefChatFlow, runFeedbackFlow]) {
 			const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+			if (options.localAuthMock) {
+				await ctx.route('**/api/auth/status', (route) =>
+					route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: JSON.stringify({
+							state: 'authenticated',
+							actor: { id: 'actor-trial', name: 'Sam Example', email: 'sam@example.com' },
+							googleClientId: 'trial-client-id'
+						})
+					})
+				);
+			}
 			const page = await ctx.newPage();
 			try {
 				flows.push(await runner(page, baseUrl));
@@ -194,12 +213,14 @@ export async function verifySampleInteractions(
 }
 
 if (import.meta.main) {
-	const baseUrl = process.argv[2];
+	const args = process.argv.slice(2);
+	const localAuthMock = args.includes('--local-auth-mock');
+	const baseUrl = args.find((a) => !a.startsWith('-'));
 	if (!baseUrl) {
-		console.error('Usage: bun packages/hub/scripts/verify-sample-interactions.ts <baseUrl>');
+		console.error('Usage: bun packages/hub/scripts/verify-sample-interactions.ts <baseUrl> [--local-auth-mock]');
 		process.exit(2);
 	}
-	const report = await verifySampleInteractions(baseUrl);
+	const report = await verifySampleInteractions(baseUrl, { localAuthMock });
 	console.log(JSON.stringify(report, null, 2));
 	if (!report.ok) process.exit(1);
 }
