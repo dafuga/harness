@@ -70,17 +70,20 @@ function normalizeChiefLoadingOrError(st: StateLike, plan: NormalizablePlan): St
 		changed: true,
 		state: {
 			name: st.name,
-			when: isLoad ? 'Initial load of computers, messages, and session before first data arrives' : 'Reading computers or chat history fails',
+			when: isLoad ? 'loading prop is true while fetching computers, messages, and session' : 'loadError prop carries a conversation load failure message',
 			shows: isLoad
 				? 'Calm loading status ("Loading Chief of Staff…") with composer disabled until ready; never wipes existing messages on refresh'
-				: 'Plain-word error notice ("Could not load chat right now. Try again in a moment.") without status codes or URLs; composer stays safe',
+				: 'Plain-word error notice ("Could not load chat right now. Try again in a moment.") visible without scrolling at 1440/768/390; composer stays safe',
 			fixtureProps: {
 				...pop.fixtureProps,
 				[COS_COMP_KEY]: {
 					...pop.fixtureProps[COS_COMP_KEY],
 					computers: [],
 					messages: [],
-					draft: isLoad ? '' : 'Checking status',
+					draft: '',
+					sampleMode: false,
+					loading: isLoad,
+					loadError: isLoad ? null : 'Could not load chat right now. Try again in a moment.',
 					...(isLoad ? { session: { actor: null, configured: false, clientId: null, emailProof: null } } : {})
 				}
 			}
@@ -99,14 +102,14 @@ function normalizeChiefAndVaultState(st: StateLike, plan: NormalizablePlan): Sta
 				when: 'Pending tab active with approval requests waiting for user decision',
 				shows: 'Pending filter selected (aria-pressed="true"), showing pending VaultRequestCards with amber pending badge and requested time via timeLabel',
 				fixtureProps: pop.fixtureProps,
-				reach: { clicks: [{ selector: 'button#pg-history' }, { selector: 'button#pg-pending' }] }
+				reach: { clicks: [{ selector: 'button#pg-pending' }] }
 			} as StateLike
 		};
 	}
 	if (plan.target !== 'ChiefOfStaffWidget') return { changed: false, state: st };
-	if (st.name === 'loading' || st.name === 'error') return normalizeChiefLoadingOrError(st, plan);
+	if (st.name === 'loading' || st.name === 'error' || st.name === 'loadError') return normalizeChiefLoadingOrError(st, plan);
 	if (st.name === 'populated' && !st.notApplicable) {
-		const wanted = 'Status dot green ONLY when computer is online (red/grey when offline), day divider ("Today", "Dec 13") never time, and empty draft composer';
+		const wanted = 'Status dot green ONLY when computer is online (muted when offline), day divider ("Today", "Dec 13") never time, sampleMode=false, and empty draft composer';
 		return st.shows !== wanted ? { changed: true, state: { ...st, shows: wanted } } : { changed: false, state: st };
 	}
 	return { changed: false, state: st };

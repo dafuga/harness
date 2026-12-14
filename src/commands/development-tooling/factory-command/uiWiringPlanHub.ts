@@ -97,7 +97,10 @@ function correctChiefBindings<T extends PlanRow>(spec: HubSpec, comp: string, ro
 		{ kind: 'field', selector: 'header.cos-widget-header', label: 'Owner session', component: comp, prop: 'session', factory: 'ReadSession', step: 'read-session', port: 'request', apiRequest: 'GET /api/auth/status' },
 		{ kind: 'field', selector: 'span.cos-widget-status', label: 'Linked Macs', component: comp, prop: 'computers', factory: 'ReadComputers', step: 'read-computers', port: 'computers', apiRequest: 'GET /api/remote/hosts' },
 		{ kind: 'action', selector: 'textarea.cos-composer-input', label: 'Edit message draft', component: comp, prop: 'onDraftChange', factory: 'ui-local', step: 'onDraftChange', port: 'onDraftChange', apiRequest: 'local only' },
-		{ kind: 'field', selector: 'textarea.cos-composer-input', label: 'Message draft', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft', apiRequest: 'local only' }
+		{ kind: 'field', selector: 'textarea.cos-composer-input', label: 'Message draft', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft', apiRequest: 'local only' },
+		{ kind: 'field', selector: 'section.cos-widget, aside.cos-widget, div.cos-widget', label: 'Sample mode flag', component: comp, prop: 'sampleMode', factory: 'ui-local', step: 'sampleMode', port: 'sampleMode', apiRequest: 'local only' },
+		{ kind: 'field', selector: 'div.cos-messages', label: 'Conversation loading flag', component: comp, prop: 'loading', factory: 'ui-local', step: 'loading', port: 'loading', apiRequest: 'local only' },
+		{ kind: 'field', selector: 'div.cos-messages', label: 'Conversation load error', component: comp, prop: 'loadError', factory: 'ui-local', step: 'loadError', port: 'loadError', apiRequest: 'local only' }
 	]);
 }
 
