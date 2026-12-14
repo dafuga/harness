@@ -1317,6 +1317,7 @@ describe('remote --build-host and --probe', () => {
 						id: 'ActionButton',
 						path: 'packages/reports/src/built/components/ActionButton.svelte',
 						componentName: 'ActionButton',
+						content: 'ActionButton primary and secondary action button component',
 						sharedDependencies: []
 					}
 				],
@@ -1534,7 +1535,7 @@ describe('remote --build-host and --probe', () => {
 					active -= 1;
 					return { code: 0, stdout: Buffer.from('{}'), stderr: '' };
 				}
-				if (args[0] === 'rsync' && args[args.length - 2]?.startsWith('harbor-mbp-2:')) {
+				if (args.includes('rsync') && args[args.length - 2]?.startsWith('harbor-mbp-2:')) {
 					const dest = args[args.length - 1];
 					mkdirSync(dest, { recursive: true });
 					writeFileSync(join(dest, '.ran-on'), 'harbor-mbp-2\n');
