@@ -124,6 +124,43 @@ const ALLOWED_GLOBALS = new Set([
 	'undefined', 'NaN', 'Infinity', 'encodeURIComponent', 'decodeURIComponent',
 	'Math', 'Number', 'String', 'Boolean', 'Array', 'Object', 'JSON', 'Date', 'Intl'
 ]);
+function collectPatternNames(
+	pattern: unknown,
+	bound: Set<string>,
+	props: ReadonlySet<string>,
+	outerVars: ReadonlySet<string>,
+	issues: string[]
+) {
+	if (!pattern || typeof pattern !== 'object') return;
+	const node = pattern as Record<string, unknown>;
+	if (node.type === 'Identifier' && typeof node.name === 'string') {
+		bound.add(node.name);
+		return;
+	}
+	if (node.type === 'AssignmentPattern') {
+		collectPatternNames(node.left, bound, props, outerVars, issues);
+		checkExprIdentifiers(node.right, props, outerVars, issues);
+		return;
+	}
+	if (node.type === 'RestElement') {
+		collectPatternNames(node.argument, bound, props, outerVars, issues);
+		return;
+	}
+	if (node.type === 'ArrayPattern' && Array.isArray(node.elements)) {
+		for (const el of node.elements) collectPatternNames(el, bound, props, outerVars, issues);
+		return;
+	}
+	if (node.type === 'ObjectPattern' && Array.isArray(node.properties)) {
+		for (const prop of node.properties as Array<Record<string, unknown>>) {
+			if (prop.type === 'RestElement') {
+				collectPatternNames(prop.argument, bound, props, outerVars, issues);
+			} else if (prop.type === 'Property') {
+				if (prop.computed === true) checkExprIdentifiers(prop.key, props, outerVars, issues);
+				collectPatternNames(prop.value, bound, props, outerVars, issues);
+			}
+		}
+	}
+}
 function checkExprIdentifiers(
 	expr: unknown,
 	props: ReadonlySet<string>,
@@ -136,6 +173,13 @@ function checkExprIdentifiers(
 		return;
 	}
 	const node = expr as Record<string, unknown>;
+	if (node.type === 'ArrowFunctionExpression' || node.type === 'FunctionExpression') {
+		const next = new Set(eachVars);
+		const params = Array.isArray(node.params) ? node.params : [];
+		for (const param of params) collectPatternNames(param, next, props, eachVars, issues);
+		checkExprIdentifiers(node.body, props, next, issues);
+		return;
+	}
 	if (node.type === 'Identifier' && typeof node.name === 'string') {
 		if (!props.has(node.name) && !eachVars.has(node.name) && !ALLOWED_GLOBALS.has(node.name))
 			issues.push(`Undeclared identifier ${node.name} (not in $props() or enclosing #each; would throw ReferenceError at mount)`);

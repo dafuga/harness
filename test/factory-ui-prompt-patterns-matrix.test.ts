@@ -221,6 +221,84 @@ let selectedOption = $state('');
 	expect(runWholeLocalChain(plan, [{ path: pagePath, content: pageSrc }])).toEqual([]);
 });
 
+test('pattern 6: filtered list with empty sentence and arrow callback params (Vault 015814 rejected/1 & rejected/2) passes whole chain', () => {
+	const pagePath = 'packages/reports/src/built/pages/HubVaultPage.svelte';
+	const cardPath = 'packages/reports/src/built/components/VaultRequestCard.svelte';
+	const plan: z.infer<typeof wiring> = {
+		version: 1,
+		target: 'HubVaultPage',
+		kind: 'page',
+		inventory: [],
+		bindings: [
+			binding('field', PAGE_HEADING_PATH, 'title', 'ui-local', 'title', { selector: 'h1' }),
+			binding('field', pagePath, 'requests', 'ReadRequests', 'read-requests', { selector: 'ul.ny-grid', apiRequest: 'GET /api/requests' }),
+			binding('action', pagePath, 'pending', 'ui-local', 'pending', { selector: 'button#pg-pending' }),
+			binding('action', pagePath, 'history', 'ui-local', 'history', { selector: 'button#pg-history' }),
+			binding('field', cardPath, 'request', 'ReadRequests', 'read-requests', { selector: 'article', apiRequest: 'GET /api/requests' })
+		],
+		components: [
+			{ component: PAGE_HEADING_PATH, actions: [], fields: ['title -> ui-local.title'], missingFactories: [] },
+			{ component: pagePath, actions: ['pending -> ui-local.pending', 'history -> ui-local.history'], fields: ['requests -> ReadRequests.read-requests'], missingFactories: [] },
+			{ component: cardPath, actions: [], fields: ['request -> ReadRequests.read-requests'], missingFactories: [] }
+		],
+		states: [
+			{ name: 'populated', when: 'Loaded', shows: 'Vault requests' },
+			{ name: 'empty', when: 'No pending requests', shows: 'No pending requests' }
+		],
+		issues: []
+	};
+	const cardSrc = `<script lang="ts">
+let { request = {} }: { request: { id?: string; title?: string; status?: string } } = $props();
+</script>
+<article data-field="request"><h2>{request.title}</h2><p>{request.status}</p></article>
+<style>article { font-family: inherit; }</style>`;
+	const makePage = (filterExpr: string) => `<script lang="ts">
+import PageHeading from '../components/PageHeading.svelte';
+import VaultRequestCard from '../components/VaultRequestCard.svelte';
+let { requests = [], history = () => {}, pending = () => {} }: { requests: { id: string; title: string; status: string }[]; history?: () => void; pending?: () => void } = $props();
+let activeFilter = $state('pending');
+</script>
+<main class="ny-page">
+  <PageHeading title="Vault" />
+  <div class="ny-tabs" role="group" aria-label="Vault requests view">
+    <button id="pg-pending" type="button" data-action="pending" aria-pressed={activeFilter === 'pending'} onclick={() => { activeFilter = 'pending'; pending(); }}>Pending</button>
+    <button id="pg-history" type="button" data-action="history" aria-pressed={activeFilter === 'history'} onclick={() => { activeFilter = 'history'; history(); }}>History</button>
+  </div>
+  {#if ${filterExpr}}
+    {#if activeFilter === 'pending'}<p class="ny-empty">No pending requests</p>{:else}<p class="ny-empty">No request history yet</p>{/if}
+  {/if}
+  <ul class="ny-grid" data-field="requests">
+    {#each requests as row (row.id)}
+      {#if (activeFilter === 'pending' && row.status === 'pending') || (activeFilter === 'history' && row.status !== 'pending')}
+        <li><VaultRequestCard request={row} /></li>
+      {/if}
+    {/each}
+  </ul>
+</main>
+<style>.ny-page { font-family: inherit; }</style>`;
+	// Attempt 1 form (row param), Attempt 2 form (item param), and destructured + index param
+	const forms = [
+		`activeFilter === 'pending' ? requests.filter((row) => row.status === 'pending').length === 0 : requests.filter((row) => row.status !== 'pending').length === 0`,
+		`activeFilter === 'pending' ? requests.filter((item) => item.status === 'pending').length === 0 : requests.filter((item) => item.status !== 'pending').length === 0`,
+		`requests.filter(({ status }, idx) => idx >= 0 && (activeFilter === 'pending' ? status === 'pending' : status !== 'pending')).length === 0`
+	];
+	for (const expr of forms) {
+		expect(runWholeLocalChain(plan, [
+			{ path: PAGE_HEADING_PATH, content: PAGE_HEADING_SRC },
+			{ path: pagePath, content: makePage(expr) },
+			{ path: cardPath, content: cardSrc }
+		])).toEqual([]);
+	}
+	// Bad case: arrow param `item` used outside its arrow body stays refused
+	const leakedPage = makePage(`requests.filter((item) => item.status === 'pending').length === 0 && item.status === 'pending'`);
+	const badIssues = runWholeLocalChain(plan, [
+		{ path: PAGE_HEADING_PATH, content: PAGE_HEADING_SRC },
+		{ path: pagePath, content: leakedPage },
+		{ path: cardPath, content: cardSrc }
+	]);
+	expect(badIssues.some((i) => i.includes('Undeclared identifier item'))).toBe(true);
+});
+
 test('refuses arbitrary $state on a page whose plan has no toggle, filter, or selection', () => {
 	const pagePath = 'src/pages/MatrixRemindersPage.svelte';
 	const plan: z.infer<typeof wiring> = {
