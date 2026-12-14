@@ -10,6 +10,7 @@ import type {
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
+import { linkedOperationForPart } from './factoryActionShapesCatalog';
 import {
 	contractIssue,
 	prepareCodeJudge,
@@ -139,7 +140,9 @@ async function replayAiRow(
 ) {
 	const { scenario, deps, record } = replayDeps(part, row, replay, replay.outsideActions);
 	const outcome = await settle(() => fn(replay.input, deps));
-	const missing = scenario === 'success' && unscriptedActionReason(record, replay.actions);
+	const missing =
+		scenario === 'success' &&
+		unscriptedActionReason(record, replay.actions, linkedOperationForPart(part));
 	const result = missing
 		? verdict(row, false, missing)
 		: replayVerdict(part, row, replay, { scenario, record, outcome });

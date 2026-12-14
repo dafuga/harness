@@ -9,6 +9,7 @@ import { domainReadNames } from './domainFactoryInputs';
 import { isDeepStrictEqual } from 'node:util';
 import type { FactoryActionCall } from './factoryActionShapes.types';
 import { actionShapeReason, taskCalls } from './factoryActionShapes';
+import { linkedOperationForPart } from './factoryActionShapesCatalog';
 import { isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -38,10 +39,11 @@ function outsideActions(
 /** The refusal for a finishing row whose outside action got no scripted reply, or whose request or reply the live adapter would not take or give. */
 export function unscriptedActionReason(
 	record: FactoryScriptedDeps,
-	scripts: Record<string, FactoryModelScript> = {}
+	scripts: Record<string, FactoryModelScript> = {},
+	operation?: string
 ): string | undefined {
 	const missing = record.actionsCalled.find(({ action }) => !(action in scripts));
-	if (!missing) return actionShapeReason(record.actionsCalled, scripts);
+	if (!missing) return actionShapeReason(record.actionsCalled, scripts, operation);
 	return `Called ${missing.action} with no scripted $actions reply in the row sample; script a realistic one.`;
 }
 
@@ -172,10 +174,11 @@ export function prepareCodeJudge(
 		actions
 	});
 	const copy = families.includes('d1') ? globalThis.structuredClone({ input, actions }) : undefined;
+	const linkedOp = linkedOperationForPart(part);
 	return {
 		deps,
 		reason: (value: unknown) =>
-			unscriptedActionReason(record, actions) ??
+			unscriptedActionReason(record, actions, linkedOp) ??
 			(copy &&
 				taskCallReason({
 					step: part.stepId,

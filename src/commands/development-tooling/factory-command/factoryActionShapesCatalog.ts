@@ -11,6 +11,60 @@ const GIT_PUSH = shape(['ref', 'remote?'], ['ok', 'ref']);
 const TRACKER_READ = shape(['item'], ['content']);
 const TRACKER_COMMENT = shape(['item', 'body'], ['ok', 'item']);
 
+export interface LinkedTrackerActionContract {
+	action: 'tracker:read' | 'tracker:write';
+	shape: FactoryActionShape;
+}
+
+/** Operation-specific request/reply shapes for narrow linked Mac Tracker factories. */
+export const LINKED_TRACKER_SHAPES: Record<string, LinkedTrackerActionContract> = {
+	ReadOpenAsksLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation'], ['status', 'asks', 'total', 'readAt'])
+	},
+	ReadAgentsLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation'], ['status', 'agents', 'total', 'readAt', 'changedAt'])
+	},
+	ReadTaskDetailLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation', 'itemId'], ['status', 'task', 'readAt', 'changedAt'])
+	},
+	ReadTasksBoardLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation', 'column?', 'offset?', 'limit?'], ['status', 'columns', 'readAt', 'changedAt'])
+	},
+	ReadPlansLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation'], ['status', 'plans', 'total', 'readAt', 'changedAt'])
+	},
+	ReadRemindersLinked: {
+		action: 'tracker:read',
+		shape: shape(['operation'], ['status', 'reminders', 'total', 'readAt', 'changedAt'])
+	},
+	SubmitAnswerLinked: {
+		action: 'tracker:write',
+		shape: shape(
+			['operation', 'id', 'agentId', 'itemId', 'question', 'text', 'option?', 'confirmed?'],
+			['id', 'status', 'outcome']
+		)
+	}
+};
+
+/** Resolve the linked Tracker operation name from a planned part, or undefined for non-linked parts. */
+export function linkedOperationForPart(part: {
+	name?: string;
+	unitId?: string;
+}): string | undefined {
+	if (part.name && Object.hasOwn(LINKED_TRACKER_SHAPES, part.name)) return part.name;
+	const unit = (part.unitId ?? '').toLowerCase();
+	if (!unit) return undefined;
+	for (const op of Object.keys(LINKED_TRACKER_SHAPES)) {
+		if (unit.includes(op.toLowerCase())) return op;
+	}
+	return undefined;
+}
+
 export const FIXED_ACTION_SHAPES: Record<string, FactoryActionShape> = {
 	'd1:read': shape(
 		['operation', 'taskId?', 'cursor?', 'limit?', 'status?', 'after?'],

@@ -8,15 +8,21 @@ import {
 	FIXED_ACTION_SHAPES,
 	FS_READ,
 	FS_WRITE,
+	LINKED_TRACKER_SHAPES,
 	RENDER
 } from './factoryActionShapesCatalog';
 
 /**
  * @pure
  * The request and reply shape of the live adapter (factoryRunAdapters) behind `family:action`,
- * or undefined when no live adapter handles it.
+ * or undefined when no live adapter handles it. When `operation` is a linked Tracker operation,
+ * returns its operation-specific shape while preserving default tracker:read / tracker:write.
  */
-export function liveActionShape(name: string): FactoryActionShape | undefined {
+export function liveActionShape(name: string, operation?: string): FactoryActionShape | undefined {
+	if (operation && Object.hasOwn(LINKED_TRACKER_SHAPES, operation)) {
+		const linked = LINKED_TRACKER_SHAPES[operation];
+		if (linked.action === name) return linked.shape;
+	}
 	const [family, action = ''] = name.split(':');
 	if (family === 'fs') return action.startsWith('read') ? FS_READ : FS_WRITE;
 	if (family === 'render') return RENDER;
@@ -26,9 +32,24 @@ export function liveActionShape(name: string): FactoryActionShape | undefined {
 const braces = (fields: string[]) => (fields.length ? `{ ${fields.join(', ')} }` : '{}');
 
 /** @pure Why the live adapter would not take this request, or undefined when it would. */
-export function actionRequestReason(call: FactoryActionCall): string | undefined {
-	const live = liveActionShape(call.action);
+export function actionRequestReason(
+	call: FactoryActionCall,
+	operation?: string
+): string | undefined {
+	const op =
+		operation ?? (typeof call.request.operation === 'string' ? call.request.operation : undefined);
+	const live = liveActionShape(call.action, op);
 	if (!live) return `Called ${call.action}, which has no live adapter; use a wired action.`;
+	if (op && Object.hasOwn(LINKED_TRACKER_SHAPES, op) && LINKED_TRACKER_SHAPES[op].action === call.action) {
+		if (call.request.operation !== op) {
+			return `Called ${call.action} with operation "${String(call.request.operation ?? '')}", expected "${op}"; the live adapter takes ${braces(live.takes)}.`;
+		}
+		const allowed = new Set(live.takes.map((f) => f.replace(/\?$/, '')));
+		const extra = Object.keys(call.request).find((k) => !allowed.has(k));
+		if (extra) {
+			return `Called ${call.action} (${op}) with unexpected field ${extra}; the live adapter takes ${braces(live.takes)}.`;
+		}
+	}
 	const missing = live.takes.find((f) => !f.endsWith('?') && call.request[f] === undefined);
 	if (!missing) return undefined;
 	return `Called ${call.action} without ${missing}; the live adapter takes ${braces(live.takes)}.`;
@@ -37,9 +58,10 @@ export function actionRequestReason(call: FactoryActionCall): string | undefined
 /** @pure Why a scripted reply has a key the live adapter never returns, or undefined. */
 export function actionReplyReason(
 	name: string,
-	script: FactoryModelScript | undefined
+	script: FactoryModelScript | undefined,
+	operation?: string
 ): string | undefined {
-	const live = liveActionShape(name);
+	const live = liveActionShape(name, operation);
 	const reply = script?.reply;
 	if (!live || !reply || typeof reply !== 'object' || Array.isArray(reply)) return undefined;
 	const extra = Object.keys(reply).find((key) => !live.returns.includes(key));
@@ -54,20 +76,23 @@ export function actionReplyReason(
  */
 export function actionShapeReason(
 	calls: FactoryActionCall[],
-	scripts: Record<string, FactoryModelScript> = {}
+	scripts: Record<string, FactoryModelScript> = {},
+	operation?: string
 ): string | undefined {
 	for (const call of calls) {
+		const op =
+			operation ?? (typeof call.request.operation === 'string' ? call.request.operation : undefined);
 		const reason =
-			actionRequestReason(call) ?? actionReplyReason(call.action, scripts[call.action]);
+			actionRequestReason(call, op) ?? actionReplyReason(call.action, scripts[call.action], op);
 		if (reason) return reason;
 	}
 	return undefined;
 }
 
 /** @pure One prompt line per permitted action naming its live request and reply shape. */
-export function actionShapeLines(actions: string[]): string[] {
+export function actionShapeLines(actions: string[], operation?: string): string[] {
 	return actions.map((name) => {
-		const live = liveActionShape(name);
+		const live = liveActionShape(name, operation);
 		if (!live) return `${name} has no live adapter yet; a call to it fails the row.`;
 		return `${name} takes ${braces(live.takes)} and returns ${braces(live.returns)}.`;
 	});

@@ -8,6 +8,7 @@ import type {
 	FactoryTaskPromptOptions
 } from './factoryBuild.types';
 import { actionShapeLines } from './factoryActionShapes';
+import { linkedOperationForPart } from './factoryActionShapesCatalog';
 import { codeSizePromptLine } from './factoryBuildCodeAudit';
 import { sharedDocShapeLines } from './factoryBuildDocShapes';
 import { upstreamOutputLines } from './factoryBuildSeam';
@@ -100,7 +101,7 @@ function outsideLines(part: FactoryPlannedPart, declaredOutsideActions?: string[
 		'Every success row whose code calls an outside action must script its realistic reply in $actions, shaped as your code reads it, e.g. { "git:commit": { reply: { commit: "3f2a9c1e7b" } } }. An unscripted call fails the row.',
 		...dataActionReplyGuidance(part, declaredOutsideActions),
 		'Live adapters (send exactly these request fields; script replies with only these keys; a mismatch fails the row):',
-		...actionShapeLines(actions)
+		...actionShapeLines(actions, linkedOperationForPart(part))
 	];
 }
 

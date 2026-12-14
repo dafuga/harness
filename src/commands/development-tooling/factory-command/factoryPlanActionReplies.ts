@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { ExpectedCliError } from '../../../core/errors';
 import { liveActionShape } from './factoryActionShapes';
+import { linkedOperationForPart } from './factoryActionShapesCatalog';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const DATA_OR_DEVICE_ACTION_RE =
@@ -21,9 +22,13 @@ export function dataActionsForPart(
 }
 
 /** Expected top-level reply keys for an action: live adapter contract when fixed, else part outputs. */
-export function replyKeysForAction(action: string, outputs: string[]): string[] {
+export function replyKeysForAction(
+	action: string,
+	outputs: string[],
+	operation?: string
+): string[] {
 	if (action.startsWith('d1:')) return [...outputs];
-	const live = liveActionShape(action);
+	const live = liveActionShape(action, operation);
 	return live && live.returns.length > 0 ? [...live.returns] : [...outputs];
 }
 
@@ -31,12 +36,14 @@ function isNonFailureRow(row: FactoryJudgeRow): boolean {
 	return row.lane !== 'failure' && row.scenario !== 'failure';
 }
 
-function sampleValueForKey(key: string, outputs: string[]): unknown {
+function sampleValueForKey(key: string, outputs: string[], operation?: string): unknown {
 	if (key === 'ok') return true;
 	if (key === 'item') return 'item-sample-1';
-	if (key === 'status') return 'ready';
+	if (key === 'id') return '00000000-0000-4000-8000-000000000001';
+	if (key === 'status') return operation === 'SubmitAnswerLinked' ? 'sent' : 'ready';
+	if (key === 'outcome') return 'stored';
 	if (key === 'total') return 1;
-	if (key === 'readAt') return '2026-01-01T00:00:00.000Z';
+	if (key === 'readAt' || key === 'changedAt') return '2026-01-01T00:00:00.000Z';
 	if (key === 'asks') {
 		return [
 			{
@@ -47,6 +54,35 @@ function sampleValueForKey(key: string, outputs: string[]): unknown {
 			}
 		];
 	}
+	if (key === 'agents') {
+		return [
+			{
+				id: 'agent-sample-1',
+				name: 'Sample Agent',
+				task: 'Reviewing sample task',
+				since: '2026-01-01T00:00:00.000Z',
+				state: 'working',
+				sessions: 1,
+				tasks: [],
+				subAgents: { sessions: 0, tasks: [] },
+				itemId: 'sample-1',
+				machine: 'sample-mac',
+				model: 'sample-model',
+				question: null,
+				messages: []
+			}
+		];
+	}
+	if (key === 'task') {
+		return {
+			card: { id: 'sample-1', title: 'Sample task' },
+			notes: [],
+			ask: null
+		};
+	}
+	if (key === 'columns') return { needs: [], todo: [], progress: [], waiting: [], done: [] };
+	if (key === 'plans') return [{ id: 'plan-sample-1', title: 'Sample plan' }];
+	if (key === 'reminders') return [{ id: 'rem-sample-1', title: 'Sample reminder' }];
 	if (key === 'content') {
 		return outputs.some((out) => /ask|question/i.test(out))
 			? JSON.stringify([
@@ -71,12 +107,13 @@ export function deriveRowActionReplies(
 	if (!isNonFailureRow(row)) return undefined;
 	const actions = dataActionsForPart(part, declaredOutsideActions);
 	if (actions.length === 0) return undefined;
+	const operation = linkedOperationForPart(part);
 	const entries: Array<[string, Record<string, unknown>]> = [];
 	for (const action of actions) {
-		const keys = replyKeysForAction(action, part.contract.outputs);
+		const keys = replyKeysForAction(action, part.contract.outputs, operation);
 		if (keys.length === 0) continue;
 		const reply = Object.fromEntries(
-			keys.map((key) => [key, sampleValueForKey(key, part.contract.outputs)])
+			keys.map((key) => [key, sampleValueForKey(key, part.contract.outputs, operation)])
 		);
 		entries.push([action, reply]);
 	}
@@ -90,9 +127,10 @@ export function dataActionReplyGuidance(
 ): string[] {
 	const actions = dataActionsForPart(part, declaredOutsideActions);
 	if (actions.length === 0) return [];
+	const operation = linkedOperationForPart(part);
 	const lines: string[] = [];
 	for (const action of actions) {
-		const keys = replyKeysForAction(action, part.contract.outputs);
+		const keys = replyKeysForAction(action, part.contract.outputs, operation);
 		if (keys.length === 0) continue;
 		lines.push(
 			`For data/device action "${action}", every non-failure testRow/sample MUST include actionReplies["${action}"] / $actions["${action}"].reply with exact top-level keys ${JSON.stringify(keys)} (invented sample values only, never real user data).`
@@ -110,10 +148,11 @@ export function validateDataActionReplies(
 ): void {
 	const actions = dataActionsForPart(part, declaredOutsideActions);
 	if (actions.length === 0) return;
+	const operation = linkedOperationForPart(part);
 	for (const row of rows) {
 		if (!isNonFailureRow(row)) continue;
 		for (const action of actions) {
-			const expected = replyKeysForAction(action, outputs);
+			const expected = replyKeysForAction(action, outputs, operation);
 			if (expected.length === 0) continue;
 			const reply = row.actionReplies?.[action];
 			if (!reply || typeof reply !== 'object' || Array.isArray(reply)) {
