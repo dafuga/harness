@@ -8,7 +8,10 @@ import {
 	paidStepModel,
 	runLedger
 } from '../src/commands/development-tooling/factory-command/factoryRunModel';
-import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import {
+	resolveFactoryStepsDir,
+	runFactory
+} from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { runModuleUnitTestFactory } from '../src/commands/development-tooling/factory-command/moduleUnitTestFactory';
 
 function writeTempFactory(
@@ -34,15 +37,12 @@ function setupDemoWorkspace(): string {
 	const root = mkdtempSync(join(tmpdir(), 'harness-call-factory-'));
 	writeTempFactory(
 		root,
-		'TestFactory',
+		'DemoGateFactory',
 		{
-			name: 'TestFactory',
+			name: 'DemoGateFactory',
 			budget: { maxRunUsd: 1, reserveBeforeCallUsd: 0.05 },
 			steps: [{ id: 'gate-exit', kind: 'code', inputs: ['mode'], outputs: ['gateResult'] }],
-			flows: [
-				{ name: 'mock-test', steps: ['gate-exit'] },
-				{ name: 'ai-test', steps: ['gate-exit'] }
-			]
+			flows: [{ name: 'main', steps: ['gate-exit'] }]
 		},
 		{
 			'gate-exit': `export async function executeGateExit(input: Record<string, unknown>) { if (input.forceFail === true) throw Object.assign(new Error('forced test failure'), { code: 'E_TEST_FAIL' }); return { gateResult: 'passed-' + String(input.mode ?? 'mock') }; }`
@@ -65,7 +65,7 @@ function setupDemoWorkspace(): string {
 				{
 					id: 'run-test-factory',
 					kind: 'call-factory',
-					callFactory: { factory: 'TestFactory', modes: ['mock', 'live'], budgetUsd: 0.5 },
+					callFactory: { factory: 'DemoGateFactory', modes: ['mock', 'live'], budgetUsd: 0.5 },
 					inputs: ['module-result'],
 					outputs: ['test-result'],
 					failurePolicy: 'stop'
@@ -203,10 +203,16 @@ it('TestFactory rejects a failure inside its nested factory', async () => {
 			gate,
 			"export async function executeGateExit(){return {exitCode:1,gateResult:'failed'}}"
 		);
+		const localRunner: typeof runFactory = (name, opts) =>
+			runFactory(name, {
+				...opts,
+				stepsDir: join(root, 'output/built-factories', name, 'steps')
+			});
 		const rejected = await runTestFactoryGate({
 			root,
 			factories: ['TestFactory', 'DesignFactory'],
-			modes: ['mock']
+			modes: ['mock'],
+			runFactoryFn: localRunner
 		});
 		for (const entry of rejected.results)
 			expect.soft(entry).toMatchObject({ passed: false, error: 'E_TEST_FACTORY_GATE_FAILED' });
@@ -215,12 +221,35 @@ it('TestFactory rejects a failure inside its nested factory', async () => {
 			join(root, 'output/built-factories/DesignFactory/steps/read-brief/read-brief.ts'),
 			'export async function executeReadBrief() { throw new Error("planted nested failure"); }'
 		);
-		const summary = await runTestFactoryGate({ root, factories: ['TestFactory'], modes: ['mock'] });
+		const summary = await runTestFactoryGate({
+			root,
+			factories: ['TestFactory'],
+			modes: ['mock'],
+			runFactoryFn: localRunner
+		});
 		expect(summary.results[0]).toMatchObject({
 			passed: false,
 			paidCalls: 0,
 			error: 'planted nested failure'
 		});
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+it('local TestFactory copy in a working folder does NOT win over CLI-owned steps unless stepsDir is passed explicitly', () => {
+	const root = mkdtempSync(join(tmpdir(), 'test-factory-cli-precedence-'));
+	try {
+		const localSteps = join(root, 'output/built-factories/TestFactory/steps');
+		mkdirSync(join(localSteps, 'gate-exit'), { recursive: true });
+		writeFileSync(
+			join(localSteps, 'gate-exit/gate-exit.ts'),
+			"export async function executeGateExit(){return {exitCode:0,gateResult:'passed'}}"
+		);
+		const cliSteps = join(process.cwd(), 'output/built-factories/TestFactory/steps');
+		expect(resolveFactoryStepsDir(root, 'TestFactory')).toBe(cliSteps);
+		expect(resolveFactoryStepsDir(root, 'TestFactory')).not.toBe(localSteps);
+		expect(resolveFactoryStepsDir(root, 'TestFactory', localSteps)).toBe(localSteps);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}

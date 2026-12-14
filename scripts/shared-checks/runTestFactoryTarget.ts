@@ -31,6 +31,7 @@ interface TestTarget {
 	budgetUsd: number;
 	model: string;
 	modelCaller: FactoryRunModelCaller;
+	runner: NonNullable<TestFactoryGateOptions['runFactoryFn']>;
 }
 
 function readJson(path: string) {
@@ -159,7 +160,7 @@ async function runTarget(target: TestTarget, inputs: Record<string, unknown>) {
 					outDir: join(target.outDir, 'target')
 				}
 			: undefined;
-	const receipt = await runFactory(target.name, {
+	const receipt = await target.runner(target.name, {
 		root: target.root,
 		outDir: join(target.outDir, 'target'),
 		mock: target.mock,
@@ -230,7 +231,7 @@ export async function runOneGateCase(
 	if (targetError) return { ...failed, costUsd: 0, paidCalls: 0, error: targetError };
 	const spend = testFactorySpend(ctx.root, ctx.budgetUsd);
 	try {
-		const receipt = await runner('TestFactory', outerRunOptions(ctx, targetPath, spend.caller));
+		const receipt = await runner('TestFactory', outerRunOptions(ctx, targetPath, spend.caller, runner));
 		const usage = spend.usage();
 		usage.costUsd = Math.max(usage.costUsd, receipt.costUsd);
 		usage.paidCalls = Math.max(usage.paidCalls, receipt.paidCalls);
@@ -248,11 +249,16 @@ export async function runOneGateCase(
 	}
 }
 
-function outerRunOptions(ctx: GateCase, path: string, modelCaller: FactoryRunModelCaller) {
+function outerRunOptions(
+	ctx: GateCase,
+	path: string,
+	modelCaller: FactoryRunModelCaller,
+	runner: NonNullable<TestFactoryGateOptions['runFactoryFn']>
+) {
 	const mock = ctx.mode === 'mock';
 	const outDir = join(ctx.outDir, ctx.factory, ctx.mode);
 	const { root, factory: name, maxModel: model, budgetUsd } = ctx;
-	const target = { root, outDir, name, path, mock, model, budgetUsd, modelCaller };
+	const target = { root, outDir, name, path, mock, model, budgetUsd, modelCaller, runner };
 	return {
 		root: ctx.root,
 		outDir,
