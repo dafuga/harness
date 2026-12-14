@@ -3,12 +3,23 @@ import type { FlexItemSample, RenderedDomSnapshot } from './factoryRunUiEyeCheck
 
 /** Advisory layout hints for the eye-review judge (never hard stops). */
 export function judgeLayoutHints(snap: RenderedDomSnapshot): string[] {
-	if (!snap.phoneDialogOffscreenInputs?.length) return [];
+	const hints: string[] = [];
 	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
-	return snap.phoneDialogOffscreenInputs.map(
-		(inp) =>
+	for (const inp of snap.phoneDialogOffscreenInputs ?? []) {
+		hints.push(
 			`Phone dialog hint at ${vp}: required input ${inp.el} ("${inp.label}") extends below the visible dialog area without scrolling (bottom=${inp.bottom}px > visible=${inp.visibleBottom}px)`
-	);
+		);
+	}
+	for (const p of snap.punctuationOnlyWrapLines ?? []) {
+		hints.push(`Punctuation-only wrapped line hint at ${vp} on ${p.el} ("${p.text}"); keep punctuation attached to its preceding word`);
+	}
+	for (const t of snap.brokenTableIdentifiers ?? []) {
+		hints.push(`Broken table identifier hint at ${vp} on ${t.el} ("${t.ident}"); identifier wraps mid-word while another column has ${t.spareColPx}px spare width`);
+	}
+	for (const l of snap.stretchedPhoneLabels ?? []) {
+		hints.push(`Stretched non-control label hint at ${vp} on ${l.el} ("${l.text}", box=${l.boxH}px vs content=${l.contentH}px); only interactive controls need 44px touch targets`);
+	}
+	return hints;
 }
 
 function scoreFlexBlankSpaces(items: FlexItemSample[]) {

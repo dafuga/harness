@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { BoxEdge, GluedEntry } from './factoryRunUiEyeChecks.types';
 
 const SPACE_BEFORE_PUNCT_RE = /[^\s]\s+(?:[:,%]|\.(?!\.))/g;
+const ASYM_DASH_RE = /[A-Za-z0-9][—–]\s|\s[—–][A-Za-z0-9]/g;
 const STARTS_WITH_PUNCT_RE = /^(?:[:,%]|\.(?!\.))/;
 const ENDS_WITH_WORD_RE = /[A-Za-z0-9)\]]$/;
 const LEADING_SEP_RE = /^[·•|,]/;
@@ -21,24 +22,27 @@ function checkSiblingPunctAndWrap(
 	el: string,
 	a: { rawText: string; end: BoxEdge | null },
 	b: { rawText: string; start: BoxEdge | null },
-	spacePunct: GluedEntry[],
-	seenP: Set<string>,
-	leadSep: GluedEntry[],
-	seenS: Set<string>
+	out: { spacePunct: GluedEntry[]; seenP: Set<string>; leadSep: GluedEntry[]; seenS: Set<string>; asymSep: GluedEntry[]; seenA: Set<string> }
 ): void {
 	const aTrim = a.rawText.trim();
 	const bTrim = b.rawText.trim();
 	if (!aTrim || !bTrim || !a.end || !b.start) return;
 	if (b.start.top >= a.end.bottom - 2 && LEADING_SEP_RE.test(bTrim)) {
-		pushCap(leadSep, seenS, el, bTrim);
+		pushCap(out.leadSep, out.seenS, el, bTrim);
 		return;
 	}
 	if (!sameVisualLine(a.end, b.start)) return;
-	if (!ENDS_WITH_WORD_RE.test(aTrim) || !STARTS_WITH_PUNCT_RE.test(bTrim)) return;
 	const gap = b.start.left - a.end.right;
+	const gluedDashRight = /[A-Za-z0-9]$/.test(a.rawText) && /^[—–]\s/.test(b.rawText) && gap < 2;
+	const gluedDashLeft = /\s[—–]$/.test(a.rawText) && /^[A-Za-z0-9]/.test(b.rawText) && gap < 2;
+	if (gluedDashRight || gluedDashLeft) {
+		pushCap(out.asymSep, out.seenA, el, `${aTrim.slice(-18)}${bTrim.slice(0, 18)}`);
+		return;
+	}
+	if (!ENDS_WITH_WORD_RE.test(aTrim) || !STARTS_WITH_PUNCT_RE.test(bTrim)) return;
 	const hasWhitespaceGap = /\s$/.test(a.rawText) || /^\s/.test(b.rawText);
 	if (gap >= 2 || hasWhitespaceGap) {
-		pushCap(spacePunct, seenP, el, `${aTrim.slice(-18)} ${bTrim.slice(0, 18)}`);
+		pushCap(out.spacePunct, out.seenP, el, `${aTrim.slice(-18)} ${bTrim.slice(0, 18)}`);
 	}
 }
 
@@ -50,23 +54,35 @@ function scorePunctAndWrap(
 	}>,
 	wrappedSeps: Array<{ el: string; sample: string }>
 ) {
-	const spaceBeforePunctTexts: GluedEntry[] = [];
-	const leadingSeparatorLines: GluedEntry[] = [];
-	const seenP = new Set<string>();
-	const seenS = new Set<string>();
-	for (const w of wrappedSeps) pushCap(leadingSeparatorLines, seenS, w.el, w.sample);
+	const out = {
+		spacePunct: [] as GluedEntry[],
+		seenP: new Set<string>(),
+		leadSep: [] as GluedEntry[],
+		seenS: new Set<string>(),
+		asymSep: [] as GluedEntry[],
+		seenA: new Set<string>()
+	};
+	for (const w of wrappedSeps) pushCap(out.leadSep, out.seenS, w.el, w.sample);
 	for (const c of containers) {
 		for (const raw of c.rawTextNodes) {
 			for (const m of raw.matchAll(SPACE_BEFORE_PUNCT_RE)) {
 				const start = Math.max(0, (m.index ?? 0) - 12);
-				pushCap(spaceBeforePunctTexts, seenP, c.el, raw.slice(start, start + 36).trim());
+				pushCap(out.spacePunct, out.seenP, c.el, raw.slice(start, start + 36).trim());
+			}
+			for (const m of raw.matchAll(ASYM_DASH_RE)) {
+				const start = Math.max(0, (m.index ?? 0) - 12);
+				pushCap(out.asymSep, out.seenA, c.el, raw.slice(start, start + 36).trim());
 			}
 		}
 		for (let i = 0; i + 1 < c.kids.length; i += 1) {
-			checkSiblingPunctAndWrap(c.el, c.kids[i], c.kids[i + 1], spaceBeforePunctTexts, seenP, leadingSeparatorLines, seenS);
+			checkSiblingPunctAndWrap(c.el, c.kids[i], c.kids[i + 1], out);
 		}
 	}
-	return { spaceBeforePunctTexts, leadingSeparatorLines };
+	return {
+		spaceBeforePunctTexts: out.spacePunct,
+		leadingSeparatorLines: out.leadSep,
+		asymmetricSepTexts: out.asymSep
+	};
 }
 
 async function collectSiblingBoxes(page: Page, part: string) {

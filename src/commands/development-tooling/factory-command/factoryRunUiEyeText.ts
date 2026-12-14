@@ -115,6 +115,12 @@ function auditPunctAndTableIssues(snap: RenderedDomSnapshot, vp: string): string
 			`Wrapped line starts with a separator on ${s.el} at ${vp} ("${s.text.slice(0, 48)}"); keep separators attached to the preceding item or render metadata items with CSS gap instead of a leading "·", "|", or ","`
 		);
 	}
+	if (snap.asymmetricSepTexts?.length) {
+		const a = snap.asymmetricSepTexts[0];
+		issues.push(
+			`Separator dash glued to text on one side on ${a.el} at ${vp} ("${a.text.slice(0, 48)}"); put a space on both sides of "—", "–", or "·" (e.g. "Page — page")`
+		);
+	}
 	if (snap.emptyTableColumns?.length) {
 		const c = snap.emptyTableColumns[0];
 		issues.push(

@@ -34,6 +34,7 @@ import {
 import { collectTableAndStatusMetrics } from './factoryRunUiEyeDomTables';
 import { collectPunctAndWrapSepMetrics } from './factoryRunUiEyeDomPunct';
 import { collectFlexBlankAndDialogHintMetrics, judgeLayoutHints } from './factoryRunUiEyeDomFlex';
+import { collectJudgeExtraHintMetrics } from './factoryRunUiEyeDomHints';
 import {
 	collectBusyAndSiblingGapMetrics,
 	collectGluedAndLeakMetrics
@@ -67,7 +68,7 @@ export async function collectRenderedDomSnapshot(
 	part: string,
 	isShell: boolean
 ): Promise<RenderedDomSnapshot> {
-	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog] =
+	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints] =
 		await Promise.all([
 			collectBaseDomMetrics(page, part, isShell),
 			collectCardMetrics(page, part),
@@ -81,7 +82,8 @@ export async function collectRenderedDomSnapshot(
 			collectBusyAndSiblingGapMetrics(page, part),
 			collectTableAndStatusMetrics(page, part),
 			collectPunctAndWrapSepMetrics(page, part),
-			collectFlexBlankAndDialogHintMetrics(page, part)
+			collectFlexBlankAndDialogHintMetrics(page, part),
+			collectJudgeExtraHintMetrics(page, part)
 		]);
 	return {
 		isShell,
@@ -99,7 +101,8 @@ export async function collectRenderedDomSnapshot(
 		...busyGaps,
 		...tableStatus,
 		...punctWrap,
-		...flexDialog
+		...flexDialog,
+		...extraHints
 	};
 }
 

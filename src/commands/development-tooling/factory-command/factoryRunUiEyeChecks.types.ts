@@ -63,8 +63,12 @@ export type RenderedDomSnapshot = {
 	commaGluedTexts?: Array<{ el: string; text: string }>;
 	spaceBeforePunctTexts?: Array<{ el: string; text: string }>;
 	leadingSeparatorLines?: Array<{ el: string; text: string }>;
+	asymmetricSepTexts?: Array<{ el: string; text: string }>;
 	flexColumnBlankSpaces?: Array<{ el: string; text: string; boxH: number; contentH: number; flexBasis: string }>;
 	phoneDialogOffscreenInputs?: Array<{ el: string; label: string; bottom: number; visibleBottom: number }>;
+	punctuationOnlyWrapLines?: Array<{ el: string; text: string }>;
+	brokenTableIdentifiers?: Array<{ el: string; ident: string; spareColPx: number }>;
+	stretchedPhoneLabels?: Array<{ el: string; text: string; boxH: number; contentH: number }>;
 	busyIndicators?: Array<{ el: string; text: string }>;
 	hasSuccessNotice?: boolean;
 	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	auditRenderedDomIssues,
-	collectRenderedDomSnapshot
+	collectRenderedDomSnapshot,
+	judgeLayoutHints
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 
@@ -72,7 +73,42 @@ describe('eye checks: space before punctuation and leading-separator wrapped lin
 			`);
 			const snapGood = await collectRenderedDomSnapshot(page, 'HubSettingsPage', false);
 			const issuesGood = auditRenderedDomIssues(snapGood, { expectedSections: [], componentKind: 'page' });
-			expect(issuesGood.filter((i) => /Visible space before punctuation|Wrapped line starts with a separator/i.test(i))).toEqual([]);
+			expect(issuesGood.filter((i) => /Visible space before punctuation|Wrapped line starts with a separator|Separator dash glued/i.test(i))).toEqual([]);
+
+			// Bad 5 (hard): glued em-dash with space only on one side (062132/ProjectFactoryDetail "Example Dashboard Page— page")
+			await page.setContent(`
+				<div data-part="ProjectFactoryDetail" style="font-family:sans-serif;width:360px">
+					<h1>Build factory</h1>
+					<p class="consumer"><strong>Example Dashboard Page</strong>— page</p>
+				</div>
+			`);
+			const snapDash = await collectRenderedDomSnapshot(page, 'ProjectFactoryDetail', false);
+			const issuesDash = auditRenderedDomIssues(snapDash, { expectedSections: [], componentKind: 'page' });
+			expect(issuesDash.some((i) => /Separator dash glued to text on one side/i.test(i))).toBe(true);
+
+			// Hints (NOT hard stops): punctuation-only wrapped line, broken table identifier, 44px non-control label on phone
+			await page.setContent(`
+				<div data-part="ProjectFactoryDetail" style="font-family:sans-serif;width:360px">
+					<h1>Build factory</h1>
+					<p style="width:74px;font-size:14px">BuildFactory /</p>
+					<table style="width:360px;table-layout:fixed">
+						<tbody>
+							<tr>
+								<td style="width:70px;word-break:break-all">verifiedWiringContract</td>
+								<td style="width:290px">ok</td>
+							</tr>
+						</tbody>
+					</table>
+					<span class="badge" style="display:inline-flex;align-items:center;min-height:44px">Passed</span>
+				</div>
+			`);
+			const snapHints = await collectRenderedDomSnapshot(page, 'ProjectFactoryDetail', false);
+			const issuesHints = auditRenderedDomIssues(snapHints, { expectedSections: [], componentKind: 'page' });
+			expect(issuesHints.some((i) => /Punctuation-only|Broken table identifier|Stretched non-control/i.test(i))).toBe(false);
+			const hints = judgeLayoutHints(snapHints);
+			expect(hints.some((h) => /Punctuation-only wrapped line hint/i.test(h))).toBe(true);
+			expect(hints.some((h) => /Broken table identifier hint/i.test(h))).toBe(true);
+			expect(hints.some((h) => /Stretched non-control label hint/i.test(h))).toBe(true);
 		} finally {
 			await browser.close();
 		}
