@@ -102,7 +102,7 @@ export function needsAnswerBindings(component: string = NEEDS_ANSWER_COMPONENT):
 }
 
 function listLocal(prop: 'selectOption' | 'cancelConfirm', label: string): NeedsBindingRow {
-	return { kind: 'action', selector: 'button[data-action="' + prop + '"]', label,
+	return { kind: 'action', selector: prop === 'selectOption' ? 'button.ask-option' : 'button[data-action="cancelConfirm"]', label,
 		component: ASK_CARD_COMPONENT, prop, factory: 'ui-local', step: prop, port: prop, apiRequest: 'local only' };
 }
 
