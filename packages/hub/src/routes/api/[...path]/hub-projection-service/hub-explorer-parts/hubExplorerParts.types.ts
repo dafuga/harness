@@ -46,6 +46,9 @@ export interface ExplorerRecordedPreview {
 	thumbUrl?: string;
 	fullUrl?: string;
 	sha256?: string;
+	receiptSha256?: string;
+	runId?: string;
+	commit?: string;
 }
 
 export interface ExplorerPlanSheet {
@@ -159,6 +162,7 @@ export interface ExplorerFactorySummary {
 	name: string;
 	summary: string;
 	projectName?: string;
+	preview?: ExplorerRecordedPreview | null;
 	mode?: 'mock' | 'live' | null;
 	stepCount: number;
 	apiRequests: string[];
