@@ -22,6 +22,7 @@ import {
 	formatGlueIssue,
 	parseShellLocalToggleState
 } from './uiWiringShellRules';
+import { checkHollowUiSource } from './uiWiringHollowChecks';
 
 const wave = z.strictObject({
 	files: z
@@ -793,6 +794,13 @@ function sourceBindings(
 	const scopeIds = new Set([...props, ...localStates, ...formatHelpers]);
 	checkTemplateScope(doc.fragment, scopeIds, issues);
 	checkStaticDataLiterals(doc.fragment, issues);
+	checkHollowUiSource({
+		path: context.path,
+		fragment: doc.fragment,
+		declaredProps: props,
+		bindings: context.plan.bindings,
+		issues
+	});
 	checkStateFixturePropTypes(source, context.path, context.plan, issues);
 	const safeCalls = new Set<object>();
 	checkTemplateDateFormatting(doc.fragment, formatHelpers, safeCalls, issues);
