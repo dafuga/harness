@@ -91,7 +91,7 @@ describe('TasksBoard rule fixes (1..4)', () => {
 				return cur;
 			}
 		`);
-		expect(outsideKeydown.some((m) => m.includes('forbidden browser/network/timer API "document"'))).toBe(true);
+		expect(outsideKeydown.some((m) => m.includes('forbidden browser/network/timer API "document"') && m.includes('event.currentTarget'))).toBe(true);
 
 		const badApiInKeydown = parseInteractiveIssues(`
 			function handleDrawerKeydown(e: KeyboardEvent) {

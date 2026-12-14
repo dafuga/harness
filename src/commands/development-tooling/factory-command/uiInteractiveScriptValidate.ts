@@ -78,7 +78,7 @@ function validateInteractiveBody(
 			if (!isPropName && !isReadDocumentActiveElement) {
 				const hint =
 					n.text === 'document' || n.text === 'window'
-						? `forbidden browser/network/timer API "${n.text}" in interactive <script>; reading document.activeElement is allowed only inside an onkeydown function — all other ${n.text}/global/timer/network/storage APIs are forbidden`
+						? `forbidden browser/network/timer API "${n.text}" in interactive <script>; reading document.activeElement is allowed only inside an onkeydown function — to capture the opening button for focus return, read event.currentTarget in the click handler instead of document.activeElement (e.g. let openerEl = $state<HTMLElement | null>(null); function handleOpen(e: MouseEvent) { openerEl = e.currentTarget as HTMLElement | null; } and openerEl?.focus() on close); all other ${n.text}/global/timer/network/storage APIs are forbidden`
 						: `forbidden browser/network/timer API "${n.text}" in interactive <script>; use declared action props and local $state instead`;
 				onError(n, hint);
 			}

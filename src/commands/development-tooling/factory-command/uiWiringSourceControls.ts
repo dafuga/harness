@@ -122,8 +122,10 @@ function checkActionControl(
 	const shape = actionPayloadShape(action, events, ctx.handlerActionBindings);
 	if (isMultiEvent) recordPlannedAction(seen, ctx.actionShapes, action, shape, issues);
 	else if (!wiredEvent(action, events, attrs, ctx.safeEvents)) {
-		const evNames = events.map((e) => e.name).join(', ');
-		issues.push(`Unwired action or hand-written handler on ${node.name}${evNames ? ` (${evNames})` : ''}`);
+		const rawText = (node.fragment?.nodes ?? []).filter((n): n is AST.Text => n.type === 'Text').map((n) => n.data).join(' ').replace(/\s+/g, ' ').trim();
+		const label = (rawText || literal(attrs.find((a) => a.name === 'aria-label')) || literal(attrs.find((a) => a.name === 'id'))).slice(0, 40);
+		const evDesc = events.map((e) => (ctx.source && typeof e.start === 'number' && typeof e.end === 'number' ? ctx.source.slice(e.start, e.end).replace(/\s+/g, ' ').trim() : e.name).slice(0, 60)).join(', ');
+		issues.push(`Unwired action or hand-written handler on ${node.name}${label ? ` "${label}"` : ''}${evDesc ? ` (${evDesc})` : ' (no handler)'}`);
 	} else {
 		recordPlannedAction(seen, ctx.actionShapes, action, shape, issues);
 	}
