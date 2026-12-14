@@ -5,6 +5,7 @@ import type { HostWorkResult } from './factoryRunTrackerRetry';
 export interface RemoteBuildHostProbeResult {
 	ok: boolean;
 	host: string;
+	ranOn: string;
 	agySignedIn: boolean;
 	load1: number;
 	load5: number;
@@ -71,4 +72,5 @@ export interface RemoteBuildHostRunOptions {
 
 export type RemoteBuildHostReceipt = FactoryRunReceipt & {
 	buildHost: string;
+	ranOn: string;
 };

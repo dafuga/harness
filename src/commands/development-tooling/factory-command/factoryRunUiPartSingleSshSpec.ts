@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
+import { NEUTRAL_TEST_UI_PART_HOST, resolveUiPartTransportHost } from './factoryRunUiPartHost';
+import { buildRemoteHostIdentityGuardLines } from './factoryRunRemoteBuildHostSafety';
 import type { SingleSshSpec } from './factoryRunUiPartSingleSsh.types';
 import {
 	requireUiPartTransport,
@@ -74,8 +75,10 @@ export function buildSingleSshSpec(
 		` --part ${quoted(plan.manifest.part)} --target ${quoted(plan.manifest.target)}` +
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
 
+	const host = plan.manifest.host || resolveUiPartTransportHost();
 	const remoteScript = [
 		`set -u`,
+		...(host !== NEUTRAL_TEST_UI_PART_HOST ? buildRemoteHostIdentityGuardLines(host) : []),
 		`STAGE_PARENT="$HOME/${UI_PART_REMOTE_STAGE_ROOT}"`,
 		`STAGE_DIR=${homeStage}`,
 		`REPO_DIR=${homeRepo}`,
@@ -150,7 +153,6 @@ export function buildSingleSshSpec(
 		`exit $rc`
 	].join('\n');
 
-	const host = plan.manifest.host || resolveUiPartTransportHost();
 	const bashInvocation = `/bin/bash -c ${quoted(remoteScript)}`;
 	const remoteInvocation = options.runAsUser
 		? `/usr/sbin/runuser -u ${options.runAsUser} -- ${bashInvocation}`

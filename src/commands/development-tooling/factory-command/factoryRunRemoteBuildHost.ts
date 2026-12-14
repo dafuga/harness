@@ -26,6 +26,7 @@ import {
 	assertSafeRemoteBuildRunFolder,
 	buildHostWorkSshArgv,
 	buildRemoteBuildProbeScript,
+	buildRemoteHostIdentityGuardLines,
 	buildSafeRemoteBuildCleanupCmd,
 	buildSafeRemoteBuildRsyncArgv,
 	parseRemoteBuildProbeOutput,
@@ -108,7 +109,10 @@ export async function probeRemoteBuildHost(
 	const safeHost = assertSafeRemoteBuildHost(host, env);
 	const runId = requireHostWorkLeaseRunId(env);
 	const exec = options.exec ?? defaultExec();
-	const argv = buildHostWorkSshArgv(safeHost, buildRemoteBuildProbeScript(options.remoteRepoDir));
+	const argv = buildHostWorkSshArgv(
+		safeHost,
+		buildRemoteBuildProbeScript(safeHost, options.remoteRepoDir)
+	);
 	const res = await runUnderLease(argv, {
 		cwd: options.cwd ?? process.cwd(),
 		runId,
@@ -214,6 +218,7 @@ function buildRemoteRunFactoryCmd(
 	if (staged.hasBaseDir) args.push('--base', `"$HOME/${remoteRunDir}/in/base"`);
 	const lines = [
 		'set -u',
+		...buildRemoteHostIdentityGuardLines(options.host),
 		`WORK_REPO="$HOME/${remoteRepoDir}"`,
 		'CHILD_PID=""',
 		'terminate_child() {',
@@ -227,13 +232,14 @@ function buildRemoteRunFactoryCmd(
 		'    CHILD_PID=""',
 		'  fi',
 		'}',
-		'trap \'terminate_child; exit 129\' HUP',
-		'trap \'terminate_child; exit 130\' INT',
-		'trap \'terminate_child; exit 143\' TERM',
+		'trap "terminate_child; exit 129" HUP',
+		'trap "terminate_child; exit 130" INT',
+		'trap "terminate_child; exit 143" TERM',
 		'trap terminate_child EXIT',
 		'remote_head=$(git -C "$WORK_REPO" rev-parse HEAD 2>/dev/null || true)',
 		`[ "$remote_head" = ${quoted(expectedCommit)} ] || { echo "E_COMMIT_MISMATCH: expected=${expectedCommit} remote=$remote_head" >&2; exit 2; }`,
 		'[ -z "$(git -C "$WORK_REPO" --no-optional-locks status --porcelain 2>/dev/null)" ] || { echo "E_REMOTE_REPO_DIRTY: $WORK_REPO has uncommitted changes" >&2; exit 3; }',
+		`printf "%s\\n" "$actual_host" > "$HOME/${remoteRunDir}/out/.ran-on"`,
 		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
 		'cd "$WORK_REPO"',
 		...(staged.hasPriorResume
@@ -370,7 +376,10 @@ export async function runFactoryOnBuildHost(
 						);
 					}
 					const mkdirCmd = `/bin/bash -c ${quoted(
-						`mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}" && mkdir "$HOME/${remoteRunFolder}" && mkdir "$HOME/${remoteRunFolder}/in" "$HOME/${remoteRunFolder}/out"`
+						[
+							...buildRemoteHostIdentityGuardLines(host),
+							`mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}" && mkdir "$HOME/${remoteRunFolder}" && mkdir "$HOME/${remoteRunFolder}/in" "$HOME/${remoteRunFolder}/out"`
+						].join('\n')
 					)}`;
 					const mkRes = await runUnderLease(buildHostWorkSshArgv(host, mkdirCmd), {
 						cwd,
@@ -465,10 +474,23 @@ export async function runFactoryOnBuildHost(
 							{ code: 'E_REMOTE_RUN_WITHOUT_RECEIPT', exitCode: runRes.code, failurePath }
 						);
 					}
+					const ranOnFile = join(targetOutDir, '.ran-on');
+					const ranOn = existsSync(ranOnFile)
+						? readFileSync(ranOnFile, 'utf8').trim()
+						: probe.ranOn;
+					if (ranOn !== host) {
+						throw Object.assign(
+							new Error(
+								`E_WRONG_REMOTE_HOST: remote run executed on "${ranOn || 'unknown'}" instead of "${host}"`
+							),
+							{ code: 'E_WRONG_REMOTE_HOST', exitCode: 97 }
+						);
+					}
 					const raw = JSON.parse(readFileSync(receiptPath, 'utf8')) as RemoteBuildHostReceipt;
 					const stamped: RemoteBuildHostReceipt = {
 						...raw,
 						buildHost: host,
+						ranOn,
 						model: raw.model ?? model,
 						receiptPath
 					};
@@ -478,7 +500,9 @@ export async function runFactoryOnBuildHost(
 					if (createdRemote) {
 						const cleanupArgv = buildHostWorkSshArgv(
 							host,
-							`/bin/bash -c ${quoted(buildSafeRemoteBuildCleanupCmd(remoteRunFolder))}`
+							`/bin/bash -c ${quoted(
+								[...buildRemoteHostIdentityGuardLines(host), buildSafeRemoteBuildCleanupCmd(remoteRunFolder)].join('\n')
+							)}`
 						);
 						await runUnderLease(cleanupArgv, {
 							cwd,

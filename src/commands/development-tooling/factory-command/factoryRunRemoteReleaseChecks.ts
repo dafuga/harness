@@ -7,6 +7,7 @@ import {
 	assertSafeRemoteBuildHost,
 	assertSafeRemoteBuildRepoDir,
 	buildHostWorkSshArgv,
+	buildRemoteHostIdentityGuardLines,
 	REMOTE_BUILD_DEFAULT_REPO_DIR,
 	REMOTE_BUILD_LOAD_LIMIT,
 	requireHostWorkLeaseRunId
@@ -36,6 +37,7 @@ export interface RemoteReleaseCheckEntry {
 export interface RemoteReleaseChecksReport {
 	ok: boolean;
 	host: string;
+	ranOn: string;
 	repoHead: string;
 	load1: number;
 	checks: RemoteReleaseCheckEntry[];
@@ -149,12 +151,13 @@ export async function runReleaseChecksOnBuildHost(
 			const command = REMOTE_RELEASE_CHECK_COMMANDS[name];
 			const remoteScript = [
 				'set -u',
+				...buildRemoteHostIdentityGuardLines(host),
 				`WORK_REPO="$HOME/${remoteRepoDir}"`,
 				'CHILD_PID=""',
 				'stop_child() { if [ -n "$CHILD_PID" ]; then kill -TERM -- "-$CHILD_PID" 2>/dev/null || true; kill -TERM "$CHILD_PID" 2>/dev/null || true; sleep 0.2; kill -KILL -- "-$CHILD_PID" 2>/dev/null || true; wait "$CHILD_PID" 2>/dev/null || true; CHILD_PID=""; fi; }',
-				'trap \'stop_child; exit 129\' HUP',
-				'trap \'stop_child; exit 130\' INT',
-				'trap \'stop_child; exit 143\' TERM',
+				'trap "stop_child; exit 129" HUP',
+				'trap "stop_child; exit 130" INT',
+				'trap "stop_child; exit 143" TERM',
 				'trap stop_child EXIT',
 				'remote_head=$(git -C "$WORK_REPO" rev-parse HEAD 2>/dev/null || true)',
 				`[ "$remote_head" = ${quoted(expectedCommit)} ] || { echo "E_COMMIT_MISMATCH" >&2; exit 2; }`,
@@ -196,6 +199,7 @@ export async function runReleaseChecksOnBuildHost(
 	return {
 		ok: results.every((r) => r.ok),
 		host,
+		ranOn: probe.ranOn,
 		repoHead: probe.repoHead,
 		load1: probe.load1,
 		checks: results

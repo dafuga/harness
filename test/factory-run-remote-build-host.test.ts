@@ -20,6 +20,7 @@ import { withTempDir } from './support/temporary';
 
 const EXPECTED_COMMIT = 'a'.repeat(40);
 const OK_PROBE_STDOUT = [
+	'RAN_ON=harbor-mbp-2',
 	'AGY_SIGNED_IN=1',
 	'LOAD=4.80 5.10 5.25',
 	'CORES=10',
@@ -111,6 +112,7 @@ describe('remote --build-host and --probe', () => {
 		expect(res).toEqual({
 			ok: true,
 			host: 'harbor-mbp-2',
+			ranOn: 'harbor-mbp-2',
 			agySignedIn: true,
 			load1: 4.8,
 			load5: 5.1,
@@ -232,6 +234,7 @@ describe('remote --build-host and --probe', () => {
 			};
 			expect(afterState.slots.length).toBe(0);
 			expect(receipt.buildHost).toBe('harbor-mbp-2');
+			expect(receipt.ranOn).toBe('harbor-mbp-2');
 			expect(receipt.model).toBe('gemini-4-hydrogen:medium');
 			expect(receipt.receiptPath).toBe(join(expectedResumeDir, 'run-receipt.json'));
 			// Old receipt MUST remain byte-for-byte untouched
@@ -370,12 +373,22 @@ describe('remote --build-host and --probe', () => {
 				})
 			).rejects.toThrow(/aborted/i);
 
-			expect(capturedRunScript).toContain("trap 'terminate_child; exit 143' TERM");
+			expect(capturedRunScript).toContain('trap "terminate_child; exit 143" TERM');
 			expect(capturedRunScript).toContain('kill -TERM -- "-$CHILD_PID"');
+			expect(capturedRunScript).toContain('exit 97');
 			const limAfter = JSON.parse(readFileSync(join(limiterDir, 'state.json'), 'utf8')) as { slots: unknown[] };
 			const poolAfter = JSON.parse(readFileSync(join(poolDir, 'slots.json'), 'utf8')) as { slots: unknown[] };
 			expect(limAfter.slots).toHaveLength(0);
 			expect(poolAfter.slots).toHaveLength(0);
+
+			// Probe running on wrong computer is rejected with E_WRONG_REMOTE_HOST
+			const wrongHostProbe = OK_PROBE_STDOUT.replace('RAN_ON=harbor-mbp-2', 'RAN_ON=daniel-primary-mbp');
+			await expect(
+				probeRemoteBuildHost('harbor-mbp-2', {
+					env: { TRACKER_RUN_ID: '4127' },
+					exec: async () => ({ code: 0, stdout: Buffer.from(wrongHostProbe), stderr: '' })
+				})
+			).rejects.toMatchObject({ code: 'E_WRONG_REMOTE_HOST' });
 		});
 	});
 
@@ -402,7 +415,7 @@ describe('remote --build-host and --probe', () => {
 			expect(corrected.buildHost).toBeUndefined();
 			expect(corrected.name).toBe('UIBuildFactory');
 
-			// Mismatched hash leaves receipt unchanged
+			// Mismatched hash leaves receipt unchanged -> buildHost without matching ranOn is rejected as invalid
 			writeFileSync(
 				join(dir, 'run-receipt.correction.json'),
 				JSON.stringify({
@@ -416,8 +429,15 @@ describe('remote --build-host and --probe', () => {
 					}
 				})
 			);
-			const untouched = readReceiptWithCorrection(receiptPath);
-			expect(untouched.buildHost).toBe('harbor-mbp-2');
+			expect(() => readReceiptWithCorrection(receiptPath)).toThrow(/E_INVALID_RECEIPT_HOST/);
+
+			// Receipt with matching buildHost and ranOn is valid
+			const validPath = join(dir, 'valid-receipt.json');
+			writeFileSync(
+				validPath,
+				JSON.stringify({ name: 'UIBuildFactory', status: 'passed', buildHost: 'harbor-mbp-2', ranOn: 'harbor-mbp-2' }) + '\n'
+			);
+			expect(readReceiptWithCorrection(validPath).ranOn).toBe('harbor-mbp-2');
 		});
 	});
 

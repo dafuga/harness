@@ -171,10 +171,26 @@ export function buildSafeRemoteBuildCleanupCmd(relFolder: string): string {
 	);
 }
 
-/** Single read-only probe script (no account data printed, full HEAD hash + clean status). */
-export function buildRemoteBuildProbeScript(remoteRepoDir = REMOTE_BUILD_DEFAULT_REPO_DIR): string {
+/**
+ * Verify remote computer identity before running any remote command.
+ * Wrong computer name -> exit 97 immediately, nothing executed.
+ */
+export function buildRemoteHostIdentityGuardLines(expectedHost: string): string[] {
+	return [
+		'actual_host=$(sed -n \'s/.*"node"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p\' "$HOME/.config/harness/tracker.json" 2>/dev/null | head -n 1)',
+		'[ -n "$actual_host" ] || actual_host=$(hostname -s 2>/dev/null || hostname 2>/dev/null || true)',
+		`[ "$actual_host" = ${quoted(expectedHost)} ] || { echo "E_WRONG_REMOTE_HOST: expected=${expectedHost} actual=$actual_host" >&2; exit 97; }`
+	];
+}
+
+/** Single read-only probe script (no account data printed, full HEAD hash + clean status + host identity guard). */
+export function buildRemoteBuildProbeScript(
+	expectedHost: string,
+	remoteRepoDir = REMOTE_BUILD_DEFAULT_REPO_DIR
+): string {
 	const repo = assertSafeRemoteBuildRepoDir(remoteRepoDir);
 	const script = [
+		...buildRemoteHostIdentityGuardLines(expectedHost),
 		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
 		'agy_ok=0',
 		'if command -v agy >/dev/null 2>&1 && agy usage --json >/dev/null 2>&1; then agy_ok=1; fi',
@@ -187,8 +203,8 @@ export function buildRemoteBuildProbeScript(remoteRepoDir = REMOTE_BUILD_DEFAULT
 		'if [ -d "$slot_dir" ]; then slot_exists=1; slot_entries=$(ls -1A "$slot_dir" 2>/dev/null | wc -l | tr -d " "); fi',
 		`repo_head=$(git -C "$HOME/${repo}" rev-parse HEAD 2>/dev/null || echo missing)`,
 		`repo_clean=0; if [ "$repo_head" != "missing" ] && [ -z "$(git -C "$HOME/${repo}" --no-optional-locks status --porcelain 2>/dev/null)" ]; then repo_clean=1; fi`,
-		'printf "AGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\nREPO_CLEAN=%s\\n" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head" "$repo_clean"'
-	].join('; ');
+		'printf "RAN_ON=%s\\nAGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\nREPO_CLEAN=%s\\n" "$actual_host" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head" "$repo_clean"'
+	].join('\n');
 	return `/bin/bash -c ${quoted(script)}`;
 }
 
@@ -201,6 +217,13 @@ export function parseRemoteBuildProbeOutput(
 		const idx = line.indexOf('=');
 		if (idx <= 0) continue;
 		kv.set(line.slice(0, idx).trim(), line.slice(idx + 1).trim());
+	}
+	const ranOn = kv.get('RAN_ON') ?? '';
+	if (ranOn !== host) {
+		throw coded(
+			'E_WRONG_REMOTE_HOST',
+			`Probe ran on "${ranOn || 'unknown'}" instead of expected host "${host}"`
+		);
 	}
 	const loads = (kv.get('LOAD') ?? '').trim().split(/\s+/).map(Number);
 	const load1 = Number.isFinite(loads[0]) ? loads[0] : Number.NaN;
@@ -215,6 +238,7 @@ export function parseRemoteBuildProbeOutput(
 	return {
 		ok: agySignedIn && loadBelow15 && (kv.get('BUN') ?? 'missing') !== 'missing' && repoHead !== 'missing',
 		host,
+		ranOn,
 		agySignedIn,
 		load1,
 		load5,

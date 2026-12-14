@@ -204,6 +204,7 @@ export interface FactoryRunReceipt {
 	status: 'passed' | 'failed' | 'command fault';
 	stoppedAt?: string;
 	buildHost?: string;
+	ranOn?: string;
 	model?: string;
 	modelReason?: string;
 	modelHistory?: FactoryRunModelHistoryEntry[];

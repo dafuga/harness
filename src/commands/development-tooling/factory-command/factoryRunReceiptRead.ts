@@ -20,9 +20,22 @@ export interface ReceiptCorrectionFile {
 	fields: Record<string, ReceiptFieldCorrection>;
 }
 
+/** A receipt with buildHost set MUST have a matching ranOn host name; otherwise it is invalid. */
+export function assertReceiptHostIdentity(receipt: Partial<FactoryRunReceipt>): void {
+	if (receipt.buildHost && receipt.ranOn !== receipt.buildHost) {
+		throw Object.assign(
+			new Error(
+				`E_INVALID_RECEIPT_HOST: receipt declares buildHost="${receipt.buildHost}" without matching ranOn="${receipt.ranOn ?? ''}"`
+			),
+			{ code: 'E_INVALID_RECEIPT_HOST' }
+		);
+	}
+}
+
 /**
  * Read a run-receipt.json and apply a sibling run-receipt.correction.json if its
  * targetSha256 matches the exact bytes of run-receipt.json. Never mutates files.
+ * Rejects any receipt that declares buildHost without a matching ranOn.
  */
 export function readReceiptWithCorrection<T extends Partial<FactoryRunReceipt> = FactoryRunReceipt>(
 	receiptPath: string
@@ -30,25 +43,29 @@ export function readReceiptWithCorrection<T extends Partial<FactoryRunReceipt> =
 	const rawBytes = readFileSync(receiptPath);
 	const receipt = JSON.parse(rawBytes.toString('utf8')) as Record<string, unknown>;
 	const correctionPath = join(dirname(receiptPath), RECEIPT_CORRECTION_FILE);
-	if (!existsSync(correctionPath)) return receipt as T;
-	try {
-		const correction = JSON.parse(readFileSync(correctionPath, 'utf8')) as Partial<ReceiptCorrectionFile>;
-		if (correction.version !== 1 || correction.targetFile !== 'run-receipt.json' || !correction.fields) {
-			return receipt as T;
-		}
-		const actualSha = createHash('sha256').update(rawBytes).digest('hex');
-		if (correction.targetSha256 !== actualSha) return receipt as T;
-		const patched: Record<string, unknown> = { ...receipt };
-		for (const [field, entry] of Object.entries(correction.fields)) {
-			if (!entry || typeof entry !== 'object') continue;
-			if (entry.correctedValue === null || entry.correctedValue === undefined) {
-				delete patched[field];
-			} else {
-				patched[field] = entry.correctedValue;
+	let result: Record<string, unknown> = receipt;
+	if (existsSync(correctionPath)) {
+		try {
+			const correction = JSON.parse(readFileSync(correctionPath, 'utf8')) as Partial<ReceiptCorrectionFile>;
+			if (correction.version === 1 && correction.targetFile === 'run-receipt.json' && correction.fields) {
+				const actualSha = createHash('sha256').update(rawBytes).digest('hex');
+				if (correction.targetSha256 === actualSha) {
+					const patched: Record<string, unknown> = { ...receipt };
+					for (const [field, entry] of Object.entries(correction.fields)) {
+						if (!entry || typeof entry !== 'object') continue;
+						if (entry.correctedValue === null || entry.correctedValue === undefined) {
+							delete patched[field];
+						} else {
+							patched[field] = entry.correctedValue;
+						}
+					}
+					result = patched;
+				}
 			}
+		} catch {
+			/* ignore malformed correction file */
 		}
-		return patched as T;
-	} catch {
-		return receipt as T;
 	}
+	assertReceiptHostIdentity(result as Partial<FactoryRunReceipt>);
+	return result as T;
 }
