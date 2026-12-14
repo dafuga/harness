@@ -123,14 +123,14 @@ function handleSelect(id: string) { selectRun?.(id); }
   {:else if view === 'month'}
     <div class="cal-month-grid" data-field="month">{#each month as cell (cell.key)}<div class="cal-month-cell">{cell.dayNumber}</div>{/each}</div>
   {:else}
-    <div class="cal-time-wrap" data-field="view"><span class="sr-only">{view}</span>
+    <div class="cal-time-wrap">
       <div class="cal-head-row" data-field="days"><div class="cal-axis-corner"></div>{#each days as d (d.key)}<div class="cal-col-head"><span class="cal-day-name">{d.label}</span><span class="cal-day-num">{d.dateLabel}</span></div>{/each}</div>
       <div class="cal-time-scroll" data-calendar-scroll="week-body">
-        <div class="cal-time-body" data-field="blocks">
+        <div class="cal-time-body">
           <div class="cal-hours-col" data-field="hours">{#each hours as h (h)}<div class="cal-hour-label">{h}</div>{/each}</div>
           {#each days as d, dayIdx (d.key)}
             <div class="cal-day-track">
-              {#if now && now.dayIndex === dayIdx}<div class="cal-now-line" data-field="now" style="top: {now.topPct}%;"><span class="sr-only">{now.topPct}</span></div>{/if}
+              {#if now && now.dayIndex === dayIdx}<div class="cal-now-line" aria-label="Current time" style="top: {now.topPct}%;"></div>{/if}
               {#each blocks.filter((b) => b.dayIndex === dayIdx) as b (b.id)}
                 <button type="button" class="cal-event cal-block" data-action="selectRun" data-top-pct={b.topPct} style="top: {b.topPct}%; height: {b.heightPct}%; left: {(b.lane / b.lanes) * 100}%; width: {100 / b.lanes}%;" onclick={() => handleSelect(b.id)}>
                   <span class="cal-block-top">{b.timeLabel}</span>
@@ -147,7 +147,6 @@ function handleSelect(id: string) { selectRun?.(id); }
 </section>
 <style>
 .cal-board{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .cal-time-scroll{max-height:440px;overflow-y:auto;position:relative}
 .cal-time-body{display:grid;grid-template-columns:54px repeat(7,minmax(0,1fr));height:1104px;position:relative}
 .cal-day-track{position:relative;height:1104px}
@@ -183,17 +182,16 @@ function onTracker() { activeSource = 'tracker'; tracker?.(); }
 function onClaude() { activeSource = 'claude'; claude?.(); }
 function onWeek() { activeView = 'week'; viewWeek?.(); }
 function onMonth() { activeView = 'month'; viewMonth?.(); }
-function onSelect(id: string) { selectedId = id; }
 function onClose() { selectedId = null; closeDetail?.(); }
 </script>
-<main class="ny" data-part="HubScheduledPage">
+<main class="ny" data-part="HubScheduledPage" data-reference-date={referenceDate}>
   <PageHeading title="Scheduled" />
   <div class="cal-toolbar">
     <button id="pg-prev" type="button" data-action="prevRange" onclick={prevRange}>Prev</button>
     <button id="pg-today" type="button" data-action="today" onclick={today}>Today</button>
     <button id="pg-next" type="button" data-action="nextRange" onclick={nextRange}>Next</button>
     <span class="cal-range" data-field="rangeLabel">{rangeLabel}</span>
-    <span class="cal-tz" data-field="referenceDate">Lisbon time<span class="sr-only">{referenceDate}</span></span>
+    <span class="cal-tz">Lisbon time</span>
     <button id="pg-view-week" type="button" data-action="viewWeek" aria-pressed={activeView === 'week'} onclick={onWeek}>Week</button>
     <button id="pg-view-month" type="button" data-action="viewMonth" aria-pressed={activeView === 'month'} onclick={onMonth}>Month</button>
     <button id="pg-all" type="button" data-action="all" aria-pressed={activeSource === 'all'} onclick={onAll}>All</button>
@@ -206,9 +204,7 @@ function onClose() { selectedId = null; closeDetail?.(); }
   {:else if loadError}
     <div data-status="error" data-field="loadError"><p>{loadError}</p><button id="pg-retry" type="button" data-action="onRetry" onclick={onRetry}>Try again</button></div>
   {:else}
-    <div data-field="scheduled" data-view={view}>
-      <span class="sr-only" data-field="view">{view}</span>
-      <span class="sr-only" data-field="blocks">{blocks.length}</span>
+    <div data-field="scheduled">
       <ScheduledCalendar runs={visibleRuns} view={activeView} {rangeLabel} {days} {hours} blocks={visibleBlocks} {now} {agenda} {month} {earlierWithoutResultCount} {selectRun} />
     </div>
     {#if selectedRun}
@@ -222,23 +218,50 @@ function onClose() { selectedId = null; closeDetail?.(); }
 </main>
 <style>
 main.ny{padding:0;margin:0;display:flex;flex-direction:column;gap:24px;width:100%;box-sizing:border-box}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 .cal-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>`;
-		const bundle = JSON.stringify({
+		const cleanBundle = JSON.stringify({
 			files: [
 				{ path: 'packages/reports/src/built/components/ScheduledCalendar.svelte', content: calComp },
 				{ path: 'packages/reports/src/built/components/ScheduledCard.svelte', content: cardComp },
 				{ path: 'packages/reports/src/built/pages/HubScheduledPage.svelte', content: pageComp }
 			]
 		});
-		const issues = verifyUi(
+		const cleanIssues = verifyUi(
 			plan as unknown as UiWiringPlan,
-			bundle,
+			cleanBundle,
 			undefined,
 			undefined,
 			new Set(['packages/reports/src/built/components/PageHeading.svelte'])
 		);
-		expect(issues).toEqual([]);
+		expect(cleanIssues).toEqual([]);
+
+		// Regression: putting technical values (topPct, referenceDate, view, blocks.length) in sr-only MUST be refused
+		const srOnlyHackCal = calComp.replace(
+			'<div class="cal-now-line" aria-label="Current time" style="top: {now.topPct}%;"></div>',
+			'<div class="cal-now-line" style="top: {now.topPct}%;"><span class="sr-only">{now.topPct}</span></div>'
+		);
+		const srOnlyHackPage = pageComp.replace(
+			'<span class="cal-tz">Lisbon time</span>',
+			'<span class="cal-tz">Lisbon time<span class="sr-only">{referenceDate}</span><span class="sr-only">{view}</span><span class="sr-only">{blocks.length}</span></span>'
+		);
+		const hackBundle = JSON.stringify({
+			files: [
+				{ path: 'packages/reports/src/built/components/ScheduledCalendar.svelte', content: srOnlyHackCal },
+				{ path: 'packages/reports/src/built/components/ScheduledCard.svelte', content: cardComp },
+				{ path: 'packages/reports/src/built/pages/HubScheduledPage.svelte', content: srOnlyHackPage }
+			]
+		});
+		const hackIssues = verifyUi(
+			plan as unknown as UiWiringPlan,
+			hackBundle,
+			undefined,
+			undefined,
+			new Set(['packages/reports/src/built/components/PageHeading.svelte'])
+		);
+		expect(hackIssues.some((i) => i.includes('Technical value in sr-only/aria-hidden') && i.includes('now.topPct'))).toBe(true);
+		expect(hackIssues.some((i) => i.includes('Technical value in sr-only/aria-hidden') && i.includes('referenceDate'))).toBe(true);
+		expect(hackIssues.some((i) => i.includes('Technical value in sr-only/aria-hidden') && i.includes('view'))).toBe(true);
+		expect(hackIssues.some((i) => i.includes('Technical value in sr-only/aria-hidden') && i.includes('blocks.length'))).toBe(true);
 	});
 });

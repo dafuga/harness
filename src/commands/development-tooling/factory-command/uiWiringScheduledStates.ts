@@ -116,7 +116,7 @@ export function normalizeScheduledPlan(finalPlan: NormalizablePlan, pageComp: st
 	for (const b of finalPlan.bindings) {
 		if (b.prop === 'selectRun' && b.selector === 'button#pg-select-run') { b.selector = 'button.cal-event'; changed = true; }
 		if (b.prop === 'selectRun' && b.component === pagePath) { b.component = CAL_COMP; changed = true; }
-		if (b.component === pagePath && b.prop === 'referenceDate' && b.selector === 'span.cal-range') { b.selector = 'span.cal-tz'; changed = true; }
+		if (b.component === pagePath && b.prop === 'referenceDate' && (b.selector === 'span.cal-range' || b.selector === 'span.cal-tz')) { b.selector = 'main.ny'; changed = true; }
 	}
 	const addLocal = (component: string, kind: 'field' | 'action', prop: string, label: string, selector: string, step: string) => {
 		if (finalPlan.bindings.some((b) => b.component === component && b.kind === kind && b.prop === prop)) return;
@@ -128,7 +128,7 @@ export function normalizeScheduledPlan(finalPlan: NormalizablePlan, pageComp: st
 		addLocal(CAL_COMP, 'field', f.prop, f.label, f.selector, f.step);
 	}
 	addLocal(CAL_COMP, 'action', 'selectRun', 'Select run', 'button.cal-event', 'select-run');
-	addLocal(pagePath, 'field', 'referenceDate', 'Reference clock', 'span.cal-tz', 'calendar-clock');
+	addLocal(pagePath, 'field', 'referenceDate', 'Reference clock', 'main.ny', 'calendar-clock');
 	addLocal(pagePath, 'field', 'openChatUnavailableReason', 'Open chat reason', 'p.cal-disabled-reason', 'calendar-detail');
 	if (Array.isArray(finalPlan.inventory)) {
 		const filtered = finalPlan.inventory.filter((i) => !/^button#pg-select-run\b/.test(i.selector));
@@ -147,7 +147,7 @@ export function normalizeScheduledPlan(finalPlan: NormalizablePlan, pageComp: st
 export function hubScheduledCalendarStates(): StateLike[] {
 	const pop = fixtures(SCHEDULED_WEEK_SAMPLE);
 	return [
-		{ name: 'populated', when: 'Default Mon-Sun week view (Dec 14-20, 2026, fixed clock 12:00 Europe/Lisbon) with detail closed', shows: 'Full-width 00-24 scrolling week grid (.cal-time-scroll) positioned via blocks topPct/heightPct across 3+ day columns, thin now line at 12:00, fixed day headers, blank empty days, "Lisbon time" pill, quiet scope line, and agenda list below 900px', fixtureProps: pop },
+		{ name: 'populated', when: 'Default Mon-Sun week view (Dec 14-20, 2026, fixed clock 12:00 Europe/Lisbon) with detail closed', shows: 'Full-width 00-24 scrolling week grid positioned via blocks topPct/heightPct across 3+ columns, thin now line at 12:00, fixed day headers, blank empty days, "Lisbon time" pill, and agenda below 900px', fixtureProps: pop },
 		{ name: 'month', when: 'User switches to Month view via button#pg-view-month', shows: '7-column Monday-start December 2026 month grid with coloured dots per day (tapping a day opens its list)', fixtureProps: fixtures(MONTH_RUNS, {}, SCHEDULED_FIXED_CLOCK, 'month'), reach: { clicks: [{ selector: 'button#pg-view-month' }] } },
 		{ name: 'filterTracker', when: 'User clicks Tracker filter button#pg-tracker', shows: 'Only Tracker runs visible; Claude runs hidden', fixtureProps: pop, reach: { clicks: [{ selector: 'button#pg-tracker' }] } },
 		{ name: 'filterClaude', when: 'User clicks Claude filter button#pg-claude', shows: 'Only Claude runs visible; Tracker runs hidden', fixtureProps: pop, reach: { clicks: [{ selector: 'button#pg-claude' }] } },

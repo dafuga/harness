@@ -10,17 +10,12 @@ import { walk } from './uiWiringSourceAst';
 import { collectEachAliases } from './uiWiringSourceNested';
 import { checkTemplateScope, forwardedProps, isForwardedCatalogProp, safeChildrenCall } from './uiWiringSourceScope';
 import { declared, isShellPath, isWrapperPath, planNeedsLocalUiState } from './uiWiringSourceScript';
+import { checkSrOnlyTechnicalText, collectUsedTechnicalProps } from './uiWiringSourceSrOnly';
 import { collectSafeRowActions, plannedTaskLinks } from './uiWiringSourceActions';
 import { controls } from './uiWiringSourceControls';
 import { checkDesignStyling, checkStaticDataLiterals, checkTemplateDateFormatting } from './uiWiringSourceCss';
 import { checkStateFixturePropTypes } from './uiWiringSourceFixtures';
-import {
-	checkComponentHrefAttr,
-	checkFragmentBrokenText,
-	collectShellNavLoops,
-	DISALLOWED_GLUE_TYPES,
-	isPageHeadingTitleEmpty
-} from './uiWiringSourceShellNav';
+import { checkComponentHrefAttr, checkFragmentBrokenText, collectShellNavLoops, DISALLOWED_GLUE_TYPES, isPageHeadingTitleEmpty } from './uiWiringSourceShellNav';
 import type { DeclaredScriptInfo, SourceBindingsContext } from './uiWiringSource.types';
 
 function checkNonScalarLengthReads(
@@ -161,6 +156,7 @@ function walkSourceTemplate(
 		if (n.type === 'Identifier' && n.name === 'pathname') stats.pathnameUsed = true;
 		if (n.type === 'RegularElement') {
 			if (n.name === 'h1') stats.rawH1Count++;
+			checkSrOnlyTechnicalText(n as unknown as AST.RegularElement, source, issues);
 			controls(n as unknown as AST.RegularElement, seen, issues, {
 				routes, plannedRouteHrefs, shell, taskLink: taskLinks.has(n), dynamicRoute: dynamicRoutes.get(n),
 				safeEvents: safe.events, safeBinds: safe.binds, handlerActionBindings, expectedFields, expectedActions: actionProps,
@@ -211,6 +207,7 @@ export function sourceBindings(source: string, expected: Set<string>, routes: Ma
 	if (shell && dec.shellNavConsts.size > 0) collectShellNavLoops(doc.fragment, dec.shellNavConsts, safe.calls, safe.htmlTags, shellNavAnchors);
 	const forwarded = new Set<string>();
 	const stats = walkSourceTemplate(doc.fragment, dec, routes, plannedRouteHrefs, expectedFields, actionProps, nonScalar, safe, handlerActionBindings, taskLinks, dynamicRoutes, shellNavAnchors, shell, wrapper, allowLocal, context, source, seen, forwarded, issues);
+	collectUsedTechnicalProps(doc.fragment, dec.interactiveInfo.statePropOrigin, dec.interactiveInfo.derivedPropOrigins, expected, seen);
 	const used = usedCatalogComponents(doc.fragment, walk);
 	checkPageHeadingIssues(shell, context, used, stats, issues);
 	for (const name of dec.imported.keys()) if (!used.has(name)) issues.push('Unused catalog component import ' + name);

@@ -96,6 +96,7 @@ function validateComponentProps(
 		validateFixtureValue(propVal, `${context} prop "${propName}"`, issues);
 		if (
 			typeof propVal === 'string' &&
+			propName !== 'rangeLabel' &&
 			registry.uiLocalFieldsByComponent.get(compPath)?.has(propName) &&
 			(UI_LOCAL_FIXED_COUNT_RE.test(propVal) ||
 				UI_LOCAL_WEEKDAY_RE.test(propVal) ||
