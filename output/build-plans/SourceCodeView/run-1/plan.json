@@ -545,21 +545,21 @@
       {
         "name": "populated",
         "when": "Registered module source loaded at pinned commit with 2 owned files",
-        "shows": "File switcher buttons, pinned short commit badge, Read-only indicator, and formatted code block",
+        "shows": "Open file highlighted, short commit (7 chars), line numbers, Read-only indicator, and formatted code block",
         "fixtureProps": {
           "packages/reports/src/built/components/SourceCodeView.svelte": {
             "source": {
-              "partId": "module.tasks-data",
+              "partId": "module.open-asks-data",
               "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
-              "path": "packages/hub/src/lib/data/TasksData.ts",
+              "path": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
               "files": [
-                "packages/hub/src/lib/data/TasksData.ts",
-                "packages/hub/src/lib/data/TasksData.types.ts"
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts"
               ],
-              "text": "export interface TaskSummary {\n\tid: string;\n\ttitle: string;\n\tstatus: 'active' | 'blocked' | 'done';\n}\n\nexport async function listTasks(db: D1Database, ownerId: string): Promise<TaskSummary[]> {\n\tconst rows = await db.prepare('SELECT id, title, status FROM hub_tasks WHERE owner_id = ?').bind(ownerId).all();\n\treturn rows.results as TaskSummary[];\n}",
+              "text": "export interface OpenAskSummary {\n\titemId: string;\n\ttitle: string;\n\tquestion: string;\n}\n\nexport async function readOpenAsks(link: DeviceLink, projectId: string): Promise<OpenAskSummary[]> {\n\tconst rows = await link.request('homeOpenAsks', { projectId });\n\treturn rows.asks;\n}",
               "language": "typescript",
               "lineCount": 10,
-              "bytes": 342,
+              "bytes": 298,
               "readOnly": true
             },
             "loading": false,
@@ -593,36 +593,36 @@
       },
       {
         "name": "error",
-        "when": "ReadSource refused or failed (e.g. secret file, oversized, or unavailable)",
-        "shows": "Visible error notice with plain wording and zero code block",
+        "when": "ReadSource refused or failed (file not in module registry, secret, oversized, or unavailable)",
+        "shows": "Visible notice \"This file cannot be shown.\" with zero code block",
         "fixtureProps": {
           "packages/reports/src/built/components/SourceCodeView.svelte": {
             "source": null,
             "loading": false,
-            "loadError": "Source file is unavailable or refused by security policy."
+            "loadError": "This file cannot be shown."
           }
         }
       },
       {
         "name": "long",
-        "when": "Long 200-char lines and 4 long file paths",
-        "shows": "Horizontal scrolling stays strictly inside pre.scv-pre with zero page overflow at 390px phone",
+        "when": "Line over 200 characters (278 chars) and 4 registry file paths",
+        "shows": "At <=768px (phone 390 and tablet 768) lines wrap with indentation kept and line numbers visible; above 768px horizontal scroll stays inside pre.scv-pre with a visible right-edge indicator; zero page overflow",
         "fixtureProps": {
           "packages/reports/src/built/components/SourceCodeView.svelte": {
             "source": {
-              "partId": "module.tasks-data",
+              "partId": "module.open-asks-data",
               "commit": "0a2ee4a84aa11223344556677889900aabbccdd1",
-              "path": "packages/hub/src/routes/api/[...path]/hub-projection-service/hub-explorer-parts/hubExplorerDetails.ts",
+              "path": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
               "files": [
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+                "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.types.ts",
                 "packages/hub/src/routes/api/[...path]/hub-projection-service/hub-explorer-parts/hubExplorerDetails.ts",
-                "packages/hub/src/routes/api/[...path]/hub-projection-service/hub-explorer-parts/hubExplorerParts.ts",
-                "packages/hub/src/routes/api/[...path]/hub-projection-service/hub-explorer-parts/hubExplorerLoad.ts",
-                "packages/hub/src/routes/api/[...path]/hub-projection-service/hub-explorer-parts/hubExplorerShared.ts"
+                "packages/hub/src/routes/api/[...path]/hub-projection-service/hub-explorer-parts/hubExplorerParts.ts"
               ],
-              "text": "// Line 01: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 02: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 03: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 04: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 05: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 06: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 07: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 08: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 09: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 10: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 11: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 12: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 13: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 14: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 15: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 16: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 17: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 18: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 19: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 20: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 21: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 22: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 23: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 24: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 25: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 26: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 27: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }\n// Line 28: export function projectExplorerModuleDetail(inventory: ExplorerInventory, moduleId: string, pinnedCommitSha: string) { return resolveRegisteredModule(inventory, moduleId, pinnedCommitSha); }",
+              "text": "export async function readOpenAsksFromLinkedMacDeviceConnection(session: AuthenticatedDeviceSession, projectId: string, pinnedCommitSha: string, options: { limit: number; cursor: string | null }) { return session.request(\"homeOpenAsks\", { projectId, pinnedCommitSha, options }); }\n\t// Line 02: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 03: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 04: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 05: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 06: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 07: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 08: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 09: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 10: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 11: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 12: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 13: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 14: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 15: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 16: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 17: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 18: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 19: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 20: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 21: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 22: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 23: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 24: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.\n\t// Line 25: read registered module file at pinned commit 0a2ee4a with indentation preserved when wrapped at <=768px.",
               "language": "typescript",
-              "lineCount": 28,
-              "bytes": 6420,
+              "lineCount": 25,
+              "bytes": 4280,
               "readOnly": true
             },
             "loading": false,
