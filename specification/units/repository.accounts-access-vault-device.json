@@ -51,15 +51,15 @@
 				"name": "VaultDeviceRepository.constructor.seal",
 				"type": "VaultSealAdapter",
 				"required": false,
-				"description": "Signature adapter; defaults to a new VaultSealAdapter.",
-				"default": "new VaultSealAdapter()"
+				"default": "new VaultSealAdapter()",
+				"description": "Signature adapter; defaults to a new VaultSealAdapter."
 			},
 			{
 				"name": "VaultDeviceRepository.constructor.now",
 				"type": "() => number",
 				"required": false,
-				"description": "Clock in Unix milliseconds; defaults to Date.now.",
-				"default": "Date.now"
+				"default": "Date.now",
+				"description": "Clock in Unix milliseconds; defaults to Date.now."
 			},
 			{
 				"name": "VaultDeviceRepository.enroll.device",
@@ -101,8 +101,8 @@
 				"name": "VaultDeviceRepository.authenticate.scope",
 				"type": "'required'",
 				"required": false,
-				"description": "When required, the nonce must come from a signed challenge for this exact route.",
-				"default": "undefined (generic nonce allowed, issued paths still enforced)"
+				"default": "undefined (generic nonce allowed, issued paths still enforced)",
+				"description": "When required, the nonce must come from a signed challenge for this exact route."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecisionRoute.path",
@@ -120,8 +120,8 @@
 				"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
 				"type": "'required'",
 				"required": false,
-				"description": "When required, the nonce must come from a signed challenge for this exact route.",
-				"default": "undefined (generic nonce allowed, issued paths still enforced)"
+				"default": "undefined (generic nonce allowed, issued paths still enforced)",
+				"description": "When required, the nonce must come from a signed challenge for this exact route."
 			},
 			{
 				"name": "VaultDeviceRepository.authenticateDecision.proof",
@@ -328,8 +328,8 @@
 						"name": "VaultDeviceRepository.authenticate.scope",
 						"type": "'required'",
 						"required": false,
-						"description": "When required, the nonce must come from a signed challenge for this exact route.",
-						"default": "undefined (generic nonce allowed, issued paths still enforced)"
+						"default": "undefined (generic nonce allowed, issued paths still enforced)",
+						"description": "When required, the nonce must come from a signed challenge for this exact route."
 					}
 				],
 				"outputs": [
@@ -377,8 +377,8 @@
 						"name": "VaultDeviceRepository.authenticateDecisionRoute.scope",
 						"type": "'required'",
 						"required": false,
-						"description": "When required, the nonce must come from a signed challenge for this exact route.",
-						"default": "undefined (generic nonce allowed, issued paths still enforced)"
+						"default": "undefined (generic nonce allowed, issued paths still enforced)",
+						"description": "When required, the nonce must come from a signed challenge for this exact route."
 					}
 				],
 				"outputs": [
@@ -526,7 +526,7 @@
 						"name": "VaultDeviceRepository.constructor.devices",
 						"type": "readonly VaultDevice[]",
 						"required": true,
-						"description": "Enrolled phones with role and P-256 signing key."
+						"description": "Enrolled phones with roles, polling keys and optional distinct P-256 decision keys."
 					},
 					{
 						"name": "VaultDeviceRepository.constructor.origin",
@@ -538,12 +538,14 @@
 						"name": "VaultDeviceRepository.constructor.seal",
 						"type": "VaultSealAdapter",
 						"required": false,
+						"default": "new VaultSealAdapter()",
 						"description": "Signature adapter; defaults to a new VaultSealAdapter."
 					},
 					{
 						"name": "VaultDeviceRepository.constructor.now",
 						"type": "() => number",
 						"required": false,
+						"default": "Date.now",
 						"description": "Clock in Unix milliseconds; defaults to Date.now."
 					}
 				],
@@ -558,7 +560,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "'Invalid device key.' when an enrolled signing key is not a 65-byte uncompressed P-256 point."
+						"description": "'Invalid device key.' or 'Decision key must differ from signing key.' for invalid or equivalent keys. Conflicting records for one device ID are rejected."
 					}
 				],
 				"errorStatus": "declared"
