@@ -80,6 +80,16 @@
 			"unit": "remote.model.remote-types",
 			"via": "import",
 			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-open-asks",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-read-shown-items",
+			"via": "import",
+			"origin": "derived"
 		}
 	],
 	"runtime": {

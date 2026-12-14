@@ -58,7 +58,13 @@
 		],
 		"initialization": []
 	},
-	"dependencies": [],
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
 	"runtime": {
 		"kind": "module",
 		"entry": "packages/hub/src/services/networking-security/mergeLinkedOpenAsks.ts",
