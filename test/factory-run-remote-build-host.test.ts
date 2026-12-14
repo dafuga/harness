@@ -11,12 +11,14 @@ import {
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
 	assertNoSecretFilesInDir,
+	assertSafeRemoteBuildRepoDir,
 	assertSafeRemoteBuildRunFolder,
 	buildSafeRemoteBuildCleanupCmd,
 	buildSafeRemoteBuildRsyncArgv
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHostSafety';
 import { withTempDir } from './support/temporary';
 
+const EXPECTED_COMMIT = 'a'.repeat(40);
 const OK_PROBE_STDOUT = [
 	'AGY_SIGNED_IN=1',
 	'LOAD=4.80 5.10 5.25',
@@ -25,7 +27,8 @@ const OK_PROBE_STDOUT = [
 	'BUN=1.2.18',
 	'SLOT_EXISTS=1',
 	'SLOT_ENTRIES=0',
-	'REPO_HEAD=c5dbdf5'
+	`REPO_HEAD=${EXPECTED_COMMIT}`,
+	'REPO_CLEAN=1'
 ].join('\n');
 
 describe('remote --build-host and --probe', () => {
@@ -119,7 +122,8 @@ describe('remote --build-host and --probe', () => {
 			slotFolder: '$HOME/.cache/harness-remote-builds',
 			slotFolderExists: true,
 			slotFolderEntries: 0,
-			repoHead: 'c5dbdf5'
+			repoHead: EXPECTED_COMMIT,
+			repoClean: true
 		});
 		expect(JSON.stringify(res)).not.toContain('secret@example.com');
 	});
@@ -137,6 +141,7 @@ describe('remote --build-host and --probe', () => {
 					factoryName: 'UIBuildFactory',
 					outDir: join(dir, 'builds', 'Vault'),
 					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
 					env: { TRACKER_RUN_ID: '4127' },
 					exec,
 					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 50, fiveHourPercent: 80 }),
@@ -210,6 +215,7 @@ describe('remote --build-host and --probe', () => {
 				baseDir: 'rejected/5',
 				model: 'gemini-4-hydrogen:medium',
 				modelReason: 'overflow to MB2',
+				expectedCommit: EXPECTED_COMMIT,
 				inputs: { page: 'Vault' },
 				now: () => fixedNow,
 				env: { TRACKER_RUN_ID: '4127' },
@@ -261,6 +267,7 @@ describe('remote --build-host and --probe', () => {
 					factoryName: 'UIBuildFactory',
 					outDir,
 					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
 					now: () => fixedNow,
 					env: { TRACKER_RUN_ID: '4127' },
 					exec,
@@ -288,6 +295,87 @@ describe('remote --build-host and --probe', () => {
 			expect(report.outputTail).toHaveLength(40);
 			expect(report.outputTail[0]).toBe('remote-err-line-11');
 			expect(report.outputTail[39]).toBe('remote-err-line-50');
+			expect(existsSync(join(outDir, 'resume-114102', 'remote-run.log'))).toBe(true);
+		});
+	});
+
+	test('refuses projects/harness, commit mismatch, dirty remote repo, and releases slots+lease on signal abort', async () => {
+		expect(() => assertSafeRemoteBuildRepoDir('projects/harness')).toThrow(/E_UNSAFE_REMOTE_BUILD_REPO/);
+		expect(assertSafeRemoteBuildRepoDir('.cache/harness-remote-builds/repo')).toBe(
+			'.cache/harness-remote-builds/repo'
+		);
+
+		await withTempDir('remote-build-guards-', async (dir) => {
+			const wrongCommitProbe = OK_PROBE_STDOUT.replace(EXPECTED_COMMIT, 'b'.repeat(40));
+			await expect(
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir: join(dir, 'builds', 'ActionButton'),
+					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
+					env: { TRACKER_RUN_ID: '4127' },
+					exec: async () => ({ code: 0, stdout: Buffer.from(wrongCommitProbe), stderr: '' }),
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: join(dir, 'limiter1'), totalMaxConcurrency: 4 },
+					poolStateDir: join(dir, 'pool1')
+				})
+			).rejects.toMatchObject({ code: 'E_COMMIT_MISMATCH' });
+
+			const dirtyProbe = OK_PROBE_STDOUT.replace('REPO_CLEAN=1', 'REPO_CLEAN=0');
+			await expect(
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir: join(dir, 'builds', 'ActionButton'),
+					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
+					env: { TRACKER_RUN_ID: '4127' },
+					exec: async () => ({ code: 0, stdout: Buffer.from(dirtyProbe), stderr: '' }),
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: join(dir, 'limiter2'), totalMaxConcurrency: 4 },
+					poolStateDir: join(dir, 'pool2')
+				})
+			).rejects.toMatchObject({ code: 'E_REMOTE_REPO_DIRTY' });
+
+			// Signal abort releases both Hydrogen limiter slot and MB2 pool slot, and remote script traps signals
+			const limiterDir = join(dir, 'limiter3');
+			const poolDir = join(dir, 'pool3');
+			const ac = new AbortController();
+			let capturedRunScript = '';
+			await expect(
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir: join(dir, 'builds', 'ActionButton'),
+					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
+					signal: ac.signal,
+					env: { TRACKER_RUN_ID: '4127' },
+					exec: async (_p, args, opts) => {
+						const joined = args.join(' ');
+						if (joined.includes('AGY_SIGNED_IN=')) {
+							return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
+						}
+						if (joined.includes('build run-factory')) {
+							capturedRunScript = joined;
+							ac.abort(new Error('SIGTERM'));
+							if (opts.signal?.aborted) throw new Error('Command aborted');
+						}
+						return { code: 0, stdout: Buffer.from(''), stderr: '' };
+					},
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: limiterDir, totalMaxConcurrency: 4 },
+					poolStateDir: poolDir
+				})
+			).rejects.toThrow(/aborted/i);
+
+			expect(capturedRunScript).toContain("trap 'terminate_child; exit 143' TERM");
+			expect(capturedRunScript).toContain('kill -TERM -- "-$CHILD_PID"');
+			const limAfter = JSON.parse(readFileSync(join(limiterDir, 'state.json'), 'utf8')) as { slots: unknown[] };
+			const poolAfter = JSON.parse(readFileSync(join(poolDir, 'slots.json'), 'utf8')) as { slots: unknown[] };
+			expect(limAfter.slots).toHaveLength(0);
+			expect(poolAfter.slots).toHaveLength(0);
 		});
 	});
 

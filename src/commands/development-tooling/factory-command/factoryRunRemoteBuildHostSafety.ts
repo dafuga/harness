@@ -2,10 +2,11 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { readLocalTrackerProfile } from './factoryRunUiPartHost';
 import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
-import { checkUiPartTransportRepoDir } from './factoryRunUiPartTransportPlan';
+import { checkUiPartCommandCommit } from './factoryRunUiPartTransportPlan';
 import type { RemoteBuildHostProbeResult } from './factoryRunRemoteBuildHost.types';
 
 export const REMOTE_BUILD_STAGE_ROOT = '.cache/harness-remote-builds';
+export const REMOTE_BUILD_DEFAULT_REPO_DIR = '.cache/harness-remote-builds/repo';
 export const REMOTE_BUILD_LOAD_LIMIT = 15;
 
 const HOST_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/;
@@ -14,6 +15,8 @@ const PRIMARY_ROLES = new Set(['hub', 'primary']);
 const HYDROGEN_MODEL_RE = /^gemini-4-hydrogen(?::(?:low|medium|high|xhigh))?$/;
 const REMOTE_BUILD_FOLDER_RE =
 	/^\.cache\/harness-remote-builds\/build-[a-f0-9]{12}-[a-f0-9]{12}$/;
+const REMOTE_BUILD_REPO_RE =
+	/^\.cache\/harness-remote-builds\/[A-Za-z0-9][\w.-]*(?:\/[A-Za-z0-9][\w.-]*)*$/;
 const SECRET_FILE_RE = /^(?:\.env(?:\..+)?|auth\.json|id_rsa|id_ed25519|.*\.secret|.*\.pem|.*\.key)$/i;
 
 const quoted = uiPartTransportQuoted;
@@ -82,6 +85,32 @@ export function assertSafeRemoteBuildRunFolder(relFolder: string): string {
 	return relFolder;
 }
 
+/** Remote builds and checks must run only in our own clean folder, never ~/projects/harness. */
+export function assertSafeRemoteBuildRepoDir(repoDir: string): string {
+	if (
+		typeof repoDir !== 'string' ||
+		repoDir.startsWith('/') ||
+		repoDir.includes('..') ||
+		repoDir.includes('\0') ||
+		repoDir === 'projects/harness' ||
+		!REMOTE_BUILD_REPO_RE.test(repoDir)
+	) {
+		throw coded(
+			'E_UNSAFE_REMOTE_BUILD_REPO',
+			`Remote build repo dir refused: "${repoDir}" (must be our own folder under ${REMOTE_BUILD_STAGE_ROOT}/, never projects/harness)`
+		);
+	}
+	return repoDir;
+}
+
+export function assertExpectedFullCommit(commit: string): string {
+	try {
+		return checkUiPartCommandCommit(commit);
+	} catch {
+		throw coded('E_INVALID_COMMIT', `Expected full 40/64-char commit hash (got "${commit}")`);
+	}
+}
+
 export function assertNoSecretFilesInDir(dir: string): void {
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {
 		if (SECRET_FILE_RE.test(entry.name) || entry.name === '.ssh') {
@@ -142,9 +171,9 @@ export function buildSafeRemoteBuildCleanupCmd(relFolder: string): string {
 	);
 }
 
-/** Single read-only probe script (no account data printed). */
-export function buildRemoteBuildProbeScript(remoteRepoDir = 'projects/harness'): string {
-	const repo = checkUiPartTransportRepoDir(remoteRepoDir);
+/** Single read-only probe script (no account data printed, full HEAD hash + clean status). */
+export function buildRemoteBuildProbeScript(remoteRepoDir = REMOTE_BUILD_DEFAULT_REPO_DIR): string {
+	const repo = assertSafeRemoteBuildRepoDir(remoteRepoDir);
 	const script = [
 		'export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"',
 		'agy_ok=0',
@@ -156,8 +185,9 @@ export function buildRemoteBuildProbeScript(remoteRepoDir = 'projects/harness'):
 		`slot_dir="$HOME/${REMOTE_BUILD_STAGE_ROOT}"`,
 		'slot_exists=0; slot_entries=0',
 		'if [ -d "$slot_dir" ]; then slot_exists=1; slot_entries=$(ls -1A "$slot_dir" 2>/dev/null | wc -l | tr -d " "); fi',
-		`repo_head=$(git -C "$HOME/${repo}" rev-parse --short HEAD 2>/dev/null || echo missing)`,
-		'printf "AGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\n" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head"'
+		`repo_head=$(git -C "$HOME/${repo}" rev-parse HEAD 2>/dev/null || echo missing)`,
+		`repo_clean=0; if [ "$repo_head" != "missing" ] && [ -z "$(git -C "$HOME/${repo}" --no-optional-locks status --porcelain 2>/dev/null)" ]; then repo_clean=1; fi`,
+		'printf "AGY_SIGNED_IN=%s\\nLOAD=%s\\nCORES=%s\\nFREE_DISK_GB=%s\\nBUN=%s\\nSLOT_EXISTS=%s\\nSLOT_ENTRIES=%s\\nREPO_HEAD=%s\\nREPO_CLEAN=%s\\n" "$agy_ok" "$load_raw" "$cores" "$free_gb" "$bun_ver" "$slot_exists" "$slot_entries" "$repo_head" "$repo_clean"'
 	].join('; ');
 	return `/bin/bash -c ${quoted(script)}`;
 }
@@ -180,8 +210,10 @@ export function parseRemoteBuildProbeOutput(
 	const freeDiskGb = Number(kv.get('FREE_DISK_GB') ?? '0') || 0;
 	const agySignedIn = kv.get('AGY_SIGNED_IN') === '1';
 	const loadBelow15 = Number.isFinite(load1) && load1 < REMOTE_BUILD_LOAD_LIMIT;
+	const repoHead = kv.get('REPO_HEAD') ?? 'missing';
+	const repoClean = kv.get('REPO_CLEAN') === '1';
 	return {
-		ok: agySignedIn && loadBelow15 && (kv.get('BUN') ?? 'missing') !== 'missing',
+		ok: agySignedIn && loadBelow15 && (kv.get('BUN') ?? 'missing') !== 'missing' && repoHead !== 'missing',
 		host,
 		agySignedIn,
 		load1,
@@ -194,6 +226,7 @@ export function parseRemoteBuildProbeOutput(
 		slotFolder: `$HOME/${REMOTE_BUILD_STAGE_ROOT}`,
 		slotFolderExists: kv.get('SLOT_EXISTS') === '1',
 		slotFolderEntries: Number(kv.get('SLOT_ENTRIES') ?? '0') || 0,
-		repoHead: kv.get('REPO_HEAD') ?? 'missing'
+		repoHead,
+		repoClean
 	};
 }

@@ -17,12 +17,18 @@ export interface RemoteBuildHostProbeResult {
 	slotFolderExists: boolean;
 	slotFolderEntries: number;
 	repoHead: string;
+	repoClean: boolean;
 }
 
 export type RemoteBuildHostExec = (
 	program: string,
 	args: string[],
-	options: { cwd: string; env: Record<string, string | undefined>; timeoutMs: number }
+	options: {
+		cwd: string;
+		env: Record<string, string | undefined>;
+		timeoutMs: number;
+		signal?: AbortSignal;
+	}
 ) => Promise<HostWorkResult>;
 
 export interface RemoteBuildHostProbeOptions {
@@ -50,10 +56,12 @@ export interface RemoteBuildHostRunOptions {
 	budgetUsd?: number;
 	inputs?: Record<string, unknown>;
 	remoteRepoDir?: string;
+	expectedCommit?: string;
 	cwd?: string;
 	now?: () => Date;
 	env?: Record<string, string | undefined>;
 	exec?: RemoteBuildHostExec;
+	signal?: AbortSignal;
 	quotaCheck?: () => Promise<GeminiQuotaCheckResult>;
 	limiterOverrides?: Partial<MuseLimiterConfig>;
 	poolStateDir?: string;
