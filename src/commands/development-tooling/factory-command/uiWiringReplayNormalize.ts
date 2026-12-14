@@ -675,7 +675,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 							shows: 'Calm loading status ("Loading Chief of Staff…") with composer disabled until ready; never wipes existing messages on refresh',
 							fixtureProps: {
 								...pop.fixtureProps,
-								[cosComp]: { ...pop.fixtureProps[cosComp], computers: [], messages: [] }
+								[cosComp]: {
+									...pop.fixtureProps[cosComp],
+									computers: [],
+									messages: [],
+									draft: '',
+									session: { actor: null, configured: false, clientId: null, emailProof: null }
+								}
 							}
 						};
 					} else {
