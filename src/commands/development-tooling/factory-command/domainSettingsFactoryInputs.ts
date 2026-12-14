@@ -135,9 +135,6 @@ export const settingsDomainFactoryInput: DomainFactoryInput = {
 import { isDeepStrictEqual } from 'node:util';
 const authRequests = new Map([
 	['OpenAgentChat','POST /api/hub-home/chat'],
-	['SetScope', 'POST /api/hub-personal'],
-	['ReadProject', 'GET /api/projects/:projectId'],
-	['ListProjects', 'GET /api/projects'],
 	['SubmitFeedback', 'POST /api/feedback'],
 	['SendChiefMessage', 'POST /api/hub-home/chat'],
 	['ReadSession', 'GET /api/auth/status'],

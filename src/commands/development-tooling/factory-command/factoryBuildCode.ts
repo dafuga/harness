@@ -81,6 +81,11 @@ export function hostAccess(code: string): string | undefined {
 /** Refuse a missing input with the part's first declared error. */
 function inputCheck(part: FactoryPlannedPart): string[] {
 	const code = JSON.stringify(part.contract.errors[0] ?? 'BAD_INPUT');
+	if (part.contract.inputs.length === 0) {
+		return [
+			`\tif (Object.keys(input).length > 0) throw Object.assign(new Error('unexpected input'), { code: ${code} });`
+		];
+	}
 	return [
 		`\tfor (const name of ${JSON.stringify(part.contract.inputs)}) {`,
 		`\t\tif (input[name] === undefined) throw Object.assign(new Error(\`missing input \${name}\`), { code: ${code} });`,
@@ -134,10 +139,11 @@ export function mockStepCode(part: FactoryPlannedPart): string {
 /** Samples the --mock fake model writes: no inputs for failure rows, placeholders for the rest. */
 export function mockStepSamples(part: FactoryPlannedPart): Record<string, Record<string, unknown>> {
 	const placeholders = Object.fromEntries(part.contract.inputs.map((n) => [n, `${n}-sample`]));
+	const failureSample = part.contract.inputs.length === 0 ? { __unexpected: true } : {};
 	return Object.fromEntries(
 		part.judgeRows.map((row) => [
 			row.id,
-			row.lane === 'failure' || row.scenario === 'failure' ? {} : placeholders
+			row.lane === 'failure' || row.scenario === 'failure' ? failureSample : placeholders
 		])
 	);
 }

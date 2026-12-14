@@ -213,5 +213,6 @@ export function contractIssue(part: FactoryPlannedPart, fn: StepFn) {
 	if (domainReadNames.includes(part.name) && part.contract.outputs.includes('nextCursor'))
 		return firstPageIssue(part.name,part.contract.outputs[0],fn);
 	if (part.stepId === 'submit-answer') return answerContractIssue(fn);
+	if (!part.contract.outputs.includes('request')) return undefined;
 	return authOperationIssue(part.name, fn);
 }
