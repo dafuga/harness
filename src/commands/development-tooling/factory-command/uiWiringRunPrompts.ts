@@ -158,6 +158,46 @@ function sourceExample(plan: z.infer<typeof wiring>, root?: string, reusedPaths?
 		.join('\n');
 }
 
+function stateFixtureAndDateRules(plan: z.infer<typeof wiring>): string {
+	const parts: string[] = [];
+	const nullableProps = new Set<string>();
+	let hasDateField = false;
+	const scanDates = (v: unknown) => {
+		if (!v || typeof v !== 'object') return;
+		if (Array.isArray(v)) {
+			for (const item of v) scanDates(item);
+			return;
+		}
+		for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+			if (/(?:At|Date|Time)$/.test(k) && typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(val)) {
+				hasDateField = true;
+			}
+			scanDates(val);
+		}
+	};
+	for (const st of plan.states ?? []) {
+		if ('notApplicable' in st || !st.fixtureProps) continue;
+		for (const [compPath, propsObj] of Object.entries(st.fixtureProps)) {
+			scanDates(propsObj);
+			if (!compPath.includes('/pages/') || !propsObj || typeof propsObj !== 'object') continue;
+			for (const [prop, val] of Object.entries(propsObj as Record<string, unknown>)) {
+				if (val === null) nullableProps.add(prop);
+			}
+		}
+	}
+	if (nullableProps.size) {
+		parts.push(
+			`Nullable page props (must accept | null in $props() type and default to null so empty/missing states mount cleanly): ${[...nullableProps].sort().join(', ')}.`
+		);
+	}
+	if (hasDateField || plan.bindings.some((b) => /(?:At|Date)$/.test(b.prop))) {
+		parts.push(
+			`Date formatting (required for every *At field): import { timeLabel } from '$reports/helpers/strings/formatTime'; and render {timeLabel(value)} (never raw {x.createdAt}, never .slice(0, 10), never .toISOString()).`
+		);
+	}
+	return parts.join(' ');
+}
+
 export function buildInstructions(
 	plan: z.infer<typeof wiring>,
 	draft: boolean,
@@ -200,6 +240,7 @@ export function buildInstructions(
 	return [
 		`${runtimeRule} Route props are not listed in the destructuring. Every identifier referenced in the template (including props passed to child components) must be declared in $props() or an enclosing {#each}. Never draw an empty pill, badge, chip, or optional field element when its value is empty—guard optional elements with {#if value} so nothing is rendered when absent. On a failed/error load show one clear error notice (with Retry if a retry action is planned) and no blank data card; on loading or empty states show a clear status notice and no blank data card (never render a data <article> card when its record is null/missing or its title and fields are empty). When a page composes <PageHeading>, it renders the page's single <h1>—never render a second raw <h1> in the page template. When a page composes a catalog component for a collection, pass the planned rows prop to that component and do NOT draw the list or cards a second time on the page (passing the prop satisfies the field binding). Wrapper components such as CardFrame may destructure children and render {@render children?.()} once to wrap page content; never render an empty CardFrame above content. Never add elements that the approved design lacks. Wire each action with a literal data-action="propName" and either exactly one direct event such as onclick={propName} or, inside an {#each ... as row} loop, the safe row action form onclick={() => propName(row)} or onclick={() => propName(row.id)}; no other inline callbacks, arrows, calls or hand-written handlers, and no other control without a planned binding. For scalar props only: Display each field directly as {propName} on an element with a literal data-field="propName". For array props put data-field="propName" on the list element and loop with {#each propName as row}; for object props put data-field="propName" on the container and display its fields (never render an array or object prop directly as {propName}). Shell components also destructure children and pathname, render the nested content exactly once as {@render children?.()} inside <main class="content">, set aria-current on each planned route anchor from pathname (with /home also current for / only), and drive scope toggle aria-pressed from activeScopeWorkPersonal on div.scope (aria-pressed={activeScopeWorkPersonal !== 'personal'} on #scope-work and aria-pressed={activeScopeWorkPersonal === 'personal'} on #scope-personal, never static aria-pressed="true"/"false"). Leave every sidebar link inactive on /needs-you. No other render, snippet or callback is allowed. No spreads, bind:, use:, {@html}, {#snippet}, {#const} or svelte: elements, windows or components. Keep the planned element, selector and label text; the example shows only the wiring shape. Style shell navigation route anchors with text-decoration:none, including :visited and :hover states, and keep a visible :focus-visible outline; shell navigation labels are never underlined. Color tokens: for Option B gold action buttons, use ONLY background: var(--hx-color-primary-gold); color: var(--hx-color-primary-gold-ink); border-color: var(--hx-color-primary-gold-line); (hover: var(--hx-color-primary-gold-hover)). Never use var(--hx-color-primary) as a button background with dark text (in light theme --hx-color-primary is dark brown #755200 for white var(--hx-color-primary-contrast) text), never pair a --hx-color-* fill with a text token from another family, and never write a literal hex fallback inside var(--hx-color-*, #...) that differs from the light-theme token value.`,
 		shellSpecificInstructions(plan),
+		stateFixtureAndDateRules(plan),
 		designSection,
 		perFileOwnershipSection(plan, reusedPaths),
 		shapesSection,

@@ -12,7 +12,8 @@ import {
 } from './uiWiringComposition';
 import { gallerySourceIssues } from './uiWiringGallery';
 import { draftBindings, isSafePlainRoute } from './uiWiringDraft';
-import { uiInstance } from './factoryUiProps';
+import { uiInstance, uiProps } from './factoryUiProps';
+import { matchesFieldType } from './factoryRunUiFixtureMount';
 import type { wiring } from './uiWiringPlan';
 import { nonScalarFieldKinds } from './uiWiringPropShapes';
 import {
@@ -201,16 +202,39 @@ function safeChildrenCall(render: Record<string, unknown>) {
 		? call
 		: undefined;
 }
+const FORMAT_TIME_SPEC_RE = /^['"](?:\$reports\/helpers\/strings\/formatTime|(?:\.\.\/)+helpers\/strings\/formatTime)(?:\.ts)?['"]$/;
+const FORMAT_TIME_NAMES = new Set(['formatTime', 'timeLabel', 'displayTime']);
+
+function matchFormatTimeImport(s: ts.ImportDeclaration): string[] | undefined {
+	const spec = s.moduleSpecifier.getText();
+	if (!FORMAT_TIME_SPEC_RE.test(spec)) return undefined;
+	const named = s.importClause?.namedBindings;
+	if (!named || !ts.isNamedImports(named) || !named.elements.length) return undefined;
+	const out: string[] = [];
+	for (const el of named.elements) {
+		if (el.propertyName) return undefined;
+		if (!FORMAT_TIME_NAMES.has(el.name.text)) return undefined;
+		out.push(el.name.text);
+	}
+	return out;
+}
+
 function declared(source: string, path: string, target: string, allowDefaults = false, shell = false) {
 	const file = uiInstance(source);
 	const allowed = approvedCatalogComponents(target);
 	const imported = new Map<string, string>();
+	const formatHelpers = new Set<string>();
 	const props = new Set<string>();
 	const defaulted = new Set<string>();
 	const localStates = new Set<string>();
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
+			const fmtNames = matchFormatTimeImport(s);
+			if (fmtNames) {
+				for (const fn of fmtNames) formatHelpers.add(fn);
+				continue;
+			}
 			const match = matchCatalogImport(s, path, allowed);
 			if (!match || imported.has(match.name)) {
 				const allowedNames = allowed.map((c) => c.name).join(', ') || 'none';
@@ -239,7 +263,7 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 			if (hasDefault) defaulted.add(key);
 		}
 	}
-	return { props, imported, defaulted, localStates };
+	return { props, imported, defaulted, localStates, formatHelpers };
 }
 function literal(attr: AST.Attribute | undefined) {
 	const val = attr?.value;
@@ -657,6 +681,91 @@ function checkDesignStyling(
 		issues.push(`Unstyled component: template uses none of the approved design classes (${classes.slice(0, 6).join(', ')}); reproduce the approved design HTML structure and classes`);
 	}
 }
+const ISO_PROP_NAME_RE = /^(?:created|updated|due|armed|synced|nextRun|lastRun)At$/;
+
+function checkStateFixturePropTypes(
+	source: string,
+	path: string,
+	plan: z.infer<typeof wiring>,
+	issues: string[]
+) {
+	if (!path.includes('/pages/')) return;
+	let fields: ReturnType<typeof uiProps> | undefined;
+	try {
+		fields = uiProps(source);
+	} catch {
+		fields = undefined;
+	}
+	for (const st of plan.states ?? []) {
+		if ('notApplicable' in st || !st.fixtureProps) continue;
+		const stateProps = st.fixtureProps[path];
+		if (!stateProps || typeof stateProps !== 'object') continue;
+		for (const [propName, value] of Object.entries(stateProps)) {
+			if (fields) {
+				const field = fields.find((f) => f.name === propName);
+				if (field && field.type !== 'unknown' && !matchesFieldType(field.type, value)) {
+					issues.push(
+						`State "${st.name}" fixture prop "${propName}" (${JSON.stringify(value)}) does not match declared type "${field.type}"; widen its $props() type (e.g. ${field.type} | null)`
+					);
+				}
+			} else if (value === null) {
+				const objDefault = new RegExp(`\\b${propName}\\s*=\\s*\\{\\s*\\}`).test(source);
+				if (objDefault) {
+					issues.push(
+						`State "${st.name}" passes ${propName}=null, but $props() defaults ${propName} = {}; type ${propName} as nullable (| null) and default ${propName} = null`
+					);
+				}
+			}
+		}
+	}
+}
+
+function checkTemplateDateFormatting(
+	fragment: AST.Fragment,
+	formatHelpers: ReadonlySet<string>,
+	safeCalls: Set<object>,
+	issues: string[]
+) {
+	walk(fragment, (n) => {
+		if (n.type === 'CallExpression') {
+			const callee = n.callee as Record<string, unknown> | undefined;
+			if (callee?.type === 'Identifier' && typeof callee.name === 'string' && formatHelpers.has(callee.name)) {
+				safeCalls.add(n);
+				return;
+			}
+			if (callee?.type === 'MemberExpression' && callee.computed !== true) {
+				const prop = (callee.property as Record<string, unknown> | undefined)?.name;
+				const args = Array.isArray(n.arguments) ? (n.arguments as Array<Record<string, unknown>>) : [];
+				if (prop === 'toISOString') {
+					issues.push('Do not call .toISOString() in templates; import { timeLabel } from "$reports/helpers/strings/formatTime" and call {timeLabel(value)}');
+				}
+				if (
+					(prop === 'slice' || prop === 'substring') &&
+					args.length >= 2 &&
+					args[0]?.type === 'Literal' &&
+					args[0].value === 0 &&
+					args[1]?.type === 'Literal' &&
+					args[1].value === 10
+				) {
+					issues.push('Do not format dates with .slice(0, 10); import { timeLabel } from "$reports/helpers/strings/formatTime" and call {timeLabel(value)}');
+				}
+			}
+		}
+		if (n.type === 'ExpressionTag') {
+			const expr = n.expression as Record<string, unknown> | undefined;
+			if (expr?.type === 'Identifier' && typeof expr.name === 'string' && ISO_PROP_NAME_RE.test(expr.name)) {
+				issues.push(`Raw ISO date field {${expr.name}} rendered without formatting; import { timeLabel } from "$reports/helpers/strings/formatTime" and render {timeLabel(${expr.name})}`);
+			}
+			if (expr?.type === 'MemberExpression' && expr.computed !== true) {
+				const prop = (expr.property as Record<string, unknown> | undefined)?.name;
+				if (typeof prop === 'string' && ISO_PROP_NAME_RE.test(prop)) {
+					issues.push(`Raw ISO date field {*.${prop}} rendered without formatting; import { timeLabel } from "$reports/helpers/strings/formatTime" and render {timeLabel(...)}`);
+				}
+			}
+		}
+	});
+}
+
 function sourceBindings(
 	source: string,
 	expected: Set<string>,
@@ -672,7 +781,7 @@ function sourceBindings(
 	const wrapper = isWrapperPath(context.path);
 	const doc = parse(source, { modern: true });
 	if (doc.module) throw Error();
-	const { props, imported, defaulted, localStates } = declared(
+	const { props, imported, defaulted, localStates, formatHelpers } = declared(
 		source,
 		context.path,
 		context.plan.target,
@@ -681,10 +790,12 @@ function sourceBindings(
 	);
 	const seen = new Set<string>();
 	const issues: string[] = [];
-	const scopeIds = new Set([...props, ...localStates]);
+	const scopeIds = new Set([...props, ...localStates, ...formatHelpers]);
 	checkTemplateScope(doc.fragment, scopeIds, issues);
 	checkStaticDataLiterals(doc.fragment, issues);
+	checkStateFixturePropTypes(source, context.path, context.plan, issues);
 	const safeCalls = new Set<object>();
+	checkTemplateDateFormatting(doc.fragment, formatHelpers, safeCalls, issues);
 	const safeArrows = new Set<object>();
 	const safeEvents = new Set<object>();
 	const safeAssignments = new Set<object>();

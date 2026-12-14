@@ -43,6 +43,14 @@ export function classifyVisualRepairFailure(error: string): {
 	const findings = extractVisualFindings(error);
 	const partMatch = /\bpart="([^"]+)"/.exec(findings) ?? /\bpart="([^"]+)"/.exec(error);
 	const failingPart = partMatch?.[1];
+	const isPageFixtureMismatch =
+		/Visual fixture prop type mismatch/i.test(error) &&
+		Boolean(
+			(failingPart && /^Hub\w*Page$/i.test(failingPart)) || /\/pages\/[A-Za-z]\w*\.svelte/i.test(error)
+		);
+	if (isPageFixtureMismatch) {
+		return { kind: 'visual-repair', failingPart, findings };
+	}
 	if (NON_CODE_TESTER_FAULT_RE.test(error)) {
 		return { kind: 'transport-retry', failingPart, findings };
 	}

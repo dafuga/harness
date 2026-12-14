@@ -217,4 +217,20 @@ describe('UI visual/eye-review repair loop', () => {
 		expect(res.rounds).toHaveLength(1);
 		expect(res.rounds[0].kind).toBe('transport-retry');
 	});
+
+	test('Visual fixture prop type mismatch on a PAGE is a page fault (visual-repair), while on a child card it stays transport-retry', async () => {
+		const { classifyVisualRepairFailure } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		expect(
+			classifyVisualRepairFailure(
+				'[HubProjectDetailPage state=empty] PART_REVIEW_FAILED: Visual fixture prop type mismatch (state="empty", part="HubProjectDetailPage")'
+			).kind
+		).toBe('visual-repair');
+		expect(
+			classifyVisualRepairFailure(
+				'[PlanCard state=empty] PART_REVIEW_FAILED: Visual fixture prop type mismatch (state="empty", part="PlanCard")'
+			).kind
+		).toBe('transport-retry');
+	});
 });

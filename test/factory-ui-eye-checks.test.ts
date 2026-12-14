@@ -884,3 +884,117 @@ test('TaskDetail 010842 heading alignment: leading glyph/avatar row aligns by ro
 	);
 	expect(withoutGlyphFail.some((i) => /Heading alignment mismatch/i.test(i))).toBe(true);
 });
+
+test('ProjectDetail 010843 regressions: code-part checks state fixtureProps types against page $props, allows formatTime/timeLabel, and rejects .slice(0,10)/toISOString/raw *At', async () => {
+	const { verifyUi } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringSource'
+	);
+	const { buildInstructions } = await import(
+		'../src/commands/development-tooling/factory-command/uiWiringRunPrompts'
+	);
+	const pagePath = 'packages/reports/src/built/pages/HubProjectDetailPage.svelte';
+	const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+	const plan = {
+		version: 1 as const,
+		target: 'HubProjectDetailPage',
+		kind: 'page' as const,
+		model: 'test',
+		inventory: [],
+		bindings: [
+			{
+				kind: 'field' as const,
+				selector: 'dl.hx-detail-list',
+				label: 'Project',
+				component: pagePath,
+				prop: 'project',
+				factory: 'ReadProject',
+				step: 'read-project',
+				port: 'project',
+				route: null,
+				apiRequest: 'GET /api/projects/:projectId',
+				module: 'ReadProject.read-project',
+				moduleSha256: null,
+				definitionSha256: null
+			}
+		],
+		states: [
+			{
+				name: 'populated',
+				when: 'loaded',
+				shows: 'project',
+				fixtureProps: {
+					[pagePath]: {
+						project: {
+							id: 'p1',
+							name: 'Harbor Console',
+							createdAt: '2026-12-13T09:00:00.000Z'
+						}
+					},
+					[headingPath]: { title: 'Harbor Console' }
+				}
+			},
+			{
+				name: 'empty',
+				when: 'missing',
+				shows: 'empty notice',
+				fixtureProps: {
+					[pagePath]: { project: null },
+					[headingPath]: { title: 'Project details' }
+				}
+			}
+		],
+		components: [
+			{ component: pagePath, actions: [], fields: ['project -> ReadProject.read-project'], missingFactories: [] },
+			{ component: headingPath, actions: [], fields: ['title -> ReadProject.read-project'], missingFactories: [] }
+		],
+		issues: []
+	};
+	const reused = new Set([headingPath]);
+
+	// 1. Non-null project type + raw createdAt.slice(0, 10) -> BOTH caught locally in code-part!
+	const badSrc = `<script lang="ts">
+import PageHeading from '../components/PageHeading.svelte';
+let { project = {} }: { project: { id: string; name: string; createdAt: string } } = $props();
+</script>
+<main class="ny" data-part="HubProjectDetailPage">
+	<PageHeading title={project?.name || 'Project details'} />
+	<dl data-field="project"><dd>{project.createdAt.slice(0, 10)}</dd></dl>
+</main>
+<style>.ny{padding:24px}</style>`;
+	const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: badSrc }] }), undefined, undefined, reused);
+	expect(badIssues.some((i) => /empty/i.test(i) && /project/.test(i) && /null/i.test(i))).toBe(true);
+	expect(badIssues.some((i) => /slice\(0,\s*10\)|timeLabel|formatTime/i.test(i))).toBe(true);
+
+	// 2. Raw {project.createdAt} without formatter -> caught locally in code-part!
+	const rawIsoSrc = `<script lang="ts">
+import PageHeading from '../components/PageHeading.svelte';
+let { project = null }: { project?: { id: string; name: string; createdAt: string } | null } = $props();
+</script>
+<main class="ny" data-part="HubProjectDetailPage">
+	<PageHeading title={project?.name || 'Project details'} />
+	{#if project}<dl data-field="project"><dd>{project.createdAt}</dd></dl>{/if}
+</main>
+<style>.ny{padding:24px}</style>`;
+	const rawIsoIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: rawIsoSrc }] }), undefined, undefined, reused);
+	expect(rawIsoIssues.some((i) => /createdAt/.test(i) && /timeLabel|formatTime/i.test(i))).toBe(true);
+
+	// 3. Clean nullable project + timeLabel(project.createdAt) -> PASSES!
+	const cleanSrc = `<script lang="ts">
+import PageHeading from '../components/PageHeading.svelte';
+import { timeLabel } from '$reports/helpers/strings/formatTime';
+let { project = null }: { project?: { id: string; name: string; createdAt: string } | null } = $props();
+</script>
+<main class="ny" data-part="HubProjectDetailPage">
+	<PageHeading title={project?.name || 'Project details'} />
+	{#if project}<dl data-field="project"><dd>{timeLabel(project.createdAt)}</dd></dl>{/if}
+</main>
+<style>.ny{padding:24px}</style>`;
+	const cleanIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: cleanSrc }] }), undefined, undefined, reused);
+	expect(cleanIssues).toEqual([]);
+
+	// 4. First prompt names nullable page props and formatTime/timeLabel import & call
+	const prompt = buildInstructions(plan as never, false);
+	expect(prompt).toContain('$reports/helpers/strings/formatTime');
+	expect(prompt).toContain('timeLabel(');
+	expect(prompt).toMatch(/nullable.*project/i);
+});
