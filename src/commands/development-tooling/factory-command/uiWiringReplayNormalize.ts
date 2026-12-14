@@ -32,6 +32,7 @@ import { appendExtraTargetStates, HUB_PAGE_STATE_FRAME_STATES } from './uiWiring
 import { normalizeHubPageState } from './uiWiringReplayStatesCore';
 import { normalizeExplorerAndDetailState } from './uiWiringReplayStatesExplorer';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
+import { resolveOwner } from './uiWiringRegistry';
 import { missingPreviewAssetIssues } from './uiWiringSlotMap';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 
@@ -189,6 +190,13 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 	const wiringPath = join(runDir, 'ui-wiring.json');
 	const stored = JSON.parse(readFileSync(wiringPath, 'utf8')) as NormalizablePlan;
 	const { plan } = normalizeProposalPlan(stored);
+	for (const row of plan.bindings) {
+		if (row.factory !== 'ui-local' && row.factory !== 'route' && (!row.moduleSha256 || !row.definitionSha256)) {
+			try {
+				Object.assign(row, resolveOwner(root, row));
+			} catch { /* keep unresolved so verify reports it */ }
+		}
+	}
 	const repairedStates = repairMissingPreviewUrls(plan.states, plan.target, root);
 	if (repairedStates.changed) plan.states = repairedStates.value;
 
