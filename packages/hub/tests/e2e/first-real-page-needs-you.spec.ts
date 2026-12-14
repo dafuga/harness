@@ -254,7 +254,7 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 	const confirmBtn = page.locator('button.ask-confirm-btn');
 	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
 	await confirmBtn.click();
-	await expect(page.locator('.ny-error')).toBeVisible({ timeout: 5_000 });
+	await expect(page.locator('.ny-status--error[role="alert"]')).toBeVisible({ timeout: 5_000 });
 	expect(chats).toHaveLength(0);
 	await expect(textarea).toHaveValue('Deploy with custom flag');
 
@@ -373,7 +373,7 @@ for (const c of SENSITIVE_CONFIRM_CASES) {
 		const confirmBtn = page.locator('button.ask-confirm-btn');
 		await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
 		await confirmBtn.click();
-		await expect(page.locator('.ny-error')).toBeVisible({ timeout: 5_000 });
+		await expect(page.locator('.ny-status--error[role="alert"]')).toBeVisible({ timeout: 5_000 });
 		expect(chats).toHaveLength(0);
 		await expect(textarea).toHaveValue(`Typed note for ${c.kind}`);
 
@@ -434,7 +434,7 @@ test('extra confirm (synthetic .click()): same-page synthetic JS .click() is rej
 
 	// Untrusted synthetic DOM .click() -> 0 sends, error visible
 	await confirmBtn.evaluate((el) => (el as HTMLButtonElement).click());
-	await expect(page.locator('.ny-error')).toBeVisible({ timeout: 5_000 });
+	await expect(page.locator('.ny-status--error[role="alert"]')).toBeVisible({ timeout: 5_000 });
 	expect(chats).toHaveLength(0);
 
 	// Fresh real trusted confirm via actual failed-phase retry button -> 1 send with confirmed:true
