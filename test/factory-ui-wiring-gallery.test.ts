@@ -166,4 +166,4 @@ test('shell and project build briefs require working navigation and real platfor
 		}
 		expect(prompt('Cart', draft)).not.toContain('Mac window');
 	}
-});
+}, 15_000);

@@ -139,14 +139,18 @@ test('correction collapses per-sample actions into ReadOpenAsks fields and one S
 		port: NEEDS_SUBMIT_PORT,
 		apiRequest: 'POST ' + NEEDS_ANSWER_PATH
 	});
-	expect(fields.map((b) => b.prop).sort()).toEqual(['ask', 'confirm', 'options', 'question', 'title']);
-	for (const field of fields)
+	expect(fields.map((b) => b.prop).sort()).toEqual(['ask', 'confirm', 'options', 'question', 'sampleMode', 'title']);
+	for (const field of fields.filter((f) => f.prop !== 'sampleMode'))
 		expect(field).toMatchObject({
 			factory: NEEDS_READ_FACTORY,
 			step: NEEDS_READ_STEP,
 			port: NEEDS_READ_PORT,
 			apiRequest: 'GET ' + NEEDS_HOME_PATH
 		});
+	expect(fields.find((f) => f.prop === 'sampleMode')).toMatchObject({
+		factory: 'ui-local',
+		apiRequest: 'local only'
+	});
 	expect(corrected.some((b) => b.kind === 'route' && b.route === '/needs-you')).toBe(true);
 	expect(needsCommandIssues('HubNeedsYouAnswerPage', corrected)).toEqual([]);
 	// Deterministic: shuffled input and repeated calls give identical output.

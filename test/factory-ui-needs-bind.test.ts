@@ -158,8 +158,8 @@ test('planUi corrects per-sample actions to verified ReadOpenAsks and SubmitAnsw
 		});
 		expect(actions[0].moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		const fields = plan.bindings.filter((b) => b.kind === 'field');
-		expect(fields.map((b) => b.prop).sort()).toEqual(['ask', 'confirm', 'options', 'question', 'title']);
-		for (const field of fields) {
+		expect(fields.map((b) => b.prop).sort()).toEqual(['ask', 'confirm', 'options', 'question', 'sampleMode', 'title']);
+		for (const field of fields.filter((f) => f.prop !== 'sampleMode')) {
 			expect(field).toMatchObject({
 				factory: NEEDS_READ_FACTORY,
 				step: NEEDS_READ_STEP,
@@ -168,6 +168,10 @@ test('planUi corrects per-sample actions to verified ReadOpenAsks and SubmitAnsw
 			});
 			expect(field.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		}
+		expect(fields.find((f) => f.prop === 'sampleMode')).toMatchObject({
+			factory: 'ui-local',
+			moduleSha256: null
+		});
 		expect(plan.issues.join('\n')).toMatch(/exactly one submit action[\s\S]*per-sample/);
 		expect(plan.issues.some((i) => i.includes('Unmapped'))).toBe(false);
 		expect(plan.issues.some((i) => i.includes('Unverified'))).toBe(false);
@@ -185,10 +189,14 @@ test('planUi on the real root verifies ReadOpenAsks and SubmitAnswer for NeedsYo
 	});
 	expect(cleanAnswer.issues).toEqual([]);
 	for (const comp of cleanAnswer.components ?? []) expect(comp.missingFactories).toEqual([]);
-	for (const row of cleanAnswer.bindings.filter((b) => b.kind !== 'route')) {
+	for (const row of cleanAnswer.bindings.filter((b) => b.kind !== 'route' && b.factory !== 'ui-local')) {
 		expect(row.moduleSha256).toMatch(/^[a-f0-9]{64}$/);
 		expect(row.definitionSha256).toMatch(/^[a-f0-9]{64}$/);
 	}
+	expect(cleanAnswer.bindings.find((b) => b.prop === 'sampleMode')).toMatchObject({
+		factory: 'ui-local',
+		moduleSha256: null
+	});
 
 	const list = needsListBindings();
 	const cleanList = planUi(repoRoot, 'HubNeedsYouListPage', needsInventory(list), {

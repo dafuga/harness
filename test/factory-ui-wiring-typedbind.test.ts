@@ -244,8 +244,11 @@ test('HubPagesShell proposal and plan bind existing props, typed fields, scope a
 	});
 	const plan = planUi(root, 'HubPagesShell', shellDom, proposed);
 	expect(plan.issues).toEqual([]);
-	expect(plan.bindings).toHaveLength(17);
+	expect(plan.bindings).toHaveLength(20);
 	const bySelector = Object.fromEntries(plan.bindings.map((b) => [b.selector, b]));
+	expect(bySelector['[data-sample-banner="true"]']).toMatchObject({ prop: 'sampleMode', factory: 'ui-local' });
+	expect(bySelector['[data-shell-notice="true"]']).toMatchObject({ prop: 'sampleNotice', factory: 'ui-local' });
+	expect(bySelector['button[data-action="onDismissNotice"]']).toMatchObject({ prop: 'onDismissNotice', factory: 'ui-local' });
 	const shell = 'packages/reports/src/built/components/HubPagesShell.svelte';
 	expect(bySelector['#account-btn .avatar']).toMatchObject({
 		component: shell,
