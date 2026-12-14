@@ -110,7 +110,9 @@ describe('phone replica reads and writes', () => {
 			option: 2
 		});
 	});
+});
 
+describe('written answers', () => {
 	it('says a written answer was confirmed only when its confirm step was done', async () => {
 		const reviewed = { itemId: 'abc123', revision: 'rev-1' };
 		expect(writtenAnswer(detail(), reviewed, 'Friday')).not.toHaveProperty('confirmed');
