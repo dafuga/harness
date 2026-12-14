@@ -1,0 +1,200 @@
+import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { linkedComputersFixture } from './linked-computers-fixture';
+
+// Acceptance browser test for the first real-data preview pages (NeedsYouList + NeedsYouAnswer)
+// over a FAKE encrypted device connection (LinkedReadsService -> homeOpenAsks + homeChat).
+// Uses 100% invented questions and names; zero sample rows, zero cloud fallback, zero left-out mentions.
+
+const VIEWPORTS = [
+	{ name: 'desktop', width: 1440, height: 900 },
+	{ name: 'tablet', width: 768, height: 1024 },
+	{ name: 'phone', width: 390, height: 844 }
+] as const;
+
+const SAMPLE_LEAK_STRINGS = [
+	'Review launch checklist',
+	'Approve the release plan',
+	'Approve vault access for release build',
+	'Sample data'
+];
+
+const LEFT_OUT_RE = /\bleft[- ]?out\b|\bomitted\b|\bpersonal item/i;
+
+const INVENTED_ASKS = [
+	{
+		itemId: 'syn-ask-1',
+		agentId: 'syn-agent-1',
+		title: 'Approve synthetic cache window',
+		question: 'Which synthetic cache window should the test runner use?',
+		owner: 'Sample Builder',
+		updatedAt: '2026-12-14T10:00:00.000Z',
+		options: [
+			{ label: 'Keep 15 minutes', effect: 'Faster refresh in local tests' },
+			{ label: 'Use 60 minutes', effect: 'Fewer reads during long runs' }
+		]
+	},
+	{
+		itemId: 'syn-ask-2',
+		agentId: 'syn-agent-2',
+		title: 'Confirm synthetic retry limit',
+		question: 'How many synthetic retries should run before pausing?',
+		owner: 'Sample Planner',
+		updatedAt: '2026-12-14T10:05:00.000Z',
+		options: [
+			{ label: 'Stop after 2', effect: 'Shorter cycle' },
+			{ label: 'Stop after 3', effect: 'One extra repair round' }
+		]
+	}
+];
+
+function livePath(route: string): string {
+	const base = (process.env.FIRST_REAL_PAGE_BASE_URL ?? '').replace(/\/$/, '');
+	return `${base}${route}?data=live`;
+}
+
+async function stubSignedInAuth(page: Page, cloudCalls: string[]) {
+	await page.route('**/api/auth/status', (route) =>
+		route.fulfill({
+			status: 200,
+			json: {
+				configured: true,
+				signedIn: true,
+				actor: { id: 'syn-actor', name: 'Alex Tester', email: 'alex@example.invalid' }
+			}
+		})
+	);
+	await page.route('**/api/hub-home/**', (route) => {
+		cloudCalls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+		return route.fulfill({ status: 403, json: { error: 'Cloud hub-home APIs must not be called in live mode' } });
+	});
+}
+
+async function assertCleanLiveSurface(page: Page, pageErrors: string[], cloudCalls: string[]) {
+	expect(pageErrors).toEqual([]);
+	expect(cloudCalls).toEqual([]);
+	expect(await page.locator('[data-sample-banner="true"]').count()).toBe(0);
+	const bodyText = await page.locator('body').innerText();
+	for (const leak of SAMPLE_LEAK_STRINGS) {
+		expect(bodyText, `Sample string "${leak}" leaked in live mode`).not.toContain(leak);
+	}
+	expect(bodyText, 'Website must show nothing about left-out/omitted items').not.toMatch(LEFT_OUT_RE);
+	const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2);
+	expect(overflow, 'Horizontal overflow detected').toBe(false);
+}
+
+test.setTimeout(90_000);
+
+for (const vp of VIEWPORTS) {
+	test(`NeedsYouList + NeedsYouAnswer live acceptance at ${vp.name} (${vp.width}x${vp.height})`, async ({ page }) => {
+		await page.setViewportSize({ width: vp.width, height: vp.height });
+		const pageErrors: string[] = [];
+		const cloudCalls: string[] = [];
+		const chats: Array<Record<string, unknown>> = [];
+		page.on('pageerror', (e) => pageErrors.push(e.message));
+		await stubSignedInAuth(page, cloudCalls);
+
+		let currentAsks = [...INVENTED_ASKS];
+		let nextReply: 'sent' | 'refused' = 'sent';
+		let dropActiveSocket: (() => void) | undefined;
+		let connectionDropped = false;
+
+		await linkedComputersFixture(
+			page,
+			undefined,
+			chats,
+			(input: { id: string }) => ({ id: input.id, status: nextReply }),
+			{
+				reads: {
+					homeOpenAsks: () => {
+						if (connectionDropped) throw new Error('connection-lost');
+						return {
+							asks: currentAsks,
+							total: currentAsks.length,
+							unreadable: 0,
+							readAt: '2026-12-14T10:10:00.000Z'
+						};
+					}
+				},
+				onSocket: (drop) => {
+					dropActiveSocket = drop;
+				}
+			}
+		);
+
+		// 1. List loads with invented questions (no sample rows, nothing about left-out items)
+		await page.goto(livePath('/preview/needs-you'), { waitUntil: 'domcontentloaded' });
+		await expect(page.getByText('Approve synthetic cache window')).toBeVisible({ timeout: 20_000 });
+		await expect(page.getByText('Confirm synthetic retry limit')).toBeVisible();
+		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+
+		// 2. Answer with one tap (option) + verify Undo / choice change before final submit
+		await page.getByText('Approve synthetic cache window').click();
+		await expect(page.getByText('Which synthetic cache window should the test runner use?')).toBeVisible({ timeout: 15_000 });
+		await page.getByRole('radio', { name: /Keep 15 minutes/i }).click();
+		await page.getByRole('button', { name: /Submit/i }).click();
+
+		// If an Undo window is shown, verify Undo cancels the send; otherwise verify the single sent answer
+		const undoBtn = page.getByRole('button', { name: /^Undo$/i });
+		if (await undoBtn.isVisible({ timeout: 500 }).catch(() => false)) {
+			await undoBtn.click();
+			await page.waitForTimeout(300);
+			expect(chats).toHaveLength(0);
+			await page.getByRole('radio', { name: /Keep 15 minutes/i }).click();
+			await page.getByRole('button', { name: /Submit/i }).click();
+		}
+		await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
+		expect(chats[0]).toMatchObject({ itemId: 'syn-ask-1', kind: 'answer' });
+		await expect(page.locator('body')).toContainText(/Answer sent|Sent\./i);
+		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+
+		// 3. Own reply ("Other / reply")
+		await page.goto(livePath('/preview/needs-you/syn-ask-2'), { waitUntil: 'domcontentloaded' });
+		await expect(page.getByText('How many synthetic retries should run before pausing?')).toBeVisible({ timeout: 15_000 });
+		await page.getByRole('button', { name: /Other/i }).click();
+		await page.locator('textarea').fill('Use 4 synthetic retries');
+		await page.getByRole('button', { name: /Submit/i }).click();
+		await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(2);
+		expect(chats[1]).toMatchObject({ itemId: 'syn-ask-2', kind: 'answer', text: 'Use 4 synthetic retries' });
+		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+
+		// 4. Question already answered elsewhere (refused by fake Mac -> never shown as sent)
+		nextReply = 'refused';
+		await page.goto(livePath('/preview/needs-you/syn-ask-2'), { waitUntil: 'domcontentloaded' });
+		await expect(page.getByText('How many synthetic retries should run before pausing?')).toBeVisible({ timeout: 15_000 });
+		await page.getByRole('radio', { name: /Stop after 2/i }).click();
+		await page.getByRole('button', { name: /Submit/i }).click();
+		await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(3);
+		await expect(page.locator('body')).not.toContainText(/Answer sent/i);
+		await expect(page.locator('body')).toContainText(/Not delivered|already answered|no longer open/i);
+		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+
+		// 5. Connection drops in the middle -> honest error/stale notice, zero sample rows
+		connectionDropped = true;
+		dropActiveSocket?.();
+		await page.goto(livePath('/preview/needs-you'), { waitUntil: 'domcontentloaded' });
+		await expect(page.locator('body')).toContainText(/No linked Mac answered|Try again|Not connected/i, { timeout: 15_000 });
+		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+
+		// 6. Empty list (fake Mac returns 0 open asks -> honest empty state, zero sample rows)
+		connectionDropped = false;
+		currentAsks = [];
+		await page.goto(livePath('/preview/needs-you'), { waitUntil: 'domcontentloaded' });
+		await expect(page.locator('body')).toContainText(/Nothing needs you|No open questions|All caught up/i, { timeout: 15_000 });
+		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+	});
+}
+
+test('connection missing (no linked Mac) shows honest link prompt with zero sample rows', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const pageErrors: string[] = [];
+	const cloudCalls: string[] = [];
+	page.on('pageerror', (e) => pageErrors.push(e.message));
+	await stubSignedInAuth(page, cloudCalls);
+	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
+		route.fulfill({ status: 200, json: { computers: [] } })
+	);
+
+	await page.goto(livePath('/preview/needs-you'), { waitUntil: 'domcontentloaded' });
+	await expect(page.locator('body')).toContainText(/Link your Mac|Not connected here yet/i, { timeout: 15_000 });
+	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+});
