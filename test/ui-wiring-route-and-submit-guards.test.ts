@@ -14,6 +14,7 @@ import {
 import { collectionSpecFor } from '../src/commands/development-tooling/factory-command/uiWiringCollectionSpecs';
 import { headerDuplicateFieldIssues } from '../src/commands/development-tooling/factory-command/uiWiringHeaderDuplicates';
 import { needsAnswerCanonicalReach } from '../src/commands/development-tooling/factory-command/uiWiringNeedsStates';
+import { stateReach } from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 
 describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
 	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
@@ -303,5 +304,7 @@ describe('route query preservation, real route pattern check, and write-on-selec
 			expectedActionCalls: 1,
 			expectedPayloadKeys: ['itemId', 'option']
 		});
+		expect(stateReach.safeParse({}).success).toBe(false);
+		expect(stateReach.safeParse(needsAnswerCanonicalReach('sent')).success).toBe(true);
 	});
 });

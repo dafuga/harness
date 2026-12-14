@@ -18,6 +18,7 @@ import {
 	hubComponentPath,
 	isHubComponentTarget,
 	proposal,
+	stateReach,
 	rebindHubComponentStates,
 	uiStates
 } from './uiWiringPlan';
@@ -102,7 +103,8 @@ function normalizeState(raw: unknown, root: string, target: string) {
 		shows = clip(s.shows);
 	if (when && shows) {
 		const canonicalReach = isNeedsAnswerTarget(target) ? needsAnswerCanonicalReach(name) : undefined;
-		const reach = canonicalReach ?? record.safeParse(s.reach).data;
+		const parsedReach = stateReach.safeParse(s.reach);
+		const reach = canonicalReach ?? (parsedReach.success ? parsedReach.data : undefined);
 		const props = record.safeParse(s.fixtureProps).data;
 		if (!props) return { name, when, shows, ...(reach ? { reach } : {}) };
 		const fixtureProps = Object.fromEntries(

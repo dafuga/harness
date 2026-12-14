@@ -39,7 +39,7 @@ const binding = z.object({
 	kind: z.enum(['action', 'field', 'route']), selector: label, label, component, prop: identifier,
 	factory: label, step: label, port: label, route: label.optional(), apiRequest: label.optional()
 });
-const stateReach = z.strictObject({
+export const stateReach = z.strictObject({
 	clicks: z
 		.array(
 			z.strictObject({
