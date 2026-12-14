@@ -9,7 +9,8 @@ import { runUiPartRemoteStage } from '../src/commands/development-tooling/factor
 import { verifyUiPartProof } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransport';
 import {
 	UI_SCREENSHOT_HOST,
-	UI_SCREENSHOT_VIEWPORTS
+	UI_SCREENSHOT_VIEWPORTS,
+	verifyUiScreenshotProofs
 } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
 import {
 	captureAndVerifyUiPlanStates,
@@ -369,5 +370,119 @@ test('skips child component not rendered in empty state (null props) while still
 		]);
 		// 2 page states (6 PNGs) + 1 card state (3 PNGs) = 9 PNGs
 		expect(index.entries).toHaveLength(9);
+	});
+});
+
+test('verifyUiScreenshotProofs passes current-source states despite older rounds, and still refuses older codeSha256, missing state, and stale proof', async () => {
+	await withTempDir('ui-proof-replay-', async (outDir) => {
+		const planSha256 = 'a'.repeat(64);
+		const oldCodeSha256 = '1'.repeat(64);
+		const currentCodeSha256 = '2'.repeat(64);
+		const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
+		const buildId = 'build-current';
+		const projectId = 'harness-test';
+		const notBefore = new Date();
+		const saveState = (codeSha256: string, state: string, capturedAt: string) => {
+			const shots = UI_SCREENSHOT_VIEWPORTS.map((vp) => {
+				const bytes = syntheticPng(vp.width, vp.height);
+				return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+			});
+			saveUiPart(outDir, shots, {
+				part: 'HubScheduledPage',
+				target: pagePath,
+				planSha256,
+				codeSha256,
+				state,
+				buildId,
+				projectId,
+				capturedAt,
+				capturedHost: UI_SCREENSHOT_HOST
+			});
+		};
+
+		// Earlier repair round wrote disabled + populated with oldCodeSha256 before notBefore
+		const staleTs = new Date(notBefore.getTime() - 180_000).toISOString();
+		saveState(oldCodeSha256, 'disabled', staleTs);
+		saveState(oldCodeSha256, 'populated', staleTs);
+		// Current source captured empty and populated fresh after notBefore
+		const freshTs = new Date(notBefore.getTime() + 1_000).toISOString();
+		saveState(currentCodeSha256, 'empty', freshTs);
+		saveState(currentCodeSha256, 'populated', freshTs);
+
+		// 1. Current source passes for its own states (no cross-state failure on old disabled)
+		const verified = verifyUiScreenshotProofs({
+			outDir,
+			expected: [
+				{
+					targetId: 'HubScheduledPage',
+					target: pagePath,
+					codeSha256: currentCodeSha256,
+					planSha256,
+					buildId,
+					projectId,
+					states: ['empty', 'populated']
+				}
+			],
+			notBefore
+		});
+		expect(verified).toHaveLength(6);
+
+		// 2. Picture from older source hash ONLY (disabled has only oldCodeSha256) -> MUST REFUSE
+		expect(() =>
+			verifyUiScreenshotProofs({
+				outDir,
+				expected: [
+					{
+						targetId: 'HubScheduledPage',
+						target: pagePath,
+						codeSha256: currentCodeSha256,
+						planSha256,
+						buildId,
+						projectId,
+						states: ['disabled']
+					}
+				],
+				notBefore
+			})
+		).toThrow(/Mismatched screenshot proof for HubScheduledPage disabled desktop/);
+
+		// 3. Missing state -> MUST REFUSE
+		expect(() =>
+			verifyUiScreenshotProofs({
+				outDir,
+				expected: [
+					{
+						targetId: 'HubScheduledPage',
+						target: pagePath,
+						codeSha256: currentCodeSha256,
+						planSha256,
+						buildId,
+						projectId,
+						states: ['empty', 'error']
+					}
+				],
+				notBefore
+			})
+		).toThrow(/Missing screenshot proof for HubScheduledPage error desktop/);
+
+		// 4. Stale proof (captured before notBefore even with matching currentCodeSha256) -> MUST REFUSE
+		saveState(currentCodeSha256, 'offline', staleTs);
+		expect(() =>
+			verifyUiScreenshotProofs({
+				outDir,
+				expected: [
+					{
+						targetId: 'HubScheduledPage',
+						target: pagePath,
+						codeSha256: currentCodeSha256,
+						planSha256,
+						buildId,
+						projectId,
+						states: ['offline']
+					}
+				],
+				notBefore
+			})
+		).toThrow(/Stale screenshot proof for HubScheduledPage offline desktop/);
 	});
 });
