@@ -148,9 +148,9 @@ export function readV13PartContractFromPin(root: string, pageKey: string): {
 	const raw = JSON.parse(readFileSync(pinPath, 'utf8'));
 	const plan = raw.approvedPlan ?? raw;
 	const uw = plan.uiWiring ?? {};
-	const states: ExplorerGalleryState[] = (uw.states ?? [])
+	const states: Array<ExplorerGalleryState & { name: string }> = (uw.states ?? [])
 		.filter((s: any) => s?.name && !s.notApplicable)
-		.map((s: any) => ({ id: String(s.name), title: toPlainWords(String(s.name)) }));
+		.map((s: any) => ({ id: String(s.name), name: String(s.name), title: toPlainWords(String(s.name)) }));
 	const bindings: any[] = uw.bindings ?? [];
 	const inputs = bindings.filter((b) => b.kind === 'field').map((b) => ({ name: b.prop, source: b.factory ?? 'prop' }));
 	const outputs = bindings.filter((b) => b.kind === 'action' || b.kind === 'route').map((b) => ({ name: b.prop, kind: b.kind, target: b.route ?? b.factory ?? null }));
