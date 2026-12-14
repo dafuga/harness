@@ -14,6 +14,7 @@ export interface UiVisualRepairBrief {
 	round: number;
 	triggerStep: UiVisualRepairTriggerStep;
 	failingPart?: string;
+	failingParts?: string[];
 	findings: string;
 	priorFindings?: Array<{ round: number; findings: string }>;
 	previousCode: string;
@@ -80,8 +81,58 @@ function findingFingerprint(findings: string): string {
 	return findings.toLowerCase().replace(/\d+px/g, 'Npx').replace(/\s+/g, ' ').trim().slice(0, 140);
 }
 
+const PAGE_LEVEL_FINDING_RE =
+	/First visible element starts too far|Heading alignment mismatch|Missing <h1>|Duplicate page title|Large empty gap|Excessive top spacing|Outer padding|Missing design section|Required page content/i;
+
+function basenameNoExt(path: string): string {
+	return (path.split('/').pop() ?? path).replace(/\.svelte$/i, '');
+}
+
+/** Map failing element selectors in findings (e.g. <dd.meta-value>) to the built component(s) that own them. */
+export function resolveFailingOwnerParts(
+	findings: string,
+	defaultPart: string | undefined,
+	previousCode: string
+): string[] {
+	if (!previousCode) return defaultPart ? [defaultPart] : [];
+	let files: Array<{ path: string; content: string }> = [];
+	try {
+		const parsed = JSON.parse(previousCode) as { files?: Array<{ path: string; content: string }> };
+		if (Array.isArray(parsed.files)) files = parsed.files;
+	} catch {
+		return defaultPart ? [defaultPart] : [];
+	}
+	const classes = new Set<string>();
+	for (const m of findings.matchAll(/<[a-z][a-z0-9]*((?:\.[A-Za-z0-9_-]+)+)>/gi)) {
+		for (const cls of m[1].split('.').filter(Boolean)) classes.add(cls);
+	}
+	if (!classes.size) return defaultPart ? [defaultPart] : [];
+
+	const childOwners: string[] = [];
+	for (const file of files) {
+		const isPage = file.path.includes('/pages/') || /Page\.svelte$/i.test(file.path);
+		if (isPage) continue;
+		const template = file.content
+			.replace(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/gi, '')
+			.replace(/<style(?:\s[^>]*)?>[\s\S]*?<\/style>/gi, '');
+		const ownsAny = [...classes].some(
+			(cls) =>
+				new RegExp(`\\bclass\\s*=\\s*["'][^"']*\\b${cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(template) ||
+				template.includes(`class:${cls}`)
+		);
+		if (ownsAny) childOwners.push(basenameNoExt(file.path));
+	}
+	if (!childOwners.length) return defaultPart ? [defaultPart] : [];
+	const out = [...new Set(childOwners)];
+	if (defaultPart && PAGE_LEVEL_FINDING_RE.test(findings) && !out.includes(defaultPart)) {
+		out.push(defaultPart);
+	}
+	return out;
+}
+
 export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
-	const targetLabel = brief.failingPart ? `"${brief.failingPart}"` : 'the failing part';
+	const parts = brief.failingParts?.length ? brief.failingParts : brief.failingPart ? [brief.failingPart] : [];
+	const targetLabel = parts.length ? parts.map((p) => `"${p}"`).join(' and ') : 'the failing part';
 	const historyBlock = brief.priorFindings?.length
 		? [
 				'Earlier rounds\' findings that MUST remain fixed (do NOT regress any of these):',
@@ -92,6 +143,7 @@ export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 		`VISUAL / EYE-REVIEW REPAIR ROUND ${brief.round} (triggered by ${brief.triggerStep}).`,
 		`The previous build passed code-part checks but FAILED real browser rendering / eye review on ${targetLabel}.`,
 		`Repair ONLY ${targetLabel} to fix EVERY exact finding below; keep every other file in ui-part-code verbatim.`,
+		'Never use :global(...) !important in a page to patch a child component built in the same run; edit the owning child component directly.',
 		'Do NOT loosen or remove any required binding, route, or design section—fix the actual layout, CSS, sizing, overflow, or state rendering.',
 		`Exact browser / eye-review findings (latest):\n${brief.findings}`,
 		historyBlock,
@@ -173,13 +225,17 @@ export async function runUiVisualRepairLoop(input: {
 
 		const isLastRound = round === MAX_VISUAL_REPAIR_ROUNDS;
 		const effort: 'medium' | 'high' = isLastRound ? 'high' : 'medium';
+		const previousCode = typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '';
+		const ownerParts = resolveFailingOwnerParts(classified.findings, classified.failingPart, previousCode);
+		const failingPart = ownerParts[0] ?? classified.failingPart;
 		const brief: UiVisualRepairBrief = {
 			round,
 			triggerStep: input.triggerStep,
-			failingPart: classified.failingPart,
+			failingPart,
+			...(ownerParts.length ? { failingParts: ownerParts } : {}),
 			findings: classified.findings,
 			...(priorFindings.length ? { priorFindings } : {}),
-			previousCode: typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '',
+			previousCode,
 			effort,
 			...(isLastRound ? { preferFallbackModel: true } : {})
 		};
@@ -200,7 +256,7 @@ export async function runUiVisualRepairLoop(input: {
 			round,
 			triggerStep: input.triggerStep,
 			kind: 'visual-repair',
-			failingPart: classified.failingPart,
+			failingPart,
 			reason: classified.findings.slice(0, 300),
 			effort,
 			outcome: roundFailed ? 'failed' : 'passed'

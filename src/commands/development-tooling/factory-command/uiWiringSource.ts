@@ -25,6 +25,7 @@ import {
 import { checkHollowUiSource } from './uiWiringHollowChecks';
 import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
 import { checkExplorerSource } from './uiWiringExplorerChecks';
+import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './uiBaseStylesheetRules';
 
 const wave = z.strictObject({
 	files: z
@@ -250,8 +251,8 @@ function declared(source: string, path: string, target: string, allowDefaults = 
 			imported.set(match.name, canonicalComponentPath(match.component));
 			continue;
 		}
-		if (shell) {
-			const stateName = parseShellLocalToggleState(s);
+		if (shell || allowPlannedLocalState) {
+			const stateName = parseShellLocalToggleState(s, !shell);
 			if (stateName) {
 				if (localStates.has(stateName) || props.has(stateName))
 					scriptRuleError(file!, s, `duplicate local state "${stateName}"`);
@@ -901,7 +902,8 @@ function sourceBindings(
 		context.path,
 		context.plan.target,
 		Boolean(context.pinnedProps),
-		shell
+		shell,
+		planNeedsLocalUiState(context.plan, context.path)
 	);
 	const seen = new Set<string>();
 	const issues: string[] = [];
@@ -1173,6 +1175,7 @@ export function verifyUi(
 						catalogPinnedProps: pinnedCatalogProps
 					});
 			for (const issue of findings) issues.push(path + ' — ' + issue);
+			issues.push(...checkDlBaseStyleOverride(path, content));
 		} catch (error) {
 			const detail = error instanceof Error && error.message.trim() ? error.message.trim() : '';
 			issues.push(
@@ -1185,6 +1188,7 @@ export function verifyUi(
 			);
 		}
 	}
+	issues.push(...checkGlobalImportantChildOverride(files));
 	for (const path of paths) issues.push('Missing component ' + path);
 	return [...new Set(issues)].slice(0, 100);
 }
