@@ -11,7 +11,7 @@
     {
       "path": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
       "componentName": "HubTaskDetailPage",
-      "content": "HubTaskDetailPage\nagent -> ReadTaskDetail.read-task-detail\ncurrentWork -> ReadTaskDetail.read-task-detail\nlatestNote -> ReadTaskDetail.read-task-detail\nproject -> ReadTaskDetail.read-task-detail\nstartedAt -> ReadTaskDetail.read-task-detail\nstatus -> ReadTaskDetail.read-task-detail\ntaskTitle -> ReadTaskDetail.read-task-detail\ntasks -> route /tasks\nopenChat -> OpenTaskChat.open-task-chat\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubTaskDetailPage\nagent -> ReadTaskDetail.read-task-detail\ncurrentWork -> ReadTaskDetail.read-task-detail\nlatestNote -> ReadTaskDetail.read-task-detail\nproject -> ReadTaskDetail.read-task-detail\nstartedAt -> ReadTaskDetail.read-task-detail\nstatus -> ReadTaskDetail.read-task-detail\ntasks -> route /tasks\nopenChat -> OpenTaskChat.open-task-chat\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "HubTaskDetailPage",
       "sharedDependencies": [
         "PageHeading"
@@ -179,20 +179,6 @@
         "definitionSha256": "520bab880fa66154da38d27acb8d92797d528a5aa05f704473bcf186811b922c"
       },
       {
-        "kind": "field",
-        "selector": "main #ny-title",
-        "label": "Task title",
-        "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-        "prop": "taskTitle",
-        "factory": "ReadTaskDetail",
-        "step": "read-task-detail",
-        "port": "task",
-        "apiRequest": "GET /api/tasks/:id",
-        "module": "output/built-factories/ReadTaskDetail/steps/read-task-detail/read-task-detail.ts",
-        "moduleSha256": "bc7bc777d3f603b88063524c35be226d62b32ae6b549bf7232b9ceeced2fbfec",
-        "definitionSha256": "520bab880fa66154da38d27acb8d92797d528a5aa05f704473bcf186811b922c"
-      },
-      {
         "kind": "action",
         "selector": "button#pg-open-chat",
         "label": "Open chat",
@@ -225,7 +211,6 @@
       {
         "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
         "actions": [
-          "tasks -> route /tasks",
           "openChat -> OpenTaskChat.open-task-chat"
         ],
         "fields": [
@@ -234,8 +219,7 @@
           "latestNote -> ReadTaskDetail.read-task-detail",
           "project -> ReadTaskDetail.read-task-detail",
           "startedAt -> ReadTaskDetail.read-task-detail",
-          "status -> ReadTaskDetail.read-task-detail",
-          "taskTitle -> ReadTaskDetail.read-task-detail"
+          "status -> ReadTaskDetail.read-task-detail"
         ],
         "missingFactories": []
       },
@@ -2375,7 +2359,6 @@
         "shows": "Task not found heading, visible sentence stating the task was not found, link back to /tasks, and no blank data card",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": null,
             "status": null,
             "project": null,
             "agent": null,
@@ -2398,7 +2381,6 @@
         "shows": "PageHeading task title, project eyebrow, status pill, agent, human-formatted started time, current work heading, latest note paragraph, Tasks back link and Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "taskTitle": "Design hub task detail page",
             "status": "In progress",
             "project": "Harness Hub",
             "agent": "Alex Rivera",
