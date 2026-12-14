@@ -3545,7 +3545,7 @@
       {
         "name": "empty",
         "when": "part is null and no captures are available for the requested page part",
-        "shows": "Neutral Part not found heading, breadcrumb and tabs, and a visible sentence stating there is nothing yet and No screenshot yet in the capture area",
+        "shows": "PageHeading title \"Part not found\" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card",
         "fixtureProps": {
           "src/pages/ProjectPageDetail.svelte": {
             "part": null,
@@ -3661,9 +3661,16 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "part.projectName",
             "emptyText": "Project"
+          },
+          {
+            "selector": "nav.ex-crumb span[aria-current=\"page\"]",
+            "kind": "meta",
+            "label": "Current part (span aria-current=\"page\" with part.title, no <a>)",
+            "source": "part.title",
+            "emptyText": "Part"
           }
         ]
       }
