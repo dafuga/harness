@@ -90,6 +90,7 @@ export type RenderedDomSnapshot = {
 	emptyTableCells?: Array<{ header: string; row: number }>;
 	duplicateStatusWords?: Array<{ el: string; text: string }>;
 	statusLabelLeaves?: Array<{ el: string; text: string }>;
+	placeholderTextLeaves?: Array<{ el: string; text: string }>;
 	visibleIconControls?: Array<{ el: string; label: string; width: number; height: number }>;
 };
 

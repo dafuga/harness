@@ -15,7 +15,10 @@ import {
 	auditCroppedImagesIssues,
 	collectCroppedImagesMetrics
 } from './factoryRunUiEyeCroppedImg';
-import { auditRawStatusLabelIssues } from './factoryRunUiEyeRawStatus';
+import {
+	auditPlaceholderTextIssues,
+	auditRawStatusLabelIssues
+} from './factoryRunUiEyeRawStatus';
 import {
 	cardAndControlIssues,
 	countAndGapIssues,
@@ -62,6 +65,7 @@ export function auditRenderedDomIssues(
 		...cardAndControlIssues(snap),
 		...auditTextAndDataIssues(snap, spec, vp),
 		...auditRawStatusLabelIssues(snap, spec, vp),
+		...auditPlaceholderTextIssues(snap, vp),
 		...auditCroppedImagesIssues(snap, vp),
 		...auditMediaAndStyleIssues(snap, vp),
 		...countAndGapIssues(snap, spec),

@@ -78,3 +78,52 @@ export function auditRawStatusLabelIssues(
 	}
 	return issues;
 }
+
+const PLACEHOLDER_DESCRIPTION_WORDS = new Set([
+	'project initials',
+	'initials',
+	'image',
+	'avatar',
+	'title here',
+	'placeholder',
+	'card title',
+	'sample text',
+	'description here',
+	'text here',
+	'heading',
+	'subtitle',
+	'caption',
+	'thumbnail',
+	'icon'
+]);
+const LOREM_RE = /^lorem\b/i;
+
+/** Named exceptions where a real UI label intentionally reads one of the words above (th/dt/label are already excluded). */
+export const PLACEHOLDER_TEXT_LABEL_EXCEPTIONS: ReadonlyArray<{ selectorPattern: RegExp; text: string }> = [];
+
+function isExemptPlaceholderLabel(el: string, lowerText: string): boolean {
+	return PLACEHOLDER_TEXT_LABEL_EXCEPTIONS.some(
+		(ex) => ex.text === lowerText && ex.selectorPattern.test(el)
+	);
+}
+
+/** Hard eye-check: refuse literal placeholder descriptions ("Project initials", "Image", "Avatar", "Title here", "Lorem ..."). */
+export function auditPlaceholderTextIssues(snap: RenderedDomSnapshot, vp: string): string[] {
+	const leaves = snap.placeholderTextLeaves ?? [];
+	if (!leaves.length) return [];
+	const issues: string[] = [];
+	const seen = new Set<string>();
+	for (const leaf of leaves) {
+		const text = leaf.text.trim();
+		const lower = text.toLowerCase();
+		if (!text || seen.has(lower)) continue;
+		const isMatch = PLACEHOLDER_DESCRIPTION_WORDS.has(lower) || LOREM_RE.test(text);
+		if (!isMatch || isExemptPlaceholderLabel(leaf.el, lower)) continue;
+		seen.add(lower);
+		issues.push(
+			`Placeholder description text "${text}" rendered on ${leaf.el} at ${vp}; render the real bound value or derived content instead of a literal placeholder description`
+		);
+		if (issues.length >= 4) break;
+	}
+	return issues;
+}

@@ -96,11 +96,22 @@ export async function collectTableAndStatusMetrics(page: Page, part: string) {
 			.map((l) => ({ el: tagCls(l), text: txt(l) }))
 			.filter((l) => l.text.length >= 2 && l.text.length <= 32 && !/\s/.test(l.text))
 			.slice(0, 60);
-		return { tables, inlineNodes, cards, statusLabelLeaves };
+		const placeholderTextLeaves = Array.from(root.querySelectorAll('span,p,dd,td,small,strong,em,b,mark,div,figcaption,h2,h3'))
+			.filter(
+				(l) =>
+					vis(l) &&
+					l.children.length === 0 &&
+					!l.closest('code, pre, kbd, samp, th, dt, label')
+			)
+			.map((l) => ({ el: tagCls(l), text: txt(l) }))
+			.filter((l) => l.text.length >= 3 && l.text.length <= 48)
+			.slice(0, 80);
+		return { tables, inlineNodes, cards, statusLabelLeaves, placeholderTextLeaves };
 	}, part);
 	return {
 		...scoreEmptyTables(raw?.tables ?? []),
 		duplicateStatusWords: scoreDuplicateStatuses(raw?.inlineNodes ?? [], raw?.cards ?? []),
-		statusLabelLeaves: raw?.statusLabelLeaves ?? []
+		statusLabelLeaves: raw?.statusLabelLeaves ?? [],
+		placeholderTextLeaves: raw?.placeholderTextLeaves ?? []
 	};
 }

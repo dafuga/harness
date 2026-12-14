@@ -7,6 +7,7 @@ import { auditRenderedDomIssues } from '../src/commands/development-tooling/fact
 import type { RenderedDomSnapshot } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks.types';
 import { executeStateReach } from '../src/commands/development-tooling/factory-command/factoryRunUiStateReach';
 import { buildInstructions } from '../src/commands/development-tooling/factory-command/uiWiringRunPrompts';
+import { CARD_MAPPERS } from '../src/commands/development-tooling/factory-command/uiWiringSlotMapCards';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 
 const ROOT = process.cwd();
@@ -245,5 +246,49 @@ let { task = {} }: { task?: { title?: string; status?: string } } = $props();
 			{ expectedSections: [], state: 'populated', fixtureProps: settingsFixture }
 		);
 		expect(good.filter((i) => i.includes('Raw status word'))).toEqual([]);
+	});
+
+	it('085750/Projects regression: refuses placeholder descriptions ("Project initials", "Image", "Avatar", "Title here", "Lorem ...") and removes literal emptyText from ProjectCard slot map', () => {
+		const snap = {
+			...baseSnap([]),
+			placeholderTextLeaves: [
+				{ el: '<span.preview-caption>', text: 'Project initials' },
+				{ el: '<div.thumb>', text: 'Image' },
+				{ el: '<span.user>', text: 'Avatar' },
+				{ el: '<h2.title>', text: 'Title here' },
+				{ el: '<p.body>', text: 'Lorem ipsum dolor sit amet' }
+			]
+		};
+		const bad = auditRenderedDomIssues(snap, { expectedSections: [] });
+		expect(bad.some((i) => i.includes('Placeholder description text "Project initials"'))).toBe(true);
+		expect(bad.some((i) => i.includes('Placeholder description text "Image"'))).toBe(true);
+		expect(bad.some((i) => i.includes('Placeholder description text "Avatar"'))).toBe(true);
+		expect(bad.some((i) => i.includes('Placeholder description text "Title here"'))).toBe(true);
+
+		const loremSnap = {
+			...baseSnap([]),
+			placeholderTextLeaves: [{ el: '<p.body>', text: 'Lorem ipsum dolor sit amet' }]
+		};
+		expect(auditRenderedDomIssues(loremSnap, { expectedSections: [] }).some((i) => i.includes('Lorem ipsum'))).toBe(true);
+
+		const cleanSnap = {
+			...baseSnap([]),
+			placeholderTextLeaves: [
+				{ el: '<span.preview-caption>', text: 'BH' },
+				{ el: '<h2.title>', text: 'Beta Hub' }
+			]
+		};
+		expect(auditRenderedDomIssues(cleanSnap, { expectedSections: [] }).filter((i) => i.includes('Placeholder description'))).toEqual([]);
+
+		// Source fix: ProjectCard preview slot map must NOT declare emptyText: "Project initials"
+		const previewSlot = CARD_MAPPERS.ProjectCard.map({
+			selector: '.preview-caption',
+			tag: 'span',
+			cls: 'preview-caption',
+			text: 'No screenshot yet'
+		});
+		expect(previewSlot.kind).toBe('preview');
+		expect(previewSlot.emptyText).toBeUndefined();
+		expect(previewSlot.label).toContain('2-letter initials');
 	});
 });
