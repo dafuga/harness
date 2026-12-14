@@ -93,6 +93,12 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
     /// Deploy, money and secret asks need Face ID (or the passcode) on top of the confirm dialog.
     private func confirmedByOwner(_ confirmation: TrackerReplicaConfirmation, done: @escaping (Bool) -> Void) {
         guard let kind = confirmation.confirm, !confirmation.discard else { return done(true) }
+        Self.authenticateOwner(kind, done: done)
+    }
+}
+
+extension HarnessRemotePlugin {
+    private static func authenticateOwner(_ kind: String, done: @escaping (Bool) -> Void) {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return done(false) }
@@ -115,7 +121,7 @@ public class HarnessRemotePlugin: CAPPlugin, CAPBridgedPlugin {
             return call.reject(RemoteFailure.invalid.message, RemoteFailure.invalid.code)
         }
         let input = call.options["input"] as? [String: Any] ?? [:]
-        session.request(method: method, input: input) { result in
+        session.request(method: method, input: input, owner: Self.authenticateOwner) { result in
             switch result {
             case .success(let answer):
                 call.resolve(["value": answer.value, "cachedAt": answer.cachedAt ?? NSNull()])
