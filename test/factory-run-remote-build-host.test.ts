@@ -13,7 +13,7 @@ import type { RemoteBuildHostExec } from '../src/commands/development-tooling/fa
 import {
 	buildRemotePlanFetchScript,
 	buildRemotePlanVerifyScript,
-	createReadOnlyPlanBundle,
+	createReadOnlyDeltaBundle,
 	ensureRemotePlanCommit
 } from '../src/commands/development-tooling/factory-command/factoryRunRemotePlanSync';
 import {
@@ -713,7 +713,8 @@ describe('remote --build-host and --probe', () => {
 			execFileSync('git', ['-C', remoteRepo, 'commit', '-m', 'released', '--quiet'], { env: gitEnv });
 			const releasedHead = execFileSync('git', ['-C', remoteRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 
-			execFileSync('git', ['-C', pinRepo, 'init', '--quiet'], { env: gitEnv });
+			// Create pinRepo as a clone of remoteRepo (shared base releasedHead), then add ONLY the plan commit on top
+			execFileSync('git', ['clone', '--quiet', remoteRepo, pinRepo], { env: gitEnv });
 			const planRel = 'output/build-plans/ActionButton/plan.json';
 			const planBody = '{"schemaVersion":1,"name":"ActionButton"}\n';
 			const planSha = createHash('sha256').update(planBody).digest('hex');
@@ -725,9 +726,57 @@ describe('remote --build-host and --probe', () => {
 			const refsBefore = execFileSync('git', ['-C', pinRepo, 'show-ref'], { encoding: 'utf8' });
 
 			const bundleRel = '.cache/harness-remote-builds/plan-123456abcdef.bundle';
-			createReadOnlyPlanBundle(pinRepo, planCommit, join(fakeHome, bundleRel));
+			const bundleAbs = join(fakeHome, bundleRel);
+			const planRef = `refs/harness/plans/${planCommit}`;
+			const bundleInfo = createReadOnlyDeltaBundle({
+				sourceRepo: pinRepo,
+				targetCommit: planCommit,
+				refName: planRef,
+				remoteBaseCommits: [releasedHead],
+				bundlePath: bundleAbs
+			});
+			expect(bundleInfo.prerequisites).toEqual([releasedHead]);
 			// Source pin repo must remain 100% read-only (no new refs)
 			expect(execFileSync('git', ['-C', pinRepo, 'show-ref'], { encoding: 'utf8' })).toBe(refsBefore);
+			// Verify bundle contains ONLY the missing commit with releasedHead as prerequisite
+			const headsOut = execFileSync('git', ['bundle', 'list-heads', bundleAbs], { encoding: 'utf8' }).trim();
+			expect(headsOut).toBe(`${planCommit} ${planRef}`);
+			const verifyBundleOut = execFileSync('git', ['-C', remoteRepo, 'bundle', 'verify', bundleAbs], {
+				encoding: 'utf8'
+			});
+			expect(verifyBundleOut).toContain(releasedHead);
+
+			// Bundle size cap (E_BUNDLE_TOO_LARGE) deletes oversized bundle
+			const tinyBundle = join(dir, 'too-large.bundle');
+			expect(() =>
+				createReadOnlyDeltaBundle({
+					sourceRepo: pinRepo,
+					targetCommit: planCommit,
+					refName: planRef,
+					remoteBaseCommits: [releasedHead],
+					bundlePath: tinyBundle,
+					maxBundleBytes: 10
+				})
+			).toThrow(/E_BUNDLE_TOO_LARGE/);
+			expect(existsSync(tinyBundle)).toBe(false);
+
+			// Disconnected history (no shared prerequisite) refuses with E_NO_COMMON_BASE (never packs full history)
+			const orphanRepo = join(dir, 'orphan');
+			mkdirSync(orphanRepo, { recursive: true });
+			execFileSync('git', ['-C', orphanRepo, 'init', '--quiet'], { env: gitEnv });
+			writeFileSync(join(orphanRepo, 'x.txt'), 'orphan\n');
+			execFileSync('git', ['-C', orphanRepo, 'add', 'x.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', orphanRepo, 'commit', '-m', 'orphan', '--quiet'], { env: gitEnv });
+			const orphanCommit = execFileSync('git', ['-C', orphanRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+			expect(() =>
+				createReadOnlyDeltaBundle({
+					sourceRepo: orphanRepo,
+					targetCommit: orphanCommit,
+					refName: `refs/harness/plans/${orphanCommit}`,
+					remoteBaseCommits: [releasedHead],
+					bundlePath: join(dir, 'orphan.bundle')
+				})
+			).toThrow(/E_NO_COMMON_BASE/);
 
 			const fetchCmd = buildRemotePlanFetchScript('harbor-mbp-2', '.cache/harness-remote-builds/repo', planCommit, bundleRel);
 			execFileSync('/bin/sh', ['-c', fetchCmd], { env: { ...gitEnv, HOME: fakeHome } });
@@ -753,6 +802,7 @@ describe('remote --build-host and --probe', () => {
 					host: 'harbor-mbp-2',
 					runId: '4127',
 					remoteRepoDir: '.cache/harness-remote-builds/repo',
+					remoteBaseCommits: [releasedHead],
 					pin: { planCommit: 'f'.repeat(40), planPath: planRel, planSha256: planSha },
 					cwd: dir,
 					pinSourceRepos: [dir],
@@ -770,6 +820,7 @@ describe('remote --build-host and --probe', () => {
 					host: 'harbor-mbp-2',
 					runId: '4127',
 					remoteRepoDir: '.cache/harness-remote-builds/repo',
+					remoteBaseCommits: [releasedHead],
 					pin: { planCommit, planPath: planRel, planSha256: '0'.repeat(64) },
 					cwd: dir,
 					pinSourceRepos: [pinRepo],

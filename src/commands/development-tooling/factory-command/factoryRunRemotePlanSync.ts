@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { RemoteBuildHostExec } from './factoryRunRemoteBuildHost.types';
 import {
 	assertExpectedFullCommit,
@@ -18,6 +18,7 @@ import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
 const quoted = uiPartTransportQuoted;
 
 export const DEFAULT_PIN_SOURCE_REPO = '/private/tmp/hub-build-pins/work';
+export const MAX_REMOTE_BUNDLE_BYTES = 60 * 1024 * 1024;
 const SAFE_PLAN_PATH_RE = /^(?:[\w-][\w.-]*\/)*[\w.-]+\.json$/;
 const SHA256_RE = /^[a-f0-9]{64}$/;
 
@@ -31,9 +32,11 @@ export interface EnsureRemotePlanCommitOptions {
 	host: string;
 	runId: string;
 	remoteRepoDir: string;
+	remoteBaseCommits: readonly string[];
 	pin: RemotePlanPin;
 	cwd: string;
 	pinSourceRepos?: readonly string[];
+	maxBundleBytes?: number;
 	exec: RemoteBuildHostExec;
 	retryDelaysMs?: readonly number[];
 	sleep?: (ms: number) => Promise<void>;
@@ -85,25 +88,118 @@ function repoHasCommitReadOnly(repoDir: string, commit: string): boolean {
 	}
 }
 
+function hasCommitInRepo(repoDir: string, commit: string): boolean {
+	try {
+		execFileSync('git', ['-C', repoDir, 'cat-file', '-e', `${commit}^{commit}`], { stdio: 'ignore' });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function resolveGitObjectsDir(sourceRepo: string): string {
+	const relOrAbs = execFileSync('git', ['-C', sourceRepo, 'rev-parse', '--git-path', 'objects'], {
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe']
+	}).trim();
+	return resolve(sourceRepo, relOrAbs);
+}
+
+function findSharedPrerequisiteBases(
+	bareRepo: string,
+	targetCommit: string,
+	remoteBaseCommits: readonly string[]
+): string[] {
+	const prerequisites: string[] = [];
+	const seen = new Set<string>();
+	for (const rawBase of remoteBaseCommits) {
+		const base = rawBase.trim();
+		if (!/^[a-f0-9]{40,64}$/.test(base) || seen.has(base)) continue;
+		if (!hasCommitInRepo(bareRepo, base)) continue;
+		try {
+			const mb = execFileSync('git', ['-C', bareRepo, 'merge-base', targetCommit, base], {
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'ignore']
+			}).trim();
+			if (!mb) continue;
+			if (mb === targetCommit) {
+				throw coded(
+					'E_EMPTY_DELTA',
+					`Commit ${targetCommit} is already an ancestor of remote base ${base}; empty delta refused`
+				);
+			}
+			if (!seen.has(mb)) {
+				seen.add(mb);
+				prerequisites.push(mb);
+			}
+		} catch (err) {
+			if (err && typeof err === 'object' && (err as { code?: string }).code === 'E_EMPTY_DELTA') {
+				throw err;
+			}
+		}
+	}
+	return prerequisites;
+}
+
 /**
- * Create a single-commit git bundle into bundlePath WITHOUT writing anything into sourceRepo.
- * Uses a temporary bare repo to fetch from sourceRepo (strictly read-only on sourceRepo).
+ * Create a delta-only git bundle using objects/info/alternates to sourceRepo (ZERO copies,
+ * ZERO writes to sourceRepo). Never falls back silently to the whole history: requires at
+ * least one shared prerequisite base present on the remote host, enforces maxBundleBytes
+ * (default 60 MB), and always removes its temporary bare repo (including on error/signal).
  */
-export function createReadOnlyPlanBundle(
-	sourceRepo: string,
-	planCommit: string,
-	bundlePath: string
-): void {
-	const planRef = `refs/harness/plans/${planCommit}`;
-	const tmpBare = mkdtempSync(join(tmpdir(), 'harness-plan-bundle-bare-'));
+export function createReadOnlyDeltaBundle(options: {
+	sourceRepo: string;
+	targetCommit: string;
+	refName: string;
+	remoteBaseCommits: readonly string[];
+	bundlePath: string;
+	maxBundleBytes?: number;
+}): { bytes: number; prerequisites: string[] } {
+	const { sourceRepo, targetCommit, refName, remoteBaseCommits, bundlePath } = options;
+	const maxBytes = options.maxBundleBytes ?? MAX_REMOTE_BUNDLE_BYTES;
+	const objectsDir = resolveGitObjectsDir(sourceRepo);
+	const tmpBare = mkdtempSync(join(tmpdir(), 'harness-bundle-bare-'));
+	const cleanupTmp = () => {
+		try {
+			rmSync(tmpBare, { recursive: true, force: true });
+		} catch {
+			/* ignore */
+		}
+	};
+	const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+	for (const sig of signals) process.on(sig, cleanupTmp);
 	try {
 		execFileSync('git', ['init', '--bare', '--quiet', tmpBare], { stdio: 'ignore' });
-		execFileSync('git', ['-C', tmpBare, 'fetch', '--no-tags', '--quiet', sourceRepo, `${planCommit}:${planRef}`], {
-			stdio: 'pipe'
-		});
-		execFileSync('git', ['-C', tmpBare, 'bundle', 'create', bundlePath, planRef], { stdio: 'pipe' });
+		mkdirSync(join(tmpBare, 'objects', 'info'), { recursive: true });
+		writeFileSync(join(tmpBare, 'objects', 'info', 'alternates'), `${objectsDir}\n`, 'utf8');
+		if (!hasCommitInRepo(tmpBare, targetCommit)) {
+			throw coded('E_PLAN_COMMIT_MISSING', `Commit ${targetCommit} not found in ${sourceRepo}`);
+		}
+		const prerequisites = findSharedPrerequisiteBases(tmpBare, targetCommit, remoteBaseCommits);
+		if (!prerequisites.length) {
+			throw coded(
+				'E_NO_COMMON_BASE',
+				`Refused to pack full history for ${targetCommit}: no shared prerequisite commit found among remote bases [${remoteBaseCommits.join(', ')}]`
+			);
+		}
+		execFileSync('git', ['-C', tmpBare, 'update-ref', refName, targetCommit], { stdio: 'pipe' });
+		execFileSync(
+			'git',
+			['-C', tmpBare, 'bundle', 'create', bundlePath, refName, ...prerequisites.map((b) => `^${b}`)],
+			{ stdio: 'pipe' }
+		);
+		const bytes = statSync(bundlePath).size;
+		if (bytes > maxBytes) {
+			rmSync(bundlePath, { force: true });
+			throw coded(
+				'E_BUNDLE_TOO_LARGE',
+				`Delta bundle for ${targetCommit} is ${bytes} bytes (> limit ${maxBytes} bytes)`
+			);
+		}
+		return { bytes, prerequisites };
 	} finally {
-		rmSync(tmpBare, { recursive: true, force: true });
+		for (const sig of signals) process.off(sig, cleanupTmp);
+		cleanupTmp();
 	}
 }
 
@@ -215,9 +311,25 @@ export async function ensureRemotePlanCommit(
 		}
 		const bundleRel = `${REMOTE_BUILD_STAGE_ROOT}/plan-${randomBytes(6).toString('hex')}.bundle`;
 		const tmpDir = mkdtempSync(join(tmpdir(), 'harness-plan-bundle-'));
+		const cleanupBundleDir = () => {
+			try {
+				rmSync(tmpDir, { recursive: true, force: true });
+			} catch {
+				/* ignore */
+			}
+		};
+		const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+		for (const sig of signals) process.on(sig, cleanupBundleDir);
 		try {
 			const localBundle = join(tmpDir, 'plan.bundle');
-			createReadOnlyPlanBundle(sourceRepo, pin.planCommit, localBundle);
+			createReadOnlyDeltaBundle({
+				sourceRepo,
+				targetCommit: pin.planCommit,
+				refName: planRef,
+				remoteBaseCommits: options.remoteBaseCommits,
+				bundlePath: localBundle,
+				maxBundleBytes: options.maxBundleBytes
+			});
 			const pushRes = await runLease(
 				buildSafeRemoteBuildRsyncArgv(host, localBundle, `${host}:${bundleRel}`),
 				300_000
@@ -233,7 +345,8 @@ export async function ensureRemotePlanCommit(
 			}
 			transferred = true;
 		} finally {
-			rmSync(tmpDir, { recursive: true, force: true });
+			for (const sig of signals) process.off(sig, cleanupBundleDir);
+			cleanupBundleDir();
 		}
 		state = await checkRemote();
 		if (!state.present) {

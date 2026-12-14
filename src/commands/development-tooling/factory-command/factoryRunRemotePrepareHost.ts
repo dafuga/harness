@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,6 +16,7 @@ import {
 	REMOTE_BUILD_STAGE_ROOT,
 	requireHostWorkLeaseRunId
 } from './factoryRunRemoteBuildHostSafety';
+import { createReadOnlyDeltaBundle } from './factoryRunRemotePlanSync';
 import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
 
@@ -59,15 +59,6 @@ function defaultExec(): RemoteBuildHostExec {
 			maxBuffer: 16 * 1024 * 1024,
 			signal: opts.signal
 		});
-}
-
-function hasLocalCommit(cwd: string, commit: string): boolean {
-	try {
-		execFileSync('git', ['-C', cwd, 'cat-file', '-e', `${commit}^{commit}`], { stdio: 'ignore' });
-		return true;
-	} catch {
-		return false;
-	}
 }
 
 /** Build the read-only inspect script to see what commits MB2 already has (exit 97 on wrong host). */
@@ -163,27 +154,6 @@ function parseKv(stdout: string): Map<string, string> {
 	return map;
 }
 
-function createDeltaBundle(cwd: string, commit: string, baseCommits: string[], bundlePath: string): void {
-	const validBases = baseCommits.filter((c) => /^[a-f0-9]{40,64}$/.test(c) && hasLocalCommit(cwd, c));
-	const tempRef = `refs/harness/prepare`;
-	execFileSync('git', ['-C', cwd, 'update-ref', tempRef, commit]);
-	try {
-		const revArgs = [tempRef, ...validBases.map((b) => `^${b}`)];
-		try {
-			execFileSync('git', ['-C', cwd, 'bundle', 'create', bundlePath, ...revArgs], { stdio: 'pipe' });
-		} catch {
-			// Fallback if commit is ancestor of base (empty delta) or disconnected history: full single-ref bundle
-			execFileSync('git', ['-C', cwd, 'bundle', 'create', bundlePath, tempRef], { stdio: 'pipe' });
-		}
-	} finally {
-		try {
-			execFileSync('git', ['-C', cwd, 'update-ref', '-d', tempRef], { stdio: 'ignore' });
-		} catch {
-			/* ignore */
-		}
-	}
-}
-
 /**
  * Prepare or update our own clean repository at ~/.cache/harness-remote-builds/repo on a remote host.
  * Existing clones on the remote host (e.g. ~/projects/harness) are ONLY read, never written.
@@ -263,18 +233,32 @@ export async function prepareRemoteBuildHost(
 	let bundleTransferred = false;
 
 	const tempDir = mkdtempSync(join(tmpdir(), 'harness-prepare-bundle-'));
+	const cleanupTempDir = () => {
+		try {
+			if (existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true });
+		} catch {
+			/* ignore */
+		}
+	};
+	const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+	for (const sig of signals) process.on(sig, cleanupTempDir);
 	try {
 		if (!hasCommitAlready) {
 			const localBundle = join(tempDir, 'delta.bundle');
 			const bases = [info.get('REPO_HEAD') ?? '', info.get('REF_HEAD') ?? ''].filter(Boolean);
-			createDeltaBundle(cwd, commit, bases, localBundle);
-			const mkdirRes = await runLease(
+			createReadOnlyDeltaBundle({
+				sourceRepo: cwd,
+				targetCommit: commit,
+				refName: 'refs/harness/prepare',
+				remoteBaseCommits: bases,
+				bundlePath: localBundle
+			});
+			await runLease(
 				buildHostWorkSshArgv(
 					host,
 					`/bin/bash -c ${quoted([...buildRemoteHostIdentityGuardLines(host), `mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}"`].join('\n'))}`
 				)
 			);
-			void mkdirRes;
 			await runLease(
 				buildSafeRemoteBuildRsyncArgv(host, localBundle, `${host}:${bundleRelPath}`),
 				300_000
@@ -308,6 +292,7 @@ export async function prepareRemoteBuildHost(
 			plannedWrites
 		};
 	} finally {
-		if (existsSync(tempDir)) rmSync(tempDir, { recursive: true, force: true });
+		for (const sig of signals) process.off(sig, cleanupTempDir);
+		cleanupTempDir();
 	}
 }
