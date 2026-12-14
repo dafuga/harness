@@ -379,7 +379,7 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 				maxConcurrency: 3,
 				outageProbeIntervalMs: 80,
 				outageMaxWaitMs: 5_000,
-				outageRampStepMs: 180,
+				outageRampStepMs: 400,
 				pollMs: 15,
 				onStatus: (line: string) => statusLines.push(line)
 			};
@@ -417,16 +417,17 @@ describe('shared Mac-wide Muse concurrency limiter and 429 backoff', () => {
 			}
 			expect(maxDuringOutage).toBe(1);
 
-			// After recovery: healthy, starts at effectiveLimit 1, then ramps +1 per outageRampStepMs (180ms)
+			// After recovery: healthy, starts at effectiveLimit 1, then ramps +1 per outageRampStepMs (400ms)
 			const stImmediate = await inspectMuseLimiter(limiter);
 			expect(stImmediate.providerHealth).toBe('healthy');
 			expect(stImmediate.effectiveLimit).toBe(1);
 
-			await new Promise((r) => setTimeout(r, 210));
+			const waitToStep2 = Math.max(20, stImmediate.recoveredAt + 460 - Date.now());
+			await new Promise((r) => setTimeout(r, waitToStep2));
 			const stRamp2 = await inspectMuseLimiter(limiter);
 			expect(stRamp2.effectiveLimit).toBe(2);
 
-			await new Promise((r) => setTimeout(r, 210));
+			await new Promise((r) => setTimeout(r, 430));
 			const stRamp3 = await inspectMuseLimiter(limiter);
 			expect(stRamp3.effectiveLimit).toBe(3);
 		});
