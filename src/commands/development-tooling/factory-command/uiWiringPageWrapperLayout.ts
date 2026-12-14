@@ -188,6 +188,13 @@ export function stripOutermostPageWrapperLayout(
 			nextCss = `${nextCss}\n${marker}\n${readingCardSel} { max-width: 960px; width: 100%; margin-left: 0; margin-right: 0; }`;
 		}
 	}
+	const touchMarker = '/* phone-touch-target-44px */';
+	if (
+		!nextCss.includes(touchMarker) &&
+		/(?:id=["']pg-(?:needs-you|tasks|projects)["']|class=["'][^"']*ny-back|class=["'][^"']*ex-crumb)/i.test(html)
+	) {
+		nextCss = `${nextCss}\n${touchMarker}\n@media (max-width: 760px) { main a#pg-needs-you, main a#pg-tasks, main a#pg-projects, main a.ny-back, main nav.ex-crumb a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0; } }`;
+	}
 
 	let nextHtml = html;
 	if (wrapper) {

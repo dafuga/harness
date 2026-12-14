@@ -147,6 +147,18 @@ export function feedbackWidgetStates() {
 			}
 		},
 		{
+			name: 'escapeCloses',
+			when: 'User opens the feedback sheet and presses Escape',
+			shows: 'Pressing Escape closes the sheet and returns focus to the top-bar trigger button',
+			fixtureProps: props(false),
+			reach: {
+				clicks: [trigger, { selector: 'textarea#feedback-note', press: 'Escape' }],
+				actions: [{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 }],
+				expectClosedAfter: ['section.sheet'],
+				expectFocusedAfter: 'button.topbar-trigger'
+			}
+		},
+		{
 			name: 'sample',
 			when: 'Hub is running in Sample mode (sampleMode=true) and user opens feedback',
 			shows: 'Single Sample mode notice ("Sample mode: Preview only — nothing will be sent.") and Send feedback disabled with that reason; zero requests sent',

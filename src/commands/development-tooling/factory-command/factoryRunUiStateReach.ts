@@ -13,6 +13,7 @@ export const uiStateReachClickSchema = z.strictObject({
 	nth: z.number().int().min(0).max(50).optional(),
 	doubleClick: z.boolean().optional(),
 	fill: z.string().max(400).optional(),
+	press: z.string().min(1).max(32).optional(),
 	drag: z
 		.strictObject({
 			from: z.tuple([z.number(), z.number()]),
@@ -57,7 +58,9 @@ export const uiStateReachSchema = z.union([
 		expectedPayloadKeys: z.array(nonEmpty).max(10).optional(),
 		expectDisabledBefore: z.array(nonEmpty).max(10).optional(),
 		expectDisabledAfter: z.array(nonEmpty).max(10).optional(),
-		expectValuesAfter: z.array(uiStateReachValueCheckSchema).max(10).optional()
+		expectValuesAfter: z.array(uiStateReachValueCheckSchema).max(10).optional(),
+		expectClosedAfter: z.array(nonEmpty).max(10).optional(),
+		expectFocusedAfter: nonEmpty.optional()
 	})
 ]);
 
@@ -74,6 +77,8 @@ export type NormalizedStateReach = {
 	expectDisabledBefore?: string[];
 	expectDisabledAfter?: string[];
 	expectValuesAfter?: Array<{ selector: string; value: string }>;
+	expectClosedAfter?: string[];
+	expectFocusedAfter?: string;
 };
 
 export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
@@ -122,7 +127,9 @@ export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
 		...(reach.expectedPayloadKeys ? { expectedPayloadKeys: reach.expectedPayloadKeys } : {}),
 		...(reach.expectDisabledBefore ? { expectDisabledBefore: reach.expectDisabledBefore } : {}),
 		...(reach.expectDisabledAfter ? { expectDisabledAfter: reach.expectDisabledAfter } : {}),
-		...(reach.expectValuesAfter ? { expectValuesAfter: reach.expectValuesAfter } : {})
+		...(reach.expectValuesAfter ? { expectValuesAfter: reach.expectValuesAfter } : {}),
+		...(reach.expectClosedAfter ? { expectClosedAfter: reach.expectClosedAfter } : {}),
+		...(reach.expectFocusedAfter ? { expectFocusedAfter: reach.expectFocusedAfter } : {})
 	};
 }
 
@@ -161,6 +168,8 @@ function canonical(value: unknown): string {
 
 /** Validate state.reach definitions and flag user-action states that duplicate populated without reach. */
 export function planStateReachIssues(plan: {
+	kind?: string;
+	design?: ReadonlyArray<{ html?: string }>;
 	bindings?: ReadonlyArray<{ kind?: string; prop?: string; selector?: string }>;
 	states?: ReadonlyArray<Record<string, unknown>>;
 }): string[] {
@@ -230,6 +239,22 @@ export function planStateReachIssues(plan: {
 			);
 		}
 	}
+	const hasDialogOrClose =
+		(plan.kind === 'component' && (actionProps.has('close') || actionProps.has('onCancel'))) ||
+		(Array.isArray(plan.design) && plan.design.some((vp) => /role\s*=\s*["']dialog["']/i.test(vp.html ?? '')));
+	if (hasDialogOrClose && states.length > 0) {
+		const hasEscapeReach = states.some((st) => {
+			if ('notApplicable' in st || !st.reach) return false;
+			const parsed = uiStateReachSchema.safeParse(st.reach);
+			if (!parsed.success) return false;
+			return normalizeStateReach(parsed.data).clicks.some((c) => c.press === 'Escape');
+		});
+		if (!hasEscapeReach) {
+			issues.push(
+				'Dialog/closable component must declare a reach state with press: "Escape" proving Escape closes it and returns focus to its opener'
+			);
+		}
+	}
 	return issues;
 }
 
@@ -289,6 +314,27 @@ export async function executeStateReach(
 
 	for (let stepIdx = 0; stepIdx < reach.clicks.length; stepIdx += 1) {
 		const click = reach.clicks[stepIdx];
+		if (click.press !== undefined) {
+			const focused = await page.evaluate(
+				({ rSel, selector, nth }) => {
+					const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+					const matches = Array.from(root.querySelectorAll(selector));
+					const target = (matches[nth ?? 0] ?? root.querySelector(selector)) as HTMLElement | null;
+					if (!target) return false;
+					target.focus();
+					return true;
+				},
+				{ rSel: rootSel, selector: click.selector, nth: click.nth }
+			);
+			if (!focused) {
+				failReach(
+					`${state}: step=press[${stepIdx}] selector="${click.selector}" nth=${click.nth ?? 0} expected target to focus before pressing ${click.press}, found none`
+				);
+			}
+			await page.keyboard.press(click.press);
+			await page.waitForTimeout(60);
+			continue;
+		}
 		if (click.drag) {
 			const dragBox = await page.evaluate(
 				({ rSel, selector, nth }) => {
@@ -581,6 +627,43 @@ export async function executeStateReach(
 		);
 		if (badValues.length) {
 			failReach(`${state}: step=post-value ${badValues.join('; ')}`);
+		}
+	}
+	if (reach.expectClosedAfter?.length) {
+		const stillOpen = await page.evaluate(
+			({ rSel, selectors }) => {
+				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+				const bad: string[] = [];
+				for (const sel of selectors) {
+					const el = root.querySelector(sel) as HTMLElement | null;
+					if (!el) continue;
+					const style = window.getComputedStyle(el);
+					const r = el.getBoundingClientRect();
+					if (style.display !== 'none' && style.visibility !== 'hidden' && r.width > 0 && r.height > 0) {
+						bad.push(`${sel} is still visible after Escape/close`);
+					}
+				}
+				return bad;
+			},
+			{ rSel: rootSel, selectors: reach.expectClosedAfter }
+		);
+		if (stillOpen.length) {
+			failReach(`${state}: step=post-closed ${stillOpen.join('; ')}`);
+		}
+	}
+	if (reach.expectFocusedAfter) {
+		const focusOk = await page.evaluate(
+			({ rSel, selector }) => {
+				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+				const expected = root.querySelector(selector);
+				return Boolean(expected && document.activeElement === expected);
+			},
+			{ rSel: rootSel, selector: reach.expectFocusedAfter }
+		);
+		if (!focusOk) {
+			failReach(
+				`${state}: step=post-focus expected focus to return to "${reach.expectFocusedAfter}" after closing dialog`
+			);
 		}
 	}
 }

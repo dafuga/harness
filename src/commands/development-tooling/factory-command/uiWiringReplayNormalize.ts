@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildExplorerGallery } from '../../../../packages/reports/src/components/explorer-ui/explorer-gallery/explorerCaptureGallery';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
+import { planStateReachIssues } from './factoryRunUiStateReach';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
 import { stripOutermostPageWrapperLayout } from './uiWiringPageWrapperLayout';
@@ -421,6 +422,20 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				const html = vp.html
 					.replace(/The card destination[^<]*/gi, 'Output description from part.outputs.')
 					.replace(/The card still renders[^<]*/gi, 'Declared error handling from part.errors.');
+				if (html !== vp.html) changed = true;
+				return { ...vp, html };
+			})
+		};
+	}
+
+	if (plan.target === 'ChiefOfStaffWidget' && Array.isArray(plan.design)) {
+		plan = {
+			...plan,
+			design: plan.design.map((vp) => {
+				const html = vp.html.replace(
+					/<section\s+class=(["'])cos-widget\1(?![^>]*\brole=)/gi,
+					'<section class=$1cos-widget$1 role="dialog"'
+				);
 				if (html !== vp.html) changed = true;
 				return { ...vp, html };
 			})
@@ -957,6 +972,23 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		}
 	}
 
+	if (plan.target === 'ChiefOfStaffWidget') {
+		const pop = states.find((s) => s.name === 'populated' && !s.notApplicable && s.fixtureProps);
+		if (pop?.fixtureProps && !states.some((s) => s.name === 'escapeCloses')) {
+			changed = true;
+			states.push({
+				name: 'escapeCloses',
+				when: 'User presses Escape inside the open Chief of Staff chat dialog',
+				shows: 'Pressing Escape closes the Chief of Staff chat (calls close() once) and returns focus to the button that opened it',
+				fixtureProps: pop.fixtureProps,
+				reach: {
+					clicks: [{ selector: 'textarea.cos-composer-input', press: 'Escape' }],
+					actions: [{ prop: 'close', outcome: 'resolves', expectedCalls: 1 }]
+				}
+			} as StateLike);
+		}
+	}
+
 	const cleaned = ensureExplorerPlanClean({ ...plan, bindings, states });
 	const withParams = ensureRouteParamBindings(cleaned.plan);
 	const mergedChanged = changed || cleaned.changed || withParams.changed;
@@ -1046,7 +1078,8 @@ export function replayNormalizePlanRun(runDir: string, root: string): { ok: bool
 		...designCoverageIssues(plan.target, plan.kind ?? 'page', plan.design ?? [], plan.bindings),
 		...missingRouteParamIssues(plan),
 		...stateFixtureIssues(plan as Parameters<typeof stateFixtureIssues>[0], root),
-		...missingPreviewAssetIssues(plan.states, root)
+		...missingPreviewAssetIssues(plan.states, root),
+		...planStateReachIssues(plan)
 	];
 	plan.issues = [...new Set(issues)];
 	writeFileSync(wiringPath, JSON.stringify(plan, null, 2) + '\n', 'utf8');

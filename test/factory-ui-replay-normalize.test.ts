@@ -277,4 +277,37 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		expect(pfdHtml).toContain('How this factory behaves with sample data.');
 		expect(pfdHtml).toContain('In mock mode the same steps run on sample data, so the result can be checked without live data.');
 	});
+
+	test('enforces Escape reach state on dialog/closable components and adds 44x44px phone touch targets on back/breadcrumb links', async () => {
+		const { planStateReachIssues } = await import('../src/commands/development-tooling/factory-command/factoryRunUiStateReach');
+		const cosComp = 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte';
+		const rawCos: NormalizablePlan = {
+			target: 'ChiefOfStaffWidget',
+			kind: 'component',
+			design: [{ viewport: 'desktop', width: 1440, height: 900, html: '<main><section class="cos-widget"><textarea class="cos-composer-input"></textarea><button class="cos-close-btn">Close</button></section></main>', css: '' }],
+			bindings: [
+				{ kind: 'field', selector: 'textarea.cos-composer-input', label: 'Draft', component: cosComp, prop: 'draft', factory: 'ui', step: 'ui-local', port: 'draft' },
+				{ kind: 'action', selector: 'button.cos-close-btn', label: 'Close', component: cosComp, prop: 'close', factory: 'ui', step: 'ui-local', port: 'close' }
+			],
+			states: [{ name: 'populated', when: 'Open', shows: 'Chat', fixtureProps: { [cosComp]: { draft: '' } } }],
+			issues: []
+		};
+		expect(planStateReachIssues(rawCos).some((i) => /press: "Escape"/.test(i))).toBe(true);
+		const { plan: normCos } = normalizeProposalPlan(rawCos);
+		expect(normCos.design?.[0]?.html).toContain('role="dialog"');
+		expect(normCos.states.some((s) => s.name === 'escapeCloses')).toBe(true);
+		expect(planStateReachIssues(normCos)).toEqual([]);
+
+		const backPlan: NormalizablePlan = {
+			target: 'HubNeedsYouAnswerPage',
+			kind: 'page',
+			design: [{ viewport: 'phone', width: 390, height: 844, html: '<main><a id="pg-needs-you" href="/needs-you">← Needs you</a></main>', css: 'main { padding: 24px 16px; }' }],
+			bindings: [],
+			states: [{ name: 'populated', when: 'Loaded', shows: 'Answer', fixtureProps: {} }],
+			issues: []
+		};
+		const { plan: normBack } = normalizeProposalPlan(backPlan);
+		expect(normBack.design?.[0]?.css).toContain('min-width: 44px; min-height: 44px');
+		expect(normBack.design?.[0]?.css).toContain('padding-left: 0;');
+	});
 });
