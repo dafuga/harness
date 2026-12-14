@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { isInteractiveComponent } from './uiInteractiveScriptRules';
 import { formatDynamicRouteExample } from './uiWiringDynamicRoute';
+import { formatSafeComponentHrefRule } from './uiWiringSafeComponentHref';
 import type { wiring } from './uiWiringPlan';
 import { exampleFieldMarkup, fieldPropShape } from './uiWiringPropShapes';
 
@@ -62,17 +63,27 @@ function routeAnchorExample(plan: z.infer<typeof wiring>, b: PinnedBinding): str
 
 export function plainRouteInstruction(plan: z.infer<typeof wiring>) {
 	const routes = plan.bindings.filter((b) => b.kind === 'route');
-	if (!routes.length) return '';
+	const compHrefProp =
+		plan.kind === 'component'
+			? plan.bindings.find((b) => b.kind === 'field' && /^(?:href|url)$/i.test(b.prop))?.prop
+			: undefined;
+	const compHrefNote = compHrefProp
+		? `Component dynamic href rule: ${formatSafeComponentHrefRule(compHrefProp)}.`
+		: '';
+	if (!routes.length) return compHrefNote;
 	const hasParam = routes.some((b) => (b.route ?? b.step).includes('/:'));
 	const paramNote = hasParam
 		? ' Row links: use exactly encodeURIComponent(<row>.<idField>), no String(), no ?? or || fallback, and never a literal ":param".'
 		: ' Unplanned, dynamic, script (for example javascript:) and external hrefs are rejected.';
-	return (
+	return [
 		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use the EXACT visible text from the approved design HTML inside each <a> (a binding label describes purpose/aria-label, NOT visible text when the design shows shorter text like "Answer"). Use exactly these hrefs and no other href.' +
-		paramNote +
-		' ' +
-		routes.map((b) => taskLink(b) || routeAnchorExample(plan, b)).join(' ')
-	);
+			paramNote +
+			' ' +
+			routes.map((b) => taskLink(b) || routeAnchorExample(plan, b)).join(' '),
+		compHrefNote
+	]
+		.filter(Boolean)
+		.join('\n');
 }
 
 function shellRouteAnchor(binding: PinnedBinding) {

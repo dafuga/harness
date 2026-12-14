@@ -14,6 +14,7 @@ import { declared, isShellPath, isWrapperPath, planNeedsLocalUiState } from './u
 import { checkSrOnlyTechnicalText, collectUsedTechnicalProps } from './uiWiringSourceSrOnly';
 import { collectSafeRowActions, plannedTaskLinks } from './uiWiringSourceActions';
 import { controls } from './uiWiringSourceControls';
+import { collectSafeGuardedHrefAnchors, recordAttributeBoundFields } from './uiWiringSafeComponentHref';
 import { checkDesignStyling, checkStaticDataLiterals, checkTemplateDateFormatting } from './uiWiringSourceCss';
 import { checkDeclaredFixtureProps, checkStateFixturePropTypes } from './uiWiringSourceFixtures';
 import { checkComponentHrefAttr, checkFragmentBrokenText, collectShellNavLoops, DISALLOWED_GLUE_TYPES, isPageHeadingTitleEmpty } from './uiWiringSourceShellNav';
@@ -140,6 +141,12 @@ function walkSourceTemplate(
 		: undefined;
 	const stats = { slotRenders: 0, rawH1Count: 0, pageHeadingCount: 0, pageHeadingEmptyTitle: false, pathnameUsed: dec.shellPathnameUsed };
 	const actionShapes = new Map<string, string>();
+	const componentHrefProps =
+		context.plan.kind === 'component'
+			? new Set([...expectedFields].filter((f) => /^(?:href|url)$/i.test(f)))
+			: new Set<string>();
+	const { anchors: safeGuardedHrefAnchors, safeGuardCalls } = collectSafeGuardedHrefAnchors(fragment, componentHrefProps);
+	for (const call of safeGuardCalls) safe.calls.add(call);
 	walk(fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) checkFragmentBrokenText(n.nodes as Array<Record<string, unknown>>, nonScalar, actionProps, issues);
 		if (n.type === 'Component') {
@@ -157,11 +164,19 @@ function walkSourceTemplate(
 		if (n.type === 'RegularElement') {
 			if (n.name === 'h1') stats.rawH1Count++;
 			checkSrOnlyTechnicalText(n as unknown as AST.RegularElement, source, issues);
+			recordAttributeBoundFields(
+				n as unknown as AST.RegularElement,
+				expectedFields,
+				seen,
+				dec.interactiveInfo.statePropOrigin,
+				dec.interactiveInfo.derivedPropOrigins
+			);
 			controls(n as unknown as AST.RegularElement, seen, issues, {
 				routes, plannedRouteHrefs, shell, taskLink: taskLinks.has(n), dynamicRoute: dynamicRoutes.get(n),
 				safeEvents: safe.events, safeBinds: safe.binds, handlerActionBindings, expectedFields, expectedActions: actionProps,
 				interactiveLocalActions: allowLocal, eachAliases: elementEachAliases.get(n), statePropOrigin: dec.interactiveInfo.statePropOrigin, derivedPropOrigins: dec.interactiveInfo.derivedPropOrigins,
-				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n), hasLinkSegments: dec.formatHelpers.has('linkSegments'), source, dynamicRouteHint, actionShapes
+				parentPassedProps: context.parentPassedProps, parentPassedHrefs: context.parentPassedHrefs, allPlanRouteHrefs, shellNavHrefs: shellNavAnchors.get(n), hasLinkSegments: dec.formatHelpers.has('linkSegments'), source, dynamicRouteHint, actionShapes,
+				componentHrefProps, safeGuardedHrefAnchors
 			});
 		}
 		const isSafe = (n.type === 'CallExpression' && safe.calls.has(n)) || (n.type === 'ArrowFunctionExpression' && safe.arrows.has(n)) || (n.type === 'AssignmentExpression' && safe.assignments.has(n)) || (n.type === 'NewExpression' && safe.news.has(n)) || (n.type === 'BindDirective' && safe.binds.has(n)) || (n.type === 'HtmlTag' && safe.htmlTags.has(n));

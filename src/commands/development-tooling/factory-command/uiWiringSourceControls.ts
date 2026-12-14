@@ -4,6 +4,7 @@ import { literal, reads, readsIdentifier, reference } from './uiWiringSourceAst'
 import { readsNestedField } from './uiWiringSourceNested';
 import { mark, wiredEvent } from './uiWiringSourceActions';
 import { actionPayloadShape, readsFieldFromAttrsOrDirectives, recordPlannedAction } from './uiWiringSourceRepeated';
+import { formatSafeComponentHrefRule, hasSafeBlankRel } from './uiWiringSafeComponentHref';
 import type { ControlsContext } from './uiWiringSource.types';
 
 const control = new Set(['button', 'a', 'input', 'textarea', 'select', 'form', 'summary']);
@@ -21,6 +22,7 @@ function isSafeLinkifiedExternalAnchor(
 }
 
 function checkAnchorControl(
+	node: AST.RegularElement,
 	attrs: readonly AST.Attribute[],
 	hrefAttr: AST.Attribute,
 	seen: Set<string>,
@@ -38,6 +40,13 @@ function checkAnchorControl(
 	}
 	const href = ctx.taskLink ? '/tasks/:id' : (ctx.dynamicRoute ?? literal(hrefAttr));
 	const hrefPropRef = !href ? reference(hrefAttr) : '';
+	if (hrefPropRef && ctx.safeGuardedHrefAnchors?.has(node)) {
+		if (!hasSafeBlankRel(attrs)) {
+			issues.push('External link target="_blank" requires rel="noopener noreferrer"');
+		}
+		if (ctx.expectedFields.has(hrefPropRef)) seen.add('field ' + hrefPropRef);
+		return;
+	}
 	const isParentPassedSafeHref =
 		Boolean(hrefPropRef) &&
 		Boolean(ctx.parentPassedProps?.has(hrefPropRef)) &&
@@ -53,7 +62,11 @@ function checkAnchorControl(
 				? ctx.source.slice(hrefAttr.start, hrefAttr.end).replace(/\s+/g, ' ').trim()
 				: '';
 		const found = href || rawSlice || '(dynamic)';
-		issues.push('Unsafe plain route on a: ' + found + (ctx.dynamicRouteHint ? ' — ' + ctx.dynamicRouteHint : ''));
+		const componentHrefHint =
+			hrefPropRef && ctx.componentHrefProps?.has(hrefPropRef)
+				? formatSafeComponentHrefRule(hrefPropRef)
+				: ctx.dynamicRouteHint;
+		issues.push('Unsafe plain route on a: ' + found + (componentHrefHint ? ' — ' + componentHrefHint : ''));
 	} else if (ctx.routes.get(href)?.length) {
 		mark(seen, ctx.routes.get(href)!.shift()!, issues);
 	} else if (!ctx.plannedRouteHrefs.has(href)) {
@@ -201,11 +214,18 @@ export function controls(node: AST.RegularElement, seen: Set<string>, issues: st
 	const action = literal(attr('data-action'));
 	const hrefAttr = attr('href');
 	if (node.name === 'a' && hrefAttr && !action && events.length === 0) {
-		checkAnchorControl(attrs, hrefAttr, seen, issues, ctx);
+		checkAnchorControl(node, attrs, hrefAttr, seen, issues, ctx);
 	} else if ([action, events.length, control.has(node.name), roles.has(literal(attr('role')))].some(Boolean)) {
 		checkActionControl(node, attrs, events, action, seen, issues, ctx);
 	}
 	const field = literal(attr('data-field'));
+	const hasHiddenAttr = attrs.some((a) => a.name === 'hidden');
+	if (field && hasHiddenAttr) {
+		issues.push(
+			`Hidden helper element <${node.name} hidden data-field="${field}"> is forbidden; bind "${field}" directly to a real attribute (class, data-*, href, aria-label) or visible element instead`
+		);
+		return;
+	}
 	const hasSafeBindValue = node.attributes.some((a) => a.type === 'BindDirective' && ctx.safeBinds?.has(a));
 	if (!field && !hasSafeBindValue && ['input', 'select', 'textarea', 'output'].includes(node.name)) {
 		issues.push('Unwired input field on ' + node.name);

@@ -52,6 +52,8 @@ export type ControlsContext = {
 	source?: string;
 	dynamicRouteHint?: string;
 	actionShapes?: Map<string, string>;
+	componentHrefProps?: ReadonlySet<string>;
+	safeGuardedHrefAnchors?: ReadonlySet<object>;
 };
 
 export type SourceBindingsContext = {
