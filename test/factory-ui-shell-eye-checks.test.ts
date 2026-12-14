@@ -7,6 +7,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { verifyUi } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 import { repairUiCode } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
+import { buildInstructions } from '../src/commands/development-tooling/factory-command/uiWiringRunPrompts';
 import { assertUiTargetFields } from '../src/commands/development-tooling/factory-command/factoryRunUiTargetFields';
 import { stateFixtureIssues } from '../src/commands/development-tooling/factory-command/uiWiringStateFixtures';
 import { populatedPartFixture } from '../src/commands/development-tooling/factory-command/factoryRunCallFactory';
@@ -421,4 +422,18 @@ test('repairUiCode sends back both exact validation errors and previous generate
 	expect(seenPrompts[1]).toContain('"content":"v1"');
 	expect(seenPrompts[2]).toContain('Error on attempt 2');
 	expect(seenPrompts[2]).toContain('"content":"v2"');
+});
+
+test('buildInstructions emits targeted anti-regression rules for Agents, NeedsYouAnswer, and Reminders', () => {
+	const mkPlan = (target: string) => ({
+		target,
+		kind: 'page' as const,
+		issues: [] as string[],
+		design: [],
+		bindings: [],
+		states: []
+	});
+	expect(buildInstructions(mkPlan('Agents') as never, false)).toContain('<h2>{agent.name}</h2>');
+	expect(buildInstructions(mkPlan('NeedsYouAnswer') as never, false)).toContain('options: []');
+	expect(buildInstructions(mkPlan('Reminders') as never, false)).toContain('max-width: 100%');
 });

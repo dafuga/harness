@@ -49,6 +49,12 @@ function taskDetailRules(target: string) {
 		return 'Use ReadProject.read-project (GET /api/projects/:projectId) for project (ProjectSummary: id, name, role, collaborationCommit, sourceRepository, createdAt, ownerId). Leave out any app list or app count (ReadProject does not return apps). Always render human labels beside every field (Repository, Commit, Owner, Created)—never dump raw IDs without labels. When project is null/missing, show a status/error notice and no blank data card. Link to the project Parts page (/projects/:id/parts).';
 	if (/^(Hub)?Projects(Page)?$/.test(target))
 		return 'ProjectCard renders one ProjectSummary (name, role, sourceRepository, createdAt formatted for humans). Always use project.name as the card heading/title, keep action buttons inside the card, and left-align the page heading with the cards. Never invent app counts, "Shared" badges, or recent activity. Put "No screenshot yet" only as a muted preview caption when no capture field exists, never as the card title.';
+	if (/^(Hub)?Agents(Page)?$/.test(target))
+		return 'On AgentCard, render agent.name as the card title heading (<h2>{agent.name}</h2>) and render agent.currentTask only when present ({#if agent.currentTask}), never as the sole card title since currentTask can be null in disabled/idle states.';
+	if (/^(Hub)?NeedsYouAnswer(Page)?$/.test(target))
+		return 'When composing HubHomeChoices, always pass a defined agent object with options (e.g. agent={{ question: question || "", options: [], confirm: "" }}) so HubHomeChoices never reads .options on undefined.';
+	if (/^(Hub)?Reminders(Page)?$/.test(target))
+		return 'On HubRemindersPage, format every ISO timestamp for humans (e.g. new Date(row.dueAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })), never rendering raw ISO text, and set box-sizing: border-box and max-width: 100% on <main> and its children so tablet (768px) and phone (390px) never overflow horizontally.';
 	return '';
 }
 const SHARED_DATA_STYLE_RULES =
