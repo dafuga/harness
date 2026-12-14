@@ -19,6 +19,7 @@ function readAtCommit(root: string, commit: string, path: string): { full: strin
 		}).trim();
 		const bytes = execFileSync('git', ['show', `${full}:${path}`], {
 			cwd: root,
+			maxBuffer: 32 * 1024 * 1024,
 			stdio: ['ignore', 'pipe', 'ignore']
 		});
 		return { full, bytes };

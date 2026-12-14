@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { validateFactorySpec, type FactorySpec } from '../../../../packages/factory-runtime/src';
@@ -93,17 +94,25 @@ export function approveFactoryPlan(
 	const root = resolve(options.root);
 	const target = planTarget(name, root, options.outDir);
 	let plan: FactoryPlanReceipt;
+	let bytes: string;
 	try {
-		const bytes = execFileSync('git', ['show', `${options.commit}:${target.path}`], {
+		bytes = execFileSync('git', ['show', `${options.commit}:${target.path}`], {
 			cwd: root,
 			encoding: 'utf8',
+			maxBuffer: 32 * 1024 * 1024,
 			stdio: ['ignore', 'pipe', 'ignore']
 		});
 		plan = JSON.parse(bytes) as FactoryPlanReceipt;
 	} catch {
 		throw new ExpectedCliError(`commit not found: ${options.commit} does not hold ${target.path}.`);
 	}
-	return recordApproval(target, options.commit, { planHash: computeApprovalHash(plan.parts) });
+	const isUiPlan =
+		'uiWiring' in (plan as unknown as Record<string, unknown>) ||
+		(Array.isArray(plan.parts) && plan.parts.every((p) => typeof p === 'string'));
+	const planHash = isUiPlan
+		? createHash('sha256').update(bytes, 'utf8').digest('hex')
+		: computeApprovalHash(plan.parts);
+	return recordApproval(target, options.commit, { planHash });
 }
 
 /** The plan build may start from: refuses no-plan, not-approved and changed-since-approval. */
