@@ -20,10 +20,10 @@ export function feedbackWidgetStates() {
 	return [
 		{
 			name: 'closed',
-			when: 'Default shell top-bar state before opening feedback',
+			when: 'Default shell top-bar state before opening feedback or after closing the sheet',
 			shows: 'Compact 44px Feedback trigger in the shell top bar only; modal sheet closed and page area below usable on phone',
 			fixtureProps: props({ phase: 'closed', sampleMode: false, note: '', screenshot: null, crop: null }),
-			reach: { clicks: [], expectedActionCalls: 0 }
+			reach: { clicks: [trigger, { selector: 'button.close' }], expectedActionCalls: 0 }
 		},
 		{
 			name: 'open',
