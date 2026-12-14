@@ -10,6 +10,7 @@ import type {
 import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
+import { actionRequestReason } from './factoryActionShapes';
 import { linkedOperationForPart } from './factoryActionShapesCatalog';
 import {
 	contractIssue,
@@ -47,7 +48,7 @@ const LINKED_READ_PARTS = new Set([
 ]);
 const LINKED_WRITE_PARTS = new Set(['SubmitAnswerLinked', 'SendChiefMessageLinked']);
 
-type RecordedTrackerCall = { key: string; operation?: unknown; failed: boolean };
+type RecordedTrackerCall = { key: string; request: unknown; failed: boolean };
 type FailureCheckContext = {
 	input?: Record<string, unknown>;
 	actions?: Record<string, { error?: unknown }>;
@@ -64,6 +65,10 @@ function unwrapByContract(part: FactoryPlannedPart, value: unknown): Record<stri
 	return 'result' in value && Object.keys(value).length === 1 ? null : value;
 }
 
+function declaresUnavailable(part: FactoryPlannedPart): boolean {
+	return /status\s*:\s*['"]unavailable['"]/i.test(part.contract.responsibility);
+}
+
 function hasSingleFailedOperationCall(
 	ctx: FailureCheckContext | undefined,
 	key: 'tracker:read' | 'tracker:write',
@@ -71,24 +76,28 @@ function hasSingleFailedOperationCall(
 ): boolean {
 	if (ctx?.actions?.[key]?.error === undefined) return false;
 	const calls = ctx.trackerCalls ?? [];
-	return calls.length === 1 && calls[0].key === key && calls[0].failed && calls[0].operation === operation;
+	if (calls.length !== 1) return false;
+	const call = calls[0];
+	if (call.key !== key || !call.failed || !isRecord(call.request)) return false;
+	return actionRequestReason({ action: key, request: call.request }, operation) === undefined;
 }
 
 function isExactUnavailable(part: FactoryPlannedPart, payload: Record<string, unknown>): boolean {
-	if (!/status\s*:\s*['"]unavailable['"]/i.test(part.contract.responsibility)) return false;
+	if (!declaresUnavailable(part)) return false;
 	const keys = Object.keys(payload);
 	return keys.length === 1 && keys[0] === 'status' && payload.status === 'unavailable';
 }
 
 function isExactUnconfirmedWrite(
 	part: FactoryPlannedPart,
+	linkedOp: string,
 	payload: Record<string, unknown>,
 	inputId: unknown
 ): boolean {
 	if (!/\bunconfirmed\b/i.test(part.contract.responsibility)) return false;
 	if (typeof inputId !== 'string' || inputId.length === 0) return false;
 	if (payload.status !== 'unconfirmed' || payload.id !== inputId) return false;
-	const allowOutcome = part.name !== 'SendChiefMessageLinked' && part.contract.outputs.includes('outcome');
+	const allowOutcome = linkedOp !== 'SendChiefMessageLinked' && part.contract.outputs.includes('outcome');
 	const keys = Object.keys(payload);
 	if (!keys.every((k) => k === 'id' || k === 'status' || (allowOutcome && k === 'outcome'))) return false;
 	return !('outcome' in payload) || payload.outcome === 'unconfirmed';
@@ -104,18 +113,44 @@ function observeTrackerCalls(
 		...deps,
 		tracker: async (scope: unknown, arg?: unknown, ...rest: unknown[]) => {
 			const key = typeof scope === 'string' && scope ? `tracker:${scope}` : 'tracker';
-			const operation = isRecord(arg) ? arg.operation : undefined;
 			try {
 				const out = await orig(scope, arg, ...rest);
-				trackerCalls.push({ key, operation, failed: false });
+				trackerCalls.push({ key, request: arg, failed: false });
 				return out;
 			} catch (err) {
-				trackerCalls.push({ key, operation, failed: true });
+				trackerCalls.push({ key, request: arg, failed: true });
 				throw err;
 			}
 		}
 	};
 	return { deps: wrapped, trackerCalls };
+}
+
+function linkedReturnedFailureVerdict(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	value: unknown,
+	ctx?: FailureCheckContext
+): FactoryJudgeRowVerdict | undefined {
+	if (row.scenario !== 'failure' || /invalid[-_]?input/i.test(row.id)) return undefined;
+	const linkedOp = linkedOperationForPart(part);
+	const payload = linkedOp ? unwrapByContract(part, value) : null;
+	if (!linkedOp || !payload) return undefined;
+	if (
+		LINKED_READ_PARTS.has(linkedOp) &&
+		hasSingleFailedOperationCall(ctx, 'tracker:read', linkedOp) &&
+		isExactUnavailable(part, payload)
+	) {
+		return verdict(row, true, "Returned exact declared { status: 'unavailable' } on failed tracker:read.");
+	}
+	if (
+		LINKED_WRITE_PARTS.has(linkedOp) &&
+		hasSingleFailedOperationCall(ctx, 'tracker:write', linkedOp) &&
+		isExactUnconfirmedWrite(part, linkedOp, payload, ctx?.input?.id)
+	) {
+		return verdict(row, true, 'Returned declared unconfirmed result for matching id on uncertain tracker:write.');
+	}
+	return undefined;
 }
 
 export function failureVerdict(
@@ -125,26 +160,26 @@ export function failureVerdict(
 	ctx?: FailureCheckContext
 ) {
 	if (!outcome.error) {
-		if (row.scenario === 'failure' && !/invalid[-_]?input/i.test(row.id)) {
-			const payload = unwrapByContract(part, outcome.value);
-			if (
-				payload &&
-				LINKED_READ_PARTS.has(part.name) &&
-				hasSingleFailedOperationCall(ctx, 'tracker:read', part.name) &&
-				isExactUnavailable(part, payload)
-			) {
-				return verdict(row, true, "Returned exact declared { status: 'unavailable' } on failed tracker:read.");
-			}
-			if (
-				payload &&
-				LINKED_WRITE_PARTS.has(part.name) &&
-				hasSingleFailedOperationCall(ctx, 'tracker:write', part.name) &&
-				isExactUnconfirmedWrite(part, payload, ctx?.input?.id)
-			) {
-				return verdict(row, true, 'Returned declared unconfirmed result for matching id on uncertain tracker:write.');
-			}
-		}
-		return verdict(row, false, 'Accepted the row inputs without a declared error.');
+		return (
+			linkedReturnedFailureVerdict(part, row, outcome.value, ctx) ??
+			verdict(row, false, 'Accepted the row inputs without a declared error.')
+		);
+	}
+	const linkedOp = linkedOperationForPart(part);
+	if (
+		row.scenario === 'failure' &&
+		!/invalid[-_]?input/i.test(row.id) &&
+		linkedOp &&
+		LINKED_READ_PARTS.has(linkedOp) &&
+		ctx?.actions?.['tracker:read']?.error !== undefined &&
+		declaresUnavailable(part)
+	) {
+		const code = outcome.error.code ?? outcome.error.message;
+		return verdict(
+			row,
+			false,
+			`Linked read declares { status: 'unavailable' } on tracker:read failure; must not throw ${String(code)}.`
+		);
 	}
 	const declared = part.contract.errors;
 	const raw = outcome.error.code;
