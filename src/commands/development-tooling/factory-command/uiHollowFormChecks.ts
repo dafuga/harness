@@ -208,6 +208,31 @@ function checkUnreachablePageSelection(
 	}
 }
 
+function checkDesignDecorationAndPreviewImg(
+	files: readonly { path: string; content: string }[],
+	plan: z.infer<typeof wiring>,
+	issues: string[]
+): void {
+	const hasCaptureOrCrop = (plan.bindings ?? []).some(
+		(b) => b.kind === 'action' && (b.prop === 'capturePage' || b.prop === 'cropScreenshot')
+	);
+	for (const { path, content } of files) {
+		const template = content
+			.replace(/<script(?:\s[^>]*)?>[\s\S]*?<\/script>/gi, '')
+			.replace(/<style(?:\s[^>]*)?>[\s\S]*?<\/style>/gi, '');
+		if (/Shell top bar/i.test(template) || /\bclass\s*=\s*["'][^"']*\bmock-(?:nav|card|line|card2|card3)\b/i.test(template)) {
+			issues.push(
+				`${path} — Contains design-sheet preview decoration ("Shell top bar" or .mock-nav/.mock-card/.mock-line); omit sheet framing and render the real <img src={previewScreenshot ?? screenshot}> inside .shot instead.`
+			);
+		}
+		if (hasCaptureOrCrop && /\bclass\s*=\s*["'][^"']*\bshot\b/i.test(template) && !/<img\b/i.test(template)) {
+			issues.push(
+				`${path} — Screenshot preview .shot has no <img> element; render <img src={previewScreenshot ?? screenshot} alt="Captured page screenshot" /> inside .shot instead of drawn placeholder boxes.`
+			);
+		}
+	}
+}
+
 export function checkHollowFormBundle(
 	files: readonly { path: string; content: string }[],
 	plan: z.infer<typeof wiring>
@@ -218,6 +243,7 @@ export function checkHollowFormBundle(
 		checkFileHollowForm(file.path, file.content, extraPayloadActions, issues);
 	}
 	checkUnreachablePageSelection(files, issues);
+	checkDesignDecorationAndPreviewImg(files, plan, issues);
 	const reachStates = (plan.states ?? [])
 		.filter(
 			(s) =>

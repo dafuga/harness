@@ -787,6 +787,7 @@ function controls(
 		dynamicRoute,
 		safeEvents,
 		safeBinds,
+		handlerActionBindings,
 		expectedFields,
 		expectedActions,
 		interactiveLocalActions,
@@ -800,6 +801,7 @@ function controls(
 		dynamicRoute?: string;
 		safeEvents: Set<object>;
 		safeBinds?: ReadonlySet<object>;
+		handlerActionBindings?: ReadonlyMap<object, string>;
 		expectedFields: ReadonlySet<string>;
 		expectedActions?: ReadonlySet<string>;
 		interactiveLocalActions?: boolean;
@@ -835,19 +837,33 @@ function controls(
 			!expectedActions?.has(action) &&
 			allEventsSafe &&
 			!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name));
+		const isDialogKeydown =
+			!action &&
+			allEventsSafe &&
+			literal(attr('role')) === 'dialog' &&
+			events.every((e) => e.name.toLowerCase() === 'onkeydown');
+		const isMultiEventInteractiveAction =
+			Boolean(action) &&
+			Boolean(interactiveLocalActions) &&
+			allEventsSafe &&
+			events.some((e) => handlerActionBindings?.get(e) === action) &&
+			!attrs.some((a) => ['href', 'formaction', 'action'].includes(a.name));
 		const isLocalBoundInput =
 			!action &&
 			events.length === 0 &&
 			['input', 'textarea', 'select'].includes(node.name) &&
 			node.attributes.some((a) => a.type === 'BindDirective' && safeBinds?.has(a));
-		if (isLocalInteractiveSelection || isLocalBoundInput || isLocalInteractiveStepAction) {
-			// Local interactive control, bind:value input, or local step action (e.g. confirmSubmit/cancelConfirm/selectOption) handled by local $state.
+		if (isLocalInteractiveSelection || isLocalBoundInput || isLocalInteractiveStepAction || isDialogKeydown) {
+			// Local interactive control, bind:value input, dialog keydown, or local step action handled by local $state.
+		} else if (isMultiEventInteractiveAction) {
+			mark(seen, 'action ' + action, issues);
 		} else if (!wiredEvent(action, events, attrs, safeEvents))
 			issues.push('Unwired action or hand-written handler on ' + node.name);
 		else mark(seen, 'action ' + action, issues);
 	}
 	const field = literal(attr('data-field'));
-	if (!field && ['input', 'select', 'textarea', 'output'].includes(node.name))
+	const hasSafeBindValue = node.attributes.some((a) => a.type === 'BindDirective' && safeBinds?.has(a));
+	if (!field && !hasSafeBindValue && ['input', 'select', 'textarea', 'output'].includes(node.name))
 		issues.push('Unwired input field on ' + node.name);
 	if (field) {
 		const nestedParent = !expectedFields.has(field)
@@ -1411,6 +1427,7 @@ function sourceBindings(
 				dynamicRoute: dynamicRoutes.get(n),
 				safeEvents,
 				safeBinds,
+				handlerActionBindings,
 				expectedFields,
 				expectedActions: actionProps,
 				interactiveLocalActions: planNeedsLocalUiState(context.plan, context.path),

@@ -98,7 +98,17 @@ function validateInteractiveBody(
 			const isPropName =
 				(ts.isPropertyAccessExpression(parent) && parent.name === n) ||
 				(ts.isPropertyAssignment(parent) && parent.name === n);
-			if (!isPropName) {
+			const isReadDocumentActiveElement =
+				n.text === 'document' &&
+				ts.isPropertyAccessExpression(parent) &&
+				parent.expression === n &&
+				parent.name.text === 'activeElement' &&
+				!(
+					ts.isBinaryExpression(parent.parent) &&
+					parent.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+					parent.parent.left === parent
+				);
+			if (!isPropName && !isReadDocumentActiveElement) {
 				onError(n, `forbidden browser/network/timer API "${n.text}" in interactive <script>; use declared action props and local $state instead`);
 			}
 		}
