@@ -83,7 +83,7 @@ export function createTrackerUiPartRunner(
 	return runner;
 }
 
-function resolveTransportLockedFiles(
+export function resolveTransportLockedFiles(
 	inputs: Record<string, unknown>,
 	request: Record<string, unknown>,
 	root?: string

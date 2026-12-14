@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { bindUiPartTester, runBoundUiPartTester } from './factoryRunUiPartTester';
+import { resolveTransportLockedFiles } from './factoryRunUiPartTrackerRunner';
 import { resolveFilterRulesFromPlan } from './factoryRunUiFilterSweep';
 import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { uiStateReachSchema } from './factoryRunUiStateReach';
@@ -51,13 +52,15 @@ export async function renderPlannedState(req: UiStateRenderRequest) {
 	const filterRules = Array.isArray(baseInputs.filterRules)
 		? baseInputs.filterRules
 		: resolveFilterRulesFromPlan(baseInputs.approvedPlan ?? baseInputs.uiWiring ?? baseInputs.plan);
+	const lockedFiles = resolveTransportLockedFiles(baseInputs, {}, req.root);
 	const inputs = {
 		...baseInputs,
 		planSha256,
 		state,
 		projectId,
 		visualFixture,
-		...(filterRules !== undefined ? { filterRules } : {})
+		...(filterRules !== undefined ? { filterRules } : {}),
+		...(lockedFiles ? { lockedFiles } : {})
 	};
 	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
 }
@@ -77,12 +80,14 @@ export async function renderPlannedStates(req: UiStatesBatchRenderRequest) {
 	const filterRules = Array.isArray(baseInputs.filterRules)
 		? baseInputs.filterRules
 		: resolveFilterRulesFromPlan(baseInputs.approvedPlan ?? baseInputs.uiWiring ?? baseInputs.plan);
+	const lockedFiles = resolveTransportLockedFiles(baseInputs, {}, req.root);
 	const inputs = {
 		...baseInputs,
 		planSha256,
 		projectId,
 		stateBatch,
-		...(filterRules !== undefined ? { filterRules } : {})
+		...(filterRules !== undefined ? { filterRules } : {}),
+		...(lockedFiles ? { lockedFiles } : {})
 	};
 	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
 }

@@ -10,6 +10,7 @@ import { populatedPartFixture } from './factoryRunCallFactoryFixture';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { bindUiModuleChild, checkedUiModuleResult } from './factoryRunUiModuleTests';
 import { bindUiPartTester } from './factoryRunUiPartTester';
+import { resolveTransportLockedFiles } from './factoryRunUiPartTrackerRunner';
 import { resolveFilterRulesFromPlan } from './factoryRunUiFilterSweep';
 import { bindUiRegistryChild, uiRegistryEvidence } from './factoryRunUiRegistryUpdate';
 import {
@@ -108,6 +109,7 @@ export function createUiPartTesterHandler(
 			ctx.bag['ui-part-code']
 		);
 		const filterRules = resolveFilterRulesFromPlan(ctx.bag.approvedPlan);
+		const lockedFiles = resolveTransportLockedFiles(ctx.bag, request, cfg.root);
 		const inputs = {
 			planCommit: ctx.bag.planCommit,
 			planSha256: ctx.bag.planSha256,
@@ -115,6 +117,7 @@ export function createUiPartTesterHandler(
 			...(ctx.bag.uiTheme !== undefined ? { uiTheme: ctx.bag.uiTheme } : {}),
 			...(filterRules !== undefined ? { filterRules } : {}),
 			...(populated ? { state: populated.state, visualFixture: populated.visualFixture } : {}),
+			...(lockedFiles ? { lockedFiles } : {}),
 			'prepared-targets': ctx.bag['prepared-targets'],
 			'judge-rows': ctx.bag['judge-rows'],
 			'ui-part-code': ctx.bag['ui-part-code'],
