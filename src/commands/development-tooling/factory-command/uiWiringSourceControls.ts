@@ -1,6 +1,6 @@
 import type { AST } from 'svelte/compiler';
 import { isSafePlainRoute } from './uiWiringDraft';
-import { literal, reads, reference } from './uiWiringSourceAst';
+import { literal, reads, readsIdentifier, reference } from './uiWiringSourceAst';
 import { readsNestedField } from './uiWiringSourceNested';
 import { mark, wiredEvent } from './uiWiringSourceActions';
 import type { ControlsContext } from './uiWiringSource.types';
@@ -142,6 +142,18 @@ function readsFieldFromElement(
 		return true;
 	}
 	if (attrs.some((a) => ['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field)) {
+		return true;
+	}
+	if (
+		attrs.some(
+			(a) =>
+				(a.name.startsWith('aria-') || (a.name.startsWith('data-') && a.name !== 'data-field')) &&
+				!Array.isArray(a.value) &&
+				a.value !== true &&
+				a.value.type === 'ExpressionTag' &&
+				readsIdentifier(a.value.expression, field)
+		)
+	) {
 		return true;
 	}
 	return node.attributes.some((a) => {

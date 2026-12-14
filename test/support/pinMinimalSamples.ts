@@ -208,3 +208,112 @@ export const NEEDS_YOU_ANSWER_FORM_SAMPLE = `<script lang="ts">
 	{/if}
 </div>
 <style>.ask-form { width: 100%; display: flex; flex-direction: column; gap: 16px; }</style>`;
+
+export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
+	import { page } from '$app/state';
+	let {
+		accountIdentityNameAvatar = 'Sam Example',
+		activeScopeWorkPersonal = 'work',
+		sampleMode = false,
+		sampleNotice = null,
+		account = () => {},
+		chiefOfStaff = () => {},
+		morePhone = () => {},
+		personalScope = () => {},
+		workScope = () => {},
+		onDismissNotice = () => {},
+		pathname = '/home',
+		children
+	}: {
+		accountIdentityNameAvatar?: string;
+		activeScopeWorkPersonal?: string;
+		sampleMode?: boolean;
+		sampleNotice?: string | null;
+		account?: () => void;
+		chiefOfStaff?: () => void;
+		morePhone?: () => void;
+		personalScope?: () => void;
+		workScope?: () => void;
+		onDismissNotice?: () => void;
+		pathname?: string;
+		children?: () => unknown;
+	} = $props();
+
+	let moreOpen = $state(false);
+	let moreBtn: HTMLButtonElement | null = null;
+	function routePathname() {
+		try {
+			return page.url.pathname;
+		} catch {
+			return undefined;
+		}
+	}
+	const activePath = $derived.by(() => routePathname() ?? pathname);
+	function handleMoreKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			moreOpen = false;
+			moreBtn?.focus();
+		}
+	}
+</script>
+<div class="shell-root">
+	<aside class="sidebar">
+		<a id="brand-logo" class="brand" href="/home" data-route="harnessLogoHome">Harness</a>
+		<div class="scope" data-field="activeScopeWorkPersonal">
+			<button id="scope-work" class="scope-btn" type="button" data-action="workScope" aria-pressed={activeScopeWorkPersonal === 'work'} class:is-active={activeScopeWorkPersonal === 'work'} onclick={workScope}>Work</button>
+			<button id="scope-personal" class="scope-btn" type="button" data-action="personalScope" aria-pressed={activeScopeWorkPersonal === 'personal'} class:is-active={activeScopeWorkPersonal === 'personal'} onclick={personalScope}>Personal</button>
+		</div>
+		<nav>
+			<a id="nav-home" class="nav-item" data-route="home" class:is-active={activePath === '/home'} href="/home">Home</a>
+			<a id="nav-agents" class="nav-item" data-route="agents" class:is-active={activePath === '/agents'} href="/agents">Agents</a>
+			<a id="nav-tasks" class="nav-item" data-route="tasks" class:is-active={activePath === '/tasks'} href="/tasks">Tasks</a>
+			<a id="nav-plans" class="nav-item" data-route="plans" class:is-active={activePath === '/plans'} href="/plans">Plans</a>
+			<a id="nav-projects" class="nav-item" data-route="projects" class:is-active={activePath === '/projects'} href="/projects">Projects</a>
+			<a id="nav-reminders" class="nav-item" data-route="reminders" class:is-active={activePath === '/reminders'} href="/reminders">Reminders</a>
+			<a id="nav-scheduled" class="nav-item" data-route="scheduled" class:is-active={activePath === '/scheduled'} href="/scheduled">Scheduled</a>
+			<a id="nav-vault" class="nav-item" data-route="vault" class:is-active={activePath === '/vault'} href="/vault">Vault</a>
+			<a id="nav-settings" class="nav-item" data-route="settings" class:is-active={activePath === '/settings'} href="/settings">Settings</a>
+		</nav>
+		<button id="account-btn" class="acct-btn" type="button" data-action="account" onclick={account}>
+			<span class="avatar" data-field="accountIdentityNameAvatar">{String(accountIdentityNameAvatar ?? '').trim().split(/\\s+/).slice(0, 2).map((p) => p[0] ?? '').join('').toUpperCase()}</span>
+			<span>{accountIdentityNameAvatar}</span>
+		</button>
+	</aside>
+	<main class="shell-main">
+		{#if sampleMode}
+			<div data-sample-banner={sampleMode ? 'true' : undefined} data-field="sampleMode">Sample mode</div>
+		{/if}
+		{#if sampleNotice}
+			<div data-shell-notice="true" data-field="sampleNotice">
+				<span>{sampleNotice}</span>
+				<button type="button" data-action="onDismissNotice" onclick={onDismissNotice}>Close</button>
+			</div>
+		{/if}
+		{@render children?.()}
+	</main>
+	<button id="chief-btn" class="chief-btn" type="button" data-action="chiefOfStaff" onclick={chiefOfStaff}>Chief of Staff</button>
+	<button id="nav-more" class="nav-item" type="button" bind:this={moreBtn} data-action="morePhone" onclick={() => { moreOpen = !moreOpen; morePhone(); }}>More</button>
+	{#if moreOpen}
+		<div class="more-sheet" role="dialog" tabindex="-1" onkeydown={handleMoreKeydown}>More menu</div>
+	{/if}
+</div>
+<style>.shell-root { display: flex; min-height: 100vh; }</style>`;
+
+export type PinMinimalSampleEntry = {
+	files: Array<{ path: string; content: string }>;
+	reused?: string[];
+};
+
+export const PIN_MINIMAL_SAMPLES: Record<string, PinMinimalSampleEntry> = {
+	HubPagesShell: {
+		files: [{ path: 'packages/reports/src/built/components/HubPagesShell.svelte', content: HUB_PAGES_SHELL_MINIMAL_SAMPLE }]
+	},
+	ChiefOfStaffWidget: {
+		files: [{ path: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', content: CHIEF_OF_STAFF_MINIMAL_SAMPLE }]
+	},
+	NeedsYouAnswer: {
+		files: [{ path: 'packages/reports/src/built/components/AskAnswerForm.svelte', content: NEEDS_YOU_ANSWER_FORM_SAMPLE }],
+		reused: ['packages/reports/src/built/components/PageHeading.svelte']
+	}
+};
