@@ -1,56 +1,83 @@
 {
   "schemaVersion": 1,
   "name": "ReadComputers",
-  "summary": "List computers registered for the signed-in owner.",
+  "summary": "Server-side operation that lists computers linked to the verified signed-in owner via remoteHostsData.computers(linked). Never fabricates rows and never reads client-supplied owner identity.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
     "actsFor": "owner",
     "readableData": [
-      "computers"
+      "remoteHostsData.computers(linked)"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "remote:read",
+      "scope": "remoteHostsData.computers",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-computers",
-      "summary": "List computers registered for the signed-in owner.",
+      "summary": "Validate optional boolean linked flag (reject unexpected keys or non-boolean linked as MALFORMED_REQUEST), invoke deps.remoteHosts.computers(Boolean(linked)), and return { computers }.",
       "kind": "code",
       "inputs": [
-        "owner"
+        "linked"
       ],
       "outputs": [
         "computers"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "remote:read"
+      ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "owner",
-        "type": "string",
-        "description": "The signed-in owner."
+        "name": "linked",
+        "type": "boolean | undefined",
+        "description": "When true (query linked=1), returns only account-linked computers."
       }
     ],
     "outputs": [
       {
         "name": "computers",
-        "type": "object",
-        "description": "Typed request descriptor {method, path, body} for GET /api/remote/hosts listing computers registered for the signed-in owner."
+        "type": "RemoteHostSummary[]",
+        "description": "Computers linked to the verified signed-in owner."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request is malformed."
+        "when": "Unexpected keys or invalid linked value are supplied (HTTP 400 invalid-input)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "REMOTE_DISABLED",
+        "when": "Relay binding or origin is not configured on this Hub (HTTP 503 remote-disabled)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "The relay service failed or returned an unreadable reply (HTTP 503 unavailable)."
       }
     ]
   },
@@ -63,26 +90,26 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for a request for the signed-in owner."
+        "description": "Waiting for an authenticated GET /api/remote/hosts call."
       },
       {
         "id": "reading",
-        "description": "Building the typed request descriptor to list computers."
+        "description": "Listing computers through remoteHostsData.computers(linked)."
       },
       {
         "id": "completed",
-        "description": "Computers request descriptor returned."
+        "description": "Returned { computers } from the relay."
       },
       {
         "id": "failed",
-        "description": "Malformed request rejected without side effects."
+        "description": "Rejected malformed input or propagated a coded auth/relay error."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
         "to": "reading",
-        "on": "request-received"
+        "on": "read-computers"
       },
       {
         "from": "reading",
@@ -92,12 +119,12 @@
       {
         "from": "reading",
         "to": "failed",
-        "on": "malformed-request"
+        "on": "error"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "malformed-request"
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -107,26 +134,27 @@
       "steps": [
         "read-computers"
       ],
-      "description": "List computers registered for the signed-in owner."
+      "description": "GET /api/remote/hosts[?linked=1] runs hubRouteShell -> executeReadComputers({ linked }, { remoteHosts: remoteHostsData(remote, actor) })."
     }
   ],
   "failures": [
     {
-      "action": "read-computers",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects, never fabricate a response or expose secrets."
+      "action": "remote:read",
+      "failure": "Relay is disabled or unavailable, or malformed input is supplied.",
+      "handling": "Propagate coded error to hubRouteShell without fabricating computers or exposing secrets."
     }
   ],
   "data": [
     {
-      "name": "computers",
-      "owner": "owner",
+      "name": "remoteHostsData",
+      "owner": "packages/hub/src/lib/networking-security/remoteHostsData.ts",
       "fields": [
-        "method",
-        "path",
-        "body"
+        "hostId",
+        "name",
+        "online",
+        "devices"
       ],
-      "persistence": "database"
+      "persistence": "external"
     }
   ]
 }
