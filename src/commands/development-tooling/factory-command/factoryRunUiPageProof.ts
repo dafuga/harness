@@ -56,7 +56,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 function rowTitle(row: Record<string, unknown>): string {
-	for (const key of ['title', 'name', 'label', 'question', 'summary', 'task']) {
+	for (const key of ['title', 'name', 'taskLabel', 'label', 'question', 'summary', 'task']) {
 		const value = text(row[key]);
 		if (value) return value;
 	}

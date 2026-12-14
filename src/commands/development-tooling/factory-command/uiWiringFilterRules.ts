@@ -152,7 +152,7 @@ export function evaluateFilterRule(rows: readonly Record<string, unknown>[], rul
 }
 
 function rowVisibleLabel(row: Record<string, unknown>): string | undefined {
-	for (const key of ['title', 'name', 'question', 'summary', 'label', 'id']) {
+	for (const key of ['title', 'name', 'taskLabel', 'question', 'summary', 'label', 'id']) {
 		const v = row[key];
 		if (typeof v === 'string' && v.trim().length >= 3) return v.trim();
 	}

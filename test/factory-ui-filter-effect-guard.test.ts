@@ -272,5 +272,19 @@ describe('UI local filter effect guard (Tasks 063441 regression + general contra
 			{ part: 'HubTasksPage', target: TASKS_PAGE }
 		);
 		expect(transport.filterRules).toEqual(rules);
+
+		// Vault rows use taskLabel (not title/id) as their visible label
+		const vaultRows = [
+			{ id: 'vault-request-1', taskLabel: 'Approve vault access for release build', status: 'pending' },
+			{ id: 'vault-request-3', taskLabel: 'Approve vault access for deploy keys', status: 'approved' }
+		];
+		const historyRule: UiFilterRule = {
+			selector: 'button#pg-history',
+			actionProp: 'history',
+			collectionProp: 'requests',
+			matchField: 'status',
+			allowedValues: { notIn: ['pending'] }
+		};
+		expect(verifyRenderedFilterEffect('Vault\nApprove vault access for deploy keys', vaultRows, historyRule)).toEqual([]);
 	});
 });
