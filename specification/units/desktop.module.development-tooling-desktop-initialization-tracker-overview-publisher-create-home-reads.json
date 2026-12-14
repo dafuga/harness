@@ -128,6 +128,16 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-tracker-agents",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-hub-home-read-agents",
 			"via": "import",
 			"origin": "derived"
@@ -193,7 +203,32 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.module.projects-sessions-project-overview-parse-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-field-values",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-json-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-targets",
 			"via": "import",
 			"origin": "derived"
 		}
