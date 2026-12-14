@@ -206,7 +206,7 @@ test('generated client calls real browserProjects(api) with canonical GET paths 
 			name: 'Harness Ember',
 			sourceRepository: {
 				id: 101,
-				owner: 'dafuga',
+				owner: 'acme-org',
 				name: 'harness-hub-ember',
 				private: true,
 				installationId: 7
@@ -220,7 +220,7 @@ test('generated client calls real browserProjects(api) with canonical GET paths 
 			name: 'Team Alpha Hub',
 			sourceRepository: {
 				id: 202,
-				owner: 'dafuga',
+				owner: 'acme-org',
 				name: 'team-alpha',
 				private: false,
 				installationId: 9

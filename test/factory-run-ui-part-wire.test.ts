@@ -39,7 +39,7 @@ beforeEach(async () => {
 	remoteHome = join(root, 'remote-home');
 	out = join(root, 'run');
 	mkdirSync(out, { recursive: true });
-	host.mockReturnValue('daniel-primary-mbp');
+	host.mockReturnValue('primary-dev-host');
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 function expectSiblings(entries: readonly (readonly [string, string])[]) {

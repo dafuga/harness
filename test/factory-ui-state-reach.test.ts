@@ -63,7 +63,7 @@ test('planStateReachIssues flags user-action state duplicating populated without
 			{ name: 'populated', when: 'ask is loaded', shows: 'form', fixtureProps: populatedFixture },
 			{
 				name: 'selected',
-				when: 'Daniel clicks an answer option tile',
+				when: 'User clicks an answer option tile',
 				shows: 'option highlighted',
 				fixtureProps: populatedFixture
 			}
@@ -78,7 +78,7 @@ test('planStateReachIssues flags user-action state duplicating populated without
 			{ name: 'populated', when: 'ask is loaded', shows: 'form', fixtureProps: populatedFixture },
 			{
 				name: 'selected',
-				when: 'Daniel clicks an answer option tile',
+				when: 'User clicks an answer option tile',
 				shows: 'option highlighted',
 				fixtureProps: populatedFixture,
 				reach: { steps: [{ click: 'button.invented' }] }
@@ -95,14 +95,14 @@ test('planStateReachIssues flags user-action state duplicating populated without
 			{ name: 'populated', when: 'ask is loaded', shows: 'form', fixtureProps: populatedFixture },
 			{
 				name: 'selected',
-				when: 'Daniel clicks an answer option tile',
+				when: 'User clicks an answer option tile',
 				shows: 'option highlighted',
 				fixtureProps: populatedFixture,
 				reach: { steps: [{ click: 'ul.ask-options' }] }
 			},
 			{
 				name: 'sending',
-				when: 'Daniel has confirmed and the submit request is in flight',
+				when: 'User has confirmed and the submit request is in flight',
 				shows: 'sending',
 				fixtureProps: populatedFixture,
 				reach: {
@@ -271,7 +271,7 @@ test('captureAndVerifyUiPlanStates rejects a state with reach whose screenshots 
 					{ name: 'populated', when: 'loaded', shows: 'form', fixtureProps: populatedFixture },
 					{
 						name: 'selected',
-						when: 'Daniel clicks an option',
+						when: 'User clicks an option',
 						shows: 'selected',
 						fixtureProps: populatedFixture,
 						reach: { steps: [{ click: 'ul.ask-options' }] }

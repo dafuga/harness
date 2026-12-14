@@ -77,7 +77,7 @@ const sampleCards = [
 		project: 'Harness',
 		row: {
 			itemId: 'a732d4',
-			title: 'Review https://github.com/dafuga/harness/pull/1902 now',
+			title: 'Review https://github.com/acme-org/demo-repo/pull/1902 now',
 			state: 'blocked',
 			status: 'in_progress',
 			owner: 'Astra',

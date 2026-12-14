@@ -80,7 +80,7 @@ const BROKEN_233854_HTML = `<style>
   <header class="topbar">
     <button id="scope-work" type="button">Work</button>
     <button id="scope-personal" type="button">Personal</button>
-    <button id="account-btn" type="button" aria-label="Account"><span class="avatar">A</span><span class="acct-name">Daniel Fugere</span></button>
+    <button id="account-btn" type="button" aria-label="Account"><span class="avatar">A</span><span class="acct-name">Sam Example</span></button>
   </header>
   <div class="body-row">
     <nav class="sidebar">
@@ -309,27 +309,34 @@ let moreOpen = $state(false);
 });
 
 test('sample fixtures reject real personal names and default shell pathname to /home', async () => {
-	const planWithRealName = {
-		bindings: [{ kind: 'field', component: SHELL_PATH, prop: 'accountIdentityNameAvatar' }],
-		states: [
-			{
-				name: 'populated',
-				when: 'loaded',
-				shows: 'account',
-				fixtureProps: { [SHELL_PATH]: { accountIdentityNameAvatar: 'Daniel Fugere' } }
-			}
-		]
-	};
-	const fixtureIssues = stateFixtureIssues(planWithRealName);
-	expect(fixtureIssues.some((i) => /Sam Example|real person/i.test(i))).toBe(true);
+	const prevDisallowed = process.env.HARNESS_DISALLOWED_PERSON_NAMES;
+	process.env.HARNESS_DISALLOWED_PERSON_NAMES = 'Jordan Owner';
+	try {
+		const planWithRealName = {
+			bindings: [{ kind: 'field', component: SHELL_PATH, prop: 'accountIdentityNameAvatar' }],
+			states: [
+				{
+					name: 'populated',
+					when: 'loaded',
+					shows: 'account',
+					fixtureProps: { [SHELL_PATH]: { accountIdentityNameAvatar: 'Jordan Owner' } }
+				}
+			]
+		};
+		const fixtureIssues = stateFixtureIssues(planWithRealName);
+		expect(fixtureIssues.some((i) => /Sam Example|real person/i.test(i))).toBe(true);
 
-	const sanitized = populatedPartFixture(
-		{ uiWiring: { states: planWithRealName.states } },
-		'HubPagesShell',
-		SHELL_PATH,
-		'a'.repeat(64)
-	);
-	expect((sanitized?.visualFixture.props as Record<string, unknown>)?.accountIdentityNameAvatar).toBe('Sam Example');
+		const sanitized = populatedPartFixture(
+			{ uiWiring: { states: planWithRealName.states } },
+			'HubPagesShell',
+			SHELL_PATH,
+			'a'.repeat(64)
+		);
+		expect((sanitized?.visualFixture.props as Record<string, unknown>)?.accountIdentityNameAvatar).toBe('Sam Example');
+	} finally {
+		if (prevDisallowed === undefined) delete process.env.HARNESS_DISALLOWED_PERSON_NAMES;
+		else process.env.HARNESS_DISALLOWED_PERSON_NAMES = prevDisallowed;
+	}
 
 	const planSha = 'b'.repeat(64);
 	const designSha = 'c'.repeat(64);

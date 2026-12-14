@@ -122,7 +122,7 @@ test('refuses the old unconditional pass without generated code', async () => {
 });
 
 test('binds fresh render proof to compiled target bytes and judge row', async () => {
-	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	host.mockReturnValue('primary-dev-host.local');
 	configureTestProfile(root);
 	const input = request();
 	const result = await invoke(input);
@@ -213,7 +213,7 @@ test.each([
 });
 
 test('refuses symlinked target ancestors and execution on the primary Mac', async () => {
-	host.mockReturnValue('daniel-primary-mbp');
+	host.mockReturnValue('primary-dev-host');
 	await expect(invoke(valid)).rejects.toMatchObject(failure);
 	host.mockReturnValue('harbor-mbp-2');
 	symlinkSync(out, join(root, 'packages'));
@@ -254,7 +254,7 @@ function boundBag() {
 }
 
 test('bound part tester runs only with verified runner proof', async () => {
-	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	host.mockReturnValue('primary-dev-host.local');
 	configureTestProfile(root);
 	const bag = boundBag();
 	const bound = bindUiPartTester({ part: header.part, target }, bag);
@@ -277,7 +277,7 @@ test('bound part tester refuses direct calls without runner proof', async () => 
 });
 
 test('bound part tester refuses tampered module proof before launch', async () => {
-	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	host.mockReturnValue('primary-dev-host.local');
 	configureTestProfile(root);
 	const bag = boundBag();
 	const tampered = {
@@ -291,7 +291,7 @@ test('bound part tester refuses tampered module proof before launch', async () =
 });
 
 test('runner binding refuses caller overrides and completes the eye review receipt', async () => {
-	host.mockReturnValue('Daniels-MacBook-Pro.local');
+	host.mockReturnValue('primary-dev-host.local');
 	configureTestProfile(root);
 	inspect.mockResolvedValue([seen, { ...seen, part: 'Footer' }]);
 	const bag = boundBag();
@@ -401,12 +401,12 @@ test('classifies direct tester failures into finite secret-safe stages with reme
 	await expectStage({ ...valid, 'judge-rows': [] }, 'proof', out);
 	await expectStage({ ...valid, target: footer.path }, 'input', out);
 	await expectStage(valid, 'input', undefined);
-	host.mockReturnValue('daniel-primary-mbp');
+	host.mockReturnValue('primary-dev-host');
 	await expectStage(valid, 'host', out);
 });
 
 test('classifies transport failures into finite secret-safe stages without leaking raw errors', async () => {
-	host.mockReturnValue('daniel-primary-mbp');
+	host.mockReturnValue('primary-dev-host');
 	const secret = 'Bearer secret-transport-token-1234567890';
 	const bag = boundBag();
 	const runTransport = async (

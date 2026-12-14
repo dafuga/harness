@@ -10,7 +10,7 @@ export type HollowBinding = {
 
 const ROUTE_PARAM_HREF_RE = /\/:([A-Za-z]\w*)\b/;
 const SAMPLE_DESIGN_TEXT_RE =
-	/\b(?:Harness\s+Hub\s*·\s*[A-Z][a-z]+|Astra|Harbor\s+Console|Northwind\s+Studio|Beacon\s+Portal|Cascade\s+Docs|Kestrel\s+Analytics|Meadow\s+Billing|Sam\s+Rivera|Alex\s+Rivera|sam@example\.com|daniel@example\.com)\b/;
+	/\b(?:Harness\s+Hub\s*·\s*[A-Z][a-z]+|Astra|Harbor\s+Console|Northwind\s+Studio|Beacon\s+Portal|Cascade\s+Docs|Kestrel\s+Analytics|Meadow\s+Billing|Sam\s+Rivera|Alex\s+Rivera|sam@example\.com|owner@example\.com)\b/;
 
 function walkNodes(value: unknown, visit: (node: Record<string, unknown>) => void): void {
 	if (!value || typeof value !== 'object') return;

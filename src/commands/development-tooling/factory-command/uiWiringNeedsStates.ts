@@ -62,7 +62,7 @@ export function needsListStates(): (
 		{
 			name: 'empty',
 			when: 'Loaded with no open asks',
-			shows: 'Empty message; nothing needs Daniel'
+			shows: 'Empty message; nothing needs you'
 		},
 		{ name: 'error', when: 'Load fails', shows: 'Error message with retry' },
 		{
