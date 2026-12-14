@@ -3953,6 +3953,9 @@
         "reach": {
           "clicks": [
             {
+              "selector": "button#pg-history"
+            },
+            {
               "selector": "button#pg-pending"
             }
           ]
