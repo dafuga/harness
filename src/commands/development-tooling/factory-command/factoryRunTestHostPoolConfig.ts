@@ -10,7 +10,7 @@ import type { TestHostCapability, TestHostEntry } from './factoryRunTestHostPool
 
 export const DEFAULT_HOST_PLACES: Record<string, number> = {
 	'harbor-mbp-2': 1,
-	dcnuc3: 2
+	dcnuc3: 0
 };
 export const DEFAULT_POOL_STALE_SLOT_MS = 15 * 60_000;
 export const DEFAULT_POOL_POLL_MS = 250;
@@ -63,7 +63,7 @@ export function normalizeTestHostEntry(raw: unknown, localHubNode?: string): Tes
 	if (!HOST_TOKEN_RE.test(host) || DISALLOWED_HOSTS.has(host.toLowerCase())) return undefined;
 	if (localHubNode && host === localHubNode) return undefined;
 	const rawPlaces = typeof rec.places === 'number' ? Math.trunc(rec.places) : defaultPlaces(host);
-	if (!Number.isInteger(rawPlaces) || rawPlaces < 1 || rawPlaces > 16) return undefined;
+	if (!Number.isInteger(rawPlaces) || rawPlaces < 0 || rawPlaces > 16) return undefined;
 	const runAsUser =
 		typeof rec.runAsUser === 'string' && USER_TOKEN_RE.test(rec.runAsUser.trim())
 			? rec.runAsUser.trim()
@@ -90,7 +90,8 @@ export function normalizeTestHostEntry(raw: unknown, localHubNode?: string): Tes
 		...(runAsUser ? { runAsUser } : {}),
 		...(remoteRepoDir ? { remoteRepoDir } : {}),
 		...(remotePlanBareRepoDir ? { remotePlanBareRepoDir } : {}),
-		useTrackerLease: rec.useTrackerLease !== false
+		useTrackerLease: rec.useTrackerLease !== false,
+		...(rec.released === true ? { released: true } : {})
 	};
 }
 
@@ -189,7 +190,10 @@ export function resolveTestHostPool(options: {
 		];
 	}
 
+	const nucReleased = env['HARNESS_ALLOW_NUC_TEST_HOST'] === '1';
 	return dedupeHosts(entries).filter((entry) => {
+		if (entry.places <= 0) return false;
+		if (entry.host === 'dcnuc3' && !nucReleased && entry.released !== true) return false;
 		if (options.excludeHosts?.has(entry.host)) return false;
 		if (options.capability && !entry.capabilities.includes(options.capability)) return false;
 		return true;

@@ -9,6 +9,7 @@ export interface TestHostEntry {
 	remoteRepoDir?: string;
 	remotePlanBareRepoDir?: string;
 	useTrackerLease?: boolean;
+	released?: boolean;
 }
 
 export interface TestHostSlot {

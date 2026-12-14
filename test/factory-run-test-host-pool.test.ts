@@ -51,25 +51,57 @@ const TWO_HOSTS: TestHostEntry[] = [
 		sshConfig: '/tmp/fake-nuc.conf',
 		runAsUser: 'harness',
 		remoteRepoDir: 'projects/harness',
-		useTrackerLease: true
+		useTrackerLease: true,
+		released: true
 	}
 ];
 
 describe('test host pool distribution', () => {
-	test('defaults MB2 to 1 place (safe under hold) and NUC to 2 places and parses HARNESS_TEST_HOSTS', () => {
-		expect(DEFAULT_HOST_PLACES).toEqual({ 'harbor-mbp-2': 1, dcnuc3: 2 });
-		const fromCsv = resolveTestHostPool({
-			env: { HARNESS_TEST_HOSTS: 'harbor-mbp-2:3,dcnuc3:2' }
+	test('defaults MB2 to 1 place and dcnuc3 to 0 places and never picks dcnuc3 without explicit release', async () => {
+		expect(DEFAULT_HOST_PLACES).toEqual({ 'harbor-mbp-2': 1, dcnuc3: 0 });
+		// Even when dcnuc3 is in the host list with places, it is never chosen without explicit release
+		const unapprovedCsv = resolveTestHostPool({
+			env: { HARNESS_TEST_HOSTS: 'harbor-mbp-2:1,dcnuc3:2' }
 		});
-		expect(fromCsv.map((h) => [h.host, h.places])).toEqual([
+		expect(unapprovedCsv.map((h) => [h.host, h.places])).toEqual([['harbor-mbp-2', 1]]);
+
+		// Explicit release enables dcnuc3 with configured places
+		const releasedCsv = resolveTestHostPool({
+			env: { HARNESS_TEST_HOSTS: 'harbor-mbp-2:3,dcnuc3:2', HARNESS_ALLOW_NUC_TEST_HOST: '1' }
+		});
+		expect(releasedCsv.map((h) => [h.host, h.places])).toEqual([
 			['harbor-mbp-2', 3],
 			['dcnuc3', 2]
 		]);
 
+		// Without release, failover on MB2 outage MUST NOT contact dcnuc3 even when dcnuc3 is in hosts
+		const contacted: string[] = [];
+		await withTempDir('host-pool-nuc-blocked-', async (stateDir) => {
+			await expect(
+				runWithTestHostFailover(
+					{
+						hosts: [
+							{ host: 'harbor-mbp-2', places: 1, capabilities: ['render', 'headless'] },
+							{ host: 'dcnuc3', places: 2, capabilities: ['render', 'headless'] }
+						],
+						stateDir,
+						pollMs: 5,
+						maxWaitMs: 500
+					},
+					async (lease) => {
+						contacted.push(lease.host);
+						throw Object.assign(new Error('ssh drop'), { exitCode: 255 });
+					}
+				)
+			).rejects.toThrow(/ssh drop/);
+		});
+		expect(contacted).toEqual(['harbor-mbp-2']);
+		expect(contacted).not.toContain('dcnuc3');
+
 		const headlessOnly = resolveTestHostPool({
 			hosts: [
 				{ host: 'harbor-mbp-2', places: 3, capabilities: ['render', 'headless'] },
-				{ host: 'dcnuc3', places: 2, capabilities: ['headless'] }
+				{ host: 'dcnuc3', places: 2, capabilities: ['headless'], released: true }
 			],
 			capability: 'render'
 		});
