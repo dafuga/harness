@@ -527,10 +527,10 @@ export function deriveComponentSlotMaps(
 			component: comp,
 			containerSelector: 'main',
 			slots: [
-				{ selector: 'main h1', kind: 'title', label: 'Page heading stays visible in every state', source: 'title' },
-				{ selector: 'main .state-loading', kind: 'meta', label: 'Loading card ONLY when !hasData (refresh keeps old content)', source: 'status' },
-				{ selector: 'main .state-error', kind: 'body', label: 'Plain-word error (no status codes or URLs)', source: 'errorMessage', optional: true },
-				{ selector: 'button.btn-retry', kind: 'button', label: 'Retry (1 call even on double click; disabled while retrying)', source: 'fixed:Retry' }
+				{ selector: 'main h1', kind: 'title', label: 'Dark #0d1a26 page heading (no eyebrow/intro)', source: 'title' },
+				{ selector: 'section.card', kind: 'meta', label: 'One state = one card (Loading... only when !hasData, no chip)', source: 'status' },
+				{ selector: 'section.card p', kind: 'body', label: 'Plain-word error/offline text (no status codes or URLs)', source: 'errorMessage', optional: true },
+				{ selector: 'button.btn-retry', kind: 'button', label: 'Try again / Trying... (1 call even on double click)', source: 'fixed:Try again' }
 			]
 		});
 	}

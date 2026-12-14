@@ -351,9 +351,9 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			{ kind: 'field', selector: 'main h1', label: 'Page title', component: comp, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/title/title.ts', moduleSha256: null, definitionSha256: null },
 			{ kind: 'field', selector: 'section.card', label: 'Frame status', component: comp, prop: 'status', factory: 'ui-local', step: 'status', port: 'status', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/status/status.ts', moduleSha256: null, definitionSha256: null },
 			{ kind: 'field', selector: 'main', label: 'Has loaded data', component: comp, prop: 'hasData', factory: 'ui-local', step: 'has-data', port: 'hasData', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/has-data/has-data.ts', moduleSha256: null, definitionSha256: null },
-			{ kind: 'field', selector: 'section.error-card p', label: 'Plain-word error message', component: comp, prop: 'errorMessage', factory: 'ui-local', step: 'error-message', port: 'errorMessage', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/error-message/error-message.ts', moduleSha256: null, definitionSha256: null },
+			{ kind: 'field', selector: 'section.card p', label: 'Plain-word error message', component: comp, prop: 'errorMessage', factory: 'ui-local', step: 'error-message', port: 'errorMessage', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/error-message/error-message.ts', moduleSha256: null, definitionSha256: null },
 			{ kind: 'field', selector: 'button.btn-retry', label: 'Retrying flag', component: comp, prop: 'retrying', factory: 'ui-local', step: 'retrying', port: 'retrying', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/retrying/retrying.ts', moduleSha256: null, definitionSha256: null },
-			{ kind: 'action', selector: 'button.btn-retry', label: 'Retry', component: comp, prop: 'onRetry', factory: 'ui-local', step: 'retry', port: 'onRetry', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/retry/retry.ts', moduleSha256: null, definitionSha256: null }
+			{ kind: 'action', selector: 'button.btn-retry', label: 'Try again', component: comp, prop: 'onRetry', factory: 'ui-local', step: 'retry', port: 'onRetry', apiRequest: 'local only', module: 'output/built-factories/ui-local/steps/retry/retry.ts', moduleSha256: null, definitionSha256: null }
 		];
 		if (bindings.length < canonicalBindings.length) {
 			changed = true;
@@ -395,26 +395,26 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			{
 				name: 'populated',
 				when: 'Route data is ready (status="ready", hasData=true)',
-				shows: 'PageHeading title stays visible at top and route children content renders normally',
+				shows: 'Dark #0d1a26 PageHeading title stays visible at top (no eyebrow/intro) and route children content renders normally',
 				fixtureProps: { [comp]: { title: 'Home', status: 'ready', hasData: true, errorMessage: null, retrying: false } }
 			},
 			{
 				name: 'loading',
 				when: 'Initial load with no data yet (status="loading", hasData=false)',
-				shows: 'PageHeading title stays visible and calm loading card (role="status", aria-busy="true") renders below',
+				shows: 'Dark PageHeading title and one single loading card showing only "Loading..." with skeleton (no chip, no builder copy)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'loading', hasData: false, errorMessage: null, retrying: false } }
 			},
 			{
 				name: 'refreshing',
 				when: 'Background refresh while previous data is already on screen (status="loading", hasData=true)',
-				shows: 'PageHeading title and existing route content stay visible without wiping to a full-page loading card',
+				shows: 'Dark PageHeading title and existing route content stay visible without wiping to a full-page loading card',
 				fixtureProps: { [comp]: { title: 'Home', status: 'loading', hasData: true, errorMessage: null, retrying: false } }
 			},
 			{
 				name: 'error',
-				when: 'Initial load failed (status="error", hasData=false); user double-clicks Retry',
-				shows: 'PageHeading title stays visible; plain-word error notice (no HTTP status codes or URLs) and Retry button making exactly 1 onRetry call even on double click',
-				fixtureProps: { [comp]: { title: 'Home', status: 'error', hasData: false, errorMessage: 'We could not load this page right now. Please try again.', retrying: false } },
+				when: 'Initial load failed (status="error", hasData=false); user double-clicks Try again',
+				shows: 'Dark PageHeading title and one error card: "We could not load this page." (no status codes/URLs) + "Try again" button making 1 onRetry call even on double click',
+				fixtureProps: { [comp]: { title: 'Home', status: 'error', hasData: false, errorMessage: 'We could not load this page.', retrying: false } },
 				reach: {
 					clicks: [{ selector: 'button.btn-retry', doubleClick: true }],
 					action: { prop: 'onRetry', outcome: 'resolves' },
@@ -423,8 +423,8 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			},
 			{
 				name: 'offline',
-				when: 'Device is offline (status="offline", hasData=false); user clicks Retry',
-				shows: 'PageHeading title stays visible; offline notice explaining what still works ("You are offline. Already-loaded pages stay readable; reconnect to refresh.") and Retry button (1 call)',
+				when: 'Device is offline (status="offline", hasData=false); user clicks Try again',
+				shows: 'Dark PageHeading title and one offline card: "You are offline. Pages you already opened stay readable." + "Try again" button (1 onRetry call)',
 				fixtureProps: { [comp]: { title: 'Home', status: 'offline', hasData: false, errorMessage: null, retrying: false } },
 				reach: {
 					clicks: [{ selector: 'button.btn-retry' }],
@@ -435,8 +435,8 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			{
 				name: 'disabled',
 				when: 'Retry request is in flight (status="error", retrying=true)',
-				shows: 'PageHeading title and plain-word error notice stay visible; Retry button is disabled (aria-disabled="true") with "Retrying…" label while retrying',
-				fixtureProps: { [comp]: { title: 'Home', status: 'error', hasData: false, errorMessage: 'We could not load this page right now. Please try again.', retrying: true } }
+				shows: 'Dark PageHeading title and one error card: "We could not load this page." with disabled "Trying..." button (aria-disabled="true")',
+				fixtureProps: { [comp]: { title: 'Home', status: 'error', hasData: false, errorMessage: 'We could not load this page.', retrying: true } }
 			},
 			{ name: 'empty', notApplicable: 'Empty collection/null-record state is owned by the child page rendered inside HubPageStateFrame' },
 			{ name: 'pending approval', notApplicable: 'Approval state is owned by pages with approval workflows (e.g. Vault, NeedsYouAnswer)' }
