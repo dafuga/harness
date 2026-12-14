@@ -201,6 +201,115 @@ test('connection missing (no linked Mac) shows honest link prompt with zero samp
 	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 });
 
+test('confirm question: notice visible before typing, typed text sends 0, option sends once only after second step', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const pageErrors: string[] = [];
+	const cloudCalls: string[] = [];
+	const chats: Array<Record<string, unknown>> = [];
+	page.on('pageerror', (e) => pageErrors.push(e.message));
+	await stubSignedInAuth(page, cloudCalls);
+
+	const confirmAsk = {
+		itemId: 'syn-ask-confirm',
+		agentId: 'Sample Builder',
+		agentName: 'Sample Builder',
+		title: 'Approve synthetic production deploy',
+		question: 'Deploy synthetic build to production?',
+		confirm: 'deploy' as const,
+		since: '2026-12-14T10:12:00.000Z',
+		options: [
+			{ label: 'Deploy now', effect: 'Publishes synthetic build', recommended: true },
+			{ label: 'Hold', effect: 'Keeps current build' }
+		]
+	};
+
+	await linkedComputersFixture(
+		page,
+		undefined,
+		chats,
+		(input: { id: string }) => ({ id: input.id, status: 'sent' }),
+		{
+			reads: {
+				homeOpenAsks: () => ({
+					version: homeReadVersion,
+					status: 'ready',
+					asks: [confirmAsk],
+					total: 1,
+					readAt: '2026-12-14T10:12:00.000Z'
+				})
+			}
+		}
+	);
+
+	// 1. Notice is visible immediately when the question opens, BEFORE typing
+	await page.goto(livePath('/preview/needs-you/syn-ask-confirm'), { waitUntil: 'domcontentloaded' });
+	await expect(page.getByText('Deploy synthetic build to production?')).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByText('Please answer this one on your Mac or phone')).toBeVisible();
+
+	// 2. Typed answer completes second step -> wrapper blocks send (0 sends), error shown, draft stays
+	await page.getByRole('button', { name: /Other/i }).click();
+	const textarea = page.locator('textarea');
+	await textarea.fill('Deploy with custom flag');
+	await page.locator('#pg-submit-answer').click();
+	const confirmBtn = page.locator('button.ask-confirm-btn');
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	await confirmBtn.click();
+	await expect(page.locator('.ny-status--error[role="alert"]')).toBeVisible({ timeout: 5_000 });
+	expect(chats).toHaveLength(0);
+	await expect(textarea).toHaveValue('Deploy with custom flag');
+
+	// 3. Same-page option tap after refused typed attempt MUST still show second confirmation step (0 sends before confirm), then 1 send with confirmed:true
+	await page.getByRole('radio', { name: /Deploy now/i }).click();
+	await page.locator('#pg-submit-answer').click();
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	expect((await page.locator('.ask-confirm').innerText()).trim()).toContain('This starts a deploy. Send this answer?');
+	expect(chats).toHaveLength(0);
+	await confirmBtn.click();
+	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
+	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-confirm', kind: 'answer', option: 1, text: 'Deploy now', confirmed: true });
+	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+});
+
+test('confirm question (fresh tap): option shows readable second step before sending once with confirmed:true', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const pageErrors: string[] = [];
+	const cloudCalls: string[] = [];
+	const chats: Array<Record<string, unknown>> = [];
+	page.on('pageerror', (e) => pageErrors.push(e.message));
+	await stubSignedInAuth(page, cloudCalls);
+
+	const confirmAsk = {
+		itemId: 'syn-ask-confirm-fresh',
+		agentId: 'Sample Builder',
+		agentName: 'Sample Builder',
+		title: 'Approve synthetic production deploy',
+		question: 'Deploy synthetic build to production?',
+		confirm: 'deploy' as const,
+		since: '2026-12-14T10:12:00.000Z',
+		options: [
+			{ label: 'Deploy now', effect: 'Publishes synthetic build', recommended: true },
+			{ label: 'Hold', effect: 'Keeps current build' }
+		]
+	};
+	await linkedComputersFixture(page, undefined, chats, (input: { id: string }) => ({ id: input.id, status: 'sent' }), {
+		reads: {
+			homeOpenAsks: () => ({ version: homeReadVersion, status: 'ready', asks: [confirmAsk], total: 1, readAt: '2026-12-14T10:12:00.000Z' })
+		}
+	});
+	await page.goto(livePath('/preview/needs-you/syn-ask-confirm-fresh'), { waitUntil: 'domcontentloaded' });
+	await expect(page.getByText('Please answer this one on your Mac or phone')).toBeVisible({ timeout: 20_000 });
+	await page.getByRole('radio', { name: /Deploy now/i }).click();
+	await page.locator('#pg-submit-answer').click();
+	const confirmBtn = page.locator('button.ask-confirm-btn');
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	expect((await page.locator('.ask-confirm').innerText()).trim()).toContain('This starts a deploy. Send this answer?');
+	expect(chats).toHaveLength(0);
+	await confirmBtn.click();
+	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
+	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-confirm-fresh', kind: 'answer', option: 1, text: 'Deploy now', confirmed: true });
+	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+});
+
 const SENSITIVE_CONFIRM_CASES = [
 	{ kind: 'deploy' as const, prompt: 'This starts a deploy. Send this answer?' },
 	{ kind: 'money' as const, prompt: 'This spends money. Send this answer?' },
@@ -208,7 +317,7 @@ const SENSITIVE_CONFIRM_CASES = [
 ] as const;
 
 for (const c of SENSITIVE_CONFIRM_CASES) {
-	test(`confirm question (${c.kind}): notice before typing, typed sends 0, same-page tap requires second step, failed-option retry re-confirms with same id`, async ({ page }) => {
+	test(`extra confirm (${c.kind}): typed block, same-page tap, and failed-option retry re-confirms with same id`, async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const pageErrors: string[] = [];
 		const cloudCalls: string[] = [];
@@ -252,27 +361,25 @@ for (const c of SENSITIVE_CONFIRM_CASES) {
 			}
 		);
 
-		// 1. Notice is visible immediately when the question opens, BEFORE typing
 		await page.goto(livePath(`/preview/needs-you/syn-ask-${c.kind}`), { waitUntil: 'domcontentloaded' });
 		await expect(page.getByText(`Proceed with synthetic ${c.kind} action?`)).toBeVisible({ timeout: 20_000 });
 		await expect(page.getByText('Please answer this one on your Mac or phone')).toBeVisible();
 
-		// 2. Typed answer sends NOTHING even after second step, and draft stays
+		// Typed block completes second step -> 0 sends, error visible, draft kept
 		await page.getByRole('button', { name: /Other/i }).click();
 		const textarea = page.locator('textarea');
 		await textarea.fill(`Typed note for ${c.kind}`);
-		await page.getByRole('button', { name: /Submit/i }).click();
+		await page.locator('#pg-submit-answer').click();
 		const confirmBtn = page.locator('button.ask-confirm-btn');
-		if (await confirmBtn.isVisible({ timeout: 1_000 }).catch(() => false)) {
-			await confirmBtn.click();
-		}
-		await page.waitForTimeout(400);
+		await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+		await confirmBtn.click();
+		await expect(page.locator('.ny-status--error[role="alert"]')).toBeVisible({ timeout: 5_000 });
 		expect(chats).toHaveLength(0);
 		await expect(textarea).toHaveValue(`Typed note for ${c.kind}`);
 
-		// 3. Same-page option tap MUST still show readable second confirmation step (0 sends before confirm), then sends once (unconfirmed)
+		// Same-page option tap requires second confirmation step -> sends once (unconfirmed)
 		await page.getByRole('radio', { name: /Proceed now/i }).click();
-		await page.getByRole('button', { name: /Submit/i }).click();
+		await page.locator('#pg-submit-answer').click();
 		await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
 		expect((await page.locator('.ask-confirm').innerText()).trim()).toContain(c.prompt);
 		expect(chats).toHaveLength(0);
@@ -280,8 +387,10 @@ for (const c of SENSITIVE_CONFIRM_CASES) {
 		await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
 		expect(chats[0]).toMatchObject({ itemId: `syn-ask-${c.kind}`, kind: 'answer', option: 1, text: 'Proceed now', confirmed: true });
 
-		// 4. Failed-option retry MUST re-confirm via visible confirmBtn (0 sends before confirm), then reuses exact same id
-		await page.getByRole('button', { name: /Try again/i }).click();
+		// Failed-option retry uses actual failed-phase retry button -> re-confirms via confirmBtn -> reuses exact same id
+		const retryBtn = page.locator('button[data-action="submitAnswer"]');
+		await expect(retryBtn).toBeVisible({ timeout: 5_000 });
+		await retryBtn.click();
 		await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
 		expect(chats).toHaveLength(1);
 		await confirmBtn.click();
@@ -290,3 +399,51 @@ for (const c of SENSITIVE_CONFIRM_CASES) {
 		await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 	});
 }
+
+test('extra confirm (synthetic .click()): same-page synthetic JS .click() is rejected (0 sends), then real trusted confirm sends once', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const pageErrors: string[] = [];
+	const cloudCalls: string[] = [];
+	const chats: Array<Record<string, unknown>> = [];
+	page.on('pageerror', (e) => pageErrors.push(e.message));
+	await stubSignedInAuth(page, cloudCalls);
+
+	const ask = {
+		itemId: 'syn-ask-synth',
+		agentId: 'Sample Builder',
+		agentName: 'Sample Builder',
+		title: 'Approve synthetic secret rotation',
+		question: 'Rotate synthetic secret key?',
+		confirm: 'secret' as const,
+		since: '2026-12-14T10:15:00.000Z',
+		options: [
+			{ label: 'Rotate now', effect: 'Rotates synthetic key', recommended: true },
+			{ label: 'Hold', effect: 'Keeps current key' }
+		]
+	};
+	await linkedComputersFixture(page, undefined, chats, (input: { id: string }) => ({ id: input.id, status: 'sent' }), {
+		reads: { homeOpenAsks: () => ({ version: homeReadVersion, status: 'ready', asks: [ask], total: 1, readAt: '2026-12-14T10:15:00.000Z' }) }
+	});
+
+	await page.goto(livePath('/preview/needs-you/syn-ask-synth'), { waitUntil: 'domcontentloaded' });
+	await expect(page.getByText('Rotate synthetic secret key?')).toBeVisible({ timeout: 20_000 });
+	await page.getByRole('radio', { name: /Rotate now/i }).click();
+	await page.locator('#pg-submit-answer').click();
+	const confirmBtn = page.locator('button.ask-confirm-btn');
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+
+	// Untrusted synthetic DOM .click() -> 0 sends, error visible
+	await confirmBtn.evaluate((el) => (el as HTMLButtonElement).click());
+	await expect(page.locator('.ny-status--error[role="alert"]')).toBeVisible({ timeout: 5_000 });
+	expect(chats).toHaveLength(0);
+
+	// Fresh real trusted confirm via actual failed-phase retry button -> 1 send with confirmed:true
+	const retryBtn = page.locator('button[data-action="submitAnswer"]');
+	await expect(retryBtn).toBeVisible({ timeout: 5_000 });
+	await retryBtn.click();
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	await confirmBtn.click();
+	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
+	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-synth', kind: 'answer', option: 1, text: 'Rotate now', confirmed: true });
+	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+});

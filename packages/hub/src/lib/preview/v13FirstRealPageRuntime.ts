@@ -2,16 +2,9 @@
 // Used directly by the generated preview wrapper AND proven by unit tests.
 import type { HomeOpenAsk, LinkedOpenAsks, LinkedSendResult } from './v13LinkedReadsAdapter';
 import type { SessionReadOutcome } from './v13LinkedSession';
-import {
-	checkConfirmAuthorization,
-	CONFIRM_TOKEN_TTL_MS,
-	issueConfirmToken,
-	isValidConfirmToken,
-	type ConfirmApprovalToken,
-	type SensitiveConfirmKind
-} from './v13ConfirmToken';
+import { checkConfirmAuthorization, revokeConfirmToken, type ConfirmApprovalToken, type SensitiveConfirmKind } from './v13ConfirmToken';
 
-export { CONFIRM_TOKEN_TTL_MS, issueConfirmToken, isValidConfirmToken, type ConfirmApprovalToken, type SensitiveConfirmKind };
+export { CONFIRM_TOKEN_TTL_MS, consumeValidConfirmToken, issueConfirmToken, revokeConfirmToken, type ConfirmApprovalToken, type ConfirmTokenIdentity, type SensitiveConfirmKind } from './v13ConfirmToken';
 export const FIRST_REAL_LIVE_PAGES: ReadonlySet<string> = new Set(['NeedsYouList', 'NeedsYouAnswer']);
 /** Flip to true once the Mac app enforces confirmed on typed answers for confirm questions. */
 export const typedAnswersForConfirm = false;
@@ -159,8 +152,8 @@ export async function submitFirstRealPageAnswer(input: {
 	const { isTyped, effectiveOptionIndex, effectiveFreeText } = classifyTypedAnswer(input.ask, optionIndex, freeText);
 	const confirmKind = input.ask?.confirm as SensitiveConfirmKind | undefined;
 	const needsConfirm = Boolean(confirmKind);
-	const allowTyped = input.allowTypedForConfirm ?? typedAnswersForConfirm;
-	if (needsConfirm && isTyped && !allowTyped) {
+	if (needsConfirm && isTyped) {
+		revokeConfirmToken(input.confirmToken);
 		return {
 			ok: false,
 			status: 'confirm-required',
@@ -170,14 +163,20 @@ export async function submitFirstRealPageAnswer(input: {
 			confirmToken: null
 		};
 	}
+	const optionLabel =
+		typeof effectiveOptionIndex === 'number'
+			? String(input.ask?.options?.[effectiveOptionIndex]?.label ?? '').trim()
+			: '';
 	if (
 		!checkConfirmAuthorization({
 			confirmKind,
 			confirmed,
 			isTyped,
-			allowTyped,
 			itemId: String(input.ask?.itemId ?? ''),
+			question: String(input.ask?.question ?? ''),
+			version: String(input.ask?.since ?? ''),
 			optionIndex: effectiveOptionIndex,
+			optionLabel,
 			token: input.confirmToken,
 			now: input.now
 		})

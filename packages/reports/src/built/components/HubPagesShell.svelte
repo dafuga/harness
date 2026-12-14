@@ -18,6 +18,12 @@
 			icon: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'
 		},
 		{
+			id: 'needs-you',
+			href: '/needs-you',
+			label: 'Needs you',
+			icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/>'
+		},
+		{
 			id: 'reminders',
 			href: '/reminders',
 			label: 'Reminders',
@@ -63,6 +69,7 @@
 
 	let {
 		children,
+		topbarActions,
 		pathname,
 		workScope,
 		personalScope,
@@ -84,11 +91,32 @@
 	const activeNav = $derived.by(() => {
 		const raw = pathname ?? routePathname();
 		if (raw === undefined) return null;
-		const segment = raw.split(/[?#]/)[0]?.split('/').filter(Boolean)[0];
-		if (segment === undefined || segment === 'home' || segment === 'needs-you') return 'home';
+		const path = raw.split(/[?#]/)[0].replace(/^\/preview(?=\/|$)/, '');
+		if (/^\/needs-you(?:\/[^/]+)?\/?$/.test(path)) return 'needs-you';
+		const segment = path.split('/').filter(Boolean)[0];
+		if (!segment) return 'home';
+		if (segment === 'needs-you') return null;
 		return navItems.find((item) => item.id === segment)?.id ?? null;
 	});
+
+	let morePanel: HTMLElement;
+	let expanded = $state(false);
 </script>
+
+{#snippet destination(item: HubShellNavItem, sidebar = false)}
+	<a
+		id={sidebar ? 'nav-' + item.id : undefined}
+		class="nav-item"
+		class:is-active={activeNav === item.id}
+		href={item.href}
+		data-page={item.id}
+		aria-current={activeNav === item.id ? 'page' : undefined}
+		onclick={() => morePanel?.hidePopover()}
+	>
+		<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{@html item.icon}</svg>
+		<span class="nav-label">{item.label}</span>
+	</a>
+{/snippet}
 
 <div class="shell hub-shell">
 	<header class="topbar">
@@ -138,32 +166,28 @@
 				>
 			</div>
 		</div>
-		<button
-			id="account-btn"
-			class="acct-btn"
-			type="button"
-			data-action="account"
-			aria-label="Account"
-			onclick={account}
-		>
-			<span class="avatar" data-field="accountIdentityNameAvatar">{accountIdentityNameAvatar}</span>
-			<span class="acct-name">Account</span>
-		</button>
+		<div class="topbar-actions">
+			{@render topbarActions?.()}
+			<button
+				id="account-btn"
+				class="acct-btn"
+				type="button"
+				data-action="account"
+				aria-label="Account"
+				onclick={account}
+			>
+				<span class="avatar" data-field="accountIdentityNameAvatar"
+					>{accountIdentityNameAvatar}</span
+				>
+				<span class="acct-name">Account</span>
+			</button>
+		</div>
 	</header>
 
 	<div class="body-row">
 		<nav class="sidebar" aria-label="Primary navigation">
 			{#each navItems as item (item.id)}
-				<a
-					id="nav-{item.id}"
-					class="nav-item{activeNav === item.id ? ' is-active' : ''}"
-					href={item.href}
-					data-page={item.id}
-					aria-current={activeNav === item.id ? 'page' : undefined}
-				>
-					<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{@html item.icon}</svg>
-					<span class="nav-label">{item.label}</span>
-				</a>
+				{@render destination(item, true)}
 			{/each}
 		</nav>
 
@@ -186,17 +210,22 @@
 		</button>
 	</div>
 
+	<nav
+		id="more-destinations"
+		class="more-panel"
+		aria-label="More destinations"
+		popover="auto"
+		bind:this={morePanel}
+		ontoggle={() => (expanded = morePanel.matches(':popover-open'))}
+	>
+		{#each navItems.slice(4) as item (item.id)}
+			{@render destination(item)}
+		{/each}
+	</nav>
+
 	<nav class="tabbar" aria-label="Primary tabs">
 		{#each navItems.slice(0, 4) as item (item.id)}
-			<a
-				class="nav-item{activeNav === item.id ? ' is-active' : ''}"
-				href={item.href}
-				data-page={item.id}
-				aria-current={activeNav === item.id ? 'page' : undefined}
-			>
-				<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{@html item.icon}</svg>
-				<span class="nav-label">{item.label}</span>
-			</a>
+			{@render destination(item)}
 		{/each}
 		<button
 			id="nav-more"
@@ -204,6 +233,9 @@
 			type="button"
 			data-action="morePhone"
 			aria-label="More"
+			aria-expanded={expanded}
+			aria-controls="more-destinations"
+			popovertarget="more-destinations"
 			onclick={morePhone}
 		>
 			<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"

@@ -1,121 +1,39 @@
 <script lang="ts">
-	import './HubHomePage.css';
-	import type { HubHomePageProps } from './HubHomePage.types';
-
-	let {
-		needsYou4 = 4,
-		blockedTaskId,
-		blocked1 = 1,
-		inProgress2 = 2,
-		agents4 = 4,
-		value = '3 linked computers · 72% quota remaining'
-	}: HubHomePageProps = $props();
+import type { HubHomePageProps } from './HubHomePage.types';
+import PageHeading from '../components/PageHeading.svelte';
+import StatusCard from '../components/StatusCard.svelte';
+let { overview = {}, quota = [], computers = [] }: HubHomePageProps = $props();
 </script>
-
-<main class="ny hub-home-page" aria-labelledby="ny-title">
-	<div class="ny-wrap">
-		<div class="ny-head">
-			<div class="ny-heading">
-				<h1 class="ny-title" id="ny-title">Home</h1>
-				<p class="ny-summary">Your work, at a glance.</p>
-			</div>
-		</div>
-		<ul class="ny-grid" role="list">
-			<li>
-				<article class="hx-card ny-tile ny-tile--first">
-					<div class="ny-tile-head">
-						<span class="ny-glyph ny-glyph--mark"
-							><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"
-								><path d="M5 5h14v14H5zM8 9h8M8 12h5M8 15h7" /></svg
-							></span
-						>
-						<div class="ny-meta">
-							<p class="ny-project">Inbox</p>
-							<p class="ny-kind">To review</p>
-						</div>
-					</div>
-					<h2 class="ny-q" data-field="needsYou4">Needs you <strong>{needsYou4}</strong></h2>
-					<a id="pg-open-inbox" aria-label="Open inbox" class="ny-review" href="/needs-you"
-						>Open inbox
-						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
-							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a
-					>
-				</article>
-			</li>
-			<li>
-				<article class="hx-card ny-tile ny-tile--calm">
-					<div class="ny-tile-head">
-						<span class="ny-glyph ny-glyph--calm"
-							><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"
-								><path d="M4 12h16M12 4v16" /><circle cx="12" cy="12" r="9" /></svg
-							></span
-						>
-						<div class="ny-meta">
-							<p class="ny-project">Work</p>
-							<p class="ny-kind">Projects</p>
-						</div>
-					</div>
-					<h2 class="ny-q" data-field="blocked1">Blocked <strong>{blocked1}</strong></h2>
-					<a
-						id="pg-view-task"
-						aria-label="View task"
-						class="ny-review"
-						href={blockedTaskId ? `/tasks/${blockedTaskId}` : '/tasks'}
-						>View task
-						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
-							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a
-					>
-				</article>
-			</li>
-			<li>
-				<article class="hx-card ny-tile">
-					<div class="ny-tile-head">
-						<span class="ny-glyph"
-							><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"
-								><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg
-							></span
-						>
-						<div class="ny-meta">
-							<p class="ny-project">Work</p>
-							<p class="ny-kind">Projects</p>
-						</div>
-					</div>
-					<h2 class="ny-q" data-field="inProgress2">In progress <strong>{inProgress2}</strong></h2>
-					<a id="pg-view-tasks" aria-label="View tasks" class="ny-review" href="/tasks"
-						>View tasks
-						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
-							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a
-					>
-				</article>
-			</li>
-			<li>
-				<article class="hx-card ny-tile ny-tile--quiet">
-					<div class="ny-tile-head">
-						<span class="ny-glyph ny-glyph--quiet"
-							><svg class="ny-ico ny-glyph-ico" viewBox="0 0 24 24" aria-hidden="true"
-								><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path
-									d="M3.5 19a5.5 5.5 0 0 1 11 0M14 15a4.5 4.5 0 0 1 6.5 4"
-								/></svg
-							></span
-						>
-						<div class="ny-meta">
-							<p class="ny-project">Work</p>
-							<p class="ny-kind">Team</p>
-						</div>
-					</div>
-					<h2 class="ny-q" data-field="agents4">Agents <strong>{agents4}</strong></h2>
-					<a id="pg-view-agents" aria-label="View agents" class="ny-review" href="/agents"
-						>View agents
-						<svg class="ny-ico" viewBox="0 0 24 24" aria-hidden="true"
-							><path d="M5 12h14M13 6l6 6-6 6" /></svg
-						></a
-					>
-				</article>
-			</li>
-		</ul>
-		<p class="ny-quiet-line" data-field="value">{value}</p>
-	</div>
+<main data-part="HubHomePage">
+  <div class="page-shell">
+    <div class="heading-wrap"><PageHeading title="Home" subtitle="Your work, at a glance" countLabel="" /></div>
+    <ul class="status-grid" data-field="overview">
+      <li class="status-card"><StatusCard title="Needs you" /><p class="status-card-count">{overview.needsYouCount}</p><p class="status-card-action"><a id="pg-open-inbox" href="/needs-you">Open inbox</a></p></li>
+      <li class="status-card"><StatusCard title="Blocked" /><p class="status-card-count">{overview.blockedTasksCount}</p><p class="status-card-action"><a id="pg-view-blocked" href="/tasks?status=blocked">View blocked</a></p></li>
+      <li class="status-card"><StatusCard title="In progress" /><p class="status-card-count">{overview.activeTasksCount}</p><p class="status-card-action"><a id="pg-view-tasks" href="/tasks">View tasks</a></p></li>
+      <li class="status-card"><StatusCard title="Agents" /><p class="status-card-count">{overview.activeAgentsCount}</p><p class="status-card-action"><a id="pg-view-agents" href="/agents">View agents</a></p></li>
+    </ul>
+    {#if quota && computers}
+    {#if quota.length === 0 && computers.length === 0}<p class="empty-status">Nothing yet. There is nothing here yet.</p>{/if}
+    {#if computers.length > 0 || quota.length > 0}<p class="quiet-status">{#if computers.length > 0}<span data-status="computers" data-field="computers">{computers.length} linked computers{#each computers as row (row.hostId)}{" · "}{row.name}{/each}</span>{/if}{#if computers.length > 0 && quota.length > 0}{" · "}{/if}{#if quota.length > 0}<span data-status="quota" data-field="quota">{#each quota as row (row.id)}{row.provider}: {#each row.limits as limit}{limit.remainingPercent}% left{/each}{/each}</span>{/if}</p>{/if}
+    {/if}
+  </div>
 </main>
+<style>
+main{margin:0;padding:0;color:var(--hx-color-text);font-family:var(--hx-font-family-body)}
+.page-shell{margin:0}
+.heading-wrap{margin:0 0 28px;padding:0 0 28px}
+.status-grid{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.status-card{background:var(--hx-color-surface-card);border:1px solid var(--hx-color-border);border-radius:12px;padding:20px 22px 18px;display:flex;flex-direction:column;justify-content:space-between;min-height:156px;box-shadow:0 1px 2px rgba(26,31,38,0.04);min-width:0}
+.status-card:hover{border-color:var(--hx-color-border-strong);box-shadow:0 4px 12px rgba(26,31,38,0.06)}
+.status-card-count{margin:12px 0 18px;font-size:38px;line-height:1;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:var(--hx-color-text);overflow-wrap:anywhere}
+.status-card-action{margin:0;padding-top:12px;border-top:1px solid var(--hx-color-border)}
+.status-card-action a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:13.5px;line-height:1.3;font-weight:600;color:var(--hx-color-primary-ink);text-decoration:none}
+.status-card-action a::after{content:"\2192";color:var(--hx-color-primary-ink);font-weight:600}
+.status-card-action a:hover{text-decoration:underline;text-underline-offset:3px}
+.status-card-action a:focus-visible{outline:2px solid var(--hx-color-primary-ink);outline-offset:3px;border-radius:4px}
+.quiet-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 0;font-size:13px;line-height:1.5;color:var(--hx-color-text-muted)}
+.empty-status{margin:22px 0 0;font-size:14px;line-height:1.5;color:var(--hx-color-text-muted)}
+@media (max-width:1023px){.status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:639px){.status-grid{grid-template-columns:1fr;gap:12px}.status-card{min-height:0;padding:18px 18px 10px;width:100%}.status-card-count{font-size:34px;margin:10px 0 14px}.status-card-action a{display:flex;width:100%;justify-content:space-between}}
+</style>
