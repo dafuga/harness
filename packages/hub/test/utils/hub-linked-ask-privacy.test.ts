@@ -3,17 +3,16 @@ import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooli
 import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
 import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
 import { liveTracker, options } from '../support/liveTracker';
+import type { TrackerFields } from '../support/liveTracker.types';
 
 const now = Date.UTC(2026, 10, 25, 12);
 beforeEach(() => void vi.useFakeTimers({ now, toFake: ['Date'] }));
 afterEach(() => void vi.useRealTimers());
 
-type Fields = Parameters<ReturnType<typeof liveTracker>['store']['appendLocal']>[0]['fields'];
-
 /** A real Tracker database with invented items; `ask` flags one with a question. */
 function tracker() {
 	const live = liveTracker();
-	const add = (itemId: string, fields: Fields) =>
+	const add = (itemId: string, fields: TrackerFields) =>
 		live.store.appendLocal({ itemId, fields: { agent: 'harness', status: 'open', ...fields } });
 	const ask = async (itemId: string, question: string, choices: object[] = options) =>
 		expect((await live.post(`/items/${itemId}/flag`, { question, options: choices })).status).toBe(
@@ -24,7 +23,7 @@ function tracker() {
 	return { ...live, add, ask, read };
 }
 
-const hiding: [string, Fields][] = [
+const hiding: [string, TrackerFields][] = [
 	['sensitive', { sensitive: 1 }],
 	['deleted', { deleted: 1 }],
 	['ignored', { status: 'ignored' }],
