@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryJsonRecord } from './factoryBuild.types';
-import type { FactoryRunActionReceipt, FactoryRunReceipt, FactoryRunStepReceipt } from './factoryRun.types';
+import type { FactoryRunReceipt, FactoryRunStepReceipt } from './factoryRun.types';
 import type { FactoryLimitResumeState } from './factoryRunResume.types';
 import {
 	buildPreparedTargetsFromCode,
@@ -44,7 +44,7 @@ function collectVerifiedPriorSteps(
 	return lastPassedByStep;
 }
 
-function extractCodeHistory(actions: readonly FactoryRunActionReceipt[]) {
+function extractCodeHistory(actions: FactoryRunReceipt['actions']) {
 	let pendingCode: string | undefined;
 	let pendingRound = 0;
 	let lastLanded: { code: string; parts: string[]; round: number } | undefined;

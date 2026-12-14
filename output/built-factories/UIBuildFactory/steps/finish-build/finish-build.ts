@@ -96,9 +96,10 @@ function completedBuild(
 	if (initial.target && target !== initial.target && !(isBuildKind && target.endsWith('.svelte')))
 		fail('INVALID_BUILD_REQUEST', 'Landed target differs from the requested target');
 	const reused = reusedPartNames(reusedRaw ?? landed.reusedComponents);
-	if (Array.isArray(initial.parts)) {
-		const missing = initial.parts.some((part) => !parts.includes(part) && !reused.has(String(part)));
-		const extra = parts.some((part) => !initial.parts!.includes(part));
+	const initialParts = initial.parts;
+	if (Array.isArray(initialParts)) {
+		const missing = initialParts.some((part) => !parts.includes(part) && !reused.has(String(part)));
+		const extra = parts.some((part) => !initialParts.includes(part));
 		if (missing || extra)
 			fail('INVALID_BUILD_REQUEST', 'Landed parts differ from the requested parts');
 	}

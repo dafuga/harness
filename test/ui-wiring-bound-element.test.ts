@@ -16,6 +16,8 @@ function makePageView(
 ): AnnotatedView[] {
 	return [
 		{
+			id: 'page-desktop',
+			title: 'Page desktop',
 			scope: 'page',
 			viewport: 'desktop',
 			width: 1440,

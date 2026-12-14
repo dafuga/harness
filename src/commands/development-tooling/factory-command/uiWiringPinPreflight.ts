@@ -52,7 +52,7 @@ function registerReusedComponent(
 	if (!existingSrc) return;
 	reusedPaths.add(cp);
 	try {
-		pinnedCatalogProps.set(cp, new Set(uiProps(cp, existingSrc).map((f) => f.name)));
+		pinnedCatalogProps.set(cp, new Set(uiProps(existingSrc, false, undefined, cp).map((f) => f.name)));
 	} catch {
 		/* ignore */
 	}
@@ -113,7 +113,7 @@ async function verifyFileCompileAndMount(
 		issues.push(`Svelte compile failed (${file.path}): ${e instanceof Error ? e.message : String(e)}`);
 	}
 	try {
-		uiProps(file.path, file.content);
+		uiProps(file.content, false, undefined, file.path);
 	} catch (e) {
 		issues.push(`Prop contract failed (${file.path}): ${e instanceof Error ? e.message : String(e)}`);
 	}
