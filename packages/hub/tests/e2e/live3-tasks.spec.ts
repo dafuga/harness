@@ -1,0 +1,419 @@
+import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { homeReadVersion } from '../../../remote/src/models/networking-security/RemoteValues';
+import { linkedComputersFixture } from './linked-computers-fixture';
+
+// Acceptance browser test for the first real-data preview pages (NeedsYouList + NeedsYouAnswer)
+// over a FAKE encrypted device connection (LinkedReadsService -> homeOpenAsks + homeChat).
+// Uses 100% invented questions and names; zero sample rows, zero cloud fallback, zero left-out mentions.
+
+const VIEWPORTS = [
+	{ name: 'desktop', width: 1440, height: 900 },
+	{ name: 'tablet', width: 768, height: 1024 },
+	{ name: 'phone', width: 390, height: 844 }
+] as const;
+
+const SAMPLE_LEAK_STRINGS = [
+	'Review launch checklist',
+	'Approve the release plan',
+	'Approve vault access for release build',
+	'Sample data'
+];
+
+const LEFT_OUT_RE = /\bleft[- ]?out\b|\bomitted\b|\bpersonal item/i;
+
+const INVENTED_ASKS = [
+	{
+		itemId: 'syn-ask-1',
+		agentId: 'Sample Builder',
+		agentName: 'Sample Builder',
+		title: 'Approve synthetic cache window',
+		question: 'Which synthetic cache window should the test runner use?',
+		since: '2026-12-14T10:00:00.000Z',
+		options: [
+			{ label: 'Keep 15 minutes', effect: 'Faster refresh in local tests', recommended: true },
+			{ label: 'Use 60 minutes', effect: 'Fewer reads during long runs' }
+		]
+	},
+	{
+		itemId: 'syn-ask-2',
+		agentId: 'Sample Planner',
+		agentName: 'Sample Planner',
+		title: 'Confirm synthetic retry limit',
+		question: 'How many synthetic retries should run before pausing?',
+		since: '2026-12-14T10:05:00.000Z',
+		options: [
+			{ label: 'Stop after 2', effect: 'Shorter cycle', recommended: true },
+			{ label: 'Stop after 3', effect: 'One extra repair round' }
+		]
+	}
+];
+
+function livePath(route: string): string {
+	const base = (process.env.FIRST_REAL_PAGE_BASE_URL ?? '').replace(/\/$/, '');
+	return `${base}${route}?data=live`;
+}
+
+async function stubSignedInAuth(page: Page, cloudCalls: string[]) {
+	await page.route('**/api/auth/status', (route) =>
+		route.fulfill({
+			status: 200,
+			json: {
+				configured: true,
+				signedIn: true,
+				actor: { id: 'syn-actor', name: 'Alex Tester', email: 'alex@example.invalid' }
+			}
+		})
+	);
+	await page.route('**/api/hub-home/**', (route) => {
+		cloudCalls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+		return route.fulfill({
+			status: 403,
+			json: { error: 'Cloud hub-home APIs must not be called in live mode' }
+		});
+	});
+}
+
+async function assertCleanLiveSurface(page: Page, pageErrors: string[], cloudCalls: string[]) {
+	expect(pageErrors).toEqual([]);
+	expect(cloudCalls).toEqual([]);
+	expect(await page.locator('[data-sample-banner="true"]').count()).toBe(0);
+	const bodyText = await page.locator('body').innerText();
+	for (const leak of SAMPLE_LEAK_STRINGS) {
+		expect(bodyText, `Sample string "${leak}" leaked in live mode`).not.toContain(leak);
+	}
+	expect(bodyText, 'Website must show nothing about left-out/omitted items').not.toMatch(
+		LEFT_OUT_RE
+	);
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+	);
+	expect(overflow, 'Horizontal overflow detected').toBe(false);
+}
+
+test.setTimeout(90_000);
+
+function taskReads(asks: Array<{ itemId: string; title: string; since: string }>) {
+	const at = new Date().toISOString();
+	const common = { version: homeReadVersion, status: 'ready', readAt: at, changedAt: at };
+	const columns = ['needs-you', 'blocked', 'progress', 'todo', 'done'].map((column, n) => {
+		const cards = Array.from({ length: n ? 10 : asks.length }, (_, i) => {
+			const ask = n ? undefined : asks[i];
+			const itemId = ask?.itemId ?? 'fixture-' + n + '-' + i;
+			const title =
+				ask?.title ??
+				(i === 1
+					? 'Check how the regional scheduling calendar handles a postponed visit when the booking coordinator has already sent a revised notice to every participant in the original group. Follow up with the service desk before closing the request.'
+					: 'Review accessibility notes for the regional scheduling calendar ' + n + '-' + i);
+			return {
+				column,
+				kind: 'task',
+				project: 'Orchard',
+				ask,
+				row: {
+					key: itemId,
+					itemId,
+					title,
+					state: 'queued',
+					status: ['blocked', 'blocked', 'in_progress', 'open', 'done'][n],
+					outcome: null,
+					stage: null,
+					now: 'Review the schedule',
+					owner: null,
+					computer: null,
+					model: null,
+					startedAt: null,
+					updatedAt: at
+				}
+			};
+		});
+		return { column, cards, offset: 0, total: cards.length };
+	});
+	return {
+		homeTasksBoard: () => ({ ...common, columns }),
+		homeOpenAsks: () => ({ ...common, asks, total: asks.length }),
+		homeTaskDetail: (input?: unknown) => {
+			const card = columns
+				.flatMap((c) => c.cards)
+				.find((c) => c.row.itemId === (input as { itemId: string }).itemId);
+			return {
+				...common,
+				task: card
+					? {
+							card,
+							ask: card.ask ?? null,
+							notes: [{ at, text: 'The revised calendar is ready for review.' }]
+						}
+					: null
+			};
+		}
+	};
+}
+
+for (const kind of ['deploy', 'money', 'secret'] as const) {
+	test(
+		'inline ' + kind + ' requires a fresh visible confirmation for the exact option',
+		async ({ page }) => {
+			const chats: Array<Record<string, unknown>> = [];
+			const errors: string[] = [];
+			const cloud: string[] = [];
+			page.on('pageerror', (error) => errors.push(error.message));
+			await stubSignedInAuth(page, cloud);
+			const asks = [{ ...INVENTED_ASKS[0], confirm: kind }, INVENTED_ASKS[1]];
+			await linkedComputersFixture(page, undefined, chats, ({ id }) => ({ id, status: 'sent' }), {
+				reads: taskReads(asks)
+			});
+			await page.goto(livePath('/preview/needs-you'), { waitUntil: 'domcontentloaded' });
+			const card = page.locator('article.ask-card').filter({ hasText: asks[0].title });
+			const choose = card.getByRole('button', { name: /Use 60 minutes/ });
+			await expect(choose).toBeVisible({ timeout: 20_000 });
+			await expect(card.getByText('Other reply')).toHaveCount(0);
+			await choose.click();
+			const confirm = card.getByRole('button', { name: 'Confirm', exact: true });
+			await expect(confirm).toBeVisible();
+			await expect(card).toContainText('Use 60 minutes');
+			await expect(card).toContainText('Fewer reads during long runs');
+			await confirm.evaluate((button: HTMLButtonElement) => button.click());
+			await card.getByRole('button', { name: 'Cancel' }).click();
+			await expect(confirm).toHaveCount(0);
+			expect(chats).toHaveLength(0);
+			await card.getByRole('button', { name: /Keep 15 minutes/ }).click();
+			await expect(card).toContainText('Keep 15 minutes');
+			await expect(card).not.toContainText('Use 60 minutes');
+			expect(chats).toHaveLength(0);
+			await confirm.click();
+			await expect(card).toBeHidden({ timeout: 200 });
+			await expect(page.getByText('Sent: Keep 15 minutes', { exact: true })).toBeVisible();
+			expect(chats).toHaveLength(1);
+			expect(chats[0]).toMatchObject({
+				itemId: asks[0].itemId,
+				kind: 'answer',
+				option: 1,
+				text: 'Keep 15 minutes',
+				confirmed: true
+			});
+			await expect(card).toBeHidden({ timeout: 8000 });
+			await expect(page.getByText(asks[1].title)).toBeVisible();
+			await assertCleanLiveSurface(page, errors, cloud);
+		}
+	);
+}
+
+const explanations = [
+	'Keep the current review window for another week. The team will see changes shortly after they arrive and can respond before the next meeting. The test runners will keep checking four times an hour, even on quiet days. You can change this later without losing any results.',
+	'Check once an hour instead. This reduces routine requests during long jobs. People waiting for the latest results may have to wait up to an hour before a change appears.',
+	'Run a check only when someone opens the report. This keeps the background queue free for other work, but nobody receives an automatic update while the report is closed. Anyone who needs a current figure must open the report before sharing it with the group.'
+];
+const detail300 = explanations[0] + ' You can switch back anytime.';
+const detail350 =
+	explanations[2] +
+	' The first person to open the report each morning waits for updated figures before sharing it.';
+
+for (const { width, height } of VIEWPORTS) {
+	test('full explanations and instant dismissal at ' + width, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		const chats: Array<Record<string, unknown>> = [];
+		const errors: string[] = [],
+			cloud: string[] = [];
+		page.on('pageerror', (e) => errors.push(e.message));
+		await stubSignedInAuth(page, cloud);
+		const asks = [2, 3].map((count, i) => ({
+			...INVENTED_ASKS[i],
+			agentId: 'agent-sample-000' + i,
+			title: i ? 'Choose the report schedule' : 'Review the queue schedule',
+			question:
+				'How often should the ' +
+				(i ? 'report' : 'queue') +
+				' refresh during the trial? Several groups rely on these results at different times of day. Choose the balance between quick updates and time available for other work before the next reporting period begins.',
+			options: [detail300, explanations[1], detail350].slice(0, count).map((effect, j) => ({
+				label: ['Every 15 minutes', 'Every hour', 'Only when opened'][j],
+				effect,
+				...(j === 0 ? { recommended: true } : {})
+			}))
+		}));
+		let answered = false;
+		await linkedComputersFixture(
+			page,
+			undefined,
+			chats,
+			async ({ id }) => {
+				await new Promise((resolve) => setTimeout(resolve, 5000));
+				answered = true;
+				return { id, status: 'sent' };
+			},
+			{ reads: taskReads(asks) }
+		);
+		await page.goto(livePath('/preview/needs-you'));
+		await expect(page).toHaveURL(/preview\/tasks\?column=needs-you/, { timeout: 20000 });
+		const cards = page.locator('article.ask-card');
+		await expect(cards).toHaveCount(2, { timeout: 20_000 });
+		if (process.env.LIVE3_PICTURES) {
+			await page.screenshot({ path: process.env.LIVE3_PICTURES + '/' + width + '-first.png' });
+			await page.setViewportSize({ width, height: 4200 });
+		}
+		for (const [i, ask] of asks.entries()) {
+			const card = cards.nth(i);
+			await expect(card.getByText(ask.question, { exact: true })).toBeVisible();
+			await expect(card.getByText(ask.agentName)).toBeVisible();
+			const options = card.locator('button.ask-option');
+			await expect(options).toHaveCount(ask.options.length);
+			for (const [j, opt] of ask.options.entries()) {
+				const effect = options.nth(j).getByText(opt.effect, { exact: true });
+				await expect(effect).toBeVisible();
+				const sizes = await effect.evaluate((el) => {
+					const style = getComputedStyle(el);
+					const px = parseFloat(style.fontSize);
+					return [px, parseFloat(style.lineHeight) / px, el.scrollHeight - el.clientHeight];
+				});
+				expect(sizes[0]).toBeGreaterThanOrEqual(15);
+				expect(sizes[0]).toBeLessThanOrEqual(16);
+				expect(sizes[1]).toBeCloseTo(1.45, 1);
+				expect(sizes[2]).toBeLessThanOrEqual(1);
+			}
+			const boxes = await options.evaluateAll((nodes) =>
+				nodes.map((el) => el.getBoundingClientRect().toJSON())
+			);
+			expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom);
+			if (process.env.LIVE3_PICTURES)
+				await card.screenshot({
+					path: process.env.LIVE3_PICTURES + '/' + width + '-' + ask.options.length + '.png'
+				});
+		}
+		if (process.env.LIVE3_PICTURES)
+			await page.screenshot({
+				path: process.env.LIVE3_PICTURES + '/' + width + '-tasks.png',
+				fullPage: true
+			});
+		await page.setViewportSize({ width, height });
+		const first = cards.filter({ hasText: asks[0].title });
+		await first.locator('button.ask-option').first().click();
+		await expect(first).toHaveCount(0, { timeout: 200 });
+		await expect(cards.first().locator('button.ask-option').first()).toBeFocused();
+		expect(answered).toBe(false);
+		await expect(page.getByText('Sent: Every 15 minutes', { exact: true })).toBeVisible({
+			timeout: 10000
+		});
+		expect(chats).toHaveLength(1);
+		expect(chats[0]).toMatchObject({
+			itemId: asks[0].itemId,
+			option: 1,
+			text: 'Every 15 minutes',
+			agentId: asks[0].agentId
+		});
+		expect(chats[0].confirmed).not.toBe(true);
+		await assertCleanLiveSurface(page, errors, cloud);
+	});
+}
+
+test('rapid answers keep identity, double tap is ignored and a refusal restores row order', async ({
+	page
+}) => {
+	await stubSignedInAuth(page, []);
+	const asks = [1, 2, 3, 4, 5].map((n) => ({
+		...INVENTED_ASKS[0],
+		itemId: 'syn-rapid-' + n,
+		title: 'Review batch ' + n
+	}));
+	const chats: Array<Record<string, unknown>> = [];
+	await linkedComputersFixture(
+		page,
+		undefined,
+		chats,
+		async (input: { id: string; itemId: string }) => {
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+			return { id: input.id, status: input.itemId === asks[2].itemId ? 'refused' : 'sent' };
+		},
+		{ reads: taskReads(asks) }
+	);
+	await page.goto(livePath('/preview/needs-you'));
+	await expect(page).toHaveURL(/preview\/tasks\?column=needs-you/, { timeout: 20000 });
+	const cards = page.locator('article.ask-card');
+	await expect(cards).toHaveCount(5, { timeout: 20_000 });
+	await cards.first().locator('button.ask-option').first().dblclick();
+	await expect(cards).toHaveCount(4, { timeout: 200 });
+	await cards.first().locator('button.ask-option').nth(1).click();
+	await cards.first().locator('button.ask-option').first().click();
+	await expect(cards).toHaveCount(2, { timeout: 200 });
+	await expect.poll(() => chats.length).toBe(3);
+	expect(chats.map((c) => [c.itemId, c.option])).toEqual([
+		[asks[0].itemId, 1],
+		[asks[1].itemId, 2],
+		[asks[2].itemId, 1]
+	]);
+	await expect(cards).toHaveCount(3);
+	await expect(cards.first()).toContainText(asks[2].title);
+	await expect(
+		cards
+			.first()
+			.getByRole('alert')
+			.filter({ hasText: /Not sent.*question has changed/ })
+	).toBeVisible();
+	expect(chats).toHaveLength(3);
+});
+
+for (const { width, height } of VIEWPORTS) {
+	test('notification and typed reply stay in Tasks ' + width, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		const chats: Array<Record<string, unknown>> = [];
+		await stubSignedInAuth(page, []);
+		await linkedComputersFixture(page, undefined, chats, undefined, {
+			reads: taskReads(INVENTED_ASKS)
+		});
+		await page.goto(livePath('/preview/needs-you/syn-ask-2'));
+		await expect(page).toHaveURL(/preview\/tasks\?.*question=syn-ask-2/, { timeout: 20000 });
+		await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Needs you', exact: true })).toHaveCount(0);
+		const card = page.locator('article.ask-card').filter({ hasText: INVENTED_ASKS[1].title });
+		await expect(card.locator('.ask-option').first()).toBeFocused({ timeout: 15000 });
+		await card.getByText('Other reply').click();
+		const modal = page.getByRole('dialog');
+		await modal.locator('textarea').fill('Use a separate queue.');
+		await modal.getByText('Send reply').click();
+		await expect.poll(() => chats.length).toBe(1);
+		expect(chats[0]).toMatchObject({ itemId: 'syn-ask-2', text: 'Use a separate queue.' });
+		await expect(card).toHaveCount(0);
+	});
+	test('empty inbox and task detail ' + width, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		await stubSignedInAuth(page, []);
+		await linkedComputersFixture(page, undefined, [], undefined, { reads: taskReads([]) });
+		await page.goto(livePath('/preview/tasks'));
+		const lane = page.locator('section[data-column="blocked"]');
+		await expect(lane).toBeVisible({ timeout: 20000 });
+		await expect(page.locator('[data-column="needs-you"]')).toHaveCount(0);
+		if (width === 1440) {
+			const boxes = await page
+				.locator('section[data-column]')
+				.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+			expect(boxes).toHaveLength(4);
+			expect(new Set(boxes).size).toBe(1);
+		}
+		if (process.env.LIVE3_PICTURES)
+			await page.screenshot({ path: process.env.LIVE3_PICTURES + '/' + width + '-board.png' });
+		const titles = lane.locator('button.title');
+		const styles = await titles.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const style = getComputedStyle(node);
+				return {
+					color: style.color,
+					font: style.fontFamily,
+					clipped:
+						node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1
+				};
+			})
+		);
+		expect(new Set(styles.map((s) => s.color)).size).toBe(1);
+		expect(styles.every((s) => !s.clipped)).toBe(true);
+		await titles.nth(1).click();
+		await expect(page.getByRole('dialog').getByRole('heading')).toContainText(
+			'closing the request.'
+		);
+		expect(await page.getByRole('dialog').evaluate((el) => getComputedStyle(el).fontFamily)).toBe(
+			styles[0].font
+		);
+		await expect(page.getByRole('dialog')).toContainText(
+			'The revised calendar is ready for review.'
+		);
+		if (process.env.LIVE3_PICTURES)
+			await page.screenshot({ path: process.env.LIVE3_PICTURES + '/' + width + '-detail.png' });
+	});
+}

@@ -91,11 +91,11 @@
 					disabled={locked}
 					on:click={(event) => choose(index, event)}
 				>
-					<span class="option-label">{option.label}</span>
+					<span class="option-label">
+						{option.label}
+						{#if option.recommended}<span class="ask-badge">Recommended</span>{/if}
+					</span>
 					<span class="option-effect">{option.effect}</span>
-					<span class="badge-slot"
-						>{#if option.recommended}<span class="ask-badge">Recommended</span>{/if}</span
-					>
 				</button>
 			{/each}
 		</div>
@@ -193,15 +193,13 @@
 		cursor: default;
 	}
 	.option-label {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
 		overflow-wrap: anywhere;
 		font-weight: var(--hx-style-weight-semibold);
 		font-size: var(--hx-type-size-base);
-	}
-	.badge-slot {
-		min-height: 22px;
-		display: flex;
-		align-items: flex-end;
-		margin-top: auto;
 	}
 	.ask-badge {
 		display: inline-flex;

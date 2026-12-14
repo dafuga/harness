@@ -173,7 +173,7 @@
 										>{plain(card.title)}</button
 									>
 									{#if card.now}<p class="summary">{plain(card.now)}</p>{/if}
-									<small>{card.rest ?? card.status}{card.owner ? ' · ' + card.owner : ''}</small>
+									{#if card.owner}<small>{card.owner}</small>{/if}
 								{/if}
 							</article>
 						{:else}<p>{lane.total === 0 ? 'No tasks' : 'No tasks on this page'}</p>
@@ -227,11 +227,7 @@
 		--paper: var(--hx-color-surface-card);
 		color: var(--ink);
 		padding: var(--hx-space-6, 24px) var(--hx-space-6, 24px) 96px;
-		font:
-			15px/1.45 -apple-system,
-			BlinkMacSystemFont,
-			system-ui,
-			sans-serif;
+		font: 15px/1.45 var(--hx-font-family-body);
 		overflow-wrap: anywhere;
 		container-type: inline-size;
 	}
@@ -383,13 +379,15 @@
 		opacity: 0.6;
 		cursor: default;
 	}
-	.title {
+	main article button.title {
+		color: var(--hx-color-text);
+		white-space: normal;
+		overflow-wrap: anywhere;
+		-webkit-text-fill-color: currentColor;
 		border: none;
 		background: transparent;
 		text-align: left;
 		padding: 0;
-	}
-	.title {
 		font-size: 16px;
 		line-height: 1.3;
 		letter-spacing: -0.01em;
@@ -419,7 +417,8 @@
 		max-height: 100dvh;
 		height: 100dvh;
 		padding: 24px;
-		color: inherit;
+		color: var(--hx-color-text);
+		font-family: var(--hx-font-family-body);
 		background: var(--paper);
 	}
 	dialog::backdrop {
