@@ -28,6 +28,9 @@ import type { DeclaredScriptInfo, UiWiringPlan } from './uiWiringSource.types';
 const FORMAT_TIME_SPEC_RE =
 	/^['"](?:\$reports\/helpers\/strings\/formatTime|(?:\.\.\/)+helpers\/strings\/formatTime)(?:\.ts)?['"]$/;
 const FORMAT_TIME_NAMES = new Set(['formatTime', 'timeLabel', 'displayTime']);
+const HUMANIZE_SPEC_RE =
+	/^['"](?:\$reports\/helpers\/strings\/humanize|(?:\.\.\/)+helpers\/strings\/humanize)(?:\.ts)?['"]$/;
+const HUMANIZE_NAMES = new Set(['statusLabel', 'humanize']);
 
 export function isShellPath(path: string) {
 	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '').endsWith('Shell');
@@ -37,13 +40,19 @@ export function isWrapperPath(path: string) {
 	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '').endsWith('Frame');
 }
 
-function matchFormatTimeImport(s: ts.ImportDeclaration): string[] | undefined {
-	if (!FORMAT_TIME_SPEC_RE.test(s.moduleSpecifier.getText())) return undefined;
+function matchReviewedHelperImport(s: ts.ImportDeclaration): string[] | undefined {
+	const spec = s.moduleSpecifier.getText();
+	const allowed = FORMAT_TIME_SPEC_RE.test(spec)
+		? FORMAT_TIME_NAMES
+		: HUMANIZE_SPEC_RE.test(spec)
+			? HUMANIZE_NAMES
+			: undefined;
+	if (!allowed) return undefined;
 	const named = s.importClause?.namedBindings;
 	if (!named || !ts.isNamedImports(named) || !named.elements.length) return undefined;
 	const out: string[] = [];
 	for (const el of named.elements) {
-		if (el.propertyName || !FORMAT_TIME_NAMES.has(el.name.text)) return undefined;
+		if (el.propertyName || !allowed.has(el.name.text)) return undefined;
 		out.push(el.name.text);
 	}
 	return out;
@@ -64,7 +73,7 @@ function handleImportStatement(
 ): void {
 	if (shell && matchShellAppStateImport(s)) return;
 	if (matchCompanionCssImport(s, path)) return;
-	const fmtNames = matchFormatTimeImport(s);
+	const fmtNames = matchReviewedHelperImport(s);
 	if (fmtNames) {
 		for (const fn of fmtNames) formatHelpers.add(fn);
 		return;
@@ -82,7 +91,7 @@ function handleImportStatement(
 			allowed.map((c) => `${c.name} ("${relativeImportSpecifier(path, c.component)}")`).join(', ') || 'none';
 		onErr(
 			s,
-			`unapproved or duplicate import; only type-only imports, approved catalog components [${allowedWithPaths}], and { formatTime, timeLabel, displayTime } from '$reports/helpers/strings/formatTime' are allowed`
+			`unapproved or duplicate import; only type-only imports, approved catalog components [${allowedWithPaths}], { formatTime, timeLabel, displayTime } from '$reports/helpers/strings/formatTime', and { statusLabel, humanize } from '$reports/helpers/strings/humanize' are allowed`
 		);
 		return;
 	}

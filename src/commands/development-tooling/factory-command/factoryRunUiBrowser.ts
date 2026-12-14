@@ -160,9 +160,7 @@ export async function renderWorker(
 			fixture: mounted.fixture,
 			mount: 'mount' in mounted ? mounted.mount : undefined,
 			allowEmpty: 'allowEmpty' in mounted ? mounted.allowEmpty : false,
-			...('reach' in mounted && mounted.reach ? { reach: mounted.reach } : {}),
-			...(mounted.filterRule ? { filterRule: mounted.filterRule } : {}),
-			...(mounted.filterRules?.length ? { filterRules: mounted.filterRules } : {})
+			...('reach' in mounted && mounted.reach ? { reach: mounted.reach } : {})
 		},
 		state,
 		...(designSpecs ? { designSpecs } : {})
@@ -192,9 +190,7 @@ export async function renderWorkerBatch(
 				fixture: mounted.fixture,
 				mount: 'mount' in mounted ? mounted.mount : undefined,
 				allowEmpty: 'allowEmpty' in mounted ? mounted.allowEmpty : false,
-				...('reach' in mounted && mounted.reach ? { reach: mounted.reach } : {}),
-				...(mounted.filterRule ? { filterRule: mounted.filterRule } : {}),
-				...(mounted.filterRules?.length ? { filterRules: mounted.filterRules } : {})
+				...('reach' in mounted && mounted.reach ? { reach: mounted.reach } : {})
 			}
 		})),
 		...(designSpecs ? { designSpecs } : {})

@@ -11,6 +11,7 @@ import {
 	auditTextAndDataIssues,
 	extractDesignSections
 } from './factoryRunUiEyeText';
+import { auditRawStatusLabelIssues } from './factoryRunUiEyeRawStatus';
 import {
 	cardAndControlIssues,
 	countAndGapIssues,
@@ -56,6 +57,7 @@ export function auditRenderedDomIssues(
 		...headingIssues(snap, spec),
 		...cardAndControlIssues(snap),
 		...auditTextAndDataIssues(snap, spec, vp),
+		...auditRawStatusLabelIssues(snap, spec, vp),
 		...auditMediaAndStyleIssues(snap, vp),
 		...countAndGapIssues(snap, spec),
 		...sectionIssues(snap, spec),

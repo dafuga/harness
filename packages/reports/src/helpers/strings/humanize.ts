@@ -9,3 +9,10 @@ export function humanize(name: string): string {
 		.trim()
 		.toLowerCase();
 }
+
+/** @pure Human-readable status label: underscores/hyphens to spaces, first letter capitalized. */
+export function statusLabel(value: string | null | undefined): string {
+	if (!value) return '';
+	const words = humanize(value);
+	return words ? words[0].toUpperCase() + words.slice(1) : '';
+}

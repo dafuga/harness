@@ -1,8 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { lstatSync, mkdirSync } from 'node:fs';
 import { render, renderBatch } from './factoryRunUiBrowser';
-import { loadApprovedDesignSpecs, loadApprovedFilterRules } from './factoryRunUiDesignSpecs';
-import { matchFilterRuleForState } from './factoryRunUiFilterSweep';
+import { loadApprovedDesignSpecs } from './factoryRunUiDesignSpecs';
 import { uiPartMount } from './factoryRunUiFixtureMount';
 import { saveFailedUiPartShots, saveUiPart } from './factoryRunUiPartCapture';
 import {
@@ -115,7 +114,6 @@ export async function runUiPartTester(
 		const imports = await uiRuntime(outDir, modules);
 		modules.set('/', documentHtml(imports, styles));
 		const designSpecs = loadApprovedDesignSpecs(root, request.planCommit, input.proof.part, request.planPath);
-		const filterRules = loadApprovedFilterRules(root, request.planCommit, request.planPath);
 		const buildId = uiScreenshotBuildId({ planCommit: request.planCommit, ...input.proof });
 		const projectId = uiScreenshotProjectId(root, request.projectId);
 		const rawBatch =
@@ -133,19 +131,7 @@ export async function runUiPartTester(
 					!!styles?.slot,
 					resolvedFields
 				);
-				const filterRule = matchFilterRuleForState(
-					filterRules,
-					'reach' in mounted ? mounted.reach : undefined,
-					'mount' in mounted ? mounted.mount?.props : undefined
-				);
-				stateMounts.push({
-					state: st,
-					mounted: {
-						...mounted,
-						...(filterRule ? { filterRule } : {}),
-						...(filterRules.length ? { filterRules } : {})
-					}
-				});
+				stateMounts.push({ state: st, mounted });
 			}
 			const batchShots = await renderBatch(root, modules, input.proof.part, stateMounts, designSpecs);
 			stage = 'proof';
@@ -163,24 +149,8 @@ export async function runUiPartTester(
 		}
 		const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 		const mounted = await uiPartMount(request, input.proof.target, selected.content, !!styles?.slot, resolvedFields);
-		const filterRule = matchFilterRuleForState(
-			filterRules,
-			'reach' in mounted ? mounted.reach : undefined,
-			'mount' in mounted ? mounted.mount?.props : undefined
-		);
 		modules.set('/mount.js', mounted.entry);
-		const shots = await render(
-			root,
-			modules,
-			input.proof.part,
-			{
-				...mounted,
-				...(filterRule ? { filterRule } : {}),
-				...(filterRules.length ? { filterRules } : {})
-			},
-			state,
-			designSpecs
-		);
+		const shots = await render(root, modules, input.proof.part, mounted, state, designSpecs);
 		stage = 'proof';
 		const screenshots = saveUiPart(outDir, shots, {
 			...input.proof,

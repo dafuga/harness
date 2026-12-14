@@ -83,19 +83,6 @@ const componentSummary = z.strictObject({
 	missingFactories: z.array(label).max(100)
 });
 
-const filterRuleSchema = z.strictObject({
-	selector: label,
-	actionProp: identifier,
-	collectionProp: identifier,
-	matchField: identifier,
-	allowedValues: z.union([
-		z.literal('*'),
-		z.array(label).min(1).max(40),
-		z.strictObject({ notIn: z.array(label).min(1).max(40) })
-	]),
-	emptyText: label.optional()
-});
-
 export const wiring = z.strictObject({
 	version: z.literal(1),
 	target: label,
@@ -108,7 +95,6 @@ export const wiring = z.strictObject({
 	stateThumbnails: z.array(stateThumbnailSchema).max(40).optional(),
 	design: z.array(designViewportSchema).max(6).optional(),
 	slotMaps: z.array(componentSlotMapSchema).max(40).optional(),
-	filterRules: z.array(filterRuleSchema).max(40).optional(),
 	states: z.array(stateSchema).max(80),
 	issues: z.array(z.string()).max(2000)
 });

@@ -13,7 +13,6 @@ import { type PlanRow, type PlanRowContext, resolvePlannedRow } from './uiWiring
 import { typedCatalogue } from './uiWiringTypedBind';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
 import { explorerPlanIssues } from './uiWiringExplorerChecks';
-import { planFilterRuleIssues, resolvePlanFilterRules } from './uiWiringFilterRules';
 import { normalizeProposalPlan } from './uiWiringReplayNormalize';
 import { proposal, wiring } from './uiWiringPlanSchema';
 import { correctHubComponentBindings, rebindHubComponentStates, verifyHubComponentApi } from './uiWiringPlanHub';
@@ -133,15 +132,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 	const { plan: normalized } = normalizeProposalPlan(rawPlan);
 	const { plan: withRouteParams } = ensureRouteParamBindings(normalized);
 	withRouteParams.components = componentMappings({ bindings: withRouteParams.bindings });
-	const resolvedFilterRules = resolvePlanFilterRules(withRouteParams);
-	if (resolvedFilterRules.length && !withRouteParams.filterRules?.length) {
-		withRouteParams.filterRules = resolvedFilterRules;
-	}
-	withRouteParams.issues.push(
-		...missingRouteParamIssues(withRouteParams),
-		...explorerPlanIssues(withRouteParams),
-		...planFilterRuleIssues(withRouteParams)
-	);
+	withRouteParams.issues.push(...missingRouteParamIssues(withRouteParams), ...explorerPlanIssues(withRouteParams));
 	return wiring.parse(withRouteParams);
 }
 

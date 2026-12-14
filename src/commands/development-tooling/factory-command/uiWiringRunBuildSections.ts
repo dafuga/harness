@@ -152,7 +152,9 @@ export function generalMarkupAndTouchPromptLines(): string {
 		'General markup, list, touch-target and separator rules (apply to EVERY page and component):',
 		'- UNBULLETED LISTS (<ul>/<ol>): Every <ul> or <ol> without visible bullets MUST set `list-style: none; margin: 0; padding: 0;` so its items align flush with the heading or other values (never leave browser default bullet indent).',
 		'- TOUCH TARGETS (44px): Apply 44px touch sizing ONLY to real interactive controls (<a>, <button>, <input>). For inline text links (breadcrumbs, back links, action links), set ONLY `min-height: 44px` (height, NOT `min-width: 44px`). Reserve `min-width: 44px; min-height: 44px` for icon-only buttons. Non-interactive status labels, pills, badges and chips keep their normal compact height.',
-		'- INLINE SEPARATORS (· / — / -): Keep text and a following dash or dot separator in one text run with a space on both sides (e.g. `{a} · {b}` or `{a} — {b}`), never glued to the word.'
+		'- INLINE SEPARATORS (· / — / -): Keep text and a following dash or dot separator in one text run with a space on both sides (e.g. `{a} · {b}` or `{a} — {b}`), never glued to the word.',
+		'- STATUS LABELS: Format EVERY status/state/receiptState/source pill or badge through `import { statusLabel } from \'$reports/helpers/strings/humanize\';` and render `{statusLabel(value)}` (first letter capital, no underscores, same words as the filter — e.g. `running` -> `Running`, `in_progress` -> `In progress`, `upcoming` -> `Upcoming`). Never render raw lowercase or underscore status values directly.',
+		'- WRITING ACTIONS (NO SILENT SUCCESS): Every writing action (send, save, submit, answer, approve, deny, delete) MUST show all three visible results: running (e.g. "Sending..." / disabled), succeeded (a visible confirmation notice or newly appended item so visible text differs from the state before), and failed (visible error text keeping the user\'s draft/choice). Never only clear the input on success.'
 	].join('\n');
 }
 

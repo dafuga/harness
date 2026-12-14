@@ -172,3 +172,31 @@ export async function assertFocusedAfter(
 		failReach(`${state}: step=post-focus expected focus to return to "${selector}" after closing dialog`);
 	}
 }
+
+const SUCCESS_STATE_RE = /^(?:sent|saved|answered)(?:$|[_-]|[A-Z])/i;
+
+export function isSuccessStateName(state: string): boolean {
+	return SUCCESS_STATE_RE.test(state.trim());
+}
+
+export async function readVisibleRootText(page: Page, rootSel: string): Promise<string> {
+	return page.evaluate((rSel) => {
+		const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+		return (root.innerText ?? root.textContent ?? '').replace(/\s+/g, ' ').trim();
+	}, rootSel);
+}
+
+/** Hard check on sent/saved/answered states: visible text must differ from before the action. */
+export async function assertSuccessVisibleChange(
+	page: Page,
+	rootSel: string,
+	state: string,
+	beforeText: string
+): Promise<void> {
+	const afterText = await readVisibleRootText(page, rootSel);
+	if (afterText === beforeText) {
+		failReach(
+			`${state}: silent success — visible text did not change after the action ("${afterText.slice(0, 80)}"); every writing action must show a visible result (running, succeeded, failed), not only clear the input`
+		);
+	}
+}

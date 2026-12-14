@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { captureUiPart } from './factoryRunUiPartCapture';
 import type { ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
-import type { UiFilterRule } from './uiWiringFilterRules';
 import type { uiPartMount } from './factoryRunUiFixtureMount';
 import { isUiPartTesterHost } from './factoryRunUiPartHost';
 import { uiStage, withUiResource } from './factoryRunUiStage';
@@ -16,10 +15,7 @@ const origin = 'https://candidate.invalid';
 
 export type UiRenderStateMount = {
 	state: string;
-	mounted: Awaited<ReturnType<typeof uiPartMount>> & {
-		filterRule?: UiFilterRule;
-		filterRules?: readonly UiFilterRule[];
-	};
+	mounted: Awaited<ReturnType<typeof uiPartMount>>;
 };
 
 export async function renderPartStates(
@@ -106,9 +102,7 @@ export async function renderPartStates(
 								},
 								'allowEmpty' in mounted ? Boolean(mounted.allowEmpty) : false,
 								designSpecs,
-								'reach' in mounted ? mounted.reach : undefined,
-								mounted.filterRule,
-								mounted.filterRules
+								'reach' in mounted ? mounted.reach : undefined
 							);
 							if (errors.size) {
 								const summary = details.join('; ');
@@ -153,10 +147,7 @@ export async function renderPart(
 	root: string,
 	modules: Map<string, string>,
 	part: string,
-	mounted: Awaited<ReturnType<typeof uiPartMount>> & {
-		filterRule?: UiFilterRule;
-		filterRules?: readonly UiFilterRule[];
-	},
+	mounted: Awaited<ReturnType<typeof uiPartMount>>,
 	state = 'default',
 	designSpecs?: ViewportDesignSpecs
 ) {

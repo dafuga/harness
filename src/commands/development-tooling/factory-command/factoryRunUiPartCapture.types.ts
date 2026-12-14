@@ -1,7 +1,6 @@
 import type { verifyPageContent } from './factoryRunUiPageProof';
 import type { ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import type { UiStateReach } from './factoryRunUiStateReach';
-import type { UiFilterRule } from './uiWiringFilterRules';
 
 export type CapturedUiPartShot = {
 	width: number;
@@ -32,8 +31,6 @@ export type ObserveUiPartOptions = {
 	onViewport?: (vp: string) => void;
 	designSpecs?: ViewportDesignSpecs;
 	reach?: UiStateReach;
-	filterRule?: UiFilterRule;
-	filterRules?: readonly UiFilterRule[];
 };
 
 export type InspectedUiPartMatch = {

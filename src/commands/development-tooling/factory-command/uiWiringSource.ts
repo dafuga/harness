@@ -15,7 +15,6 @@ import { uiInstance } from './factoryUiProps';
 import { catalogFixturePropShapeIssues, catalogPassedPropIssues } from './uiWiringCatalogPropShapes';
 import { checkDlBaseStyleOverride, checkGlobalImportantChildOverride } from './uiBaseStylesheetRules';
 import { checkHollowFormBundle } from './uiHollowFormChecks';
-import { hollowFilterSourceIssues, planFilterRuleIssues } from './uiWiringFilterRules';
 import { companionFileIssues, companionOwnerSveltePath } from './uiComponentCompanions';
 import { literal, walk } from './uiWiringSourceAst';
 import { checkPageRootStaticCss } from './uiWiringSourceCss';
@@ -184,10 +183,6 @@ export function verifyUi(
 	issues.push(...checkGlobalImportantChildOverride(files));
 	if (!approved) {
 		issues.push(...checkHollowFormBundle(files, plan));
-		issues.push(...planFilterRuleIssues(plan));
-		for (const file of svelteFiles) {
-			issues.push(...hollowFilterSourceIssues(file.content, file.path, plan));
-		}
 		issues.push(...catalogFixturePropShapeIssues(process.cwd(), plan));
 		issues.push(...catalogPassedPropIssues(process.cwd(), plan, files));
 	}

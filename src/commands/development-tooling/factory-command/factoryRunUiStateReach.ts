@@ -18,7 +18,10 @@ import {
 	assertClosedAfter,
 	assertFocusedAfter,
 	assertReachActionCalls,
-	assertValuesAfter
+	assertSuccessVisibleChange,
+	assertValuesAfter,
+	isSuccessStateName,
+	readVisibleRootText
 } from './factoryRunUiStateReachAssert';
 import type { UiStateReach } from './factoryRunUiStateReach.types';
 
@@ -62,10 +65,15 @@ export async function executeStateReach(
 			'must be disabled before a selection'
 		);
 	}
+	const checkSuccessVisible = isSuccessStateName(state) && reach.clicks.length > 0;
+	const beforeText = checkSuccessVisible ? await readVisibleRootText(page, rootSel) : undefined;
 	for (let stepIdx = 0; stepIdx < reach.clicks.length; stepIdx += 1) {
 		await runReachStep(page, rootSel, state, stepIdx, reach.clicks[stepIdx]);
 	}
 	await assertReachActionCalls(page, state, reach);
+	if (checkSuccessVisible && beforeText !== undefined) {
+		await assertSuccessVisibleChange(page, rootSel, state, beforeText);
+	}
 	if (reach.expectDisabledAfter?.length) {
 		await assertDisabledSelectors(
 			page,

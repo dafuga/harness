@@ -53,7 +53,7 @@ export function propNames(
 	if (d.initializer?.getText(file) !== '$props()' || !ts.isObjectBindingPattern(d.name)) {
 		fail(
 			s,
-			'unsupported variable declaration in <script>; only one typed object destructuring let { ... }: Props = $props() is allowed (do not declare const/let lookup tables like STATUS_MAP or MONTHS in <script> — map status labels in the template with {#if}/{:else if} and import { formatTime, timeLabel, displayTime } from "$reports/helpers/strings/formatTime" for dates)'
+			'unsupported variable declaration in <script>; only one typed object destructuring let { ... }: Props = $props() is allowed (do not declare const/let lookup tables like STATUS_MAP or MONTHS in <script> — import { statusLabel } from "$reports/helpers/strings/humanize" for status labels and { formatTime, timeLabel, displayTime } from "$reports/helpers/strings/formatTime" for dates)'
 		);
 		return [];
 	}

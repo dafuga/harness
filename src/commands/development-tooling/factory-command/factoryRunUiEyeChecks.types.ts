@@ -77,6 +77,17 @@ export type RenderedDomSnapshot = {
 	emptyTableColumns?: Array<{ header: string; rows: number }>;
 	emptyTableCells?: Array<{ header: string; row: number }>;
 	duplicateStatusWords?: Array<{ el: string; text: string }>;
+	statusLabelLeaves?: Array<{ el: string; text: string }>;
+};
+
+export type SiblingRowInfo = {
+	tag: string;
+	cls: string;
+	width: number;
+	height: number;
+	hasDividerBorder: boolean;
+	hasOwnRoundedFrame: boolean;
+	isAlertOrNotice: boolean;
 };
 
 export type EyeReviewExpectation = {

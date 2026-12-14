@@ -134,7 +134,7 @@ describe('Hydrogen multi-fault static collection and progress-aware repair loop'
 		// Round 0: all 3 real faults reported in one pass (TaskCard const STATUS_MAP + HubTasksPage $state + inner scroll box)
 		const r0 = verifyUi(plan, loadRound(0), undefined, undefined, reused);
 		expect(r0).toHaveLength(3);
-		expect(r0.some((i) => /STATUS_MAP/.test(i) && /\{#if\}\/\{:else if\}/.test(i))).toBe(true);
+		expect(r0.some((i) => /STATUS_MAP/.test(i) && /statusLabel/.test(i))).toBe(true);
 		expect(r0.some((i) => /\$state\(\) initializer for "activeFilter"/.test(i))).toBe(true);
 		expect(r0.some((i) => /max-height with overflow-y/.test(i))).toBe(true);
 

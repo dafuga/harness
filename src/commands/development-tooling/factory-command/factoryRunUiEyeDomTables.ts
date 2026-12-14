@@ -86,10 +86,21 @@ export async function collectTableAndStatusMetrics(page: Page, part: string) {
 					.filter((l) => vis(l) && l.children.length === 0 && !l.closest('button, a'))
 					.map(txt)
 			}));
-		return { tables, inlineNodes, cards };
+		const statusLabelLeaves = Array.from(root.querySelectorAll('span,p,dd,td,small,strong,em,b,mark,div'))
+			.filter(
+				(l) =>
+					vis(l) &&
+					l.children.length === 0 &&
+					!l.closest('code, pre, kbd, samp, h1, h2, h3, a, button, th')
+			)
+			.map((l) => ({ el: tagCls(l), text: txt(l) }))
+			.filter((l) => l.text.length >= 2 && l.text.length <= 32 && !/\s/.test(l.text))
+			.slice(0, 60);
+		return { tables, inlineNodes, cards, statusLabelLeaves };
 	}, part);
 	return {
 		...scoreEmptyTables(raw?.tables ?? []),
-		duplicateStatusWords: scoreDuplicateStatuses(raw?.inlineNodes ?? [], raw?.cards ?? [])
+		duplicateStatusWords: scoreDuplicateStatuses(raw?.inlineNodes ?? [], raw?.cards ?? []),
+		statusLabelLeaves: raw?.statusLabelLeaves ?? []
 	};
 }
