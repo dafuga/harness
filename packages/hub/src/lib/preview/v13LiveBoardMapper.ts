@@ -1,37 +1,54 @@
-// Pure 5-column Tasks board assembler & pagination helpers for ce1b57d59dd (LIVE READS v1).
-// Enforces Daniel's rule: Needs you beats other open columns by card.row.itemId, decrementing the other column's total.
-import type { HomeOpenAsk, LinkedOpenAsks } from './v13LinkedReadsAdapter';
+// Pure 5-column Tasks board assembler & pagination helpers for 3cab3a290b6 (BOARD DATA, LIVE READS v1).
+// Columns always come from tasksBoard() itself: needs-you, blocked, progress, todo, done (no notStarted).
+import type { HomeOpenAsk } from './v13LinkedReadsAdapter';
 
-export type BoardColumnKey = 'todo' | 'progress' | 'blocked' | 'done';
+export type BoardColumnKey = 'needs-you' | 'blocked' | 'progress' | 'todo' | 'done';
 
-export interface LiveBoardCard {
+export interface LiveTaskCard {
 	column: BoardColumnKey;
-	row: { itemId: string; title: string; [key: string]: unknown };
-	[key: string]: unknown;
+	project?: string | null;
+	row: { itemId: string; title: string; now?: string | null; runId?: string | null; [key: string]: unknown };
+	priority?: string | null;
+	due?: string | null;
+	pr?: string | null;
+	notes?: unknown[];
+	kind: string;
+	rest?: 'parked' | 'snoozed' | 'queued';
+	ask?: HomeOpenAsk;
+	held?: true;
+	unknownStatus?: true;
 }
 
 export interface LiveBoardColumnSlice {
-	cards: LiveBoardCard[];
+	column: BoardColumnKey;
+	cards: LiveTaskCard[];
+	offset: number;
 	total: number;
 }
 
-export interface LiveTasksBoardSnapshot {
-	progress: LiveBoardColumnSlice;
-	blocked: LiveBoardColumnSlice;
-	done: LiveBoardColumnSlice;
-	notStarted?: number;
+export interface LiveTasksBoardPayload {
+	columns: LiveBoardColumnSlice[];
+	leftOut: { ignored: number; private: number };
 	readAt: string;
 	changedAt?: string;
 	unreadable?: number;
 }
 
-export interface AssembledBoardColumn<TCard = LiveBoardCard> {
-	id: 'needs-you' | BoardColumnKey;
+export interface AssembledBoardColumn {
+	id: BoardColumnKey;
 	label: string;
-	cards: TCard[];
+	cards: Array<LiveTaskCard & { heldNotice: string | null; unknownStatusNotice: string | null }>;
 	total: number;
 	hasMore: boolean;
 }
+
+const COLUMN_ORDER: ReadonlyArray<readonly [BoardColumnKey, string]> = [
+	['needs-you', 'Needs you'],
+	['blocked', 'Blocked'],
+	['progress', 'In progress'],
+	['todo', 'To do'],
+	['done', 'Done']
+];
 
 export function clampBoardLimit(limit = 20): number {
 	if (!Number.isFinite(limit)) return 20;
@@ -46,79 +63,67 @@ export function buildBoardPageRequest(column: BoardColumnKey, offset: number, li
 	};
 }
 
-function dedupeColumn(
-	id: BoardColumnKey,
-	label: string,
-	slice: LiveBoardColumnSlice | undefined,
-	needsYouIds: ReadonlySet<string>
-): AssembledBoardColumn<LiveBoardCard> {
-	const rawCards = slice?.cards ?? [];
-	const kept: LiveBoardCard[] = [];
-	const seen = new Set<string>();
-	let removedForNeedsYou = 0;
-	for (const card of rawCards) {
-		const itemId = String(card?.row?.itemId ?? '');
-		if (!itemId || seen.has(itemId)) continue;
-		seen.add(itemId);
-		if (needsYouIds.has(itemId)) {
-			removedForNeedsYou += 1;
-			continue;
-		}
-		kept.push(card);
-	}
-	const adjustedTotal = Math.max(kept.length, (slice?.total ?? rawCards.length) - removedForNeedsYou);
-	return { id, label, cards: kept, total: adjustedTotal, hasMore: kept.length < adjustedTotal };
+export function formatLeftOutPrivateNotice(privateCount: number): string | null {
+	const n = Number.isFinite(privateCount) ? Math.max(0, Math.floor(privateCount)) : 0;
+	if (n <= 0) return null;
+	return n === 1 ? '1 private item is not shown' : `${n} private items are not shown`;
 }
 
-export function assembleFiveColumnBoard(input: {
-	initialBoard: LiveTasksBoardSnapshot;
-	todoColumn?: LiveBoardColumnSlice;
-	openAsks: LinkedOpenAsks;
-}) {
-	const needsYouCards: HomeOpenAsk[] = [];
-	const needsYouIds = new Set<string>();
-	for (const ask of input.openAsks.asks) {
-		if (!ask.itemId || needsYouIds.has(ask.itemId)) continue;
-		needsYouIds.add(ask.itemId);
-		needsYouCards.push(ask);
-	}
-	const needsYou: AssembledBoardColumn<HomeOpenAsk> = {
-		id: 'needs-you',
-		label: 'Needs you',
-		cards: needsYouCards,
-		total: Math.max(needsYouCards.length, input.openAsks.total),
-		hasMore: needsYouCards.length < input.openAsks.total
-	};
-	const blocked = dedupeColumn('blocked', 'Blocked', input.initialBoard.blocked, needsYouIds);
-	const progress = dedupeColumn('progress', 'In progress', input.initialBoard.progress, needsYouIds);
-	const todo = dedupeColumn('todo', 'To do', input.todoColumn, needsYouIds);
-	const done = dedupeColumn('done', 'Done', input.initialBoard.done, needsYouIds);
+function decorateCard(card: LiveTaskCard): LiveTaskCard & { heldNotice: string | null; unknownStatusNotice: string | null } {
+	const heldNotice = card.held ? 'Chief of Staff is checking a question' : null;
+	const unknownStatusNotice = card.unknownStatus ? 'Status not recognized — placed in To do' : null;
 	return {
-		columns: { needsYou, blocked, progress, todo, done },
-		readAt: input.initialBoard.readAt,
-		unreadable: (input.initialBoard.unreadable ?? 0) + (input.openAsks.unreadable ?? 0)
+		...card,
+		row: card.held ? { ...card.row, now: heldNotice } : card.row,
+		heldNotice,
+		unknownStatusNotice
+	};
+}
+
+function dedupeCards(cards: LiveTaskCard[]) {
+	const seen = new Set<string>();
+	const out: Array<LiveTaskCard & { heldNotice: string | null; unknownStatusNotice: string | null }> = [];
+	for (const card of cards) {
+		const id = String(card?.row?.itemId ?? '');
+		if (!id || seen.has(id)) continue;
+		seen.add(id);
+		out.push(decorateCard(card));
+	}
+	return out;
+}
+
+export function assembleFiveColumnBoard(payload: LiveTasksBoardPayload) {
+	const byCol = new Map(payload.columns.map((c) => [c.column, c]));
+	const columns = COLUMN_ORDER.map(([id, label]): AssembledBoardColumn => {
+		const slice = byCol.get(id);
+		const cards = dedupeCards(slice?.cards ?? []);
+		const total = Math.max(cards.length, slice?.total ?? cards.length);
+		return {
+			id,
+			label,
+			cards,
+			total,
+			// Done has no "older than 7 days" button until full history exists; only paginate within the 7-day total
+			hasMore: cards.length < total
+		};
+	});
+	return {
+		columns,
+		byId: Object.fromEntries(columns.map((c) => [c.id, c])) as Record<BoardColumnKey, AssembledBoardColumn>,
+		leftOut: payload.leftOut,
+		privateNotice: formatLeftOutPrivateNotice(payload.leftOut.private),
+		readAt: payload.readAt,
+		unreadable: payload.unreadable ?? 0
 	};
 }
 
 export function mergeBoardColumnPage(
-	existing: AssembledBoardColumn<LiveBoardCard>,
-	nextSlice: LiveBoardColumnSlice,
-	needsYouIds: ReadonlySet<string>
-): AssembledBoardColumn<LiveBoardCard> {
+	existing: AssembledBoardColumn,
+	nextSlice: LiveBoardColumnSlice
+): AssembledBoardColumn {
 	const seen = new Set(existing.cards.map((c) => String(c.row.itemId)));
-	const added: LiveBoardCard[] = [];
-	let removed = 0;
-	for (const card of nextSlice.cards) {
-		const id = String(card?.row?.itemId ?? '');
-		if (!id || seen.has(id)) continue;
-		seen.add(id);
-		if (needsYouIds.has(id)) {
-			removed += 1;
-			continue;
-		}
-		added.push(card);
-	}
+	const added = dedupeCards(nextSlice.cards).filter((c) => !seen.has(String(c.row.itemId)));
 	const cards = [...existing.cards, ...added];
-	const total = Math.max(cards.length, nextSlice.total - removed);
+	const total = Math.max(cards.length, nextSlice.total);
 	return { ...existing, cards, total, hasMore: cards.length < total };
 }
