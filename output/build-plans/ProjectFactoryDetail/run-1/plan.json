@@ -4316,7 +4316,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the route projectId and partId",
-        "shows": "PageHeading title and summary, lifecycle and mode pills with at most one Mock or Live chip active, steps table rendering every step from its own fields, mock modes, last run, consumer links and declared tests",
+        "shows": "PageHeading title and plainSummary at top, optional steps preview, followed by technical summary, steps contract, mock/live mode, consumers, and tests further down",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": {
@@ -4405,7 +4405,21 @@
                 {
                   "name": "Module unit tests"
                 }
-              ]
+              ],
+              "title": "Read tasks",
+              "plainSummary": "Loads the workspace task list with live status and assignment.",
+              "group": "hub-operations",
+              "stepNames": [
+                "read-tasks",
+                "format-status"
+              ],
+              "preview": {
+                "scenario": "plan-sheet",
+                "state": "plan-sheet",
+                "viewport": "sheet",
+                "thumbUrl": "/part-previews/sample-factory-thumb.webp",
+                "fullUrl": "/part-previews/sample-factory-full.webp"
+              }
             },
             "projectId": "example-project"
           },
@@ -4468,6 +4482,19 @@
             "label": "Current part (span aria-current=\"page\" with part.name, no <a>)",
             "source": "part.name",
             "emptyText": "Part"
+          },
+          {
+            "selector": "main .ex-plain-summary",
+            "kind": "body",
+            "label": "Plain summary (fallback summary; technical text below)",
+            "source": "part.plainSummary"
+          },
+          {
+            "selector": "main .ex-factory-preview",
+            "kind": "preview",
+            "label": "Optional preview thumb (steps sheet top; else quiet step names)",
+            "source": "part.preview.thumbUrl",
+            "optional": true
           }
         ]
       }
