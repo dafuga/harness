@@ -350,7 +350,7 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		dirs.push(stageRoot);
 		const staged = stageUiPartBundle(transportInput, {
 			localRepoRoot: root,
-			remoteRepoDir: '/remote/no-accepted-dir',
+			remoteRepoDir: 'remote/no-accepted-dir',
 			host: 'test-render-worker'
 		});
 		dirs.push(staged.stageDir);
@@ -389,11 +389,14 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		]);
 		const seeded = resolveCodePartAcceptedSeeds(root, bag.approvedPlan.uiWiring as never, {
 			mock: false,
-			draft: false
+			draft: false,
+			visualRepair: true
 		});
 		const lockedSeeds = new Map([...seeded.entries()].filter(([, s]) => s.locked));
+		expect(seeded.size).toBe(lockedSeeds.size);
 		expect(lockedSeeds.has(ACTION_BTN_PATH)).toBe(true);
 		expect(lockedSeeds.has(ACTION_BTN_TYPES_PATH)).toBe(true);
+		expect(resolveLockedBundleSeeds(root, { approvedPlan: { uiWiring: {} } }).size).toBe(0);
 
 		// Even when coordinatorFindings unlocks preserveNonFailingFiles, lockedSeeds keeps ActionButton byte-for-byte locked.
 		const preserved = computePreservedNonFailingFiles(

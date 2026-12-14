@@ -105,6 +105,7 @@ export function compositionPromptText(target: string, pagePath = `src/pages/${ta
 
 /** Exact approved catalog components for a target across Hub, gallery, and chat shared-parts specs. */
 export function approvedCatalogComponents(target: string): CompositionRequirement[] {
+	if (typeof target !== 'string' || !target.trim()) return [];
 	const chatBlocks =
 		CHAT_SHARED_CARD_RULES[target]?.blocks ??
 		(isChatSharedBuildingBlock(target) ? (CHAT_SHARED_BLOCK_DEPS[target] ?? []) : []);

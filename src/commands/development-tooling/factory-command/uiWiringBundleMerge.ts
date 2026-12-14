@@ -240,6 +240,10 @@ export function resolveLockedBundleSeeds(
 		}
 		return new Map();
 	}
+	const typedPlan = plan as { target?: unknown; bindings?: unknown };
+	if (typeof typedPlan.target !== 'string' || !typedPlan.target.trim() || !Array.isArray(typedPlan.bindings)) {
+		return new Map();
+	}
 	const reused = Array.isArray(inputs.reusedComponents)
 		? new Set(
 				inputs.reusedComponents

@@ -121,13 +121,16 @@ export function computePreservedNonFailingFiles(
 	return preserved;
 }
 
-/** Resolve accepted catalog seeds for code-part, keeping locked building blocks active in EVERY round (including visualRepair). */
+/** Resolve accepted catalog seeds for code-part; in visualRepair rounds return ONLY locked building blocks (never unlocked seeds). */
 export function resolveCodePartAcceptedSeeds(
 	root: string,
 	promptPlan: Parameters<typeof resolveAcceptedCatalogFiles>[1],
-	opts: { mock: boolean; draft: boolean; reusedPaths?: ReadonlySet<string> }
+	opts: { mock: boolean; draft: boolean; visualRepair?: boolean; reusedPaths?: ReadonlySet<string> }
 ) {
-	return !opts.mock && !opts.draft ? resolveAcceptedCatalogFiles(root, promptPlan, opts.reusedPaths) : new Map();
+	if (opts.mock || opts.draft) return new Map();
+	const all = resolveAcceptedCatalogFiles(root, promptPlan, opts.reusedPaths);
+	if (!opts.visualRepair) return all;
+	return new Map([...all.entries()].filter(([, s]) => s.locked));
 }
 
 export function saveRejectedAttempt(
@@ -272,6 +275,7 @@ export function buildStep(
 		const seededAccepted = resolveCodePartAcceptedSeeds(root, promptPlan, {
 			mock: cfg.mock,
 			draft,
+			visualRepair: Boolean(visualRepair),
 			reusedPaths
 		});
 		const lockedSeeds = new Map([...seededAccepted.entries()].filter(([, s]) => s.locked));
