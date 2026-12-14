@@ -11,7 +11,13 @@ const nonEmpty = z.string().refine((v) => v.trim().length > 0);
 export const uiStateReachClickSchema = z.strictObject({
 	selector: nonEmpty,
 	nth: z.number().int().min(0).max(50).optional(),
-	doubleClick: z.boolean().optional()
+	doubleClick: z.boolean().optional(),
+	fill: z.string().max(400).optional()
+});
+
+export const uiStateReachValueCheckSchema = z.strictObject({
+	selector: nonEmpty,
+	value: z.string().max(400)
 });
 
 export const uiStateReachActionSchema = z.strictObject({
@@ -39,7 +45,8 @@ export const uiStateReachSchema = z.union([
 		action: uiStateReachActionSchema.optional(),
 		expectedActionCalls: z.number().int().min(0).max(10).optional(),
 		expectedPayloadKeys: z.array(nonEmpty).max(10).optional(),
-		expectDisabledBefore: z.array(nonEmpty).max(10).optional()
+		expectDisabledBefore: z.array(nonEmpty).max(10).optional(),
+		expectValuesAfter: z.array(uiStateReachValueCheckSchema).max(10).optional()
 	})
 ]);
 
@@ -53,6 +60,7 @@ export type NormalizedStateReach = {
 	expectedActionCalls: number;
 	expectedPayloadKeys?: string[];
 	expectDisabledBefore?: string[];
+	expectValuesAfter?: Array<{ selector: string; value: string }>;
 };
 
 export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
@@ -88,7 +96,8 @@ export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
 		...(reach.action ? { action: reach.action } : {}),
 		expectedActionCalls: reach.expectedActionCalls ?? (reach.action ? 1 : 0),
 		...(reach.expectedPayloadKeys ? { expectedPayloadKeys: reach.expectedPayloadKeys } : {}),
-		...(reach.expectDisabledBefore ? { expectDisabledBefore: reach.expectDisabledBefore } : {})
+		...(reach.expectDisabledBefore ? { expectDisabledBefore: reach.expectDisabledBefore } : {}),
+		...(reach.expectValuesAfter ? { expectValuesAfter: reach.expectValuesAfter } : {})
 	};
 }
 
@@ -166,6 +175,13 @@ export function planStateReachIssues(plan: {
 				if (!selectorAllowed(sel, allowedSelectors)) {
 					issues.push(
 						`State "${name}" reach expectDisabledBefore selector "${sel}" is not declared in uiWiring.bindings`
+					);
+				}
+			}
+			for (const check of reach.expectValuesAfter ?? []) {
+				if (!selectorAllowed(check.selector, allowedSelectors)) {
+					issues.push(
+						`State "${name}" reach expectValuesAfter selector "${check.selector}" is not declared in uiWiring.bindings`
 					);
 				}
 			}
@@ -247,6 +263,29 @@ export async function executeStateReach(
 
 	for (let stepIdx = 0; stepIdx < reach.clicks.length; stepIdx += 1) {
 		const click = reach.clicks[stepIdx];
+		if (click.fill !== undefined) {
+			const fillRes = await page.evaluate(
+				({ rSel, selector, nth, fillValue }) =>
+					new Promise<{ ok: boolean; reason?: string }>((resolve) => {
+						const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+						const matches = Array.from(root.querySelectorAll(selector));
+						const target = matches[nth ?? 0] as HTMLInputElement | HTMLTextAreaElement | undefined;
+						if (!target) {
+							resolve({ ok: false, reason: `selector "${selector}" matched 0 elements` });
+							return;
+						}
+						target.value = fillValue;
+						target.dispatchEvent(new Event('input', { bubbles: true }));
+						target.dispatchEvent(new Event('change', { bubbles: true }));
+						setTimeout(() => resolve({ ok: true }), 50);
+					}),
+				{ rSel: rootSel, selector: click.selector, nth: click.nth, fillValue: click.fill }
+			);
+			if (!fillRes.ok) {
+				failReach(`State "${state}" reach fill #${stepIdx + 1} failed: ${fillRes.reason}`);
+			}
+			continue;
+		}
 		const res = await page.evaluate(
 			({ rSel, selector, nth, doubleClick }) =>
 				new Promise<{ ok: boolean; reason?: string }>((resolve) => {
@@ -335,6 +374,29 @@ export async function executeStateReach(
 			failReach(
 				`State "${state}" action payload missing required key(s): ${missing.join(', ')} (received=${JSON.stringify(firstArgs).slice(0, 160)})`
 			);
+		}
+	}
+	if (reach.expectValuesAfter?.length) {
+		const badValues = await page.evaluate(
+			({ rSel, checks }) => {
+				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+				const bad: string[] = [];
+				for (const item of checks) {
+					const el = root.querySelector(item.selector) as HTMLInputElement | HTMLTextAreaElement | null;
+					if (!el) {
+						bad.push(`${item.selector} (not found)`);
+						continue;
+					}
+					if (el.value !== item.value) {
+						bad.push(`${item.selector} (expected ${JSON.stringify(item.value)}, got ${JSON.stringify(el.value)})`);
+					}
+				}
+				return bad;
+			},
+			{ rSel: rootSel, checks: reach.expectValuesAfter }
+		);
+		if (badValues.length) {
+			failReach(`State "${state}" post-interaction value check failed: ${badValues.join(', ')}`);
 		}
 	}
 }

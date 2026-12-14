@@ -316,3 +316,79 @@ test('captureAndVerifyUiPlanStates rejects a state with reach whose screenshots 
 		).rejects.toThrow(/State "selected" for HubNeedsYouAnswerPage has a reach sequence but rendered identical screenshots to "populated"/);
 	});
 });
+
+test('validates fill and expectValuesAfter reach steps for ChiefOfStaffWidget typing, sending, sent, and failed states', () => {
+		const bindings = [
+			{ kind: 'field', prop: 'draft', selector: 'textarea.cos-composer-input' },
+			{ kind: 'action', prop: 'onDraftChange', selector: 'textarea.cos-composer-input' },
+			{ kind: 'action', prop: 'sendChiefMessage', selector: 'button.cos-send-btn' }
+		];
+		const okIssues = planStateReachIssues({
+			bindings,
+			states: [
+				{ name: 'populated', when: 'loaded', shows: 'messages', fixtureProps: {} },
+				{
+					name: 'typing',
+					when: 'user types a draft',
+					shows: 'draft text with 0 send calls',
+					fixtureProps: {},
+					reach: {
+						clicks: [{ selector: 'textarea.cos-composer-input', fill: 'Check release' }],
+						expectDisabledBefore: ['button.cos-send-btn'],
+						action: { prop: 'sendChiefMessage', outcome: 'resolves' },
+						expectedActionCalls: 0,
+						expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Check release' }]
+					}
+				},
+				{
+					name: 'sending',
+					when: 'user clicks Send (including double click)',
+					shows: 'pending send with 1 call',
+					fixtureProps: {},
+					reach: {
+						clicks: [
+							{ selector: 'textarea.cos-composer-input', fill: 'Check release' },
+							{ selector: 'button.cos-send-btn', doubleClick: true }
+						],
+						expectDisabledBefore: ['button.cos-send-btn'],
+						action: { prop: 'sendChiefMessage', outcome: 'pending' },
+						expectedActionCalls: 1
+					}
+				},
+				{
+					name: 'failed',
+					when: 'send fails',
+					shows: 'error notice with draft preserved',
+					fixtureProps: {},
+					reach: {
+						clicks: [
+							{ selector: 'textarea.cos-composer-input', fill: 'Keep draft' },
+							{ selector: 'button.cos-send-btn' }
+						],
+						expectDisabledBefore: ['button.cos-send-btn'],
+						action: { prop: 'sendChiefMessage', outcome: 'rejects', rejectMessage: 'Network error' },
+						expectedActionCalls: 1,
+						expectValuesAfter: [{ selector: 'textarea.cos-composer-input', value: 'Keep draft' }]
+					}
+				}
+			]
+		});
+		expect(okIssues).toEqual([]);
+
+		const badIssues = planStateReachIssues({
+			bindings,
+			states: [
+				{
+					name: 'failed',
+					when: 'send fails',
+					shows: 'error',
+					fixtureProps: {},
+					reach: {
+						clicks: [{ selector: 'button.cos-send-btn' }],
+						expectValuesAfter: [{ selector: 'textarea.unknown-box', value: 'x' }]
+					}
+				}
+			]
+		});
+		expect(badIssues.some((i) => i.includes('expectValuesAfter selector "textarea.unknown-box"'))).toBe(true);
+});

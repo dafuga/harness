@@ -43,7 +43,8 @@ const stateReach = z.strictObject({
 			z.strictObject({
 				selector: label,
 				nth: z.number().int().min(0).max(50).optional(),
-				doubleClick: z.boolean().optional()
+				doubleClick: z.boolean().optional(),
+				fill: z.string().max(400).optional()
 			})
 		)
 		.min(1)
@@ -58,7 +59,8 @@ const stateReach = z.strictObject({
 		.optional(),
 	expectedActionCalls: z.number().int().min(0).max(20).optional(),
 	expectedPayloadKeys: z.array(identifier).max(20).optional(),
-	expectDisabledBefore: z.array(label).max(12).optional()
+	expectDisabledBefore: z.array(label).max(12).optional(),
+	expectValuesAfter: z.array(z.strictObject({ selector: label, value: z.string().max(400) })).max(12).optional()
 });
 const state = z.union([
 	z.strictObject({
