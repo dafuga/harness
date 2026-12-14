@@ -200,15 +200,16 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		}
 	});
 
-	test('strips margin:auto and max-width ONLY from outermost page wrapper, keeping inner centering intact', () => {
+	test('strips margin:auto, max-width, and horizontal padding ONLY from outermost page wrapper, keeping inner centering intact and reading card at 960px', () => {
 		const html =
-			'<main><div class="page" style="max-width:880px;margin:0 auto"><section class="empty" style="margin:0 auto;max-width:420px"><div class="icon"></div></section></div></main>';
+			'<main style="padding:40px 48px"><div class="page" style="max-width:880px;margin:0 auto"><section class="empty" style="margin:0 auto;max-width:420px;padding:12px 20px"><div class="icon"></div></section></div></main>';
 		const css = [
-			'main .page { max-width: 880px; margin: 0 auto; padding: 24px; }',
-			'main .empty { margin: 0 auto; max-width: 420px; text-align: center; }',
+			'main { padding: 40px 48px 64px; }',
+			'main .page { max-width: 880px; margin: 0 auto; padding: 24px 32px; }',
+			'main .empty { margin: 0 auto; max-width: 420px; padding: 16px 24px; text-align: center; }',
 			'main .icon { margin-inline: auto; width: 32px; }',
 			'main .dialog { max-width: 480px; margin: 24px auto; }',
-			'@media (max-width: 768px) { main .page { max-width: 648px; margin: 0 auto; } main .empty { margin: 0 auto; } }'
+			'@media (max-width: 768px) { main .page { max-width: 648px; margin: 0 auto; padding: 0 36px; } main .empty { margin: 0 auto; } }'
 		].join('\n');
 		const plan: NormalizablePlan = {
 			target: 'HubSettingsPage',
@@ -220,13 +221,17 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		};
 		const { plan: next } = normalizeProposalPlan(plan);
 		const vp = next.design?.[0];
+		expect(vp?.css).toMatch(/main\s*\{\s*padding:40px 0 64px;/);
 		expect(vp?.css).not.toMatch(/main\s+\.page\s*\{[^}]*max-width/);
 		expect(vp?.css).not.toMatch(/main\s+\.page\s*\{[^}]*auto/);
-		expect(vp?.css).toMatch(/main\s+\.empty\s*\{\s*margin:\s*0\s+auto;\s*max-width:\s*420px/);
+		expect(vp?.css).toMatch(/main\s+\.page\s*\{[^}]*padding:24px 0;/);
+		expect(vp?.css).toMatch(/main section\.card\s*\{\s*max-width:\s*960px;\s*width:\s*100%;\s*margin-left:\s*0;\s*margin-right:\s*0;/);
+		expect(vp?.css).toMatch(/main\s+\.empty\s*\{\s*margin:\s*0\s+auto;\s*max-width:\s*420px;\s*padding:\s*16px\s+24px;/);
 		expect(vp?.css).toMatch(/main\s+\.icon\s*\{\s*margin-inline:\s*auto/);
 		expect(vp?.css).toMatch(/main\s+\.dialog\s*\{\s*max-width:\s*480px;\s*margin:\s*24px\s+auto/);
+		expect(vp?.html).toContain('<main style="padding:40px 0;">');
 		expect(vp?.html).not.toMatch(/class="page"[^>]*max-width/);
 		expect(vp?.html).not.toMatch(/class="page"[^>]*auto/);
-		expect(vp?.html).toContain('class="empty" style="margin:0 auto;max-width:420px"');
+		expect(vp?.html).toContain('class="empty" style="margin:0 auto;max-width:420px;padding:12px 20px"');
 	});
 });

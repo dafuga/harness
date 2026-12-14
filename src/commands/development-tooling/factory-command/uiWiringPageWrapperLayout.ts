@@ -1,10 +1,22 @@
 /**
- * Strips horizontal centering (`margin: ... auto`, `margin-inline: auto`) and
- * page-level `max-width` ONLY from the outermost page wrapper (`<main>` or its
- * single direct `<div>` wrapper) so `HubPagesShell` owns the one content edge.
- * Inner elements (`.empty`, `.icon`, `.dialog`, `.modal`, cards, etc.) keep
- * their own centering and `max-width` untouched.
+ * Normalizes outermost page-wrapper layout so `HubPagesShell` owns the one
+ * content edge and horizontal padding:
+ * - Strips horizontal centering (`margin: ... auto`, `margin-inline: auto`),
+ *   page-level `max-width`, and horizontal padding (`padding-left/right/inline`)
+ *   ONLY from `<main>` or its single direct `<div>` wrapper.
+ * - Inner elements (`.empty`, `.icon`, `.dialog`, `.modal`, cards, etc.) keep
+ *   their own centering, padding, and `max-width` untouched.
+ * - Reading pages keep their content card at `max-width: 960px`, left-aligned.
  */
+
+const READING_PAGE_CARD_SELECTORS: Record<string, string> = {
+	HubNeedsYouListPage: 'main ul.asks-list',
+	HubNeedsYouAnswerPage: 'main .ny-card',
+	HubSettingsPage: 'main section.card',
+	HubTaskDetailPage: 'main .ny-task-card',
+	HubProjectDetailPage: 'main .hx-detail-card',
+	HubRemindersPage: 'main .card'
+};
 
 function findSingleMainDivWrapper(html: string): {
 	wrapperClasses: string[];
@@ -19,7 +31,6 @@ function findSingleMainDivWrapper(html: string): {
 	if (!firstDiv) return null;
 	const divOpenStart = afterMain + firstDiv[0].length - firstDiv[1].length;
 	const divOpenEnd = afterMain + firstDiv[0].length;
-	// Walk balanced <div>...</div> to verify it is the ONLY direct child of <main>.
 	const tagRe = /<\/?div\b[^>]*>/gi;
 	tagRe.lastIndex = divOpenEnd;
 	let depth = 1;
@@ -54,6 +65,15 @@ function isOutermostWrapperSelector(selector: string, wrapperClasses: readonly s
 	return false;
 }
 
+function zeroHorizontalPadding(value: string): string {
+	const tokens = value.trim().split(/\s+/).filter(Boolean);
+	if (tokens.length === 1) return `${tokens[0]} 0`;
+	if (tokens.length === 2) return `${tokens[0]} 0`;
+	if (tokens.length === 3) return `${tokens[0]} 0 ${tokens[2]}`;
+	if (tokens.length === 4) return `${tokens[0]} 0 ${tokens[2]} 0`;
+	return value;
+}
+
 function stripWrapperDecls(decls: string): string {
 	return decls
 		.replace(/\bmax-width\s*:\s*[^;{}]+;?/gi, '')
@@ -62,7 +82,10 @@ function stripWrapperDecls(decls: string): string {
 		.replace(
 			/\bmargin\s*:\s*([^\s;{}]+)\s+auto(?:\s+([^\s;{}]+)(?:\s+auto)?)?\s*;?/gi,
 			(_all, top: string, bottom?: string) => (bottom ? `margin:${top} 0 ${bottom};` : `margin:${top} 0;`)
-		);
+		)
+		.replace(/\bpadding-inline(?:-(?:start|end))?\s*:\s*[^;{}]+;?/gi, 'padding-inline:0;')
+		.replace(/\bpadding-(?:left|right)\s*:\s*[^;{}]+;?/gi, (m) => `${m.split(':')[0]}:0;`)
+		.replace(/\bpadding\s*:\s*([^;{}]+);?/gi, (_all, val: string) => `padding:${zeroHorizontalPadding(val)};`);
 }
 
 function findMatchingBrace(css: string, openIndex: number): number {
@@ -143,17 +166,28 @@ function rewriteCssBlock(css: string, wrapperClasses: readonly string[]): string
 }
 
 function stripInlineStyleOnTag(tag: string): string {
-	return tag.replace(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i, (full, d1?: string, d2?: string) => {
+	return tag.replace(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i, (_full, d1?: string, d2?: string) => {
 		const quote = d1 !== undefined ? '"' : "'";
 		const next = stripWrapperDecls(d1 ?? d2 ?? '').trim();
 		return next ? `style=${quote}${next}${quote}` : '';
 	});
 }
 
-export function stripOutermostPageWrapperLayout(html: string, css: string): { html: string; css: string } {
+export function stripOutermostPageWrapperLayout(
+	html: string,
+	css: string,
+	target?: string
+): { html: string; css: string } {
 	const wrapper = findSingleMainDivWrapper(html);
 	const wrapperClasses = wrapper?.wrapperClasses ?? [];
-	const nextCss = rewriteCssBlock(css, wrapperClasses);
+	let nextCss = rewriteCssBlock(css, wrapperClasses);
+	const readingCardSel = target ? READING_PAGE_CARD_SELECTORS[target] : undefined;
+	if (readingCardSel) {
+		const marker = `/* reading-card-edge:${target} */`;
+		if (!nextCss.includes(marker)) {
+			nextCss = `${nextCss}\n${marker}\n${readingCardSel} { max-width: 960px; width: 100%; margin-left: 0; margin-right: 0; }`;
+		}
+	}
 
 	let nextHtml = html;
 	if (wrapper) {

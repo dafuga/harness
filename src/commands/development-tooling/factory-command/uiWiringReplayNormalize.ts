@@ -406,7 +406,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 		plan = {
 			...plan,
 			design: plan.design.map((vp) => {
-				const { html: nextHtml, css: nextCss } = stripOutermostPageWrapperLayout(vp.html, vp.css);
+				const { html: nextHtml, css: nextCss } = stripOutermostPageWrapperLayout(vp.html, vp.css, plan.target);
 				if (nextHtml !== vp.html || nextCss !== vp.css) changed = true;
 				return { ...vp, html: nextHtml, css: nextCss };
 			})
