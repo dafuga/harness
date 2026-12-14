@@ -25,6 +25,7 @@ export type RenderedDomSnapshot = {
 	firstContentRect?: EyeBox | null;
 	overlappingTexts?: Array<{ a: string; b: string }>;
 	rootBoxStyle?: { paddingTop: number; marginTop: number; verticallyCentered: boolean };
+	lowContrastControls?: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }>;
 };
 
 export type EyeReviewExpectation = {
@@ -266,6 +267,13 @@ export function auditRenderedDomIssues(
 			`Overlapping text inside card at ${vp}: "${sample.a.slice(0, 30)}" overlaps "${sample.b.slice(0, 30)}" (cards must grow with content via min-height, never fixed height/aspect-ratio)`
 		);
 	}
+	if (snap.lowContrastControls?.length) {
+		const c = snap.lowContrastControls[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Low text contrast on ${c.tag} "${c.text.slice(0, 30)}" at ${vp}: ${c.ratio}:1 (${c.fg} on ${c.bg}, minimum 4.5:1)`
+		);
+	}
 	if (snap.emptyOptionalElements?.length) {
 		issues.push(
 			`Empty optional element rendered visibly (${snap.emptyOptionalElements.slice(0, 3).join(', ')}) with no value; omit empty pills/badges/optional elements with {#if ...}`
@@ -429,6 +437,66 @@ export async function collectRenderedDomSnapshot(
 					rootCs.flexDirection.startsWith('column') &&
 					rootCs.justifyContent === 'center') ||
 				(rootCs.display.includes('grid') && rootCs.alignContent === 'center');
+			const parseRgba = (raw: string): [number, number, number, number] | null => {
+				const m = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/.exec(raw);
+				if (!m) return null;
+				return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+			};
+			const blend = (top: [number, number, number, number], bot: [number, number, number]): [number, number, number] => {
+				const a = top[3];
+				return [
+					Math.round(top[0] * a + bot[0] * (1 - a)),
+					Math.round(top[1] * a + bot[1] * (1 - a)),
+					Math.round(top[2] * a + bot[2] * (1 - a))
+				];
+			};
+			const effectiveBg = (el: Element): [number, number, number] => {
+				const layers: Array<[number, number, number, number]> = [];
+				for (let cur: Element | null = el; cur; cur = cur.parentElement) {
+					const c = parseRgba(getComputedStyle(cur).backgroundColor);
+					if (c && c[3] > 0) {
+						layers.push(c);
+						if (c[3] >= 0.999) break;
+					}
+				}
+				let rgb: [number, number, number] = [255, 255, 255];
+				for (let i = layers.length - 1; i >= 0; i -= 1) rgb = blend(layers[i], rgb);
+				return rgb;
+			};
+			const lum = ([r, g, b]: [number, number, number]) => {
+				const f = (v: number) => {
+					const s = v / 255;
+					return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+				};
+				return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+			};
+			const lowContrastControls: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }> = [];
+			for (const el of Array.from(
+				root.querySelectorAll('button, a.ny-review, a.pbtn, .hx-pill, .pill, .badge, .chip, .tag')
+			).filter(vis)) {
+				if ((el as HTMLButtonElement).disabled) continue;
+				const t = txt(el);
+				if (!t) continue;
+				const cs = getComputedStyle(el);
+				if (parseFloat(cs.opacity) < 0.85) continue;
+				const fgRaw = parseRgba(cs.color);
+				if (!fgRaw) continue;
+				const bgRgb = effectiveBg(el);
+				const fgRgb = blend(fgRaw, bgRgb);
+				const l1 = lum(fgRgb);
+				const l2 = lum(bgRgb);
+				const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+				if (ratio < 4.5) {
+					lowContrastControls.push({
+						tag: el.tagName.toLowerCase(),
+						text: t,
+						ratio: Math.round(ratio * 100) / 100,
+						fg: `rgb(${fgRgb.join(',')})`,
+						bg: `rgb(${bgRgb.join(',')})`
+					});
+					if (lowContrastControls.length >= 4) break;
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -450,7 +518,8 @@ export async function collectRenderedDomSnapshot(
 				h1Rect: firstH1El ? rectOf(firstH1El) : null,
 				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null,
 				overlappingTexts,
-				rootBoxStyle: { paddingTop, marginTop, verticallyCentered }
+				rootBoxStyle: { paddingTop, marginTop, verticallyCentered },
+				lowContrastControls
 			};
 		},
 		{ partName: part, shell: isShell }

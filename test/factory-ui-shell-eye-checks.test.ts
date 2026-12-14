@@ -563,3 +563,28 @@ test('page root rejects outer top padding/margin and vertical centering; populat
 		await page.close();
 	}
 });
+
+test('contrast check fails buttons/pills below 4.5:1 (Scheduled 003729 dark brown) and passes >=4.5:1', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.setContent(
+			`<style>.ny{background:#f2efe3}.bad{color:#0d1a26;background:#6b4e00;border:0;padding:8px 16px;border-radius:999px}</style>
+			<main data-part="HubScheduledPage" class="ny"><h1>Scheduled</h1><article class="ny-tile"><h2>Morning briefing</h2><button class="bad">Open chat</button></article></main>`,
+			{ waitUntil: 'load' }
+		);
+		const badSnap = await collectRenderedDomSnapshot(page, 'HubScheduledPage', false);
+		const badIssues = auditRenderedDomIssues(badSnap);
+		expect(badIssues.some((i) => /contrast/i.test(i) && /Open chat/.test(i))).toBe(true);
+
+		await page.setContent(
+			`<style>.ny{background:#f2efe3}.good{color:#0d1a26;background:#f3c33b;border:0;padding:8px 16px;border-radius:999px}.pill{color:#506274;background:#ffffff;padding:4px 10px}</style>
+			<main data-part="HubScheduledPage" class="ny"><h1>Scheduled</h1><span class="hx-pill pill">2</span><article class="ny-tile"><h2>Morning briefing</h2><button class="good">Open chat</button></article><article class="ny-tile"><h2>Weekly review</h2><button class="good">Open chat</button></article></main>`,
+			{ waitUntil: 'load' }
+		);
+		const goodSnap = await collectRenderedDomSnapshot(page, 'HubScheduledPage', false);
+		expect(auditRenderedDomIssues(goodSnap)).toEqual([]);
+	} finally {
+		await page.close();
+	}
+});

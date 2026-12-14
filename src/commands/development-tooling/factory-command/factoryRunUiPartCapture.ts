@@ -161,6 +161,8 @@ async function observe(
 		await uiStage('navigate-' + width, () =>
 			page.goto(origin + '/', { waitUntil: 'load', timeout: 15000 })
 		);
+		await page.mouse?.move(0, 0).catch(() => {});
+		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {});
 		const matches = await inspect(page, part, fixture, width);
 		const expected = { part, visible: true, meaningful: true, fits: true };
 		if (fixture && mount && isVaultClearance(part, mount.target)) {
