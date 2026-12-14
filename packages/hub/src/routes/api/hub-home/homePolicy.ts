@@ -147,7 +147,7 @@ async function browserChat(
 	return await postChat(request, deps, actor);
 }
 
-/** Daniel adds or removes a session he controls himself; only those are listed under Agents. */
+/** The owner adds or removes a session they control; only those are listed under Agents. */
 async function browserAgents(
 	request: Request,
 	url: URL,
