@@ -3,7 +3,6 @@ import {
 	assembleFiveColumnBoard,
 	buildBoardPageRequest,
 	clampBoardLimit,
-	formatLeftOutPrivateNotice,
 	mergeBoardColumnPage,
 	type LiveTaskCard
 } from '../packages/hub/src/lib/preview/v13LiveBoardMapper';
@@ -20,12 +19,12 @@ const makeCard = (
 	...extra
 });
 
-describe('v13LiveBoardMapper (3cab3a290b6 BOARD DATA)', () => {
-	test('assembles all 5 columns from tasksBoard() with held, rest, unknownStatus, and leftOut.private notices', () => {
-		const board = assembleFiveColumnBoard({
+describe('v13LiveBoardMapper (BOARD DATA without leftOut)', () => {
+	test('assembles all 5 columns with held, rest, and unknownStatus notices; never exposes private/ignored counts', () => {
+		const rawPayload = {
 			columns: [
 				{
-					column: 'needs-you',
+					column: 'needs-you' as const,
 					offset: 0,
 					total: 1,
 					cards: [
@@ -40,7 +39,7 @@ describe('v13LiveBoardMapper (3cab3a290b6 BOARD DATA)', () => {
 					]
 				},
 				{
-					column: 'blocked',
+					column: 'blocked' as const,
 					offset: 0,
 					total: 2,
 					cards: [
@@ -48,13 +47,17 @@ describe('v13LiveBoardMapper (3cab3a290b6 BOARD DATA)', () => {
 						makeCard('blocked', 't-b1', 'Waiting on CI')
 					]
 				},
-				{ column: 'progress', offset: 0, total: 25, cards: [makeCard('progress', 't-p1', 'Building')] },
-				{ column: 'todo', offset: 0, total: 1, cards: [makeCard('todo', 't-u1', 'Weird status', { rest: 'snoozed', unknownStatus: true })] },
-				{ column: 'done', offset: 0, total: 1, cards: [makeCard('done', 't-d1', 'Finished')] }
+				{ column: 'progress' as const, offset: 0, total: 25, cards: [makeCard('progress', 't-p1', 'Building')] },
+				{ column: 'todo' as const, offset: 0, total: 1, cards: [makeCard('todo', 't-u1', 'Weird status', { rest: 'snoozed', unknownStatus: true })] },
+				{ column: 'done' as const, offset: 0, total: 1, cards: [makeCard('done', 't-d1', 'Finished')] }
 			],
-			leftOut: { ignored: 2, private: 3 },
-			readAt: '2026-12-14T11:05:00.000Z'
-		});
+			readAt: '2026-12-14T11:05:00.000Z',
+			changedAt: '2026-12-14T11:05:00.000Z',
+			unreadable: 0,
+			// Even if a legacy payload passes leftOut at runtime, it must never appear in the assembled board
+			leftOut: { ignored: 7, private: 9 }
+		};
+		const board = assembleFiveColumnBoard(rawPayload);
 
 		expect(board.columns.map((c) => c.id)).toEqual(['needs-you', 'blocked', 'progress', 'todo', 'done']);
 		expect(board.byId['needs-you'].cards[0].rest).toBe('parked');
@@ -64,9 +67,11 @@ describe('v13LiveBoardMapper (3cab3a290b6 BOARD DATA)', () => {
 		expect(board.byId.todo.cards[0].unknownStatusNotice).toContain('To do');
 		expect(board.byId.done.hasMore).toBe(false);
 		expect(board.byId.progress.hasMore).toBe(true);
-		expect(board.privateNotice).toBe('3 private items are not shown');
-		expect(formatLeftOutPrivateNotice(1)).toBe('1 private item is not shown');
-		expect(formatLeftOutPrivateNotice(0)).toBeNull();
+
+		const serialized = JSON.stringify(board);
+		expect(serialized).not.toMatch(/leftOut|private|ignored/i);
+		expect('leftOut' in board).toBe(false);
+		expect('privateNotice' in board).toBe(false);
 	});
 
 	test('clamps Show 20 more limit <= 50 and deduplicates merged pages by row.itemId', () => {

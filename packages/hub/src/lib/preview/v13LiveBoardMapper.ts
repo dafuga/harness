@@ -1,5 +1,5 @@
-// Pure 5-column Tasks board assembler & pagination helpers for 3cab3a290b6 (BOARD DATA, LIVE READS v1).
-// Columns always come from tasksBoard() itself: needs-you, blocked, progress, todo, done (no notStarted).
+// Pure 5-column Tasks board assembler & pagination helpers (BOARD DATA, LIVE READS v1).
+// Columns always come from tasksBoard() itself: needs-you, blocked, progress, todo, done (no notStarted, no leftOut).
 import type { HomeOpenAsk } from './v13LinkedReadsAdapter';
 
 export type BoardColumnKey = 'needs-you' | 'blocked' | 'progress' | 'todo' | 'done';
@@ -28,7 +28,6 @@ export interface LiveBoardColumnSlice {
 
 export interface LiveTasksBoardPayload {
 	columns: LiveBoardColumnSlice[];
-	leftOut: { ignored: number; private: number };
 	readAt: string;
 	changedAt?: string;
 	unreadable?: number;
@@ -61,12 +60,6 @@ export function buildBoardPageRequest(column: BoardColumnKey, offset: number, li
 		offset: Math.min(100_000, Math.max(0, Math.floor(offset))),
 		limit: clampBoardLimit(limit)
 	};
-}
-
-export function formatLeftOutPrivateNotice(privateCount: number): string | null {
-	const n = Number.isFinite(privateCount) ? Math.max(0, Math.floor(privateCount)) : 0;
-	if (n <= 0) return null;
-	return n === 1 ? '1 private item is not shown' : `${n} private items are not shown`;
 }
 
 function decorateCard(card: LiveTaskCard): LiveTaskCard & { heldNotice: string | null; unknownStatusNotice: string | null } {
@@ -110,9 +103,8 @@ export function assembleFiveColumnBoard(payload: LiveTasksBoardPayload) {
 	return {
 		columns,
 		byId: Object.fromEntries(columns.map((c) => [c.id, c])) as Record<BoardColumnKey, AssembledBoardColumn>,
-		leftOut: payload.leftOut,
-		privateNotice: formatLeftOutPrivateNotice(payload.leftOut.private),
 		readAt: payload.readAt,
+		changedAt: payload.changedAt ?? payload.readAt,
 		unreadable: payload.unreadable ?? 0
 	};
 }
