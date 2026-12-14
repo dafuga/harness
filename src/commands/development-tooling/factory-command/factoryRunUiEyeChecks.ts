@@ -28,6 +28,7 @@ export type RenderedDomSnapshot = {
 	overlappingTexts?: Array<{ a: string; b: string }>;
 	rootBoxStyle?: { paddingTop: number; marginTop: number; verticallyCentered: boolean };
 	lowContrastControls?: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }>;
+	narrowWrappedTexts?: Array<{ el: string; text: string; width: number; lines: number; fontSize: number }>;
 };
 
 export type EyeReviewExpectation = {
@@ -260,6 +261,13 @@ export function auditRenderedDomIssues(
 	if (snap.clippedTexts.length) {
 		const sample = snap.clippedTexts[0];
 		issues.push(`Cut-off text clipped horizontally ("${sample.text.slice(0, 40)}", ${sample.scrollW}px > ${sample.clientW}px)`);
+	}
+	if (snap.narrowWrappedTexts?.length) {
+		const w = snap.narrowWrappedTexts[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Text wrapped in too-narrow box on ${w.el} ("${w.text.slice(0, 30)}", width=${w.width}px, ~${w.lines} lines at ${w.fontSize}px font) at ${vp}; use one label/value pair per row or minmax(0, 1fr) value column`
+		);
 	}
 	if (snap.overlappingTexts?.length) {
 		const sample = snap.overlappingTexts[0];
@@ -525,6 +533,36 @@ export async function collectRenderedDomSnapshot(
 					if (lowContrastControls.length >= 4) break;
 				}
 			}
+			const narrowWrappedTexts: Array<{ el: string; text: string; width: number; lines: number; fontSize: number }> = [];
+			for (const el of Array.from(
+				root.querySelectorAll('p, span, dd, dt, td, strong, em, code, small, time, a, div, li')
+			).filter(vis)) {
+				if (el.children.length > 0) continue;
+				const t = txt(el);
+				if (t.length < 4) continue;
+				const cs = getComputedStyle(el);
+				if (cs.position === 'absolute' && (el.clientWidth <= 1 || el.clientHeight <= 1)) continue;
+				const r = el.getBoundingClientRect();
+				if (r.width <= 0 || r.height <= 0) continue;
+				const fontSize = parseFloat(cs.fontSize) || 14;
+				const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.3;
+				const lines = Math.max(1, Math.round(r.height / Math.max(10, lineHeight)));
+				const longestWord = t.split(/\s+/).reduce((m, w) => Math.max(m, w.length), 0);
+				const tooNarrowForFourChars = r.width < fontSize * 2.4 && lines >= 2;
+				const wordBrokenOverThreeLines =
+					lines >= 3 && longestWord >= 6 && r.width < Math.min(longestWord, 8) * fontSize * 0.55;
+				if (tooNarrowForFourChars || wordBrokenOverThreeLines) {
+					const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
+					narrowWrappedTexts.push({
+						el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`,
+						text: t,
+						width: Math.round(r.width),
+						lines,
+						fontSize: Math.round(fontSize)
+					});
+					if (narrowWrappedTexts.length >= 4) break;
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -549,7 +587,8 @@ export async function collectRenderedDomSnapshot(
 				maxPreH1Gap,
 				overlappingTexts,
 				rootBoxStyle: { paddingTop, marginTop, verticallyCentered },
-				lowContrastControls
+				lowContrastControls,
+				narrowWrappedTexts
 			};
 		},
 		{ partName: part, shell: isShell }

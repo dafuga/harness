@@ -798,3 +798,51 @@ function formatDate(v: string) { return v; }
 	);
 	expect(attempts).toEqual([0, 1]);
 });
+
+test('Projects 003731 & Scheduled 003729 regressions: fail narrow 1-letter-per-line card values and low-contrast nested child button, pass normal wrapped paragraphs', async () => {
+	// 1. Projects 003731: values squeezed into a 14px column wrap one letter per line -> MUST FAIL
+	const narrowFail = await auditHtml(
+		`<style>
+			.ny{padding:24px}
+			.card{width:320px;padding:16px;background:#fff;border:1px solid #d5d0c0}
+			.meta{display:grid;grid-template-columns:280px 14px}
+			.val{font-size:14px;line-height:18px;overflow-wrap:anywhere;word-break:break-word}
+		</style>
+		<main class="ny" data-part="HubProjectsPage">
+			<h1>Projects</h1>
+			<article class="card"><h2>Reports Portal</h2><div class="meta"><span>Owner</span><span class="val">sam-example</span></div></article>
+		</main>`,
+		'HubProjectsPage'
+	);
+	expect(narrowFail.some((i) => /narrow|wrapped/i.test(i) && /sam-example/.test(i) && /\d+px/.test(i))).toBe(true);
+
+	// 2. Normal 3-line paragraph in a 280px card -> MUST PASS (zero false alarm)
+	const normalWrapOk = await auditHtml(
+		`<style>
+			.ny{padding:24px}
+			.card{width:280px;padding:16px;background:#fff;border:1px solid #d5d0c0}
+			.desc{font-size:14px;line-height:20px;margin:8px 0 0}
+		</style>
+		<main class="ny" data-part="HubProjectsPage">
+			<h1>Projects</h1>
+			<article class="card"><h2>Reports Portal</h2><p class="desc">A normal multi-line description that wraps cleanly at word boundaries across three readable lines inside a standard card.</p></article>
+		</main>`,
+		'HubProjectsPage'
+	);
+	expect(normalWrapOk).toEqual([]);
+
+	// 3. Scheduled 003729: nested child card button with dark #0d1a26 text on #755200 -> MUST FAIL contrast check
+	const contrastFail = await auditHtml(
+		`<style>
+			.ny{padding:24px}
+			.card{width:320px;padding:16px;background:#fff;border:1px solid #d5d0c0}
+			.open-chat{background:#755200;color:#0d1a26;padding:8px 14px;border:0;border-radius:999px;font-size:14px}
+		</style>
+		<main class="ny" data-part="HubScheduledPage">
+			<h1>Scheduled</h1>
+			<article class="card" data-part="ScheduledCard"><h2>Morning sync</h2><button class="open-chat" type="button">Open chat</button></article>
+		</main>`,
+		'HubScheduledPage'
+	);
+	expect(contrastFail.some((i) => /Low text contrast.*Open chat/i.test(i))).toBe(true);
+});
