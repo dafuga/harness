@@ -15,7 +15,7 @@ const routes = [
 	'harness/images/BuildFactory'
 ];
 
-test('local D1 sessions only allow owner GET, including on warm cache', async ({
+test('local D1 sessions only allow offline linked account GET, including on warm cache', async ({
 	request,
 	baseURL
 }) => {
@@ -27,7 +27,8 @@ test('local D1 sessions only allow owner GET, including on warm cache', async ({
 		expect(ok.headers()['cache-control']).toContain('no-store');
 		for (const [letter, status] of [
 			['', 401],
-			['b', 403]
+			['b', 403],
+			['c', 503]
 		] as const) {
 			const res = await request.get(url, { headers: letter ? { cookie: cookie(letter) } : {} });
 			expect(res.status(), route).toBe(status);
@@ -37,21 +38,19 @@ test('local D1 sessions only allow owner GET, including on warm cache', async ({
 	}
 });
 for (const width of [390, 768, 1440]) {
-	test('browse owner project at ' + width, async ({ page, baseURL }) => {
+	test('browse linked project at ' + width, async ({ page, baseURL }) => {
 		const url = new URL(baseURL!);
 		expect(url.hostname).toBe('127.0.0.1');
 		await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-		await page
-			.context()
-			.addCookies([
-				{
-					name: '__Host-harness_session',
-					value: 'a'.repeat(43),
-					url: 'https://127.0.0.1/',
-					secure: true,
-					sameSite: 'Strict'
-				}
-			]);
+		await page.context().addCookies([
+			{
+				name: '__Host-harness_session',
+				value: 'a'.repeat(43),
+				url: 'https://127.0.0.1/',
+				secure: true,
+				sameSite: 'Strict'
+			}
+		]);
 		async function capture(name: string) {
 			await page.evaluate(() => document.fonts.ready);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -64,6 +63,12 @@ for (const width of [390, 768, 1440]) {
 		}
 		await page.goto('/preview/projects');
 		await expect(page.getByText('dafuga/harness', { exact: true })).toBeVisible();
+		const revision = page.locator('details[data-revision] summary').first();
+		await expect(revision).toHaveText(/^[a-f0-9]{8}$/);
+		await expect(revision).toHaveAttribute('title', /^[a-f0-9]{40}$/);
+		await revision.click();
+		await expect(page.locator('details[data-revision]').first()).toHaveAttribute('open', '');
+		await revision.click();
 		await capture('projects');
 		await page.locator('.open-project').click();
 		await expect(page.locator('#pg-parts')).toBeVisible();
@@ -83,6 +88,24 @@ for (const width of [390, 768, 1440]) {
 			await expect(
 				page.getByRole('region', { name: 'Source code' }).locator('a').first()
 			).toHaveAttribute('href', /^https:\/\/github.com\/dafuga\/harness\/blob\/[a-f0-9]{40}\//);
+			if (kind !== 'factories')
+				await expect(page.getByText('No picture yet', { exact: true })).toBeVisible();
+			if (kind === 'components' && width > 760) {
+				const types = page.locator('td[data-label="Type"]');
+				expect(await types.count()).toBeGreaterThan(0);
+				expect(
+					await types.evaluateAll((cells) =>
+						cells.every((c) => c.getBoundingClientRect().width >= 96)
+					)
+				).toBe(true);
+			}
+			await page.evaluate(async () =>
+				Promise.all(
+					Array.from(document.images)
+						.filter((i) => i.loading !== 'lazy')
+						.map((i) => i.decode())
+				)
+			);
 			await capture(kind + '-detail');
 		}
 	});
