@@ -4739,7 +4739,11 @@
                 }
               ],
               "missingStates": [
-                "Empty"
+                {
+                  "id": "empty",
+                  "title": "Empty",
+                  "reason": "No screenshot captured yet"
+                }
               ]
             }
           },
@@ -4968,7 +4972,11 @@
                 }
               ],
               "missingStates": [
-                "Empty"
+                {
+                  "id": "empty",
+                  "title": "Empty",
+                  "reason": "No screenshot captured yet"
+                }
               ]
             }
           },
@@ -5068,7 +5076,7 @@
           {
             "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-missing-states",
             "kind": "meta",
-            "label": "One line at end: \"No pictures yet: ...\" (no empty boxes)",
+            "label": "One line at end: \"No pictures yet: \" + missingStates.map(s=>s.title)",
             "source": "part.missingStates",
             "optional": true
           }
