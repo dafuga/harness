@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/TasksBoard.svelte",
       "componentName": "TasksBoard",
-      "content": "TasksBoard\ntasks -> ReadTasks.read-tasks\nasks -> ReadOpenAsks.read-open-asks\ncolumns -> ui-local.board-columns\nunreadable -> ui-local.unreadable-asks\nsampleMode -> ui-local.sample-mode\nloading -> ui-local.board-status\nloadError -> ui-local.board-status\nsubmitAnswer -> SubmitAnswer.submit-answer\nopenDrawer -> ui-local.open-drawer\ncloseDrawer -> ui-local.close-drawer\ndrawerKeydown -> ui-local.drawer-keydown\nonFreeTextChange -> ui-local.free-text-input\nsendDrawerReply -> ui-local.send-drawer-reply\nundoAnswer -> ui-local.undo-answer\nshowMore -> ui-local.show-more\nselectTab -> ui-local.select-tab\nonRetry -> ui-local.on-retry\nStates: populated, columnsUnavailable, partialDone, tapped, undone, sending, sent, refused, confirmNeeded, requestChangesDrawer, drawerOpen, drawerEscape, freeText, emptyNeedsYou, allEmpty, loading, loadError, sampleSent, unreadable, phoneTabs, disabled, offline, pending approval",
+      "content": "TasksBoard\ntasks -> ReadTasks.read-tasks\nasks -> ReadOpenAsks.read-open-asks\ncolumns -> ui-local.board-columns\nunreadable -> ui-local.unreadable-asks\nsampleMode -> ui-local.sample-mode\nloading -> ui-local.board-status\nloadError -> ui-local.board-status\nsubmitAnswer -> SubmitAnswer.submit-answer\nopenDrawer -> ui-local.open-drawer\ncloseDrawer -> ui-local.close-drawer\ndrawerKeydown -> ui-local.drawer-keydown\nonFreeTextChange -> ui-local.free-text-input\nsendDrawerReply -> ui-local.send-drawer-reply\nundoAnswer -> ui-local.undo-answer\nshowMore -> ui-local.show-more\nselectTab -> ui-local.select-tab\nonRetry -> ui-local.on-retry\nStates: populated, columnsUnavailable, partialDone, tapped, undone, sending, sent, refused, confirmNeeded, requestChangesDrawer, drawerOpen, drawerEscape, freeText, emptyNeedsYou, empty, loading, error, sampleSent, unreadable, phoneTabs, disabled, offline, pending approval",
       "id": "TasksBoard",
       "sharedDependencies": []
     }
@@ -7463,7 +7463,7 @@
         }
       },
       {
-        "name": "allEmpty",
+        "name": "empty",
         "when": "All columns have zero items",
         "shows": "Visible empty-state message \"No tasks yet.\" across columns",
         "fixtureProps": {
@@ -7654,7 +7654,7 @@
         }
       },
       {
-        "name": "loadError",
+        "name": "error",
         "when": "loadError prop carries a load failure message",
         "shows": "Red error banner \"Could not load tasks right now. Try again in a moment.\" with 44px Try again button calling onRetry once",
         "fixtureProps": {
