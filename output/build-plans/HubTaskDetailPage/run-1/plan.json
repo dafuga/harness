@@ -11,7 +11,7 @@
     {
       "path": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
       "componentName": "HubTaskDetailPage",
-      "content": "HubTaskDetailPage\nagent -> ReadTaskDetail.read-task-detail\ncurrentWork -> ReadTaskDetail.read-task-detail\nlatestNote -> ReadTaskDetail.read-task-detail\nproject -> ReadTaskDetail.read-task-detail\nstartedAt -> ReadTaskDetail.read-task-detail\nstatus -> ReadTaskDetail.read-task-detail\ntasks -> route /tasks\nopenChat -> OpenTaskChat.open-task-chat\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "HubTaskDetailPage\nagent -> ReadTaskDetail.read-task-detail\ncurrentWork -> ReadTaskDetail.read-task-detail\nlatestNote -> ReadTaskDetail.read-task-detail\nproject -> ReadTaskDetail.read-task-detail\nstartedAt -> ReadTaskDetail.read-task-detail\nstatus -> ReadTaskDetail.read-task-detail\ntitle -> ReadTaskDetail.read-task-detail\nopenChat -> OpenTaskChat.open-task-chat\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "id": "HubTaskDetailPage",
       "sharedDependencies": [
         "PageHeading"
@@ -179,6 +179,20 @@
         "definitionSha256": "520bab880fa66154da38d27acb8d92797d528a5aa05f704473bcf186811b922c"
       },
       {
+        "kind": "field",
+        "selector": "main #ny-title",
+        "label": "Task title",
+        "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
+        "prop": "title",
+        "factory": "ReadTaskDetail",
+        "step": "read-task-detail",
+        "port": "task",
+        "apiRequest": "GET /api/tasks/:id",
+        "module": "output/built-factories/ReadTaskDetail/steps/read-task-detail/read-task-detail.ts",
+        "moduleSha256": "bc7bc777d3f603b88063524c35be226d62b32ae6b549bf7232b9ceeced2fbfec",
+        "definitionSha256": "520bab880fa66154da38d27acb8d92797d528a5aa05f704473bcf186811b922c"
+      },
+      {
         "kind": "action",
         "selector": "button#pg-open-chat",
         "label": "Open chat",
@@ -219,7 +233,8 @@
           "latestNote -> ReadTaskDetail.read-task-detail",
           "project -> ReadTaskDetail.read-task-detail",
           "startedAt -> ReadTaskDetail.read-task-detail",
-          "status -> ReadTaskDetail.read-task-detail"
+          "status -> ReadTaskDetail.read-task-detail",
+          "title -> ReadTaskDetail.read-task-detail"
         ],
         "missingFactories": []
       },
@@ -389,7 +404,7 @@
             "label": "Task title",
             "selector": "main #ny-title",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-            "prop": "taskTitle",
+            "prop": "title",
             "factory": "ReadTaskDetail",
             "step": "read-task-detail",
             "port": "task",
@@ -766,7 +781,7 @@
             "label": "Task title",
             "selector": "main #ny-title",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-            "prop": "taskTitle",
+            "prop": "title",
             "factory": "ReadTaskDetail",
             "step": "read-task-detail",
             "port": "task",
@@ -1084,7 +1099,7 @@
             "label": "Task title",
             "selector": "main #ny-title",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-            "prop": "taskTitle",
+            "prop": "title",
             "factory": "ReadTaskDetail",
             "step": "read-task-detail",
             "port": "task",
@@ -1467,7 +1482,7 @@
             "label": "Task title",
             "selector": "main #ny-title",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-            "prop": "taskTitle",
+            "prop": "title",
             "factory": "ReadTaskDetail",
             "step": "read-task-detail",
             "port": "task",
@@ -1791,7 +1806,7 @@
             "label": "Task title",
             "selector": "main #ny-title",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-            "prop": "taskTitle",
+            "prop": "title",
             "factory": "ReadTaskDetail",
             "step": "read-task-detail",
             "port": "task",
@@ -2150,7 +2165,7 @@
             "label": "Task title",
             "selector": "main #ny-title",
             "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-            "prop": "taskTitle",
+            "prop": "title",
             "factory": "ReadTaskDetail",
             "step": "read-task-detail",
             "port": "task",
@@ -2348,6 +2363,76 @@
         "css": "html,body{margin:0;height:100%}\nmain,main *{box-sizing:border-box}\nmain{--hx-color-background:#f2efe3;--hx-color-surface:#f2f5fa;--hx-color-surface-raised:#eceef2;--hx-color-surface-card:#fafcfe;--hx-color-surface-card-line:#cfd6e0;--hx-color-chip-grey:#e3e6eb;--hx-color-selected:#e0e6ef;--hx-color-text:#0d1a26;--hx-color-text-supporting:#33414f;--hx-color-text-muted:#505c69;--hx-color-border:#d5d9de;--hx-color-border-strong:#a9b1bb;--hx-color-primary-soft:#f6e7b4;--hx-color-primary-line:#e2c262;--hx-color-primary-ink:#6b4a00;--hx-color-info:#1b5a99;--ny-gold:#f3c33b;--ny-bg:var(--hx-color-background);--ny-surface:var(--hx-color-surface);--ny-surface-raised:var(--hx-color-surface-raised);--ny-card:var(--hx-color-surface-card);--ny-card-line:var(--hx-color-surface-card-line);--ny-chip:var(--hx-color-chip-grey);--ny-selected:var(--hx-color-selected);--ny-text:var(--hx-color-text);--ny-text-supporting:var(--hx-color-text-supporting);--ny-text-muted:var(--hx-color-text-muted);--ny-border:var(--hx-color-border);--ny-border-strong:var(--hx-color-border-strong);--ny-gold-soft:var(--hx-color-primary-soft);--ny-gold-line:var(--hx-color-primary-line);--ny-gold-ink:var(--hx-color-primary-ink);--ny-info:var(--hx-color-info);color-scheme:light;position:relative;display:block;width:100%;min-height:100%;margin:0;padding:64px 0 160px;background:var(--ny-bg);color:var(--ny-text);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}\nmain :focus-visible{outline:2px solid var(--ny-info);outline-offset:2px}\nmain .ny-wrap{width:100%;max-width:390px;margin:0 auto;padding:0 16px}\nmain .ny-head{display:flex;flex-direction:column;gap:8px}\nmain .ny-title-row{display:flex;align-items:center;gap:12px}\nmain .ny-title{margin:0;font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;color:var(--ny-text)}\nmain .ny-summary{margin:0;font-size:15px;line-height:1.45;color:var(--ny-text-supporting)}\nmain .hx-pill{display:inline-flex;align-items:center;justify-content:center;flex:none;height:30px;min-width:30px;padding:0 10px;border:1px solid var(--ny-gold-line);border-radius:999px;background:var(--ny-gold-soft);color:var(--ny-gold-ink);font-size:15px;font-weight:700;line-height:1;white-space:nowrap}\nmain .ny-filter{display:flex;width:100%;gap:2px;margin:16px 0 0;padding:4px;border:1px solid var(--ny-border);border-radius:999px;background:var(--ny-surface)}\nmain .ny-filter-btn{appearance:none;flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:44px;margin:0;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--ny-text-muted);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}\nmain .ny-filter-btn[aria-pressed=\"true\"]{background:var(--ny-card);color:var(--ny-text);box-shadow:0 0 0 1px var(--ny-card-line),0 1px 2px rgba(13,26,38,.08)}\nmain .ny-filter-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--ny-chip);color:var(--ny-text-supporting);font-size:12px;font-weight:700}\nmain .ny-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0;padding:0;list-style:none}\nmain .ny-grid>li{width:100%;max-width:171px;min-width:0;margin:0;padding:0;justify-self:start}\nmain .hx-card{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;aspect-ratio:1/1;padding:14px;border:1px solid var(--ny-card-line);border-radius:16px;background:var(--ny-card);box-shadow:0 1px 2px rgba(13,26,38,.05)}\nmain .hx-card.ny-tile--first{border-color:var(--ny-gold-line);background:linear-gradient(180deg,rgba(246,231,180,.75) 0%,var(--ny-card) 48%);box-shadow:inset 0 4px 0 var(--ny-gold),0 1px 2px rgba(13,26,38,.05)}\nmain .hx-card.ny-tile--calm{background:var(--ny-surface)}\nmain .hx-card.ny-tile--quiet{background:var(--ny-surface-raised)}\nmain .ny-tile-head{display:flex;align-items:center;gap:10px;min-width:0}\nmain .ny-glyph{display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--ny-card-line);border-radius:10px;background:var(--ny-chip);color:var(--ny-text-supporting);font-size:0;overflow:hidden}\nmain .ny-glyph--mark{border-color:var(--ny-gold-line);background:var(--ny-card);color:var(--ny-text)}\nmain .ny-glyph--mark>svg{width:22px;height:22px}\nmain .ny-glyph--calm{background:var(--ny-selected)}\nmain .ny-glyph--quiet{background:var(--ny-card)}\nmain .ny-glyph .ny-glyph-ico{width:18px;height:18px}\nmain .ny-meta{display:flex;flex-direction:column;gap:2px;min-width:0}\nmain .ny-project{margin:0;font-size:15px;font-weight:600;line-height:1.25;color:var(--ny-text)}\nmain .ny-kind{display:flex;align-items:center;gap:5px;margin:0;font-size:12px;line-height:1.3;color:var(--ny-text-muted);white-space:nowrap}\nmain .ny-tile--first .ny-kind{color:var(--ny-gold-ink)}\nmain .ny-ico{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}\nmain .ny-kind .ny-ico{width:12px;height:12px}\nmain .ny-q{margin:auto 0 12px;font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-0.01em;color:var(--ny-text);text-wrap:balance}\nmain .ny-review{appearance:none;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;height:44px;margin:0;padding:0 14px 0 16px;border:1px solid var(--ny-border-strong);border-radius:999px;background:var(--ny-card);color:var(--ny-text);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer}\nmain .ny-tile--first .ny-review{border-color:var(--ny-gold);background:var(--ny-gold)}\nmain .hx-notice{display:flex;align-items:flex-start;gap:12px;width:100%;margin:20px 0 0;padding:14px 16px;border:1px solid var(--ny-border);border-radius:14px;background:var(--ny-surface);color:var(--ny-text-supporting);font-size:14px;line-height:1.5}\nmain .hx-notice p{margin:0}\nmain .hx-notice .ny-notice-ico{width:18px;height:18px;margin-top:2px;color:var(--ny-info)}\nmain .ny-chat{position:fixed;right:16px;bottom:90px;z-index:20;display:inline-flex;align-items:center;gap:8px;height:46px;margin:0;padding:0 16px 0 14px;border:0;border-radius:999px;background:var(--ny-text);color:var(--ny-card);font-family:inherit;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 12px 28px rgba(13,26,38,.24);cursor:pointer}\nmain .ny-chat .ny-chat-ico{width:20px;height:20px;color:var(--ny-gold)}\nmain .ny-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 16px;color:var(--ny-text-muted);font-size:14px;font-weight:600;text-decoration:none}main .ny-back .ny-ico{width:16px;height:16px}main .ny-task-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}main .ny-project-identity{display:flex;align-items:center;gap:11px;min-width:0}main .ny-project-identity>.ny-glyph{width:42px;height:42px;border-radius:13px}main .ny-eyebrow{display:block;margin-bottom:3px;color:var(--ny-text-muted);font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}main .ny-project-identity h1{margin:0;font-size:32px;line-height:1.12}main .ny-status{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--hx-color-success);border-radius:999px;background:var(--ny-surface);color:var(--hx-color-success);font-size:12px;font-weight:700;white-space:nowrap}main .ny-status i{width:7px;height:7px;border-radius:50%;background:currentColor}main .ny-task-card{max-width:760px;aspect-ratio:auto;margin-top:20px;padding:0 22px 20px}main .ny-task-facts{display:flex;align-items:center;gap:11px;padding:16px 0;border-bottom:1px solid var(--ny-border)}main .ny-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ny-selected);font-size:13px;font-weight:700}main .ny-task-facts strong{display:block;color:var(--ny-text);font-size:14px}main .ny-label{display:block;color:var(--ny-text-muted);font-size:10px;font-weight:650;letter-spacing:.04em;text-transform:uppercase}main .ny-task-start{margin-left:auto;text-align:right}main .ny-current-work{padding:17px 0 15px;border-bottom:1px solid var(--ny-border)}main .ny-current-work h2{margin:5px 0 0;font-size:20px;line-height:1.25}main .ny-latest-note{display:flex;align-items:flex-start;gap:10px;margin:14px 0}main .ny-note-mark{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--ny-selected);color:var(--ny-info)}main .ny-note-mark .ny-ico{width:16px;height:16px}main .ny-latest-note>p{margin:2px 0 0;color:var(--ny-text-supporting);font-size:13px;line-height:1.4}main .ny-open-chat{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--hx-color-primary,#f3c33b);color:var(--hx-color-personal-accent-text,#14120e);font-weight:650;font-size:14px;font-family:inherit;cursor:pointer}main .ny-open-chat .ny-ico{width:16px;height:16px}@media(max-width:700px){main .ny-back{margin-bottom:10px}main .ny-task-heading{align-items:flex-start}main .ny-project-identity{gap:8px}main .ny-project-identity>.ny-glyph{width:34px;height:34px}main .ny-project-identity h1{font-size:25px}main .ny-eyebrow{font-size:9px}main .ny-status{padding:5px 8px;font-size:11px}main .ny-task-card{margin-top:14px;padding:0 15px 15px}main .ny-task-facts{padding:12px 0}main .ny-current-work{padding:13px 0}main .ny-current-work h2{font-size:18px}main .ny-latest-note{margin:11px 0}main .ny-latest-note>p{font-size:12px}main .ny-open-chat{min-height:40px}}@media(prefers-reduced-motion:reduce){main *,main *::before,main *::after{scroll-behavior:auto!important;transition:none!important}}\nmain .ny-wrap .ny-filter button,main .ny-wrap .ny-tabs button,main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link{min-width:44px;min-height:44px}main .ny-wrap .ny-filter button,main .ny-wrap .ny-tabs button,main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-open-project,main .ny-open-chat,main .ny-app-open{font-family:inherit}main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{font-size:14px;font-weight:600}main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat{min-width:44px;min-height:44px;padding-inline:14px;background:#f3c33b;color:#0d1a26}main .ny-wrap .ny-app-open{min-width:44px;min-height:44px}main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{transition:filter .15s ease,transform .15s ease}main .ny-wrap .ny-review:active,main .ny-wrap .ny-back:active,main .ny-wrap .ny-home-link:active,main .ny-wrap .ny-open-project:active,main .ny-wrap .ny-open-chat:active,main .ny-wrap .ny-app-open:active,main .ny-wrap .ny-tabs button:active,main .ny-wrap .ny-filter button:active{filter:brightness(.94);transform:translateY(1px)}@media(min-width:720px) and (max-width:1099px){main{padding-top:24px}}@media(max-width:719px){main{padding-top:24px}main .ny-wrap .ny-back{margin-bottom:14px}main .ny-wrap .ny-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){main .ny-wrap .ny-review,main .ny-wrap .ny-back,main .ny-wrap .ny-home-link,main .ny-wrap .ny-open-project,main .ny-wrap .ny-open-chat,main .ny-wrap .ny-app-open,main .ny-wrap .ny-tabs button{transition:none}main .ny-wrap .ny-review:active,main .ny-wrap .ny-back:active,main .ny-wrap .ny-home-link:active,main .ny-wrap .ny-open-project:active,main .ny-wrap .ny-open-chat:active,main .ny-wrap .ny-app-open:active,main .ny-wrap .ny-tabs button:active,main .ny-wrap .ny-filter button:active{transform:none}}\n@media (prefers-color-scheme: dark) {\n  main.ny {\n    --hx-color-background: inherit;\n    --hx-color-surface: inherit;\n    --hx-color-surface-raised: inherit;\n    --hx-color-surface-card: inherit;\n    --hx-color-surface-card-line: inherit;\n    --hx-color-chip-grey: inherit;\n    --hx-color-selected: inherit;\n    --hx-color-text: inherit;\n    --hx-color-text-supporting: inherit;\n    --hx-color-text-muted: inherit;\n    --hx-color-border: inherit;\n    --hx-color-border-strong: inherit;\n    --hx-color-primary-soft: inherit;\n    --hx-color-primary-line: inherit;\n    --hx-color-primary-ink: inherit;\n    --hx-color-info: inherit;\n    color-scheme: dark;\n  }\n\n  main.ny .hx-card.ny-tile--first {\n    background: linear-gradient(180deg, rgba(243, 195, 59, 0.12) 0%, var(--ny-card) 58%) !important;\n  }\n\n  main.ny .ny-tile--first .ny-kind {\n    color: var(--ny-text-supporting);\n  }\n\n  main.ny .ny-tile--first .ny-review,\n  main.ny .ny-new,\n  main.ny .ny-open-project,\n  main.ny .ny-open-chat {\n    background: #f3c33b;\n    border-color: #f3c33b;\n    color: #0d1a26;\n  }\n\n  main.ny:has(.ny-new) .ny-tile--first .ny-review {\n    background: var(--ny-card);\n    border-color: var(--ny-card-line);\n    color: var(--ny-text);\n  }\n\n  main.ny .ny-chat {\n    border: 0;\n    background: #111b2d;\n    color: #fff;\n    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 12px 28px rgba(0, 0, 0, 0.42);\n  }\n\n  main.ny .ny-chat .ny-chat-ico {\n    color: #f3c33b;\n  }\n}"
       }
     ],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
+        "containerSelector": "main",
+        "slots": [
+          {
+            "selector": "main h1",
+            "kind": "title",
+            "label": "Task title via PageHeading only (never currentWork)",
+            "source": "title",
+            "emptyText": "Task not found"
+          },
+          {
+            "selector": "main .ny-project-identity .ny-eyebrow",
+            "kind": "label",
+            "label": "Project eyebrow above h1",
+            "source": "project"
+          },
+          {
+            "selector": "main .ny-glyph",
+            "kind": "preview",
+            "droppedReason": "Omit 42px decorative glyph on TaskDetail; use clean text header with project eyebrow and status pill"
+          },
+          {
+            "selector": "main .ny-status",
+            "kind": "badge",
+            "label": "Status pill beside heading (stacked at 390px)",
+            "source": "status",
+            "formatter": "capitalize"
+          },
+          {
+            "selector": "main .ny-task-facts div strong",
+            "kind": "meta",
+            "label": "Agent (2-letter initials avatar + full name)",
+            "source": "agent"
+          },
+          {
+            "selector": "main .ny-task-start strong",
+            "kind": "date",
+            "label": "Started",
+            "source": "startedAt",
+            "formatter": "timeLabel"
+          },
+          {
+            "selector": "main .ny-current-work h2",
+            "kind": "body",
+            "label": "Current work in card only (never h1 title)",
+            "source": "currentWork"
+          },
+          {
+            "selector": "main .ny-latest-note p",
+            "kind": "body",
+            "label": "Latest note (with \"Latest note\" label above)",
+            "source": "latestNote"
+          },
+          {
+            "selector": "a#pg-tasks",
+            "kind": "button",
+            "label": "Back link to /tasks",
+            "source": "fixed:Tasks"
+          },
+          {
+            "selector": "button#pg-open-chat",
+            "kind": "button",
+            "label": "Open chat (gold token pair)",
+            "source": "fixed:Open chat"
+          }
+        ]
+      }
+    ],
     "states": [
       {
         "name": "loading",
@@ -2355,16 +2440,17 @@
       },
       {
         "name": "empty",
-        "when": "ReadTaskDetail returns null or missing task for the route taskId",
+        "when": "ReadTaskDetail returns null or no task for the taskId route parameter",
         "shows": "PageHeading title \"Task not found\" (once), notice box containing only \"It may have been removed or the link is wrong.\" and a link back to /tasks, with no blank data card",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "status": null,
-            "project": null,
-            "agent": null,
+            "title": null,
+            "status": "",
+            "latestNote": null,
+            "currentWork": "",
+            "agent": "",
             "startedAt": null,
-            "currentWork": null,
-            "latestNote": null
+            "project": ""
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Task not found"
@@ -2377,28 +2463,29 @@
       },
       {
         "name": "populated",
-        "when": "ReadTaskDetail returns a task for the route taskId",
-        "shows": "Heading aligned with full-width card (pill under title at 390px), avatar with 2-letter initials beside agent name, Started time, Current work, \"Latest note\" label, Tasks link, and Open chat button",
+        "when": "ReadTaskDetail returns a task for the taskId route parameter",
+        "shows": "Heading aligned with full-width card (pill under title at 390px), project eyebrow above h1, no 42px glyph, avatar with 2-letter initials beside agent name, Started time, Current work, \"Latest note\" label, Tasks link, and Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "status": "In progress",
-            "project": "Harness Hub",
+            "title": "Review the build plan",
+            "status": "running",
+            "latestNote": {
+              "text": "The latest check passed and work continues.",
+              "updatedAt": "2026-12-13T10:30:00.000Z"
+            },
+            "currentWork": "Checking the task details",
             "agent": "Alex Rivera",
             "startedAt": "2026-12-13T09:00:00.000Z",
-            "currentWork": "Building the task detail card layout",
-            "latestNote": {
-              "text": "Draft card layout is ready for review.",
-              "updatedAt": "2026-12-13T10:30:00.000Z"
-            }
+            "project": "Harness Hub"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Design hub task detail page"
+            "title": "Review the build plan"
           }
         }
       },
       {
         "name": "disabled",
-        "notApplicable": "no disabled input prop on this page; Open chat pending disabling is local UI state"
+        "notApplicable": "no disabled input prop in evidence; Open chat is present only in the populated state and absent in the empty state"
       },
       {
         "name": "offline",
@@ -2406,47 +2493,9 @@
       },
       {
         "name": "pending approval",
-        "notApplicable": "no pending approval state for this task detail page"
+        "notApplicable": "no pending approval element or input in the inventory; status is displayed as data only"
       }
     ],
-    "issues": [],
-    "slotMaps": [
-      {
-        "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
-        "containerSelector": "main",
-        "slots": [
-          {
-            "selector": "main .ny-task-facts div strong",
-            "kind": "meta",
-            "source": "agent"
-          },
-          {
-            "selector": "main .ny-current-work h2",
-            "kind": "title",
-            "source": "currentWork"
-          },
-          {
-            "selector": "main .ny-latest-note p",
-            "kind": "body",
-            "source": "latestNote"
-          },
-          {
-            "selector": "main .ny-project-identity .ny-eyebrow",
-            "kind": "meta",
-            "source": "project"
-          },
-          {
-            "selector": "main .ny-task-start strong",
-            "kind": "date",
-            "source": "startedAt"
-          },
-          {
-            "selector": "main .ny-status",
-            "kind": "badge",
-            "source": "status"
-          }
-        ]
-      }
-    ]
+    "issues": []
   }
 }
