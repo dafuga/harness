@@ -87,6 +87,13 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				changed = true;
 				return false;
 			}
+			if (
+				b.kind === 'route' &&
+				(/ex-crumb[^>]*a:nth-of-type\(5\)/i.test(b.selector) || b.prop === 'partCrumb')
+			) {
+				changed = true;
+				return false;
+			}
 			return true;
 		})
 		.map((b) => {
@@ -131,6 +138,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	}
 
 	const isTaskDetail = /^(?:Hub)?TaskDetail(?:Page)?$/i.test(plan.target);
+	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
 	let states: StateLike[];
 	if (isFeedbackWidgetTarget(plan.target)) {
 		const canonical = feedbackWidgetStates() as StateLike[];
@@ -139,7 +147,24 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	} else {
 		states = plan.states.map((st) => {
 			let next = st;
-			if (isTaskDetail && st.name === 'empty' && !st.notApplicable) {
+			if (isExplorerPartDetail && st.name === 'empty' && !st.notApplicable) {
+				const wanted = 'PageHeading title "Part not found" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card';
+				const nextFp = { ...(next.fixtureProps ?? {}) };
+				let fpChanged = false;
+				const phKey = 'packages/reports/src/built/components/PageHeading.svelte';
+				if (nextFp[phKey]?.title !== 'Part not found') {
+					nextFp[phKey] = { ...(nextFp[phKey] ?? {}), title: 'Part not found' };
+					fpChanged = true;
+				}
+				if (pageComp && nextFp[pageComp] && nextFp[pageComp].part !== null) {
+					nextFp[pageComp] = { ...nextFp[pageComp], part: null };
+					fpChanged = true;
+				}
+				if (st.shows !== wanted || fpChanged) {
+					changed = true;
+					next = { ...next, shows: wanted, fixtureProps: nextFp };
+				}
+			} else if (isTaskDetail && st.name === 'empty' && !st.notApplicable) {
 				const wanted = 'PageHeading title "Task not found" (once), notice box containing only "It may have been removed or the link is wrong." and a link back to /tasks, with no blank data card';
 				if (st.shows !== wanted) {
 					changed = true;

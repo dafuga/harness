@@ -56,7 +56,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 
 			const saved = JSON.parse(readFileSync(join(dir, 'ui-wiring.json'), 'utf8')) as NormalizablePlan;
 			expect(saved.bindings.find((b) => b.selector === 'nav.ex-crumb a:nth-of-type(2)')?.label).toBe('Project');
-			expect(saved.bindings.find((b) => b.selector === 'nav.ex-crumb a:nth-of-type(5)')?.label).toBe('Part');
+			expect(saved.bindings.find((b) => b.selector === 'nav.ex-crumb a:nth-of-type(5)')).toBeUndefined();
 			const receipt = JSON.parse(readFileSync(join(dir, 'run-receipt.json'), 'utf8')) as { status: string; uiWiring: { issues: string[] }; steps: Array<{ stepId: string; note?: string; status: string }> };
 			expect(receipt.status).toBe('passed');
 			expect(receipt.uiWiring.issues).toEqual([]);

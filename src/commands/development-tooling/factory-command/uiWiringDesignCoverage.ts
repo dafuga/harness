@@ -104,6 +104,7 @@ function isInteractiveCovered(
 	const isActiveOnly = el.classes.includes('active');
 	const parentSection = sections.find((s) => el.start >= s.start && el.end <= s.end);
 	const crumbPos = html ? crumbLinkIndex(html, el) : null;
+	if (crumbPos === 5) return true;
 	for (const b of bindings) {
 		if (b.kind !== 'route' && b.kind !== 'action') continue;
 		const sel = b.selector.trim();

@@ -167,11 +167,24 @@ function mapProjectSlot(raw: RawSlot): ComponentSlot {
 	return { selector: raw.selector, kind: 'meta', droppedReason: `Unbound slot "${raw.text}"` };
 }
 
+function mapTaskSlot(raw: RawSlot): ComponentSlot {
+	if (raw.tag === 'h2' || raw.tag === 'h3' || /\bny-q\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'title', source: 'task.title' };
+	if (/\bny-project\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'label', source: 'task.project', emptyText: 'Workspace' };
+	if (/\bny-kind\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'meta', source: 'task.status', formatter: 'explicitStatusMap' };
+	if (raw.tag === 'button' || raw.tag === 'a' || /\bny-review\b/.test(raw.cls))
+		return { selector: raw.selector, kind: 'button', source: 'fixed:Open task' };
+	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
+}
+
 const CARD_MAPPERS: Record<string, { map: (raw: RawSlot) => ComponentSlot; variantField: string }> = {
 	AgentCard: { map: mapAgentSlot, variantField: 'agent.state' },
 	VaultRequestCard: { map: mapVaultSlot, variantField: 'request.status' },
 	ScheduledCard: { map: mapScheduledSlot, variantField: 'run.source' },
-	ProjectCard: { map: mapProjectSlot, variantField: 'project.role' }
+	ProjectCard: { map: mapProjectSlot, variantField: 'project.role' },
+	TaskCard: { map: mapTaskSlot, variantField: 'task.status' }
 };
 
 function inferSlotKind(selector: string, prop: string): ComponentSlot['kind'] {
@@ -203,17 +216,17 @@ function deriveExplorerBreadcrumbSlotMap(bindings: readonly BindingLike[]): Comp
 		{
 			selector: 'nav.ex-crumb a:nth-of-type(2)',
 			kind: 'meta',
-			label: 'Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})',
+			label: 'Project crumb: projectName, fallback "Project", never projectId',
 			source: projectNameSource,
 			emptyText: 'Project'
 		}
 	];
 	const partCrumb = bindings.find((b) => b.component === comp && b.selector.includes('nav.ex-crumb') && b.selector.includes('a:nth-of-type(5)'));
-	if (partCrumb) {
+	if (hasPart || partCrumb) {
 		slots.push({
-			selector: 'nav.ex-crumb a:nth-of-type(5)',
+			selector: 'nav.ex-crumb span[aria-current="page"]',
 			kind: 'meta',
-			label: 'Current part (aria-current="page", do not link to list)',
+			label: 'Current part (span aria-current="page" with part.title, no <a>)',
 			source: 'part.title',
 			emptyText: 'Part'
 		});
@@ -289,7 +302,7 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 				{
 					selector: '.row-devices .row-value',
 					kind: 'date',
-					label: 'Devices (one empty sentence only)',
+					label: 'Devices: separate name/time columns (1 empty line)',
 					source: 'devices[0].lastSeenAt',
 					formatter: 'timeLabel',
 					emptyText: 'No linked devices yet.'
@@ -297,8 +310,9 @@ function deriveHomeAndSettingsSlotMaps(target: string, bindings: readonly Bindin
 				{
 					selector: '.row-computers .row-value',
 					kind: 'meta',
-					label: 'Computers (one empty sentence only)',
+					label: 'Computers: separate name/status columns (explicit map; 1 empty)',
 					source: 'computers[0].name',
+					formatter: 'explicitStatusMap',
 					emptyText: 'No linked computers yet.'
 				},
 				{
@@ -420,6 +434,19 @@ export function deriveComponentSlotMaps(
 				{ selector: 'div.cos-messages .cos-date-divider', kind: 'date', source: 'messages[0].time', formatter: 'timeLabel' },
 				{ selector: 'textarea.cos-composer-input', kind: 'body', source: 'draft', emptyText: 'Message Chief of Staff' },
 				{ selector: 'button.cos-send-btn', kind: 'button', source: 'fixed:Send' }
+			]
+		});
+	}
+	const reminderComp = bindings.find((b) => b.component.endsWith('/ReminderCard.svelte'))?.component;
+	if (reminderComp && !covered.has(reminderComp)) {
+		covered.add(reminderComp);
+		out.push({
+			component: reminderComp,
+			containerSelector: 'div.reminder-row',
+			slots: [
+				{ selector: '.reminder-title', kind: 'title', source: 'reminder.title' },
+				{ selector: 'span.due-date', kind: 'date', label: 'Due', source: 'reminder.dueAt', formatter: 'timeLabel' },
+				{ selector: 'span.pill', kind: 'badge', source: 'reminder.receiptState', formatter: 'explicitStatusMap' }
 			]
 		});
 	}

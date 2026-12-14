@@ -165,7 +165,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(detailMaps[0].slots).toHaveLength(2);
 		expect(detailMaps[0].slots[0].source).toBe('part.projectName');
 		expect(detailMaps[0].slots[1]).toMatchObject({
-			selector: 'nav.ex-crumb a:nth-of-type(5)',
+			selector: 'nav.ex-crumb span[aria-current="page"]',
 			source: 'part.title',
 			emptyText: 'Part'
 		});
@@ -199,5 +199,12 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(nyaMaps[0].slots[0]).toMatchObject({ selector: 'h1#ny-title', source: 'ask.title', emptyText: 'Question not found' });
 		expect(nyaMaps[1].slots.map((s) => s.source)).toEqual(['question', 'options', 'confirm']);
 		expect(slotMapIssues(nyaMaps, design)).toEqual([]);
+
+		const remMaps = deriveComponentSlotMaps('HubRemindersPage', design, [
+			{ kind: 'field', component: 'packages/reports/src/built/components/ReminderCard.svelte', selector: 'main', prop: 'reminder' }
+		]);
+		expect(remMaps).toHaveLength(1);
+		expect(remMaps[0].slots.map((s) => s.source)).toEqual(['reminder.title', 'reminder.dueAt', 'reminder.receiptState']);
+		expect(slotMapIssues(remMaps, design)).toEqual([]);
 	});
 });
