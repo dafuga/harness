@@ -24,24 +24,24 @@ const INVENTED_ASKS = [
 	{
 		itemId: 'syn-ask-1',
 		agentId: 'syn-agent-1',
+		agentName: 'Sample Builder',
 		title: 'Approve synthetic cache window',
 		question: 'Which synthetic cache window should the test runner use?',
-		owner: 'Sample Builder',
-		updatedAt: '2026-12-14T10:00:00.000Z',
+		since: '2026-12-14T10:00:00.000Z',
 		options: [
-			{ label: 'Keep 15 minutes', effect: 'Faster refresh in local tests' },
+			{ label: 'Keep 15 minutes', effect: 'Faster refresh in local tests', recommended: true },
 			{ label: 'Use 60 minutes', effect: 'Fewer reads during long runs' }
 		]
 	},
 	{
 		itemId: 'syn-ask-2',
 		agentId: 'syn-agent-2',
+		agentName: 'Sample Planner',
 		title: 'Confirm synthetic retry limit',
 		question: 'How many synthetic retries should run before pausing?',
-		owner: 'Sample Planner',
-		updatedAt: '2026-12-14T10:05:00.000Z',
+		since: '2026-12-14T10:05:00.000Z',
 		options: [
-			{ label: 'Stop after 2', effect: 'Shorter cycle' },
+			{ label: 'Stop after 2', effect: 'Shorter cycle', recommended: true },
 			{ label: 'Stop after 3', effect: 'One extra repair round' }
 		]
 	}
@@ -210,13 +210,13 @@ test('confirm question: notice visible before typing, typed text sends 0, option
 	const confirmAsk = {
 		itemId: 'syn-ask-confirm',
 		agentId: 'syn-agent-1',
+		agentName: 'Sample Builder',
 		title: 'Approve synthetic production deploy',
 		question: 'Deploy synthetic build to production?',
 		confirm: 'deploy' as const,
-		owner: 'Sample Builder',
-		updatedAt: '2026-12-14T10:12:00.000Z',
+		since: '2026-12-14T10:12:00.000Z',
 		options: [
-			{ label: 'Deploy now', effect: 'Publishes synthetic build' },
+			{ label: 'Deploy now', effect: 'Publishes synthetic build', recommended: true },
 			{ label: 'Hold', effect: 'Keeps current build' }
 		]
 	};

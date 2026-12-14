@@ -149,6 +149,8 @@ describe('v13LiveRecovery fault handling & generated page wrapper wiring', () =>
 			expect(wrapperSrc).toContain('applyLiveRecoverySnapshot');
 			expect(wrapperSrc).toContain('readFirstRealPageLive(');
 			expect(wrapperSrc).toContain('submitFirstRealPageAnswer(');
+			expect(wrapperSrc).toContain('createLinkedReadsClient(api, actorId)');
+			expect(wrapperSrc).not.toContain('createLinkedReadsClient(browserApi,');
 			expect(wrapperSrc).not.toContain('const refreshTimer = setInterval(');
 			expect(wrapperSrc).not.toContain('let recoveryTimer:');
 		}
