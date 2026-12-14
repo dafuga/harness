@@ -4,6 +4,20 @@ import type { HomeOpenAsk, LinkedOpenAsks, LinkedSendResult } from './v13LinkedR
 import type { SessionReadOutcome } from './v13LinkedSession';
 
 export const FIRST_REAL_LIVE_PAGES: ReadonlySet<string> = new Set(['NeedsYouList', 'NeedsYouAnswer']);
+/** Flip to true once the Mac app enforces confirmed on typed answers for confirm questions. */
+export const typedAnswersForConfirm = false;
+
+export const CONFIRM_TYPED_BLOCKED_MESSAGE = 'Please answer this one on your Mac or phone';
+
+export function shouldShowConfirmTypedNotice(
+	pageName: string,
+	isLiveMode: boolean,
+	ask: Pick<HomeOpenAsk, 'confirm'> | null | undefined,
+	allowTypedForConfirm = typedAnswersForConfirm
+): string | null {
+	if (pageName !== 'NeedsYouAnswer' || !isLiveMode || !ask?.confirm || allowTypedForConfirm) return null;
+	return CONFIRM_TYPED_BLOCKED_MESSAGE;
+}
 
 export function resolvePreviewDataMode(input: {
 	envMode?: string | null;
@@ -99,12 +113,23 @@ export async function submitFirstRealPageAnswer(input: {
 	payload: AnswerSubmitPayload | null | undefined;
 	linked: Pick<LinkedSessionReader, 'sendAnswer'> | null | undefined;
 	pending: PendingAnswerState;
+	allowTypedForConfirm?: boolean;
 }): Promise<AnswerSubmitOutcome> {
 	if (!input.linked) {
 		return { ok: false, status: 'not-sent', message: 'Not connected here yet', keepDraft: true, pending: input.pending };
 	}
 	const { optionIndex, freeText, confirmed } = extractAnswerFields(input.payload);
 	const needsConfirm = Boolean(input.ask?.confirm);
+	const allowTyped = input.allowTypedForConfirm ?? typedAnswersForConfirm;
+	if (needsConfirm && freeText && !allowTyped) {
+		return {
+			ok: false,
+			status: 'confirm-required',
+			message: CONFIRM_TYPED_BLOCKED_MESSAGE,
+			keepDraft: true,
+			pending: input.pending
+		};
+	}
 	if (needsConfirm && !confirmed) {
 		return {
 			ok: false,

@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { createLinkedReadsSession, type LinkedBatchClient } from '../packages/hub/src/lib/preview/v13LinkedSession';
 import {
+	CONFIRM_TYPED_BLOCKED_MESSAGE,
 	readFirstRealPageLive,
 	resolvePreviewDataMode,
+	shouldShowConfirmTypedNotice,
 	submitFirstRealPageAnswer,
+	typedAnswersForConfirm,
 	type PendingAnswerState
 } from '../packages/hub/src/lib/preview/v13FirstRealPageRuntime';
 import type { HomeOpenAsk, LinkedOpenAsks } from '../packages/hub/src/lib/preview/v13LinkedReadsAdapter';
@@ -82,6 +85,39 @@ describe('v13FirstRealPageRuntime (strict confirm, idempotent retry, mode decisi
 		const confirmed = await submitFirstRealPageAnswer({ ask: ASK_CONFIRM, payload: { option: 0, confirmed: true }, linked: session, pending });
 		expect(confirmed.ok).toBe(true);
 		expect(confirmed.status).toBe('sent');
+		expect(sentPayloads).toHaveLength(1);
+		expect(sentPayloads[0]?.confirmed).toBe(true);
+	});
+
+	test('typedAnswersForConfirm is false: notice shown before typing, typed answer sends NOTHING, option tap still works', async () => {
+		expect(typedAnswersForConfirm).toBe(false);
+		expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', true, ASK_CONFIRM)).toBe('Please answer this one on your Mac or phone');
+		expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', true, ASK_NORMAL)).toBeNull();
+		expect(shouldShowConfirmTypedNotice('NeedsYouAnswer', false, ASK_CONFIRM)).toBeNull();
+		const { client, sentPayloads } = makeFakeClient([ASK_CONFIRM], ['sent']);
+		const session = createLinkedReadsSession(client);
+		const pending: PendingAnswerState = { key: '', id: null };
+
+		const blocked = await submitFirstRealPageAnswer({
+			ask: ASK_CONFIRM,
+			payload: { text: 'Deploy with custom flag', confirmed: true },
+			linked: session,
+			pending
+		});
+		expect(blocked.ok).toBe(false);
+		expect(blocked.status).toBe('confirm-required');
+		expect(blocked.message).toBe(CONFIRM_TYPED_BLOCKED_MESSAGE);
+		expect(blocked.keepDraft).toBe(true);
+		expect(sentPayloads).toHaveLength(0);
+
+		const allowedLater = await submitFirstRealPageAnswer({
+			ask: ASK_CONFIRM,
+			payload: { text: 'Deploy with custom flag', confirmed: true },
+			linked: session,
+			pending,
+			allowTypedForConfirm: true
+		});
+		expect(allowedLater.ok).toBe(true);
 		expect(sentPayloads).toHaveLength(1);
 		expect(sentPayloads[0]?.confirmed).toBe(true);
 	});
