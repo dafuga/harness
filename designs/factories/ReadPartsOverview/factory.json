@@ -1,36 +1,48 @@
 {
   "schemaVersion": 1,
   "name": "ReadPartsOverview",
-  "summary": "Reads the parts overview counts at the pinned commit via a typed GET request descriptor for the Hub adapter to execute later.",
+  "summary": "Server-side operation that reads a project's parts overview at a given 40-char commit or resolves the project's current commit via projectPartsData.overview(projectId, commit), returning { commit, overview } so the page can show 'as of commit ...'.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
-    "actsFor": "signed-in Harness Hub user",
+    "actsFor": "signed-in user",
     "readableData": [
-      "overview"
+      "projectPartsData.overview(projectId, commit)"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0
+    "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "projects:read",
+      "scope": "projectPartsData.overview",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-parts-overview",
-      "summary": "Read the parts overview counts at the pinned commit.",
+      "summary": "Validate projectId (UUID) and optional commit (40-hex when present), invoke deps.parts.overview(projectId, commit), and return { commit, overview }.",
       "kind": "code",
       "inputs": [
         "projectId",
         "commit"
       ],
       "outputs": [
+        "commit",
         "overview"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
-      }
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "projects:read"
+      ]
     }
   ],
   "interface": {
@@ -38,25 +50,50 @@
       {
         "name": "projectId",
         "type": "string",
-        "description": "The project identifier for the parts overview."
+        "description": "UUID project identifier (/^[a-f0-9-]{36}$/)."
       },
       {
         "name": "commit",
-        "type": "string",
-        "description": "The pinned commit at which to read the parts overview counts."
+        "type": "string | null",
+        "description": "Optional 40-char lowercase hex commit SHA; when omitted, the server resolves the project's current commit."
       }
     ],
     "outputs": [
       {
+        "name": "commit",
+        "type": "string",
+        "description": "Resolved 40-char commit SHA that the overview was read from."
+      },
+      {
         "name": "overview",
-        "type": "object",
-        "description": "The parts overview request as a typed descriptor {method, path, body} for GET /api/projects/:projectId/parts/overview, for the Hub adapter to execute later."
+        "type": "ExplorerOverview",
+        "description": "Project parts counts and metadata at the resolved commit."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The projectId or commit is missing or malformed."
+        "when": "projectId is not a valid UUID or a supplied commit is not 40 lowercase hex chars (HTTP 400 invalid-input)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The authenticated actor is not a member of the project (HTTP 403 forbidden)."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "The project or its default branch cannot be found (HTTP 404 not-found)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "Collaboration or GitHub source is unavailable (HTTP 503 unavailable)."
       }
     ]
   },
@@ -69,27 +106,41 @@
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for projectId and commit."
+        "description": "Waiting for an authenticated GET /api/projects/:id/parts/overview call."
+      },
+      {
+        "id": "reading",
+        "description": "Resolving commit (if omitted) and loading ExplorerOverview via projectPartsData.overview."
       },
       {
         "id": "completed",
-        "description": "The parts overview request descriptor has been produced."
+        "description": "Returned { commit, overview }."
       },
       {
         "id": "failed",
-        "description": "The request was malformed and was rejected without side effects."
+        "description": "Rejected malformed input or propagated a coded auth/backend error."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "completed",
+        "to": "reading",
         "on": "read-parts-overview"
+      },
+      {
+        "from": "reading",
+        "to": "completed",
+        "on": "overview-loaded"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "error"
       },
       {
         "from": "waiting",
         "to": "failed",
-        "on": "malformed-request"
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -99,26 +150,25 @@
       "steps": [
         "read-parts-overview"
       ],
-      "description": "Produce the typed GET parts overview descriptor for the pinned commit."
+      "description": "GET /api/projects/:id/parts/overview runs hubRouteShell -> executeReadPartsOverview({ projectId, commit }, { parts: projectPartsData(runtime, actor) })."
     }
   ],
   "failures": [
     {
-      "action": "read-parts-overview",
-      "failure": "The projectId or commit is missing or malformed.",
-      "handling": "Reject the malformed request without side effects, never fabricate a response, and never expose secrets."
+      "action": "projects:read",
+      "failure": "Invalid input, non-member actor, missing project/branch, or unavailable source.",
+      "handling": "Propagate coded error to hubRouteShell without fabricating counts or leaking secrets."
     }
   ],
   "data": [
     {
-      "name": "overview",
-      "owner": "HubApiController",
+      "name": "projectPartsData",
+      "owner": "packages/hub/src/lib/projects-sessions/projectPartsData.ts",
       "fields": [
-        "method",
-        "path",
-        "body"
+        "commit",
+        "overview"
       ],
-      "persistence": "memory"
+      "persistence": "external"
     }
   ]
 }

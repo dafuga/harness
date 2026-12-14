@@ -1,24 +1,32 @@
 {
   "schemaVersion": 1,
   "name": "ReadPartsList",
-  "summary": "Lists pages, components or factories at the pinned commit for the signed-in Harness Hub.",
+  "summary": "Server-side operation that reads a project's pages, components, or factories list at a given 40-char commit or resolves the project's current commit via projectPartsData.list(projectId, kind, commit), returning { commit, kind, items } with real catalog rows only.",
   "context": {
-    "app": "harness-hub",
+    "app": "Harness Hub",
     "environment": "live",
     "actsFor": "signed-in user",
     "readableData": [
-      "parts"
+      "projectPartsData.list(projectId, kind, commit)"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0.1
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "action": "projects:read",
+      "scope": "projectPartsData.list",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
   "steps": [
     {
       "id": "read-parts-list",
-      "summary": "List pages, components or factories at the pinned commit.",
+      "summary": "Validate projectId (UUID), kind ('pages' | 'components' | 'factories'), and optional commit (40-hex when present), invoke deps.parts.list(projectId, kind, commit), and return { commit, kind, items } without fabricating rows.",
       "kind": "code",
       "inputs": [
         "projectId",
@@ -26,13 +34,17 @@
         "commit"
       ],
       "outputs": [
-        "parts"
+        "commit",
+        "kind",
+        "items"
       ],
-      "placement": "client",
+      "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "fixture"
       },
-      "outsideActions": []
+      "outsideActions": [
+        "projects:read"
+      ]
     }
   ],
   "interface": {
@@ -40,72 +52,107 @@
       {
         "name": "projectId",
         "type": "string",
-        "description": "The project identifier."
+        "description": "UUID project identifier (/^[a-f0-9-]{36}$/)."
       },
       {
         "name": "kind",
-        "type": "string",
-        "description": "The kind of parts to list: pages, components or factories."
+        "type": "'pages' | 'components' | 'factories'",
+        "description": "Allowlisted parts section."
       },
       {
         "name": "commit",
-        "type": "string",
-        "description": "The pinned commit."
+        "type": "string | null",
+        "description": "Optional 40-char lowercase hex commit SHA; when omitted, the server resolves the project's current commit."
       }
     ],
     "outputs": [
       {
-        "name": "parts",
-        "type": "object",
-        "description": "The request descriptor {method, path, body} for GET /api/projects/:projectId/parts/:kind, for the Hub adapter to execute later."
+        "name": "commit",
+        "type": "string",
+        "description": "Resolved 40-char commit SHA that the list was read from."
+      },
+      {
+        "name": "kind",
+        "type": "'pages' | 'components' | 'factories'",
+        "description": "Allowlisted parts section returned."
+      },
+      {
+        "name": "items",
+        "type": "ExplorerPartSummary[]",
+        "description": "Real committed parts for the requested section at the resolved commit."
       }
     ],
     "errors": [
       {
         "code": "MALFORMED_REQUEST",
-        "when": "The request is malformed."
+        "when": "projectId, kind, or supplied commit is invalid (HTTP 400 invalid-input)."
+      },
+      {
+        "code": "UNAUTHENTICATED",
+        "when": "No verified session is present (HTTP 401 session-required)."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The authenticated actor is not a member of the project (HTTP 403 forbidden)."
+      },
+      {
+        "code": "NOT_FOUND",
+        "when": "The project or its default branch cannot be found (HTTP 404 not-found)."
+      },
+      {
+        "code": "RATE_LIMITED",
+        "when": "The route rate limit is exceeded (HTTP 429 rate-limited)."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "Collaboration or GitHub source is unavailable (HTTP 503 unavailable)."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "ready",
+      "completed",
       "failed"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting for projectId, kind and commit."
+        "description": "Waiting for an authenticated GET /api/projects/:id/parts/:kind call."
       },
       {
-        "id": "listing",
-        "description": "Deriving the parts request descriptor."
+        "id": "reading",
+        "description": "Resolving commit (if omitted) and loading parts list via projectPartsData.list."
       },
       {
-        "id": "ready",
-        "description": "Parts request descriptor ready for the Hub adapter."
+        "id": "completed",
+        "description": "Returned { commit, kind, items }."
       },
       {
         "id": "failed",
-        "description": "Request rejected as malformed without side effects."
+        "description": "Rejected malformed input or propagated a coded auth/backend error."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "listing",
-        "on": "inputs received"
+        "to": "reading",
+        "on": "read-parts-list"
       },
       {
-        "from": "listing",
-        "to": "ready",
-        "on": "descriptor derived"
+        "from": "reading",
+        "to": "completed",
+        "on": "list-loaded"
       },
       {
-        "from": "listing",
+        "from": "reading",
         "to": "failed",
-        "on": "malformed request"
+        "on": "error"
+      },
+      {
+        "from": "waiting",
+        "to": "failed",
+        "on": "MALFORMED_REQUEST"
       }
     ]
   },
@@ -115,25 +162,24 @@
       "steps": [
         "read-parts-list"
       ],
-      "description": "List pages, components or factories at the pinned commit via GET /api/projects/:projectId/parts/:kind."
+      "description": "GET /api/projects/:id/parts/:kind runs hubRouteShell -> executeReadPartsList({ projectId, kind, commit }, { parts: projectPartsData(runtime, actor) })."
     }
   ],
   "failures": [
     {
-      "action": "read-parts-list",
-      "failure": "Malformed request.",
-      "handling": "Reject without side effects; never fabricate a response or expose secrets."
+      "action": "projects:read",
+      "failure": "Invalid input, non-member actor, missing project/branch, or unavailable source.",
+      "handling": "Propagate coded error to hubRouteShell without fabricating rows or leaking secrets."
     }
   ],
   "data": [
     {
-      "name": "parts",
-      "owner": "signed-in user",
+      "name": "projectPartsData",
+      "owner": "packages/hub/src/lib/projects-sessions/projectPartsData.ts",
       "fields": [
-        "projectId",
-        "kind",
         "commit",
-        "parts"
+        "kind",
+        "items"
       ],
       "persistence": "external"
     }

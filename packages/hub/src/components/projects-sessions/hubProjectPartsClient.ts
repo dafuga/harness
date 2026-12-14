@@ -38,45 +38,51 @@ function partsPath(projectId: string, suffix: string): string {
 }
 
 /**
- * Project parts overview at one commit. Refusals reject; nothing synthesized.
- * Path: GET /api/projects/:projectId/parts/overview?commit=<40hex>
+ * Project parts overview at one commit (or the project's current commit when omitted).
+ * Path: GET /api/projects/:projectId/parts/overview[?commit=<40hex>]
  */
 export function readPartsOverview(
 	api: BrowserApi,
 	projectId: string,
-	commit: string
+	commit?: string
 ): Promise<ExplorerOverview> {
-	return api.get<ExplorerOverview>(partsPath(projectId, '/overview'), { commit });
+	return api.get<ExplorerOverview>(
+		partsPath(projectId, '/overview'),
+		commit ? { commit } : undefined
+	);
 }
 
 /**
- * One section list (pages, components, or factories) at one commit.
- * Path: GET /api/projects/:projectId/parts/<kind>?commit=<40hex>
+ * One section list (pages, components, or factories) at one commit (or current commit when omitted).
+ * Path: GET /api/projects/:projectId/parts/<kind>[?commit=<40hex>]
  */
 export function readPartsList<K extends ExplorerPartKind>(
 	api: BrowserApi,
 	projectId: string,
 	kind: K,
-	commit: string
+	commit?: string
 ): Promise<ExplorerPartSummary<K>[]> {
-	return api.get<ExplorerPartSummary<K>[]>(partsPath(projectId, `/${kind}`), { commit });
+	return api.get<ExplorerPartSummary<K>[]>(
+		partsPath(projectId, `/${kind}`),
+		commit ? { commit } : undefined
+	);
 }
 
 /**
- * One part detail at one commit. The part id is one encoded URL segment and
- * is matched server-side against the derived index, never used as a path.
- * Path: GET /api/projects/:projectId/parts/<kind>/:partId?commit=<40hex>
+ * One part detail at one commit (or current commit when omitted). The part id is one encoded URL
+ * segment and is matched server-side against the derived index, never used as a path.
+ * Path: GET /api/projects/:projectId/parts/<kind>/:partId[?commit=<40hex>]
  */
 export function readPartsDetail<K extends ExplorerPartKind>(
 	api: BrowserApi,
 	projectId: string,
 	kind: K,
 	partId: string,
-	commit: string
+	commit?: string
 ): Promise<ExplorerPartDetailFor<K>> {
 	return api.get<ExplorerPartDetailFor<K>>(
 		partsPath(projectId, `/${kind}/${encodeURIComponent(partId)}`),
-		{ commit }
+		commit ? { commit } : undefined
 	);
 }
 
