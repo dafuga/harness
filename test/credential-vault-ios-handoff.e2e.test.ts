@@ -18,6 +18,7 @@ test.skipIf(process.platform !== 'darwin')(
 			'xcrun',
 			[
 				'swiftc',
+				'packages/desktop/ios/App/App/Remote/RemoteCoding.swift',
 				...sources.map((file) => join(core, file)),
 				'test/support/credential-vault/pairing-handoff/main.swift',
 				'-o',

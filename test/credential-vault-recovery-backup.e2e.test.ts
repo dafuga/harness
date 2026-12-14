@@ -22,7 +22,14 @@ test.skipIf(process.platform !== 'darwin')(
 		const binary = join(directory, 'credential-vault-recovery');
 		execFileSync(
 			'xcrun',
-			['swiftc', ...swiftFiles(`${vault}/Core`), ...swiftFiles(cases), '-o', binary],
+			[
+				'swiftc',
+				'packages/desktop/ios/App/App/Remote/RemoteCoding.swift',
+				...swiftFiles(`${vault}/Core`),
+				...swiftFiles(cases),
+				'-o',
+				binary
+			],
 			{ timeout: 80_000 }
 		);
 		let failed = '';
