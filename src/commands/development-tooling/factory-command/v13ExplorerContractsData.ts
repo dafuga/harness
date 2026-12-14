@@ -132,7 +132,29 @@ export function readV13PartContractFromPin(root: string, pageKey: string): {
 	};
 }
 
-/** Hard data gate: no empty `name`, `type`, `step`, or `label` field in any detail record. */
+const CROPPED_THUMB_RE = /(?:^|\/)[^/]*-thumb\.(?:webp|png|jpe?g)$|\/thumbs?\//i;
+const CROPPED_FACTORY_FULL_RE = /\/part-previews\/[^/]+-full\.(?:webp|png|jpe?g)$/i;
+
+function checkDetailPreviewUrl(scope: string, url: unknown, isFactory: boolean, errors: string[]): void {
+	if (typeof url !== 'string' || !url.trim()) return;
+	if (CROPPED_THUMB_RE.test(url)) {
+		errors.push(`${scope}: cropped thumbnail URL forbidden on detail page (${url})`);
+	}
+	if (isFactory && CROPPED_FACTORY_FULL_RE.test(url)) {
+		errors.push(`${scope}: cropped factory preview URL forbidden on detail page (${url}); use uncropped -sheet.webp`);
+	}
+}
+
+function checkDetailPreviews(scope: string, item: Record<string, any>, isFactory: boolean, errors: string[]): void {
+	checkDetailPreviewUrl(`${scope}.preview.thumbUrl`, item.preview?.thumbUrl, isFactory, errors);
+	checkDetailPreviewUrl(`${scope}.preview.fullUrl`, item.preview?.fullUrl, isFactory, errors);
+	checkDetailPreviewUrl(`${scope}.screenshots.recorded.thumbUrl`, item.screenshots?.recorded?.thumbUrl, isFactory, errors);
+	for (const g of item.gallery ?? []) {
+		if (!g?.missing) checkDetailPreviewUrl(`${scope}.gallery.${g.id ?? 'item'}`, g.url, false, errors);
+	}
+}
+
+/** Hard data gate: no empty `name`, `type`, `step`, or `label` field and no cropped thumbnail in any detail record. */
 export function validateV13DetailData(input: {
 	pages?: Array<Record<string, any>>;
 	components?: Array<Record<string, any>>;
@@ -152,16 +174,19 @@ export function validateV13DetailData(input: {
 		checkRows(`page:${p.id}.inputs`, p.inputs, ['name', 'type', 'description']);
 		checkRows(`page:${p.id}.outputs`, p.outputs, ['name', 'type', 'description']);
 		checkRows(`page:${p.id}.states`, p.states, ['name', 'title']);
+		checkDetailPreviews(`page:${p.id}`, p, false, errors);
 	}
 	for (const c of input.components ?? []) {
 		if (!String(c.title ?? c.name ?? '').trim()) errors.push(`component ${c.id}: empty title/name`);
 		checkRows(`component:${c.id}.inputs`, c.inputs, ['name', 'type', 'description']);
 		checkRows(`component:${c.id}.outputs`, c.outputs, ['name', 'type', 'description']);
 		checkRows(`component:${c.id}.states`, c.states, ['name', 'title']);
+		checkDetailPreviews(`component:${c.id}`, c, false, errors);
 	}
 	for (const f of input.factories ?? []) {
 		if (!String(f.name ?? '').trim()) errors.push(`factory ${f.id}: empty name`);
 		checkRows(`factory:${f.id}.steps`, f.steps, ['name', 'step', 'apiRequest', 'placement']);
+		checkDetailPreviews(`factory:${f.id}`, f, true, errors);
 	}
 	return errors;
 }

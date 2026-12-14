@@ -6,8 +6,10 @@ import { resolveProofDirForReceipt } from '../packages/hub/scripts/collect-part-
 import {
 	buildV13FactoryDetails,
 	buildV13PartGallery,
+	materializeV13FactorySheetPreviews,
 	parseComponentContractFromReceipt,
 	readV13PartContractFromPin,
+	toV13DetailPreview,
 	validateV13DetailData
 } from '../src/commands/development-tooling/factory-command/v13ExplorerDetailData';
 import { parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
@@ -29,7 +31,8 @@ describe('v13ExplorerDetailData', () => {
 		expect(populatedDesktop?.missing).toBe(false);
 		expect(populatedDesktop?.build).toMatch(/^Build of /);
 		expect(populatedDesktop?.rawBuildId).toBe('024557:c9e88308555d');
-		expect(populatedDesktop?.capturedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+		expect(populatedDesktop?.capturedAt).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+		expect((populatedDesktop as { rawCapturedAt?: string })?.rawCapturedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
 		const missingSlot = gallery.find((g) => g.state === 'nonexistent-state' && g.device === 'phone');
 		expect(missingSlot?.missing).toBe(true);
@@ -87,6 +90,44 @@ describe('v13ExplorerDetailData', () => {
 			expect(resolveProofDirForReceipt(receiptPath)).toBe(oldDir);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	test('delivers full uncropped plan sheets for factory details and rejects cropped thumbnails in data gate', async () => {
+		const manifestPath = resolve(ROOT, 'packages/hub/src/lib/generated/partPreviewManifest.json');
+		const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+		const { details } = buildV13FactoryDetails(ROOT, manifest);
+
+		// Gate must be RED on cropped -thumb.webp (page/component/factory) and cropped factory -full.webp
+		const croppedErrors = validateV13DetailData({
+			pages: [{ id: 'HubHomePage', title: 'Home', preview: { thumbUrl: '/part-previews/abc-thumb.webp', fullUrl: '/part-previews/abc-full.webp' } }],
+			components: [{ id: 'AgentCard', title: 'Agent card', preview: { thumbUrl: '/part-previews/def-thumb.webp', fullUrl: '/part-previews/def-full.webp' } }],
+			factories: [
+				{ id: 'BuildFactory', name: 'Build factory', steps: [], preview: { thumbUrl: '/part-previews/676c6aa01a84-thumb.webp' } },
+				{ id: 'PlanFactory', name: 'Plan factory', steps: [], preview: { thumbUrl: '/part-previews/abc-full.webp' } }
+			]
+		});
+		expect(croppedErrors.length).toBeGreaterThanOrEqual(4);
+
+		// Detail helper upgrades page/component preview so thumbUrl === fullUrl (uncropped)
+		const upgraded = toV13DetailPreview(manifest.HubHomePage);
+		expect(upgraded?.thumbUrl).toBe(manifest.HubHomePage?.fullUrl);
+		expect(validateV13DetailData({ pages: [{ id: 'HubHomePage', title: 'Home', preview: upgraded }] })).toEqual([]);
+
+		// All factories with sheet.png deliver uncropped -sheet.webp in preview.thumbUrl & materialize full dimensions
+		const buildFactory = details.find((d) => d.id === 'BuildFactory');
+		expect(String(buildFactory?.preview?.thumbUrl ?? '')).toMatch(/^\/part-previews\/detail\/[0-9a-f]{12}-sheet\.webp$/);
+		const tmpOut = mkdtempSync(join(tmpdir(), 'v13-factory-sheets-'));
+		try {
+			const res = await materializeV13FactorySheetPreviews(ROOT, details, tmpOut);
+			expect(res.verifiedCount).toBeGreaterThanOrEqual(12);
+			expect(res.bytesWritten).toBeGreaterThan(0);
+			expect(res.bytesWritten).toBeLessThan(1024 * 1024);
+			expect(buildFactory?.preview?.width).toBe(390);
+			expect(buildFactory?.preview?.height).toBe(1617);
+			expect(validateV13DetailData({ factories: details })).toEqual([]);
+		} finally {
+			rmSync(tmpOut, { recursive: true, force: true });
 		}
 	});
 });

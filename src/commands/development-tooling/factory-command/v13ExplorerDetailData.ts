@@ -4,7 +4,13 @@ import { buildRealOperationFactoryCatalog, toPlainWords } from './v12ExplorerCat
 import type { V13FactoryDetailPart, V13FactoryStepDetail } from './v13ExplorerDetailData.types';
 
 export type { V13ContractRow, V13FactoryDetailPart, V13FactoryStepDetail } from './v13ExplorerDetailData.types';
-export { buildV13PartGallery } from './v13ExplorerGalleryData';
+export {
+	buildV13PartGallery,
+	materializeV13FactorySheetPreviews,
+	resolveUncroppedFactorySheetPreview,
+	toV13DetailPreview
+} from './v13ExplorerGalleryData';
+import { resolveUncroppedFactorySheetPreview } from './v13ExplorerGalleryData';
 export {
 	parseComponentContractFromReceipt,
 	readV13PartContractFromPin,
@@ -107,7 +113,7 @@ export function buildV13FactoryDetails(
 		const mockModes = [...new Set(steps.map((s) => s.mockMode).filter((m): m is string => Boolean(m)))];
 		const consumers = consumersByFactory.get(item.id) ?? [];
 		const tests = testFiles.filter((tf) => tf.content.includes(item.id)).map((tf) => tf.rel);
-		const ownPreview = manifest[item.id] ?? null;
+		const ownPreview = resolveUncroppedFactorySheetPreview(root, item.id, manifest[item.id] ?? null);
 		const builtDir = join(root, 'output/built-factories', item.id);
 		const isBuilt = existsSync(builtDir);
 		const latestRunAt = isBuilt ? statSync(builtDir).mtime.toISOString() : null;

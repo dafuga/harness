@@ -148,3 +148,65 @@ export async function buildV13PartGallery(options: {
 	}));
 	return { gallery, bytesWritten, filesWritten };
 }
+
+/** Upgrade a tile preview record for detail pages so `thumbUrl` is never a cropped thumbnail. */
+export function toV13DetailPreview<T extends Record<string, unknown>>(preview: T | null | undefined): T | null {
+	if (!preview) return null;
+	const fullUrl = typeof preview.fullUrl === 'string' && preview.fullUrl.trim() ? preview.fullUrl : null;
+	if (!fullUrl) return { ...preview };
+	return { ...preview, thumbUrl: fullUrl, fullUrl, uncropped: true };
+}
+
+/** Resolve an uncropped full plan-sheet WebP preview for a factory detail page. */
+export function resolveUncroppedFactorySheetPreview(
+	root: string,
+	factoryId: string,
+	ownPreview: Record<string, unknown> | null,
+	publicPrefix = '/part-previews/detail'
+): Record<string, unknown> | null {
+	if (!ownPreview) return null;
+	const sheetPath = join(root, 'designs/factories', factoryId, 'sheet.png');
+	if (!existsSync(sheetPath)) return toV13DetailPreview(ownPreview);
+	const sha = createHash('sha256').update(readFileSync(sheetPath)).digest('hex');
+	const prefix = publicPrefix.replace(/\/+$/, '');
+	const sheetUrl = `${prefix}/${sha.slice(0, 12)}-sheet.webp`;
+	return { ...ownPreview, sha256: sha, thumbUrl: sheetUrl, fullUrl: sheetUrl, uncropped: true };
+}
+
+/** Write uncropped WebP plan sheets for factory detail pages and verify exact source dimensions. */
+export async function materializeV13FactorySheetPreviews(
+	root: string,
+	details: Array<{ id: string; preview: Record<string, unknown> | null }>,
+	outDetailDir: string
+): Promise<{ filesWritten: number; bytesWritten: number; verifiedCount: number }> {
+	mkdirSync(outDetailDir, { recursive: true });
+	let filesWritten = 0;
+	let bytesWritten = 0;
+	let verifiedCount = 0;
+	for (const item of details) {
+		if (!item.preview) continue;
+		const sheetPath = join(root, 'designs/factories', item.id, 'sheet.png');
+		if (!existsSync(sheetPath)) continue;
+		const rawPng = readFileSync(sheetPath);
+		const sha = createHash('sha256').update(rawPng).digest('hex');
+		const srcMeta = await sharp(rawPng).metadata();
+		const outPath = join(outDetailDir, `${sha.slice(0, 12)}-sheet.webp`);
+		if (!existsSync(outPath)) {
+			const webpBuf = await sharp(rawPng).webp({ quality: 85 }).toBuffer();
+			writeFileSync(outPath, webpBuf);
+			filesWritten += 1;
+			bytesWritten += webpBuf.length;
+		} else {
+			bytesWritten += statSync(outPath).size;
+		}
+		const outMeta = await sharp(outPath).metadata();
+		if (outMeta.width !== srcMeta.width || outMeta.height !== srcMeta.height) {
+			throw new Error(
+				`Factory detail sheet ${item.id} is cropped: ${outMeta.width}x${outMeta.height} !== source ${srcMeta.width}x${srcMeta.height}`
+			);
+		}
+		item.preview = { ...item.preview, width: outMeta.width, height: outMeta.height, uncropped: true };
+		verifiedCount += 1;
+	}
+	return { filesWritten, bytesWritten, verifiedCount };
+}
