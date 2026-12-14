@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "HubRemindersPage",
   "kind": "page",
-  "model": "muse-ember-1.1:medium",
+  "model": "gemini-4-hydrogen:medium",
   "parts": [
     "HubRemindersPage",
     "PageHeading",
@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubRemindersPage.svelte",
       "componentName": "HubRemindersPage",
-      "content": "HubRemindersPage\nliveReminders -> ReadReminders.read-reminders\nStates: loading, empty, error, populated, offline, disabled, pending approval",
+      "content": "HubRemindersPage\nliveReminders -> ReadReminders.read-reminders\nStates: populated, empty, loading, error, disabled, offline, pending approval",
       "id": "HubRemindersPage",
       "sharedDependencies": [
         "PageHeading",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, offline, disabled, pending approval",
+      "content": "PageHeading\ntitle -> ui-local.title\nStates: populated, empty, loading, error, disabled, offline, pending approval",
       "name": "PageHeading"
     },
     {
       "path": "packages/reports/src/built/components/ReminderCard.svelte",
       "componentName": "ReminderCard",
-      "content": "ReminderCard\nreminder -> ReadReminders.read-reminders\nStates: loading, empty, error, populated, offline, disabled, pending approval",
+      "content": "ReminderCard\nreminder -> ReadReminders.read-reminders\nStates: populated, empty, loading, error, disabled, offline, pending approval",
       "name": "ReminderCard"
     }
   ],
@@ -38,7 +38,7 @@
     "version": 1,
     "target": "HubRemindersPage",
     "kind": "page",
-    "model": "muse-ember-1.1:medium",
+    "model": "gemini-4-hydrogen:medium",
     "inventory": [
       {
         "kind": "field",
@@ -1121,13 +1121,58 @@
     ],
     "states": [
       {
-        "name": "loading",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+        "name": "populated",
+        "when": "ReadReminders returns one or more live reminder items",
+        "shows": "PageHeading with title Reminders and ReminderCard rows displaying each reminder title, scope, human-formatted due date, and status pill",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubRemindersPage.svelte": {
+            "liveReminders": [
+              {
+                "id": "rem-1",
+                "itemId": "task-review-1",
+                "title": "Review quarterly deployment checklist",
+                "scope": "hub",
+                "armedAt": "2026-12-13T09:00:00.000Z",
+                "dueAt": "2026-12-14T15:00:00.000Z",
+                "receiptState": "due-soon",
+                "updatedAt": "2026-12-13T10:30:00.000Z",
+                "syncedAt": "2026-12-13T10:31:00.000Z"
+              },
+              {
+                "id": "rem-2",
+                "itemId": "task-backup-2",
+                "title": "Verify nightly snapshot retention",
+                "scope": "personal",
+                "armedAt": "2026-12-12T08:00:00.000Z",
+                "dueAt": "2026-12-16T12:00:00.000Z",
+                "receiptState": "upcoming",
+                "updatedAt": "2026-12-12T08:05:00.000Z",
+                "syncedAt": "2026-12-12T08:06:00.000Z"
+              }
+            ]
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Reminders"
+          },
+          "packages/reports/src/built/components/ReminderCard.svelte": {
+            "reminder": {
+              "id": "rem-1",
+              "itemId": "task-review-1",
+              "title": "Review quarterly deployment checklist",
+              "scope": "hub",
+              "armedAt": "2026-12-13T09:00:00.000Z",
+              "dueAt": "2026-12-14T15:00:00.000Z",
+              "receiptState": "due-soon",
+              "updatedAt": "2026-12-13T10:30:00.000Z",
+              "syncedAt": "2026-12-13T10:31:00.000Z"
+            }
+          }
+        }
       },
       {
         "name": "empty",
         "when": "ReadReminders returns an empty liveReminders array",
-        "shows": "PageHeading title and an empty message stating no live reminders; no ReminderCard instances represent loaded reminders",
+        "shows": "PageHeading with title Reminders and an empty state message with no reminder cards",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubRemindersPage.svelte": {
             "liveReminders": []
@@ -1141,80 +1186,24 @@
         }
       },
       {
+        "name": "loading",
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+      },
+      {
         "name": "error",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "populated",
-        "when": "ReadReminders returns a non-empty liveReminders array",
-        "shows": "PageHeading title and one ReminderCard per reminder showing title, meta, human-formatted due date and pill state",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubRemindersPage.svelte": {
-            "liveReminders": [
-              {
-                "id": "reminder-1",
-                "itemId": "item-1",
-                "title": "Call Sam Example",
-                "scope": "personal",
-                "armedAt": "2026-12-13T08:00:00.000Z",
-                "dueAt": "2026-12-13T09:00:00.000Z",
-                "receiptState": "due-soon",
-                "updatedAt": "2026-12-13T08:10:00.000Z",
-                "syncedAt": "2026-12-13T08:10:00.000Z"
-              },
-              {
-                "id": "reminder-2",
-                "itemId": "item-2",
-                "title": "Send report to S",
-                "scope": "personal",
-                "armedAt": "2026-12-13T08:15:00.000Z",
-                "dueAt": "2026-12-14T09:00:00.000Z",
-                "receiptState": "upcoming",
-                "updatedAt": "2026-12-13T08:20:00.000Z",
-                "syncedAt": "2026-12-13T08:20:00.000Z"
-              },
-              {
-                "id": "reminder-3",
-                "itemId": "item-3",
-                "title": "Review notes with Sam Example",
-                "scope": "shared",
-                "armedAt": "2026-12-12T08:00:00.000Z",
-                "dueAt": "2026-12-12T17:00:00.000Z",
-                "receiptState": "done",
-                "updatedAt": "2026-12-12T17:05:00.000Z",
-                "syncedAt": "2026-12-12T17:05:00.000Z"
-              }
-            ]
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Reminders"
-          },
-          "packages/reports/src/built/components/ReminderCard.svelte": {
-            "reminder": {
-              "id": "reminder-9",
-              "itemId": "item-9",
-              "title": "Prepare update for Sam Example",
-              "scope": "personal",
-              "armedAt": "2026-12-13T06:00:00.000Z",
-              "dueAt": "2026-12-13T12:00:00.000Z",
-              "receiptState": "active",
-              "updatedAt": "2026-12-13T06:10:00.000Z",
-              "syncedAt": "2026-12-13T06:10:00.000Z"
-            }
-          }
-        }
+        "name": "disabled",
+        "notApplicable": "Read-only reminders view has no interactive controls or disabled input prop"
       },
       {
         "name": "offline",
         "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
-        "name": "disabled",
-        "notApplicable": "Page is read-only and the inventory evidences no control that can be disabled."
-      },
-      {
         "name": "pending approval",
-        "notApplicable": "No approval workflow is evidenced on this page; reminders are displayed from ReadReminders output."
+        "notApplicable": "Read-only reminders view has no approval workflow or pending approval input prop"
       }
     ],
     "issues": []
