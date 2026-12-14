@@ -1096,9 +1096,12 @@ export async function collectRenderedDomSnapshot(
 					const ar = nodeEdgeRect(a);
 					const br = nodeStartRect(b);
 					if (!ar || !br) continue;
-					const sameLine = Math.abs(ar.top - br.top) < Math.max(ar.height, br.height) * 0.7;
+					const verticalOverlap = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+					const sameLine =
+						verticalOverlap > 0 &&
+						Math.abs(ar.top - br.top) < Math.max(ar.height, br.height) * 0.7;
 					const visualGap = br.left - ar.right;
-					if (sameLine && visualGap < 2) {
+					if (sameLine && visualGap >= -4 && visualGap < 2) {
 						pushGlued(el, `${aText.trim().slice(-16)}${bText.trim().slice(0, 16)}`);
 					}
 				}

@@ -1,0 +1,217 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import type { Browser } from '@playwright/test';
+import { compile } from 'svelte/compiler';
+import { build as esbuild } from 'esbuild';
+import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
+import {
+	auditRenderedDomIssues,
+	collectRenderedDomSnapshot
+} from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { loadAcceptedBuilds } from '../packages/hub/scripts/collect-part-previews';
+
+const ROOT = join(import.meta.dirname, '..');
+const BUILDS_DIR = join(ROOT, 'output/ember/opus/builds');
+const DEPLOY_MD = 'output/v9-trial/DEPLOY.md';
+const ACCEPTED_LISTS = [
+	'/private/tmp/claude-501/s/235612550581/scratchpad/v11.txt',
+	'/private/tmp/claude-501/s/235612550581/scratchpad/v12.txt'
+];
+const VIEWPORTS = [
+	{ name: 'desktop', width: 1440, height: 900 },
+	{ name: 'tablet', width: 768, height: 1024 },
+	{ name: 'phone', width: 390, height: 844 }
+] as const;
+const STATES = ['populated', 'empty'] as const;
+const STANDALONE_PARTS = new Set(['PageHeading', 'HubPagesShell']);
+const ORIGIN = 'https://candidate.invalid';
+
+// Documented real defects in older accepted builds; new checks must produce ZERO unexpected hits beyond these.
+const KNOWN_LEGACY_PATTERNS: Record<string, RegExp[]> = {
+	'Home(014534)': [/--hx-color-accent/, /linked computersExample Mac/],
+	'Agents(024557)': [/Asymmetric page margins on <ul\.ny-grid>/],
+	'Projects(011431)': [/href="\/projects\/:id"/, /Asymmetric page margins on <article\.project-card>/],
+	'Vault(013211)': [/Title block touches content below at 390x844 \(gap=8px < 16px\)/]
+};
+
+function loadHubThemeCss(): string {
+	const sheets = [
+		'packages/reports/src/lib/styles/app-tokens.css',
+		'packages/reports/src/lib/styles/app-theme-light.css',
+		'packages/desktop/src/lib/styles/design-0.css',
+		'packages/desktop/src/lib/styles/design-1.css',
+		'packages/desktop/src/lib/styles/design-2.css'
+	];
+	return sheets.map((rel) => (existsSync(join(ROOT, rel)) ? readFileSync(join(ROOT, rel), 'utf8') : '')).join('\n');
+}
+
+async function buildSvelteRuntime() {
+	const res = await esbuild({
+		entryPoints: {
+			svelte: 'svelte',
+			'svelte-internal-client': 'svelte/internal/client',
+			'svelte-internal-disclose-version': 'svelte/internal/disclose-version',
+			'svelte-internal-flags-legacy': 'svelte/internal/flags/legacy',
+			'svelte-store': 'svelte/store',
+			clsx: 'clsx',
+			'reports-format-time': join(ROOT, 'packages/reports/src/helpers/strings/formatTime.ts')
+		},
+		bundle: true,
+		splitting: true,
+		format: 'esm',
+		platform: 'browser',
+		conditions: ['browser'],
+		write: false,
+		outdir: '/rt',
+		absWorkingDir: ROOT
+	});
+	const files = new Map<string, string>();
+	for (const out of res.outputFiles) files.set(out.path.slice(out.path.indexOf('/rt/')), out.text);
+	files.set('/rt/svelte-i18n.js', 'export const _={subscribe(fn){fn((k)=>String(k));return()=>{}}};');
+	const imports = {
+		svelte: '/rt/svelte.js',
+		'svelte/internal/client': '/rt/svelte-internal-client.js',
+		'svelte/internal/disclose-version': '/rt/svelte-internal-disclose-version.js',
+		'svelte/internal/flags/legacy': '/rt/svelte-internal-flags-legacy.js',
+		'svelte/store': '/rt/svelte-store.js',
+		clsx: '/rt/clsx.js',
+		'svelte-i18n': '/rt/svelte-i18n.js',
+		'$reports/helpers/strings/formatTime': '/rt/reports-format-time.js'
+	};
+	return { files, importsJson: JSON.stringify({ imports }) };
+}
+
+function loadReusedModules(commit: string, modules: Map<string, string>) {
+	try {
+		const list = execFileSync(
+			'git',
+			['ls-tree', '-r', '--name-only', commit, 'packages/reports/src/built/components'],
+			{ cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+		).trim().split('\n').filter((p) => p.endsWith('.svelte'));
+		for (const rel of list) {
+			if (modules.has('/' + rel)) continue;
+			try {
+				const src = execFileSync('git', ['show', `${commit}:${rel}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+				modules.set('/' + rel, compile(src, { filename: rel, modernAst: true, css: 'injected' }).js.code);
+			} catch {}
+		}
+	} catch {}
+}
+
+describe('standing sweep: accepted pages through auditRenderedDomIssues (3 sizes x populated + empty)', () => {
+	let browser: Browser;
+	let runtime: { files: Map<string, string>; importsJson: string };
+	const baseCss = loadHubThemeCss();
+	const localHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+
+	beforeAll(async () => {
+		if (!existsSync(BUILDS_DIR)) return;
+		runtime = await buildSvelteRuntime();
+		const chromium = await loadChromium(ROOT);
+		browser = await chromium.launch({ chromiumSandbox: true });
+	}, 30_000);
+
+	afterAll(async () => {
+		await browser?.close();
+	});
+
+	test('sweeps all accepted pages at 1440/768/390 in populated and empty states with zero unexpected hits', async () => {
+		if (!existsSync(BUILDS_DIR) || !browser) return;
+		const accepted = loadAcceptedBuilds(ROOT, BUILDS_DIR, DEPLOY_MD, ACCEPTED_LISTS);
+		const pageBuilds = [...accepted.values()].filter((b) => !STANDALONE_PARTS.has(b.pageKey));
+		expect(pageBuilds.length).toBeGreaterThanOrEqual(10);
+
+		const unexpected: string[] = [];
+		for (const build of pageBuilds) {
+			const receiptPath = join(build.pageDir, 'run-receipt.json');
+			const wiringPath = join(build.pageDir, 'ui-wiring.json');
+			if (!existsSync(receiptPath) || !existsSync(wiringPath)) continue;
+			const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
+			const modAct = [...(receipt.actions ?? [])]
+				.reverse()
+				.find((a: { stepId?: string; request?: { part?: string } }) => a.stepId === 'run-module-unit-tests' && a.request?.part);
+			if (!modAct) continue;
+			const parsedPart = typeof modAct.request.part === 'string' ? JSON.parse(modAct.request.part) : modAct.request.part;
+			const files: Array<{ path: string; content: string }> = parsedPart.files ?? [];
+			const pageFile =
+				files.find((f) => f.path.includes('/pages/') && f.path.endsWith('.svelte')) ??
+				files.find((f) => /Page\.svelte$/.test(f.path));
+			if (!pageFile) continue;
+
+			const partName = pageFile.path.split('/').pop()!.replace(/\.svelte$/, '');
+			const modules = new Map<string, string>(runtime.files);
+			for (const f of files) {
+				if (!f.path.endsWith('.svelte')) continue;
+				try {
+					modules.set('/' + f.path, compile(f.content, { filename: f.path, modernAst: true, css: 'injected' }).js.code);
+				} catch {}
+			}
+			const planCommit = receipt.reusedComponents?.[0]?.commit;
+			if (planCommit) loadReusedModules(planCommit, modules);
+			loadReusedModules(localHead, modules);
+			const phRel = 'packages/reports/src/built/components/PageHeading.svelte';
+			if (!modules.has('/' + phRel)) {
+				const phBuild = accepted.get('PageHeading');
+				if (phBuild && existsSync(join(phBuild.pageDir, 'run-receipt.json'))) {
+					const phR = JSON.parse(readFileSync(join(phBuild.pageDir, 'run-receipt.json'), 'utf8'));
+					const phAct = [...(phR.actions ?? [])].reverse().find((a: { stepId?: string; request?: { part?: string } }) => a.stepId === 'run-module-unit-tests' && a.request?.part);
+					const phPart = phAct ? (typeof phAct.request.part === 'string' ? JSON.parse(phAct.request.part) : phAct.request.part) : null;
+					const phSrc = (phPart?.files ?? []).find((f: { path: string; content: string }) => f.path === phRel)?.content;
+					if (phSrc) modules.set('/' + phRel, compile(phSrc, { filename: phRel, modernAst: true, css: 'injected' }).js.code);
+				}
+			}
+
+			const wiring = JSON.parse(readFileSync(wiringPath, 'utf8'));
+			const label = `${build.pageKey}(${build.runId})`;
+			const allowed = KNOWN_LEGACY_PATTERNS[label] ?? [];
+			const pageHits: string[] = [];
+
+			for (const stateName of STATES) {
+				const st = (wiring.states ?? []).find((s: { name?: string }) => s.name === stateName);
+				if (!st || st.notApplicable) continue;
+				const fp = st.fixtureProps ?? {};
+				const props = fp[pageFile.path] ?? Object.values(fp)[0] ?? {};
+				for (const vp of VIEWPORTS) {
+					const gutterLeft = vp.width === 768 ? 72 : 0;
+					const padX = vp.width === 390 ? 16 : 24;
+					const reqModules = new Map(modules);
+					reqModules.set('/mount.js', `import { mount } from "svelte"; import App from "/${pageFile.path}";
+const raw = ${JSON.stringify(props)};
+const props = new Proxy(raw, { get(t, k) { return k in t ? t[k] : () => {}; } });
+mount(App, { target: document.querySelector("[data-page-slot]"), props });`);
+					reqModules.set('/', `<!doctype html><html data-theme="light"><head><meta charset="utf-8"><style>${baseCss}
+html,body{margin:0;padding:0;background:var(--hx-color-background,#f2efe3);color:var(--hx-color-text,#0d1a26);font-family:var(--hx-font-family-body,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif)}
+[data-page-slot]{box-sizing:border-box;width:100%;padding:24px ${padX}px 32px ${gutterLeft + padX}px}
+</style><script type="importmap">${runtime.importsJson}</script></head><body><div data-page-slot></div><script type="module" src="/mount.js"></script></body></html>`);
+
+					const ctx = await browser.newContext({ offline: true, viewport: { width: vp.width, height: vp.height } });
+					await ctx.route('**/*', (route) => {
+						const u = new URL(route.request().url());
+						if (u.origin !== ORIGIN) return route.abort();
+						const body = reqModules.get(u.pathname);
+						return body !== undefined
+							? route.fulfill({ contentType: u.pathname === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8', body })
+							: route.abort();
+					});
+					const page = await ctx.newPage();
+					try {
+						await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+						await page.waitForTimeout(80);
+						const snap = await collectRenderedDomSnapshot(page, partName, false);
+						for (const issue of auditRenderedDomIssues(snap, { expectedSections: [], componentKind: 'page', state: stateName })) {
+							const entry = `[${stateName}/${vp.name}] ${issue}`;
+							pageHits.push(entry);
+							if (!allowed.some((re) => re.test(issue))) unexpected.push(`${label} ${entry}`);
+						}
+					} finally {
+						await ctx.close();
+					}
+				}
+			}
+			console.log(`SWEEP ${label}: ${pageHits.length} hit(s)`);
+		}
+		expect(unexpected).toEqual([]);
+	}, 180_000);
+});
