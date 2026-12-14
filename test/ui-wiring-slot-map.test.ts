@@ -319,5 +319,40 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		const widened = slotMapIssues([], design, nonPartPreviewBadStates).join('\n');
 		expect(widened).toContain('/api/reports/example-project/example-page/populated-desktop.png');
 		expect(widened).toContain('/captures/component-card-1-populated-desktop.png');
+
+		const partsMaps = deriveComponentSlotMaps('ProjectParts', design, [
+			{ kind: 'route', component: 'src/pages/ProjectParts.svelte', selector: 'nav.ex-crumb a:nth-of-type(2)', prop: 'project' },
+			{ kind: 'field', component: 'src/pages/ProjectParts.svelte', selector: 'main', prop: 'overview' }
+		]);
+		const partsBadPopulatedStates = [
+			{
+				name: 'populated',
+				fixtureProps: {
+					'src/pages/ProjectParts.svelte': {
+						overview: {
+							projectName: 'Sample Project',
+							changedParts: [
+								{ id: 'page-home', title: 'Home', kind: 'page', category: 'pages' },
+								{ id: 'comp-card', title: 'Card', kind: 'component', category: 'components' }
+							]
+						}
+					}
+				}
+			},
+			{
+				name: 'disabled',
+				fixtureProps: {
+					'src/pages/ProjectParts.svelte': {
+						overview: {
+							projectName: 'Sample Project',
+							changedParts: [
+								{ id: 'page-home', title: 'Home', kind: 'page', category: 'pages', preview: { thumbUrl: '/part-previews/sample-page-thumb.webp' } }
+							]
+						}
+					}
+				}
+			}
+		];
+		expect(slotMapIssues(partsMaps, design, partsBadPopulatedStates).join('\n')).toContain('at least one existing preview image');
 	});
 });

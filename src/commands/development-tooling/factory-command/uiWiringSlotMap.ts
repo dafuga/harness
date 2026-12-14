@@ -258,6 +258,14 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 			});
 		}
 	}
+	if (hasOverview) {
+		slots.push({
+			selector: 'main article.tile .tile-preview, main .tile-preview',
+			kind: 'preview',
+			label: 'Tile preview thumbUrl (sample-page/card/factory; null = No screenshot yet)',
+			source: 'overview.changedParts[0].preview.thumbUrl'
+		});
+	}
 	if (/^ProjectFactories$/i.test(target)) {
 		const prop = listField ?? 'factories';
 		slots.push(
