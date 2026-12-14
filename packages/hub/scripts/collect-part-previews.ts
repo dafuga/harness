@@ -9,6 +9,7 @@ import { collectReceiptPathsUnder, parseVerifiedReceipt } from '../../../src/com
 import { loadAcceptedBuilds, resolveProofDirForReceipt } from './collect-part-previews.builds';
 import { renderComponentClipsFromAcceptedPages } from './collect-part-previews.clips';
 import { renderFactoryCardThumbWebp } from './collect-part-previews.factory-thumb';
+import { writeComponentGalleryClips } from './collect-part-previews.gallery';
 import { cropPageToContent, encodeThumbUnderCap, measureNonBackgroundRatio } from './collect-part-previews.images';
 import type {
 	AcceptedBuildEntry,
@@ -24,7 +25,7 @@ export { buildContactSheet, loadAcceptedBuilds, measureNonBackgroundRatio, resol
 
 const sha256 = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 const DEFAULT_DEPLOY_MD = 'output/v9-trial/DEPLOY.md';
-const DEFAULT_ACCEPTED_LISTS = ['output/ember/opus/accepted/v11.txt', 'output/ember/opus/accepted/v12.txt'];
+const DEFAULT_ACCEPTED_LISTS = ['output/ember/opus/accepted/v11.txt', 'output/ember/opus/accepted/v12.txt', 'output/ember/opus/accepted/v13.txt'];
 const LEGACY_PAGE_FACTORY_RE =
 	/^(?:Agents|Home|Hub[A-Za-z]+|NeedsYou[A-Za-z]+|Plans|ProjectDetail|Reminders|Sync|TaskDetail|Tasks|Vault|VaultRequests)Factory$|^UiDesign$/;
 
@@ -67,16 +68,17 @@ async function collectAcceptedPageEntry(
 
 	for (const part of readdirSync(proofDir).sort()) {
 		if (/Factory$/i.test(part)) continue;
-		const pngPath = join(proofDir, part, 'populated', 'desktop.png');
+		const stateName = part === 'FeedbackWidget' && existsSync(join(proofDir, part, 'open', 'desktop.png')) ? 'open' : 'populated';
+		const pngPath = join(proofDir, part, stateName, 'desktop.png');
 		if (!existsSync(pngPath)) continue;
 		const isPageOrShell =
-			part === 'HubPagesShell' || part.endsWith('Page') || (/^Project[A-Z]/.test(part) && !part.endsWith('Card'));
+			part === 'HubPagesShell' || part === 'FeedbackWidget' || part.endsWith('Page') || (/^Project[A-Z]/.test(part) && !part.endsWith('Card'));
 		if (isPageOrShell || part === 'PageHeading') {
 			const rawPng = readFileSync(pngPath);
 			const cropped = part === 'HubPagesShell' ? rawPng : await cropPageToContent(rawPng, part === 'PageHeading' ? 24 : 32);
 			await writePair(part, cropped, part === 'HubPagesShell' ? 'cover-nw' : 'contain-bg', {
-				scenario: 'populated',
-				state: 'populated',
+				scenario: stateName,
+				state: stateName,
 				viewport: 'desktop',
 				receiptSha256,
 				runId: build.runId,
@@ -155,15 +157,15 @@ export async function collectPartPreviews(options: CollectPartPreviewsOptions = 
 
 	for (const build of accepted.values()) await collectAcceptedPageEntry(build, writePair, componentTargets);
 	const clippedComponents = await renderComponentClipsFromAcceptedPages(root, accepted, componentTargets);
+	const outGalleryDir = join(outAssetsDir, 'gallery');
 	for (const [comp, clip] of [...clippedComponents.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
 		await writePair(comp, clip.pngBytes, 'contain-bg', {
-			scenario: 'populated',
-			state: 'populated',
-			viewport: 'desktop',
-			receiptSha256: clip.receiptSha256,
-			runId: clip.runId,
-			commit: clip.commit
+			scenario: 'populated', state: 'populated', viewport: 'desktop',
+			receiptSha256: clip.receiptSha256, runId: clip.runId, commit: clip.commit
 		});
+		if (clip.galleryClips) {
+			manifest[comp].galleryClips = await writeComponentGalleryClips(comp, clip.galleryClips, outGalleryDir, `${publicPrefix}/gallery`, clip.visibleText);
+		}
 	}
 	if (options.includeFactories !== false) await collectFactoryPlanSheets(root, manifest, writePair);
 
