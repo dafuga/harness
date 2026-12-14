@@ -33,32 +33,6 @@ extension VaultModel {
             try await send(decision, for: request, at: connection, context: context)
         }
     }
-
-    func pollPrivateOffer(_ connection: BrokerConnection) async -> Bool {
-        guard isCurrent(connection), connection.configuration.role == .approver, !workInProgress,
-              ContinuousClock.now >= connection.privateProbeAfter else { return false }
-        let generation = connection.pollGeneration
-        let revision = connection.queueRevision
-        do {
-            let offer = try await client(for: connection).privateBrowserOffer(sign: signer(for: connection))
-            guard acceptsPrivatePoll(connection, generation: generation, revision: revision) else { return false }
-            connection.privateOffer = offer
-            guard let offer else { return false }
-            return connection.remember("private-browser:\(offer.requestId)", until: offer.expiresAt,
-                                       now: Int64(Date().timeIntervalSince1970 * 1_000))
-        } catch {
-            guard acceptsPrivatePoll(connection, generation: generation, revision: revision) else { return false }
-            connection.privateOffer = nil
-            connection.privateProbeAfter = .now.advanced(by: .seconds(30))
-            return false
-        }
-    }
-
-    private func acceptsPrivatePoll(_ connection: BrokerConnection, generation: Int, revision: Int) -> Bool {
-        !Task.isCancelled && !workInProgress && isCurrent(connection)
-            && connection.pollGeneration == generation && connection.queueRevision == revision
-    }
-
 }
 
 @available(iOS 17.0, *)

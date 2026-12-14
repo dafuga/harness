@@ -88,7 +88,10 @@ struct DeviceKeys {
         try keychain.write(key.dataRepresentation, to: account)
         return key
     }
+}
 
+@available(iOS 17.0, *)
+extension DeviceKeys {
     /// Set only after the broker accepted the decision key; a stored key alone proves nothing.
     func isDecisionKeyConfirmed(for connection: BrokerConnection) throws -> Bool {
         try keychain.read(connection.keyAccount("decision-key-confirmed")) != nil

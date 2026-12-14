@@ -91,7 +91,11 @@ export class PrivateBrowserPhoneService {
 	/** Grants the pending viewer only after a fresh decision-key signature from the assigned approver. */
 	grantViewer(proof: VaultProof): boolean {
 		const { approve } = viewerGranter(this.config, proof.deviceId);
-		this.config.devices.authenticateDecisionRoute(privateBrowserPhonePaths.viewerGrant, proof, 'required');
+		this.config.devices.authenticateDecisionRoute(
+			privateBrowserPhonePaths.viewerGrant,
+			proof,
+			'required'
+		);
 		const { code } = this.wire.json(viewerGrantRequest, payloadOf(proof), 'viewer grant');
 		return approve(code);
 	}

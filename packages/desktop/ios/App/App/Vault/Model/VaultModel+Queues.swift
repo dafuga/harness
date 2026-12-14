@@ -176,6 +176,25 @@ extension VaultModel {
         return false
     }
 
+    func pollPrivateOffer(_ connection: BrokerConnection) async -> Bool {
+        guard isCurrent(connection), connection.configuration.role == .approver, !workInProgress,
+              ContinuousClock.now >= connection.privateProbeAfter else { return false }
+        let scope = PollScope(connection)
+        do {
+            let offer = try await client(for: connection).privateBrowserOffer(sign: signer(for: connection))
+            guard canApply(scope) else { return false }
+            connection.privateOffer = offer
+            guard let offer else { return false }
+            return connection.remember("private-browser:\(offer.requestId)", until: offer.expiresAt,
+                                       now: Int64(Date().timeIntervalSince1970 * 1_000))
+        } catch {
+            guard canApply(scope) else { return false }
+            connection.privateOffer = nil
+            connection.privateProbeAfter = .now.advanced(by: .seconds(30))
+            return false
+        }
+    }
+
     private func canApply(_ scope: PollScope) -> Bool {
         !Task.isCancelled && !workInProgress && isCurrent(scope.connection)
             && scope.connection.pollGeneration == scope.generation && scope.connection.queueRevision == scope.revision
