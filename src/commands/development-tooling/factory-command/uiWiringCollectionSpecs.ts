@@ -90,7 +90,7 @@ export const collectionSpecs: CollectionSpec[] = [
 		mode: 'replace',
 		prop: 'scheduled',
 		label: 'Scheduled',
-		selector: 'ul.ny-grid',
+		selector: 'section.cal-board',
 		port: 'runs',
 		factory: 'ReadScheduled',
 		step: 'read-scheduled',
@@ -118,6 +118,19 @@ export const collectionSpecs: CollectionSpec[] = [
 				factory: 'ui-local',
 				step: 'filter-scheduled'
 			}
+		],
+		localControls: [
+			{ prop: 'viewWeek', label: 'Week', selector: 'button#pg-view-week', port: 'onViewWeek', step: 'calendar-view' },
+			{ prop: 'viewMonth', label: 'Month', selector: 'button#pg-view-month', port: 'onViewMonth', step: 'calendar-view' },
+			{ prop: 'prevRange', label: 'Previous', selector: 'button#pg-prev', port: 'onPrevRange', step: 'calendar-nav' },
+			{ prop: 'today', label: 'Today', selector: 'button#pg-today', port: 'onToday', step: 'calendar-nav' },
+			{ prop: 'nextRange', label: 'Next', selector: 'button#pg-next', port: 'onNextRange', step: 'calendar-nav' },
+			{ prop: 'selectRun', label: 'Select run', selector: 'button.cal-event', port: 'onSelectRun', step: 'calendar-select' },
+			{ prop: 'openEarlierRuns', label: 'Earlier runs', selector: 'button#pg-earlier-runs', port: 'onOpenEarlierRuns', step: 'calendar-earlier' },
+			{ prop: 'closeDetail', label: 'Close', selector: 'button#pg-close-detail', port: 'onCloseDetail', step: 'calendar-detail' },
+			{ prop: 'onRetry', label: 'Try again', selector: 'button#pg-retry', port: 'onRetry', step: 'calendar-retry' },
+			{ kind: 'field', prop: 'loading', label: 'Loading', selector: '[data-part="HubScheduledPage"] [data-status="loading"]', port: 'loading', step: 'calendar-status' },
+			{ kind: 'field', prop: 'loadError', label: 'Load error', selector: '[data-part="HubScheduledPage"] [data-status="error"]', port: 'loadError', step: 'calendar-status' }
 		],
 		rowAction: {
 			prop: 'openChat',

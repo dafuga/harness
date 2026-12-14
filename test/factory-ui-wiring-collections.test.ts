@@ -209,7 +209,7 @@ test('Hub collections use dedicated reads and local UI controls without sample f
 		['ProjectDetail', 'ReadProject', 'projects/:projectId']
 	]) {
 		const rows = correctCollectionBindings('Hub' + target + 'Page', []);
-		expect(rows.filter((r) => r.kind === 'field')).toMatchObject([
+		expect(rows.filter((r) => r.kind === 'field' && r.factory !== 'ui-local')).toMatchObject([
 			{ factory, apiRequest: 'GET /api/' + endpoint }
 		]);
 		expect(rows.some((r) => r.factory.endsWith('Factory') || r.step.includes('count4'))).toBe(
@@ -225,8 +225,11 @@ test('Agents opens agent chat and Scheduled filters are inputs to its own read',
 		factory:'OpenAgentChat',step:'open-agent-chat',apiRequest:'POST /api/hub-home/chat',port:'agentId'
 	});
 	const rows = correctCollectionBindings('HubScheduledPage', []);
-	for (const prop of ['all','tracker','claude']) {
+	for (const prop of ['all','tracker','claude','viewWeek','viewMonth','prevRange','today','nextRange','selectRun']) {
 		expect(rows.find(r=>r.prop===prop)).toMatchObject({kind:'action',factory:'ui-local',apiRequest:'local only'});
+	}
+	for (const prop of ['loading','loadError']) {
+		expect(rows.find(r=>r.prop===prop)).toMatchObject({kind:'field',factory:'ui-local',apiRequest:'local only'});
 	}
 });
 

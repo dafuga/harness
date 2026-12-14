@@ -1,4 +1,6 @@
 // @harness-uid u_kw7hf3onif
+import type { UiFilterRule } from './uiWiringFilterRules.types';
+
 export type BindingLike = {
 	kind: 'action' | 'field' | 'route';
 	selector: string;
@@ -37,6 +39,8 @@ export type NormalizablePlan = {
 		missingFactories: string[];
 	}>;
 	design?: Array<{ viewport: string; html: string; css: string }>;
+	filterRules?: UiFilterRule[];
+	initialFilter?: string;
 	states: StateLike[];
 	issues: string[];
 };

@@ -110,6 +110,7 @@ export const wiring = z.strictObject({
 	design: z.array(designViewportSchema).max(6).optional(),
 	slotMaps: z.array(componentSlotMapSchema).max(40).optional(),
 	filterRules: z.array(filterRuleSchema).max(40).optional(),
+	initialFilter: identifier.optional(),
 	states: z.array(stateSchema).max(80),
 	issues: z.array(z.string()).max(2000)
 });

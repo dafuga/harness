@@ -96,6 +96,18 @@ function specRows(spec: CollectionSpec, component: string): CollectionBindingRow
 			port: filter.port,
 			apiRequest: filter.factory === spec.factory ? spec.apiRequest : local
 		});
+	for (const ctrl of spec.localControls ?? [])
+		rows.push({
+			kind: ctrl.kind ?? 'action',
+			selector: ctrl.selector,
+			label: ctrl.label,
+			component,
+			prop: ctrl.prop,
+			factory: 'ui-local',
+			step: ctrl.step,
+			port: ctrl.port,
+			apiRequest: local
+		});
 	if (spec.rowAction)
 		rows.push({
 			kind: 'action',

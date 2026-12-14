@@ -69,9 +69,14 @@ const specs: CompositionSpec[] = [
 		required: [
 			pageHeading,
 			req(
+				'ScheduledCalendar',
+				BUILT_COMPONENTS_ROOT + 'ScheduledCalendar.svelte',
+				'calendar component (Mon-Sun week view default, month view, phone day agenda, source colour + label, click run to select)'
+			),
+			req(
 				'ScheduledCard',
 				BUILT_COMPONENTS_ROOT + 'ScheduledCard.svelte',
-				'each scheduled run card (one ScheduledRunSummary + openChat action)'
+				'scheduled run detail card shown when a calendar run is clicked (one ScheduledRunSummary + recurrence text + openChat action)'
 			)
 		]
 	},

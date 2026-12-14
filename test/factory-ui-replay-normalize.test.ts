@@ -402,4 +402,56 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		expect(normTab.design?.[0]?.css).toContain('main nav.ex-tabs a');
 		expect(normTab.design?.[0]?.css).toContain('main button#pg-submit-answer { min-height: 44px; }');
 	});
+
+	test('Scheduled calendar derives status strictly from dueAt vs now (no past wording after now, no Upcoming before now)', async () => {
+		const {
+			SCHEDULED_FIXED_CLOCK,
+			SCHEDULED_WEEK_SAMPLE,
+			scheduledRunStatus
+		} = await import('../src/commands/development-tooling/factory-command/uiWiringScheduledStates');
+		const nowMs = Date.parse(SCHEDULED_FIXED_CLOCK);
+		const pastWordings = new Set(['Has not started', 'Running', 'Queued', 'No result recorded']);
+		const statuses = SCHEDULED_WEEK_SAMPLE.map((run) => {
+			const label = scheduledRunStatus(run, SCHEDULED_FIXED_CLOCK);
+			const dueMs = Date.parse(run.dueAt);
+			if (dueMs >= nowMs) {
+				expect(label).toBe('Upcoming');
+				expect(pastWordings.has(label)).toBe(false);
+			} else {
+				expect(label).not.toBe('Upcoming');
+				expect(pastWordings.has(label)).toBe(true);
+			}
+			return label;
+		});
+		expect(statuses).toContain('Has not started');
+		expect(statuses).toContain('Running');
+		expect(statuses).toContain('No result recorded');
+		expect(statuses).toContain('Upcoming');
+		// Future run with dueState='due' or 'blocked' is still Upcoming, never past wording
+		expect(scheduledRunStatus({ dueAt: '2026-12-14T12:30:00.000Z', dueState: 'due', source: 'tracker' }, SCHEDULED_FIXED_CLOCK)).toBe('Upcoming');
+		expect(scheduledRunStatus({ dueAt: '2026-12-14T12:30:00.000Z', dueState: 'running', source: 'tracker' }, SCHEDULED_FIXED_CLOCK)).toBe('Upcoming');
+		// Past queued tracker run -> Queued; past blocked -> Has not started; past claude -> No result recorded
+		expect(scheduledRunStatus({ dueAt: '2026-12-14T09:00:00.000Z', dueState: 'queued', source: 'tracker' }, SCHEDULED_FIXED_CLOCK)).toBe('Queued');
+		expect(scheduledRunStatus({ dueAt: '2026-12-14T09:00:00.000Z', dueState: 'blocked', source: 'tracker' }, SCHEDULED_FIXED_CLOCK)).toBe('Has not started');
+		expect(scheduledRunStatus({ dueAt: '2026-12-14T09:00:00.000Z', dueState: 'scheduled', source: 'claude' }, SCHEDULED_FIXED_CLOCK)).toBe('No result recorded');
+
+		// Europe/Lisbon timezone boundaries: winter (UTC+0), summer (UTC+1), midnight rollover, spring/autumn DST transitions
+		const { formatLisbonDayAndTime, lisbonDayBounds } = await import('../src/commands/development-tooling/factory-command/uiWiringScheduledStates');
+		expect(formatLisbonDayAndTime('2026-12-14T08:00:00.000Z')).toEqual({ dateYmd: '2026-12-14', hhmm: '08:00' }); // winter = UTC
+		expect(formatLisbonDayAndTime('2026-07-15T08:00:00.000Z')).toEqual({ dateYmd: '2026-07-15', hhmm: '09:00' }); // summer = UTC+1
+		expect(formatLisbonDayAndTime('2026-07-15T23:30:00.000Z')).toEqual({ dateYmd: '2026-07-16', hhmm: '00:30' }); // midnight rollover to next Lisbon day
+		const springDst = lisbonDayBounds('2026-03-29'); // spring forward: 23h day
+		expect((springDst.to - springDst.from) / 3_600_000).toBe(23);
+		const autumnDst = lisbonDayBounds('2026-10-25'); // autumn fall back: 25h day
+		expect((autumnDst.to - autumnDst.from) / 3_600_000).toBe(25);
+
+		// Narrow calendar scroll-box exemption: single data-calendar-scroll="week-body" on ScheduledCalendar allowed, other list scroll-boxes stay rejected
+		const { checkPageRootStaticCss } = await import('../src/commands/development-tooling/factory-command/uiWiringSourceCss');
+		const okIssues: string[] = [];
+		checkPageRootStaticCss('main { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; } .cal-time-scroll { max-height: 520px; overflow-y: auto; }', '<main><PageHeading /><section data-part="ScheduledCalendar"><div class="cal-time-scroll" data-calendar-scroll="week-body"></div></section></main>', okIssues);
+		expect(okIssues).toEqual([]);
+		const badIssues: string[] = [];
+		checkPageRootStaticCss('main { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; } .ny-grid { max-height: 520px; overflow-y: auto; }', '<main><PageHeading /></main>', badIssues);
+		expect(badIssues.some((i) => i.includes('inner scroll box'))).toBe(true);
+	});
 });

@@ -10,6 +10,11 @@ import {
 	hubPagesShellStates,
 	isHubPagesShellTarget
 } from './uiWiringShellStates';
+import {
+	hubScheduledCalendarFilterRules,
+	hubScheduledCalendarStates,
+	isHubScheduledTarget
+} from './uiWiringScheduledStates';
 import { normalizePlanBindings } from './uiWiringReplayBindings';
 import { normalizePlanDesign } from './uiWiringReplayDesign';
 import type { NormalizablePlan, StateLike } from './uiWiringReplayNormalize.types';
@@ -43,6 +48,10 @@ function normalizePlanStates(
 	}
 	if (isHubPagesShellTarget(plan.target)) {
 		const canonical = hubPagesShellStates();
+		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
+	}
+	if (isHubScheduledTarget(plan.target)) {
+		const canonical = hubScheduledCalendarStates();
 		return { states: canonical, changed: JSON.stringify(plan.states) !== JSON.stringify(canonical) };
 	}
 	const isExplorerPartDetail = /^Project(?:Page|Component|Factory)Detail$/i.test(plan.target);
@@ -89,6 +98,21 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	const cleaned = ensureExplorerPlanClean({ ...designRes.plan, bindings: bindRes.bindings, states: stateRes.states });
 	const withParams = ensureRouteParamBindings(cleaned.plan);
 	const finalPlan = withParams.plan as T;
+	let filterChanged = false;
+	if (isHubScheduledTarget(finalPlan.target)) {
+		for (const b of finalPlan.bindings) {
+			if (b.prop === 'selectRun' && b.selector === 'button#pg-select-run') b.selector = 'button.cal-event';
+		}
+		const rules = hubScheduledCalendarFilterRules();
+		if (JSON.stringify(finalPlan.filterRules) !== JSON.stringify(rules)) {
+			finalPlan.filterRules = rules;
+			filterChanged = true;
+		}
+		if (finalPlan.initialFilter !== 'all') {
+			finalPlan.initialFilter = 'all';
+			filterChanged = true;
+		}
+	}
 
 	if (Array.isArray(finalPlan.components)) {
 		finalPlan.components = finalPlan.components.map((comp) => {
@@ -100,7 +124,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			};
 		});
 	}
-	const changed = bindRes.changed || designRes.changed || stateRes.changed || cleaned.changed || withParams.changed;
+	const changed = bindRes.changed || designRes.changed || stateRes.changed || cleaned.changed || withParams.changed || filterChanged;
 	return { plan: finalPlan, changed };
 }
 

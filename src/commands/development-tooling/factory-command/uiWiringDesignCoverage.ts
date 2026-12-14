@@ -239,7 +239,10 @@ export function designCoverageIssues(
 				`Detail page ${target} PageHeading.title must bind to the record's read operation (e.g. project.name / part.name), not ui-local`
 			);
 		}
-		if (!selectorMatchesHtml(b.selector, vp.html, b.kind === 'field')) {
+		const isScheduledStateOnly =
+			/^(?:Hub)?Scheduled(?:Page)?$/i.test(target.trim()) &&
+			/^button#pg-(?:open-chat|close-detail|retry)$/.test(b.selector.trim());
+		if (!isScheduledStateOnly && !selectorMatchesHtml(b.selector, vp.html, b.kind === 'field')) {
 			pushUnique(
 				`Phantom binding ${b.kind} "${b.selector}" (${b.label}) matches no visible element in the design HTML; remove it`
 			);

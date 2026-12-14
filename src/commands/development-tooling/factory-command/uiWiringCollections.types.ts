@@ -48,6 +48,16 @@ export interface CollectionRouteSpec {
 	component: string;
 }
 
+/** A local UI control or status field (view switch, calendar nav, loading/error) bound to ui-local. */
+export interface CollectionLocalControlSpec {
+	kind?: 'action' | 'field';
+	prop: string;
+	label: string;
+	selector: string;
+	port: string;
+	step: string;
+}
+
 /**
  * One list page's collection contract. `replace` drops every non-route sample
  * row for the component; `merge` drops only `drop` matches (detail pages that
@@ -68,6 +78,7 @@ export interface CollectionSpec {
 	key: string;
 	count?: CollectionCountSpec;
 	filters?: CollectionFilterSpec[];
+	localControls?: CollectionLocalControlSpec[];
 	rowAction?: CollectionActionSpec;
 	rowRoute?: CollectionRouteSpec;
 	drop?: RegExp[];
