@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte",
       "componentName": "HubNeedsYouAnswerPage",
-      "content": "HubNeedsYouAnswerPage\nask -> ReadOpenAsks.read-open-asks\nneedsYou -> route /needs-you\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval",
+      "content": "HubNeedsYouAnswerPage\nask -> ReadOpenAsks.read-open-asks\nsampleMode -> ui-local.sampleMode\nneedsYou -> route /needs-you\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval, sampleSent",
       "id": "HubNeedsYouAnswerPage",
       "sharedDependencies": [
         "AskAnswerForm",
@@ -175,6 +175,20 @@
         "module": "output/built-factories/SubmitAnswer/steps/submit-answer/submit-answer.ts",
         "moduleSha256": "c278354e74e2946ddd29603176146699e3fcb6c276e7e54459fd73a93156ba73",
         "definitionSha256": "5d5eea9f99178c3593a662e0ec88af895ba55e4a0901d2aa2211fd8abeaac27c"
+      },
+      {
+        "kind": "field",
+        "selector": "main",
+        "label": "Sample mode flag",
+        "component": "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte",
+        "prop": "sampleMode",
+        "factory": "ui-local",
+        "step": "sampleMode",
+        "port": "sampleMode",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/sampleMode/sampleMode.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -184,7 +198,8 @@
           "submitAnswer -> SubmitAnswer.submit-answer"
         ],
         "fields": [
-          "ask -> ReadOpenAsks.read-open-asks"
+          "ask -> ReadOpenAsks.read-open-asks",
+          "sampleMode -> ui-local.sampleMode"
         ],
         "missingFactories": []
       },
@@ -1944,6 +1959,7 @@
         "shows": "PageHeading title Question not found, one sentence stating nothing is available, back link to /needs-you, no form",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": null
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
@@ -1970,6 +1986,7 @@
         "shows": "Title, question, options as radio buttons with Recommended badge, submit disabled, nothing shown for confirm before submit",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2019,6 +2036,7 @@
         "shows": "First option aria-checked true, submit enabled, no confirm warning yet and zero submit calls",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2080,6 +2098,7 @@
         "shows": "Mapped warning This starts a deploy. Send this answer? with Confirm and Cancel buttons, zero submit calls so far",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2141,6 +2160,7 @@
         "shows": "Submit button text Sending and disabled, options disabled",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2215,6 +2235,7 @@
         "shows": "Answer sent text and link back to /needs-you, submit disabled",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2289,6 +2310,7 @@
         "shows": "Error text, selection kept, active Try again button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2363,6 +2385,7 @@
         "shows": "Answer sent text and link back to /needs-you, no confirm warning shown",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
             "ask": {
               "id": "ask-2",
               "itemId": "item-2",
@@ -2429,59 +2452,19 @@
       },
       {
         "name": "disabled",
-        "when": "ask loaded, selected null or phase sending or sent",
-        "shows": "Submit button disabled, options disabled only while sending or sent",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
-            "ask": {
-              "id": "ask-1",
-              "itemId": "item-1",
-              "agentId": "agent-1",
-              "title": "Approve the release plan",
-              "question": "Should we approve the release plan for the next build?",
-              "options": [
-                {
-                  "label": "Approve plan",
-                  "effect": "Approves the plan and continues the build",
-                  "recommended": true
-                },
-                {
-                  "label": "Ask for changes",
-                  "effect": "Sends the plan back for revision"
-                }
-              ],
-              "confirm": "deploy",
-              "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:11:00.000Z",
-              "syncedAt": "2026-12-13T09:12:00.000Z"
-            }
-          },
-          "packages/reports/src/built/components/AskAnswerForm.svelte": {
-            "question": "Should we approve the release plan for the next build?",
-            "options": [
-              {
-                "label": "Approve plan",
-                "effect": "Approves the plan and continues the build",
-                "recommended": true
-              },
-              {
-                "label": "Ask for changes",
-                "effect": "Sends the plan back for revision"
-              }
-            ],
-            "confirm": "deploy"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Approve the release plan"
-          }
-        }
+        "notApplicable": "Covered by populated (Submit answer disabled before selection) and sending (controls disabled while sending)"
       },
       {
         "name": "pending approval",
-        "when": "ask with confirm deploy, option selected and submit clicked, phase confirming awaiting user approval",
-        "shows": "Mapped warning This starts a deploy. Send this answer? with Confirm and Cancel buttons, awaiting approval before any submit call",
+        "notApplicable": "Covered by confirming (confirm warning shown before sending)"
+      },
+      {
+        "name": "sampleSent",
+        "when": "sampleMode is true, user selects an option, clicks Submit answer and confirms",
+        "shows": "Visible notice \"Sample mode: nothing was sent.\" plus link back to /needs-you, 0 submitAnswer calls, never \"Answer sent\"",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": true,
             "ask": {
               "id": "ask-1",
               "itemId": "item-1",
@@ -2501,8 +2484,8 @@
               ],
               "confirm": "deploy",
               "createdAt": "2026-12-13T09:00:00.000Z",
-              "updatedAt": "2026-12-13T09:12:00.000Z",
-              "syncedAt": "2026-12-13T09:13:00.000Z"
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:06:00.000Z"
             }
           },
           "packages/reports/src/built/components/AskAnswerForm.svelte": {
@@ -2523,6 +2506,25 @@
           "packages/reports/src/built/components/PageHeading.svelte": {
             "title": "Approve the release plan"
           }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "[role=\"radio\"]",
+              "nth": 0
+            },
+            {
+              "selector": "button#pg-submit-answer"
+            },
+            {
+              "selector": "button[data-action=\"confirmSubmit\"]"
+            }
+          ],
+          "action": {
+            "prop": "submitAnswer",
+            "outcome": "resolves"
+          },
+          "expectedActionCalls": 0
         }
       }
     ],
