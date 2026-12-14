@@ -179,6 +179,37 @@ function mountData(
 	return { props: sanitizeSamplePersonNames(props), snippets };
 }
 
+function boundOperationActionProps(
+	request: Record<string, unknown>,
+	target: string,
+	fields: ReturnType<typeof uiProps>
+): string[] {
+	const prepared = request['prepared-targets'];
+	if (!Array.isArray(prepared)) return [];
+	const row = prepared.find(
+		(entry) =>
+			entry &&
+			typeof entry === 'object' &&
+			(entry as Record<string, unknown>).path === target &&
+			typeof (entry as Record<string, unknown>).content === 'string'
+	) as { content: string } | undefined;
+	if (!row) return [];
+	const fieldNames = new Set(fields.map((f) => f.name));
+	const actions: string[] = [];
+	for (const line of row.content.split('\n')) {
+		const m = /^\s*([A-Za-z_]\w*)\s*->\s*([A-Za-z_][\w-]*)\.([A-Za-z_][\w-]*)\s*$/.exec(line);
+		if (!m) continue;
+		const [, prop, factory] = m;
+		if (factory === 'ui-local' || factory === 'route') continue;
+		if (!fieldNames.has(prop)) continue;
+		const field = fields.find((f) => f.name === prop);
+		if (field && (field.type.includes('=>') || field.type === 'unknown')) {
+			actions.push(prop);
+		}
+	}
+	return [...new Set(actions)];
+}
+
 /** Resolve the separately shipped fixture verifier only for a bound fixture. Never fall back on refusal. */
 export async function uiPartMount(
 	request: Record<string, unknown>,
@@ -198,11 +229,18 @@ export async function uiPartMount(
 	}
 	const selected: unknown = uiVisualFixtureProps(request);
 	const { props, snippets } = mountData(target, source, selected, resolvedFields);
+	const fields = resolveMountFields(target, source, resolvedFields);
+	const actionSpies = boundOperationActionProps(request, target, fields).filter(
+		(name) => !Object.hasOwn(props, name)
+	);
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){
  const text=props[name];
  props[name]=createRawSnippet(()=>({render:()=>"<span>"+text+"</span>"}));
+ }
+ for(const name of JSON.parse(${literal(actionSpies)})){
+ props[name]=()=>{window.__harnessActionCalls=(window.__harnessActionCalls||0)+1;};
  }
  mount(App,{target:${mountTarget},props});`;
 	const state = typeof request.state === 'string' ? request.state.trim() : '';

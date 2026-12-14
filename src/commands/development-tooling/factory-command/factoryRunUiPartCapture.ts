@@ -12,6 +12,10 @@ import {
 	collectRenderedDomSnapshot,
 	verifySharedComponentParents
 } from './factoryRunUiEyeChecks';
+import {
+	formatDeadControlIssues,
+	verifyInteractiveControls
+} from './factoryRunUiControlCheck';
 import { viewportNameForWidth, type ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import { uiStage } from './factoryRunUiStage';
 import { uiScreenshotTargetKind, uiScreenshotViewportForSize } from './factoryRunUiScreenshotProof';
@@ -215,6 +219,13 @@ async function observe(
 					(isHeading || (Boolean(mount?.target) && !mount!.target.includes('/pages/') && !isVaultClearance(part, mount!.target)));
 				if (isSharedComp) {
 					eyeIssues.push(...(await verifySharedComponentParents(page, part)));
+				}
+				if (isPage && width === 1440 && (state === 'populated' || state === 'default')) {
+					const controlResult = await verifyInteractiveControls(page, {
+						part,
+						reloadUrl: origin + '/'
+					});
+					eyeIssues.push(...formatDeadControlIssues(controlResult));
 				}
 				requireProof(
 					!eyeIssues.length,
