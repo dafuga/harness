@@ -264,6 +264,23 @@ async function checkClientNavAndHistory(page: Page, baseUrl: string): Promise<Ac
 	if (await moreBtn.isVisible()) {
 		await moreBtn.click();
 		await page.waitForTimeout(150);
+		const visibleMenus = await page
+			.locator('nav.more-menu, [aria-label="More pages"], [data-v7-more-menu], [data-v7-account-menu]')
+			.evaluateAll((els) =>
+				els.filter((el) => {
+					const r = el.getBoundingClientRect();
+					return el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && r.width > 0 && r.height > 0;
+				}).length
+			);
+		if (visibleMenus > 1) {
+			failures.push({
+				check: 'only-one-menu-open',
+				route: new URL(page.url()).pathname,
+				viewport: 'phone(390x844)',
+				owner: 'hub-neon-builder',
+				detail: `Clicking More opened ${visibleMenus} menus simultaneously (expected at most 1)`
+			});
+		}
 		const moreLinks = await page.locator('nav.more-menu a[href], [aria-label="More pages"] a[href]').count();
 		if (moreLinks < 5) {
 			failures.push({
