@@ -24,6 +24,7 @@ import {
 } from './uiWiringShellRules';
 import { checkHollowUiSource } from './uiWiringHollowChecks';
 import { plannedDynamicRouteLinks } from './uiWiringDynamicRoute';
+import { checkExplorerSource } from './uiWiringExplorerChecks';
 
 const wave = z.strictObject({
 	files: z
@@ -948,6 +949,12 @@ function sourceBindings(
 	const dynamicRoutes = context.path.endsWith('/HubTasksPage.svelte')
 		? new Map<object, string>()
 		: plannedDynamicRouteLinks(doc.fragment, plannedRouteHrefs, props, safeCalls, usedRouteProps);
+	checkExplorerSource({
+		target: context.plan.target,
+		fragment: doc.fragment,
+		dynamicRoutes,
+		issues
+	});
 	const forwarded = new Set<string>();
 	let slotRenders = 0;
 	let rawH1Count = 0;

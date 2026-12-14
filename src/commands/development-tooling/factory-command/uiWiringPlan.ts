@@ -17,6 +17,7 @@ import { hubCataloguePresent, typedCatalogue } from './uiWiringTypedBind';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
 import { designViewportSchema } from './uiWiringDesign';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
+import { explorerPlanIssues } from './uiWiringExplorerChecks';
 
 export const uiStates = ['loading', 'empty', 'error', 'populated', 'disabled', 'offline', 'pending approval'];
 export const HUB_FEEDBACK_DEFAULT_NOTE = 'Screenshot feedback';
@@ -346,7 +347,7 @@ export function planUi(root: string, target: string, inventory: unknown, input: 
 		states: withStaticRouteFixtures(rebindHubComponentStates(root, target, data.states), bindings), issues
 	};
 	const { plan: withRouteParams } = ensureRouteParamBindings(rawPlan);
-	withRouteParams.issues.push(...missingRouteParamIssues(withRouteParams));
+	withRouteParams.issues.push(...missingRouteParamIssues(withRouteParams), ...explorerPlanIssues(withRouteParams));
 	return wiring.parse(withRouteParams);
 }
 
