@@ -25,7 +25,9 @@ const ACCEPTED_DIR = process.env.HARNESS_ACCEPTED_LISTS_DIR
 		: join(ROOT, 'output/ember/opus/accepted');
 const DEPLOY_MD = process.env.HARNESS_ACCEPTED_DEPLOY_MD
 	? resolve(process.env.HARNESS_ACCEPTED_DEPLOY_MD)
-	: join(ROOT, 'output/v9-trial/DEPLOY.md');
+	: process.env.HARNESS_ACCEPTED_BUILDS_DIR
+		? join(dirname(dirname(dirname(BUILDS_DIR))), 'v9-trial/DEPLOY.md')
+		: join(ROOT, 'output/v9-trial/DEPLOY.md');
 const ACCEPTED_LISTS = [join(ACCEPTED_DIR, 'v13.txt')];
 const LEGACY_SHARED_LISTS = [join(ACCEPTED_DIR, 'v11.txt'), join(ACCEPTED_DIR, 'v12.txt')];
 const REQUIRE_SWEEP = process.env.HARNESS_REQUIRE_ACCEPTED_SWEEP === '1';
