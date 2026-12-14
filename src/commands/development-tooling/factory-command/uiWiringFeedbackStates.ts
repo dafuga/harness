@@ -139,13 +139,20 @@ export function feedbackWidgetStates() {
 		},
 		{
 			name: 'failed',
-			when: 'Starting from closed: trigger -> capturePage resolves -> type note -> click Send -> POST /api/feedback rejects',
+			when: 'Starting from closed: trigger -> capturePage resolves -> drag crop -> type note -> click Send -> POST /api/feedback rejects',
 			shows: 'Single error alert notice; drafted note and crop selection are retained so the user can retry without losing work',
 			fixtureProps: props(false),
 			reach: {
-				clicks: [trigger, noteInput('Retain this note and crop on failure.'), sendBtn],
+				clicks: [trigger, dragCrop, noteInput('Retain this note and crop on failure.'), sendBtn],
 				actions: [
 					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
+					{
+						prop: 'cropScreenshot',
+						outcome: 'resolves',
+						resolveValue: SAMPLE_PREVIEW,
+						expectedCalls: 1,
+						expectedPayloadKeys: ['x', 'y', 'width', 'height']
+					},
 					{
 						prop: 'submitFeedback',
 						outcome: 'rejects',
