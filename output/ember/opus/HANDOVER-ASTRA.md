@@ -1,6 +1,6 @@
 # Hub web build: handover to the Astra coordinator
 
-Written 14 Dec 2026, 15:57 Lisbon, by the Opus coordinator (tmux `hub-opus-coord`, primary Mac). Daniel decided the change; Chief of Staff (CoS) relayed it. I stay available for questions and steer only the first page's package until CoS says stop.
+Written 14 Dec 2026, 15:54 Lisbon, by the Opus coordinator (tmux `hub-opus-coord`, primary Mac). Daniel decided the change; Chief of Staff (CoS) relayed it. I stay available for questions and steer only the first page's package until CoS says stop.
 
 Goal: the whole Harness web app, built only from parts, components and factories through the harness pipeline, showing Daniel's real data, shipped as previews. Daniel's order: (1) real data, (2) Tasks board with answers on the cards, (3) Scheduled calendar, (4) chat with any agent plus cards, (5) new page frame, (6) private browser pages, (7) remove old code as each piece is replaced.
 
@@ -76,7 +76,7 @@ Accepted lists: `output/ember/opus/accepted/v11.txt`, `v12.txt`, `v13.txt` (name
 
 Still to build, in my order:
 1. `ReadOpenAsksLinked` (item rkg592), the first linked factory. Needs a fresh plan. Check that the fix for `crc98g` (a `tracker:read` sample with no scripted reply) is in the MB2 checkout; it has not had a real run. If that run fails, CoS wants to hear it before a third try the same way. Commands in hub-neon-backend's window (15:27). Then, under 8egm8j: SubmitAnswerLinked, ReadTasksBoardLinked, ReadTaskDetailLinked, ReadAgentsLinked, ReadPlansLinked, ReadRemindersLinked. The first page moves to factories once the same tests pass.
-2. Scheduled calendar: plan with the shared parts approved by me, planSha256 `2788b7986334…`, committed in `0ae7ca23a3d`. The approval is NOT recorded yet: at 15:55 the approve command could not handle a page plan, and hub-neon-code was changing `factoryPlanApproval.ts` (uncommitted, untested). That file is a gate: review the change and check that the build verifies the same hash before using it. Pin and MB2 command follow from hub-neon-code; see `scheduled-build-order.md`. Build fresh; the old run 103505 no longer fits.
+2. Scheduled calendar: plan with the shared parts approved by me, planSha256 `2788b7986334…`, committed in `0ae7ca23a3d`. The approval is NOT recorded yet: at 15:54 the approve command could not handle a page plan, and hub-neon-code was changing `factoryPlanApproval.ts` (uncommitted, untested). That file is a gate: review the change and check that the build verifies the same hash before using it. Pin and MB2 command follow from hub-neon-code; see `scheduled-build-order.md`. Build fresh; the old run 103505 no longer fits.
 3. Tasks board page (pin ready). Uses the one status and colour list, `workStatusCatalog.ts` (`ad77fd1af9e`, tests green).
 4. HubPagesShell (item 8wbya5): also fixes the 320 px overlap and can give Needs you a menu entry, which is missing today.
 5. Chat, in the order of `chat-build-order.md`. UndoBar, QuotedMessage, RecipientRows and SourceHeader have current pins.
