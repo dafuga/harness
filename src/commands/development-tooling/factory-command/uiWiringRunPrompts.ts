@@ -1,23 +1,35 @@
 // @harness-uid u_kw7hf3onif
 import type { z } from 'zod';
-import { withArtboardData } from './uiWiringDataFields';
-import { inventoryItems, planningInventory, rebindComponentPath } from './uiWiringInventory';
-import { discoverCatalog } from './uiWiringDiscovery';
-import { uiStates, type wiring } from './uiWiringPlan';
-import { collectionSpecFor, collectionsPromptText } from './uiWiringCollections';
-import { needsPromptForTarget } from './uiWiringNeedsCommand';
-import { approvedCatalogComponents, canonicalComponentPath, compositionPromptText } from './uiWiringComposition';
-import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
-import {layoutInstructions} from './uiLayoutBoundary';
-import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
-import { pinnedBindingRows, plannedFixtureTargets, rawFixtureDiagnostics, type FixtureTargetSummary } from './uiWiringStateFixturesValue';
-import { designPromptSection } from './uiWiringDesign';
-import { exampleFieldMarkup, fieldPropShape, operationRowShapesPrompt, perFileOwnershipSection, propShapesPromptSection } from './uiWiringPropShapes';
 import { baseElementRulesPromptLines } from './uiBaseStylesheetRules';
-import { isInteractiveComponent } from './uiInteractiveScriptRules';
 import { validHubTokensPromptLines } from './uiColorTokenCheck';
+import { layoutInstructions } from './uiLayoutBoundary';
+import { collectionSpecFor, collectionsPromptText } from './uiWiringCollections';
+import { approvedCatalogComponents, canonicalComponentPath, compositionPromptText } from './uiWiringComposition';
+import { withArtboardData } from './uiWiringDataFields';
+import { designPromptSection } from './uiWiringDesign';
+import { discoverCatalog } from './uiWiringDiscovery';
+import { galleryPromptText, navigationEvidencePrompt } from './uiWiringGallery';
+import { inventoryItems, planningInventory, rebindComponentPath } from './uiWiringInventory';
+import { needsPromptForTarget } from './uiWiringNeedsCommand';
+import { uiStates, type wiring } from './uiWiringPlan';
+import { operationRowShapesPrompt, perFileOwnershipSection, propShapesPromptSection } from './uiWiringPropShapes';
+import {
+	interactiveComponentPromptSection,
+	plainRouteInstruction,
+	reminderExamples,
+	shellSpecificInstructions,
+	sourceExample,
+	stateFixtureAndDateRules
+} from './uiWiringRunBuildSections';
+import { SHARED_DATA_STYLE_RULES, taskDetailRules } from './uiWiringRunTargetRules';
 import { slotMapPromptSection } from './uiWiringSlotMap';
-import { formatDynamicRouteExample } from './uiWiringDynamicRoute';
+import { stateFixtureIssues, stateFixturePrompt } from './uiWiringStateFixtures';
+import {
+	pinnedBindingRows,
+	plannedFixtureTargets,
+	rawFixtureDiagnostics,
+	type FixtureTargetSummary
+} from './uiWiringStateFixturesValue';
 
 type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
 export type InferPlanSnapshot = Pick<z.infer<typeof wiring>, 'states' | 'bindings' | 'components'> & {
@@ -47,43 +59,6 @@ function pinnedTablePrompt(root: string, target: string, bindings: readonly Pinn
 	);
 }
 
-function taskDetailRules(target: string) {
-	if (/^(Hub)?TaskDetail(Page)?$/.test(target))
-		return 'Use ReadTaskDetail.read-task-detail (GET /api/tasks/:id) for title, status, project, agent, startedAt, currentWork, and latestNote, with taskId from the route param. HubTaskDetailPage owns the prop "title" (from ReadTaskDetail) and renders it ONLY via <PageHeading title={title || "Task not found"} />—NEVER hardcode "Task details" as <h1>, NEVER use currentWork as the <h1> page title (currentWork belongs ONLY inside the detail card body), and NEVER pass subtitle or countLabel to <PageHeading> (project stands in the eyebrow above <h1> and status stands in the status pill beside the heading). Omit any 42px decorative glyph (.ny-glyph). Show all typed TaskDetailResult fields (status, project, agent, dates formatted for humans via timeLabel like "Today 09:00", currentWork, and latestNote as plain wrapping paragraph text with explicit label "Latest note" above it, never cut off or truncated) in a label/value list with its own columns (grid-template-columns: minmax(0, 1fr)). Give the task card the EXACT same left and right edges as the heading row (width: 100%; max-width: 100%; box-sizing: border-box; margin-inline: 0; full width on tablet and phone, never indented under the title or overflowing the right content margin). At phone (max-width: 700px), stack the status pill UNDER the title (flex-direction: column; align-items: flex-start; gap: 8px) so the title is not squeezed into four lines. In the avatar circle render ONLY 1-2 uppercase initials derived from agent (e.g. agent.trim().split(/\\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase(), like "AR"), NEVER the full name inside the circle; render the full agent name beside it. Style the Open chat button with the gold token pair: background: var(--hx-color-primary-gold); color: var(--hx-color-primary-gold-ink); border-color: var(--hx-color-primary-gold-line) (hover: var(--hx-color-primary-gold-hover)). In empty state (title/task null/missing), show "Task not found" ONCE in PageHeading, and render ONLY "It may have been removed or the link is wrong." in the notice box with a link back to /tasks and no blank data card (never repeat "Task not found"). Open chat uses OpenTaskChat.open-task-chat and passes the task/taskId, control uses ControlTask.control-task. Never bind TaskDetailFactory.';
-	if (/^(Hub)?ProjectDetail(Page)?$/.test(target))
-		return 'Use ReadProject.read-project (GET /api/projects/:projectId) for project (ProjectSummary: id, name, role, collaborationCommit, sourceRepository, createdAt, ownerId). Leave out any app list or app count (ReadProject does not return apps). Always render human labels beside every field (Repository, Commit, Owner, Created)—never dump raw IDs without labels. When project is null/missing, show a status/error notice and no blank data card. Link to the project Parts page (/projects/:id/parts).';
-	if (/^(Hub)?Projects(Page)?$/.test(target))
-		return 'ProjectCard renders one ProjectSummary (name, role, sourceRepository, createdAt formatted for humans) and owns the Open project link (/projects/:id) INSIDE the card (never on HubProjectsPage below the card). Render project.name as <h2>{project.name}</h2> (NEVER <h1>; PageHeading owns the page\'s ONLY <h1>), keep action buttons/links inside the card, and left-align the page heading with the cards. Never invent app counts, "Shared" badges, or recent activity. Put "No screenshot yet" only as a muted preview caption when no capture field exists, never as the card title.';
-	if (/^(Hub)?Agents(Page)?$/.test(target))
-		return 'On AgentCard, follow the component slot map strictly: small label (.ny-project) = agent.name, card title heading (<h2>) = agent.currentTask ("No current task" when empty/null), meta line (.ny-kind) = "{agent.state} · {agent.machine}" with a middot separator (omit separator if machine is empty) and flex-wrap: wrap, and map tile variant styling by agent.state. Never duplicate a field twice in one card. Never put duplicate id attributes (like id="pg-open-chat") inside repeated cards—use data-action="openChat" instead. Never render a permanent status/success sentence (like "Chat composer ready.") without a state that carries it; Open chat calls openChat(agent) to open that agent\'s chat thread.';
-	if (/^(Hub)?NeedsYouAnswer(Page)?$/.test(target))
-		return 'FIXED CONTRACT for HubNeedsYouAnswerPage & AskAnswerForm: HubNeedsYouAnswerPage owns ALL state: selected: number | null (starts null) and phase: "idle" | "confirming" | "sending" | "sent" | "failed" (starts "idle"), resetting both when ask?.itemId changes. Named HubNeedsYouAnswerPageProps: { ask: OpenAskSummary | null; submitAnswer?: (payload: { itemId: string; option: number; confirmed?: true }) => Promise<void> }. AskAnswerForm holds NO state of its own with named AskAnswerFormProps: { question: string; options: readonly OpenAskOption[]; confirm: "deploy" | "money" | "secret" | null; selected: number | null; disabled: boolean; onSelect: (index: number) => void } (NO loose row.options variants—options is ALWAYS the flat OpenAskOption[] list of one ask). Inside AskAnswerForm, render each option as a real <button type="button" role="radio" aria-checked={selected === i} data-action="selectOption" {disabled} onclick={() => onSelect(i)} onkeydown={...}> with working arrow keys. ask.confirm is a category ("deploy" | "money" | "secret" | null)—NEVER print the raw category word. Before Submit is clicked (phase === "idle"), show NOTHING for confirm. Only in phase === "confirming", map ask.confirm via a small UI helper (NOT in the data module): deploy -> "This starts a deploy. Send this answer?", money -> "This spends money. Send this answer?", secret -> "This touches a secret. Send this answer?", unknown non-null -> "Please confirm this answer.", with Confirm (button[data-action="confirmSubmit"]) and Cancel (button[data-action="cancelConfirm"]). Place button#pg-submit-answer inside the form card; disable it while selected === null || phase === "sending" || phase === "sent". With ask.confirm set: first click enters confirming (0 calls); Confirm sends await submitAnswer({ itemId: ask.itemId, option: selected, confirmed: true }). Without ask.confirm (null): first click sends await submitAnswer({ itemId: ask.itemId, option: selected }). Double-click sends at most 1 call. sending: button "Sending..." disabled; resolves: "Answer sent" + link back to /needs-you; rejects: error text, selection kept, active "Try again" button. Render back link to /needs-you above PageHeading; omit raw agent IDs; h1 left edge matches card left edge. In empty state (ask: null), use neutral PageHeading title "Question not found" with one sentence and back link, no form. Include states with typed reach using selector [role="radio"] nth 0 (NOT ul.ask-options): BOTH an ask WITH confirm="deploy" (populated, selected [0 calls], confirming [0 calls], sending [1 call confirmed:true], sent [1 call confirmed:true], failed [1 call]) AND an ask WITHOUT confirm=null (e.g. sentDirect [clicks: [role="radio"] nth 0, button#pg-submit-answer, 1 call with expectedPayloadKeys: ["itemId","option"]]). Never reuse HubHomeChoices.';
-	if (/^(Hub)?NeedsYouList(Page)?$/.test(target))
-		return 'HubNeedsYouListPage owns asks: OpenAskSummary[] from ReadOpenAsks (GET /api/needs-you). Wrap each <AskCard> in ONE <a class="ask-card-link" href={"/needs-you/" + encodeURIComponent(ask.itemId)}> so the whole card is the link (one link per ask, NO nested <a> or <button> inside AskCard). Inside AskCard: render "Answer" as a styled button-like <span> on the right with the EXACT visible text "Answer" (never "Answer ask"); render the recommended badge with the EXACT text "Recommended" (never "Recommended: label - effect") and render the recommended option label and effect on their own line below; ensure nothing overlaps on phone (390px). Never put a form or submit button inside a card. In populated state, include at least 2 asks, one with a long multi-sentence question. In empty state, render the visible sentence "Nothing needs you right now" with zero cards.';
-	if (/^(Hub)?Reminders(Page)?$/.test(target))
-		return 'On HubRemindersPage, format every ISO timestamp for humans (e.g. new Date(row.dueAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })), never rendering raw ISO text, and set box-sizing: border-box and max-width: 100% on <main> and its children so tablet (768px) and phone (390px) never overflow horizontally.';
-	if (/^(Hub)?Vault(Page)?$/.test(target))
-		return 'On HubVaultPage, omit any Review button on VaultRequestCard (approval happens on your phone; do not bind review or invent an operation). VaultRequestSummary.safeOutcome is a nullable outcome summary (e.g. "Token issued", "Denied on phone", "Timed out", or null while pending—NEVER a fake scope like "Project scope"/"Workspace scope" and NEVER "General"); render the chip ONLY when request.safeOutcome is non-empty ({#if request.safeOutcome}) and omit the chip when null/empty. Map VaultRequestCard status badge/dot explicitly per value—NEVER a two-way ternary (status === "pending" ? ... : "approved"): "approved" -> green, "pending" -> amber, "denied" -> red, "expired" and EVERY unknown status (e.g. "revoked") -> neutral grey; always display the real status text. Pending is selected at the start (activeFilter starts as "pending"); Pending shows only status === "pending" (empty sentence: "No pending requests") and History shows status !== "pending" (empty sentence: "No request history yet"). In populated state, include at least 2 pending requests (safeOutcome: null) AND 4 history requests covering "approved", "denied", "expired", and one unknown status ("revoked") with realistic outcome strings or null. Include a "history" state reusing populated fixtureProps with reach: { clicks: [{ selector: "button#pg-history" }] } showing the approved, denied, expired, and unknown ("revoked") cards.';
-	if (/^(Hub)?Scheduled(Page)?$/.test(target))
-		return 'On HubScheduledPage, bind All, Tracker, and Claude filter buttons as ui-local state with activeFilter starting as "all" (filtering the given scheduled list client-side by run.source, zero network requests per click). Format due time via import { timeLabel } from "$reports/helpers/strings/formatTime" ({timeLabel(run.dueAt)}). Display source names with a capital ("Tracker", "Claude"). On ScheduledCard, never put duplicate id attributes (like id="pg-open-chat") inside repeated cards—use data-action="openChat" instead. Never render a permanent status/success sentence (like "Chat composer ready.") without a state that carries it; Open chat calls openChat(run) to open the run\'s agent chat thread. In populated state, include at least 2 tracker and 2 claude runs.';
-	if (/^ProjectPageDetail$/.test(target))
-		return 'In the ProjectPageDetail header, show each field at most once: route beside the title (NOT also as a yellow pill), summary under the title once (NOT repeated above and below pills), and pills ONLY for Lifecycle and Verification (with at least 8px gap between title/summary and pills). Breadcrumb uses part?.projectName || "Project" (NEVER projectId as visible text and never a hardcoded project name; keep projectId in href only).';
-	if (/^ProjectComponentDetail$/.test(target))
-		return 'In the detail page header, show each field at most once: drop any standalone "approved" status beside the title that repeats the "Lifecycle: approved" pill, and keep at least 8px vertical spacing between title/summary and the pills. Breadcrumb uses part?.projectName || "Project" (NEVER projectId as visible text and never a hardcoded project name; keep projectId in href only).';
-	if (/^ProjectFactoryDetail$/.test(target))
-		return 'In the detail page header, show each field at most once: drop any standalone "approved" status beside the title that repeats the "Lifecycle: approved" pill, and keep at least 8px vertical spacing between title/summary and the pills. Breadcrumb uses part?.projectName || "Project" (NEVER projectId as visible text and never a hardcoded project name; keep projectId in href only). Each step row in part.steps carries separate nullable fields: id, name, summary, kind, inputs (string[]), outputs (string[]), apiRequest (string | null), placement (string | null), mockMode (string | null). Render every column from its own field only; when a field is null or empty render "Not recorded", NEVER another field (never duplicate inputs into API request or outputs into Placement). Give populated sample steps clearly distinct values across name, inputs, outputs, apiRequest, and placement. For Mock / Live chips, bind to part.mode ("mock" | "live" | null) so at most one chip is active (part.mode === "mock" vs part.mode === "live"), never both.';
-	if (/^(Hub)?Home(Page)?$/.test(target))
-		return 'On HubHomePage: (1) Quiet status line (.quiet-status / .status-line) MUST use display: flex; flex-wrap: wrap; align-items: center; gap: 8px; with each status item in its own <span> separated by the Svelte expression {" · "} (NEVER raw " · " that Svelte trims; NEVER glue a number directly to a letter like "3linked" or glue words like "Maclinked"). Format computers as "{computers.length} linked {computers.length === 1 ? \'computer\' : \'computers\'}" (or "{computers.length} linked computers") and quota with capitalized provider name + remaining percent (e.g. "Claude: 71% left", never raw subscription IDs); omit each segment when its array is empty. (2) Bind a#pg-view-blocked to /tasks?status=blocked ("View blocked"), a#pg-open-inbox to /needs-you, a#pg-view-tasks to /tasks, and a#pg-view-agents to /agents. (3) Keep the 4 StatusCard tiles backed by ReadOverviewStatus (needsYouCount, blockedTasksCount, activeTasksCount, activeAgentsCount).';
-	if (/^ChiefOfStaffWidget$/.test(target))
-		return 'On ChiefOfStaffWidget: (1) Header status line MUST format the linked computer as "{computer.name} · {computer.online ? \'linked\' : \'offline\'}" (e.g. "Studio Mac · linked") using the Svelte expression {" · "}—NEVER glue name and status ("Studio Maclinked"), and DO NOT render session.actor (signed-in person name) in the header as if they were the computer\'s owner. Style .cos-status-dot green (var(--hx-color-success)) ONLY when computers.length > 0 && computers[0].online === true; when computers is empty ("No computer linked") or computers[0].online is false ("offline"), style .cos-status-dot muted/neutral (var(--hx-color-text-muted) or var(--hx-color-border-strong), NEVER green). (2) Composer draft MUST be empty ("") at start in populated state (with placeholder="Message Chief of Staff")—never prefill draft with an already sent message; only user input or reach fill populates it. (3) Message date divider/timestamps MUST be derived dynamically from each message\'s time field (via timeLabel(message.time) or a date helper), NEVER hardcoded literal "Today".';
-	if (/^Project(?:Parts|Pages|Components|Factories)$/.test(target))
-		return 'Explorer breadcrumb uses projectName from the endpoint data with empty fallback "Project" and NEVER projectId as visible text (overview?.projectName || "Project" on ProjectParts, items[0]?.projectName || "Project" on list pages; keep projectId in href only), never a hardcoded project name. On ProjectParts, ProjectPages, and ProjectComponents, bind each tile preview well to <img src={row.preview.thumbUrl} alt={row.title} /> when row.preview?.thumbUrl is present, and render "No screenshot yet" when row.preview is null; in populated sample data include real local WebP URLs from packages/hub/static/part-previews (e.g. "/part-previews/sample-page-thumb.webp", "/part-previews/sample-card-thumb.webp") PLUS at least one row with preview: null ("No screenshot yet").';
-	if (/^(Hub)?Feedback(Widget)?$/.test(target))
-		return 'FeedbackWidget is a standalone shell module component bound to SubmitFeedback (POST /api/feedback, { screenshot, note, path } with limits from feedbackInput.ts: note <= 2000 chars, path pathname-only <= 512 chars, PNG data URL) plus two injected action props: capturePage: () => Promise<string | null> (CapturePage module, returns redacted PNG data URL or null on failure, never reads password/hidden values) and cropScreenshot: (screenshot: string, crop: { x: number; y: number; width: number; height: number }) => Promise<string> (CropScreenshot module). FeedbackWidget itself NEVER touches document or canvas. Only sampleMode?: boolean comes from outside; phase = $state<"closed" | "capturing" | "open" | "sending" | "sent" | "failed">("closed"), note, screenshot, and crop are inner widget state (NEVER props). Use semantic prop names (sampleMode, capturePage, cropScreenshot, submitFeedback, onCancel, onClose, onReset, onTrigger, onNoteChange). On <=640px phone viewports, the closed top-bar trigger button MUST be icon-only, 44x44px, with aria-label="Feedback" (hiding the visible word "Feedback" so it never covers the Work/Personal switch at 390px), keeping the designed Harness mark icon. The open dialog/sheet MUST be viewport-fixed (position:fixed; z-index:60, above bottom tabbar and Chief button; independent of parent width; at <=640px width: calc(100vw - 32px) with 16px margins on both sides, max-height: calc(100dvh - 32px), flex-column with internal scroll and Cancel/Send footer always visible at the bottom, no empty space between preview and Note, and one-line "Screenshot attached" badge with white-space:nowrap). The screenshot preview MUST show the WHOLE captured image (object-fit:contain; object-position:top center; width:100%; height:auto; never cutting off the top bar), and drag-crop coordinates MUST be computed against the rendered <img> bounding rect so the dragged region maps 1:1 to the same area of the picture. Clicking the top-bar trigger runs await capturePage() BEFORE opening the sheet; if it returns null, open the sheet without a picture showing "Screenshot not available" (note alone can be sent if the API allows it). Render ONLY ONE notice at a time by phase; NEVER render the raw boolean sampleMode ("true"/"false") as visible text before "Feedback" or anywhere else. Send is enabled as soon as a note has text (or a screenshot is present), ALSO in sample mode: when sampleMode is true, clicking Send makes 0 requests to submitFeedback and shows confirmation "Sample mode: nothing was sent". Crop supports mouse/touch drag clamped inside [0,1] plus keyboard/Reset crop; what is sent equals the cropScreenshot result which equals what the preview shows (without crop, the full screenshot); path is pathname-only without query/hash. Send is enabled only when a note or screenshot is present (and not in sampleMode), fires at most 1 call even on double click, keeps note and crop on failed, and shows thanks then closes on sent. Escape and Close close the sheet, return focus to the trigger, and trap focus inside the open dialog.';
-	return '';
-}
-const SHARED_DATA_STYLE_RULES =
-	'Formatting and privacy rules: PageHeading owns the page\'s ONLY <h1>—every child component and card MUST use <h2> or <h3>, never <h1>; for ALL status badges and dots use an explicit value map—green ONLY for approved/done/ready/active/running, red for denied/failed/blocked/error, amber for pending/waiting/queued, neutral grey for expired/idle/paused/cancelled and EVERY unknown value, always rendering the real status text, NEVER a two-way ternary; keep raw ISO-8601 timestamps in *At fixture fields (e.g. "2026-12-13T09:00:00.000Z") and format them for humans in the rendered UI (e.g. "Today 09:00"), never displaying raw ISO text on screen; never truncate, clip, or overflow text or buttons out of their card (cards must grow with content via min-height/height:auto—never fixed height or aspect-ratio:1/1 on phone, and never let status badges overlap titles; every flexible text child inside a card MUST set min-width: 0; overflow-wrap: anywhere; and meta lines for status, computer, and time MUST set flex-wrap: wrap; format combined meta items with a Svelte expression middot separator {" · "} (NEVER raw " · " at a block boundary where Svelte trims spaces to "Active· Primary Mac"; visible text must be "A · B"), keep at least 12px vertical spacing between the meta line and the card title (at 390px phone too), and on phone 390px nothing may run over the card\'s inner edge, even with long names); in a card use one label/value pair per row or a grid with a minmax(0, 1fr) value column so values never wrap one letter per line; shared components (PageHeading, *Card, *Tile) MUST set width: 100%; box-sizing: border-box; on their root element with NO margin: 0 auto, NO page max-width (>=600px), and NO outer spacing; every page root (<main data-part="...">) MUST set padding: 0; margin: 0; with NO vertical centering (justify-content: flex-start, never justify-content: center or min-height: 100vh) so the title starts at the very top of the page root and the surrounding shell layout owns all outer spacing; use display: flex; flex-direction: column; gap: 24px; on the page root (or its inner content stack) so there is always 24px vertical spacing between <PageHeading> and the first content below it even when subtitle is empty (PageHeading itself keeps margin: 0), and in empty state always render a visible sentence stating there is nothing yet; left-align page headings with cards so the <h1> left edge matches the first card/list left edge within 2px at every viewport; in populated state every bound list must render all items from its sample data; never use "No screenshot yet" as a card title; never dump raw IDs (owner-1, project-1, abc1234) without human labels; never hardcode dates ("Fri 11 Dec"), weekdays, or word counts ("Four tasks") in static template or ui-local subtitle text; never use real people names or single-letter names ("S") in sample fixtures—always use full made-up names (e.g. "Sam Example", "Alex Rivera") and use a single initial ONLY inside an avatar badge prop.';
 export function instruction(root: string, rawInput: Record<string, unknown>, pinnedBindings: readonly PinnedBinding[] = []) {
 	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';
@@ -98,160 +73,13 @@ export function instruction(root: string, rawInput: Record<string, unknown>, pin
 		operationRowShapesPrompt(root, pinnedBindings),
 		needsPromptForTarget(targetName),
 		compositionPromptText(targetName),
-		layoutInstructions(targetName),taskDetailRules(targetName),
+		layoutInstructions(targetName),
+		taskDetailRules(targetName),
 		SHARED_DATA_STYLE_RULES,
 		navigationEvidencePrompt(targetName),
 		stateFixturePrompt(),
 		galleryPromptText(targetName),
 		collectionsPromptText(targetName)
-	].join('\n');
-}
-
-function shellSpecificInstructions(plan: z.infer<typeof wiring>): string {
-	const hasShell = plan.bindings.some((b) => isShellComponent(b.component)) || plan.target.endsWith('Shell');
-	if (!hasShell) return '';
-	return [
-		'Shell component rules (strictly enforced by per-viewport hard eye checks):',
-		'- Preserve the EXACT pinned `import type { <ShellName>Props } from \'./<ShellName>.types\';` and exact `let { ... }: <ShellName>Props = $props();` declaration verbatim from the Target section below — never add, rename, or omit props.',
-		'- Account avatar (`.avatar` inside `#account-btn`): NEVER hardcode a literal letter like `A`; always derive the single uppercase initial dynamically from `accountIdentityNameAvatar`: `{(accountIdentityNameAvatar || \'\').trim().slice(0, 1).toUpperCase() || \'?\'} `. Bound data fields may never appear as hardcoded design literals.',
-		'- Phone bottom bar (`nav.tabbar`, shown at `@media (max-width: 640px)`): MUST render a 5-column grid (`grid-template-columns: repeat(5, 1fr)`) with all 5 items from the phone design: `<a href="/home">Home</a>`, `<a href="/tasks">Tasks</a>`, `<a href="/reminders">Reminders</a>`, `<a href="/agents">Agents</a>`, and `<button id="nav-more" type="button" data-action="morePhone" aria-expanded={moreOpen} onclick={() => { moreOpen = !moreOpen; morePhone?.(); }}>More</button>`.',
-		'- Declare `let moreOpen = $state(false);` in `<script lang="ts">` right after `$props()`. When `moreOpen` is true (`{#if moreOpen}`), render a visible overflow menu (`<nav class="more-menu" aria-label="More pages">`) with plain `<a href="...">` links for the remaining 5 pages: `Projects` (`/projects`), `Scheduled` (`/scheduled`), `Plans` (`/plans`), `Settings` (`/settings`), and `Vault` (`/vault`).',
-		'- Active route: apply BOTH `class:is-active={...}` AND `aria-current={... ? \'page\' : undefined}` from `pathname` on every nav link in `.sidebar`, `.tabbar`, and `.more-menu` (with `/home` active for `/home` or `/`; leave all links inactive on `/needs-you`).',
-		'- Chief button (`#chief-btn`): display `Chief of Staff` on desktop/tablet and `Chief` on phone (`<span class="chief-label-full">Chief of Staff</span><span class="chief-label-short">Chief</span>`, where `.chief-label-short { display: none; }` by default and `@media (max-width: 640px) { .chief-label-full { display: none; } .chief-label-short { display: inline; } }`).'
-	].join('\n');
-}
-
-function reminderExamples(plan: z.infer<typeof wiring>) {
-	if (plan.target !== 'Reminders') return '';
-	const tile = plan.bindings.filter((b) => b.component.endsWith('/ReminderAgendaTile.svelte'));
-	if (!tile.some((b) => b.kind === 'action' && b.prop === 'onOpen') || !tile.some((b) => b.kind === 'field' && b.prop === 'openLabel'))
-		return '';
-	return [
-		'ReminderAgendaTile.svelte is standalone. Its only button is Open. Use exactly <button type="button" data-action="onOpen" data-field="openLabel">{openLabel}</button>. You may add styling and an arrow. Keep the literal data-action on the button itself. openLabel supplies text only. No row variable, onclick, callback prop or other button in this file.',
-		'Render both work and personal groups directly in HubRemindersPage.svelte. Use {#each [work, personal] as group} and {#each group.rows as row} inside it. The shell owns the scope switch. Do not add scope tabs, selection state or a setter.',
-		'HubRemindersPage.svelte repeats the row markup. Always show <button type="button" data-action="onOpen" onclick={row.onOpen} disabled={!row.onOpen}>Open</button> in each article. Keep New reminder visible with data-action="onNewReminder". Never gate these controls on optional callback presence.'
-	].join('\n');
-}
-
-function taskLink(b: {route?: string; step:string; component:string}) {
-	return (b.route ?? b.step) === '/tasks/:id' && b.component.endsWith('/HubTasksPage.svelte')
-		? '<ul data-field="tasks">{#each tasks as row (row.id)}<li><a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a></li>{/each}</ul>' : '';
-}
-function populatedPropsFor(plan: z.infer<typeof wiring>, componentPath: string): Record<string, unknown> | undefined {
-	const pop = (plan.states ?? []).find((s) => !('notApplicable' in s) && s.name === 'populated');
-	return pop && 'fixtureProps' in pop ? pop.fixtureProps?.[componentPath] : undefined;
-}
-function routeAnchorExample(plan: z.infer<typeof wiring>, b: PinnedBinding): string {
-	const route = b.route ?? b.step;
-	if (!route.includes('/:')) return `<a href="${escapeAttribute(route)}">${escapeText(b.label)}</a>`;
-	const hrefExpr = formatDynamicRouteExample(route, populatedPropsFor(plan, b.component), b.prop);
-	return `<a ${hrefExpr}>${escapeText(b.label)}</a>`;
-}
-function plainRouteInstruction(plan: z.infer<typeof wiring>) {
-	const routes = plan.bindings.filter((b) => b.kind === 'route');
-	if (!routes.length) return '';
-	const hasParam = routes.some((b) => (b.route ?? b.step).includes('/:'));
-	const paramNote = hasParam
-		? ' Row links: use exactly encodeURIComponent(<row>.<idField>), no String(), no ?? or || fallback, and never a literal ":param".'
-		: ' Unplanned, dynamic, script (for example javascript:) and external hrefs are rejected.';
-	return (
-		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use the EXACT visible text from the approved design HTML inside each <a> (a binding label describes purpose/aria-label, NOT visible text when the design shows shorter text like "Answer"). Use exactly these hrefs and no other href.' +
-		paramNote +
-		' ' +
-		routes.map((b) => taskLink(b) || routeAnchorExample(plan, b)).join(' ')
-	);
-}
-
-const escapeText = (v: string) =>
-	v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
-const escapeAttribute = (v: string) => escapeText(v).replace(/"/g, '&quot;');
-const componentBase = (path: string) => (path.split('/').pop() ?? path).replace(/\.svelte$/, '');
-const isShellComponent = (path: string) => componentBase(path).endsWith('Shell');
-
-function shellRouteAnchor(binding: PinnedBinding) {
-	const href = binding.route ?? binding.step;
-	const current = href === '/home' ? 'pathname === "/home" || pathname === "/"' : `pathname === ${JSON.stringify(href)}`;
-	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
-}
-
-function sourceExample(plan: z.infer<typeof wiring>, root?: string, reusedPaths?: ReadonlySet<string>) {
-	return [...new Set(plan.bindings.map((b) => b.component))]
-		.filter((path) => !reusedPaths?.has(path))
-		.map((path) => {
-			const base = componentBase(path);
-			const shell = isShellComponent(path);
-			const rows = plan.bindings.filter((b) => b.component === path);
-			const names = [...new Set(rows.filter((b) => b.kind !== 'route').map((b) => b.prop))];
-			if (shell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
-			const elements = rows.filter(b => !(b.prop === 'tasks' && rows.some(r => taskLink(r)))).map((b) =>
-				b.kind === 'route'
-					? shell ? shellRouteAnchor(b) : taskLink(b) || routeAnchorExample(plan, b)
-					: b.kind === 'action'
-						? `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`
-						: exampleFieldMarkup(fieldPropShape(plan, b, root), escapeAttribute(b.prop))
-			);
-			if (shell) elements.push('<main class="content">{@render children?.()}</main>');
-			return [
-				`Example for ${path}:`,
-				`<script lang="ts">import type { ${base}Props } from './${base}.types';let {${names.join(',')}}: ${base}Props = $props();</script>`,
-				...elements
-			].join('\n');
-		})
-		.join('\n');
-}
-
-function stateFixtureAndDateRules(plan: z.infer<typeof wiring>): string {
-	const parts: string[] = [];
-	const nullableProps = new Set<string>();
-	let hasDateField = false;
-	const scanDates = (v: unknown) => {
-		if (!v || typeof v !== 'object') return;
-		if (Array.isArray(v)) {
-			for (const item of v) scanDates(item);
-			return;
-		}
-		for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
-			if (/(?:At|Date|Time)$/.test(k) && typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(val)) {
-				hasDateField = true;
-			}
-			scanDates(val);
-		}
-	};
-	for (const st of plan.states ?? []) {
-		if ('notApplicable' in st || !st.fixtureProps) continue;
-		for (const [compPath, propsObj] of Object.entries(st.fixtureProps)) {
-			scanDates(propsObj);
-			if (!compPath.includes('/pages/') || !propsObj || typeof propsObj !== 'object') continue;
-			for (const [prop, val] of Object.entries(propsObj as Record<string, unknown>)) {
-				if (val === null) nullableProps.add(prop);
-			}
-		}
-	}
-	if (nullableProps.size) {
-		parts.push(
-			`Nullable page props (MUST declare "| null" in $props() type, default to null, and render a visible empty-state sentence when the prop is null instead of a blank card): ${[...nullableProps].sort().join(', ')}.`
-		);
-	}
-	if (hasDateField || plan.bindings.some((b) => /(?:At|Date)$/.test(b.prop))) {
-		parts.push(
-			`Date formatting (required for every *At field): import { timeLabel } from '$reports/helpers/strings/formatTime'; and render {timeLabel(value)} (never raw {x.createdAt}, never .slice(0, 10), never .toISOString()).`
-		);
-	}
-	return parts.join(' ');
-}
-
-function interactiveComponentPromptSection(plan: z.infer<typeof wiring>): string {
-	if (!isInteractiveComponent(plan)) return '';
-	return [
-		'Interactive component <script lang="ts"> rules (allowed because this plan has reach states or ui-local actions):',
-		'- ALLOWED in <script>: $props() destructuring; let x = $state(<literal or prop>); const y = $derived(...); named functions (including async function handleSubmit() { if (sending) return; sending = true; try { await actionProp({ ... }); ... } catch (err) { ... } finally { sending = false; } }); $effect only to reset local state on changed id or focus a bind:this element; bind:value={stateVar} on inputs/textareas.',
-		'- STILL REFUSED: fetch/network, localStorage/sessionStorage, setTimeout/setInterval, unapproved imports, window/document access outside focus/Escape, undeclared calls, or custom date formatting (use timeLabel).',
-		'- PHONE TOUCH TARGETS (>= 44x44px): At <= 760px, every interactive <a> and <button> (especially back links like #pg-needs-you/#pg-tasks/#pg-projects and breadcrumb links like nav.ex-crumb a) MUST have min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0;. Enlarge the clickable area without changing text size and without shifting the text left edge.',
-		'- ESCAPE CLOSES DIALOGS + RETURNS FOCUS: Every dialog, sheet, or drawer (role="dialog" or component with a close/onCancel action) MUST handle Escape keydown (onkeydown) to close (calling close() / closing internal state) and return focus to the button that opened it.',
-		'- Short allowed patterns:',
-		'  (a) NeedsYouAnswer: let selected = $state<number | null>(null); let confirming = $state(false); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); async function handleSubmit() { if (sending || selected === null || !ask) return; if (ask.confirm && !confirming) { confirming = true; return; } sending = true; errorMsg = null; try { await submitAnswer({ itemId: ask.itemId, option: selected, ...(ask.confirm ? { confirmed: true } : {}) }); sent = true; confirming = false; } catch (e) { errorMsg = e instanceof Error ? e.message : "Failed"; } finally { sending = false; } }',
-		'  (b) ChiefOfStaffWidget: let draftText = $state(draft); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); let pendingId = $state(""); async function handleSend() { if (sending || !draftText.trim()) return; sending = true; errorMsg = null; pendingId = pendingId || "msg-" + String(messages.length + 1); try { await sendChiefMessage({ id: pendingId, text: draftText.trim() }); sent = true; draftText = ""; pendingId = ""; } catch (e) { errorMsg = e instanceof Error ? e.message : "Send failed"; } finally { sending = false; } }',
-		'  (c) FeedbackWidget: receive path: string from props (never window/globalThis.location); render <img src={previewScreenshot ?? screenshot} alt="Captured page" /> inside .shot — NEVER copy design-sheet decoration ("Shell top bar", .mock-nav, .mock-card, .mock-line); in sampleMode capturePage and cropScreenshot still work locally and ONLY Send is disabled with its reason; document.activeElement (read-only) is allowed inside the dialog focus-trap keydown handler; use onpointerdown/move/up on .shot calling cropScreenshot in handlePointerUp.'
 	].join('\n');
 }
 
@@ -270,7 +98,8 @@ export function buildInstructions(
 		slotMapPromptSection(plan.slotMaps),
 		needsPromptForTarget(plan.target),
 		compositionPromptText(plan.target),
-		layoutInstructions(plan.target),taskDetailRules(plan.target),
+		layoutInstructions(plan.target),
+		taskDetailRules(plan.target),
 		navigationEvidencePrompt(plan.target),
 		galleryPromptText(plan.target),
 		collectionsPromptText(plan.target)

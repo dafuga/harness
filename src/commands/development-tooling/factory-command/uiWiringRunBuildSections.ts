@@ -1,0 +1,163 @@
+import type { z } from 'zod';
+import { isInteractiveComponent } from './uiInteractiveScriptRules';
+import { formatDynamicRouteExample } from './uiWiringDynamicRoute';
+import type { wiring } from './uiWiringPlan';
+import { exampleFieldMarkup, fieldPropShape } from './uiWiringPropShapes';
+
+type PinnedBinding = z.infer<typeof wiring>['bindings'][number];
+
+const escapeText = (v: string) =>
+	v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
+const escapeAttribute = (v: string) => escapeText(v).replace(/"/g, '&quot;');
+const componentBase = (path: string) => (path.split('/').pop() ?? path).replace(/\.svelte$/, '');
+const isShellComponent = (path: string) => componentBase(path).endsWith('Shell');
+
+export function shellSpecificInstructions(plan: z.infer<typeof wiring>): string {
+	const hasShell = plan.bindings.some((b) => isShellComponent(b.component)) || plan.target.endsWith('Shell');
+	if (!hasShell) return '';
+	return [
+		'Shell component rules (strictly enforced by per-viewport hard eye checks):',
+		'- Preserve the EXACT pinned `import type { <ShellName>Props } from \'./<ShellName>.types\';` and exact `let { ... }: <ShellName>Props = $props();` declaration verbatim from the Target section below — never add, rename, or omit props.',
+		'- Account avatar (`.avatar` inside `#account-btn`): NEVER hardcode a literal letter like `A`; always derive the single uppercase initial dynamically from `accountIdentityNameAvatar`: `{(accountIdentityNameAvatar || \'\').trim().slice(0, 1).toUpperCase() || \'?\'} `. Bound data fields may never appear as hardcoded design literals.',
+		'- Phone bottom bar (`nav.tabbar`, shown at `@media (max-width: 640px)`): MUST render a 5-column grid (`grid-template-columns: repeat(5, 1fr)`) with all 5 items from the phone design: `<a href="/home">Home</a>`, `<a href="/tasks">Tasks</a>`, `<a href="/reminders">Reminders</a>`, `<a href="/agents">Agents</a>`, and `<button id="nav-more" type="button" data-action="morePhone" aria-expanded={moreOpen} onclick={() => { moreOpen = !moreOpen; morePhone?.(); }}>More</button>`.',
+		'- Declare `let moreOpen = $state(false);` in `<script lang="ts">` right after `$props()`. When `moreOpen` is true (`{#if moreOpen}`), render a visible overflow menu (`<nav class="more-menu" aria-label="More pages">`) with plain `<a href="...">` links for the remaining 5 pages: `Projects` (`/projects`), `Scheduled` (`/scheduled`), `Plans` (`/plans`), `Settings` (`/settings`), and `Vault` (`/vault`).',
+		'- Active route: apply BOTH `class:is-active={...}` AND `aria-current={... ? \'page\' : undefined}` from `pathname` on every nav link in `.sidebar`, `.tabbar`, and `.more-menu` (with `/home` active for `/home` or `/`; leave all links inactive on `/needs-you`).',
+		'- Chief button (`#chief-btn`): display `Chief of Staff` on desktop/tablet and `Chief` on phone (`<span class="chief-label-full">Chief of Staff</span><span class="chief-label-short">Chief</span>`, where `.chief-label-short { display: none; }` by default and `@media (max-width: 640px) { .chief-label-full { display: none; } .chief-label-short { display: inline; } }`).'
+	].join('\n');
+}
+
+export function reminderExamples(plan: z.infer<typeof wiring>) {
+	if (plan.target !== 'Reminders') return '';
+	const tile = plan.bindings.filter((b) => b.component.endsWith('/ReminderAgendaTile.svelte'));
+	if (!tile.some((b) => b.kind === 'action' && b.prop === 'onOpen') || !tile.some((b) => b.kind === 'field' && b.prop === 'openLabel'))
+		return '';
+	return [
+		'ReminderAgendaTile.svelte is standalone. Its only button is Open. Use exactly <button type="button" data-action="onOpen" data-field="openLabel">{openLabel}</button>. You may add styling and an arrow. Keep the literal data-action on the button itself. openLabel supplies text only. No row variable, onclick, callback prop or other button in this file.',
+		'Render both work and personal groups directly in HubRemindersPage.svelte. Use {#each [work, personal] as group} and {#each group.rows as row} inside it. The shell owns the scope switch. Do not add scope tabs, selection state or a setter.',
+		'HubRemindersPage.svelte repeats the row markup. Always show <button type="button" data-action="onOpen" onclick={row.onOpen} disabled={!row.onOpen}>Open</button> in each article. Keep New reminder visible with data-action="onNewReminder". Never gate these controls on optional callback presence.'
+	].join('\n');
+}
+
+function taskLink(b: { route?: string; step: string; component: string }) {
+	return (b.route ?? b.step) === '/tasks/:id' && b.component.endsWith('/HubTasksPage.svelte')
+		? '<ul data-field="tasks">{#each tasks as row (row.id)}<li><a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a></li>{/each}</ul>'
+		: '';
+}
+
+function populatedPropsFor(plan: z.infer<typeof wiring>, componentPath: string): Record<string, unknown> | undefined {
+	const pop = (plan.states ?? []).find((s) => !('notApplicable' in s) && s.name === 'populated');
+	return pop && 'fixtureProps' in pop ? pop.fixtureProps?.[componentPath] : undefined;
+}
+
+function routeAnchorExample(plan: z.infer<typeof wiring>, b: PinnedBinding): string {
+	const route = b.route ?? b.step;
+	if (!route.includes('/:')) return `<a href="${escapeAttribute(route)}">${escapeText(b.label)}</a>`;
+	const hrefExpr = formatDynamicRouteExample(route, populatedPropsFor(plan, b.component), b.prop);
+	return `<a ${hrefExpr}>${escapeText(b.label)}</a>`;
+}
+
+export function plainRouteInstruction(plan: z.infer<typeof wiring>) {
+	const routes = plan.bindings.filter((b) => b.kind === 'route');
+	if (!routes.length) return '';
+	const hasParam = routes.some((b) => (b.route ?? b.step).includes('/:'));
+	const paramNote = hasParam
+		? ' Row links: use exactly encodeURIComponent(<row>.<idField>), no String(), no ?? or || fallback, and never a literal ":param".'
+		: ' Unplanned, dynamic, script (for example javascript:) and external hrefs are rejected.';
+	return (
+		'Planned routes are plain anchors only, with no callbacks, no data-action and no onclick. Use the EXACT visible text from the approved design HTML inside each <a> (a binding label describes purpose/aria-label, NOT visible text when the design shows shorter text like "Answer"). Use exactly these hrefs and no other href.' +
+		paramNote +
+		' ' +
+		routes.map((b) => taskLink(b) || routeAnchorExample(plan, b)).join(' ')
+	);
+}
+
+function shellRouteAnchor(binding: PinnedBinding) {
+	const href = binding.route ?? binding.step;
+	const current = href === '/home' ? 'pathname === "/home" || pathname === "/"' : `pathname === ${JSON.stringify(href)}`;
+	return `<a href="${escapeAttribute(href)}" aria-current={${current} ? 'page' : undefined}>${escapeText(binding.label)}</a>`;
+}
+
+export function sourceExample(plan: z.infer<typeof wiring>, root?: string, reusedPaths?: ReadonlySet<string>) {
+	return [...new Set(plan.bindings.map((b) => b.component))]
+		.filter((path) => !reusedPaths?.has(path))
+		.map((path) => {
+			const base = componentBase(path);
+			const shell = isShellComponent(path);
+			const rows = plan.bindings.filter((b) => b.component === path);
+			const names = [...new Set(rows.filter((b) => b.kind !== 'route').map((b) => b.prop))];
+			if (shell) for (const name of ['children', 'pathname']) if (!names.includes(name)) names.push(name);
+			const elements = rows
+				.filter((b) => !(b.prop === 'tasks' && rows.some((r) => taskLink(r))))
+				.map((b) =>
+					b.kind === 'route'
+						? shell
+							? shellRouteAnchor(b)
+							: taskLink(b) || routeAnchorExample(plan, b)
+						: b.kind === 'action'
+							? `<button type="button" data-action="${escapeAttribute(b.prop)}" onclick={${b.prop}}>${escapeText(b.label)}</button>`
+							: exampleFieldMarkup(fieldPropShape(plan, b, root), escapeAttribute(b.prop))
+				);
+			if (shell) elements.push('<main class="content">{@render children?.()}</main>');
+			return [
+				`Example for ${path}:`,
+				`<script lang="ts">import type { ${base}Props } from './${base}.types';let {${names.join(',')}}: ${base}Props = $props();</script>`,
+				...elements
+			].join('\n');
+		})
+		.join('\n');
+}
+
+export function stateFixtureAndDateRules(plan: z.infer<typeof wiring>): string {
+	const parts: string[] = [];
+	const nullableProps = new Set<string>();
+	let hasDateField = false;
+	const scanDates = (v: unknown) => {
+		if (!v || typeof v !== 'object') return;
+		if (Array.isArray(v)) {
+			for (const item of v) scanDates(item);
+			return;
+		}
+		for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+			if (/(?:At|Date|Time)$/.test(k) && typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(val)) {
+				hasDateField = true;
+			}
+			scanDates(val);
+		}
+	};
+	for (const st of plan.states ?? []) {
+		if ('notApplicable' in st || !st.fixtureProps) continue;
+		for (const [compPath, propsObj] of Object.entries(st.fixtureProps)) {
+			scanDates(propsObj);
+			if (!compPath.includes('/pages/') || !propsObj || typeof propsObj !== 'object') continue;
+			for (const [prop, val] of Object.entries(propsObj as Record<string, unknown>)) {
+				if (val === null) nullableProps.add(prop);
+			}
+		}
+	}
+	if (nullableProps.size) {
+		parts.push(
+			`Nullable page props (MUST declare "| null" in $props() type, default to null, and render a visible empty-state sentence when the prop is null instead of a blank card): ${[...nullableProps].sort().join(', ')}.`
+		);
+	}
+	if (hasDateField || plan.bindings.some((b) => /(?:At|Date)$/.test(b.prop))) {
+		parts.push(
+			`Date formatting (required for every *At field): import { timeLabel } from '$reports/helpers/strings/formatTime'; and render {timeLabel(value)} (never raw {x.createdAt}, never .slice(0, 10), never .toISOString()).`
+		);
+	}
+	return parts.join(' ');
+}
+
+export function interactiveComponentPromptSection(plan: z.infer<typeof wiring>): string {
+	if (!isInteractiveComponent(plan)) return '';
+	return [
+		'Interactive component <script lang="ts"> rules (allowed because this plan has reach states or ui-local actions):',
+		'- ALLOWED in <script>: $props() destructuring; let x = $state(<literal or prop>); const y = $derived(...); named functions (including async function handleSubmit() { if (sending) return; sending = true; try { await actionProp({ ... }); ... } catch (err) { ... } finally { sending = false; } }); $effect only to reset local state on changed id or focus a bind:this element; bind:value={stateVar} on inputs/textareas.',
+		'- STILL REFUSED: fetch/network, localStorage/sessionStorage, setTimeout/setInterval, unapproved imports, window/document access outside focus/Escape, undeclared calls, or custom date formatting (use timeLabel).',
+		'- PHONE TOUCH TARGETS (>= 44x44px): At <= 760px, every interactive <a> and <button> (especially back links like #pg-needs-you/#pg-tasks/#pg-projects and breadcrumb links like nav.ex-crumb a) MUST have min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding-left: 0;. Enlarge the clickable area without changing text size and without shifting the text left edge.',
+		'- ESCAPE CLOSES DIALOGS + RETURNS FOCUS: Every dialog, sheet, or drawer (role="dialog" or component with a close/onCancel action) MUST handle Escape keydown (onkeydown) to close (calling close() / closing internal state) and return focus to the button that opened it.',
+		'- Short allowed patterns:',
+		'  (a) NeedsYouAnswer: let selected = $state<number | null>(null); let confirming = $state(false); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); async function handleSubmit() { if (sending || selected === null || !ask) return; if (ask.confirm && !confirming) { confirming = true; return; } sending = true; errorMsg = null; try { await submitAnswer({ itemId: ask.itemId, option: selected, ...(ask.confirm ? { confirmed: true } : {}) }); sent = true; confirming = false; } catch (e) { errorMsg = e instanceof Error ? e.message : "Failed"; } finally { sending = false; } }',
+		'  (b) ChiefOfStaffWidget: let draftText = $state(draft); let sending = $state(false); let sent = $state(false); let errorMsg = $state<string | null>(null); let pendingId = $state(""); async function handleSend() { if (sending || !draftText.trim()) return; sending = true; errorMsg = null; pendingId = pendingId || "msg-" + String(messages.length + 1); try { await sendChiefMessage({ id: pendingId, text: draftText.trim() }); sent = true; draftText = ""; pendingId = ""; } catch (e) { errorMsg = e instanceof Error ? e.message : "Send failed"; } finally { sending = false; } }',
+		'  (c) FeedbackWidget: receive path: string from props (never window/globalThis.location); render <img src={previewScreenshot ?? screenshot} alt="Captured page" /> inside .shot — NEVER copy design-sheet decoration ("Shell top bar", .mock-nav, .mock-card, .mock-line); in sampleMode capturePage and cropScreenshot still work locally and ONLY Send is disabled with its reason; document.activeElement (read-only) is allowed inside the dialog focus-trap keydown handler; use onpointerdown/move/up on .shot calling cropScreenshot in handlePointerUp.'
+	].join('\n');
+}
