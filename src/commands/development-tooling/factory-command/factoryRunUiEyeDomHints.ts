@@ -32,7 +32,7 @@ async function collectPunctOnlyWrapLines(page: Page, part: string) {
 				lineChars.set(key, (lineChars.get(key) ?? '') + text[i]);
 			}
 			const lines = [...lineChars.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => s.trim());
-			const badLine = lines.slice(1).find((ln) => ln.length > 0 && /^[.,;:!?—–\-·•|()[\]{}/]+$/.test(ln));
+			const badLine = lines.slice(1).find((ln) => ln.length > 0 && /^[.,;:!?—–\-·•|()[\]{}]+$/.test(ln));
 			if (badLine) {
 				const cls = typeof (el as HTMLElement).className === 'string' ? (el as HTMLElement).className.trim().split(/\s+/)[0] : '';
 				out.push({ el: `<${el.tagName.toLowerCase()}${cls ? '.' + cls : ''}>`, text: badLine });

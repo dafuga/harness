@@ -90,7 +90,7 @@ describe('eye checks: space before punctuation and leading-separator wrapped lin
 			await page.setContent(`
 				<div data-part="ProjectFactoryDetail" style="font-family:sans-serif;width:360px">
 					<h1>Build factory</h1>
-					<p style="width:74px;font-size:14px">BuildFactory /</p>
+					<p style="width:74px;font-size:14px">BuildFactory ,</p>
 					<table style="width:360px;table-layout:fixed">
 						<tbody>
 							<tr>

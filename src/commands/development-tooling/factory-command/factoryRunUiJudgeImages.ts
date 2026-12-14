@@ -148,7 +148,7 @@ export function buildJudgeVisionPromptSection(
 		'- Unintended indented lists (default browser ul/ol padding-left shifting items right of their heading).',
 		'- Broken words or identifiers wrapped mid-word inside tables while adjacent columns have spare width.',
 		'- Non-control badges/labels stretched to 44px height on phone (only interactive buttons/links need 44px touch targets).',
-		'- Uneven breadcrumb gaps, wrapped lines starting with a separator ("·", "|", ","), or punctuation-only wrapped lines.',
+		'- Uneven breadcrumb gaps, wrapped lines starting with "·", "|", or ",", or a lonely "/" left at the end of a wrapped breadcrumb line (note: "/" at the start of the new line in a wrapped breadcrumb is acceptable; never fail a breadcrumb for leading "/").',
 		'- Cut/clipped pictures, broken image frames, or text with a visible space before ":", ",", ".", "%" or glued dashes like "Page— page".'
 	];
 	if (layoutHints.length) lines.push('AUTOMATED LAYOUT HINTS (inspect closely in the screenshots):', ...layoutHints.map((h) => `- ${h}`));
