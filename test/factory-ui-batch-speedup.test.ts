@@ -558,3 +558,42 @@ test('saveFailedUiPartShots writes under failed-states/<part>/<state>/ and trans
 		expect(existsSync(written[0])).toBe(true);
 	});
 });
+
+test('bindUiPartTester is immune to TDZ under concurrent dynamic imports and eye checks reject template/undefined/null hrefs', async () => {
+	const [m1, m2] = await Promise.all([
+		import('../src/commands/development-tooling/factory-command/factoryRunUiPartTester'),
+		import('../src/commands/development-tooling/factory-command/factoryRunUiPartTester')
+	]);
+	const bound = m1.bindUiPartTester({ part: 'Card', target: 'packages/hub/src/Card.svelte' }, { a: 1 });
+	const res = await m2.runBoundUiPartTesterWithDeps('/tmp', bound, '/tmp', {
+		isTesterHost: () => true,
+		direct: async () => ({ ok: true, passed: true })
+	});
+	expect(res).toEqual({ ok: true, passed: true });
+
+	const baseSnap: RenderedDomSnapshot = {
+		isShell: false,
+		viewport: { width: 1440, height: 900 },
+		rootText: 'Projects',
+		rootRect: { top: 0, left: 0, right: 1440, bottom: 900, width: 1440, height: 900 },
+		firstContentTop: 20,
+		h1s: [{ text: 'Projects', visible: true }],
+		headings: [{ tag: 'h1', text: 'Projects', visible: true }],
+		cards: [],
+		looseIconsOrButtons: 0,
+		clippedTexts: [],
+		countLabels: [],
+		visibleItemCount: 0,
+		sectionTexts: ['Projects']
+	};
+	for (const badHref of ['/projects/:id', '/tasks/undefined', '/projects/null/parts']) {
+		const issues = auditRenderedDomIssues({
+			...baseSnap,
+			invalidHrefs: [{ text: 'Open project', href: badHref }]
+		});
+		expect(issues.some((i) => i.includes('Unresolved template or invalid href') && i.includes(badHref))).toBe(
+			true
+		);
+	}
+	expect(auditRenderedDomIssues({ ...baseSnap, invalidHrefs: [] })).toEqual([]);
+});

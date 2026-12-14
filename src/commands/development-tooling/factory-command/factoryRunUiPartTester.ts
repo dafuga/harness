@@ -162,16 +162,19 @@ function components(root: string, input: ReturnType<typeof candidate>) {
 	return modules;
 }
 
-const partTesterProof = Symbol('UI part tester invocation');
+var partTesterProof: symbol | undefined;
+function getPartTesterProof(): symbol {
+	return (partTesterProof ??= Symbol('UI part tester invocation'));
+}
 export function bindUiPartTester(req: Record<string, unknown>, inputs: Record<string, unknown>) {
-	return { ...req, [partTesterProof]: { inputs } };
+	return { ...req, [getPartTesterProof()]: { inputs } };
 }
 
 /** Consume bag-bound tester inputs once per part; render direct on MB2 or ship via transport. */
 export async function runBoundUiPartTesterWithDeps(
 	root: string, request: Record<string, unknown>, outDir: string | undefined, deps: BoundUiPartTesterDeps
 ): Promise<Record<string, unknown>> {
-	const proof = (request as Record<symbol, unknown>)[partTesterProof] as { inputs: Record<string, unknown> } | undefined;
+	const proof = (request as Record<symbol, unknown>)[getPartTesterProof()] as { inputs: Record<string, unknown> } | undefined;
 	if (!proof) throw Object.assign(new Error('E_ACTION_NOT_WIRED: part-tester:run has no live adapter'), { code: 'E_ACTION_NOT_WIRED' });
 	if ((deps.isTesterHost ?? isUiPartTesterHost)())
 		return (deps.direct ?? runUiPartTester)(root, { ...proof.inputs, part: request.part, target: request.target }, outDir);

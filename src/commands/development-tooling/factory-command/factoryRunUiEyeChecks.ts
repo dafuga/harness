@@ -33,6 +33,7 @@ export type RenderedDomSnapshot = {
 	rootBoxStyle?: { paddingTop: number; marginTop: number; verticallyCentered: boolean };
 	lowContrastControls?: Array<{ tag: string; text: string; ratio: number; fg: string; bg: string }>;
 	narrowWrappedTexts?: Array<{ el: string; text: string; width: number; lines: number; fontSize: number }>;
+	invalidHrefs?: Array<{ text: string; href: string }>;
 };
 
 export type EyeReviewExpectation = {
@@ -322,6 +323,12 @@ export function auditRenderedDomIssues(
 	if (snap.emptyOptionalElements?.length) {
 		issues.push(
 			`Empty optional element rendered visibly (${snap.emptyOptionalElements.slice(0, 3).join(', ')}) with no value; omit empty pills/badges/optional elements with {#if ...}`
+		);
+	}
+	if (snap.invalidHrefs?.length) {
+		const bad = snap.invalidHrefs[0];
+		issues.push(
+			`Unresolved template or invalid href on link "${bad.text.slice(0, 30)}" (href="${bad.href}"); bind real record IDs instead of literal :param, undefined, or null`
 		);
 	}
 	issues.push(...countAndGapIssues(snap, spec));
@@ -681,6 +688,18 @@ export async function collectRenderedDomSnapshot(
 					anc = anc.parentElement;
 				}
 			}
+			const invalidHrefs: Array<{ text: string; href: string }> = [];
+			for (const el of Array.from(root.querySelectorAll('a[href]')).filter(vis)) {
+				const rawHref = (el.getAttribute('href') ?? '').trim();
+				if (!rawHref) continue;
+				if (
+					/(?:^|\/):[A-Za-z_][\w-]*(?:\/|$|[?#])/.test(rawHref) ||
+					/(?:^|\/)(?:undefined|null)(?:\/|$|[?#])/i.test(rawHref)
+				) {
+					invalidHrefs.push({ text: txt(el), href: rawHref });
+					if (invalidHrefs.length >= 4) break;
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -710,7 +729,8 @@ export async function collectRenderedDomSnapshot(
 				overlappingTexts,
 				rootBoxStyle: { paddingTop, marginTop, verticallyCentered },
 				lowContrastControls,
-				narrowWrappedTexts
+				narrowWrappedTexts,
+				invalidHrefs
 			};
 		},
 		{ partName: part, shell: isShell }
