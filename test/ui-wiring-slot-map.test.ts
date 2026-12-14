@@ -52,7 +52,10 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(map.slots.find((s) => s.kind === 'label')?.source).toBe('request.agent');
 		expect(map.slots.find((s) => s.kind === 'badge')?.source).toBe('request.status');
 		expect(map.slots.find((s) => s.kind === 'title')?.source).toBe('request.taskLabel');
-		expect(map.slots.find((s) => s.kind === 'chip')?.source).toBe('request.safeOutcome');
+		expect(map.slots.find((s) => s.kind === 'chip')).toMatchObject({
+			source: 'request.safeOutcome'
+		});
+		expect(map.slots.find((s) => s.kind === 'chip')?.emptyText).toBeUndefined();
 		expect(map.slots.find((s) => s.kind === 'date')).toMatchObject({
 			source: 'request.requestedAt',
 			formatter: 'timeLabel'
@@ -97,6 +100,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		expect(prompt).toContain('NOT the exact sample titles');
 		expect(prompt).toContain('min-width: 0');
 		expect(prompt).toContain('flex-wrap: wrap');
+		expect(prompt).toContain('NEVER a two-way ternary');
 		expect(prompt).toContain(slotMapPromptSection(slotMaps));
 		expect(eyeReviewGuidance('code-part', {})).toBe('');
 	});

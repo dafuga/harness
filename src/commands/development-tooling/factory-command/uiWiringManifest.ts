@@ -102,7 +102,12 @@ function normalizeState(raw: unknown, root: string, target: string) {
 	const when = clip(s.when),
 		shows = clip(s.shows);
 	if (when && shows) {
-		const canonicalReach = isNeedsAnswerTarget(target) ? needsAnswerCanonicalReach(name) : undefined;
+		const isVaultHistory = /^(?:Hub)?Vault(?:Page)?$/i.test(target) && stateKey(name) === 'history';
+		const canonicalReach = isNeedsAnswerTarget(target)
+			? needsAnswerCanonicalReach(name)
+			: isVaultHistory
+				? { clicks: [{ selector: 'button#pg-history' }] }
+				: undefined;
 		const parsedReach = stateReach.safeParse(s.reach);
 		const reach = canonicalReach ?? (parsedReach.success ? parsedReach.data : undefined);
 		const props = record.safeParse(s.fixtureProps).data;

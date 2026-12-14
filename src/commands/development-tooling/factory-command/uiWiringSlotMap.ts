@@ -125,7 +125,7 @@ function mapVaultSlot(raw: RawSlot): ComponentSlot {
 	if (/\bny-card-scope\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'body', droppedReason: 'VaultRequestSummary has no description field; scope is shown in .ny-scope-chip' };
 	if (/\bny-scope-chip\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'chip', source: 'request.safeOutcome', emptyText: 'General' };
+		return { selector: raw.selector, kind: 'chip', source: 'request.safeOutcome' };
 	if (raw.tag === 'span' && raw.selector.includes('last-child'))
 		return { selector: raw.selector, kind: 'date', source: 'request.requestedAt', formatter: 'timeLabel' };
 	if (raw.tag === 'button')
@@ -420,7 +420,7 @@ export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: rea
 export function slotMapPromptSection(slotMaps: readonly ComponentSlotMap[] | undefined): string {
 	if (!slotMaps?.length) return '';
 	const lines = [
-		'Component slot map (exact field-to-slot truth shared by builder and eye-review judge; each field at most once per card; flexible text children MUST set min-width: 0 and overflow-wrap: anywhere, meta lines MUST set flex-wrap: wrap, combine meta pairs with " · " separator, and nothing may overflow past a card\'s inner edge at 390px phone width):'
+		'Component slot map (exact field-to-slot truth shared by builder and eye-review judge; each field at most once per card; flexible text children MUST set min-width: 0 and overflow-wrap: anywhere, meta lines MUST set flex-wrap: wrap, combine meta pairs with " · " separator, and nothing may overflow past a card\'s inner edge at 390px phone width; for ALL status badges/dots use an explicit map per known value—green ONLY for approved/done/ready/active/running, red for denied/failed/blocked/error, amber for pending/waiting/queued, neutral grey for expired/idle/paused/cancelled and EVERY unknown value, always rendering the real status text, NEVER a two-way ternary):'
 	];
 	for (const map of slotMaps) {
 		const variant = map.tileVariantField ? ` | tile variant by: ${map.tileVariantField}` : '';
@@ -430,7 +430,7 @@ export function slotMapPromptSection(slotMaps: readonly ComponentSlotMap[] | und
 				lines.push(`  * ${s.selector} [${s.kind}]: OMIT (${s.droppedReason})`);
 			} else {
 				const fmt = s.formatter ? ` format=${s.formatter}` : '';
-				const emp = s.emptyText ? ` empty="${s.emptyText}"` : '';
+				const emp = s.emptyText ? ` empty="${s.emptyText}"` : s.kind === 'chip' ? ' empty=omit' : '';
 				lines.push(`  * ${s.selector} [${s.kind}] -> ${s.source}${fmt}${emp}`);
 			}
 		}
