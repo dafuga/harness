@@ -52,12 +52,15 @@ async function writeGalleryWebp(
 	vp: 'desktop' | 'tablet' | 'phone',
 	outGalleryDir?: string
 ): Promise<{ webpName: string; bytesWritten: number; filesWritten: number }> {
-	const hash = createHash('sha256').update(rawPng).digest('hex').slice(0, 12);
+	const hash = createHash('sha256').update(rawPng).update('4x3-v1').digest('hex').slice(0, 12);
 	const webpName = `${hash}-${vp}.webp`;
 	if (!outGalleryDir) return { webpName, bytesWritten: 0, filesWritten: 0 };
 	const webpPath = join(outGalleryDir, webpName);
 	if (!existsSync(webpPath)) {
-		const webpBuf = await sharp(rawPng).webp({ quality: 80 }).toBuffer();
+		const webpBuf = await sharp(rawPng)
+			.resize(960, 720, { fit: 'contain', background: { r: 242, g: 239, b: 227, alpha: 1 } })
+			.webp({ quality: 80 })
+			.toBuffer();
 		writeFileSync(webpPath, webpBuf);
 		return { webpName, bytesWritten: webpBuf.length, filesWritten: 1 };
 	}

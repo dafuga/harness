@@ -135,10 +135,10 @@ async function captureComponentClipAtViewport(
 
 async function captureSingleComponentClip(page: Page, comp: string) {
 	const isWideStrip = WIDE_STRIP_COMPONENTS.has(comp);
-	const desktop = await captureComponentClipAtViewport(page, comp, isWideStrip ? 640 : 1440, isWideStrip ? 900 : 1200, isWideStrip ? 10 : 24);
+	const desktop = await captureComponentClipAtViewport(page, comp, isWideStrip ? 640 : 1440, isWideStrip ? 900 : 1200, isWideStrip ? 0 : 24);
 	if (!desktop) return null;
-	const tablet = await captureComponentClipAtViewport(page, comp, 768, 1024, 16);
-	const phone = await captureComponentClipAtViewport(page, comp, 390, 844, 10);
+	const tablet = await captureComponentClipAtViewport(page, comp, 768, 1024, isWideStrip ? 0 : 16);
+	const phone = await captureComponentClipAtViewport(page, comp, 390, 844, isWideStrip ? 0 : 10);
 	const galleryClips: Partial<Record<'desktop' | 'tablet' | 'phone', Buffer>> = {
 		desktop: desktop.pngBytes,
 		...(tablet ? { tablet: tablet.pngBytes } : {}),

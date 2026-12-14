@@ -257,6 +257,9 @@ describe('v13ExplorerDetailData', () => {
 		const agentClips = manifest.AgentCard?.galleryClips;
 		expect(agentClips?.desktop && agentClips?.tablet && agentClips?.phone).toBeTruthy();
 		const deskBytes = readFileSync(resolve(ROOT, 'packages/hub/static', agentClips!.desktop!.replace(/^\//, '')));
+		const deskMeta = await sharp(deskBytes).metadata();
+		expect(deskMeta.width).toBe(800);
+		expect(deskMeta.height).toBe(600);
 		const q = await assertGalleryImageQuality('AgentCard:desktop', deskBytes, 'Sam Example Review build plan');
 		expect(q.dominantRatio).toBeLessThan(0.95);
 		await expect(assertGalleryImageQuality('AgentCard:desktop', deskBytes, '   ')).rejects.toThrow(/no visible title\/text/);
