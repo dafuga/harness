@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+import { stageDetails } from '../../../packages/hub/src/lib/preview/github-explorer/stageDetails';
+import { stageExplorer } from '../../../packages/hub/src/lib/preview/github-explorer/stageExplorer';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -31,6 +33,15 @@ import { verifyBuiltWorker, type BuiltWorkerCheckResult } from '../../../package
 import { scanRetiredPaths } from '../../../packages/hub/scripts/verify-retired-paths';
 
 const ROOT = resolve(import.meta.dir, '../../..');
+// Only explicitly connected preview builds use the linked Mac. Never log its public pin.
+const connectedFeedback = process.argv.includes('--linked-feedback');
+function feedbackBuildEnv() {
+	const { VITE_HUB_FEEDBACK_HOST, VITE_HUB_FEEDBACK_MOCK, ...env } = process.env;
+	if (!connectedFeedback) return env;
+	if (!/^[a-f0-9]{40}$/.test(VITE_HUB_FEEDBACK_HOST ?? '') || VITE_HUB_FEEDBACK_MOCK)
+		throw new Error('Linked feedback requires a valid local Mac pin and no simulation');
+	return { ...env, VITE_HUB_FEEDBACK_HOST };
+}
 
 const COMPONENT_PROP_DESCRIPTIONS: Record<string, Record<string, string>> = (() => {
 	const p = join(ROOT, 'output/ember/opus/component-prop-descriptions-v13.json');
@@ -522,7 +533,7 @@ async function generatePreviewRoutes(
 		bindings: PlanBindingInfo;
 		entryImport?: string;
 	}>,
-	shellModules?: { feedbackWidgetImport?: string; chiefWidgetImport?: string; stateFrameImport?: string; inlineNoticeImport?: string }
+	shellModules?: { chiefWidgetImport?: string; stateFrameImport?: string; inlineNoticeImport?: string }
 ): void {
 	const previewDir = join(WORKTREE_DIR, 'packages/hub/src/routes/preview');
 
@@ -943,13 +954,12 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	import { createLinkedReadsClient, describeLinkedReadState } from '$lib/preview/v13LinkedReadsAdapter';
 	import { createLinkedReadsSession, type SessionReadOutcome } from '$lib/preview/v13LinkedSession';
 	import HubPagesShell from ${JSON.stringify(shellImport)};
-	${shellModules?.feedbackWidgetImport ? `import FeedbackWidget from ${JSON.stringify(shellModules.feedbackWidgetImport)};` : ''}
+	${connectedFeedback ? `import FeedbackWidget from '../../components/projects-sessions/FeedbackWidget.svelte';
+	import { linkedFeedback, type Feedback } from '../../components/projects-sessions/feedbackDelivery';` : ''}
 	${shellModules?.chiefWidgetImport ? `import ChiefOfStaffWidget from ${JSON.stringify(shellModules.chiefWidgetImport)};` : ''}
 	import LoginPanel from '../../components/accounts-access/login-panel/LoginPanel.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { rewritePreviewHref } from '../../utils/previewHrefRewrite';
-	import { capturePage, watchPasswordFields } from '../../components/projects-sessions/feedbackCapturePage';
-	import { cropScreenshot } from '../../components/projects-sessions/feedbackCropScreenshot';
 	import { previewRouteMeta } from './previewMeta';
 
 	let { children, data }: { children: Snippet; data?: { forcedDataMode?: 'sample' | 'live' | null } } = $props();
@@ -957,7 +967,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 
 	onMount(() => {
 		document.documentElement.dataset.theme = 'light';
-		return watchPasswordFields(document);
 	});
 
 	const logicalPath = $derived.by(() => {
@@ -1044,7 +1053,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		return {
 			taskSession: () => tasks ??= createTasksLive(client, (status) => status === 'open' ? 'To do' : String(status).replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())),
 			clearTasks: () => tasks?.signOut(),
-			actor, session: answers, lists: createLiveLists(client), home, coverage: () => coverage, chat
+			actor, client, session: answers, lists: createLiveLists(client), home, coverage: () => coverage, chat
 		};
 	}
 
@@ -1252,13 +1261,12 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	let shellNotice = $state<string | null>(null);
 	let shellHost = $state<HTMLElement | null>(null);
 
-	async function handleFeedbackSubmit(payload: { screenshot?: string; note?: string; path?: string }): Promise<{ ok: boolean; sent: boolean }> {
-		if (forcedDataMode === 'sample') {
-			shellNotice = 'Sample mode: feedback recorded locally — nothing sent.';
-			return { ok: true, sent: false };
-		}
-		return { ok: false, sent: false };
-	}
+	${connectedFeedback ? `async function sendFeedback(input: Feedback) {
+		if (forceSignIn || forcedDataMode !== 'live' || !session.actor) throw new Error('Unavailable');
+		const connection = linked();
+		if (connection.actor !== session.actor.id) throw new Error('Unavailable');
+		await linkedFeedback(connection.client, import.meta.env.VITE_HUB_FEEDBACK_HOST ?? '')(input);
+	}` : ''}
 
 	async function handleChiefSend(payload?: unknown): Promise<{ id?: string; status?: string; ok: boolean; sent: boolean }> {
 		if (forcedDataMode !== 'sample') return { ok: false, sent: false };
@@ -1394,9 +1402,11 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			personalScope={() => setScope('personal')}
 			workScope={() => setScope('work')}
 		>
-			{#snippet topbarActions()}
-				${shellModules?.feedbackWidgetImport ? '{#if forcedDataMode === "sample"}<div class="v7-topbar-feedback"><FeedbackWidget sampleMode={effectiveDataMode === "sample"} path={logicalPath} capturePage={capturePage} cropScreenshot={cropScreenshot} submitFeedback={handleFeedbackSubmit} /></div>{/if}' : ''}
-			{/snippet}
+			${connectedFeedback ? `{#snippet feedbackAction()}
+				{#key session.actor.id + ':' + forcedDataMode + ':' + page.url.pathname}
+					<FeedbackWidget send={sendFeedback} sample={forcedDataMode !== 'live'} />
+				{/key}
+			{/snippet}` : ''}
 			<div class="v7-page-frame">
 				{#if shellNotice || (forcedDataMode === 'sample' && effectiveDataMode === 'sample')}
 					<div class="v7-notice-bar">
@@ -1413,7 +1423,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 						{/if}
 					</div>
 				{/if}
-				{#key session.actor.id + ':' + forcedDataMode}
+				{#key session.actor.id + ':' + forcedDataMode + (logicalPath.startsWith('/projects') ? logicalPath : '')}
 					{#if disconnected}
 						<p role="status">Reload to reconnect.</p>
 					{:else if logicalPath === '/tasks' && allowed('Tasks')}
@@ -1430,6 +1440,21 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 {/if}
 
 <style>
+
+	:global(.ex-gallery-lightbox .zoom) {display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+	:global(.ex-gallery-lightbox .zoom .zoom-bar) {flex:none;}
+	:global(.ex-gallery-lightbox .zoom .zoom-bar button[aria-pressed="true"]) {
+		color:var(--hx-color-text-dialog);background:var(--hx-color-primary-soft);border-color:var(--hx-color-primary-line);
+	}
+	:global(.ex-gallery-lightbox .zoom .stage) {flex:1;min-height:0;min-width:0;}
+	:global(.ex-gallery-lightbox .zoom .stage:not(.zoomed)) {
+		display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);
+	}
+	:global(.ex-gallery-lightbox .zoom .stage:not(.zoomed) img) {
+		width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;
+	}
+	:global(.ex-gallery-lightbox .zoom .stage.zoomed img){display:block;margin-inline:auto;}
+	:global(.ex-gallery-lightbox .ex-gallery-lightbox-meta) {overflow-wrap:anywhere;}
 	.v7-notice-bar {
 		display: flex;
 		align-items: center;
@@ -1458,38 +1483,6 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		color: #1e3a8a;
 		padding: 2px 8px;
 		cursor: pointer;
-	}
-	.v7-topbar-feedback {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		pointer-events: none;
-		z-index: 950;
-	}
-	:global(.v7-topbar-feedback > [data-part="FeedbackWidget"]) {
-		width: auto;
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-	}
-	:global(.v7-topbar-feedback .trigger),
-	:global(.v7-topbar-feedback .topbar-trigger) {
-		pointer-events: auto;
-		min-height: 40px;
-		height: 40px;
-	}
-	:global(.v7-topbar-feedback .sheet-backdrop),
-	:global(.v7-topbar-feedback .sheet),
-	:global(.v7-topbar-feedback [role="dialog"]) {
-		pointer-events: auto;
-		z-index: 1000;
-	}
-	@media (max-width: 640px) {
-		:global(.v7-topbar-feedback .trigger),
-		:global(.v7-topbar-feedback .topbar-trigger) {
-			min-height: 44px;
-			height: 44px;
-		}
 	}
 	.v7-popover {
 		position: fixed;
@@ -1737,6 +1730,8 @@ export function load({ params, url }: { params: Record<string, string>; url: URL
 	import { issueConfirmToken, revokeConfirmToken, shouldShowConfirmTypedNotice, submitFirstRealPageAnswer, type ConfirmApprovalToken, type PendingAnswerState } from '$lib/preview/v13FirstRealPageRuntime';
 	import { LIVE_REFRESH_INTERVAL_MS, type SessionReadOutcome } from '$lib/preview/v13LinkedSession';
 	import GeneratedPage from ${JSON.stringify(p.entryImport)};
+    import CodeLine from '$reports/components/shared-primitives/CodeLine.svelte';
+    import { readProjects } from '$lib/preview/github-explorer/readProjects';
 	${shellModules?.stateFrameImport ? `import HubPageStateFrame from ${JSON.stringify(shellModules.stateFrameImport)};` : ''}
 	${shellModules?.inlineNoticeImport ? `import InlineNotice from ${JSON.stringify(shellModules.inlineNoticeImport)};` : ''}
 
@@ -1784,7 +1779,8 @@ export function load({ params, url }: { params: Record<string, string>; url: URL
 	let liveRecovery: LiveRecoveryController | null = null;
 	async function loadLive(): Promise<SessionReadOutcome<Record<string, any>>> {
 		const urlStatus = page.url.searchParams.get('status')?.trim().toLowerCase() || '';
-		if (hubSync?.forcedDataMode === 'live') return hubSync.readPage(PAGE_NAME, page.params.itemId);
+		if (hubSync?.forcedDataMode === 'live' && IS_PROJECT_ROUTE) return readProjects(page.url.pathname);
+        if (hubSync?.forcedDataMode === 'live') return hubSync.readPage(PAGE_NAME, page.params.itemId);
 		{
 			const sample: Record<string, any> = structuredClone(SAMPLE_PROPS);
 			const activeProjectId = page.params.id && page.params.id !== ':id' ? page.params.id : 'reports-portal';
@@ -1967,7 +1963,7 @@ export function load({ params, url }: { params: Record<string, string>; url: URL
 	onMount(() => {
 		const recovery = createLiveReadRecovery<Record<string, any>>({
 			read: loadLive,
-			normalIntervalMs: PAGE_NAME === 'Agents' ? LIVE_REFRESH_INTERVAL_MS.agents :
+			normalIntervalMs: IS_PROJECT_ROUTE ? 300000 : PAGE_NAME === 'Agents' ? LIVE_REFRESH_INTERVAL_MS.agents :
 				PAGE_NAME === 'Plans' ? LIVE_REFRESH_INTERVAL_MS.plans :
 				PAGE_NAME === 'Reminders' ? LIVE_REFRESH_INTERVAL_MS.reminders : LIVE_REFRESH_INTERVAL_MS.openAsks,
 			isVisible: () => document.visibilityState === 'visible',
@@ -2208,6 +2204,24 @@ ${
 		{/if}
 		<div bind:this={hostEl} data-v7-page=${JSON.stringify(p.spec.page)} onclick={handleHostClick}>
 			<GeneratedPage {...liveProps} {...routeParamProps} {...actionHandlers} />
+            {#if IS_PROJECT_ROUTE && effectiveMode === 'live' && liveProps.part?.sources?.length}
+                <section aria-label="Source code">
+                    <h2>Source code</h2>
+                    {#each liveProps.part.sources as source, index (source.path)}
+                        <details open={index === 0} style="min-width:0;overflow-wrap:anywhere;background:var(--hx-color-surface);padding:var(--hx-space-16);border:1px solid var(--hx-color-border);margin-block:var(--hx-space-8)">
+                            <summary style="cursor:pointer;font-weight:600">{source.path}</summary>
+                            <p style="margin-block:var(--hx-space-12) var(--hx-space-16)"><a style="color:var(--hx-color-primary-ink);text-decoration:underline;text-underline-offset:0.2em" href={source.url} target="_blank" rel="noopener noreferrer">Open on GitHub</a></p>
+                            {#if source.code}
+                                <div style="tab-size:2;max-height:65vh;overflow:auto;line-height:1.5;font-family:var(--hx-font-family-code)" tabindex="0" role="region" aria-label={source.path}>
+                                    <CodeLine text={source.code} mode="wrap" />
+                                </div>
+                            {:else}
+                                <p>Source unavailable for this file.</p>
+                            {/if}
+                        </details>
+                    {/each}
+                </section>
+            {/if}
 		</div>
 	{/if}
 {/if}`
@@ -2242,6 +2256,24 @@ ${
 	{:else}
 		<div bind:this={hostEl} data-v7-page=${JSON.stringify(p.spec.page)} onclick={handleHostClick}>
 			<GeneratedPage {...liveProps} {...routeParamProps} {...actionHandlers} />
+            {#if IS_PROJECT_ROUTE && effectiveMode === 'live' && liveProps.part?.sources?.length}
+                <section aria-label="Source code">
+                    <h2>Source code</h2>
+                    {#each liveProps.part.sources as source, index (source.path)}
+                        <details open={index === 0} style="min-width:0;overflow-wrap:anywhere;background:var(--hx-color-surface);padding:var(--hx-space-16);border:1px solid var(--hx-color-border);margin-block:var(--hx-space-8)">
+                            <summary style="cursor:pointer;font-weight:600">{source.path}</summary>
+                            <p style="margin-block:var(--hx-space-12) var(--hx-space-16)"><a style="color:var(--hx-color-primary-ink);text-decoration:underline;text-underline-offset:0.2em" href={source.url} target="_blank" rel="noopener noreferrer">Open on GitHub</a></p>
+                            {#if source.code}
+                                <div style="tab-size:2;max-height:65vh;overflow:auto;line-height:1.5;font-family:var(--hx-font-family-code)" tabindex="0" role="region" aria-label={source.path}>
+                                    <CodeLine text={source.code} mode="wrap" />
+                                </div>
+                            {:else}
+                                <p>Source unavailable for this file.</p>
+                            {/if}
+                        </details>
+                    {/each}
+                </section>
+            {/if}
 		</div>
 	{/if}
 {/if}
@@ -2275,6 +2307,24 @@ ${
 	{:else}
 		<div bind:this={hostEl} data-v7-page=${JSON.stringify(p.spec.page)} onclick={handleHostClick}>
 			<GeneratedPage {...liveProps} {...routeParamProps} {...actionHandlers} />
+            {#if IS_PROJECT_ROUTE && effectiveMode === 'live' && liveProps.part?.sources?.length}
+                <section aria-label="Source code">
+                    <h2>Source code</h2>
+                    {#each liveProps.part.sources as source, index (source.path)}
+                        <details open={index === 0} style="min-width:0;overflow-wrap:anywhere;background:var(--hx-color-surface);padding:var(--hx-space-16);border:1px solid var(--hx-color-border);margin-block:var(--hx-space-8)">
+                            <summary style="cursor:pointer;font-weight:600">{source.path}</summary>
+                            <p style="margin-block:var(--hx-space-12) var(--hx-space-16)"><a style="color:var(--hx-color-primary-ink);text-decoration:underline;text-underline-offset:0.2em" href={source.url} target="_blank" rel="noopener noreferrer">Open on GitHub</a></p>
+                            {#if source.code}
+                                <div style="tab-size:2;max-height:65vh;overflow:auto;line-height:1.5;font-family:var(--hx-font-family-code)" tabindex="0" role="region" aria-label={source.path}>
+                                    <CodeLine text={source.code} mode="wrap" />
+                                </div>
+                            {:else}
+                                <p>Source unavailable for this file.</p>
+                            {/if}
+                        </details>
+                    {/each}
+                </section>
+            {/if}
 		</div>
 	{/if}
 {/if}`
@@ -2381,7 +2431,7 @@ function generateDeployMd(
 			: []),
 		...(feedbackWidget
 			? [
-					`| FeedbackWidget | shell-topbar | ${feedbackWidget.fullPassed ? 'PASSED' : `NOT TESTED (${feedbackWidget.stoppedAt})`} | sample | ${feedbackWidget.model} | \`${feedbackWidget.codeSha256.slice(0, 12)}\` | ${feedbackWidget.receiptPath} | ${verOf('FeedbackWidget')} | ${fbOf('FeedbackWidget', true)} |`
+					`| FeedbackWidget | shell-corner | ${feedbackWidget.fullPassed ? 'PASSED' : `NOT TESTED (${feedbackWidget.stoppedAt})`} | sample | ${feedbackWidget.model} | \`${feedbackWidget.codeSha256.slice(0, 12)}\` | ${feedbackWidget.receiptPath} | ${verOf('FeedbackWidget')} | ${fbOf('FeedbackWidget', true)} |`
 				]
 			: []),
 		...(sharedReceipts?.actionButton
@@ -2444,15 +2494,10 @@ function generateDeployMd(
 			: releaseNum >= 12.2
 				? `\n## What is new against v12.1\n\n- **Base pages unchanged:** Same 17 accepted pages + \`ChiefOfStaffWidget\` as \`v12.1\`; \`FeedbackWidget\` planned for \`v13\`.\n- **Live mode wrapper (\`HUB_PREVIEW_DATA_MODE=live\`):** Clean empty base (zero sample bleed), epoch-ms to ISO and underscore status formatting, \`NeedsYouAnswer\` lookup by \`itemId\` + \`unreadable\` handling, strict \`homeChatInput\` payloads with \`Queued\`/\`Sent\`/\`Not delivered\` polling, 60s visibility-gated refresh, \`Home\`/\`Settings\`/\`Vault\` marked as \`Sample data, not connected yet\`, live disabled reasons visible inline.\n- **Sample honesty & notices:** Single non-overlapping notice bar, dropped \`switched scope\` / \`Filter:\` notices, honest \`NeedsYouAnswer\` sample rejection (never \`Answer sent\`), \`Open chat\` opens Chief drawer in sample mode.\n`
 				: '';
-	const hasFeedbackMounted = ALLOWED_PAGES.has('FeedbackWidget');
+	const hasFeedbackMounted = connectedFeedback;
 	const hasChiefMounted = ALLOWED_PAGES.has('ChiefOfStaffWidget');
 	const knownFaults = [
-		hasFeedbackMounted && shell?.codeSha256?.startsWith('e35af7afeefa')
-			? '- **320 px phone top bar (known fault):** `Personal` [134..217] overlaps `Feedback` [208..252] by 9×27 px on 320 px screens while `HubPagesShell` remains on `v12.1`.'
-			: null,
-		!hasFeedbackMounted
-			? `- **Feedback (missing in this release):** Feedback UI shell widget (\`FeedbackWidget\`) is not mounted in \`${releaseTag}\`; \`POST /api/feedback\` endpoint + Sample-mode guard are ready for when the UI build passes.`
-			: null,
+		!hasFeedbackMounted ? '- Feedback hidden until both local receivers are ready.' : null,
 		ready.some((p) => p.spec.page === 'Home' && p.receipt?.codeSha256?.startsWith('b3c8ece23a'))
 			? ready.some((p) => p.spec.page === 'NeedsYouList')
 				? '- **Home (`014534`, `b3c8ece23a`):** The status line runs words together and gives no quota amount (fix in `v13`); `View blocked` opens `/preview/tasks`.'
@@ -2523,7 +2568,7 @@ function generateDeployMd(
 				'2. Open `/preview/needs-you` → click `Answer` — you should see the updated answer form; submitting in sample mode shows `"Sample mode: nothing was sent."` with 0 writes.',
 				'3. Open `/preview/vault` — you should see the updated Vault page in sample mode with the `Sample data` pill.',
 				'4. Open `/preview/projects` → click `Reports Portal` → `Explore parts` — you should see real project screenshots and full Page / Component / Factory detail pages.',
-				'5. Click `Feedback` in the top bar, type a note, click `Send feedback` — you should see `"Sample mode: nothing was sent"` cleanly inside the viewport.'
+				hasFeedbackMounted ? '5. Feedback sits beside Chief. Sample mode cannot send.' : '5. Feedback is hidden.'
 			].join('\n');
 	return `# Hub ${releaseTag}${OUT_DIR.includes('rehearsal-') ? ' REHEARSAL · NOT FOR DEPLOY (unaccepted bundles)' : ` · Opus preview only (${IS_TRIAL ? 'NOT FOR DEPLOY — TRIAL BUILD' : OUT_DIR.endsWith('-candidate') ? 'CANDIDATE — NOT RELEASED' : 'VERIFIED RECEIPTS'})`}
 
@@ -3162,6 +3207,10 @@ async function main() {
 	const pageHeading = findNewestReceipt('PageHeading', false);
 
 	const headSha = prepareWorktree();
+	// Never accept a private note or screenshot through the legacy cloud endpoint.
+	writeFileSync(join(WORKTREE_DIR, 'packages/hub/src/routes/api/feedback/+server.ts'),
+		"export const POST = () => new Response(null, { status: 410, headers: { 'Cache-Control': 'no-store' } });");
+	await stageExplorer(WORKTREE_DIR);
 	ensurePageHeadingInWorktree(pageHeading);
 
 	const hasSyncHubTables = false;
@@ -3185,7 +3234,7 @@ async function main() {
 			const routeDir = join(WORKTREE_DIR, 'packages/hub/src/routes/preview', spec.svelteDir);
 			entryImport = svelteImportFromReports(entryRel, routeDir);
 		}
-		const isLive = LIVE_DEVICE_PAGES.has(spec.page);
+		const isLive = LIVE_DEVICE_PAGES.has(spec.page) || spec.page.startsWith('Project');
 		const dataMode: 'live' | 'sample' | 'coming-soon' = !ready
 			? 'coming-soon'
 			: isLive
@@ -3198,10 +3247,7 @@ async function main() {
 		throw new Error('Refusing --real: 0 pages have full passed receipts.');
 	}
 
-	const feedbackWidgetReceipt =
-		PINNED_RECEIPTS.has('FeedbackWidget') || ALLOWED_PAGES?.has('FeedbackWidget')
-			? findNewestReceipt('FeedbackWidget', requireFullPass)
-			: null;
+	const feedbackWidgetReceipt = null;
 	const chiefWidgetReceipt =
 		PINNED_RECEIPTS.has('ChiefOfStaffWidget') || ALLOWED_PAGES?.has('ChiefOfStaffWidget')
 			? findNewestReceipt('ChiefOfStaffWidget', requireFullPass)
@@ -3586,7 +3632,7 @@ async function main() {
 	console.log(
 		`[v7] Explorer real catalog: ${realPageTiles.length} pages, ${realComponentTiles.length} components, ${realFactoryCatalog.factories.length} one-operation factories (${realFactoryCatalog.excluded.length} excluded from ${realFactoryCatalog.totalScanned} designs/factories)`
 	);
-	const shellModules: { feedbackWidgetImport?: string; chiefWidgetImport?: string; stateFrameImport?: string; inlineNoticeImport?: string } = {};
+	const shellModules: { chiefWidgetImport?: string; stateFrameImport?: string; inlineNoticeImport?: string } = {};
 	if (actionButtonReceipt) {
 		copyByteForByteFromReceipt(actionButtonReceipt);
 	}
@@ -3596,9 +3642,7 @@ async function main() {
 	if (inlineNoticeReceipt) {
 		shellModules.inlineNoticeImport = svelteImportFromReports(copyByteForByteFromReceipt(inlineNoticeReceipt), previewDir);
 	}
-	if (feedbackWidgetReceipt) {
-		shellModules.feedbackWidgetImport = svelteImportFromReports(copyByteForByteFromReceipt(feedbackWidgetReceipt), previewDir);
-	}
+
 	if (chiefWidgetReceipt) {
 		shellModules.chiefWidgetImport = svelteImportFromReports(copyByteForByteFromReceipt(chiefWidgetReceipt), previewDir);
 	}
@@ -3608,6 +3652,7 @@ async function main() {
 
 	await generatePreviewRoutes(shell, resolvedPages, shellModules);
 	const manifestLive2 = stageLive2Source(headSha);
+	manifestLive2.files.push(...stageDetails(WORKTREE_DIR));
 
 	// Verify and copy static part previews generated from ROOT into WORKTREE_DIR
 	if (existsSync(collectScript)) {
@@ -3631,6 +3676,7 @@ async function main() {
 	console.log('[v7] Running real SvelteKit Cloudflare build in worktree...');
 	execFileSync('bun', ['run', '--cwd', 'packages/hub', 'build'], {
 		cwd: WORKTREE_DIR,
+		env: feedbackBuildEnv(),
 		stdio: 'inherit'
 	});
 
