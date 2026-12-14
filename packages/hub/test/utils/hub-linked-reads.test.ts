@@ -26,15 +26,15 @@ test('every read method has a handler, and each refuses anything it does not kno
 });
 
 const all = '/items?status=all&limit=-1';
-test('questions need one small read; the others share one full read to know what is hidden', async () => {
+test('each operation reads its own items, and all share one full read to know what is hidden', async () => {
 	const { ask, asked } = mac([task('seen'), task('plan1', { kind: 'plan' })]);
 	const reads = async (method: (typeof homeReadMethods)[number]) => {
 		asked.length = 0;
 		await ask(method, fieldsOf(method));
 		return asked.filter((path) => path.startsWith('/items'));
 	};
-	expect(await reads('homeOpenAsks')).toEqual(['/items?flagged=1&limit=-1']);
-	expect((await reads('homeTaskDetail')).sort()).toEqual(['/items/seen', all]);
+	expect((await reads('homeOpenAsks')).sort()).toEqual(['/items?flagged=1&limit=-1', all]);
+	expect(await reads('homeTaskDetail')).toEqual(['/items/seen']);
 	expect(await reads('homeChiefMessages')).toEqual([
 		'/items?kind=plan&agent=cos&status=all&limit=-1'
 	]);

@@ -80,9 +80,8 @@ test.each(hiding)('no other text quotes a %s item', async (_name, change) => {
 		`Reply to Hub message ${messageId('1')}: Invented reply`
 	);
 	const reads = mac([hidden, ...visible.slice(0, 3), talk, ...rows]);
-	const answers = { ...(await everything(reads)) };
-	// Chief of Staff releases each question; the Needs you read is tested on its own.
-	delete answers.homeOpenAsks;
+	const answers = await everything(reads);
+	expect(answers.homeOpenAsks).toMatchObject({ asks: [], total: 0 });
 	expect(JSON.stringify(answers)).not.toMatch(/zebra/i);
 	expect(answers.homeChiefMessages.messages.map(({ text }: Row) => text)).toEqual([
 		'Invented hello',
@@ -108,7 +107,7 @@ test('a title that names a private item is hidden, one that shares words with an
 	expect(await board({ status: 'ignored' })).toContain('Book the zebra dentist visit');
 });
 
-test('when hidden items cannot be told, the reads that need them say unavailable', async () => {
+test('when hidden items cannot be told, every read says unavailable', async () => {
 	const { fetcher } = mac(visible);
 	const { createHomeReads } =
 		await import('../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads');
@@ -116,7 +115,7 @@ test('when hidden items cannot be told, the reads that need them say unavailable
 		if (String(target).endsWith('/items?status=all&limit=-1')) throw new Error('refused');
 		return fetcher(target);
 	}) as unknown as typeof fetch);
-	for (const method of homeReadMethods.filter((name) => name !== 'homeOpenAsks'))
+	for (const method of homeReadMethods)
 		expect(await reads[method]({ version: 1, ...fieldsOf(method) })).toEqual({
 			version: 1,
 			status: 'unavailable'
