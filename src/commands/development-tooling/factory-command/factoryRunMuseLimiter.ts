@@ -1,13 +1,16 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 export const MUSE_MAX_CONCURRENCY = 3;
+export const HYDROGEN_MAX_CONCURRENCY = 3;
 export const MUSE_BACKOFF_INITIAL_MS = 30_000;
 export const MUSE_BACKOFF_MAX_MS = 300_000;
 export const MUSE_QUIET_RECOVERY_MS = 600_000;
 export const MUSE_OUTAGE_PROBE_INTERVAL_MS = 150_000;
+export const MUSE_OUTAGE_FALLBACK_WAIT_MS = 5 * 60 * 1000;
 export const MUSE_OUTAGE_MAX_WAIT_MS = 6 * 60 * 60 * 1000;
 export const MUSE_OUTAGE_RAMP_STEP_MS = 180_000;
 
@@ -19,9 +22,11 @@ export interface MuseLimiterConfig {
 	maxBackoffMs: number;
 	quietRecoveryMs: number;
 	outageProbeIntervalMs: number;
+	outageFallbackWaitMs: number;
 	outageMaxWaitMs: number;
 	outageRampStepMs: number;
 	outageWaitStart?: number;
+	skipFallbackWindow?: boolean;
 	onStatus?: (line: string) => void;
 	pollMs: number;
 	slotMaxAgeMs: number;
@@ -56,50 +61,114 @@ export interface MuseSlotLease {
 }
 
 const LOCK_STALE_MS = 10_000;
+const hydrogenSlotScope = new AsyncLocalStorage<boolean>();
+const museSlotScope = new AsyncLocalStorage<string>();
 
-function envPositiveInt(name: string, fallback: number): number {
-	const raw = process.env[name]?.trim();
+export function isInsideHeldMuseSlot(): boolean {
+	return Boolean(museSlotScope.getStore());
+}
+
+export function withHeldMuseSlot<T>(slotId: string, fn: () => Promise<T>): Promise<T> {
+	return museSlotScope.run(slotId, fn);
+}
+
+function envPositiveInt(
+	name: string,
+	fallback: number,
+	env: Record<string, string | undefined> = process.env
+): number {
+	const raw = (env[name] ?? process.env[name])?.trim();
 	if (!raw) return fallback;
 	const n = Number(raw);
 	return Number.isSafeInteger(n) && n > 0 ? n : fallback;
 }
 
-function envNonNegativeInt(name: string, fallback: number): number {
-	const raw = process.env[name]?.trim();
+function envNonNegativeInt(
+	name: string,
+	fallback: number,
+	env: Record<string, string | undefined> = process.env
+): number {
+	const raw = (env[name] ?? process.env[name])?.trim();
 	if (!raw) return fallback;
 	const n = Number(raw);
 	return Number.isSafeInteger(n) && n >= 0 ? n : fallback;
 }
 
-export function resolveMuseLimiterConfig(overrides?: Partial<MuseLimiterConfig>): MuseLimiterConfig {
-	const defaultOutageMaxWait = process.env.VITEST === 'true' ? 0 : MUSE_OUTAGE_MAX_WAIT_MS;
+export function resolveMuseLimiterConfig(
+	overrides?: Partial<MuseLimiterConfig>,
+	env: Record<string, string | undefined> = process.env
+): MuseLimiterConfig {
+	const inVitest = (env.VITEST ?? process.env.VITEST) === 'true';
+	const defaultFallbackWait = inVitest ? 0 : MUSE_OUTAGE_FALLBACK_WAIT_MS;
+	const defaultOutageMaxWait = inVitest ? 0 : MUSE_OUTAGE_MAX_WAIT_MS;
 	return {
 		stateDir:
 			overrides?.stateDir?.trim() ||
+			env.HARNESS_MUSE_LIMITER_DIR?.trim() ||
 			process.env.HARNESS_MUSE_LIMITER_DIR?.trim() ||
 			join(homedir(), '.harness', 'muse-limiter'),
 		traceDir:
 			overrides?.traceDir?.trim() ||
+			env.HARNESS_MUSE_TRACE_DIR?.trim() ||
 			process.env.HARNESS_MUSE_TRACE_DIR?.trim() ||
 			join(homedir(), '.local', 'share', 'muse', 'local-tracing', 'bootstrap'),
-		maxConcurrency: overrides?.maxConcurrency ?? envPositiveInt('HARNESS_MUSE_MAX_CONCURRENCY', MUSE_MAX_CONCURRENCY),
+		maxConcurrency:
+			overrides?.maxConcurrency ??
+			envPositiveInt('HARNESS_MUSE_MAX_CONCURRENCY', MUSE_MAX_CONCURRENCY, env),
 		initialBackoffMs: overrides?.initialBackoffMs ?? MUSE_BACKOFF_INITIAL_MS,
 		maxBackoffMs: overrides?.maxBackoffMs ?? MUSE_BACKOFF_MAX_MS,
 		quietRecoveryMs: overrides?.quietRecoveryMs ?? MUSE_QUIET_RECOVERY_MS,
 		outageProbeIntervalMs:
 			overrides?.outageProbeIntervalMs ??
-			envPositiveInt('HARNESS_MUSE_OUTAGE_PROBE_MS', MUSE_OUTAGE_PROBE_INTERVAL_MS),
+			envPositiveInt('HARNESS_MUSE_OUTAGE_PROBE_MS', MUSE_OUTAGE_PROBE_INTERVAL_MS, env),
+		outageFallbackWaitMs:
+			overrides?.outageFallbackWaitMs ??
+			envNonNegativeInt('HARNESS_MUSE_OUTAGE_FALLBACK_WAIT_MS', defaultFallbackWait, env),
 		outageMaxWaitMs:
 			overrides?.outageMaxWaitMs ??
-			envNonNegativeInt('HARNESS_MUSE_OUTAGE_MAX_WAIT_MS', defaultOutageMaxWait),
+			envNonNegativeInt('HARNESS_MUSE_OUTAGE_MAX_WAIT_MS', defaultOutageMaxWait, env),
 		outageRampStepMs:
 			overrides?.outageRampStepMs ??
-			envPositiveInt('HARNESS_MUSE_OUTAGE_RAMP_MS', MUSE_OUTAGE_RAMP_STEP_MS),
+			envPositiveInt('HARNESS_MUSE_OUTAGE_RAMP_MS', MUSE_OUTAGE_RAMP_STEP_MS, env),
 		...(overrides?.outageWaitStart !== undefined ? { outageWaitStart: overrides.outageWaitStart } : {}),
+		...(overrides?.skipFallbackWindow ? { skipFallbackWindow: true } : {}),
 		...(overrides?.onStatus ? { onStatus: overrides.onStatus } : {}),
-		pollMs: overrides?.pollMs ?? 250,
+		pollMs: overrides?.pollMs ?? envPositiveInt('HARNESS_MUSE_POLL_MS', 250, env),
 		slotMaxAgeMs: overrides?.slotMaxAgeMs ?? 540_000
 	};
+}
+
+export function resolveHydrogenLimiterConfig(
+	overrides?: Partial<MuseLimiterConfig>,
+	env: Record<string, string | undefined> = process.env
+): MuseLimiterConfig {
+	return {
+		...resolveMuseLimiterConfig(overrides, env),
+		stateDir:
+			overrides?.stateDir?.trim() ||
+			env.HARNESS_HYDROGEN_LIMITER_DIR?.trim() ||
+			process.env.HARNESS_HYDROGEN_LIMITER_DIR?.trim() ||
+			join(homedir(), '.harness', 'hydrogen-limiter'),
+		maxConcurrency:
+			overrides?.maxConcurrency ??
+			envPositiveInt('HARNESS_HYDROGEN_MAX_CONCURRENCY', HYDROGEN_MAX_CONCURRENCY, env),
+		pollMs: overrides?.pollMs ?? envPositiveInt('HARNESS_HYDROGEN_POLL_MS', 100, env)
+	};
+}
+
+/** Run a Hydrogen build/call under the Mac-wide max-3 concurrency cap (re-entrant within one build). */
+export async function withHydrogenSlot<T>(
+	overrides: Partial<MuseLimiterConfig> | undefined,
+	fn: () => Promise<T>,
+	env?: Record<string, string | undefined>
+): Promise<T> {
+	if (hydrogenSlotScope.getStore()) return fn();
+	const lease = await acquireMuseSlot(resolveHydrogenLimiterConfig(overrides, env));
+	try {
+		return await hydrogenSlotScope.run(true, fn);
+	} finally {
+		await lease.release();
+	}
 }
 
 export interface MuseTraceStatusEvent {
@@ -375,6 +444,10 @@ function tryAcquireUnderLock(
 }
 
 export async function acquireMuseSlot(overrides?: Partial<MuseLimiterConfig>): Promise<MuseSlotLease> {
+	const heldSlotId = museSlotScope.getStore();
+	if (heldSlotId) {
+		return { slotId: heldSlotId, waitedMs: 0, isProbe: true, release: async () => undefined };
+	}
 	const cfg = resolveMuseLimiterConfig(overrides);
 	const waitStart = Date.now();
 	const outageOrigin = cfg.outageWaitStart ?? waitStart;

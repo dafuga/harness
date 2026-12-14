@@ -139,6 +139,12 @@ async function runSingleAiRung(params: {
 	} catch (error) {
 		const code = errorCode(error);
 		if (code === 'PROVIDER_DOWN' || code === 'RATE_LIMITED') {
+			if (error && typeof error === 'object') {
+				Object.assign(error, {
+					outageModel: params.rung.model,
+					outageEffort: params.rung.effort
+				});
+			}
 			return { error };
 		}
 		const repairs = Array.isArray((error as { repairAttempts?: unknown } | null)?.repairAttempts)

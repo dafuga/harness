@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type { FactoryRunModelRequest } from './factoryRun.types';
+import { withHydrogenSlot } from './factoryRunMuseLimiter';
 import { cliUsage } from './factoryRunUsage';
 
 const GEMINI_MODEL_RE = /^gemini-4-(?:hydrogen|neon)(?:-(?:low|medium|high|xhigh))?$/;
@@ -132,9 +133,11 @@ async function runAgy(cwd: string, agyModel: string, prompt: string) {
 		'--print',
 		prompt
 	];
-	const result = await command
-		.run('agy', args, { cwd, env, timeoutMs: 240_000, maxBuffer: 16 * 1024 * 1024 })
-		.catch(() => undefined);
+	const result = await withHydrogenSlot(undefined, () =>
+		command
+			.run('agy', args, { cwd, env, timeoutMs: 240_000, maxBuffer: 16 * 1024 * 1024 })
+			.catch(() => undefined)
+	);
 	if (!result) return fail('E_MODEL_EXEC', 'Antigravity CLI (agy) unavailable.');
 	const output = result.stdout.toString('utf8');
 	if (result.code !== 0) {

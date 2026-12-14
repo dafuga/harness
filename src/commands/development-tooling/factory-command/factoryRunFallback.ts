@@ -9,6 +9,8 @@ import type {
 } from './factoryRun.types';
 import { isGeminiModel } from './factoryRunGemini';
 import { isMuseModel } from './factoryRunMuse';
+import { withHydrogenSlot } from './factoryRunMuseLimiter';
+import { runProviderDownFallback } from './factoryRunOutageFallback';
 import { checkFreshGeminiQuota } from './factoryRunQuota';
 import type { FactoryStepRun } from './factoryRunStep.types';
 
@@ -44,8 +46,7 @@ const NON_FALLBACK_CODES = new Set([
 	'E_BUDGET_CAP',
 	'E_MODEL_AUTH',
 	'AUTH_REQUIRED',
-	'E_MODEL_NOT_FOUND',
-	'PROVIDER_DOWN'
+	'E_MODEL_NOT_FOUND'
 ]);
 
 const DISABLED_FLAG_VALUES = new Set(['1', 'true']);
@@ -92,19 +93,29 @@ export function emberFallbackReason(
 	rungHistory: FactoryRunRungRecord[],
 	error: unknown
 ): { fromModel: string; reason: string } | undefined {
-	const code = (error as { code?: unknown } | null)?.code;
+	const errObj = error as { code?: unknown; outageModel?: unknown } | null;
+	const code = errObj?.code;
 	if (typeof code === 'string' && NON_FALLBACK_CODES.has(code)) return undefined;
+	if (rungHistory.some((r) => isGeminiModel(r.model))) return undefined;
 	const emberRung = [...rungHistory]
 		.reverse()
 		.find((r) => isMuseModel(r.model) && r.status === 'failed');
-	if (!emberRung || rungHistory.some((r) => isGeminiModel(r.model))) return undefined;
+	const outageModel =
+		code === 'PROVIDER_DOWN' && typeof errObj?.outageModel === 'string' && isMuseModel(errObj.outageModel)
+			? errObj.outageModel
+			: undefined;
+	const fromModel = emberRung?.model ?? outageModel;
+	if (!fromModel) return undefined;
 	return {
-		fromModel: emberRung.model,
-		reason: isRateLimitError(error)
-			? 'ember-rate-limited'
-			: code === 'E_MODEL_TIMEOUT'
-				? 'ember-timed-out'
-				: 'ember-repairs-exhausted'
+		fromModel,
+		reason:
+			code === 'PROVIDER_DOWN'
+				? 'ember-unavailable'
+				: isRateLimitError(error)
+					? 'ember-rate-limited'
+					: code === 'E_MODEL_TIMEOUT'
+						? 'ember-timed-out'
+						: 'ember-repairs-exhausted'
 	};
 }
 
@@ -180,7 +191,11 @@ async function executeGeminiFallbackAttempt(
 		...(err === undefined ? {} : { error: opts.errorText(err) })
 	});
 	try {
-		const outputs = await opts.attemptStep(run, GEMINI_FALLBACK_RUNG, rungIndex);
+		const outputs = await withHydrogenSlot(
+			undefined,
+			() => opts.attemptStep(run, GEMINI_FALLBACK_RUNG, rungIndex),
+			run.deps.env
+		);
 		return {
 			receipt: {
 				stepId: step.id,
@@ -214,6 +229,9 @@ export async function runGeminiFallbackStep(
 	const { run, attempt, before, error, rungHistory } = opts;
 	const { step, tally } = run.deps;
 	const info = emberFallbackReason(rungHistory, error);
+	if (info?.reason === 'ember-unavailable') {
+		return runProviderDownFallback(opts, info, executeGeminiFallbackAttempt);
+	}
 	const blocked = info ? await geminiFallbackGate(run, info, rungHistory.length) : undefined;
 	if (!info || blocked) {
 		return opts.failedReceipt({

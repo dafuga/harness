@@ -228,7 +228,7 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 					[{ rungIndex: 0, model: 'muse-ember-1.1', effort: 'medium', status: 'failed', costUsd: 0, error: err.message }],
 					err
 				)
-			).toBeUndefined();
+			).toEqual({ fromModel: 'muse-ember-1.1', reason: 'ember-unavailable' });
 
 			// Verify PROVIDER_DOWN is resumable and saves/reloads the last bundle cleanly
 			const failedReceipt = {

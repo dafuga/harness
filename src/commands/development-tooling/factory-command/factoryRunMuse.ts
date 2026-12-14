@@ -6,6 +6,7 @@ import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
 import {
 	acquireMuseSlot,
+	isInsideHeldMuseSlot,
 	readMuseTraceStatusSince,
 	recordMuseProviderDown,
 	recordMuseProviderHealthy,
@@ -269,27 +270,40 @@ async function runMuse(
 	opts: MuseRunOptions
 ): Promise<string> {
 	const cfg = resolveMuseLimiterConfig(opts.limiter);
-	const outageWaitStart = Date.now();
+	if (isInsideHeldMuseSlot()) {
+		return runMuseOnce(cwd, model, effort, prompt, opts);
+	}
+	const useFallbackWindow = !cfg.skipFallbackWindow && cfg.outageFallbackWaitMs > 0;
+	const waitBudgetMs = useFallbackWindow
+		? cfg.outageMaxWaitMs > 0
+			? Math.min(cfg.outageFallbackWaitMs, cfg.outageMaxWaitMs)
+			: cfg.outageFallbackWaitMs
+		: cfg.outageMaxWaitMs;
+	const outageWaitStart = cfg.outageWaitStart ?? Date.now();
 	let firstTimeoutError: unknown;
 	for (;;) {
 		try {
 			return await runMuseOnce(cwd, model, effort, prompt, {
 				...opts,
-				limiter: { ...opts.limiter, outageWaitStart }
+				limiter: { ...opts.limiter, outageWaitStart, outageMaxWaitMs: waitBudgetMs }
 			});
 		} catch (error) {
 			const code = (error as { code?: unknown } | null)?.code;
 			if (code === 'PROVIDER_DOWN') {
-				if (cfg.outageMaxWaitMs > 0) {
-					if (Date.now() - outageWaitStart < cfg.outageMaxWaitMs) {
-						continue;
-					}
+				if (waitBudgetMs > 0 && Date.now() - outageWaitStart < waitBudgetMs) {
+					continue;
+				}
+				if (waitBudgetMs > 0) {
 					const sinceIso = new Date(outageWaitStart).toISOString();
-					const secs = Math.max(1, Math.round(cfg.outageMaxWaitMs / 1000));
+					const secs = Math.max(1, Math.round(waitBudgetMs / 1000));
 					const err = new Error(
-						`PROVIDER_DOWN: Muse provider remained down (waiting for provider since ${sinceIso}; exceeded ${secs}s max wait); no attempt counted, no page fault — run --resume once provider recovers.`
+						`PROVIDER_DOWN: Muse provider remained down (waiting for provider since ${sinceIso}; exceeded ${secs}s ${useFallbackWindow ? 'fallback wait' : 'max wait'}); no attempt counted, no page fault — run --resume once provider recovers.`
 					);
-					(err as { code?: string }).code = 'PROVIDER_DOWN';
+					Object.assign(err, {
+						code: 'PROVIDER_DOWN',
+						outageWaitStart,
+						outageFallbackWindowExpired: useFallbackWindow
+					});
 					throw err;
 				}
 				throw error;
