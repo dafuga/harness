@@ -67,17 +67,18 @@ function failedReceipt(info: {
 	rungHistory?: FactoryRunRungRecord[];
 	fallback?: FactoryRunFallbackRecord;
 }): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
+	const code = errorCode(info.error);
 	return {
 		receipt: {
 			stepId: info.stepId,
 			status: 'failed',
-			attempts: info.attempt,
+			attempts: code === 'PROVIDER_DOWN' ? 0 : info.attempt,
 			costUsd: info.costUsd,
 			outputs: [],
 			...(info.rungHistory ? { rungHistory: info.rungHistory } : {}),
 			...(info.fallback ? { fallback: info.fallback } : {}),
 			error: errorText(info.error),
-			errorCode: errorCode(info.error)
+			errorCode: code
 		},
 		outputs: {}
 	};

@@ -137,6 +137,9 @@ async function runSingleAiRung(params: {
 			})
 		};
 	} catch (error) {
+		if (errorCode(error) === 'PROVIDER_DOWN') {
+			return { error };
+		}
 		const repairs = Array.isArray((error as { repairAttempts?: unknown } | null)?.repairAttempts)
 			? ((error as { repairAttempts: Array<{ attempt: number; status: 'passed' | 'failed'; error?: string }> }).repairAttempts)
 			: undefined;

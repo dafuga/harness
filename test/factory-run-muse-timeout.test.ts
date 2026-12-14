@@ -9,6 +9,13 @@ import {
 	museTimeoutMsForStep
 } from '../src/commands/development-tooling/factory-command/factoryRunMuse';
 import { emberFallbackReason } from '../src/commands/development-tooling/factory-command/factoryRunFallback';
+import {
+	isLimitStepFailure,
+	loadLimitResumeState,
+	saveLimitResumeState
+} from '../src/commands/development-tooling/factory-command/factoryRunResume';
+import { deriveComponentSlotMaps } from '../src/commands/development-tooling/factory-command/uiWiringSlotMap';
+import { eyeReviewGuidance } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
 import type { FactoryRunModelRequest } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 import { withTempDir } from './support/temporary';
 
@@ -85,17 +92,16 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 	it('retries once on timeout, succeeds if retry completes, and kills timed-out child + nested descendant', async () => {
 		await withTempDir('muse-timeout-recover-', async (dir) => {
 			const fakeBin = join(dir, 'fake-muse.sh');
+			const flagFile = join(dir, 'attempt1.flag');
 			const countFile = join(dir, 'count.txt');
 			const pidFile = join(dir, 'pids.txt');
-			writeFileSync(countFile, '0');
 			writeFileSync(
 				fakeBin,
 				[
 					'#!/bin/sh',
-					`n=$(cat "${countFile}")`,
-					'n=$((n + 1))',
-					`echo "$n" > "${countFile}"`,
-					'if [ "$n" -eq 1 ]; then',
+					`echo x >> "${countFile}"`,
+					`if [ ! -f "${flagFile}" ]; then`,
+					`  touch "${flagFile}"`,
 					'  sleep 30 &',
 					'  child=$!',
 					`  echo "$$ $child" > "${pidFile}"`,
@@ -107,9 +113,9 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			);
 			chmodSync(fakeBin, 0o755);
 
-			const res = await museSubscription(dir, baseReq, 'hello', { bin: fakeBin, timeoutMs: 400 });
+			const res = await museSubscription(dir, baseReq, 'hello', { bin: fakeBin, timeoutMs: 500 });
 			expect(res.data).toEqual({ ok: true });
-			expect(readFileSync(countFile, 'utf8').trim()).toBe('2');
+			expect(readFileSync(countFile, 'utf8').trim().split('\n')).toHaveLength(2);
 
 			const [wrapperPid, childPid] = readFileSync(pidFile, 'utf8')
 				.trim()
@@ -174,5 +180,108 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			expect(pids.length).toBe(4);
 			for (const pid of pids) expect(isAlive(pid)).toBe(false);
 		});
+	});
+
+	it('classifies retrying meta model stream until timeout and empty exit as PROVIDER_DOWN (no retry, resumable with last bundle)', async () => {
+		await withTempDir('muse-provider-down-', async (dir) => {
+			// 1. Retrying meta model stream until timeout
+			const streamBin = join(dir, 'fake-muse-stream.sh');
+			const countFile = join(dir, 'count.txt');
+			writeFileSync(countFile, '0');
+			writeFileSync(
+				streamBin,
+				[
+					'#!/bin/sh',
+					`n=$(cat "${countFile}")`,
+					'n=$((n + 1))',
+					`echo "$n" > "${countFile}"`,
+					'echo "retrying meta model stream" >&2',
+					'sleep 30'
+				].join('\n')
+			);
+			chmodSync(streamBin, 0o755);
+
+			let caught: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', { bin: streamBin, timeoutMs: 350 });
+			} catch (err) {
+				caught = err;
+			}
+			expect(readFileSync(countFile, 'utf8').trim()).toBe('1');
+			const err = caught as Error & { code?: string };
+			expect(err.code).toBe('PROVIDER_DOWN');
+			expect(err.message).toContain('retrying meta model stream');
+			expect(
+				emberFallbackReason(
+					[{ rungIndex: 0, model: 'muse-ember-1.1', effort: 'medium', status: 'failed', costUsd: 0, error: err.message }],
+					err
+				)
+			).toBeUndefined();
+
+			// Verify PROVIDER_DOWN is resumable and saves/reloads the last bundle cleanly
+			const failedReceipt = {
+				stepId: 'code-part',
+				status: 'failed' as const,
+				attempts: 0,
+				costUsd: 0,
+				outputs: [],
+				error: err.message,
+				errorCode: 'PROVIDER_DOWN'
+			};
+			expect(isLimitStepFailure(failedReceipt)).toBe(true);
+			const code = JSON.stringify({ files: [{ path: 'HubTasksPage.svelte', content: '<main/>' }] });
+			const resumeDir = join(dir, 'out');
+			saveLimitResumeState(resumeDir, {
+				name: 'UIBuildFactory',
+				flow: 'build-approved-ui-page',
+				stoppedAt: 'code-part',
+				failedReceipt,
+				priorReceipts: [{ stepId: 'validate-build-request', status: 'passed', attempts: 1, costUsd: 0, outputs: [] }],
+				bag: { planSha256: 'a'.repeat(64), planCommit: 'b'.repeat(40), 'ui-part-code': code }
+			});
+			const loaded = loadLimitResumeState(
+				resumeDir,
+				'UIBuildFactory',
+				'build-approved-ui-page',
+				['validate-build-request', 'code-part', 'test-part-and-eye-review'],
+				{ planSha256: 'a'.repeat(64), planCommit: 'b'.repeat(40) }
+			);
+			expect(loaded.errorCode).toBe('PROVIDER_DOWN');
+			expect(loaded.stoppedAt).toBe('code-part');
+			expect(loaded.bag['ui-part-code']).toBe(code);
+
+			// 2. Exited with code 0 without an answer -> PROVIDER_DOWN
+			const emptyBin = join(dir, 'fake-muse-empty.sh');
+			writeFileSync(emptyBin, '#!/bin/sh\nexit 0\n');
+			chmodSync(emptyBin, 0o755);
+			let emptyErr: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', { bin: emptyBin, timeoutMs: 1000 });
+			} catch (e) {
+				emptyErr = e;
+			}
+			expect((emptyErr as Error & { code?: string }).code).toBe('PROVIDER_DOWN');
+		});
+	});
+
+	it('maps TaskCard Open task to anchor a.ny-review, omits kind-varying .ny-glyph, and adds navigation link rule to eyeReviewGuidance', () => {
+		const html = `<main><article class="hx-card"><span class="ny-glyph"></span><p class="ny-project">Hub</p><p class="ny-kind">active</p><h2 class="ny-q">Ship v12</h2><button class="ny-review">Open task</button></article></main>`;
+		const maps = deriveComponentSlotMaps('HubTasksPage', [{ viewport: 'desktop', html }], [
+			{
+				kind: 'field',
+				selector: 'article.hx-card',
+				component: 'packages/reports/src/built/components/TaskCard.svelte',
+				prop: 'task'
+			}
+		]);
+		expect(maps).toHaveLength(1);
+		const reviewSlot = maps[0].slots.find((s) => s.source === 'fixed:Open task');
+		expect(reviewSlot?.selector).toBe('a.ny-review');
+		const glyphSlot = maps[0].slots.find((s) => s.selector === '.ny-glyph');
+		expect(glyphSlot?.droppedReason).toContain('TaskSummary has no kind field');
+
+		const guidance = eyeReviewGuidance('test-part-and-eye-review', {});
+		expect(guidance).toContain('Navigation link rule');
+		expect(guidance).toContain('<a> links, NEVER <button>');
 	});
 });

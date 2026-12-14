@@ -165,8 +165,13 @@ function mapProjectSlot(raw: RawSlot): ComponentSlot {
 		return { selector: raw.selector, kind: 'date', label: raw.text, source: 'project.createdAt', formatter: 'timeLabel' };
 	if (raw.tag === 'dd' && /^commit$/i.test(raw.text))
 		return { selector: raw.selector, kind: 'meta', source: 'project.collaborationCommit', emptyText: 'No commit yet' };
-	if (raw.tag === 'a' || /\bopen-project\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'button', source: 'fixed:Open project' };
+	if (raw.tag === 'a' || raw.tag === 'button' || /\bopen-project\b/.test(raw.cls))
+		return {
+			selector: raw.selector.replace(/^button(?=[.#\[]|$)/i, 'a'),
+			kind: 'button',
+			label: 'Navigation link (<a>, never <button>)',
+			source: 'fixed:Open project'
+		};
 	return { selector: raw.selector, kind: 'meta', droppedReason: `Unbound slot "${raw.text}"` };
 }
 
@@ -178,7 +183,12 @@ function mapTaskSlot(raw: RawSlot): ComponentSlot {
 	if (/\bny-kind\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'meta', source: 'task.status', formatter: 'explicitStatusMap' };
 	if (raw.tag === 'button' || raw.tag === 'a' || /\bny-review\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'button', source: 'fixed:Open task' };
+		return {
+			selector: raw.selector.replace(/^button(?=[.#\[]|$)/i, 'a'),
+			kind: 'button',
+			label: 'Navigation link (<a>, never <button>)',
+			source: 'fixed:Open task'
+		};
 	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
 }
 
@@ -560,12 +570,22 @@ export function deriveComponentSlotMaps(
 				const cardComponents = [...new Set(bindings.map((b) => b.component).filter((c) => CARD_MAPPERS[cardName(c)]))];
 				const hasVariants = VARIANT_CLASS_RE.test(card.markup);
 				for (const component of cardComponents) {
-					const spec = CARD_MAPPERS[cardName(component)];
+					const name = cardName(component);
+					const spec = CARD_MAPPERS[name];
 					covered.add(component);
+					const slots = rawSlots.map(spec.map);
+					if (name === 'TaskCard' && /\bny-glyph\b/.test(card.markup)) {
+						slots.push({
+							selector: '.ny-glyph',
+							kind: 'preview',
+							droppedReason:
+								'TaskSummary has no kind field; use one consistent task glyph rather than varying by a nonexistent task.kind'
+						});
+					}
 					out.push({
 						component,
 						containerSelector: card.containerSelector,
-						slots: rawSlots.map(spec.map),
+						slots,
 						...(hasVariants ? { tileVariantField: spec.variantField } : {})
 					});
 				}

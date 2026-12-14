@@ -86,6 +86,7 @@ export function eyeReviewGuidance(id: string, facts: Record<string, unknown>): s
 		'Eye-review rule: compare visual form, layout, hierarchy, spacing, and slot placement with the approved design, NOT the exact sample titles or fixture text. ' +
 		'Page outer inset rule: the app shell owns the page outer padding/inset (e.g. 28px 36px 56px); a page root MUST have padding: 0 and margin: 0, so NEVER fail a page for having 0 outer padding or sitting flush to the isolated viewport edge. ' +
 		'Precedence rule: the Component Slot Map outranks the approved design picture. Any slot marked OMIT in the slot map was intentionally dropped by the plan and MUST NOT be demanded or reported as missing even if visible in the design picture; every non-OMIT mapped slot MUST be present. ' +
+		'Navigation link rule: navigation controls (Open task, Open project, View ..., etc.) MUST be rendered as <a> links, NEVER <button>; NEVER fail a card or page for rendering an <a> navigation link when a design mockup used <button>. ' +
 		'Report EVERY visual fault as its own structured entry { selector, kind: "missing" | "wrong" | "layout" | "text", detail } in visualFailures (never combine two faults in one entry).';
 	return slots ? `${formRule}\n${slots}\n` : formRule;
 }

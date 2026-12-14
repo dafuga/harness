@@ -6,6 +6,7 @@ import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
 
 const MUSE_MODEL_RE = /^muse-ember-[\w.-]+$/i;
+const PROVIDER_DOWN_STREAM_RE = /retrying\s+meta\s+model\s+stream/i;
 export const MUSE_DEFAULT_TIMEOUT_MS = 240_000;
 export const MUSE_CODE_PART_TIMEOUT_MS = 420_000;
 const VALID_EFFORTS = new Set([
@@ -104,6 +105,17 @@ type MuseRunOptions = {
 	timeoutMs: number;
 };
 
+function hasJsonAnswer(stdout: string): boolean {
+	const text = extractMuseReplyText(stdout).trim();
+	return Boolean(text && text.includes('{') && text.includes('}') && !PROVIDER_DOWN_STREAM_RE.test(text));
+}
+
+function bufferText(value: unknown): string {
+	if (typeof value === 'string') return value;
+	if (Buffer.isBuffer(value)) return value.toString('utf8');
+	return '';
+}
+
 async function runMuseOnce(
 	cwd: string,
 	model: string,
@@ -124,23 +136,52 @@ async function runMuseOnce(
 			maxBuffer: 16 * 1024 * 1024
 		});
 	} catch (error) {
-		const err = error as { errno?: unknown; code?: unknown; message?: unknown } | null;
+		const err = error as {
+			errno?: unknown;
+			code?: unknown;
+			message?: unknown;
+			stdout?: unknown;
+			stderr?: unknown;
+		} | null;
 		const errno = typeof err?.errno === 'string' ? err.errno : typeof err?.code === 'string' ? err.code : '';
 		const msg = error instanceof Error ? error.message : String(error ?? '');
+		const capturedOut = bufferText(err?.stdout);
+		const capturedErr = bufferText(err?.stderr);
+		const combined = `${capturedOut}\n${capturedErr}`;
 		if (errno === 'ENOENT' || /\bENOENT\b/i.test(msg)) {
 			return fail('E_MODEL_NOT_FOUND', `Muse CLI (${opts.bin}) not found (ENOENT).`);
 		}
 		if (/timed out/i.test(msg) || errno === 'ETIMEDOUT') {
+			if (PROVIDER_DOWN_STREAM_RE.test(combined) && !hasJsonAnswer(capturedOut)) {
+				return fail(
+					'PROVIDER_DOWN',
+					`Muse provider is down (only printed "retrying meta model stream" until timeout); no attempt counted, no page fault — run --resume once provider recovers.`
+				);
+			}
 			const secs = Math.max(1, Math.round(opts.timeoutMs / 1000));
 			return fail('E_MODEL_TIMEOUT', `Muse CLI (${opts.bin}) timed out after ${secs}s.`);
 		}
 		return fail('E_MODEL_SPAWN', `Muse CLI (${opts.bin}) spawn error (${errno || msg || 'unknown'}).`);
 	}
 	const output = result.stdout.toString('utf8');
+	const stderr = String(result.stderr ?? '');
+	const combined = output + '\n' + stderr;
+	if (/quota|rate|credit|limit|billing/i.test(combined) && result.code !== 0) {
+		return fail('E_MODEL_LIMIT', 'Muse subscription usage limit reached.');
+	}
+	if (PROVIDER_DOWN_STREAM_RE.test(combined) && !hasJsonAnswer(output)) {
+		return fail(
+			'PROVIDER_DOWN',
+			`Muse provider is down (only printed "retrying meta model stream" without an answer); no attempt counted, no page fault — run --resume once provider recovers.`
+		);
+	}
+	if (!extractMuseReplyText(output).trim()) {
+		return fail(
+			'PROVIDER_DOWN',
+			`Muse provider is down (exited with code ${result.code} without an answer); no attempt counted, no page fault — run --resume once provider recovers.`
+		);
+	}
 	if (result.code !== 0) {
-		const combined = output + ' ' + String(result.stderr ?? '');
-		if (/quota|rate|credit|limit|billing/i.test(combined))
-			return fail('E_MODEL_LIMIT', 'Muse subscription usage limit reached.');
 		return fail('E_MODEL_EXEC', `Muse subscription request failed (exit ${result.code}).`);
 	}
 	return output;

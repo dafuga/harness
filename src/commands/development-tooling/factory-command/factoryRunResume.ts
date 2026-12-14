@@ -18,8 +18,8 @@ export function resumeOutputDir(baseDir: string, now = new Date()): string {
 	}
 	return candidate;
 }
-const LIMIT_CODES = new Set(['E_MODEL_LIMIT', 'E_MUSE_RATE_LIMIT', 'E_RATE_LIMIT']);
-const LIMIT_TEXT_RE = /\b(?:E_MODEL_LIMIT|E_MUSE_RATE_LIMIT|E_RATE_LIMIT)\b/;
+const LIMIT_CODES = new Set(['E_MODEL_LIMIT', 'E_MUSE_RATE_LIMIT', 'E_RATE_LIMIT', 'PROVIDER_DOWN']);
+const LIMIT_TEXT_RE = /\b(?:E_MODEL_LIMIT|E_MUSE_RATE_LIMIT|E_RATE_LIMIT|PROVIDER_DOWN)\b/;
 const POST_LAND_RESUME_STEPS = new Set(['run-test-factory', 'finish-build']);
 const UI_BUILD_RESUME_STEPS = new Set([
 	'code-part',
@@ -118,9 +118,12 @@ export function saveLimitResumeState(
 ): void {
 	mkdirSync(outDir, { recursive: true });
 	const errorCode = limitCodeOf(state.failedReceipt);
-	const resumeReason = LIMIT_CODES.has(errorCode)
-		? `resumed from ${state.stoppedAt} after ${errorCode}`
-		: `resumed from ${state.stoppedAt} with verified plan, pin, and source hashes`;
+	const resumeReason =
+		errorCode === 'PROVIDER_DOWN'
+			? `resumed from ${state.stoppedAt} after PROVIDER_DOWN (provider outage, no page fault)`
+			: LIMIT_CODES.has(errorCode)
+				? `resumed from ${state.stoppedAt} after ${errorCode}`
+				: `resumed from ${state.stoppedAt} with verified plan, pin, and source hashes`;
 	const payload: FactoryLimitResumeState = {
 		version: 1,
 		name: state.name,
