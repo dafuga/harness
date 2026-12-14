@@ -19,8 +19,8 @@ export {
 
 const HTTP_REQ_RE = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[A-Za-z0-9_/:.-]+)/;
 
-function scanFactoryConsumers(root: string): Map<string, Array<{ id: string; title: string }>> {
-	const map = new Map<string, Array<{ id: string; title: string }>>();
+function scanFactoryConsumers(root: string): Map<string, Array<{ id: string; unitId: string; title: string }>> {
+	const map = new Map<string, Array<{ id: string; unitId: string; title: string }>>();
 	const pinsDir = join(root, 'output/ember/opus/pins');
 	if (!existsSync(pinsDir)) return map;
 	for (const file of readdirSync(pinsDir)) {
@@ -35,7 +35,7 @@ function scanFactoryConsumers(root: string): Map<string, Array<{ id: string; tit
 				if (!f || f === 'route' || f === 'ui-local' || seen.has(f)) continue;
 				seen.add(f);
 				const list = map.get(f) ?? [];
-				list.push({ id: pageKey, title: toPlainWords(pageKey) });
+				list.push({ id: pageKey, unitId: pageKey, title: toPlainWords(pageKey) });
 				map.set(f, list);
 			}
 		} catch {

@@ -85,11 +85,11 @@ export function readV13PartContractFromPin(root: string, pageKey: string): {
 	inputs: V13ContractRow[];
 	outputs: V13ContractRow[];
 	errors: unknown[];
-	states: Array<ExplorerGalleryState & { name: string; type: string; description: string }>;
+	states: Array<ExplorerGalleryState & { name: string; type: string; coverage: string; description: string }>;
 	composition: { level: string; uses: string[] };
 } {
 	const pinPath = join(root, 'output/ember/opus/pins', `${pageKey}.input.json`);
-	const fallbackState = { id: 'populated', name: 'populated', title: 'Populated', type: 'state', description: 'Populated state' };
+	const fallbackState = { id: 'populated', name: 'populated', title: 'Populated', type: 'state', coverage: 'recorded', description: 'Populated state' };
 	if (!existsSync(pinPath)) {
 		return { inputs: [], outputs: [], errors: [], states: [fallbackState], composition: { level: 'page', uses: [] } };
 	}
@@ -103,6 +103,7 @@ export function readV13PartContractFromPin(root: string, pageKey: string): {
 			name: String(s.name),
 			title: toPlainWords(String(s.name)),
 			type: 'state',
+			coverage: 'recorded',
 			description: String(s.shows ?? s.description ?? `${toPlainWords(String(s.name))} state`).trim() || 'not described'
 		}));
 	const bindings: any[] = uw.bindings ?? [];
