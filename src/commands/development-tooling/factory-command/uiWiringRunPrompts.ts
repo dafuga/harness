@@ -65,6 +65,7 @@ export function instruction(root: string, rawInput: Record<string, unknown>, pin
 	const input = withArtboardData(root, rawInput);
 	const kind = input.kind === 'component' ? 'component' : 'page';
 	const targetName = String(input['validated target name'] ?? input['target name'] ?? input.name ?? '');
+	const pagePath = pinnedBindings.find((b) => b.component.includes('/pages/'))?.component;
 	return [
 		'In the existing infer-data output string return serialized JSON {needs:string,uiWiring:{bindings:[],states:[]}}.',
 		`Target kind: ${kind}. For every control, link and data field (per component and per page) provide {kind:"action"|"field"|"route",label,selector,component,prop,factory,step,port}. For navigation links use kind:"route", factory:"route", step:"/<path>", port:"navigate". One factory = one operation: never bind page-shaped or *Factory umbrella names; show tabs, theme toggles and local UI controls as UI state (factory:"ui-local", apiRequest:"local only"). Use the exact DOM selector, target Svelte path and prop name. Use the owning step input for actions and output for fields. Write "unresolved" where evidence is missing. Never invent a factory.`,
@@ -74,7 +75,7 @@ export function instruction(root: string, rawInput: Record<string, unknown>, pin
 		pinnedTablePrompt(root, targetName, pinnedBindings),
 		operationRowShapesPrompt(root, pinnedBindings),
 		needsPromptForTarget(targetName),
-		compositionPromptText(targetName),
+		compositionPromptText(targetName, pagePath),
 		layoutInstructions(targetName),
 		taskDetailRules(targetName),
 		SHARED_DATA_STYLE_RULES,
@@ -96,11 +97,12 @@ export function buildInstructions(
 	const catalogList = catalog.map((c) => `${c.name} (${c.component})`).join(', ');
 	const designSection = designPromptSection(plan.design, plan.target);
 	const shapesSection = propShapesPromptSection(plan, root);
+	const pagePath = plan.bindings.find((b) => b.component.includes('/pages/'))?.component;
 	const tail = [
 		slotMapPromptSection(plan.slotMaps),
 		filterRulesPromptSection(plan),
 		needsPromptForTarget(plan.target),
-		compositionPromptText(plan.target),
+		compositionPromptText(plan.target, pagePath),
 		layoutInstructions(plan.target),
 		taskDetailRules(plan.target),
 		navigationEvidencePrompt(plan.target),

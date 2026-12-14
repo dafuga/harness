@@ -32,6 +32,20 @@ const HUMANIZE_SPEC_RE =
 	/^['"](?:\$reports\/helpers\/strings\/humanize|(?:\.\.\/)+helpers\/strings\/humanize)(?:\.ts)?['"]$/;
 const HUMANIZE_NAMES = new Set(['statusLabel', 'humanize']);
 
+/** Single source of truth for reviewed helper imports allowed in generated Svelte scripts. */
+export const ALLOWED_REVIEWED_HELPER_IMPORTS = [
+	{
+		alias: '$reports/helpers/strings/formatTime',
+		repoPath: 'packages/reports/src/helpers/strings/formatTime.ts',
+		exports: [...FORMAT_TIME_NAMES]
+	},
+	{
+		alias: '$reports/helpers/strings/humanize',
+		repoPath: 'packages/reports/src/helpers/strings/humanize.ts',
+		exports: [...HUMANIZE_NAMES]
+	}
+] as const;
+
 export function isShellPath(path: string) {
 	return (path.split('/').pop() ?? path).replace(/\.svelte$/, '').endsWith('Shell');
 }
