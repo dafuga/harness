@@ -199,7 +199,7 @@ test('Home stat tiles are not a collection: distinct actions keep per-tile rows'
 });
 
 test('normalizePlainRoute and inventoryItems keep internal planned links on plain preview mount routes', () => {
-	expect(normalizePlainRoute('/harness/tasks?tab=all')).toBe('/tasks');
+	expect(normalizePlainRoute('/harness/tasks?tab=all')).toBe('/tasks?tab=all');
 	expect(normalizePlainRoute('#/projects/42')).toBe('/projects/:id');
 	expect(normalizePlainRoute('/plans/:id')).toBe('/plans');
 	expect(normalizePlainRoute('/')).toBe('/home');
@@ -207,11 +207,11 @@ test('normalizePlainRoute and inventoryItems keep internal planned links on plai
 	expect(normalizePlainRoute('//evil.example/tasks')).toBeUndefined();
 
 	const items = inventoryItems([
-		{ tag: 'a', selector: 'a#go-steps', label: 'Open steps' },
+		{ tag: 'a', selector: 'a#go-steps', href: '/plans/123', label: 'Open steps' },
 		{ tag: 'a', selector: 'a#go-tasks', href: '/harness/tasks?filter=open', label: 'Tasks' },
 		{ tag: 'a', selector: 'a#go-home', href: '/', label: 'Home' }
 	]);
 	expect(items.find((i) => i.selector === 'a#go-steps')?.route).toBe('/plans');
-	expect(items.find((i) => i.selector === 'a#go-tasks')?.route).toBe('/tasks');
+	expect(items.find((i) => i.selector === 'a#go-tasks')?.route).toBe('/tasks?filter=open');
 	expect(items.find((i) => i.selector === 'a#go-home')?.route).toBe('/home');
 });

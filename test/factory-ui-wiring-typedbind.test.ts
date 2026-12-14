@@ -17,14 +17,14 @@ const states = uiStates.map((name) => ({ name, when: 'x', shows: 'y' }));
 function binding(over: Record<string, unknown>) {
 	return {
 		kind: 'field',
-		label: 'Snapshot',
-		selector: '#snapshot',
+		label: 'Project list',
+		selector: '#projects',
 		component: page,
-		prop: 'snapshot',
+		prop: 'projects',
 		factory: 'TypedTestFactory',
-		step: 'load-snapshot',
-		port: 'snapshot',
-		apiRequest: 'GET /api/hub-home',
+		step: 'load-projects',
+		port: 'projects',
+		apiRequest: 'GET /api/projects',
 		...over
 	};
 }
@@ -64,9 +64,15 @@ test('plan keeps only fields/actions bound to real compatible endpoint types', (
 	expect(plan.issues).toEqual([]);
 	expect(plan.bindings).toHaveLength(1);
 
-	const badField = planWith([binding({ port: 'value', prop: 'value', selector: '#snapshot' })]);
+	const badField = planWith([binding({ port: 'value', prop: 'value', selector: '#projects' })]);
 	expect(badField.bindings).toEqual([]);
 	expect(badField.issues.join(' ')).toMatch(/no field compatible/);
+
+	const forbiddenSnapshot = planWith([
+		binding({ port: 'snapshot', prop: 'snapshot', apiRequest: 'GET /api/hub-home' })
+	]);
+	expect(forbiddenSnapshot.bindings).toEqual([]);
+	expect(forbiddenSnapshot.issues.join(' ')).toMatch(/hub-home snapshot and is forbidden/);
 
 	const unknown = planWith([binding({ apiRequest: 'GET /api/not-real-endpoint' })]);
 	expect(unknown.bindings).toEqual([]);
@@ -117,12 +123,12 @@ test('propose binds a Hub field to its proved endpoint and never invents one', (
 		kind: 'page',
 		'validated target name': 'TypedTest',
 		domElements: [
-			{ tag: 'span', selector: '#snapshot', field: 'snapshot', component: page },
+			{ tag: 'span', selector: '#reminders', field: 'liveReminders', component: page },
 			{ tag: 'span', selector: '#mystery', field: 'mysteryField', component: page }
 		]
 	});
 	const bySelector = Object.fromEntries(proposed.bindings.map((b) => [b.selector, b]));
-	expect(bySelector['#snapshot'].apiRequest).toBe('GET /api/hub-home');
+	expect(bySelector['#reminders'].apiRequest).toBe('GET /api/reminders');
 	expect(bySelector['#mystery'].apiRequest).toBe('local only');
 }, 180000);
 

@@ -89,8 +89,9 @@ test('weak count label overlap cannot steal the projects count field', () =>
 			planningInventory(input),
 			proposeUiWiring(root, input)
 		);
-		expect(unpinned.bindings).toHaveLength(1);
-		expect(unpinned.bindings[0]).toMatchObject({
+		const unpinnedFields = unpinned.bindings.filter((b) => b.kind === 'field');
+		expect(unpinnedFields).toHaveLength(1);
+		expect(unpinnedFields[0]).toMatchObject({
 			component: 'packages/reports/src/built/pages/HubProjectsPage.svelte',
 			factory: 'ListProjects',
 			step: 'list-projects',
@@ -109,7 +110,9 @@ test('weak count label overlap cannot steal the projects count field', () =>
 			planningInventory(input),
 			proposeUiWiring(root, input)
 		);
-		expect(pinned.bindings[0]).toMatchObject({
+		const pinnedFields = pinned.bindings.filter((b) => b.kind === 'field');
+		expect(pinnedFields).toHaveLength(1);
+		expect(pinnedFields[0]).toMatchObject({
 			factory: 'ListProjects',
 			step: 'list-projects',
 			port: 'projects'

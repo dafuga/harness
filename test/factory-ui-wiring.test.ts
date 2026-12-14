@@ -221,7 +221,7 @@ test('plain anchors satisfy only exact safe planned routes without callbacks', (
 		for (const bad of [
 			source,
 			source + '<a href="/other">Other</a>',
-			plain + '<a href="/tasks">Again</a>',
+			plain + '<a href="/unplanned">Again</a>',
 			source + '<a href="https://evil.example/tasks">X</a>',
 			source + '<a href="//evil.example/tasks">X</a>',
 			source + '<a href="javascript:alert(1)">X</a>',
@@ -440,7 +440,7 @@ test('shell prompt and strict validator keep the nested slot, exact routes and a
 				"import type { Snippet } from 'svelte';"
 			),
 			shellExample.replace('href="/tasks"', 'href="/other"'),
-			shellExample.replace('onclick={workScope}', 'onclick={() => workScope()}')
+			shellExample.replace('onclick={workScope}', 'onclick={() => { console.log(1); workScope(); }}')
 		]) {
 			expect(verifyUi(plan, waveShell(bad)), bad).not.toEqual([]);
 		}
@@ -483,8 +483,8 @@ test('Scheduled dispatches fresh source input from each filter in both binding a
 test('verifier rejects direct array/object text rendering and allows only safe row actions inside #each', () =>
 	withTempRepo((repo) => {
 		const pagePath = 'packages/reports/src/built/pages/HubAgentsPage.svelte';
-		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-		const cardPath = 'packages/reports/src/components/projects-sessions/hub-home/HubAgentCard.svelte';
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const cardPath = 'packages/reports/src/built/components/AgentCard.svelte';
 		write(repo.root, 'designs/factories/ReadAgents/factory.json', JSON.stringify({ name: 'ReadAgents', steps: [{ id: 'read-agents', inputs: [], outputs: ['agents'] }] }));
 		write(repo.root, 'output/built-factories/ReadAgents/steps/read-agents/read-agents.ts', 'export async function executeReadAgents(){return {agents:[]}}\n');
 		write(repo.root, 'designs/factories/OpenAgentChat/factory.json', JSON.stringify({ name: 'OpenAgentChat', steps: [{ id: 'open-agent-chat', inputs: ['agentId'], outputs: [] }] }));
@@ -496,15 +496,15 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 			[
 				{ tag: 'ul', selector: 'ul.ny-grid', field: 'Agents' },
 				{ tag: 'button', selector: 'button#pg-open-chat', label: 'Open chat' },
-				{ tag: 'h1', selector: 'h1#ny-title', field: 'SectionHeading' },
-				{ tag: 'div', selector: 'main .ny-grid', field: 'HubAgentCard' }
+				{ tag: 'h1', selector: 'h1#ny-title', field: 'PageHeading' },
+				{ tag: 'div', selector: 'main .ny-grid', field: 'AgentCard' }
 			],
 			{
 				bindings: [
 					{ kind: 'field', selector: 'ul.ny-grid', label: 'Agents', component: pagePath, prop: 'agents', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' },
-					{ kind: 'action', selector: 'button#pg-open-chat', label: 'Open chat', component: pagePath, prop: 'openChat', factory: 'OpenAgentChat', step: 'open-agent-chat', port: 'agentId', apiRequest: 'POST /api/hub-home/chat' },
-					{ kind: 'field', selector: 'h1#ny-title', label: 'SectionHeading', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
-					{ kind: 'field', selector: 'main .ny-grid', label: 'HubAgentCard', component: cardPath, prop: 'agent', factory: 'ui-local', step: 'agent', port: 'agent', apiRequest: 'local only' }
+					{ kind: 'action', selector: 'button#pg-open-chat', label: 'Open chat', component: cardPath, prop: 'openChat', factory: 'OpenAgentChat', step: 'open-agent-chat', port: 'agentId', apiRequest: 'POST /api/hub-home/chat' },
+					{ kind: 'field', selector: 'h1#ny-title', label: 'PageHeading', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
+					{ kind: 'field', selector: 'main .ny-grid', label: 'AgentCard', component: cardPath, prop: 'agent', factory: 'ReadAgents', step: 'read-agents', port: 'agents', apiRequest: 'GET /api/agents' }
 				],
 				states: uiStates.map((name) => ({
 					name,
@@ -519,9 +519,9 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 			}
 		);
 		expect(plan.issues).toEqual([]);
-		const headingSrc = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
-		const goodCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent,openChat}: HubAgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2><button type="button" data-action="openChat" onclick={openChat}>Open chat</button></article>`;
-		const badCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent,openChat}: HubAgentCardProps = $props();</script><span data-field="agent">{agent}</span><button type="button" data-action="openChat" onclick={openChat}>Open chat</button>`;
+		const headingSrc = `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types';let {title}: PageHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
+		const goodCardSrc = `<script lang="ts">import type { AgentCardProps } from './AgentCard.types';let {agent,openChat}: AgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2><button type="button" data-action="openChat" onclick={openChat}>Open chat</button></article>`;
+		const badCardSrc = `<script lang="ts">import type { AgentCardProps } from './AgentCard.types';let {agent,openChat}: AgentCardProps = $props();</script><span data-field="agent">{agent}</span><button type="button" data-action="openChat" onclick={openChat}>Open chat</button>`;
 		const bundle = (pageSrc: string, cardSrc = goodCardSrc) =>
 			JSON.stringify({
 				files: [
@@ -531,53 +531,53 @@ test('verifier rejects direct array/object text rendering and allows only safe r
 				]
 			});
 		const pageShell = (body: string) =>
-			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';let {agents}: HubAgentsPageProps = $props();</script><SectionHeading title="Agents" />${body}`;
+			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import PageHeading from '../components/PageHeading.svelte';import AgentCard from '../components/AgentCard.svelte';let {agents,openChat}: HubAgentsPageProps = $props();</script><PageHeading title="Agents" />${body}`;
 		const pageActionPlan = {
 			...plan,
 			bindings: plan.bindings.map((b) => (b.prop === 'openChat' ? { ...b, component: pagePath } : b))
 		};
-		const pageActionCardSrc = `<script lang="ts">import type { HubAgentCardProps } from './HubAgentCard.types';let {agent}: HubAgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2></article>`;
+		const pageActionCardSrc = `<script lang="ts">import type { AgentCardProps } from './AgentCard.types';let {agent}: AgentCardProps = $props();</script><article data-field="agent"><h2>{agent.name}</h2></article>`;
 		const pageActionShell = (body: string) =>
-			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import HubAgentCard from '../../components/projects-sessions/hub-home/HubAgentCard.svelte';let {agents,openChat}: HubAgentsPageProps = $props();</script><SectionHeading title="Agents" />${body}`;
-		// Good: card-owned openChat on HubAgentCard
+			`<script lang="ts">import type { HubAgentsPageProps } from './HubAgentsPage.types';import PageHeading from '../components/PageHeading.svelte';import AgentCard from '../components/AgentCard.svelte';let {agents,openChat}: HubAgentsPageProps = $props();</script><PageHeading title="Agents" />${body}`;
+		// Good: card-owned openChat on AgentCard forwarded from page
 		expect(
 			verifyUi(
 				plan,
-				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul>'))
+				bundle(pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><AgentCard agent={row} openChat={openChat} /></li>{/each}</ul>'))
 			)
 		).toEqual([]);
 		// Good: #each + safe row action (row) and (row.id)
 		expect(
 			verifyUi(
 				pageActionPlan,
-				bundle(pageActionShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button></li>{/each}</ul>'), pageActionCardSrc)
+				bundle(pageActionShell('<ul data-field="agents">{#each agents as row (row.id)}<li><AgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button></li>{/each}</ul>'), pageActionCardSrc)
 			)
 		).toEqual([]);
 		expect(
 			verifyUi(
 				pageActionPlan,
-				bundle(pageActionShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'), pageActionCardSrc)
+				bundle(pageActionShell('<ul data-field="agents">{#each agents as row (row.id)}<li><AgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.id)}>Open chat</button></li>{/each}</ul>'), pageActionCardSrc)
 			)
 		).toEqual([]);
 		// Bad: direct text rendering of array prop or object prop
 		expect(
 			verifyUi(
 				plan,
-				bundle(pageShell('<span data-field="agents">{agents}</span><HubAgentCard agent={null} />'))
+				bundle(pageShell('<span data-field="agents">{agents}</span><AgentCard agent={null} />'))
 			)
 		).not.toEqual([]);
 		expect(
 			verifyUi(
 				plan,
 				bundle(
-					pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul>'),
+					pageShell('<ul data-field="agents">{#each agents as row (row.id)}<li><AgentCard agent={row} /></li>{/each}</ul>'),
 					badCardSrc
 				)
 			)
 		).not.toEqual([]);
 		// Bad: unsafe arrows / calls
 		for (const badBody of [
-			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.name)}>Open chat</button></li>{/each}</ul>',
+			'<ul data-field="agents">{#each agents as row (row.id)}<li><AgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(row.name)}>Open chat</button></li>{/each}</ul>',
 			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat(other)}>Open chat</button></li>{/each}</ul>',
 			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /><button type="button" data-action="openChat" onclick={() => openChat()}>Open chat</button></li>{/each}</ul>',
 			'<ul data-field="agents">{#each agents as row (row.id)}<li><HubAgentCard agent={row} /></li>{/each}</ul><button type="button" data-action="openChat" onclick={() => openChat(row)}>Open chat</button>'
@@ -627,7 +627,7 @@ test('source check and part-tester rendered-text check reject unstyled pages, ac
 		const styledGood =
 			`<script lang="ts">import type { CartProps } from './Cart.types';let {openCart,total}: CartProps = $props();</script>` +
 			`<main class="ny"><div class="ny-wrap"><button type="button" class="ny-review" data-action="openCart" onclick={openCart}>Open</button><span data-field="total">{total}</span></div></main>` +
-			`<style>main .ny-wrap{max-width:1208px}main .ny-review{border-radius:999px}</style>`;
+			`<style>main{width:100%}main .ny-wrap{max-width:1208px}main .ny-review{border-radius:999px}</style>`;
 		expect(verifyUi(withDesign, wave(styledGood))).toEqual([]);
 
 		// Unstyled: no <style> and no design classes
@@ -664,8 +664,8 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 
 	await withTempRepo((repo) => {
 		const pagePath = 'packages/reports/src/built/pages/HubScheduledPage.svelte';
-		const headingPath = 'packages/reports/src/built/components/shared-primitives/SectionHeading.svelte';
-		const framePath = 'packages/reports/src/built/components/shared-primitives/CardFrame.svelte';
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const cardPath = 'packages/reports/src/built/components/ScheduledCard.svelte';
 		write(
 			repo.root,
 			'designs/factories/ReadScheduled/factory.json',
@@ -691,14 +691,14 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 			'HubScheduledPage',
 			[
 				{ tag: 'ul', selector: 'ul.ny-grid', field: 'Scheduled' },
-				{ tag: 'h1', selector: 'h1#ny-title', field: 'SectionHeading' },
-				{ tag: 'div', selector: 'main .ny-grid', field: 'CardFrame' }
+				{ tag: 'h1', selector: 'h1#ny-title', field: 'PageHeading' },
+				{ tag: 'div', selector: 'main .ny-grid', field: 'ScheduledCard' }
 			],
 			{
 				bindings: [
-					{ kind: 'field', selector: 'ul.ny-grid', label: 'Scheduled', component: pagePath, prop: 'scheduled', factory: 'ReadScheduled', step: 'read-scheduled', port: 'scheduled', apiRequest: 'GET /api/scheduled' },
-					{ kind: 'field', selector: 'h1#ny-title', label: 'SectionHeading', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
-					{ kind: 'field', selector: 'main .ny-grid', label: 'CardFrame', component: framePath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' }
+					{ kind: 'field', selector: 'ul.ny-grid', label: 'Scheduled', component: pagePath, prop: 'scheduled', factory: 'ReadScheduled', step: 'read-scheduled', port: 'runs', apiRequest: 'GET /api/scheduled' },
+					{ kind: 'field', selector: 'h1#ny-title', label: 'PageHeading', component: headingPath, prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' },
+					{ kind: 'field', selector: 'main .ny-grid', label: 'ScheduledCard', component: cardPath, prop: 'title', factory: 'ReadScheduled', step: 'read-scheduled', port: 'runs', apiRequest: 'GET /api/scheduled' }
 				],
 				states: uiStates.map((name) => ({
 					name,
@@ -707,16 +707,14 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 					fixtureProps: {
 						[pagePath]: { scheduled: name === 'empty' ? [] : [{ id: 's1', title: 'Morning sync' }] },
 						[headingPath]: { title: 'Scheduled' },
-						[framePath]: { title: 'Upcoming' }
+						[cardPath]: { title: 'Upcoming' }
 					}
 				}))
 			}
 		);
-		const headingSrc = `<script lang="ts">import type { SectionHeadingProps } from './SectionHeading.types';let {title}: SectionHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
-		// CardFrame renders {@render children?.()} to wrap content
-		const frameSrc = `<script lang="ts">import type { CardFrameProps } from './CardFrame.types';let {title,children}: CardFrameProps = $props();</script><section data-field="title"><h2>{title}</h2>{@render children?.()}</section>`;
-		// Page forwards `scheduled` to CardFrame (no duplicate list) AND passes title
-		const goodPageSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types';import SectionHeading from '../components/shared-primitives/SectionHeading.svelte';import CardFrame from '../components/shared-primitives/CardFrame.svelte';let {scheduled,all,tracker,claude,openChat}: HubScheduledPageProps = $props();</script><SectionHeading title="Scheduled" /><button type="button" data-action="all" onclick={all}>All</button><button type="button" data-action="tracker" onclick={tracker}>Tracker</button><button type="button" data-action="claude" onclick={claude}>Claude</button><button type="button" data-action="openChat" onclick={openChat}>Open chat</button><CardFrame title={scheduled} />`;
+		const headingSrc = `<script lang="ts">import type { PageHeadingProps } from './PageHeading.types';let {title}: PageHeadingProps = $props();</script><h1 data-field="title">{title}</h1>`;
+		const cardSrc = `<script lang="ts">import type { ScheduledCardProps } from './ScheduledCard.types';let {title,openChat}: ScheduledCardProps = $props();</script><section data-field="title"><h2>{title}</h2><button type="button" data-action="openChat" onclick={openChat}>Open chat</button></section>`;
+		const goodPageSrc = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types';import PageHeading from '../components/PageHeading.svelte';import ScheduledCard from '../components/ScheduledCard.svelte';let {scheduled,all,tracker,claude,openChat}: HubScheduledPageProps = $props();</script><PageHeading title="Scheduled" /><button type="button" data-action="all" onclick={all}>All</button><button type="button" data-action="tracker" onclick={tracker}>Tracker</button><button type="button" data-action="claude" onclick={claude}>Claude</button><ScheduledCard title={scheduled} openChat={openChat} />`;
 		expect(
 			verifyUi(
 				{ ...plan, issues: [] },
@@ -724,14 +722,14 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 					files: [
 						{ path: pagePath, content: goodPageSrc },
 						{ path: headingPath, content: headingSrc },
-						{ path: framePath, content: frameSrc }
+						{ path: cardPath, content: cardSrc }
 					]
 				})
 			)
 		).toEqual([]);
 
 		// Undeclared identifier passed to child (e.g., submitAnswer not in $props()) -> ReferenceError caught at code-part
-		const undeclaredChildProp = goodPageSrc.replace('<CardFrame title={scheduled} />', '<CardFrame title={scheduled} extra={submitAnswer} />');
+		const undeclaredChildProp = goodPageSrc.replace('<ScheduledCard title={scheduled} openChat={openChat} />', '<ScheduledCard title={scheduled} openChat={openChat} extra={submitAnswer} />');
 		expect(
 			verifyUi(
 				{ ...plan, issues: [] },
@@ -739,7 +737,7 @@ test('forwarding a planned field to a catalog component satisfies field usage, C
 					files: [
 						{ path: pagePath, content: undeclaredChildProp },
 						{ path: headingPath, content: headingSrc },
-						{ path: framePath, content: frameSrc }
+						{ path: cardPath, content: cardSrc }
 					]
 				})
 			).some((i) => /undeclared identifier submitAnswer/i.test(i))

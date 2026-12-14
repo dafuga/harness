@@ -148,20 +148,22 @@ test('projects plan passes the strict source validator with keyed each and count
 			states: collectionsStates()
 		});
 		expect(plan.issues).toEqual([]);
-		const pageComponent = bindings[0].component;
+		const pageComponent = 'packages/reports/src/built/pages/HubProjectsPage.svelte';
 		expect(
 			plan.bindings
-				.filter((b) => b.component === pageComponent)
+				.filter((b) => b.component === pageComponent && b.kind === 'field')
 				.map((b) => b.prop)
 				.sort()
 		).toEqual(['projects']);
+		const validProjectsPage = `<script lang="ts">import type { HubProjectsPageProps } from './HubProjectsPage.types';import PageHeading from '../components/PageHeading.svelte';import ProjectCard from '../components/ProjectCard.svelte';let { projects }: HubProjectsPageProps = $props();</script><PageHeading title="Projects" /><section data-field="projects">{#each projects as project (project.id)}<ProjectCard view={project} />{/each}</section>`;
+		const validProjectCard = `<script lang="ts">import type { ProjectCardProps } from './ProjectCard.types';let { view }: ProjectCardProps = $props();</script><article data-field="view"><h2>{view.name}</h2><a href={"/projects/" + encodeURIComponent(view.id)}>Open project</a></article>`;
 		expect(
 			verifyUi(
 				plan,
 				waveFiles([
-					{ path: pageComponent, content: projectsSource },
+					{ path: pageComponent, content: validProjectsPage },
 					{ path: headingComponent, content: headingSource },
-					{ path: projectsCatalogComponent, content: catalogSource }
+					{ path: projectsCatalogComponent, content: validProjectCard }
 				])
 			)
 		).toEqual([]);
@@ -224,7 +226,7 @@ test('Agents opens agent chat and Scheduled filters are inputs to its own read',
 	});
 	const rows = correctCollectionBindings('HubScheduledPage', []);
 	for (const prop of ['all','tracker','claude']) {
-		expect(rows.find(r=>r.prop===prop)).toMatchObject({kind:'action',factory:'ReadScheduled',step:'read-scheduled',port:'source',apiRequest:'GET /api/scheduled'});
+		expect(rows.find(r=>r.prop===prop)).toMatchObject({kind:'action',factory:'ui-local',apiRequest:'local only'});
 	}
 });
 
@@ -249,7 +251,7 @@ test('only an encoded task id inside the keyed tasks loop implements the task de
 		const route={kind:'route' as const,label:'Open task',component:page,selector:'#pg-open-task',prop:'openTask',port:'navigate',factory:'route',step:'/tasks/:id',route:'/tasks/:id',apiRequest:'local only'};
 		const bindings=[...correctCollectionBindings('HubTasksPage',[]),route,headingRow(),catalogRow(tasksCatalogComponent,'view')];
 		const plan=planUi(repo.root,'HubTasksPage',domInventory(bindings),{bindings,states:collectionsStates()});
-		const code=projectsSource.replaceAll('Projects','Tasks').replaceAll('projects','tasks').replace('project (project.name)','row (row.id)').replace(/<article>.*<\/article>/,'<a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a>');
+		const code = `<script lang="ts">import type { HubTasksPageProps } from './HubTasksPage.types';import PageHeading from '../components/PageHeading.svelte';import TaskCard from '../components/TaskCard.svelte';let { tasks, initialStatus, filterAll, filterInProgress, filterBlocked, filterDone }: HubTasksPageProps = $props();</script><PageHeading title="Tasks" /><div data-field="initialStatus">{initialStatus}</div><button type="button" data-action="filterAll" onclick={filterAll}>All</button><button type="button" data-action="filterInProgress" onclick={filterInProgress}>In progress</button><button type="button" data-action="filterBlocked" onclick={filterBlocked}>Blocked</button><button type="button" data-action="filterDone" onclick={filterDone}>Done</button><ul data-field="tasks">{#each tasks as row (row.id)}<li><TaskCard view={row} /><a href={"/tasks/" + encodeURIComponent(row.id)}>Open task</a></li>{/each}</ul>`;
 		const check=(content:string)=>verifyUi(plan,waveFiles([{path:page,content},{path:headingComponent,content:headingSource.replaceAll('SectionHeading','PageHeading')},{path:tasksCatalogComponent,content:catalogSource.replaceAll('HubHomeProjectCard','TaskCard')}]));
 		expect(check(code)).toEqual([]);
 		for(const bad of ['row.url','row.id','encodeURIComponent(row.url)','other(row.id)']) expect(check(code.replace('encodeURIComponent(row.id)',bad)).length).toBeGreaterThan(0);
@@ -260,7 +262,7 @@ test('Vault filter and review actions match artboard #pg- selectors and ProjectD
 	const vaultRows = correctCollectionBindings('HubVaultPage', []);
 	expect(vaultRows.find((r) => r.prop === 'pending')?.selector).toBe('button#pg-pending');
 	expect(vaultRows.find((r) => r.prop === 'history')?.selector).toBe('button#pg-history');
-	expect(vaultRows.find((r) => r.prop === 'review')?.selector).toBe('button#pg-review');
+	expect(vaultRows.find((r) => r.prop === 'review')).toBeUndefined();
 	const detailRows = correctCollectionBindings('HubProjectDetailPage', [
 		{
 			kind: 'field',

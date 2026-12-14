@@ -1507,7 +1507,7 @@ function sourceBindings(
 	const planRequiresPageHeading =
 		!shell &&
 		context.path.includes('/pages/') &&
-		context.plan.components.some((c) => c.component.endsWith('/PageHeading.svelte'));
+		(context.plan.components ?? []).some((c) => c.component.endsWith('/PageHeading.svelte'));
 	if (planRequiresPageHeading && pageHeadingCount !== 1) {
 		issues.push(
 			`Page plan includes PageHeading, so this page must import and render exactly one <PageHeading ... /> (found ${pageHeadingCount}).`

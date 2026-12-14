@@ -77,6 +77,7 @@ async function plan(root: string, infer = false) {
 		uiProjectRoot: root,
 		inputs: {
 			...inputs,
+			kind: 'component',
 			...(infer ? {} : { uiWiring }),
 			domElements: [{ tag: 'span', selector: '#requester', attributes: { 'data-field': 'agent' } }]
 		},
@@ -292,7 +293,11 @@ test('Hub save-plan ignores invented plan-sections/plan-shared targets while kee
 							when: 'Home loaded',
 							shows: 'Quiet status line',
 							fixtureProps: {
-								[pagePath]: { quota: 72, computers: 3 },
+								[pagePath]: {
+									quota: 72,
+									computers: 3,
+									overview: { activeTasksCount: 2, blockedTasksCount: 1, needsYouCount: 4, activeAgentsCount: 4, upcomingRemindersCount: 1, syncedAt: 1700000000000 }
+								},
 								'packages/reports/src/built/components/PageHeading.svelte': { title: 'Home' },
 								'packages/reports/src/built/components/StatusCard.svelte': {
 									title: 'Needs you',
@@ -505,7 +510,7 @@ test('save-plan embeds scoped page design without shell chrome, shell design wit
 			'</style></head><body><div class="shell">',
 			'<header class="topbar"><button id="account-btn"><span class="avatar">A</span></button></header>',
 			'<div class="body-row"><nav class="sidebar"></nav>',
-			'<div class="content design-page" data-page-content="Agents"><main class="ny"><h1 class="ny-title" id="ny-title">Agents</h1><ul class="ny-grid"><li>Sample</li></ul></main></div>',
+			'<div class="content design-page" data-page-content="Agents"><main class="ny"><h1 class="ny-title" id="ny-title">Agents</h1><button id="go">Go</button><ul class="ny-grid"><li>Sample</li></ul></main></div>',
 			'<button id="chief-btn" class="chief-btn">Chief</button></div></div></body></html>'
 		].join('\n');
 		const shellHtml = [
