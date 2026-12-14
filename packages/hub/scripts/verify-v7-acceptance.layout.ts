@@ -86,6 +86,45 @@ export async function checkChromeClickableOverlap(
 	}));
 }
 
+export async function checkGalleryImagesFitShotBox(
+	page: Page,
+	route: string,
+	vp: ViewportSpec
+): Promise<AcceptanceFailure[]> {
+	const issues = await page.evaluate(() => {
+		const out: string[] = [];
+		for (const shot of Array.from(document.querySelectorAll('.ex-gallery-shot'))) {
+			const img = shot.querySelector('img') as HTMLImageElement | null;
+			if (!img) continue;
+			const sr = shot.getBoundingClientRect();
+			const ir = img.getBoundingClientRect();
+			if (sr.width < 10 || sr.height < 10) continue;
+			if (img.naturalWidth === 0 || img.naturalHeight === 0) {
+				out.push(`Gallery img failed to load: ${img.getAttribute('src') ?? '(no src)'}`);
+				continue;
+			}
+			const outside =
+				ir.left < sr.left - 1.5 ||
+				ir.right > sr.right + 1.5 ||
+				ir.top < sr.top - 1.5 ||
+				ir.bottom > sr.bottom + 1.5;
+			if (outside) {
+				out.push(
+					`Gallery img [${Math.round(ir.left)},${Math.round(ir.top)}..${Math.round(ir.right)},${Math.round(ir.bottom)}] overflows .ex-gallery-shot [${Math.round(sr.left)},${Math.round(sr.top)}..${Math.round(sr.right)},${Math.round(sr.bottom)}] (${img.getAttribute('src') ?? ''})`
+				);
+			}
+		}
+		return out;
+	});
+	return issues.map((detail) => ({
+		check: 'gallery-img-fits-shot',
+		route,
+		viewport: `${vp.name}(${vp.width}x${vp.height})`,
+		owner: 'hub-neon-builder',
+		detail
+	}));
+}
+
 export async function waitForPageImages(page: Page): Promise<void> {
 	await page.evaluate(async () => {
 		const imgs = Array.from(document.querySelectorAll('img'));

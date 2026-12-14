@@ -6,6 +6,17 @@ import sharp from 'sharp';
 export type GalleryViewport = 'desktop' | 'tablet' | 'phone';
 
 export const MAX_DOMINANT_COLOR_RATIO = 0.95;
+export const GALLERY_W = 800;
+export const GALLERY_H = 600;
+const GALLERY_BG = { r: 242, g: 239, b: 227, alpha: 1 }; // #f2efe3
+
+/** Pad any gallery image to exact 4:3 (matching .ex-gallery-shot) with #f2efe3 background. */
+export async function padToGallery4x3Webp(imageBytes: Buffer): Promise<Buffer> {
+	return sharp(imageBytes)
+		.resize(GALLERY_W, GALLERY_H, { fit: 'contain', background: GALLERY_BG })
+		.webp({ quality: 85 })
+		.toBuffer();
+}
 
 /** Compute the share of pixels belonging to the single most common quantized RGB bucket. */
 export async function measureDominantColorRatio(imageBytes: Buffer): Promise<number> {
@@ -66,7 +77,7 @@ export async function writeComponentGalleryClips(
 		const png = clips[vp];
 		if (!png) continue;
 		await assertGalleryImageQuality(`${comp}:${vp}`, png, visibleText);
-		const webp = await sharp(png).webp({ quality: 85 }).toBuffer();
+		const webp = await padToGallery4x3Webp(png);
 		const tag = createHash('sha256').update(webp).digest('hex').slice(0, 12);
 		const file = `${tag}-${vp}.webp`;
 		writeFileSync(join(outGalleryDir, file), webp);

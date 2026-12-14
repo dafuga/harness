@@ -24,6 +24,7 @@ import {
 } from './verify-v7-acceptance.checks';
 import {
 	checkChromeClickableOverlap,
+	checkGalleryImagesFitShotBox,
 	checkViewportLayoutAndButtons,
 	waitForPageImages
 } from './verify-v7-acceptance.layout';
@@ -122,6 +123,7 @@ async function auditDeploySpec(
 		failures.push(...(await checkViewportLayoutAndButtons(page, concreteRoute, vp)));
 		failures.push(...(await checkOverlayClearance(page, concreteRoute, vp)));
 		await waitForPageImages(page);
+		failures.push(...(await checkGalleryImagesFitShotBox(page, concreteRoute, vp)));
 		if (picturesDir) {
 			const file = join(picturesDir, `${spec.page}-${vp.width}.png`);
 			await page.screenshot({ path: file, animations: 'disabled' });
