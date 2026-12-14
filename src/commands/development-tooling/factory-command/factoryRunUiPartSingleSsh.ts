@@ -9,6 +9,7 @@ import type { UiPartCommand } from './factoryRunUiPartLocalRunner.types';
 import type { SingleSshRunner } from './factoryRunUiPartSingleSsh.types';
 import { buildSingleSshSpec } from './factoryRunUiPartSingleSshSpec';
 import { extractVerifiedOutTar } from './factoryRunUiPartSingleSshTar';
+import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { runSshWithConnectionRetry } from './factoryRunUiPartSshRetry';
 import { requireUiPartTransport } from './factoryRunUiPartTransport';
 import type { UiPartTransportPlan } from './factoryRunUiPartTransport.types';
@@ -28,6 +29,7 @@ export function createSingleSshTrackerRunner(
 		command?: UiPartCommand;
 		env?: Record<string, string | undefined>;
 		cwd?: string;
+		retryDelaysMs?: readonly number[];
 		sshRetryDelaysMs?: readonly number[];
 		sleep?: (ms: number) => Promise<void>;
 	} = {}
@@ -42,14 +44,19 @@ export function createSingleSshTrackerRunner(
 			typeof runId === 'string' && /^[1-9]\d*$/.test(runId),
 			'TRACKER_RUN_ID must be a positive integer'
 		);
+		const runOnce = () =>
+			command('tracker', argv.slice(1), {
+				cwd: options.cwd ?? process.cwd(),
+				timeoutMs: 600_000,
+				maxBuffer: 64 * 1024 * 1024,
+				input: stdin,
+				env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
+			});
 		const res = await runSshWithConnectionRetry(
 			() =>
-				command('tracker', argv.slice(1), {
-					cwd: options.cwd ?? process.cwd(),
-					timeoutMs: 600_000,
-					maxBuffer: 64 * 1024 * 1024,
-					input: stdin,
-					env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
+				runTrackerHostWorkWithRetry(runOnce, {
+					delaysMs: options.retryDelaysMs,
+					sleep: options.sleep
 				}),
 			{ delaysMs: options.sshRetryDelaysMs, sleep: options.sleep }
 		);
@@ -60,11 +67,20 @@ export function createSingleSshTrackerRunner(
 export async function executeUiPartSingleSshTransport(
 	plan: UiPartTransportPlan,
 	runner: SingleSshRunner,
-	options: { commandCommit: string; env?: Record<string, string | undefined> }
+	options: {
+		commandCommit: string;
+		sshConfig?: string;
+		runAsUser?: string;
+		env?: Record<string, string | undefined>;
+	}
 ): Promise<{ ok: true; proof: Record<string, unknown>; pushedPlan: boolean }> {
 	const env = options.env ?? process.env;
 	requireTransport(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');
-	const spec = buildSingleSshSpec(plan, { commandCommit: options.commandCommit });
+	const spec = buildSingleSshSpec(plan, {
+		commandCommit: options.commandCommit,
+		sshConfig: options.sshConfig,
+		runAsUser: options.runAsUser
+	});
 	const inTar = readFileSync(spec.inTarPath);
 	let res = await runner([...spec.argv], inTar);
 	let pushedPlan = false;

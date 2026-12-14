@@ -3,13 +3,13 @@ import { isTrackerTransientError, runTrackerHostWorkWithRetry } from './factoryR
 import { resolveUiPartTransportHost } from './factoryRunUiPartHost';
 import type { UiPartCommand } from './factoryRunUiPartLocalRunner.types';
 import { runSshWithConnectionRetry } from './factoryRunUiPartSshRetry';
-import { requireUiPartTransport, UI_PART_REMOTE_RUNNER } from './factoryRunUiPartTransport';
+import { requireUiPartTransport } from './factoryRunUiPartTransport';
 import type { UiPartTransportInput, UiPartTransportRunner } from './factoryRunUiPartTransport.types';
 
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
-function checkArgv(argv: string[]) {
-	const prefix = ['tracker', 'host-work', 'ssh', resolveUiPartTransportHost(), '--'];
+function checkArgv(argv: string[], expectedHost?: string) {
+	const prefix = ['tracker', 'host-work', 'ssh', expectedHost ?? resolveUiPartTransportHost(), '--'];
 	requireTransport(Array.isArray(argv), 'Transport argv refused');
 	requireTransport(
 		prefix.every((value, index) => argv[index] === value),
@@ -40,6 +40,7 @@ function requireTrackerRunId(env: Record<string, string | undefined>): string {
 /** Real runner: `tracker host-work ssh <host> -- ...` with no shell. */
 export function createTrackerUiPartRunner(
 	options: {
+		host?: string;
 		command?: UiPartCommand;
 		cwd?: string;
 		env?: Record<string, string | undefined>;
@@ -52,7 +53,7 @@ export function createTrackerUiPartRunner(
 	const command: UiPartCommand =
 		options.command ?? ((cmd, args, opts) => bounded.run(cmd, args, opts));
 	const runner: UiPartTransportRunner = async (argv) => {
-		checkArgv(argv);
+		checkArgv(argv, options.host);
 		const runId = requireTrackerRunId(options.env ?? process.env);
 		const runOnce = () =>
 			command('tracker', argv.slice(1), {
@@ -61,14 +62,11 @@ export function createTrackerUiPartRunner(
 				maxBuffer: 8 * 1024 * 1024,
 				env: { META_API_KEY: undefined, TRACKER_RUN_ID: runId }
 			});
-		const isRemoteRun = argv.some((arg) => arg.includes(UI_PART_REMOTE_RUNNER));
 		const runStep = () =>
-			isRemoteRun
-				? runOnce()
-				: runTrackerHostWorkWithRetry(runOnce, {
-						delaysMs: options.retryDelaysMs,
-						sleep: options.sleep
-					});
+			runTrackerHostWorkWithRetry(runOnce, {
+				delaysMs: options.retryDelaysMs,
+				sleep: options.sleep
+			});
 		const result = await runSshWithConnectionRetry(runStep, {
 			delaysMs: options.sshRetryDelaysMs ?? options.retryDelaysMs,
 			sleep: options.sleep

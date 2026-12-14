@@ -1,0 +1,311 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import {
+	acquireTestHostSlot,
+	isTestHostUnreachableError,
+	pickHostByFreePlaces,
+	runWithTestHostFailover
+} from '../src/commands/development-tooling/factory-command/factoryRunTestHostPool';
+import type { TestHostEntry } from '../src/commands/development-tooling/factory-command/factoryRunTestHostPool.types';
+import {
+	DEFAULT_HOST_PLACES,
+	resolveTestHostPool
+} from '../src/commands/development-tooling/factory-command/factoryRunTestHostPoolConfig';
+import { runUiPartOverTransport } from '../src/commands/development-tooling/factory-command/factoryRunUiPartLocalRunner';
+import {
+	buildSingleSshSpec,
+	createSingleSshTrackerRunner
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartSingleSsh';
+import { createTrackerUiPartRunner } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTrackerRunner';
+import {
+	disposeUiPartStage,
+	stageUiPartBundle
+} from '../src/commands/development-tooling/factory-command/factoryRunUiPartTransportPlan';
+import { transportFixture } from './support/uiPartTransportFixture';
+import { withTempDir } from './support/temporary';
+
+const TWO_HOSTS: TestHostEntry[] = [
+	{ host: 'harbor-mbp-2', places: 3, capabilities: ['render', 'headless'], useTrackerLease: true },
+	{
+		host: 'dcnuc3',
+		places: 2,
+		capabilities: ['render', 'headless'],
+		sshConfig: '/tmp/fake-nuc.conf',
+		runAsUser: 'harness',
+		remoteRepoDir: 'projects/harness',
+		useTrackerLease: true
+	}
+];
+
+describe('test host pool distribution', () => {
+	test('defaults MB2 to 3 places and NUC to 2 places and parses HARNESS_TEST_HOSTS', () => {
+		expect(DEFAULT_HOST_PLACES).toEqual({ 'harbor-mbp-2': 3, dcnuc3: 2 });
+		const fromCsv = resolveTestHostPool({
+			env: { HARNESS_TEST_HOSTS: 'harbor-mbp-2:3,dcnuc3:2' }
+		});
+		expect(fromCsv.map((h) => [h.host, h.places])).toEqual([
+			['harbor-mbp-2', 3],
+			['dcnuc3', 2]
+		]);
+
+		const headlessOnly = resolveTestHostPool({
+			hosts: [
+				{ host: 'harbor-mbp-2', places: 3, capabilities: ['render', 'headless'] },
+				{ host: 'dcnuc3', places: 2, capabilities: ['headless'] }
+			],
+			capability: 'render'
+		});
+		expect(headlessOnly.map((h) => h.host)).toEqual(['harbor-mbp-2']);
+	});
+
+	test('picks host by free places, enforces per-host caps, and waits until a place frees', async () => {
+		await withTempDir('host-pool-slots-', async (stateDir) => {
+			const leases = [];
+			for (let i = 0; i < 5; i++) {
+				leases.push(
+					await acquireTestHostSlot({
+						hosts: TWO_HOSTS,
+						stateDir,
+						pollMs: 5,
+						maxWaitMs: 500
+					})
+				);
+			}
+			const mb2Count = leases.filter((l) => l.host === 'harbor-mbp-2').length;
+			const nucCount = leases.filter((l) => l.host === 'dcnuc3').length;
+			expect(mb2Count).toBe(3);
+			expect(nucCount).toBe(2);
+			expect(leases[0].host).toBe('harbor-mbp-2');
+			expect(leases[1].host).toBe('dcnuc3');
+
+			// 6th waits until one lease releases
+			setTimeout(() => void leases[1].release(), 20);
+			const sixth = await acquireTestHostSlot({
+				hosts: TWO_HOSTS,
+				stateDir,
+				pollMs: 5,
+				maxWaitMs: 500
+			});
+			expect(sixth.host).toBe('dcnuc3');
+			await sixth.release();
+			for (const l of leases) await l.release();
+		});
+	});
+
+	test('falls back to the other computer when one does not answer, but propagates non-transport failures', async () => {
+		await withTempDir('host-pool-failover-', async (stateDir) => {
+			const outcome = await runWithTestHostFailover(
+				{ hosts: TWO_HOSTS, stateDir, pollMs: 5, maxWaitMs: 500 },
+				async (lease) => {
+					if (lease.host === 'harbor-mbp-2') {
+						throw Object.assign(new Error('Transport step failed: run-remote'), {
+							exitCode: 255,
+							stderr: 'ssh: connect to host harbor-mbp-2: Operation timed out'
+						});
+					}
+					return { ok: true, computer: lease.host };
+				}
+			);
+			expect(outcome.host).toBe('dcnuc3');
+			expect(outcome.triedHosts).toEqual(['harbor-mbp-2', 'dcnuc3']);
+			expect(outcome.result).toEqual({ ok: true, computer: 'dcnuc3' });
+
+			// Non-connection error must NOT fail over
+			const tried: string[] = [];
+			await expect(
+				runWithTestHostFailover(
+					{ hosts: TWO_HOSTS, stateDir, pollMs: 5, maxWaitMs: 500 },
+					async (lease) => {
+						tried.push(lease.host);
+						throw new Error('Eye review visual failure: button clipped');
+					}
+				)
+			).rejects.toThrow(/Eye review visual failure/);
+			expect(tried).toEqual(['harbor-mbp-2']);
+		});
+	});
+
+	test('never reuses the same remote or local folder for two runs and builds NUC SSH + runuser argv', () => {
+		const input = transportFixture();
+		const a = stageUiPartBundle(input, { host: 'dcnuc3', sshConfig: '/tmp/nuc.conf', runAsUser: 'harness' });
+		const b = stageUiPartBundle(input, { host: 'dcnuc3', sshConfig: '/tmp/nuc.conf', runAsUser: 'harness' });
+		try {
+			expect(a.stageDir).not.toBe(b.stageDir);
+			const specA = buildSingleSshSpec(a.plan, {
+				commandCommit: 'a'.repeat(40),
+				sshConfig: '/tmp/nuc.conf',
+				runAsUser: 'harness'
+			});
+			const specB = buildSingleSshSpec(b.plan, {
+				commandCommit: 'a'.repeat(40),
+				sshConfig: '/tmp/nuc.conf',
+				runAsUser: 'harness'
+			});
+			expect(specA.stage).not.toBe(specB.stage);
+			expect(specA.argv.slice(0, 8)).toEqual([
+				'tracker',
+				'host-work',
+				'ssh',
+				'dcnuc3',
+				'--',
+				'ssh',
+				'-F',
+				'/tmp/nuc.conf'
+			]);
+			expect(specA.argv.at(-1)).toContain('/usr/sbin/runuser -u harness -- /bin/bash -c ');
+			expect(specA.remoteScript).toContain('if ! mkdir "$STAGE_DIR" 2>/dev/null; then');
+			expect(specA.remoteScript).toContain('sha256sum');
+			expect(specA.remoteScript).toContain('shasum -a 256');
+		} finally {
+			disposeUiPartStage(a.stageDir);
+			disposeUiPartStage(b.stageDir);
+		}
+	});
+
+	test('single-SSH and legacy tracker runners wait and retry on tracker unavailability', async () => {
+		let calls = 0;
+		const waits: number[] = [];
+		const single = createSingleSshTrackerRunner({
+			env: { TRACKER_RUN_ID: '77' },
+			retryDelaysMs: [5, 10],
+			sshRetryDelaysMs: [],
+			sleep: async (ms) => {
+				waits.push(ms);
+			},
+			command: async () => {
+				calls += 1;
+				if (calls < 3) {
+					return { code: 1, stdout: Buffer.from(''), stderr: 'tracker: native service unavailable' };
+				}
+				return { code: 0, stdout: Buffer.from('ok'), stderr: '' };
+			}
+		});
+		const res = await single(
+			['tracker', 'host-work', 'ssh', 'harbor-mbp-2', '--', 'ssh', 'harbor-mbp-2', 'true'],
+			Buffer.alloc(0)
+		);
+		expect(res.exitCode).toBe(0);
+		expect(calls).toBe(3);
+		expect(waits).toEqual([5, 10]);
+
+		// Legacy runner also retries tracker outage on run-remote
+		let legacyCalls = 0;
+		const legacyWaits: number[] = [];
+		const legacy = createTrackerUiPartRunner({
+			host: 'dcnuc3',
+			env: { TRACKER_RUN_ID: '77' },
+			retryDelaysMs: [7],
+			sshRetryDelaysMs: [],
+			sleep: async (ms) => {
+				legacyWaits.push(ms);
+			},
+			command: async () => {
+				legacyCalls += 1;
+				if (legacyCalls === 1) {
+					return { code: 1, stdout: Buffer.from(''), stderr: 'tracker: native service unavailable' };
+				}
+				return { code: 0, stdout: Buffer.from('passed'), stderr: '' };
+			}
+		});
+		const legacyRes = await legacy([
+			'tracker',
+			'host-work',
+			'ssh',
+			'dcnuc3',
+			'--',
+			'ssh',
+			'dcnuc3',
+			'bun src/commands/development-tooling/factory-command/factoryRunUiPartRemote.ts'
+		]);
+		expect(legacyRes.exitCode).toBe(0);
+		expect(legacyCalls).toBe(2);
+		expect(legacyWaits).toEqual([7]);
+	});
+
+	test('runUiPartOverTransport records the winning host in the returned result after failover', async () => {
+		await withTempDir('host-pool-e2e-', async (dir) => {
+			const stateDir = join(dir, 'pool');
+			const outDir = join(dir, 'out');
+			const input = transportFixture();
+			const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 1]);
+			const pngSha = createHash('sha256').update(png).digest('hex');
+
+			const singleSshRunner = async (argv: string[], stdin: Buffer) => {
+				const host = argv[3];
+				if (host === 'harbor-mbp-2') {
+					return {
+						exitCode: 255,
+						stdout: Buffer.alloc(0),
+						stderr: 'ssh: connect to host harbor-mbp-2: Connection refused'
+					};
+				}
+				const work = mkdtempSync(join(tmpdir(), 'fake-nuc-out-'));
+				try {
+					const inTar = join(work, 'in.tar');
+					writeFileSync(inTar, stdin);
+					execFileSync('tar', ['-xf', inTar, '-C', work]);
+					const manifest = JSON.parse(readFileSync(join(work, 'manifest.json'), 'utf8')) as {
+						part: string;
+						target: string;
+						planSha256: string;
+						codeSha256: string;
+						rowSha256: string;
+					};
+					const outStage = join(work, 'out');
+					mkdirSync(join(outStage, 'shots'), { recursive: true });
+					writeFileSync(join(outStage, 'shots', 'desktop.png'), png);
+					writeFileSync(
+						join(outStage, 'result.json'),
+						JSON.stringify({
+							ok: true,
+							passed: true,
+							part: manifest.part,
+							target: manifest.target,
+							planSha256: manifest.planSha256,
+							codeSha256: manifest.codeSha256,
+							rowSha256: manifest.rowSha256,
+							screenshots: [
+								{
+									path: 'shots/desktop.png',
+									width: 1440,
+									height: 900,
+									sha256: pngSha,
+									capturedHost: host
+								}
+							]
+						})
+					);
+					const outTar = join(work, 'out.tar');
+					execFileSync('tar', ['-cf', outTar, '-C', outStage, '.']);
+					const tarBuf = readFileSync(outTar);
+					const tarSha = createHash('sha256').update(tarBuf).digest('hex');
+					const header = Buffer.from(
+						`HARNESS_OUT_TAR bytes=${tarBuf.byteLength} sha256=${tarSha}\n`,
+						'utf8'
+					);
+					return { exitCode: 0, stdout: Buffer.concat([header, tarBuf]), stderr: '' };
+				} finally {
+					rmSync(work, { recursive: true, force: true });
+				}
+			};
+
+			const res = await runUiPartOverTransport(input, {
+				outDir,
+				commandCommit: 'b'.repeat(40),
+				singleSshRunner,
+				hostPool: { hosts: TWO_HOSTS, stateDir, pollMs: 5, maxWaitMs: 500 },
+				env: { VITEST: 'true', TRACKER_RUN_ID: '99' }
+			});
+			expect(res.ok).toBe(true);
+			expect(res.host).toBe('dcnuc3');
+			expect(res.testHost).toBe('dcnuc3');
+			expect(res.triedHosts).toEqual(['harbor-mbp-2', 'dcnuc3']);
+			expect(isTestHostUnreachableError(Object.assign(new Error('drop'), { exitCode: 255 }))).toBe(true);
+			expect(pickHostByFreePlaces(TWO_HOSTS, [])?.host).toBe('harbor-mbp-2');
+		});
+	});
+});

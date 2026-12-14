@@ -45,23 +45,48 @@ const hostWork = (host: string, command: string[]) => [
 	'--',
 	...command
 ];
-const sshFor = (host: string) => ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', host];
-const scp = ['scp', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5'];
+const sshFor = (host: string, sshConfig?: string) => [
+	'ssh',
+	...(sshConfig ? ['-F', sshConfig, '-o', 'StrictHostKeyChecking=yes'] : []),
+	'-o',
+	'BatchMode=yes',
+	'-o',
+	'ConnectTimeout=5',
+	host
+];
+const scpFor = (sshConfig?: string) => [
+	'scp',
+	...(sshConfig ? ['-F', sshConfig, '-o', 'StrictHostKeyChecking=yes'] : []),
+	'-o',
+	'BatchMode=yes',
+	'-o',
+	'ConnectTimeout=5'
+];
+const sshCmdString = (sshConfig?: string) =>
+	sshConfig
+		? `ssh -F ${quoted(sshConfig)} -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=5`
+		: 'ssh -o BatchMode=yes -o ConnectTimeout=5';
+const wrapRemoteCmd = (cmd: string, runAsUser?: string) =>
+	runAsUser ? `/usr/sbin/runuser -u ${runAsUser} -- /bin/bash -c ${quoted(cmd)}` : cmd;
 
 /** Build the fixed argv sequence. Pure: validates tokens, spawns nothing. */
 export function buildUiPartTransportPlan(
 	input: UiPartTransportInput,
 	options: {
 		stageDir: string;
+		host?: string;
+		sshConfig?: string;
+		runAsUser?: string;
 		localRepoRoot?: string;
 		remoteRepoDir?: string;
 		commandCommit?: string;
 		attemptId?: string;
 	}
 ): UiPartTransportPlan {
-	const host = resolveUiPartTransportHost();
-	const ssh = sshFor(host);
-	const manifest = verifyUiPartProof(input);
+	const host = options.host ?? resolveUiPartTransportHost();
+	const ssh = sshFor(host, options.sshConfig);
+	const scp = scpFor(options.sshConfig);
+	const manifest = verifyUiPartProof(input, { host });
 	const stageDir = checkUiPartTransportStageDir(options.stageDir);
 	const localRepoRoot = checkUiPartTransportLocalRepoRoot(options.localRepoRoot ?? process.cwd());
 	const remoteRepoDir = checkUiPartTransportRepoDir(
@@ -91,7 +116,7 @@ export function buildUiPartTransportPlan(
 		'-c',
 		'core.hooksPath=/dev/null',
 		'-c',
-		'core.sshCommand=ssh -o BatchMode=yes -o ConnectTimeout=5',
+		`core.sshCommand=${sshCmdString(options.sshConfig)}`,
 		'push',
 		'--no-verify',
 		'--receive-pack=git -c core.hooksPath=/dev/null receive-pack',
@@ -99,14 +124,17 @@ export function buildUiPartTransportPlan(
 		`${host}:${remoteRepoDir}`,
 		`${manifest.planCommit}:${planRef}`
 	];
+	const remotePath = options.runAsUser
+		? '$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH'
+		: '$HOME/.bun/bin:/opt/homebrew/bin:$PATH';
 	const remoteRun =
-		`cd "$HOME/${remoteRepoDir}" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
+		`cd "$HOME/${remoteRepoDir}" && export PATH="${remotePath}" && bun ${quoted(UI_PART_REMOTE_RUNNER)}` +
 		` --stage ${homeStage} --plan-commit ${quoted(manifest.planCommit)}` +
 		` --part ${quoted(manifest.part)} --target ${quoted(manifest.target)}` +
 		(attemptId ? ` --attempt-id ${quoted(attemptId)}` : '');
 	const cleanup = `(git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null show-ref --verify --quiet ${quoted(planRef)} && git -C "$HOME/${remoteRepoDir}" -c core.hooksPath=/dev/null update-ref -d ${quoted(planRef)} || true) && rm -rf -- ${homeStage}`;
 	const steps: UiPartTransportStep[] = [
-		{ id: 'mkdir-remote', argv: hostWork(host, [...ssh, mkdirCmd]) },
+		{ id: 'mkdir-remote', argv: hostWork(host, [...ssh, wrapRemoteCmd(mkdirCmd, options.runAsUser)]) },
 		{ id: 'push-plan-commit', argv: hostWork(host, pushPlan) },
 		{
 			id: 'push-bundle',
@@ -119,19 +147,19 @@ export function buildUiPartTransportPlan(
 				`${host}:${stage}/`
 			])
 		},
-		{ id: 'run-remote', argv: hostWork(host, [...ssh, remoteRun]) },
+		{ id: 'run-remote', argv: hostWork(host, [...ssh, wrapRemoteCmd(remoteRun, options.runAsUser)]) },
 		{
 			id: 'fetch-result',
 			argv: hostWork(host, [
 				'rsync',
 				'-rt',
 				'-e',
-				'ssh -o BatchMode=yes -o ConnectTimeout=5',
+				sshCmdString(options.sshConfig),
 				`${host}:${stage}/out/`,
 				join(stageDir, 'returned') + sep
 			])
 		},
-		{ id: 'cleanup-remote', argv: hostWork(host, [...ssh, cleanup]) }
+		{ id: 'cleanup-remote', argv: hostWork(host, [...ssh, wrapRemoteCmd(cleanup, options.runAsUser)]) }
 	];
 	return { manifest, stageDir, localRepoRoot, remoteRepoDir, steps };
 }
@@ -153,13 +181,16 @@ export function stageUiPartBundle(
 	input: UiPartTransportInput,
 	options: {
 		stageDir?: string;
+		host?: string;
+		sshConfig?: string;
+		runAsUser?: string;
 		localRepoRoot?: string;
 		remoteRepoDir?: string;
 		commandCommit?: string;
 		attemptId?: string;
 	} = {}
 ): { stageDir: string; manifest: UiPartTransportManifest; plan: UiPartTransportPlan } {
-	const manifest = verifyUiPartProof(input);
+	const manifest = verifyUiPartProof(input, options.host ? { host: options.host } : undefined);
 	const stageDir = options.stageDir
 		? checkUiPartTransportStageDir(options.stageDir)
 		: checkUiPartTransportStageDir(mkdtempSync(join(tmpdir(), 'harness-ui-part-transport-')));
@@ -208,6 +239,9 @@ export function stageUiPartBundle(
 	mkdirSync(join(stageDir, 'returned'));
 	const plan = buildUiPartTransportPlan(input, {
 		stageDir,
+		host: options.host,
+		sshConfig: options.sshConfig,
+		runAsUser: options.runAsUser,
 		localRepoRoot: options.localRepoRoot,
 		remoteRepoDir: options.remoteRepoDir,
 		commandCommit: options.commandCommit,

@@ -3,6 +3,8 @@
 // child env, stages a hash-verified bundle, executes the fixed plan and
 // copies the re-verified screenshots back under the caller's run directory.
 import { existsSync } from 'node:fs';
+import { isTestHostUnreachableError, runWithTestHostFailover } from './factoryRunTestHostPool';
+import type { TestHostEntry, TestHostPoolOptions } from './factoryRunTestHostPool.types';
 import { isTrackerTransientError } from './factoryRunTrackerRetry';
 import { copyFailedUiPartShots, copyReturnedUiPartShots } from './factoryRunUiPartLocalCopy';
 import {
@@ -42,42 +44,92 @@ export async function runUiPartOverTransport(
 		remoteRepoDir?: string;
 		commandCommit?: string;
 		env?: Record<string, string | undefined>;
+		hostPool?: TestHostPoolOptions;
 	}
 ): Promise<Record<string, unknown>> {
 	const env = options.env ?? process.env;
-	const legacyRunner = options.runner ?? createTrackerUiPartRunner({ env });
+	const usePool = Boolean(options.hostPool) || (!options.runner && !options.singleSshRunner);
+	if (!usePool) {
+		return runUiPartOnHost(input, options, env);
+	}
+	const { result, host, triedHosts } = await runWithTestHostFailover(
+		{ capability: 'render', env, ...options.hostPool },
+		(lease) => runUiPartOnHost(input, options, env, lease.entry)
+	);
+	return { ...result, host, testHost: host, triedHosts };
+}
+
+async function runUiPartOnHost(
+	input: UiPartTransportInput,
+	options: {
+		outDir: string;
+		localRepoRoot?: string;
+		runner?: UiPartTransportRunner;
+		singleSshRunner?: SingleSshRunner;
+		remoteRepoDir?: string;
+		commandCommit?: string;
+	},
+	env: Record<string, string | undefined>,
+	target?: TestHostEntry
+): Promise<Record<string, unknown>> {
+	const host = target?.host;
+	const sshConfig = target?.sshConfig;
+	const runAsUser = target?.runAsUser;
+	const remoteRepoDir = options.remoteRepoDir ?? target?.remoteRepoDir;
+	const legacyRunner = options.runner ?? createTrackerUiPartRunner({ host, env });
 	const useSingleSshDefault =
 		Boolean(options.commandCommit) && (Boolean(options.singleSshRunner) || !options.runner);
 
 	if (useSingleSshDefault && options.commandCommit) {
 		const singleRunner = options.singleSshRunner ?? createSingleSshTrackerRunner({ env });
 		const staged = stageUiPartBundle(input, {
+			host,
+			sshConfig,
+			runAsUser,
 			localRepoRoot: options.localRepoRoot,
-			remoteRepoDir: options.remoteRepoDir,
+			remoteRepoDir,
 			commandCommit: options.commandCommit
 		});
 		let shouldFallback = false;
 		try {
 			const singleOut = await executeUiPartSingleSshTransport(staged.plan, singleRunner, {
 				commandCommit: options.commandCommit,
+				sshConfig,
+				runAsUser,
 				env
 			});
 			return {
 				...copyReturnedUiPartShots(staged.plan, singleOut.proof, options.outDir),
+				testHost: staged.plan.manifest.host,
 				transportRoute: 'single-ssh'
 			};
 		} catch (singleErr) {
 			copyFailedUiPartShots(staged.stageDir, options.outDir);
+			if (target && isTestHostUnreachableError(singleErr)) throw singleErr;
 			if (!isSingleSshFallbackableTransportError(singleErr)) throw singleErr;
 			shouldFallback = true;
 		} finally {
 			if (existsSync(staged.stageDir)) disposeUiPartStage(staged.stageDir);
 		}
 		if (shouldFallback) {
-			return runLegacyMultiSshLoop(input, options, legacyRunner, env, 'legacy-multi-ssh-fallback');
+			return runLegacyMultiSshLoop(
+				input,
+				{ ...options, remoteRepoDir },
+				legacyRunner,
+				env,
+				'legacy-multi-ssh-fallback',
+				target
+			);
 		}
 	}
-	return runLegacyMultiSshLoop(input, options, legacyRunner, env, 'legacy-multi-ssh');
+	return runLegacyMultiSshLoop(
+		input,
+		{ ...options, remoteRepoDir },
+		legacyRunner,
+		env,
+		'legacy-multi-ssh',
+		target
+	);
 }
 
 async function runLegacyMultiSshLoop(
@@ -90,18 +142,26 @@ async function runLegacyMultiSshLoop(
 	},
 	runner: UiPartTransportRunner,
 	env: Record<string, string | undefined>,
-	transportRoute: 'legacy-multi-ssh' | 'legacy-multi-ssh-fallback'
+	transportRoute: 'legacy-multi-ssh' | 'legacy-multi-ssh-fallback',
+	target?: TestHostEntry
 ): Promise<Record<string, unknown>> {
 	for (let attempt = 1; attempt <= REMOTE_TRANSIENT_MAX_ATTEMPTS; attempt += 1) {
 		const staged = stageUiPartBundle(input, {
+			host: target?.host,
+			sshConfig: target?.sshConfig,
+			runAsUser: target?.runAsUser,
 			localRepoRoot: options.localRepoRoot,
 			remoteRepoDir: options.remoteRepoDir,
 			commandCommit: options.commandCommit
 		});
 		try {
-			const outcome = await executeUiPartTransport(staged.plan, runner, { env });
+			const outcome = await executeUiPartTransport(staged.plan, runner, {
+				host: target?.host,
+				env
+			});
 			return {
 				...copyReturnedUiPartShots(staged.plan, outcome.proof, options.outDir),
+				testHost: staged.plan.manifest.host,
 				transportRoute
 			};
 		} catch (error) {

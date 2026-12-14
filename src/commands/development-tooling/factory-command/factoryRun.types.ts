@@ -181,6 +181,7 @@ export interface FactoryRunStepReceipt {
 	judgeImageProof?: JudgeImageProof;
 	judgeImageProofs?: JudgeImageProof[];
 	judgePlanWarnings?: string[];
+	testHost?: string;
 	error?: string;
 	errorCode?: string;
 }

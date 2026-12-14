@@ -39,8 +39,8 @@ const digest = uiPartTransportDigest;
 const isRecord: typeof isUiPartTransportRecord = isUiPartTransportRecord;
 const requireTransport: typeof requireUiPartTransport = requireUiPartTransport;
 
-function checkPlan(plan: UiPartTransportPlan) {
-	const host = resolveUiPartTransportHost();
+function checkPlan(plan: UiPartTransportPlan, expectedHost?: string) {
+	const host = expectedHost ?? resolveUiPartTransportHost();
 	requireTransport(isRecord(plan), 'Transport plan is not an object');
 	requireTransport(plan.manifest?.host === host, 'Transport host refused');
 	requireTransport(digest.test(String(plan.manifest?.codeSha256)), 'Transport manifest refused');
@@ -71,13 +71,14 @@ export async function executeUiPartTransport(
 	plan: UiPartTransportPlan,
 	run?: UiPartTransportRunner,
 	options: {
+		host?: string;
 		env?: Record<string, string | undefined>;
 		pushLockRoot?: string;
 		pushRetryDelayMs?: number;
 		pushMaxAttempts?: number;
 	} = {}
 ): Promise<UiPartTransportOutcome> {
-	checkPlan(plan);
+	checkPlan(plan, options.host);
 	requireTransport(typeof run === 'function', 'Live runner not provided; plan is dry-run only');
 	const env = options.env ?? process.env;
 	requireTransport(!env['META_API_KEY'], 'META_API_KEY must be unset (subscription only)');

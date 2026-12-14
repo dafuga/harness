@@ -25,14 +25,14 @@ const STAGE_RE = /^\.cache\/harness-ui-part-transport\/part-[a-f0-9]{12}(?:-[a-f
 
 function extractAttemptId(plan: UiPartTransportPlan): string | undefined {
 	const runCmd = plan.steps.find((s) => s.id === 'run-remote')?.argv.at(-1) ?? '';
-	const m = /--attempt-id '([a-f0-9]{8,32})'/.exec(runCmd);
+	const m = /--attempt-id (?:'|'\\'')([a-f0-9]{8,32})(?:'|'\\'')/.exec(runCmd);
 	return m?.[1];
 }
 
 /** Build the single-SSH argv (/bin/bash) and tar input payload. Requires commandCommit. */
 export function buildSingleSshSpec(
 	plan: UiPartTransportPlan,
-	options: { commandCommit: string }
+	options: { commandCommit: string; sshConfig?: string; runAsUser?: string }
 ): SingleSshSpec {
 	const stageDir = checkUiPartTransportStageDir(plan.stageDir);
 	checkUiPartTransportLocalRepoRoot(plan.localRepoRoot);
@@ -115,10 +115,10 @@ export function buildSingleSshSpec(
 		`cat > "$STAGE_DIR/in.tar"`,
 		`got_bytes=$(wc -c < "$STAGE_DIR/in.tar" | tr -d ' ')`,
 		`[ "$got_bytes" = "${inTarBytes}" ] || { echo "in.tar truncated: expected ${inTarBytes} got $got_bytes" >&2; exit 3; }`,
-		`got_sha=$(shasum -a 256 "$STAGE_DIR/in.tar" | awk '{print $1}')`,
+		`got_sha=$( (command -v sha256sum >/dev/null 2>&1 && sha256sum "$STAGE_DIR/in.tar" || shasum -a 256 "$STAGE_DIR/in.tar") | awk '{print $1}')`,
 		`[ "$got_sha" = "${inTarSha256}" ] || { echo "in.tar sha256 mismatch: expected ${inTarSha256} got $got_sha" >&2; exit 4; }`,
 		`tar -xf "$STAGE_DIR/in.tar" -C "$STAGE_DIR"`,
-		`cd "$REPO_DIR" && export PATH="$HOME/.bun/bin:/opt/homebrew/bin:$PATH"`,
+		`cd "$REPO_DIR" && export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"`,
 		`rc=0`,
 		`set -m`,
 		`bun ${quoted(UI_PART_REMOTE_RUNNER)} ${runArgs} 1>&2 &`,
@@ -128,14 +128,18 @@ export function buildSingleSshSpec(
 		`if [ -d "$STAGE_DIR/out" ]; then`,
 		`  tar -cf "$STAGE_DIR/out.tar" -C "$STAGE_DIR/out" .`,
 		`  out_bytes=$(wc -c < "$STAGE_DIR/out.tar" | tr -d ' ')`,
-		`  out_sha=$(shasum -a 256 "$STAGE_DIR/out.tar" | awk '{print $1}')`,
+		`  out_sha=$( (command -v sha256sum >/dev/null 2>&1 && sha256sum "$STAGE_DIR/out.tar" || shasum -a 256 "$STAGE_DIR/out.tar") | awk '{print $1}')`,
 		`  printf 'HARNESS_OUT_TAR bytes=%s sha256=%s\\n' "$out_bytes" "$out_sha"`,
 		`  cat "$STAGE_DIR/out.tar"`,
 		`fi`,
 		`exit $rc`
 	].join('\n');
 
-	const host = resolveUiPartTransportHost();
+	const host = plan.manifest.host || resolveUiPartTransportHost();
+	const bashInvocation = `/bin/bash -c ${quoted(remoteScript)}`;
+	const remoteInvocation = options.runAsUser
+		? `/usr/sbin/runuser -u ${options.runAsUser} -- ${bashInvocation}`
+		: bashInvocation;
 	const argv = [
 		'tracker',
 		'host-work',
@@ -143,12 +147,13 @@ export function buildSingleSshSpec(
 		host,
 		'--',
 		'ssh',
+		...(options.sshConfig ? ['-F', options.sshConfig, '-o', 'StrictHostKeyChecking=yes'] : []),
 		'-o',
 		'BatchMode=yes',
 		'-o',
 		'ConnectTimeout=5',
 		host,
-		`/bin/bash -c ${quoted(remoteScript)}`
+		remoteInvocation
 	];
 	const pushStep = plan.steps.find((s) => s.id === 'push-plan-commit');
 	requireTransport(Boolean(pushStep), 'Missing push-plan-commit step');

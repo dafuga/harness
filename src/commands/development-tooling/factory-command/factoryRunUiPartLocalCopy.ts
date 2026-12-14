@@ -83,6 +83,7 @@ export function copyReturnedUiPartShots(
 	const raw = proof['screenshots'];
 	requireTransport(Array.isArray(raw) && raw.length > 0, 'Returned proof lacks screenshots');
 	const base = {
+		host: plan.manifest.host,
 		part: proof['part'],
 		target: proof['target'],
 		planSha256: proof['planSha256'],

@@ -118,13 +118,34 @@ async function handleStepFailure(params: {
 	});
 }
 
+function extractStepTestHost(outputs: Record<string, unknown>): string | undefined {
+	const direct = outputs['testHost'] ?? outputs['host'];
+	if (typeof direct === 'string' && direct.trim()) return direct.trim();
+	for (const value of Object.values(outputs)) {
+		if (!value || typeof value !== 'object') continue;
+		const rec = value as Record<string, unknown>;
+		const nested = rec['testHost'] ?? rec['host'];
+		if (typeof nested === 'string' && nested.trim()) return nested.trim();
+		const shots = rec['screenshots'];
+		if (Array.isArray(shots) && shots.length > 0 && shots[0] && typeof shots[0] === 'object') {
+			const capturedHost = (shots[0] as Record<string, unknown>)['capturedHost'];
+			if (typeof capturedHost === 'string' && capturedHost.trim()) return capturedHost.trim();
+		}
+	}
+	return undefined;
+}
+
 function attachEyeReviewProof(
 	stepId: string,
 	res: { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }
 ): { receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> } {
-	if (stepId !== 'test-part-and-eye-review' || res.receipt.status !== 'passed') return res;
-	const judgeImageProof = extractJudgeImageProof(res.outputs);
-	return judgeImageProof ? { ...res, receipt: { ...res.receipt, judgeImageProof } } : res;
+	const testHost = extractStepTestHost(res.outputs);
+	let receipt = testHost ? { ...res.receipt, testHost } : res.receipt;
+	if (stepId === 'test-part-and-eye-review' && receipt.status === 'passed') {
+		const judgeImageProof = extractJudgeImageProof(res.outputs);
+		if (judgeImageProof) receipt = { ...receipt, judgeImageProof };
+	}
+	return receipt === res.receipt ? res : { ...res, receipt };
 }
 
 /**
