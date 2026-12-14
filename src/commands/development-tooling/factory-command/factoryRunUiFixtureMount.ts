@@ -191,25 +191,28 @@ function boundOperationActionProps(
 ): string[] {
 	const prepared = request['prepared-targets'];
 	if (!Array.isArray(prepared)) return [];
-	const row = prepared.find(
+	const isPage = target.includes('/pages/');
+	const rows = prepared.filter(
 		(entry) =>
 			entry &&
 			typeof entry === 'object' &&
-			(entry as Record<string, unknown>).path === target &&
-			typeof (entry as Record<string, unknown>).content === 'string'
-	) as { content: string } | undefined;
-	if (!row) return [];
+			typeof (entry as Record<string, unknown>).content === 'string' &&
+			(isPage || (entry as Record<string, unknown>).path === target)
+	) as Array<{ path?: string; content: string }>;
+	if (!rows.length) return [];
 	const fieldNames = new Set(fields.map((f) => f.name));
 	const actions: string[] = [];
-	for (const line of row.content.split('\n')) {
-		const m = /^\s*([A-Za-z_]\w*)\s*->\s*([A-Za-z_][\w-]*)\.([A-Za-z_][\w-]*)\s*$/.exec(line);
-		if (!m) continue;
-		const [, prop, factory] = m;
-		if (factory === 'ui-local' || factory === 'route') continue;
-		if (!fieldNames.has(prop)) continue;
-		const field = fields.find((f) => f.name === prop);
-		if (field && (field.type.includes('=>') || field.type === 'unknown')) {
-			actions.push(prop);
+	for (const row of rows) {
+		for (const line of row.content.split('\n')) {
+			const m = /^\s*([A-Za-z_]\w*)\s*->\s*([A-Za-z_][\w-]*)\.([A-Za-z_][\w-]*)\s*$/.exec(line);
+			if (!m) continue;
+			const [, prop, factory] = m;
+			if (factory === 'ui-local' || factory === 'route') continue;
+			if (!fieldNames.has(prop)) continue;
+			const field = fields.find((f) => f.name === prop);
+			if (field && (field.type.includes('=>') || field.type === 'unknown')) {
+				actions.push(prop);
+			}
 		}
 	}
 	return [...new Set(actions)];
