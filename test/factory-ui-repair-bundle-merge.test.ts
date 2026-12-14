@@ -49,7 +49,10 @@ function makeTasksBoardPlan(): z.infer<typeof wiring> {
 				factory: 'ui-local',
 				step: 'pendingAnswer',
 				port: 'pendingAnswer',
-				apiRequest: 'local only'
+				apiRequest: 'local only',
+				module: 'output/built-factories/ui-local/steps/pendingAnswer/pendingAnswer.ts',
+				moduleSha256: null,
+				definitionSha256: null
 			},
 			{
 				kind: 'field',
@@ -60,7 +63,10 @@ function makeTasksBoardPlan(): z.infer<typeof wiring> {
 				factory: 'ui-local',
 				step: 'task',
 				port: 'task',
-				apiRequest: 'local only'
+				apiRequest: 'local only',
+				module: 'output/built-factories/ui-local/steps/task/task.ts',
+				moduleSha256: null,
+				definitionSha256: null
 			},
 			{
 				kind: 'field',
@@ -71,7 +77,10 @@ function makeTasksBoardPlan(): z.infer<typeof wiring> {
 				factory: 'ui-local',
 				step: 'ask',
 				port: 'ask',
-				apiRequest: 'local only'
+				apiRequest: 'local only',
+				module: 'output/built-factories/ui-local/steps/ask/ask.ts',
+				moduleSha256: null,
+				definitionSha256: null
 			},
 			...AF_PROPS.map((prop) => ({
 				kind: 'field' as const,
@@ -82,7 +91,10 @@ function makeTasksBoardPlan(): z.infer<typeof wiring> {
 				factory: 'ui-local',
 				step: prop,
 				port: prop,
-				apiRequest: 'local only'
+				apiRequest: 'local only',
+				module: `output/built-factories/ui-local/steps/${prop}/${prop}.ts`,
+				moduleSha256: null,
+				definitionSha256: null
 			}))
 		],
 		states: [],
@@ -223,7 +235,7 @@ describe('TasksBoard repair bundle merge, base selection, accepted reuse, and bo
 				expect(prompt).toContain(TC_PATH);
 				expect(prompt).toContain(AF_PATH);
 				expect(prompt).toContain('Missing from the catalog');
-				expect(prompt).toContain('Already provided as given files');
+				expect(prompt).toContain('LOCKED accepted sub-parts');
 			} finally {
 				if (prevList === undefined) delete process.env.HARNESS_ACCEPTED_LIST_PATH;
 				else process.env.HARNESS_ACCEPTED_LIST_PATH = prevList;

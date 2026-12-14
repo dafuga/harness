@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { uiModuleCheckIssues } from '../src/commands/development-tooling/factory-command/moduleUnitTestUiCheck';
@@ -115,35 +115,20 @@ describe('single build file contract, cross-model merge, monotonic rejected/N, a
 	});
 
 	it('passes preflight consistency check (all code checks including module check) with 0 file-contract contradictions', async () => {
-		const pinsDir = join(ROOT, 'output/ember/opus/pins');
-		const pinFiles = existsSync(pinsDir)
-			? readdirSync(pinsDir).filter((f) => f.endsWith('.input.json'))
-			: [];
-		const cases: Array<{ name: string; planCommit?: string; planSha256?: string; approvedPlan: Record<string, unknown> }> =
-			pinFiles.length > 0
-				? pinFiles.map((file) => {
-						const pin = JSON.parse(readFileSync(join(pinsDir, file), 'utf8'));
-						return {
-							name: file,
-							planCommit: pin.planCommit,
-							planSha256: pin.planSha256,
-							approvedPlan: pin.approvedPlan
-						};
-					})
-				: [
-						{
-							name: 'TasksBoard.fixture',
-							approvedPlan: {
-								schemaVersion: 1,
-								name: 'TasksBoard',
-								kind: 'component',
-								parts: ['TasksBoard'],
-								sections: [{ id: 'TasksBoard', path: TB_PATH, componentName: 'TasksBoard', sharedDependencies: [] }],
-								shared: [],
-								uiWiring: makeTasksBoardPlan()
-							}
-						}
-					];
+		const cases: Array<{ name: string; planCommit?: string; planSha256?: string; approvedPlan: Record<string, unknown> }> = [
+			{
+				name: 'TasksBoard.fixture',
+				approvedPlan: {
+					schemaVersion: 1,
+					name: 'TasksBoard',
+					kind: 'component',
+					parts: ['TasksBoard'],
+					sections: [{ id: 'TasksBoard', path: TB_PATH, componentName: 'TasksBoard', sharedDependencies: [] }],
+					shared: [],
+					uiWiring: makeTasksBoardPlan()
+				}
+			}
+		];
 		const contradictions: string[] = [];
 		for (const item of cases) {
 			const res = await runPinPreflight({

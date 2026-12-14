@@ -348,7 +348,8 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 			const freshDisk = JSON.parse(readFileSync(join(freshOut, 'run-receipt.json'), 'utf8'));
 			expect(freshDisk.findingsFile).toEqual({
 				file: 'NeedsYouAnswer-sample.txt',
-				sha256: sha256(findingsBody)
+				sha256: sha256(findingsBody),
+				source: 'coordinator'
 			});
 			expect(freshDisk.findingsInPrompts).toContain('eye-review');
 			expect(freshDisk.visualRepairRounds).toBeUndefined();
@@ -382,7 +383,8 @@ describe('build page|component --findings-file, receipt hash, unknown --input re
 			const resumedDisk = JSON.parse(readFileSync(resumedReceipt.receiptPath, 'utf8'));
 			expect(resumedDisk.findingsFile).toEqual({
 				file: 'NeedsYouAnswer-sample.txt',
-				sha256: sha256(findingsBody)
+				sha256: sha256(findingsBody),
+				source: 'coordinator'
 			});
 			expect(resumedDisk.findingsInPrompts).toContain('eye-review');
 			expect(resumedDisk.resumed?.coordinatorReview).toBe(findingsBody);
