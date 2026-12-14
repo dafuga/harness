@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/FeedbackWidget.svelte",
       "componentName": "FeedbackWidget",
-      "content": "FeedbackWidget\nsampleMode -> ui-local.sample-mode\ncropScreenshot -> ui-local.crop-screenshot\nonCancel -> ui-local.handle-on-cancel\nonClose -> ui-local.handle-on-close\nonNoteChange -> ui-local.handle-on-note-change\nonReset -> ui-local.handle-on-reset\nsubmitFeedback -> SubmitFeedback.submit-feedback\ncapturePage -> ui-local.capture-page\nStates: closed, open, populated, cropped, reset, empty, sending, sent, failed, sample, loading, error, disabled, offline, pending approval",
+      "content": "FeedbackWidget\nsampleMode -> ui-local.sample-mode\npath -> ui-local.path\ncropScreenshot -> ui-local.crop-screenshot\nonCancel -> ui-local.handle-on-cancel\nonClose -> ui-local.handle-on-close\nonNoteChange -> ui-local.handle-on-note-change\nonReset -> ui-local.handle-on-reset\nsubmitFeedback -> SubmitFeedback.submit-feedback\ncapturePage -> ui-local.capture-page\nStates: closed, open, populated, cropped, reset, empty, sending, sent, failed, sample, loading, error, disabled, offline, pending approval",
       "id": "FeedbackWidget",
       "sharedDependencies": []
     }
@@ -170,6 +170,20 @@
         "module": "output/built-factories/ui-local/steps/capture-page/capture-page.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "main .shot-bar, main",
+        "label": "Current path",
+        "component": "packages/reports/src/built/components/FeedbackWidget.svelte",
+        "prop": "path",
+        "factory": "ui-local",
+        "step": "path",
+        "port": "path",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/path/path.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
@@ -185,7 +199,8 @@
           "capturePage -> ui-local.capture-page"
         ],
         "fields": [
-          "sampleMode -> ui-local.sample-mode"
+          "sampleMode -> ui-local.sample-mode",
+          "path -> ui-local.path"
         ],
         "missingFactories": []
       }
@@ -1266,7 +1281,8 @@
         "shows": "Compact 44px Feedback trigger in the shell top bar only; modal sheet closed and page area below usable on phone",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1287,7 +1303,8 @@
         "shows": "Send feedback dialog open with captured screenshot (/part-previews/sample-page-thumb.webp), crop hint, empty Note textarea, single ready notice, Cancel and active Send feedback button; focus trapped inside dialog",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1310,7 +1327,8 @@
         "shows": "Send feedback dialog open with captured screenshot (/part-previews/sample-page-thumb.webp), drafted note text, single ready notice, Cancel and active Send feedback button",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1337,7 +1355,8 @@
         "shows": "Crop frame clamped inside the screenshot preview, Reset crop button visible, and preview matching the exact cropScreenshot() PNG to be sent",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1381,7 +1400,8 @@
         "shows": "Crop rectangle removed, Reset crop hidden, and full captured screenshot restored in preview",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1428,7 +1448,8 @@
         "shows": "Send feedback dialog open without a picture, single notice \"Screenshot not available\", empty Note textarea, and Send feedback disabled until a note is entered",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1456,7 +1477,8 @@
         "shows": "Single sending status notice, Send feedback disabled, at most one SubmitFeedback call even on double click, with pathname-only path and exact preview screenshot",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1490,7 +1512,8 @@
                 "path"
               ],
               "expectedPayloadValues": {
-                "screenshot": "/part-previews/sample-page-thumb.webp"
+                "screenshot": "/part-previews/sample-page-thumb.webp",
+                "path": "/preview/tasks"
               }
             }
           ],
@@ -1505,7 +1528,8 @@
         "shows": "Single thank-you status notice (\"Feedback sent to Chief of Staff.\"), then closes the sheet and returns focus to the top-bar trigger",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1538,7 +1562,8 @@
                 "path"
               ],
               "expectedPayloadValues": {
-                "screenshot": "/part-previews/sample-page-thumb.webp"
+                "screenshot": "/part-previews/sample-page-thumb.webp",
+                "path": "/preview/tasks"
               }
             }
           ]
@@ -1550,7 +1575,8 @@
         "shows": "Single error alert notice; drafted note and crop selection are retained so the user can retry without losing work",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": false
+            "sampleMode": false,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1584,7 +1610,8 @@
                 "path"
               ],
               "expectedPayloadValues": {
-                "screenshot": "/part-previews/sample-page-thumb.webp"
+                "screenshot": "/part-previews/sample-page-thumb.webp",
+                "path": "/preview/tasks"
               }
             }
           ]
@@ -1596,7 +1623,8 @@
         "shows": "Single Sample mode notice (\"Sample mode: Preview only — nothing will be sent.\") and Send feedback disabled with that reason; zero requests sent",
         "fixtureProps": {
           "packages/reports/src/built/components/FeedbackWidget.svelte": {
-            "sampleMode": true
+            "sampleMode": true,
+            "path": "/preview/tasks"
           }
         },
         "reach": {
@@ -1642,6 +1670,11 @@
             "selector": "main",
             "kind": "meta",
             "source": "sampleMode"
+          },
+          {
+            "selector": "main .shot-bar, main",
+            "kind": "meta",
+            "source": "path"
           }
         ]
       }
