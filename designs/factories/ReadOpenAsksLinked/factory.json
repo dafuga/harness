@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadOpenAsksLinked",
-  "summary": "Reads open structured asks from the linked computer's Tracker via readShownItems(fetcher), returning oldest-first asks (max 100), total count, and ISO readAt, or { status: 'unavailable' } when Tracker cannot be read. Runs ONLY on Daniel's Mac (read, filter private/sensitive/ignored/personal items with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext and NEVER import this factory. Never adds version (handler adds version; Hub parseLinkedOpenAsks computes unreadable).",
+  "summary": "Reads open structured asks from the linked computer's Tracker via the full hidden-item guard (guardHidden), returning oldest-first asks (max 100), total count, and ISO readAt, or { status: 'unavailable' } when Tracker cannot be read. Every read and every answer passes the full hidden-item guard (guardHidden), the total is counted after it, and an answer to a hidden item gets the same reply as an unknown one. Runs ONLY on Daniel's Mac (read, filter private/sensitive/ignored/personal items with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext and NEVER import this factory. Never adds version (handler adds version; Hub parseLinkedOpenAsks computes unreadable).",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-open-asks",
-      "summary": "Invoke data.items() (backed by readShownItems(fetcher), which filters out deleted, sensitive, ignored, and personal items and returns null on read failure). When null, return { status: 'unavailable' }. Otherwise project via homeOpenAsksRead(items, data.now()) and return { status: 'ready', asks, total, readAt } (oldest first, at most 100 asks, total count of all open structured asks, ISO readAt). Do not add version (createHomeReads handler adds version) and do not add unreadable (Hub parseLinkedOpenAsks computes unreadable).",
+      "summary": "Invoke data.items() (backed by the full hidden-item guard guardHidden, which filters out deleted, sensitive, ignored, personal items, descendant steps, and hidden-item quotes and returns null on read failure). When null, return { status: 'unavailable' }. Otherwise project via homeOpenAsksRead(items, data.now()) and return { status: 'ready', asks, total, readAt } (oldest first, at most 100 asks, total counted after the hidden-item guard, ISO readAt). Do not add version (createHomeReads handler adds version) and do not add unreadable (Hub parseLinkedOpenAsks computes unreadable).",
       "kind": "code",
       "inputs": [
         "items",

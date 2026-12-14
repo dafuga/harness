@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadTaskDetailLinked",
-  "summary": "Reads one visible task's detail on Daniel's Mac via readShownTask + readTaskDetail over the encrypted device connection. Runs ONLY on the Mac (read, filter private/sensitive/ignored/personal items returning task: null with no hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
+  "summary": "Reads one visible task's detail on Daniel's Mac via guardHidden + readShownTask + readTaskDetail over the encrypted device connection. Every read and every answer passes the full hidden-item guard (guardHidden), the total is counted after it, and an answer to a hidden item gets the same reply as an unknown one. Runs ONLY on the Mac (read, filter private/sensitive/ignored/personal items returning task: null with no hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",

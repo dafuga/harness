@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadRemindersLinked",
-  "summary": "HELD / STAYS OFF until privacy gap in #2025 is closed (createHomeReads.ts must filter reminders with shownItems, not visibleTrackerItems, so personal-agent items never leave the Mac). Reads visible reminders on Daniel's Mac over the encrypted device connection. Runs ONLY on the Mac (read, filter out deleted/sensitive/ignored/personal items with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
+  "summary": "Reads visible reminders on Daniel's Mac via guardHidden + readReminders over the encrypted device connection (#2025 closed). Every read and every answer passes the full hidden-item guard (guardHidden), the total is counted after it, and an answer to a hidden item gets the same reply as an unknown one. Runs ONLY on the Mac (read, filter out deleted/sensitive/ignored/personal items with no count or hint) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
@@ -26,7 +26,7 @@
   "steps": [
     {
       "id": "read-reminders-linked",
-      "summary": "HELD until #2025 privacy gap is closed. Validate empty input (reject unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadRemindersLinked' }) on the Mac (must use shownItems to filter deleted, sensitive, ignored, and personal items on the Mac with zero count or hint), and return { status: 'ready' | 'unavailable', reminders?, total?, readAt?, changedAt? }. Security boundary: runs ONLY on Mac and browser; NEVER reachable from web server (+server.ts, hooks, Relay Worker) and NEVER sends plaintext to the web server or D1.",
+      "summary": "Validate empty input (reject unexpected keys as INVALID_INPUT), invoke deps.tracker('read', { operation: 'ReadRemindersLinked' }) on the Mac (backed by guardHidden to filter deleted, sensitive, ignored, and personal items on the Mac with zero count or hint; total counted after the guard), and return { status: 'ready' | 'unavailable', reminders?, total?, readAt?, changedAt? }. Security boundary: runs ONLY on Mac and browser; NEVER reachable from web server (+server.ts, hooks, Relay Worker) and NEVER sends plaintext to the web server or D1.",
       "kind": "code",
       "inputs": [],
       "outputs": [

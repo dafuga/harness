@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadTasksBoardLinked",
-  "summary": "Reads the 5-column paginated Tasks board on Daniel's Mac via shownItems + readTasksBoard over the encrypted device connection. Runs ONLY on the Mac (read, filter out deleted/sensitive/ignored/personal items with no count or hint, paginate) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
+  "summary": "Reads the 5-column paginated Tasks board on Daniel's Mac via guardHidden + readTasksBoard over the encrypted device connection. Every read and every answer passes the full hidden-item guard (guardHidden), the total is counted after it, and an answer to a hidden item gets the same reply as an unknown one. Runs ONLY on the Mac (read, filter out deleted/sensitive/ignored/personal items with no count or hint, paginate) and in the browser (decrypt, shape). Web server (+server.ts, hooks, Relay Worker) and D1 NEVER see plaintext.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",

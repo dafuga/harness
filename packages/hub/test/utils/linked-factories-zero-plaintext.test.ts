@@ -72,7 +72,8 @@ test('guard 2: every *Linked design uses placement host:mac + zero-plaintext rul
 		expect(caught).toEqual(
 			expect.arrayContaining([
 				expect.stringContaining('placement must be "host:mac"'),
-				expect.stringContaining('missing zero-plaintext server rule')
+				expect.stringContaining('missing zero-plaintext server rule'),
+				expect.stringContaining('missing full hidden-item guard rule')
 			])
 		);
 	} finally {

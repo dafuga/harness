@@ -153,6 +153,9 @@ export function findDesignBoundaryViolations(factoriesDir: string): string[] {
 			}
 		}
 		if (!/NEVER see plaintext/i.test(raw)) violations.push(`${name}: missing zero-plaintext server rule`);
+		if (!/full hidden-item guard/i.test(raw) || !/total is counted after it/i.test(raw) || !/same reply as an unknown/i.test(raw)) {
+			violations.push(`${name}: missing full hidden-item guard rule (post-guard total + hidden-as-unknown reply)`);
+		}
 	}
 	return violations;
 }
