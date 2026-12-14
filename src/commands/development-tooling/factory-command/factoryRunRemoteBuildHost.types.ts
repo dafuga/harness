@@ -69,6 +69,7 @@ export interface RemoteBuildHostRunOptions {
 	quotaCheck?: () => Promise<GeminiQuotaCheckResult>;
 	limiterOverrides?: Partial<MuseLimiterConfig>;
 	poolStateDir?: string;
+	maxConcurrentBuilds?: number;
 	retryDelaysMs?: readonly number[];
 	sleep?: (ms: number) => Promise<void>;
 }

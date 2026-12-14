@@ -44,9 +44,11 @@ import {
 	assertNoSecretFilesInDir,
 	assertSafeRemoteBuildRepoDir,
 	assertSafeRemoteBuildRunFolder,
+	buildRemoteItemLockLines,
 	buildSafeRemoteBuildCleanupCmd,
 	buildSafeRemoteBuildRsyncArgv,
-	resolveExpectedRemoteCommit
+	resolveExpectedRemoteCommit,
+	resolveRemoteBuildConcurrency
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHostSafety';
 import { withTempDir } from './support/temporary';
 
@@ -1489,6 +1491,122 @@ describe('remote --build-host and --probe', () => {
 			expect(readFileSync(join(outDir, 'build-branch.export-error.txt'), 'utf8')).toContain(
 				'E_BUILD_BRANCH_EXPORT: bundle size'
 			);
+		});
+	});
+
+	test('two concurrent MB2 builds run side by side for distinct items while same-item lock refuses collision and git-ops lock serializes fetch', async () => {
+		expect(resolveRemoteBuildConcurrency(undefined, {})).toBe(2);
+		expect(resolveRemoteBuildConcurrency(undefined, { HARNESS_REMOTE_BUILD_CONCURRENCY: '1' })).toBe(1);
+		expect(
+			buildRemotePlanFetchScript('harbor-mbp-2', '.cache/harness-remote-builds/repo', EXPECTED_COMMIT, '.cache/harness-remote-builds/plan-a.bundle')
+		).toContain('acquire_git_lock');
+
+		await withTempDir('two-builds-side-by-side-', async (dir) => {
+			const limiterDir = join(dir, 'limiter');
+			const poolDir = join(dir, 'pool');
+			const pinsDir = makeFakePinsDir(dir);
+			let active = 0;
+			let maxActive = 0;
+			let releaseBoth!: () => void;
+			const bothEntered = new Promise<void>((resolveReady) => {
+				releaseBoth = resolveReady;
+			});
+
+			const makeExec = (outRoot: string): RemoteBuildHostExec => async (_program, args) => {
+				const joined = args.join(' ');
+				if (joined.includes('AGY_SIGNED_IN=')) {
+					return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
+				}
+				if (joined.includes('build run-factory')) {
+					active += 1;
+					if (active > maxActive) maxActive = active;
+					if (active === 2) releaseBoth();
+					await Promise.race([bothEntered, new Promise((r) => setTimeout(r, 400))]);
+					active -= 1;
+					return { code: 0, stdout: Buffer.from('{}'), stderr: '' };
+				}
+				if (args[0] === 'rsync' && args[args.length - 2]?.startsWith('harbor-mbp-2:')) {
+					const dest = args[args.length - 1];
+					mkdirSync(dest, { recursive: true });
+					writeFileSync(join(dest, '.ran-on'), 'harbor-mbp-2\n');
+					writeFileSync(
+						join(dest, 'run-receipt.json'),
+						JSON.stringify({
+							name: 'UIBuildFactory',
+							flow: 'build-approved-ui-page',
+							mode: 'live',
+							status: 'passed',
+							steps: [],
+							costUsd: 0,
+							paidCalls: 0,
+							modelCalls: 1,
+							actions: [],
+							receiptPath: join(outRoot, 'run-receipt.json')
+						})
+					);
+				}
+				return { code: 0, stdout: Buffer.from(''), stderr: '' };
+			};
+
+			const outA = join(dir, 'builds', 'PartA');
+			const outB = join(dir, 'builds', 'PartB');
+			const [resA, resB] = await Promise.all([
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir: outA,
+					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
+					trackerItem: 'item-a',
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
+					exec: makeExec(outA),
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: limiterDir, totalMaxConcurrency: 4 },
+					poolStateDir: poolDir
+				}),
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir: outB,
+					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
+					trackerItem: 'item-b',
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
+					exec: makeExec(outB),
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: limiterDir, totalMaxConcurrency: 4 },
+					poolStateDir: poolDir
+				})
+			]);
+			expect(maxActive).toBe(2);
+			expect(resA.status).toBe('passed');
+			expect(resB.status).toBe('passed');
+			const poolAfter = JSON.parse(readFileSync(join(poolDir, 'slots.json'), 'utf8')) as { slots: unknown[] };
+			expect(poolAfter.slots).toHaveLength(0);
+
+			// Per-item lock refuses a live duplicate build for the SAME item and recovers stale dead-PID lock
+			const fakeHome = join(dir, 'fake-home');
+			const lockDir = join(fakeHome, '.cache', 'harness-remote-builds', '.item-item-a.lock');
+			mkdirSync(lockDir, { recursive: true });
+			writeFileSync(join(lockDir, 'pid'), `${process.pid}\n`);
+			let dupErr = '';
+			try {
+				execFileSync('/bin/bash', ['-c', buildRemoteItemLockLines('item-a', 'build-run-2').join('\n')], {
+					env: { ...process.env, HOME: fakeHome },
+					stdio: 'pipe'
+				});
+			} catch (err) {
+				dupErr = String((err as { stderr?: Buffer }).stderr ?? '');
+			}
+			expect(dupErr).toContain('E_ITEM_ALREADY_BUILDING');
+
+			// Dead PID stale lock is recovered cleanly
+			writeFileSync(join(lockDir, 'pid'), '999999\n');
+			execFileSync('/bin/bash', ['-c', buildRemoteItemLockLines('item-a', 'build-run-3').join('\n')], {
+				env: { ...process.env, HOME: fakeHome },
+				stdio: 'pipe'
+			});
+			expect(readFileSync(join(lockDir, 'run-id'), 'utf8').trim()).toBe('build-run-3');
 		});
 	});
 });

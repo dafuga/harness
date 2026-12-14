@@ -11,6 +11,76 @@ export const REMOTE_BUILD_DEFAULT_REPO_DIR = '.cache/harness-remote-builds/repo'
 export const REMOTE_BUILD_CLI_ENTRY = 'src/cli/index.ts';
 export const REMOTE_BUILD_RELEASED_REF = 'refs/heads/slot-fix/combined-5';
 export const REMOTE_BUILD_LOAD_LIMIT = 15;
+export const REMOTE_BUILD_DEFAULT_CONCURRENCY = 2;
+
+export function resolveRemoteBuildConcurrency(
+	explicit?: number,
+	env: Record<string, string | undefined> = process.env
+): number {
+	const raw = explicit ?? (env['HARNESS_REMOTE_BUILD_CONCURRENCY'] ? Number(env['HARNESS_REMOTE_BUILD_CONCURRENCY']) : REMOTE_BUILD_DEFAULT_CONCURRENCY);
+	if (Number.isInteger(raw) && raw >= 1 && raw <= 4) return raw;
+	throw coded('E_INVALID_BUILD_CONCURRENCY', `Invalid remote build concurrency "${String(raw)}" (expected integer 1..4)`);
+}
+
+/** Portable POSIX mkdir-based lock helpers to serialize .git ref/fetch operations across concurrent MB2 builds. */
+export function buildRemoteGitLockHelpers(): string[] {
+	return [
+		`GIT_LOCK_DIR="$HOME/${REMOTE_BUILD_STAGE_ROOT}/.git-ops.lock"`,
+		'GIT_LOCK_HELD=0',
+		'acquire_git_lock() {',
+		`  mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}"`,
+		'  tries=0',
+		'  while ! mkdir "$GIT_LOCK_DIR" 2>/dev/null; do',
+		'    if [ -f "$GIT_LOCK_DIR/pid" ]; then',
+		'      old_pid=$(cat "$GIT_LOCK_DIR/pid" 2>/dev/null || true)',
+		'      if [ -n "$old_pid" ] && ! kill -0 "$old_pid" 2>/dev/null; then',
+		'        rm -rf "$GIT_LOCK_DIR" 2>/dev/null || true',
+		'        continue',
+		'      fi',
+		'    fi',
+		'    tries=$((tries + 1))',
+		'    if [ "$tries" -ge 300 ]; then',
+		'      echo "E_GIT_LOCK_TIMEOUT: timed out waiting for $GIT_LOCK_DIR" >&2',
+		'      exit 96',
+		'    fi',
+		'    sleep 0.2',
+		'  done',
+		'  printf "%s\\n" "$$" > "$GIT_LOCK_DIR/pid"',
+		'  GIT_LOCK_HELD=1',
+		'}',
+		'release_git_lock() {',
+		'  if [ "$GIT_LOCK_HELD" = "1" ]; then',
+		'    rm -rf "$GIT_LOCK_DIR" 2>/dev/null || true',
+		'    GIT_LOCK_HELD=0',
+		'  fi',
+		'}'
+	];
+}
+
+/** Portable per-item lock preventing two concurrent MB2 builds from racing on refs/heads/build/<item>. */
+export function buildRemoteItemLockLines(item: string, remoteRunId: string): string[] {
+	const safeItem = item.replace(/[^A-Za-z0-9_-]/g, '_');
+	return [
+		`ITEM_LOCK_DIR="$HOME/${REMOTE_BUILD_STAGE_ROOT}/.item-${safeItem}.lock"`,
+		'ITEM_LOCK_HELD=0',
+		`mkdir -p "$HOME/${REMOTE_BUILD_STAGE_ROOT}"`,
+		'if ! mkdir "$ITEM_LOCK_DIR" 2>/dev/null; then',
+		'  old_pid=$(cat "$ITEM_LOCK_DIR/pid" 2>/dev/null || true)',
+		'  if [ -n "$old_pid" ] && kill -0 "$old_pid" 2>/dev/null; then',
+		`    echo "E_ITEM_ALREADY_BUILDING: item=${safeItem} already held by pid=$old_pid" >&2`,
+		'    exit 98',
+		'  fi',
+		'  rm -rf "$ITEM_LOCK_DIR" 2>/dev/null || true',
+		'  if ! mkdir "$ITEM_LOCK_DIR" 2>/dev/null; then',
+		`    echo "E_ITEM_ALREADY_BUILDING: item=${safeItem} lock race" >&2`,
+		'    exit 98',
+		'  fi',
+		'fi',
+		'printf "%s\\n" "$$" > "$ITEM_LOCK_DIR/pid"',
+		`printf "%s\\n" ${quoted(remoteRunId)} > "$ITEM_LOCK_DIR/run-id"`,
+		'ITEM_LOCK_HELD=1'
+	];
+}
 
 const HOST_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/;
 const DISALLOWED_HOSTS = new Set(['remote-builder', 'localhost', '127.0.0.1']);

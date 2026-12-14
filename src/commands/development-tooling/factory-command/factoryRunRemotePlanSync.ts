@@ -8,6 +8,7 @@ import {
 	assertExpectedFullCommit,
 	assertSafeRemoteBuildRepoDir,
 	buildHostWorkSshArgv,
+	buildRemoteGitLockHelpers,
 	buildRemoteHostIdentityGuardLines,
 	buildSafeRemoteBuildRsyncArgv,
 	REMOTE_BUILD_STAGE_ROOT
@@ -243,9 +244,13 @@ export function buildRemotePlanFetchScript(
 	const lines = [
 		'set -eu',
 		...buildRemoteHostIdentityGuardLines(host),
+		...buildRemoteGitLockHelpers(),
+		'trap release_git_lock EXIT HUP INT TERM',
 		`WORK_REPO="$HOME/${repo}"`,
 		`BUNDLE="$HOME/${bundleRelPath}"`,
+		'acquire_git_lock',
 		`git -C "$WORK_REPO" fetch --no-tags "$BUNDLE" ${quoted(`${planRef}:${planRef}`)}`,
+		'release_git_lock',
 		'case "$BUNDLE" in "$HOME/.cache/harness-remote-builds/plan-"*.bundle) [ ! -L "$BUNDLE" ] && rm -f -- "$BUNDLE" ;; esac',
 		'printf "RAN_ON=%s\\nPLAN_FETCHED=1\\n" "$actual_host"'
 	];

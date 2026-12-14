@@ -25,7 +25,9 @@ import {
 	assertSafeRemoteBuildRunFolder,
 	buildHostWorkSshArgv,
 	buildRemoteBuildProbeScript,
+	buildRemoteGitLockHelpers,
 	buildRemoteHostIdentityGuardLines,
+	buildRemoteItemLockLines,
 	buildSafeRemoteBuildCleanupCmd,
 	buildSafeRemoteBuildRsyncArgv,
 	parseRemoteBuildProbeOutput,
@@ -34,7 +36,8 @@ import {
 	REMOTE_BUILD_LOAD_LIMIT,
 	REMOTE_BUILD_STAGE_ROOT,
 	requireHostWorkLeaseRunId,
-	resolveExpectedRemoteCommit
+	resolveExpectedRemoteCommit,
+	resolveRemoteBuildConcurrency
 } from './factoryRunRemoteBuildHostSafety';
 import type {
 	RemoteBuildHostExec,
@@ -218,8 +221,11 @@ function buildRemoteRunFactoryCmd(
 	const lines = [
 		'set -u',
 		...buildRemoteHostIdentityGuardLines(options.host),
+		...buildRemoteGitLockHelpers(),
 		`WORK_REPO="$HOME/${remoteRepoDir}"`,
 		'CHILD_PID=""',
+		'ITEM_LOCK_HELD=0',
+		'ITEM_LOCK_DIR=""',
 		'terminate_child() {',
 		'  if [ -n "$CHILD_PID" ]; then',
 		'    kill -TERM -- "-$CHILD_PID" 2>/dev/null || true',
@@ -230,11 +236,19 @@ function buildRemoteRunFactoryCmd(
 		'    wait "$CHILD_PID" 2>/dev/null || true',
 		'    CHILD_PID=""',
 		'  fi',
+		'  release_git_lock',
+		'  if [ "$ITEM_LOCK_HELD" = "1" ] && [ -n "$ITEM_LOCK_DIR" ]; then',
+		'    rm -rf "$ITEM_LOCK_DIR" 2>/dev/null || true',
+		'    ITEM_LOCK_HELD=0',
+		'  fi',
 		'}',
 		'trap "terminate_child; exit 129" HUP',
 		'trap "terminate_child; exit 130" INT',
 		'trap "terminate_child; exit 143" TERM',
 		'trap terminate_child EXIT',
+		...(trackerItemId && !options.smoke
+			? buildRemoteItemLockLines(trackerItemId, remoteRunDir.split('/').pop() ?? 'run')
+			: []),
 		'remote_head=$(git -C "$WORK_REPO" rev-parse HEAD 2>/dev/null || true)',
 		`[ "$remote_head" = ${quoted(expectedCommit)} ] || { echo "E_COMMIT_MISMATCH: expected=${expectedCommit} remote=$remote_head" >&2; exit 2; }`,
 		'[ -z "$(git -C "$WORK_REPO" --no-optional-locks status --porcelain 2>/dev/null)" ] || { echo "E_REMOTE_REPO_DIRTY: $WORK_REPO has uncommitted changes" >&2; exit 3; }',
@@ -257,7 +271,11 @@ function buildRemoteRunFactoryCmd(
 				]
 			: []),
 		...(options.prepareUiBuildBranch && !options.smoke && trackerItemId
-			? buildRemoteBranchExportLines(remoteRunDir, trackerItemId, expectedCommit)
+			? [
+					'acquire_git_lock',
+					...buildRemoteBranchExportLines(remoteRunDir, trackerItemId, expectedCommit),
+					'release_git_lock'
+				]
 			: []),
 		'exit $rc'
 	];
@@ -392,8 +410,9 @@ export async function runFactoryOnBuildHost(
 		return await withHydrogenSlot(
 			options.limiterOverrides,
 			async () => {
+				const places = resolveRemoteBuildConcurrency(options.maxConcurrentBuilds, env);
 				const buildSlot = await acquireTestHostSlot({
-					hosts: [{ host, places: 1, capabilities: ['render', 'headless'], released: true }],
+					hosts: [{ host, places, capabilities: ['render', 'headless'], released: true }],
 					stateDir: options.poolStateDir,
 					env,
 					pollMs: 25,
