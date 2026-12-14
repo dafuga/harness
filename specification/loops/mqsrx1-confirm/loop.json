@@ -2,7 +2,7 @@
 	"name": "mqsrx1-confirm",
 	"goal": "Only literal true confirms a typed Mac inbox answer",
 	"createdAt": "2026-12-14T16:59:06.871Z",
-	"updatedAt": "2026-12-14T16:59:23.534Z",
+	"updatedAt": "2026-12-14T17:34:03.716Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,17 +27,23 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T17:32:55.294Z",
+			"evidence": "e934912e099 failed malformed confirmation on dcnuc3"
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T17:33:27.616Z",
+			"evidence": "d3953bea53c forwards only boolean true on typed answers"
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-14T17:34:03.716Z",
+			"evidence": "d3953bea53c passed the same Mac IPC regression on dcnuc3"
 		},
 		{
 			"id": "siblings",

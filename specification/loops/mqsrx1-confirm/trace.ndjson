@@ -1,3 +1,6 @@
 {"event":"loop.created","timestamp":"2026-12-14T16:59:06.871Z","name":"mqsrx1-confirm","goal":"Only literal true confirms a typed Mac inbox answer","template":"bug-fix","templateLineage":["bug-fix"]}
 {"event":"step.completed","timestamp":"2026-12-14T16:59:22.464Z","loop":"mqsrx1-confirm","step":"spec","evidence":"A typed answer crossing Mac IPC with string false must never send confirmed true."}
 {"event":"step.completed","timestamp":"2026-12-14T16:59:23.534Z","loop":"mqsrx1-confirm","step":"coverage","evidence":"Mac write tests cover boolean true and omission only. Include malformed JSON in the existing intercepted request test."}
+{"event":"step.completed","timestamp":"2026-12-14T17:32:55.294Z","loop":"mqsrx1-confirm","step":"red","evidence":"e934912e099 failed malformed confirmation on dcnuc3"}
+{"event":"step.completed","timestamp":"2026-12-14T17:33:27.616Z","loop":"mqsrx1-confirm","step":"implement","evidence":"d3953bea53c forwards only boolean true on typed answers"}
+{"event":"step.completed","timestamp":"2026-12-14T17:34:03.716Z","loop":"mqsrx1-confirm","step":"green","evidence":"d3953bea53c passed the same Mac IPC regression on dcnuc3"}
