@@ -149,14 +149,7 @@ export const collectionSpecs: CollectionSpec[] = [
 				step: 'filter-requests'
 			}
 		],
-		rowAction: {
-			prop: 'review',
-			port: 'onReview',
-			factory: 'ui-local',
-			step: 'open-native',
-			apiRequest: local,
-			component: 'packages/reports/src/built/components/VaultRequestCard.svelte'
-		}
+		drop: [/^review$/i]
 	},
 	{
 		name: 'HubProjectDetailPage',

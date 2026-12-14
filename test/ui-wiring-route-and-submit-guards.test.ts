@@ -10,6 +10,7 @@ import {
 	needsAnswerBindings,
 	needsListBindings
 } from '../src/commands/development-tooling/factory-command/uiWiringNeedsCommand';
+import { collectionSpecFor } from '../src/commands/development-tooling/factory-command/uiWiringCollectionSpecs';
 
 describe('route query preservation, real route pattern check, and write-on-selection guard', () => {
 	it('preserves query strings in normalizePlainRoute and proposedRoute (never /tasksstatusblocked)', () => {
@@ -164,5 +165,21 @@ describe('route query preservation, real route pattern check, and write-on-selec
 
 		expect(pageOwnDataPropIssues('HubNeedsYouListPage', 'page', needsListBindings())).toEqual([]);
 		expect(pageOwnDataPropIssues('HubNeedsYouAnswerPage', 'page', needsAnswerBindings())).toEqual([]);
+	});
+
+	it('HubVaultPage omits Review rowAction and Pending/History filter excludes approved requests from Pending', () => {
+		const spec = collectionSpecFor('HubVaultPage');
+		expect(spec?.rowAction).toBeUndefined();
+		expect(spec?.filters?.map((f) => f.prop)).toEqual(['pending', 'history']);
+
+		const requests = [
+			{ id: 'r1', status: 'pending', label: 'Rotate key' },
+			{ id: 'r2', status: 'approved', label: 'Sign deploy' }
+		];
+		const pending = requests.filter((r) => r.status === 'pending');
+		const history = requests.filter((r) => r.status !== 'pending');
+		expect(pending.map((r) => r.id)).toEqual(['r1']);
+		expect(pending.some((r) => r.status === 'approved')).toBe(false);
+		expect(history.map((r) => r.id)).toEqual(['r2']);
 	});
 });

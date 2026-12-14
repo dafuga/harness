@@ -99,7 +99,7 @@ const specs: CompositionSpec[] = [
 			req(
 				'VaultRequestCard',
 				builtRoot + 'VaultRequestCard.svelte',
-				'each vault request card (one VaultRequestSummary + review action)'
+				'each vault request card (one VaultRequestSummary; no Review button since approval happens on phone)'
 			)
 		]
 	},

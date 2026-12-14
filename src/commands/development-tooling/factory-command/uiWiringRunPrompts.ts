@@ -57,6 +57,8 @@ function taskDetailRules(target: string) {
 		return 'HubNeedsYouListPage owns asks: OpenAskSummary[] from ReadOpenAsks (GET /api/needs-you) and renders each ask in <AskCard> linking to /needs-you/ + encodeURIComponent(ask.itemId). Never put a form or submit button inside a card. In empty state, render the visible sentence "Nothing needs you right now" with zero cards.';
 	if (/^(Hub)?Reminders(Page)?$/.test(target))
 		return 'On HubRemindersPage, format every ISO timestamp for humans (e.g. new Date(row.dueAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })), never rendering raw ISO text, and set box-sizing: border-box and max-width: 100% on <main> and its children so tablet (768px) and phone (390px) never overflow horizontally.';
+	if (/^(Hub)?Vault(Page)?$/.test(target))
+		return 'On HubVaultPage, omit any Review button on VaultRequestCard (approval happens on your phone; do not bind review or invent an operation). Pending and History tabs MUST filter requests by status: Pending shows only waiting requests (status === "pending"), History shows decided requests (status !== "pending", e.g. approved/denied), each with its own visible empty sentence ("No pending requests" / "No request history yet"). In populated state, include at least one pending request AND at least one approved request in requests so tests verify an approved request is never shown under Pending.';
 	return '';
 }
 const SHARED_DATA_STYLE_RULES =
