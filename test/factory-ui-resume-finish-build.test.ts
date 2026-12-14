@@ -7,9 +7,9 @@ import { executeFinishBuild } from '../output/built-factories/UIBuildFactory/ste
 describe('Resume finish-build regression (Vault 025618 & ChiefOfStaffWidget 030004)', () => {
 	it('resolves CLI-owned UIBuildFactory steps from the CLI repo root instead of a stale pin worktree', () => {
 		const cliSteps = resolve(process.cwd(), 'output/built-factories/UIBuildFactory/steps');
-		expect(resolveFactoryStepsDir('/private/tmp/hub-build-pins/work', 'UIBuildFactory')).toBe(cliSteps);
-		expect(resolveFactoryStepsDir('/private/tmp/hub-build-pins/work', 'UIBuildFactory', 'custom/steps')).toBe(
-			resolve('/private/tmp/hub-build-pins/work', 'custom/steps')
+		expect(resolveFactoryStepsDir('/tmp/sample-worktree/work', 'UIBuildFactory')).toBe(cliSteps);
+		expect(resolveFactoryStepsDir('/tmp/sample-worktree/work', 'UIBuildFactory', 'custom/steps')).toBe(
+			resolve('/tmp/sample-worktree/work', 'custom/steps')
 		);
 	});
 

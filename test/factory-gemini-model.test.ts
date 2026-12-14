@@ -42,7 +42,7 @@ test('decodeGeminiReply extracts fenced JSON from agy output and coerces short k
 	});
 });
 
-// Regression (fmpprv design2, all 7 factories): a code step legitimately has no
+// Regression (item-123 design2, all 7 factories): a code step legitimately has no
 // `ai` object, but the sample step the transport schema derives from was an AI
 // step, so Ember/Hydrogen specs with only code steps failed E_MODEL_OUTPUT.
 const aiStepSpec = {

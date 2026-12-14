@@ -130,14 +130,14 @@ test('legacy umbrella ProjectDetailFactory bindings without apiRequest fail clos
 
 test('ProjectDetailFactory selects authorized project, groups apps without guessing platform, and formats history', async () => {
 	const selected = await executeSelectProject({
-		projects: [{ id: 'proj-1', name: 'Harness', repository: 'dafuga/harness', active: true }],
+		projects: [{ id: 'proj-1', name: 'Harness', repository: 'example-org/example-repo', active: true }],
 		selectedProjectId: 'proj-1',
 		authorized: true
 	});
 	expect(selected).toMatchObject({
 		projectId: 'proj-1',
 		name: 'Harness',
-		repositoryLabel: 'dafuga/harness'
+		repositoryLabel: 'example-org/example-repo'
 	});
 	await expect(
 		executeSelectProject({
@@ -147,10 +147,10 @@ test('ProjectDetailFactory selects authorized project, groups apps without guess
 		})
 	).rejects.toMatchObject({ code: 'PROJECT_NOT_FOUND' });
 	expect(
-		await executePresentProject({ name: 'Harness', repositoryLabel: 'dafuga/harness' })
+		await executePresentProject({ name: 'Harness', repositoryLabel: 'example-org/example-repo' })
 	).toEqual({
 		mark: 'checkerboard',
-		description: 'dafuga/harness'
+		description: 'example-org/example-repo'
 	});
 	const apps = await executeReadApps({
 		projectId: 'proj-1',

@@ -255,14 +255,14 @@ test('UIPlanFactory publish-and-post-review derives marks from plan-shared outpu
 			'plan.txt': 'Tasks plan',
 			'plan.md': '# Tasks',
 			'check.json': { status: 'passed' },
-			'run.json': { name: 'Tasks', trackerItem: 'fmpprv', status: 'completed' },
+			'run.json': { name: 'Tasks', trackerItem: 'item-123', status: 'completed' },
 			'plan-shared output: shared components': [{ name: 'Card' }, { name: 'Pill' }]
 		},
 		{
 			'git.commit': async () => ({ commit: 'abc123' }),
 			'git.push-build-plans': async () => ({ ok: true, ref: 'refs/harness/build-plans/abc123' }),
 			'git.push-registry': async () => ({ ok: true, ref: 'refs/heads/harness/registry' }),
-			'tracker.flag-review': async () => ({ ok: true, item: 'fmpprv' })
+			'tracker.flag-review': async () => ({ ok: true, item: 'item-123' })
 		}
 	);
 	expect(res['local commit']).toBe('abc123');

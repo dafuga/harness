@@ -159,13 +159,13 @@ test('redraw on a clean self-check passes existing html through instead of faili
 });
 
 test('design request inputs carry --goal as user-brief and honor --no-publish forms', () => {
-	const info = { name: 'ProjectFactoryDetail', budget: 5, item: 'fmpprv' };
+	const info = { name: 'ProjectFactoryDetail', budget: 5, item: 'item-123' };
 	const fromFlag = designInputs({ goal: 'GOAL TEXT', publish: false }, {}, info);
 	expect(fromFlag.goal).toBe('GOAL TEXT');
 	expect(fromFlag['user-brief']).toBe('GOAL TEXT');
 	expect(fromFlag['no-publish']).toBe(true);
 	expect(fromFlag['page-name']).toBe('ProjectFactoryDetail');
-	expect(fromFlag['tracker-item']).toBe('fmpprv');
+	expect(fromFlag['tracker-item']).toBe('item-123');
 
 	const fromInput = designInputs(
 		{},

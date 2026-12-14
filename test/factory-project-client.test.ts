@@ -207,7 +207,7 @@ test('generated client calls real browserProjects(api) with canonical GET paths 
 			sourceRepository: {
 				id: 101,
 				owner: 'acme-org',
-				name: 'harness-hub-ember',
+				name: 'example-project',
 				private: true,
 				installationId: 7
 			},

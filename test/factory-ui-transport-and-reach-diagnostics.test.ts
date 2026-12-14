@@ -111,7 +111,7 @@ test('push-plan-commit acquires a per-host lock (no concurrent overlap) and retr
 					'ui-part-code': code,
 					'module-test-result': { ok: true, passed: true, codeSha256: sha256(code) }
 				},
-				{ stageDir, localRepoRoot: process.cwd(), remoteRepoDir: 'projects/harness-hub-ember' }
+				{ stageDir, localRepoRoot: process.cwd(), remoteRepoDir: 'projects/example-project' }
 			);
 			const retDir = join(stageDir, 'returned', 'part-abc123');
 			mkdirSync(retDir, { recursive: true });
