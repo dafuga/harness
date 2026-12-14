@@ -12,6 +12,11 @@ import {
 	chiefWidgetTestFactoryInput
 } from '../src/commands/development-tooling/factory-command/chiefWidgetInputs';
 import { designInputs } from '../src/commands/development-tooling/factory-command/uiDesignRun';
+import {
+	correctHubComponentBindings,
+	coverage,
+	uiStates
+} from '../src/commands/development-tooling/factory-command/uiWiringPlan';
 
 const NOW = Date.parse('2026-12-13T17:05:00.000Z');
 
@@ -129,5 +134,53 @@ describe('ChiefWidget design, plan, build and TestFactory command inputs', () =>
 		const aiInput = chiefWidgetTestFactoryInput({ mock: false, budgetUsd: 5 });
 		expect(aiInput.mode).toBe('ai');
 		expect(aiInput.budgetUsd).toBeLessThanOrEqual(spec.budget.maxRunUsd);
+	});
+
+	it('binds ChiefOfStaffWidget operations without duplicate selectors or unmapped composer action', () => {
+		const root = join(import.meta.dirname, '..');
+		const comp = 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte';
+		const proposed = [
+			{ kind: 'action' as const, selector: 'textarea.cos-composer-input', label: 'Draft', component: comp, prop: 'onDraft', factory: 'ui-local', step: 'draft', port: 'draft' },
+			{ kind: 'field' as const, selector: 'textarea.cos-composer-input', label: 'Draft', component: comp, prop: 'draft', factory: 'ui-local', step: 'draft', port: 'draft' },
+			{ kind: 'field' as const, selector: 'div.cos-messages', label: 'Messages', component: comp, prop: 'messages', factory: 'ReadChiefMessages', step: 'read-chief-messages', port: 'messages' },
+			{ kind: 'field' as const, selector: 'span.cos-widget-status', label: 'Session', component: comp, prop: 'session', factory: 'ReadSession', step: 'read-session', port: 'request' },
+			{ kind: 'action' as const, selector: 'button.cos-close-btn', label: 'Close', component: comp, prop: 'close', factory: 'ui-local', step: 'close', port: 'close' },
+			{ kind: 'action' as const, selector: 'button.cos-send-btn', label: 'Send', component: comp, prop: 'send', factory: 'SendChiefMessage', step: 'send-chief-message', port: 'text' }
+		];
+		const bindings = correctHubComponentBindings(root, 'ChiefOfStaffWidget', proposed);
+		expect(bindings.find((b) => b.prop === 'messages')).toMatchObject({
+			factory: 'ReadChiefMessages',
+			apiRequest: 'GET /api/chief/messages'
+		});
+		expect(bindings.find((b) => b.prop === 'session')).toMatchObject({
+			factory: 'ReadSession',
+			apiRequest: 'GET /api/auth/status'
+		});
+		expect(bindings.find((b) => b.prop === 'computers')).toMatchObject({
+			factory: 'ReadComputers',
+			apiRequest: 'GET /api/remote/hosts'
+		});
+		expect(bindings.find((b) => b.prop === 'sendChiefMessage')).toMatchObject({
+			factory: 'SendChiefMessage',
+			apiRequest: 'POST /api/hub-home/chat'
+		});
+		const inventory = [
+			{ kind: 'action' as const, selector: 'textarea.cos-composer-input', label: 'Message draft' },
+			{ kind: 'field' as const, selector: 'textarea.cos-composer-input', label: 'textarea.cos-composer-input' },
+			{ kind: 'action' as const, selector: 'button.cos-send-btn', label: 'Send' },
+			{ kind: 'action' as const, selector: 'button.cos-close-btn', label: 'Close' }
+		];
+		const issues: string[] = [];
+		coverage(
+			inventory,
+			{
+				bindings,
+				states: uiStates.map((name) =>
+					name === 'populated' ? { name, when: 'open with messages', shows: 'thread' } : { name, notApplicable: 'covered' }
+				)
+			},
+			issues
+		);
+		expect(issues).toEqual([]);
 	});
 });
