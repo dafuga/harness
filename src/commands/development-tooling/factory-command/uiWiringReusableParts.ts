@@ -55,13 +55,32 @@ function extractOperations(bindings: readonly PlanBindingLike[]): string[] {
 	return [...ops].sort();
 }
 
+export interface ReusablePartsLookupOptions {
+	pinsDir?: string;
+	env?: Record<string, string | undefined>;
+}
+
+export function resolveReusablePartsDirs(root: string, opts?: ReusablePartsLookupOptions): string[] {
+	const envDir = (opts?.env ?? process.env).HARNESS_REUSABLE_PARTS_DIR?.trim();
+	const raw = [
+		opts?.pinsDir,
+		envDir,
+		join(root, 'output/ember/opus/pins')
+	].filter((d): d is string => Boolean(d && d.trim()));
+	return [...new Set(raw)];
+}
+
 /**
  * Derive the registry of reusable parts directly from existing pinned component plans
- * under `output/ember/opus/pins/*.input.json` (no second hand-kept list).
+ * (explicit `pinsDir`, `HARNESS_REUSABLE_PARTS_DIR`, or `output/ember/opus/pins/*.input.json` — no hand-kept list).
  */
-export function deriveReusablePartsRegistry(root: string): ReusablePartEntry[] {
-	const pinsDir = join(root, 'output/ember/opus/pins');
-	if (!existsSync(pinsDir)) return [];
+export function deriveReusablePartsRegistry(
+	root: string,
+	opts?: ReusablePartsLookupOptions
+): ReusablePartEntry[] {
+	const dirs = resolveReusablePartsDirs(root, opts);
+	const pinsDir = dirs.find((d) => existsSync(d));
+	if (!pinsDir) return [];
 	const entries: ReusablePartEntry[] = [];
 	const files = readdirSync(pinsDir)
 		.filter((f) => f.endsWith('.input.json'))
@@ -137,10 +156,17 @@ export function checkPlanReusesExistingParts(
 	root: string,
 	plan: PlanLike,
 	reusedPaths?: ReadonlySet<string>,
-	approvedPlan?: Record<string, unknown>
+	approvedPlan?: Record<string, unknown>,
+	opts?: ReusablePartsLookupOptions
 ): string[] {
-	const registry = deriveReusablePartsRegistry(root);
-	if (!registry.length || !plan.bindings?.length) return [];
+	const registry = deriveReusablePartsRegistry(root, opts);
+	if (!registry.length) {
+		const checked = resolveReusablePartsDirs(root, opts).join(', ');
+		return [
+			`Reusable parts catalogue is empty (no pinned component plans found in ${checked}); sync pins or set HARNESS_REUSABLE_PARTS_DIR before running preflight`
+		];
+	}
+	if (!plan.bindings?.length) return [];
 
 	const usedComponents = new Set<string>(reusedPaths ?? []);
 	for (const b of plan.bindings) {
@@ -208,8 +234,8 @@ export function checkPlanReusesExistingParts(
 }
 
 /** Format the derived reusable parts catalog for the planning prompt so planners reuse them from the start. */
-export function reusablePartsPromptSection(root: string): string {
-	const registry = deriveReusablePartsRegistry(root);
+export function reusablePartsPromptSection(root: string, opts?: ReusablePartsLookupOptions): string {
+	const registry = deriveReusablePartsRegistry(root, opts);
 	if (!registry.length) return '';
 	const rows = registry.map((e) => {
 		const ops = e.operations.length ? ` [ops: ${e.operations.join(', ')}]` : '';
