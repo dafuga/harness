@@ -174,30 +174,115 @@ const CARD_MAPPERS: Record<string, { map: (raw: RawSlot) => ComponentSlot; varia
 	ProjectCard: { map: mapProjectSlot, variantField: 'project.role' }
 };
 
+function inferSlotKind(selector: string, prop: string): ComponentSlot['kind'] {
+	if (/\bh1\b|\bh2\b|title/i.test(selector) || /title$/i.test(prop)) return 'title';
+	if (/At$|Date$|time/i.test(prop)) return 'date';
+	if (/badge|pill|status|role|state/i.test(selector + ' ' + prop)) return 'badge';
+	if (/img|preview|screenshot/i.test(selector + ' ' + prop)) return 'preview';
+	if (/button|btn/i.test(selector)) return 'button';
+	if (/body|question|text|note|message|draft|confirm/i.test(prop)) return 'body';
+	return 'meta';
+}
+
+function deriveExplorerBreadcrumbSlotMap(bindings: readonly BindingLike[]): ComponentSlotMap | null {
+	const projectCrumb = bindings.find((b) => b.selector.includes('nav.ex-crumb') && b.selector.includes('a:nth-of-type(2)'));
+	if (!projectCrumb) return null;
+	const comp = projectCrumb.component;
+	const pageFields = bindings.filter((b) => b.component === comp && b.kind === 'field');
+	const hasOverview = pageFields.some((b) => b.prop === 'overview');
+	const hasPart = pageFields.some((b) => b.prop === 'part');
+	const listField = pageFields.find((b) => b.prop !== 'projectId' && b.prop !== 'title')?.prop;
+	const projectNameSource = hasOverview
+		? 'overview.projectName'
+		: hasPart
+			? 'part.projectName'
+			: listField
+				? `${listField}[0].projectName`
+				: 'rows[0].projectName';
+	const slots: ComponentSlot[] = [
+		{
+			selector: 'nav.ex-crumb a:nth-of-type(2)',
+			kind: 'meta',
+			label: 'Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})',
+			source: projectNameSource,
+			emptyText: 'Project'
+		}
+	];
+	const partCrumb = bindings.find((b) => b.component === comp && b.selector.includes('nav.ex-crumb') && b.selector.includes('a:nth-of-type(5)'));
+	if (partCrumb) {
+		slots.push({
+			selector: 'nav.ex-crumb a:nth-of-type(5)',
+			kind: 'meta',
+			label: 'Current part (aria-current="page", do not link to list)',
+			source: 'part.title',
+			emptyText: 'Part'
+		});
+	}
+	return { component: comp, containerSelector: 'nav.ex-crumb', slots };
+}
+
+function deriveGenericBindingSlotMaps(
+	bindings: readonly BindingLike[],
+	coveredComponents: ReadonlySet<string>
+): ComponentSlotMap[] {
+	const byComp = new Map<string, BindingLike[]>();
+	for (const b of bindings) {
+		if (b.kind !== 'field' || coveredComponents.has(b.component)) continue;
+		if (b.component.endsWith('/PageHeading.svelte') || b.prop === 'projectId') continue;
+		const list = byComp.get(b.component) ?? [];
+		list.push(b);
+		byComp.set(b.component, list);
+	}
+	const out: ComponentSlotMap[] = [];
+	for (const [component, list] of byComp) {
+		const seenProps = new Set<string>();
+		const slots: ComponentSlot[] = [];
+		for (const b of list) {
+			if (seenProps.has(b.prop)) continue;
+			seenProps.add(b.prop);
+			slots.push({ selector: b.selector, kind: inferSlotKind(b.selector, b.prop), source: b.prop });
+		}
+		if (slots.length) {
+			out.push({ component, containerSelector: component.includes('/pages/') ? 'main' : `[data-part="${cardName(component)}"]`, slots });
+		}
+	}
+	return out;
+}
+
 export function deriveComponentSlotMaps(
 	_target: string,
 	design: readonly DesignView[],
 	bindings: readonly BindingLike[]
 ): ComponentSlotMap[] {
+	const out: ComponentSlotMap[] = [];
+	const covered = new Set<string>();
 	const html = design.find((d) => d.viewport === 'desktop')?.html ?? design[0]?.html;
-	if (!html) return [];
-	const card = extractFirstCardHtml(html);
-	if (!card) return [];
-	const rawSlots = extractCardRawSlots(card.markup);
-	if (!rawSlots.length) return [];
-
-	const cardComponents = [...new Set(bindings.map((b) => b.component).filter((c) => CARD_MAPPERS[cardName(c)]))];
-	const hasVariants = VARIANT_CLASS_RE.test(card.markup);
-
-	return cardComponents.map((component) => {
-		const spec = CARD_MAPPERS[cardName(component)];
-		return {
-			component,
-			containerSelector: card.containerSelector,
-			slots: rawSlots.map(spec.map),
-			...(hasVariants ? { tileVariantField: spec.variantField } : {})
-		};
-	});
+	if (html) {
+		const card = extractFirstCardHtml(html);
+		if (card) {
+			const rawSlots = extractCardRawSlots(card.markup);
+			if (rawSlots.length) {
+				const cardComponents = [...new Set(bindings.map((b) => b.component).filter((c) => CARD_MAPPERS[cardName(c)]))];
+				const hasVariants = VARIANT_CLASS_RE.test(card.markup);
+				for (const component of cardComponents) {
+					const spec = CARD_MAPPERS[cardName(component)];
+					covered.add(component);
+					out.push({
+						component,
+						containerSelector: card.containerSelector,
+						slots: rawSlots.map(spec.map),
+						...(hasVariants ? { tileVariantField: spec.variantField } : {})
+					});
+				}
+			}
+		}
+	}
+	const crumbMap = deriveExplorerBreadcrumbSlotMap(bindings);
+	if (crumbMap) out.push(crumbMap);
+	if (!out.length) {
+		out.push(...deriveGenericBindingSlotMaps(bindings, covered));
+	}
+	return out;
 }
 
 const DATE_LABEL_RULES: ReadonlyArray<{ labelRe: RegExp; fieldRe: RegExp }> = [

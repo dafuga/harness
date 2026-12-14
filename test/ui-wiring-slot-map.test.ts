@@ -136,4 +136,41 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 		);
 		expect(good).toEqual([]);
 	});
+
+	it('derives Explorer breadcrumb slotMaps (projectName + current partCrumb) and generic field slotMaps for non-card components', () => {
+		const design = [{ viewport: 'desktop', html: '<main><nav class="ex-crumb"><a href="/projects">Projects</a><a>Project</a></nav></main>' }];
+		const partsMaps = deriveComponentSlotMaps('ProjectParts', design, [
+			{ kind: 'route', component: 'packages/reports/src/built/pages/ProjectParts.svelte', selector: 'nav.ex-crumb a:nth-of-type(2)', prop: 'project' },
+			{ kind: 'field', component: 'packages/reports/src/built/pages/ProjectParts.svelte', selector: 'section#pages', prop: 'overview' }
+		]);
+		expect(partsMaps).toHaveLength(1);
+		expect(partsMaps[0].containerSelector).toBe('nav.ex-crumb');
+		expect(partsMaps[0].slots[0]).toMatchObject({
+			selector: 'nav.ex-crumb a:nth-of-type(2)',
+			source: 'overview.projectName',
+			emptyText: 'Project'
+		});
+
+		const detailMaps = deriveComponentSlotMaps('ProjectComponentDetail', design, [
+			{ kind: 'route', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'nav.ex-crumb a:nth-of-type(2)', prop: 'project' },
+			{ kind: 'route', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'nav.ex-crumb a:nth-of-type(5)', prop: 'partCrumb' },
+			{ kind: 'field', component: 'packages/reports/src/built/pages/ProjectComponentDetail.svelte', selector: 'main', prop: 'part' }
+		]);
+		expect(detailMaps[0].slots).toHaveLength(2);
+		expect(detailMaps[0].slots[0].source).toBe('part.projectName');
+		expect(detailMaps[0].slots[1]).toMatchObject({
+			selector: 'nav.ex-crumb a:nth-of-type(5)',
+			source: 'part.title',
+			emptyText: 'Part'
+		});
+		expect(detailMaps[0].slots[1].label).toContain('aria-current="page"');
+
+		const cosMaps = deriveComponentSlotMaps('ChiefOfStaffWidget', design, [
+			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'div.cos-messages', prop: 'messages' },
+			{ kind: 'field', component: 'packages/reports/src/built/components/ChiefOfStaffWidget.svelte', selector: 'textarea.cos-composer-input', prop: 'draft' }
+		]);
+		expect(cosMaps).toHaveLength(1);
+		expect(cosMaps[0].slots.map((s) => s.source)).toEqual(['messages', 'draft']);
+		expect(slotMapIssues(cosMaps, design)).toEqual([]);
+	});
 });
