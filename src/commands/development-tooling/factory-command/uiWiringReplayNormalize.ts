@@ -439,7 +439,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				const marker = '/* feedback-trigger-phone-640 */';
 				const css = vp.css.includes(marker)
 					? vp.css
-					: `${vp.css}\n${marker}\n@media (max-width: 640px) { button.trigger, button.topbar-trigger { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; } button.trigger > span:not(.mark), button.topbar-trigger > span:not(.mark) { display: none; } }`;
+					: `${vp.css}\n${marker}\n.shot img { object-fit: contain; object-position: top center; width: 100%; height: auto; display: block; }\n.badge, .shot-badge { white-space: nowrap; }\n@media (max-width: 640px) { button.trigger, button.topbar-trigger { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; gap: 0; } button.trigger > span:not(.mark), button.topbar-trigger > span:not(.mark) { display: none; } section.sheet, [role="dialog"] { position: fixed; inset: auto 16px 16px 16px; width: calc(100vw - 32px); max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; z-index: 60; } section.sheet .sheet-body, [role="dialog"] .sheet-body { overflow-y: auto; flex: 1 1 auto; min-height: 0; } section.sheet .actions, [role="dialog"] .actions { flex-shrink: 0; } }`;
 				if (html !== vp.html || css !== vp.css) changed = true;
 				return { ...vp, html, css };
 			})
@@ -651,6 +651,36 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 						group: 'build-pipeline',
 						status: 'built',
 						stepNames: ['verify-plan', 'code-part', 'test-states'],
+						steps: [
+							{
+								id: 'verify-plan',
+								name: 'Verify plan',
+								status: 'passed',
+								inputs: ['projectId', 'approvedPlan', 'designSpec'],
+								outputs: ['verifiedWiring', 'slotMap'],
+								apiRequest: 'GET /api/projects/:projectId/parts/:partId',
+								placement: 'Build preflight'
+							},
+							{
+								id: 'code-part',
+								name: 'Code part',
+								status: 'passed',
+								inputs: ['verifiedWiring', 'slotMap'],
+								outputs: ['builtComponent', 'verificationReceipt'],
+								apiRequest: null,
+								placement: 'packages/reports/src/built'
+							},
+							{
+								id: 'test-states',
+								name: 'Test states',
+								status: 'passed',
+								inputs: ['builtComponent'],
+								outputs: [],
+								apiRequest: null,
+								placement: null
+							}
+						],
+						latestRun: { status: 'passed', ranAt: '2026-12-13T18:42:00.000Z' },
 						preview: {
 							scenario: 'plan-sheet',
 							state: 'plan-sheet',
@@ -659,7 +689,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 							fullUrl: '/part-previews/sample-factory-full.webp'
 						}
 					};
-					const wanted = 'BuildFactory title + plainSummary (>=16px gap to own flow preview; null -> no box), status pill once (built=green), neutral Steps/Mock copy, join(", "), Consumers "Name — kind" (link only with id), stacked steps <=900px';
+					const wanted = 'Capitalized "Built" pill once (green), own preview omitted when null, no empty cells ("Not recorded"), "Passed" once + timeLabel, neutral Steps/Mock copy, left edge x=52';
 					const phKey = 'packages/reports/src/built/components/PageHeading.svelte';
 					changed = true;
 					next = {
@@ -860,12 +890,19 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 			if (/^Project(?:Page|Component)Detail$/i.test(plan.target) && st.name !== 'empty' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
 				const isComp = /Component/i.test(plan.target);
 				const imgUrl = isComp ? '/part-previews/sample-card-full.webp' : '/part-previews/sample-page-full.webp';
-				const declaredStates = [
-					{ scenarioId: 'sc-1', id: 'populated', title: 'Populated', coverage: 'verified' },
-					{ scenarioId: 'sc-1', id: 'empty', title: 'Empty', coverage: 'declared' }
-				];
+				const declaredStates = isComp
+					? [
+							{ scenarioId: 'sc-1', id: 'populated', title: 'Populated', coverage: 'verified' },
+							{ scenarioId: 'sc-1', id: 'empty', title: 'Empty', coverage: 'declared' }
+						]
+					: [
+							{ scenarioId: 'sc-1', id: 'populated', title: 'Populated', coverage: 'verified' },
+							{ scenarioId: 'sc-1', id: 'empty', title: 'Empty', coverage: 'declared' },
+							{ scenarioId: 'sc-1', id: 'loading', title: 'Loading', coverage: 'declared' },
+							{ scenarioId: 'sc-1', id: 'error', title: 'Error', coverage: 'declared' }
+						];
 				const galleryItems = buildExplorerGallery({
-					states: declaredStates.map((s) => ({ id: s.id, title: s.title })),
+					states: declaredStates.slice(0, 2).map((s) => ({ id: s.id, title: s.title })),
 					captures: [
 						{ state: 'populated', viewport: 'desktop', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' },
 						{ state: 'populated', viewport: 'tablet', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' },
@@ -877,12 +914,21 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					...curPart,
 					states: declaredStates,
 					gallery: galleryItems,
-					...(isComp ? {} : { composition: { level: 'page', uses: ['PageHeading', 'ExplorerCaptureGallery'] } })
+					...(isComp
+						? {
+								outputs: [
+									{ name: 'card', type: 'element', description: 'Rendered card container with header, body, and optional footer.' },
+									{ name: 'link', type: null, description: null },
+									{ name: 'statusBadge', type: 'element', description: 'Status indicator pill reflecting the current lifecycle state.' },
+									{ name: 'actionSlot', type: 'snippet', description: 'Optional trailing action button or route link.' }
+								]
+							}
+						: { composition: { level: 'page', uses: ['PageHeading', 'ExplorerCaptureGallery', 'HubPageStateFrame'] } })
 				};
 				const galKey = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
 				const note = isComp
-					? 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); no duplicate page h2'
-					: 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery; same sample picture across desktop/tablet/phone + missing); real part.composition.level; Declared states label once';
+					? 'Single Screenshots heading (ExplorerCaptureGallery); missing output type/description shows "Not described"; long output lists wrap cleanly; compact no-captures notice with no large gap'
+					: 'Single Screenshots heading (ExplorerCaptureGallery: object-position:top, full width visible, one-line caption, capitalized Desktop/Tablet/Phone); real part.composition.level; Declared states once';
 				changed = true;
 				next = {
 					...next,

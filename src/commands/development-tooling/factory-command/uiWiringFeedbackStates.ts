@@ -30,8 +30,8 @@ export function feedbackWidgetStates() {
 		},
 		{
 			name: 'open',
-			when: 'User clicks Feedback trigger; capturePage() resolves with a real screenshot before the sheet opens',
-			shows: `Send feedback dialog open with captured screenshot (${SAMPLE_PREVIEW}), crop hint, empty Note textarea, single ready notice, Cancel and active Send feedback button; focus trapped inside dialog`,
+			when: 'User clicks Feedback trigger (tested at 1440/768/390); capturePage() resolves before sheet opens',
+			shows: 'Viewport-fixed sheet (<=640px: 100vw-32px, own scroll, Cancel/Send visible at bottom, above tabbar/Chief), whole screenshot uncropped, one-line "Screenshot attached" badge, no gap before Note',
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger],
@@ -41,25 +41,36 @@ export function feedbackWidgetStates() {
 		},
 		{
 			name: 'populated',
-			when: 'User opens feedback, capturePage() resolves, and user types a note',
-			shows: `Send feedback dialog open with captured screenshot (${SAMPLE_PREVIEW}), drafted note text, single ready notice, Cancel and active Send feedback button`,
+			when: 'User opens feedback, capturePage() resolves, and user types a real-length note',
+			shows: 'Open viewport-fixed dialog showing full uncropped screenshot preview, one-line "Screenshot attached" badge, real-length drafted note, and enabled Send feedback button',
 			fixtureProps: props(false),
 			reach: {
-				clicks: [trigger, noteInput('The mobile header overlaps the filter pill.')],
+				clicks: [
+					trigger,
+					noteInput(
+						'On phone 390px the filter chips wrap tightly and the top bar spacing between the scope toggle and account avatar needs extra breathing room.'
+					)
+				],
 				action: { prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW },
 				expectedActionCalls: 1
 			}
 		},
 		{
 			name: 'cropped',
-			when: 'User drags across the screenshot preview past the right edge (clamped to [0,1]); cropScreenshot() produces the previewed crop',
-			shows: 'Crop frame clamped inside the screenshot preview, Reset crop button visible, and preview matching the exact cropScreenshot() PNG to be sent',
+			when: 'User drags across the rendered screenshot preview; dragged region maps 1:1 to the same area of the image',
+			shows: 'Whole screenshot visible (top bar not cut off), crop frame mapped 1:1 onto the dragged image region, Reset crop visible, and cropScreenshot receives {x,y,width,height}',
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, dragCrop],
 				actions: [
 					{ prop: 'capturePage', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 },
-					{ prop: 'cropScreenshot', outcome: 'resolves', resolveValue: SAMPLE_PREVIEW, expectedCalls: 1 }
+					{
+						prop: 'cropScreenshot',
+						outcome: 'resolves',
+						resolveValue: SAMPLE_PREVIEW,
+						expectedCalls: 1,
+						expectedPayloadKeys: ['x', 'y', 'width', 'height']
+					}
 				]
 			}
 		},
@@ -109,8 +120,8 @@ export function feedbackWidgetStates() {
 		},
 		{
 			name: 'sent',
-			when: 'Starting from closed: trigger -> capturePage resolves -> type note -> click Send -> POST /api/feedback resolves',
-			shows: 'Single thank-you status notice ("Feedback sent to Chief of Staff."), then closes the sheet and returns focus to the top-bar trigger',
+			when: 'Starting from closed (tested at 1440/768/390): trigger -> capturePage -> type real-length note -> Send -> POST /api/feedback resolves',
+			shows: 'Clear confirmation notice ("Feedback sent to Chief of Staff."), then closes the sheet and returns focus to the top-bar trigger',
 			fixtureProps: props(false),
 			reach: {
 				clicks: [trigger, noteInput('Header spacing is tight on phone.'), sendBtn],
