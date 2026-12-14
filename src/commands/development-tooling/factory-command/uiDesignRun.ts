@@ -54,10 +54,15 @@ export function designInputs(
 ) {
 	const goal = textValue(options.goal) ?? textFrom(supplied, ['goal', 'user-brief', 'brief']);
 	const constraints = textFrom(supplied, ['design-constraints', 'constraints']);
-	const noPublish =
+	const explicitNoPublish =
 		options.publish === false ||
 		truthyFlag(supplied['no-publish']) ||
 		truthyFlag(supplied['--no-publish']);
+	const explicitPublish =
+		options.publish === true ||
+		truthyFlag(supplied.publish) ||
+		truthyFlag(supplied['--publish']);
+	const noPublish = explicitNoPublish || !explicitPublish;
 	return {
 		'page-name': info.name,
 		'canvas-name': options.canvas ?? textValue(supplied['canvas-name']) ?? info.name,

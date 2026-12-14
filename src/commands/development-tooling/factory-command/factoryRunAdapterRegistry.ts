@@ -67,12 +67,51 @@ function checkRemote(root: string, remote: unknown): asserts remote is string {
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected a single matching push and readback endpoint');
 }
 
+function remoteHeadCommits(root: string, remote: string): string[] {
+	const raw = pushGit(root, 'ls-remote', '--heads', '--', remote);
+	if (!raw) return [];
+	const shas: string[] = [];
+	for (const line of raw.split('\n')) {
+		const sha = line.trim().split(/\s+/)[0];
+		if (!sha || !/^[a-f0-9]{40,64}$/.test(sha)) continue;
+		try {
+			execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], {
+				cwd: root,
+				stdio: 'pipe',
+				timeout: 10_000
+			});
+			shas.push(sha);
+		} catch {
+			// Remote head not present locally; cannot be an ancestor of the local commit.
+		}
+	}
+	return shas;
+}
+
+function checkPinnedAncestorsOnRemote(root: string, remote: string, ref: string, sha: string): void {
+	const parents = pushGit(root, 'rev-list', '--parents', '-n', '1', sha)
+		.split(/\s+/)
+		.slice(1)
+		.filter(Boolean);
+	if (!parents.length) return;
+	const remoteHeads = remoteHeadCommits(root, remote);
+	const args = ['rev-list', '--count', ...parents, ...(remoteHeads.length ? ['--not', ...remoteHeads] : [])];
+	const unpushedCount = Number.parseInt(pushGit(root, ...args).trim(), 10) || 0;
+	if (unpushedCount > 0) {
+		throw coded(
+			'E_GIT_PUSH_UNPUSHED_ANCESTORS',
+			`Refusing to push ${ref} to ${remote}: commit carries ${unpushedCount} unpushed commit(s) not on ${remote} yet (publish only the design/plan commit on top of ${remote}/main)`
+		);
+	}
+}
+
 export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	const { ref = request.branch, remote = 'origin' } = request;
 	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
 	const { dest, sha: initialSha, pinned } = pushTarget(root, ref);
 	checkRemote(root, remote);
+	if (pinned) checkPinnedAncestorsOnRemote(root, remote, ref, initialSha);
 	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
 	let sha = initialSha;
 	const maxAttempts = pinned ? 1 : 3;

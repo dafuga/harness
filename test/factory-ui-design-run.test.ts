@@ -176,9 +176,12 @@ test('design request inputs carry --goal as user-brief and honor --no-publish fo
 	expect(fromInput['no-publish']).toBe(true);
 	expect(fromInput['design-constraints']).toBe('keep shell out');
 
-	const publishing = designInputs({}, {}, info);
-	expect(publishing['no-publish']).toBe(false);
-	expect(publishing.goal).toBeUndefined();
+	const defaultNoPublish = designInputs({}, {}, info);
+	expect(defaultNoPublish['no-publish']).toBe(true);
+	expect(defaultNoPublish.goal).toBeUndefined();
+
+	const explicitPublish = designInputs({ publish: true }, {}, info);
+	expect(explicitPublish['no-publish']).toBe(false);
 });
 
 import {

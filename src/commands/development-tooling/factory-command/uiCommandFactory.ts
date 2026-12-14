@@ -57,15 +57,24 @@ function modeInputs(
 ) {
 	const { name, kind, budget, item, mock } = info;
 	if (options.design) return designInputs(options, supplied, { name, budget, item });
-	if (options.plan)
+	if (options.plan) {
+		const explicitNoPublish =
+			options.publish === false ||
+			supplied['no-publish'] === true ||
+			supplied['--no-publish'] === true;
+		const explicitPublish =
+			options.publish === true ||
+			supplied.publish === true ||
+			supplied['--publish'] === true;
 		return {
 			'target name': name,
 			'budget USD': budget,
 			'--mock': mock,
-			'no-publish': options.publish === false || supplied['no-publish'] === true,
+			'no-publish': explicitNoPublish || !explicitPublish,
 			...(options.manifest ? { manifestPath: options.manifest } : {}),
 			...(options.sharedOnly ? { '--shared-only': true } : {})
 		};
+	}
 	return buildInputs(options, supplied, name, kind);
 }
 function planParts(supplied: Record<string, unknown>) {

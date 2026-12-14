@@ -2,6 +2,9 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { hostOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRunAdapters';
+import { designInputs } from '../src/commands/development-tooling/factory-command/uiDesignRun';
+import { executePublishDesign } from '../output/built-factories/UIDesignFactory/steps/publish-design/publish-design';
+import { executePublishAndPostReview } from '../output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 
@@ -209,4 +212,83 @@ test('git:push-branch fetches, reapplies non-overlapping commit on moved remote 
 			code: 'E_GIT_PUSH_FAILED'
 		});
 		expect(repo.git('--git-dir', bare, 'rev-parse', full)).toBe(conflictTip);
+	}));
+
+test('design and plan do not push by default (no flag leaves bare remote unchanged); --publish on unpushed branch refuses and names count', () =>
+	withTempRepo(async (repo) => {
+		const { root, git } = repo;
+		const bare = join(root, 'remote.git');
+		git('init', '--bare', '-q', bare);
+		git('remote', 'add', 'origin', bare);
+		git('commit', '--allow-empty', '-qm', 'base main');
+		git('push', '-q', 'origin', 'main');
+		const baseMain = git('rev-parse', 'HEAD');
+		const refs = () => git('--git-dir', bare, 'for-each-ref', '--format=%(objectname) %(refname)');
+		const outside = hostOutsideAdapter(root, join(root, 'out'));
+
+		// 1. Default (no --publish flag): designInputs sets no-publish=true -> publish-design leaves remote unchanged.
+		const defaultDesign = designInputs({}, {}, { name: 'FeedbackWidget', budget: 2, item: '33w6av' });
+		expect(defaultDesign['no-publish']).toBe(true);
+		const designStepRes = await executePublishDesign(
+			{
+				...defaultDesign,
+				'canvas-name': 'feedback-widget',
+				'run-json': {
+					canvas: 'feedback-widget',
+					status: 'saved',
+					'self-check-status': 'clean',
+					'effective-artboards': [{ title: 'FeedbackWidget Desktop', width: 1440, height: 900 }]
+				},
+				'revised-artboards': [],
+				'revised-html': '<!doctype html><html><body><main>FeedbackWidget</main></body></html>'
+			},
+			{
+				tools: {
+					'git:push': async (req) => outside('git', 'push', req as Record<string, unknown>),
+					'git:commit': async () => ({ ok: true, commit: baseMain }),
+					'tracker:write': async () => ({ ok: true })
+				}
+			}
+		);
+		expect(designStepRes['published-commit']).toBe('no-publish');
+		expect(refs()).toBe(`${baseMain} refs/heads/main`);
+
+		// Plan publish-and-post-review with no-publish=true also leaves remote unchanged.
+		const planStepRes = await executePublishAndPostReview(
+			{ 'target name': 'FeedbackWidget', 'no-publish': true, 'out-dir': join(root, 'out') },
+			{
+				tools: {
+					'git.push-registry': async (req) => outside('git', 'push', req as Record<string, unknown>),
+					'git.push-build-plans': async (req) => outside('git', 'push', req as Record<string, unknown>)
+				}
+			}
+		);
+		expect(planStepRes['local commit']).toBe('no-publish');
+		expect(refs()).toBe(`${baseMain} refs/heads/main`);
+
+		// 2. --publish on an unpushed branch carrying 3 local commits ahead of origin/main: refused with exact count.
+		git('checkout', '-q', '-b', 'feat/unpushed-work');
+		git('commit', '--allow-empty', '-qm', 'unpushed 1');
+		git('commit', '--allow-empty', '-qm', 'unpushed 2');
+		git('commit', '--allow-empty', '-qm', 'unpushed 3');
+		git('commit', '--allow-empty', '-qm', 'design commit on top of unpushed branch');
+		const dirtyDesignSha = git('rev-parse', 'HEAD');
+		const dirtyRef = `design/feedback-widget-${dirtyDesignSha}`;
+		const err = await outside('git', 'push', { ref: dirtyRef, remote: 'origin' }).catch((e: Error) => e);
+		expect(err).toMatchObject({ code: 'E_GIT_PUSH_UNPUSHED_ANCESTORS' });
+		expect((err as Error).message).toContain('3 unpushed commit(s)');
+		expect(refs()).toBe(`${baseMain} refs/heads/main`);
+
+		// 3. --publish on a design commit directly on top of origin/main (0 unpushed ancestors): succeeds.
+		git('checkout', '-q', '-b', 'design-clean', baseMain);
+		git('commit', '--allow-empty', '-qm', 'design commit directly on origin/main');
+		const cleanDesignSha = git('rev-parse', 'HEAD');
+		const cleanRef = `design/feedback-widget-${cleanDesignSha}`;
+		await expect(outside('git', 'push', { ref: cleanRef, remote: 'origin' })).resolves.toMatchObject({
+			ok: true,
+			ref: cleanRef
+		});
+		expect(refs().split('\n').sort()).toEqual(
+			[`${baseMain} refs/heads/main`, `${cleanDesignSha} refs/heads/${cleanRef}`].sort()
+		);
 	}));
