@@ -7,13 +7,14 @@ const PRIVATE_HEADERS: Record<string, string> = {
 	'X-Content-Type-Options': 'nosniff'
 };
 
-const CONTRACT_ERROR_MAP: Record<string, { code: string; status: number }> = {
+export const CONTRACT_ERROR_MAP: Record<string, { code: string; status: number }> = {
 	INVALID_REQUEST: { code: 'invalid-input', status: 400 },
 	MALFORMED_REQUEST: { code: 'invalid-input', status: 400 },
 	UNAUTHENTICATED: { code: 'session-required', status: 401 },
 	UNAUTHORIZED: { code: 'forbidden', status: 403 },
 	NOT_FOUND: { code: 'not-found', status: 404 },
 	RATE_LIMITED: { code: 'rate-limited', status: 429 },
+	COLLABORATION_DISABLED: { code: 'collaboration-disabled', status: 503 },
 	UNAVAILABLE: { code: 'unavailable', status: 503 }
 };
 
