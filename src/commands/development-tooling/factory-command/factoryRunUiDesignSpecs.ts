@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { extractDesignSections, type EyeReviewExpectation } from './factoryRunUiEyeChecks';
+import { planFilterRuleIssues, resolvePlanFilterRules, type UiFilterRule } from './uiWiringFilterRules';
 
 export type ViewportName = 'desktop' | 'tablet' | 'phone';
 export type ViewportDesignSpecs = Partial<Record<ViewportName, EyeReviewExpectation>>;
@@ -76,4 +77,40 @@ export function loadApprovedDesignSpecs(
 		}
 	}
 	return Object.keys(specs).length ? specs : undefined;
+}
+
+/** Load resolved local filter rules from the pinned ui-wiring-plan.json; fail loudly if planPath is unreadable, invalid JSON, or has unmapped filters. */
+export function loadApprovedFilterRules(
+	root: string,
+	planCommit: unknown,
+	planPath?: unknown
+): UiFilterRule[] {
+	if (typeof planPath !== 'string' || !planPath.trim()) return [];
+	const rel = planPath.trim();
+	const commit = typeof planCommit === 'string' && planCommit.trim() ? planCommit.trim() : undefined;
+	const raw = readPinnedText(root, commit, rel);
+	if (!raw) {
+		throw Object.assign(
+			new Error(`Filter rules check failed: missing plan file "${rel}"`),
+			{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+		);
+	}
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(raw);
+	} catch {
+		throw Object.assign(
+			new Error(`Filter rules check failed: invalid JSON in "${rel}"`),
+			{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+		);
+	}
+	const planObj = parsed as Parameters<typeof resolvePlanFilterRules>[0];
+	const ruleIssues = planFilterRuleIssues(planObj);
+	if (ruleIssues.length) {
+		throw Object.assign(
+			new Error(`Filter rules check failed: ${ruleIssues.join('; ')}`),
+			{ code: 'PART_REVIEW_FAILED', stage: 'render' }
+		);
+	}
+	return resolvePlanFilterRules(planObj);
 }

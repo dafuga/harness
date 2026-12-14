@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { uiStage } from './factoryRunUiStage';
+import { evaluateFilterRule, type UiFilterRule } from './uiWiringFilterRules';
 
 const OBJECT_TEXT_RE = /\[object\s+[A-Z]\w*\]/;
 const FUNCTION_TEXT_RE = /\(\s*[^)]*\s*\)\s*=>|\bfunction\s*[A-Za-z_$]*\s*\(/;
@@ -42,6 +43,8 @@ type FixtureExpectation = {
 	summary: string;
 	errorText: string;
 	rows: ExpectedRow[];
+	filtered?: boolean;
+	emptyText?: string;
 };
 
 function text(value: unknown): string {
@@ -60,8 +63,11 @@ function rowTitle(row: Record<string, unknown>): string {
 	return '';
 }
 
-/** Derive page content expectations directly from the plan's fixture props (no per-page hardcoding). */
-function requirementsFromFixture(props: Record<string, unknown>): FixtureExpectation {
+/** Derive page content expectations directly from the plan's fixture props (applying active filterRule when present). */
+export function requirementsFromFixture(
+	props: Record<string, unknown>,
+	filterRule?: UiFilterRule
+): FixtureExpectation {
 	const heading = text(props.title ?? props.name ?? props.heading ?? props.question);
 	const summary = text(props.summary);
 	const errorText = text(props.error);
@@ -77,15 +83,26 @@ function requirementsFromFixture(props: Record<string, unknown>): FixtureExpecta
 			if (title) rows.push({ title, action: text(item.actionLabel) });
 		}
 	};
-	for (const value of Object.values(props)) {
+	for (const [key, value] of Object.entries(props)) {
 		if (Array.isArray(value)) {
-			collectArray(value);
+			if (filterRule && key === filterRule.collectionProp) {
+				const matched = evaluateFilterRule(value.filter(isPlainObject), filterRule).matching;
+				collectArray(matched);
+			} else {
+				collectArray(value);
+			}
 		} else if (isPlainObject(value)) {
 			if (Array.isArray(value.rows)) collectArray(value.rows);
 			if (Array.isArray(value.options)) collectArray(value.options);
 		}
 	}
-	return { heading, summary, errorText, rows };
+	return {
+		heading,
+		summary,
+		errorText,
+		rows,
+		...(filterRule ? { filtered: true, emptyText: filterRule.emptyText ?? '' } : {})
+	};
 }
 
 function selectorFor(target: string) {
@@ -96,9 +113,10 @@ export async function verifyPageContent(
 	page: Page,
 	part: string,
 	width: number,
-	mount: { target: string; props: Record<string, unknown> }
+	mount: { target: string; props: Record<string, unknown> },
+	filterRule?: UiFilterRule
 ) {
-	const expected = requirementsFromFixture(mount.props);
+	const expected = requirementsFromFixture(mount.props, filterRule);
 	const selector = selectorFor(mount.target);
 	const result = await uiStage('page-content-' + width, () =>
 		page.locator(selector).evaluateAll(checkContent, { part, expected })
@@ -155,6 +173,12 @@ function checkContent(
 		if (rows.length > 0 && cardEls.length >= rows.length * 2)
 			return { ok: false, reason: `duplicated rows (expected ${rows.length} cards, found ${cardEls.length})` };
 	}
+	if (rows.length === 0 && data.expected.filtered) {
+		if (cardEls.length > 0)
+			return { ok: false, reason: `card count mismatch (expected 0 cards, found ${cardEls.length})` };
+		if (data.expected.emptyText && !bodyLow.includes(data.expected.emptyText.toLowerCase()))
+			addMissing(`"${data.expected.emptyText}"`);
+	}
 	if (rows.length > 0 && cardEls.length > 0 && cardEls.length !== rows.length)
 		return { ok: false, reason: `card count mismatch (expected ${rows.length} cards, found ${cardEls.length})` };
 	const controlTexts = all(controls).map((btn) => content(btn).toLowerCase());
@@ -171,9 +195,10 @@ function checkContent(
 export function collectMissingPageContent(
 	bodyText: string,
 	props: Record<string, unknown>,
-	controlTexts: readonly string[] = []
+	controlTexts: readonly string[] = [],
+	filterRule?: UiFilterRule
 ): string[] {
-	const expected = requirementsFromFixture(props);
+	const expected = requirementsFromFixture(props, filterRule);
 	const bodyLow = bodyText.replace(/\s+/g, ' ').trim().toLowerCase();
 	const controlsLow = controlTexts.map((t) => t.replace(/\s+/g, ' ').trim().toLowerCase());
 	const missing: string[] = [];
@@ -187,6 +212,9 @@ export function collectMissingPageContent(
 	if (expected.heading && !bodyLow.includes(expected.heading.toLowerCase())) add(`"${expected.heading}"`);
 	if (expected.summary && !bodyLow.includes(expected.summary.toLowerCase())) add(`"${expected.summary}"`);
 	if (expected.errorText && !bodyLow.includes(expected.errorText.toLowerCase())) add(`"${expected.errorText}"`);
+	if (expected.rows.length === 0 && expected.filtered && expected.emptyText && !bodyLow.includes(expected.emptyText.toLowerCase())) {
+		add(`"${expected.emptyText}"`);
+	}
 	for (const row of expected.rows) {
 		if (!bodyLow.includes(row.title.toLowerCase())) add(`"${row.title}"`);
 		if (row.action && !controlsLow.some((t) => t.includes(row.action.toLowerCase())))
