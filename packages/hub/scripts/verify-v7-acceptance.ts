@@ -707,10 +707,12 @@ async function runAcceptance(args: CliArgs) {
 				const concreteRoute = spec.route.includes(':partId')
 					? null
 					: spec.route.includes(':itemId')
-						? null
+						? spec.dataMode === 'coming-soon'
+							? null
+							: spec.route.replace(':itemId', 'ask-1')
 						: spec.route.replace(':id', 'reports-portal');
 				if (!concreteRoute) continue;
-				if (spec.route.includes(':id') && spec.dataMode === 'coming-soon') continue;
+				if ((spec.route.includes(':id') || spec.route.includes(':itemId')) && spec.dataMode === 'coming-soon') continue;
 				await page.goto(`${args.baseUrl}${concreteRoute}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
 				await page.waitForTimeout(400);
 				const bodyText = await page.locator('body').innerText();
