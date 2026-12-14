@@ -5,7 +5,8 @@ import { getTrackerJson } from '../project-overview/trackerJsonRead';
 import { TRACKER_GET_URLS } from '../project-overview/trackerReadTargets';
 
 const readMs = 8000;
-const hiddenItems = z.array(
+/** The same privacy list must validate on its own and alongside selected details. */
+export const hiddenItems = z.array(
 	z.object({ id: z.string().min(1), title: z.string().nullable(), secret: z.boolean() })
 );
 
