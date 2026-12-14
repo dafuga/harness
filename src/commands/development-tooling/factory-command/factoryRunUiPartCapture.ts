@@ -16,6 +16,7 @@ import {
 	formatDeadControlIssues,
 	verifyInteractiveControls
 } from './factoryRunUiControlCheck';
+import { executeStateReach, type UiStateReach } from './factoryRunUiStateReach';
 import { viewportNameForWidth, type ViewportDesignSpecs } from './factoryRunUiDesignSpecs';
 import { uiStage } from './factoryRunUiStage';
 import { uiScreenshotTargetKind, uiScreenshotViewportForSize } from './factoryRunUiScreenshotProof';
@@ -142,7 +143,8 @@ async function observe(
 		state,
 		allowEmpty,
 		onViewport,
-		designSpecs
+		designSpecs,
+		reach
 	}: {
 		fixture: boolean;
 		mount?: Parameters<typeof verifyPageContent>[3];
@@ -150,6 +152,7 @@ async function observe(
 		allowEmpty?: boolean;
 		onViewport?: (vp: string) => void;
 		designSpecs?: ViewportDesignSpecs;
+		reach?: UiStateReach;
 	}
 ) {
 	onViewport?.(`${width}x${height}`);
@@ -167,6 +170,19 @@ async function observe(
 		);
 		await page.mouse?.move(0, 0).catch(() => {});
 		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {});
+		if (reach) {
+			await uiStage('reach-' + width, () => executeStateReach(page, part, state, reach));
+			await page.mouse?.move(0, 0).catch(() => {});
+			await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.()).catch(() => {});
+		} else if (state === 'populated' && part === 'HubNeedsYouAnswerPage') {
+			await uiStage('reach-populated-' + width, () =>
+				executeStateReach(page, part, state, {
+					clicks: [],
+					expectedActionCalls: 0,
+					expectDisabledBefore: ['button#pg-submit-answer']
+				})
+			);
+		}
 		const matches = await inspect(page, part, fixture, width);
 		const expected = { part, visible: true, meaningful: true, fits: true };
 		if (fixture && mount && isVaultClearance(part, mount.target)) {
@@ -262,14 +278,17 @@ export async function captureUiPart(
 	state = 'default',
 	onViewport?: (vp: string) => void,
 	allowEmpty = false,
-	designSpecs?: ViewportDesignSpecs
+	designSpecs?: ViewportDesignSpecs,
+	reach?: UiStateReach
 ) {
 	const sizes = UI_SCREENSHOT_VIEWPORTS.map(({ width, height }) => [width, height]);
 	const shots: Array<{ width: number; height: number; bytes: Buffer; sha256: string }> = [];
 	const failures: Array<{ error: unknown; message: string }> = [];
 	for (const size of sizes) {
 		try {
-			shots.push(await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport, designSpecs }));
+			shots.push(
+				await observe(page, part, size, { fixture, mount, state, allowEmpty, onViewport, designSpecs, reach })
+			);
 		} catch (error) {
 			const attached =
 				error && typeof error === 'object'

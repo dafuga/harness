@@ -86,7 +86,8 @@ export async function renderPartStates(
 									currentViewport = vp;
 								},
 								Boolean(mounted.allowEmpty),
-								designSpecs
+								designSpecs,
+								mounted.reach
 							);
 							if (errors.size) {
 								const summary = details.join('; ');

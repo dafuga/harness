@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { SVELTE_PATH_RE } from './uiWiringGuard';
 import { canonicalJson, isPlainObject, validateFixtureValue } from './uiWiringStateFixturesValue';
+import { planStateReachIssues } from './factoryRunUiStateReach';
 import { stateHonestyIssues } from './uiWiringStateHonesty';
 
 const PROP_NAME_RE = /^[A-Za-z_$][\w$]{0,79}$/;
@@ -159,12 +160,12 @@ function validateComponentFixtures(
 }
 
 function validateStateFixtureProps(
-	target: { stateName: string; fixtureProps: Record<string, unknown> },
+	target: { stateName: string; fixtureProps: Record<string, unknown>; reach?: unknown },
 	registry: ComponentRegistry,
 	seenByState: Map<string, string>,
 	issues: string[]
 ): void {
-	const { stateName, fixtureProps } = target;
+	const { stateName, fixtureProps, reach } = target;
 	for (const compPath of registry.registeredPaths) {
 		if (!(compPath in fixtureProps)) {
 			const fields = [...(registry.fieldsByComponent.get(compPath) ?? [])].sort();
@@ -179,7 +180,7 @@ function validateStateFixtureProps(
 	}
 	const hasFields = [...registry.fieldsByComponent.values()].some((s) => s.size > 0);
 	if (!hasFields) return;
-	const signature = canonicalJson(fixtureProps);
+	const signature = reach !== undefined ? canonicalJson({ fixtureProps, reach }) : canonicalJson(fixtureProps);
 	const previous = seenByState.get(signature);
 	if (previous) {
 		issues.push(
@@ -218,7 +219,7 @@ function validateStateEntry(
 		return;
 	}
 	validateStateFixtureProps(
-		{ stateName, fixtureProps: state.fixtureProps },
+		{ stateName, fixtureProps: state.fixtureProps, ...(state.reach !== undefined ? { reach: state.reach } : {}) },
 		registry,
 		seenByState,
 		issues
@@ -252,5 +253,13 @@ export function stateFixtureIssues(plan: unknown): string[] {
 	const seenByState = new Map<string, string>();
 	for (const state of plan.states) validateStateEntry(state, registry, seenByState, issues);
 	stateHonestyIssues(plan, registry.fieldsByComponent, issues);
+	issues.push(
+		...planStateReachIssues(
+			plan as {
+				bindings?: ReadonlyArray<{ kind?: string; prop?: string; selector?: string }>;
+				states?: ReadonlyArray<Record<string, unknown>>;
+			}
+		)
+	);
 	return issues;
 }

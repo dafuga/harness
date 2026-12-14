@@ -1,0 +1,340 @@
+// @harness-uid u_kw7hf3onif
+// Typed interaction reach sequences for plan states that share fixtureProps with
+// populated (e.g. selected, confirming, sending, sent, failed). Replays planned
+// binding clicks with deterministic action stubs (never real network requests)
+// and verifies action call counts, payload keys, and pre-click disabled state.
+import type { Page } from '@playwright/test';
+import { z } from 'zod';
+
+const nonEmpty = z.string().refine((v) => v.trim().length > 0);
+
+export const uiStateReachClickSchema = z.strictObject({
+	selector: nonEmpty,
+	nth: z.number().int().min(0).max(50).optional(),
+	doubleClick: z.boolean().optional()
+});
+
+export const uiStateReachActionSchema = z.strictObject({
+	prop: nonEmpty,
+	outcome: z.enum(['pending', 'resolves', 'rejects']),
+	resolveValue: z.json().optional(),
+	rejectMessage: nonEmpty.optional()
+});
+
+export const plannerStateReachSchema = z.strictObject({
+	steps: z.array(z.strictObject({ click: nonEmpty })).min(1).max(12),
+	stub: z
+		.strictObject({
+			action: nonEmpty,
+			outcome: z.enum(['pending', 'resolve', 'reject']),
+			error: nonEmpty.optional()
+		})
+		.optional()
+});
+
+export const uiStateReachSchema = z.union([
+	plannerStateReachSchema,
+	z.strictObject({
+		clicks: z.array(uiStateReachClickSchema).max(12),
+		action: uiStateReachActionSchema.optional(),
+		expectedActionCalls: z.number().int().min(0).max(10).optional(),
+		expectedPayloadKeys: z.array(nonEmpty).max(10).optional(),
+		expectDisabledBefore: z.array(nonEmpty).max(10).optional()
+	})
+]);
+
+export type UiStateReachClick = z.infer<typeof uiStateReachClickSchema>;
+export type UiStateReachAction = z.infer<typeof uiStateReachActionSchema>;
+export type UiStateReach = z.infer<typeof uiStateReachSchema>;
+
+export type NormalizedStateReach = {
+	clicks: UiStateReachClick[];
+	action?: UiStateReachAction;
+	expectedActionCalls: number;
+	expectedPayloadKeys?: string[];
+	expectDisabledBefore?: string[];
+};
+
+export function normalizeStateReach(reach: UiStateReach): NormalizedStateReach {
+	if ('steps' in reach) {
+		const hasStub = Boolean(reach.stub);
+		const clicks: UiStateReachClick[] = reach.steps.map((s, idx) => ({
+			selector: s.click,
+			...(hasStub && idx === reach.steps.length - 1 ? { doubleClick: true } : {})
+		}));
+		const action: UiStateReachAction | undefined = reach.stub
+			? {
+					prop: reach.stub.action,
+					outcome:
+						reach.stub.outcome === 'resolve'
+							? 'resolves'
+							: reach.stub.outcome === 'reject'
+								? 'rejects'
+								: 'pending',
+					...(reach.stub.error ? { rejectMessage: reach.stub.error } : {})
+				}
+			: undefined;
+		const expectedPayloadKeys =
+			action?.prop === 'submitAnswer' ? ['itemId', 'option'] : undefined;
+		return {
+			clicks,
+			...(action ? { action } : {}),
+			expectedActionCalls: hasStub ? 1 : 0,
+			...(expectedPayloadKeys ? { expectedPayloadKeys } : {})
+		};
+	}
+	return {
+		clicks: reach.clicks,
+		...(reach.action ? { action: reach.action } : {}),
+		expectedActionCalls: reach.expectedActionCalls ?? (reach.action ? 1 : 0),
+		...(reach.expectedPayloadKeys ? { expectedPayloadKeys: reach.expectedPayloadKeys } : {}),
+		...(reach.expectDisabledBefore ? { expectDisabledBefore: reach.expectDisabledBefore } : {})
+	};
+}
+
+const USER_ACTION_WHEN_RE =
+	/\b(?:clicks?|selects?|chooses?|submits?|confirms?|confirmed|in\s+flight|accepts?|rejects?|toggles?|opens?|presses?|retries?|sends?)\b/i;
+
+function splitSelectors(raw: string): string[] {
+	return raw
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean);
+}
+
+function bindingSelectorSet(bindings: ReadonlyArray<{ selector?: string }>): Set<string> {
+	const out = new Set<string>();
+	for (const b of bindings) {
+		if (typeof b.selector !== 'string') continue;
+		out.add(b.selector.trim());
+		for (const part of splitSelectors(b.selector)) out.add(part);
+	}
+	return out;
+}
+
+function selectorAllowed(selector: string, allowed: ReadonlySet<string>): boolean {
+	const trimmed = selector.trim();
+	if (allowed.has(trimmed)) return true;
+	return splitSelectors(trimmed).some((part) => allowed.has(part));
+}
+
+function canonical(value: unknown): string {
+	if (value === null || typeof value !== 'object') return JSON.stringify(value);
+	if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+	const keys = Object.keys(value as Record<string, unknown>).sort();
+	return `{${keys.map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`).join(',')}}`;
+}
+
+/** Validate state.reach definitions and flag user-action states that duplicate populated without reach. */
+export function planStateReachIssues(plan: {
+	bindings?: ReadonlyArray<{ kind?: string; prop?: string; selector?: string }>;
+	states?: ReadonlyArray<Record<string, unknown>>;
+}): string[] {
+	const issues: string[] = [];
+	const bindings = Array.isArray(plan.bindings) ? plan.bindings : [];
+	const states = Array.isArray(plan.states) ? plan.states : [];
+	const allowedSelectors = bindingSelectorSet(bindings);
+	const actionProps = new Set(
+		bindings.filter((b) => b.kind === 'action' && typeof b.prop === 'string').map((b) => b.prop!)
+	);
+	const populated = states.find((s) => s.name === 'populated' && !('notApplicable' in s));
+	const populatedSig =
+		populated && populated.fixtureProps && typeof populated.fixtureProps === 'object'
+			? canonical(populated.fixtureProps)
+			: undefined;
+
+	for (const st of states) {
+		if ('notApplicable' in st) continue;
+		const name = typeof st.name === 'string' ? st.name : 'unknown';
+		const when = typeof st.when === 'string' ? st.when : '';
+		const reachRaw = st.reach;
+		if (reachRaw !== undefined) {
+			const parsed = uiStateReachSchema.safeParse(reachRaw);
+			if (!parsed.success) {
+				issues.push(`State "${name}" has invalid reach schema: ${parsed.error.issues[0]?.message ?? 'invalid'}`);
+				continue;
+			}
+			const reach = normalizeStateReach(parsed.data);
+			for (const click of reach.clicks) {
+				if (!selectorAllowed(click.selector, allowedSelectors)) {
+					issues.push(
+						`State "${name}" reach click selector "${click.selector}" is not declared in uiWiring.bindings`
+					);
+				}
+			}
+			for (const sel of reach.expectDisabledBefore ?? []) {
+				if (!selectorAllowed(sel, allowedSelectors)) {
+					issues.push(
+						`State "${name}" reach expectDisabledBefore selector "${sel}" is not declared in uiWiring.bindings`
+					);
+				}
+			}
+			if (reach.action && !actionProps.has(reach.action.prop)) {
+				issues.push(
+					`State "${name}" reach action prop "${reach.action.prop}" is not declared as an action binding`
+				);
+			}
+			continue;
+		}
+		if (
+			name !== 'populated' &&
+			populatedSig !== undefined &&
+			st.fixtureProps &&
+			typeof st.fixtureProps === 'object' &&
+			canonical(st.fixtureProps) === populatedSig &&
+			USER_ACTION_WHEN_RE.test(when)
+		) {
+			issues.push(
+				`State "${name}" describes a user action ("${when}") with identical fixtureProps to "populated" but defines no "reach" click/stub sequence`
+			);
+		}
+	}
+	return issues;
+}
+
+function failReach(reason: string): never {
+	throw Object.assign(new Error(reason), { code: 'PART_REVIEW_FAILED', stage: 'render' });
+}
+
+function hasPayloadKey(value: unknown, key: string, depth = 0): boolean {
+	if (depth > 6 || !value || typeof value !== 'object') return false;
+	if (Array.isArray(value)) return value.some((item) => hasPayloadKey(item, key, depth + 1));
+	const rec = value as Record<string, unknown>;
+	if (Object.hasOwn(rec, key) && rec[key] !== undefined && rec[key] !== null && rec[key] !== '') {
+		return true;
+	}
+	return Object.values(rec).some((v) => hasPayloadKey(v, key, depth + 1));
+}
+
+/**
+ * Execute a state's reach sequence on the mounted page before screenshot capture.
+ * Asserts pre-click disabled selectors, replays clicks (including doubleClick),
+ * and checks exact action call count and payload keys.
+ */
+export async function executeStateReach(
+	page: Page,
+	part: string,
+	state: string,
+	rawReach: UiStateReach
+): Promise<void> {
+	const reach = normalizeStateReach(rawReach);
+	const rootSel = `[data-part="${part.replaceAll('"', '\\"')}"]`;
+
+	if (reach.expectDisabledBefore?.length) {
+		const notDisabled = await page.evaluate(
+			({ rSel, selectors }) => {
+				const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+				const bad: string[] = [];
+				for (const sel of selectors) {
+					const el = root.querySelector(sel) as HTMLButtonElement | null;
+					if (!el) {
+						bad.push(`${sel} (not found)`);
+						continue;
+					}
+					const disabled = Boolean(el.disabled) || el.getAttribute('aria-disabled') === 'true';
+					if (!disabled) bad.push(`${sel} (enabled)`);
+				}
+				return bad;
+			},
+			{ rSel: rootSel, selectors: reach.expectDisabledBefore }
+		);
+		if (notDisabled.length) {
+			failReach(
+				`State "${state}" pre-click disabled check failed: expected disabled before interaction: ${notDisabled.join(', ')}`
+			);
+		}
+	}
+
+	for (let stepIdx = 0; stepIdx < reach.clicks.length; stepIdx += 1) {
+		const click = reach.clicks[stepIdx];
+		const res = await page.evaluate(
+			({ rSel, selector, nth, doubleClick }) =>
+				new Promise<{ ok: boolean; reason?: string }>((resolve) => {
+					const root = (document.querySelector(rSel) as HTMLElement | null) ?? document.body;
+					const matches = Array.from(root.querySelectorAll(selector));
+					if (!matches.length) {
+						resolve({ ok: false, reason: `selector "${selector}" matched 0 elements` });
+						return;
+					}
+					let target: HTMLElement | undefined;
+					if (matches.length === 1) {
+						const only = matches[0] as HTMLElement;
+						const tag = only.tagName.toLowerCase();
+						const isClickable =
+							tag === 'button' ||
+							tag === 'a' ||
+							tag === 'input' ||
+							only.getAttribute('role') === 'button' ||
+							only.getAttribute('role') === 'radio' ||
+							only.getAttribute('role') === 'option';
+						if (isClickable) {
+							target = only;
+						} else {
+							const clickables = Array.from(
+								only.querySelectorAll('button, a, [role="button"], [role="radio"], [role="option"], input[type="radio"]')
+							) as HTMLElement[];
+							target = clickables[nth ?? 0];
+						}
+					} else {
+						target = matches[nth ?? 0] as HTMLElement | undefined;
+					}
+					if (!target) {
+						resolve({
+							ok: false,
+							reason: `selector "${selector}" (nth=${nth ?? 0}) had no clickable target`
+						});
+						return;
+					}
+					const btn = target as HTMLButtonElement;
+					if (btn.disabled || target.getAttribute('aria-disabled') === 'true') {
+						resolve({
+							ok: false,
+							reason: `selector "${selector}" (nth=${nth ?? 0}) is disabled and cannot be clicked`
+						});
+						return;
+					}
+					target.click();
+					if (doubleClick && !btn.disabled && target.getAttribute('aria-disabled') !== 'true') {
+						target.click();
+					}
+					setTimeout(() => resolve({ ok: true }), 50);
+				}),
+			{
+				rSel: rootSel,
+				selector: click.selector,
+				nth: click.nth,
+				doubleClick: Boolean(click.doubleClick)
+			}
+		);
+		if (!res.ok) {
+			failReach(`State "${state}" reach click #${stepIdx + 1} failed: ${res.reason}`);
+		}
+	}
+
+	const log = await page.evaluate(() => {
+		const win = window as unknown as {
+			__harnessActionLog?: Array<{ prop: string; args: unknown[] }>;
+		};
+		return Array.isArray(win.__harnessActionLog) ? win.__harnessActionLog : [];
+	});
+	const relevantCalls = reach.action
+		? log.filter((entry) => entry.prop === reach.action!.prop)
+		: log;
+	if (
+		reach.expectedActionCalls !== undefined &&
+		relevantCalls.length !== reach.expectedActionCalls
+	) {
+		failReach(
+			`State "${state}" action call count mismatch: expected ${reach.expectedActionCalls} call(s)${reach.action ? ` to "${reach.action.prop}"` : ''}, got ${relevantCalls.length}`
+		);
+	}
+	if (reach.expectedPayloadKeys?.length && relevantCalls.length > 0) {
+		const firstArgs = relevantCalls[0].args;
+		const missing = reach.expectedPayloadKeys.filter((key) => !hasPayloadKey(firstArgs, key));
+		if (missing.length) {
+			failReach(
+				`State "${state}" action payload missing required key(s): ${missing.join(', ')} (received=${JSON.stringify(firstArgs).slice(0, 160)})`
+			);
+		}
+	}
+}

@@ -357,6 +357,38 @@ export async function captureAndVerifyUiPlanStates(
 		notBefore,
 		...(reusedStateKeys.size ? { reusedStateKeys } : {})
 	});
+	// Requirement: a state with a non-empty reach click sequence must render visibly different pixels from populated.
+	for (const target of input.targets) {
+		const popEntries = published.entries.filter(
+			(r) => r.targetId === target.part && r.target === target.path && r.state === 'populated'
+		);
+		if (popEntries.length !== UI_SCREENSHOT_VIEWPORTS.length) continue;
+		const popByVp = new Map(popEntries.map((r) => [r.viewport, r.sha256]));
+		for (const state of applicableByTarget.get(target.part) ?? []) {
+			if (state === 'populated') continue;
+			const entry = entries.get(state);
+			const reach = entry && isRecord(entry['reach']) ? entry['reach'] : undefined;
+			const clicks = reach
+				? Array.isArray(reach['clicks'])
+					? reach['clicks']
+					: Array.isArray(reach['steps'])
+						? reach['steps']
+						: []
+				: [];
+			if (!clicks.length) continue;
+			const stateEntries = published.entries.filter(
+				(r) => r.targetId === target.part && r.target === target.path && r.state === state
+			);
+			const identical =
+				stateEntries.length === UI_SCREENSHOT_VIEWPORTS.length &&
+				stateEntries.every((r) => popByVp.get(r.viewport) === r.sha256);
+			if (identical) {
+				fail(
+					`State "${state}" for ${target.part} has a reach sequence but rendered identical screenshots to "populated"`
+				);
+			}
+		}
+	}
 	return {
 		...published,
 		...(skippedStates.length ? { skippedStates } : {}),

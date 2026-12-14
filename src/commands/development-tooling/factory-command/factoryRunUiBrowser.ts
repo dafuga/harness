@@ -90,7 +90,12 @@ export async function renderWorker(
 		root,
 		modules: [...modules],
 		part,
-		mounted: { fixture: mounted.fixture, mount: mounted.mount, allowEmpty: mounted.allowEmpty },
+		mounted: {
+			fixture: mounted.fixture,
+			mount: mounted.mount,
+			allowEmpty: mounted.allowEmpty,
+			...(mounted.reach ? { reach: mounted.reach } : {})
+		},
 		state,
 		...(designSpecs ? { designSpecs } : {})
 	});
@@ -118,7 +123,8 @@ export async function renderWorkerBatch(
 				entry: mounted.entry,
 				fixture: mounted.fixture,
 				mount: mounted.mount,
-				allowEmpty: mounted.allowEmpty
+				allowEmpty: mounted.allowEmpty,
+				...(mounted.reach ? { reach: mounted.reach } : {})
 			}
 		})),
 		...(designSpecs ? { designSpecs } : {})

@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { z } from 'zod';
 import { uiVisualFixtureProps } from './factoryRunUiVisualFixture';
+import { normalizeStateReach, uiStateReachSchema, type UiStateReach } from './factoryRunUiStateReach';
 import { sanitizeSamplePersonNames } from './uiWiringStateFixturesValue';
 import { frame, reviewedProps } from './factoryUiReviewedProps';
 import { uiInstance, uiProps } from './factoryUiProps';
@@ -214,6 +215,21 @@ function boundOperationActionProps(
 	return [...new Set(actions)];
 }
 
+function extractStateReach(request: Record<string, unknown>): UiStateReach | undefined {
+	const vf = request.visualFixture;
+	const raw =
+		vf && typeof vf === 'object'
+			? ((vf as Record<string, unknown>).reach ??
+				((vf as Record<string, unknown>).planState &&
+				typeof (vf as Record<string, unknown>).planState === 'object'
+					? ((vf as Record<string, unknown>).planState as Record<string, unknown>).reach
+					: undefined))
+			: undefined;
+	if (raw === undefined) return undefined;
+	const parsed = uiStateReachSchema.safeParse(raw);
+	return parsed.success ? parsed.data : undefined;
+}
+
 /** Resolve the separately shipped fixture verifier only for a bound fixture. Never fall back on refusal. */
 export async function uiPartMount(
 	request: Record<string, unknown>,
@@ -235,17 +251,39 @@ export async function uiPartMount(
 	const state = typeof request.state === 'string' && request.state.trim() ? request.state.trim() : 'default';
 	const { props, snippets } = mountData(target, source, selected, resolvedFields, state);
 	const fields = resolveMountFields(target, source, resolvedFields);
+	const reach = extractStateReach(request);
+	const normalizedReach = reach ? normalizeStateReach(reach) : undefined;
 	const actionSpies = boundOperationActionProps(request, target, fields).filter(
 		(name) => !Object.hasOwn(props, name)
 	);
+	if (
+		normalizedReach?.action &&
+		!actionSpies.includes(normalizedReach.action.prop) &&
+		!Object.hasOwn(props, normalizedReach.action.prop)
+	) {
+		actionSpies.push(normalizedReach.action.prop);
+	}
+	const reachActionSpec = normalizedReach?.action ?? null;
 	const entry = `import {mount,createRawSnippet} from "svelte"; ${component}
+ window.__harnessActionCalls=0;
+ window.__harnessActionLog=[];
  const props=JSON.parse(${literal(props)});
  for(const name of JSON.parse(${literal(snippets)})){
  const text=props[name];
  props[name]=createRawSnippet(()=>({render:()=>"<span>"+text+"</span>"}));
  }
+ const reachAction=JSON.parse(${literal(reachActionSpec)});
  for(const name of JSON.parse(${literal(actionSpies)})){
- props[name]=()=>{window.__harnessActionCalls=(window.__harnessActionCalls||0)+1;};
+ props[name]=(...args)=>{
+ window.__harnessActionCalls=(window.__harnessActionCalls||0)+1;
+ window.__harnessActionLog.push({prop:name,args});
+ if(reachAction && reachAction.prop===name){
+ if(reachAction.outcome==="pending") return new Promise(()=>{});
+ if(reachAction.outcome==="rejects") return Promise.reject(new Error(reachAction.rejectMessage||"Action rejected"));
+ return Promise.resolve(reachAction.resolveValue!==undefined?reachAction.resolveValue:{ok:true});
+ }
+ return Promise.resolve({ok:true});
+ };
  }
  mount(App,{target:${mountTarget},props});`;
 	const stateRaw = typeof request.state === 'string' ? request.state.trim() : '';
@@ -256,6 +294,7 @@ export async function uiPartMount(
 		fixture: true,
 		allowEmpty,
 		entry,
+		...(reach ? { reach } : {}),
 		mount:
 			pageSlot ||
 			target.endsWith('Shell.svelte') ||

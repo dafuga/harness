@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { bindUiPartTester, runBoundUiPartTester } from './factoryRunUiPartTester';
 import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
+import { uiStateReachSchema } from './factoryRunUiStateReach';
 import type {
 	UiStateRenderRequest,
 	UiStatesBatchRenderRequest
@@ -45,7 +46,15 @@ export async function renderPlannedState(req: UiStateRenderRequest) {
 	const { state, planSha256, projectId } = req;
 	const { entry, props } = resolvePlannedState(req);
 	const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-	const bound = { part, target, state, planSha256, props, designBindingSha256 };
+	const bound = {
+		part,
+		target,
+		state,
+		planSha256,
+		props,
+		designBindingSha256,
+		...(entry.reach ? { reach: entry.reach } : {})
+	};
 	const visualFixture = { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) };
 	const inputs = { ...req.inputs, planSha256, state, projectId, visualFixture };
 	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
@@ -58,7 +67,15 @@ export async function renderPlannedStates(req: UiStatesBatchRenderRequest) {
 	const stateBatch = req.states.map(({ state, visualFixture }) => {
 		const { entry, props } = resolvePlannedState({ target: req.target, state, visualFixture });
 		const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-		const bound = { part, target, state, planSha256, props, designBindingSha256 };
+		const bound = {
+		part,
+		target,
+		state,
+		planSha256,
+		props,
+		designBindingSha256,
+		...(entry.reach ? { reach: entry.reach } : {})
+	};
 		return {
 			state,
 			visualFixture: { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) }
@@ -83,7 +100,8 @@ function resolvePlannedState(
 	const entry = z
 		.object({
 			name: z.literal(state),
-			fixtureProps: z.record(z.string(), z.record(z.string(), z.json()))
+			fixtureProps: z.record(z.string(), z.record(z.string(), z.json())),
+			reach: uiStateReachSchema.optional()
 		})
 		.safeParse(visualFixture?.planState);
 	const props = entry.success ? entry.data.fixtureProps[target] : undefined;
