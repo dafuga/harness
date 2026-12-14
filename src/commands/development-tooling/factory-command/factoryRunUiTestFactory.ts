@@ -47,11 +47,12 @@ export async function renderPlannedState(req: UiStateRenderRequest) {
 	const { state, planSha256, projectId } = req;
 	const { entry, props } = resolvePlannedState(req);
 	const visualFixture = buildSignedVisualFixture({ part, target, state, planSha256, props, entry });
-	const filterRules = Array.isArray(req.inputs.filterRules)
-		? req.inputs.filterRules
-		: resolveFilterRulesFromPlan(req.inputs.approvedPlan ?? req.inputs.uiWiring ?? req.inputs.plan);
+	const baseInputs = req.inputs ?? {};
+	const filterRules = Array.isArray(baseInputs.filterRules)
+		? baseInputs.filterRules
+		: resolveFilterRulesFromPlan(baseInputs.approvedPlan ?? baseInputs.uiWiring ?? baseInputs.plan);
 	const inputs = {
-		...req.inputs,
+		...baseInputs,
 		planSha256,
 		state,
 		projectId,
@@ -72,11 +73,12 @@ export async function renderPlannedStates(req: UiStatesBatchRenderRequest) {
 			visualFixture: buildSignedVisualFixture({ part, target, state, planSha256, props, entry })
 		};
 	});
-	const filterRules = Array.isArray(req.inputs.filterRules)
-		? req.inputs.filterRules
-		: resolveFilterRulesFromPlan(req.inputs.approvedPlan ?? req.inputs.uiWiring ?? req.inputs.plan);
+	const baseInputs = req.inputs ?? {};
+	const filterRules = Array.isArray(baseInputs.filterRules)
+		? baseInputs.filterRules
+		: resolveFilterRulesFromPlan(baseInputs.approvedPlan ?? baseInputs.uiWiring ?? baseInputs.plan);
 	const inputs = {
-		...req.inputs,
+		...baseInputs,
 		planSha256,
 		projectId,
 		stateBatch,
