@@ -114,6 +114,7 @@ export function buildEyeReviewGuidance(id: string, facts: Record<string, unknown
 		'Precedence rule: the Component Slot Map outranks the approved design picture. Any slot marked OMIT in the slot map was intentionally dropped by the plan and MUST NOT be demanded or reported as missing even if visible in the design picture; every non-OMIT mapped slot MUST be present ONLY when its state/source prop is active in the captured state fixtureProps. ' +
 		'Non-page heading rule: non-page components (components outside /pages/, except PageHeading) MUST use <h2> or <h3> for headings, NEVER <h1>. ' +
 		'Navigation link rule: navigation controls (Open task, Open project, View ..., etc.) MUST be rendered as <a> links, NEVER <button>; NEVER fail a card or page for rendering an <a> navigation link when a design mockup used <button>. ' +
+		'Clipped text rule: text or code cut off at the edge without a visible way to scroll = finding (report as a structured visualFailure). ' +
 		'Report EVERY visual fault as its own structured entry { selector, kind: "missing" | "wrong" | "layout" | "text", detail } in visualFailures (never combine two faults in one entry).';
 	const coordinatorFindings =
 		typeof facts._coordinatorFindings === 'string' && facts._coordinatorFindings.trim()
