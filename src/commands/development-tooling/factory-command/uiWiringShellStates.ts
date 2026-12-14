@@ -12,7 +12,9 @@ const SAMPLE_BASE = {
 	pathname: '/home',
 	sampleMode: true,
 	sampleNotice: null,
-	staleNotice: null
+	staleNotice: null,
+	agentName: 'Atlas',
+	unread: 2
 };
 
 export function isHubPagesShellTarget(target: string): boolean {
@@ -27,7 +29,7 @@ function shellUiLocalBinding(kind: 'field' | 'action', selector: string, label: 
 	};
 }
 
-/** Ensure HubPagesShell plan bindings include sampleMode, sampleNotice, and onDismissNotice. */
+/** Ensure HubPagesShell plan bindings use openDock/agentName/unread (no chiefOfStaff) plus sampleMode, sampleNotice, staleNotice, and onDismissNotice. */
 export function ensureHubPagesShellBindings(
 	bindings: BindingLike[]
 ): { bindings: BindingLike[]; changed: boolean } {
@@ -37,10 +39,19 @@ export function ensureHubPagesShellBindings(
 		shellUiLocalBinding('field', '[data-sample-banner="true"]', 'Sample mode pill', 'sampleMode'),
 		shellUiLocalBinding('field', '[data-shell-notice="true"]', 'Single sample mode notice', 'sampleNotice'),
 		shellUiLocalBinding('field', '[data-stale-notice="true"]', 'Quiet stale-data notice on failed refresh', 'staleNotice'),
+		shellUiLocalBinding('field', 'button#dock-btn .dock-label', 'Active dock agent name (from data)', 'agentName'),
+		shellUiLocalBinding('field', 'button#dock-btn .dock-unread', 'Unread chat count badge (from data)', 'unread'),
+		shellUiLocalBinding('action', 'button#dock-btn', 'Open chat dock for selected agent', 'openDock'),
 		shellUiLocalBinding('action', 'button[data-action="onDismissNotice"]', 'Dismiss', 'onDismissNotice')
 	];
 	let changed = false;
-	const next = [...bindings];
+	const next = bindings.filter((b) => {
+		if (b.component === SHELL_COMP && b.prop === 'chiefOfStaff') {
+			changed = true;
+			return false;
+		}
+		return true;
+	});
 	for (const entry of wanted) {
 		if (!next.some((b) => b.component === SHELL_COMP && b.prop === entry.prop)) {
 			next.push(entry);

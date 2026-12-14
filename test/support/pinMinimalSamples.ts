@@ -224,8 +224,10 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 		sampleMode = false,
 		sampleNotice = null,
 		staleNotice = null,
+		agentName = 'Atlas',
+		unread = 0,
 		account = () => {},
-		chiefOfStaff = () => {},
+		openDock = () => {},
 		morePhone = () => {},
 		personalScope = () => {},
 		workScope = () => {},
@@ -238,8 +240,10 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 		sampleMode?: boolean;
 		sampleNotice?: string | null;
 		staleNotice?: string | null;
+		agentName?: string;
+		unread?: number;
 		account?: () => void;
-		chiefOfStaff?: () => void;
+		openDock?: () => void;
 		morePhone?: () => void;
 		personalScope?: () => void;
 		workScope?: () => void;
@@ -304,7 +308,10 @@ export const HUB_PAGES_SHELL_MINIMAL_SAMPLE = `<script lang="ts">
 		{/if}
 		{@render children?.()}
 	</main>
-	<button id="chief-btn" class="chief-btn" type="button" data-action="chiefOfStaff" onclick={chiefOfStaff}>Chief of Staff</button>
+	<button id="dock-btn" class="chief-btn" type="button" data-action="openDock" onclick={openDock}>
+		<span class="dock-label" data-field="agentName">{agentName}</span>
+		{#if unread > 0}<span class="dock-unread" data-field="unread">{unread}</span>{/if}
+	</button>
 	<button id="nav-more" class="nav-item" type="button" bind:this={moreBtn} data-action="morePhone" onclick={() => { moreOpen = !moreOpen; morePhone(); }}>More</button>
 	{#if moreOpen}
 		<div class="more-sheet" role="dialog" tabindex="-1" onkeydown={handleMoreKeydown}>More menu</div>
