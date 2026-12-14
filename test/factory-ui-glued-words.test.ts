@@ -36,11 +36,13 @@ test('glued words check catches 3linked and Studio Maclinked while allowing spac
 		const issues2 = auditRenderedDomIssues(snap2, { expectedSections: [], componentKind: 'page', state: 'populated' });
 		expect(issues2.some((i) => i.includes('Glued words') && i.includes('Studio Maclinked'))).toBe(true);
 
-		// Good case: proper separator " · ", normal spaces, and units (44px, 1st, 100ms, 5mins)
+		// Good case: proper separator " · ", normal spaces, units, 7-40 char hex commit IDs, and <code> text
 		await page.setContent(`<!doctype html><html><body style="font-family:-apple-system,sans-serif">
 			<main data-part="HubHomePage">
 				<h1>Home</h1>
 				<p class="status"><span>Studio Mac</span> · <span>3 linked</span> · <span>1st run in 5mins (44px)</span></p>
+				<p class="commit">Commit 9abcdef and 3cafebe1234567890</p>
+				<p><code>3linked</code></p>
 			</main>
 		</body></html>`);
 		const snap3 = await collectRenderedDomSnapshot(page, 'HubHomePage', false);

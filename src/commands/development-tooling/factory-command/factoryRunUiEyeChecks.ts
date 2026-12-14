@@ -996,7 +996,8 @@ export async function collectRenderedDomSnapshot(
 				}
 			}
 			const gluedTexts: Array<{ el: string; text: string }> = [];
-			const GLUED_NUM_WORD_RE = /\b\d+(?!(?:px|rem|dvh|min|mins|sec|secs|hrs|days|wks|mos|yrs|st|nd|rd|th|am|pm)\b)[a-z]{3,}\b/;
+			const GLUED_NUM_WORD_RE = /\b\d+(?!(?:px|rem|dvh|min|mins|sec|secs|hrs|days|wks|mos|yrs|st|nd|rd|th|am|pm)\b)[a-z]{3,}\b/g;
+			const HEX_COMMIT_RE = /^[a-f0-9]{7,40}$/i;
 			const seenGlued = new Set<string>();
 			const pushGlued = (el: Element, sample: string) => {
 				if (gluedTexts.length >= 4 || seenGlued.has(sample)) return;
@@ -1030,12 +1031,15 @@ export async function collectRenderedDomSnapshot(
 			};
 			for (const el of Array.from(root.querySelectorAll('p,span,div,li,a,button,h1,h2,h3,h4,dd,dt,small,strong')).filter(vis)) {
 				if (gluedTexts.length >= 4) break;
+				if (el.closest('code, pre')) continue;
 				// Check single text nodes for number directly followed by word (e.g. "3linked")
 				for (const node of Array.from(el.childNodes)) {
 					if (node.nodeType === Node.TEXT_NODE) {
 						const raw = node.textContent ?? '';
-						const m = GLUED_NUM_WORD_RE.exec(raw);
-						if (m) pushGlued(el, m[0]);
+						for (const m of raw.matchAll(GLUED_NUM_WORD_RE)) {
+							if (HEX_COMMIT_RE.test(m[0])) continue;
+							pushGlued(el, m[0]);
+						}
 					}
 				}
 				// Check adjacent inline children glued with zero whitespace and <2px visual gap (e.g. "Studio Mac" + "linked", "3" + "linked")
