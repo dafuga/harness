@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryRecordedAction, FactoryRunReceipt, FactoryRunStepReceipt } from './factoryRun.types';
+import { readReceiptWithCorrection } from './factoryRunReceiptRead';
 import type { FactoryLimitResumeState } from './factoryRunResume.types';
 import { buildReconstructedBag } from './factoryRunResumeBag';
 import { extractHashes, readSummaryCliCommit, sha256 } from './factoryRunResumeTargets';
@@ -60,7 +61,7 @@ function readReceiptForResume(outDir: string): Partial<FactoryRunReceipt> | unde
 	const receiptFile = join(outDir, 'run-receipt.json');
 	if (!existsSync(receiptFile)) return undefined;
 	try {
-		return JSON.parse(readFileSync(receiptFile, 'utf8'));
+		return readReceiptWithCorrection(receiptFile);
 	} catch {
 		return undefined;
 	}

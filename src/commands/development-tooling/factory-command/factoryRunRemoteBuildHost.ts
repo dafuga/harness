@@ -1,18 +1,21 @@
 import { randomBytes } from 'node:crypto';
 import {
 	copyFileSync,
+	cpSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, sep } from 'node:path';
+import { basename, isAbsolute, join, resolve, sep } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { withHydrogenSlot } from './factoryRunMuseLimiter';
 import { checkFreshGeminiQuota } from './factoryRunQuota';
+import { resumeOutputDir } from './factoryRunResume';
 import {
 	assertNoSecretFilesInDir,
 	assertRemoteBuildHydrogenModel,
@@ -112,10 +115,24 @@ export async function probeRemoteBuildHost(
 	return parseRemoteBuildProbeOutput(safeHost, res.stdout.toString('utf8'));
 }
 
+function resolveLocalBaseDir(options: RemoteBuildHostRunOptions): string | undefined {
+	if (!options.baseDir) return undefined;
+	if (isAbsolute(options.baseDir) && existsSync(options.baseDir)) return options.baseDir;
+	const underOut = resolve(options.outDir, options.baseDir);
+	if (existsSync(underOut)) return underOut;
+	const underCwd = resolve(options.cwd ?? process.cwd(), options.baseDir);
+	if (existsSync(underCwd)) return underCwd;
+	throw Object.assign(new Error(`E_BASE_DIR_MISSING: --base folder not found: ${options.baseDir}`), {
+		code: 'E_BASE_DIR_MISSING'
+	});
+}
+
 function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
 	localStage: string;
 	hasInputs: boolean;
 	findingsBase?: string;
+	hasBaseDir: boolean;
+	hasPriorResume: boolean;
 } {
 	const localStage = mkdtempSync(join(tmpdir(), 'harness-remote-build-stage-'));
 	let hasInputs = false;
@@ -130,16 +147,36 @@ function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
 		findingsBase = basename(options.findingsFile);
 		copyFileSync(options.findingsFile, join(localStage, findingsBase));
 	}
+	const resolvedBase = resolveLocalBaseDir(options);
+	let hasBaseDir = false;
+	if (resolvedBase) {
+		cpSync(resolvedBase, join(localStage, 'base'), { recursive: true });
+		hasBaseDir = true;
+	}
+	let hasPriorResume = false;
+	if (options.resume) {
+		const priorDir = join(localStage, 'prior');
+		for (const file of ['resume-state.json', 'run-receipt.json']) {
+			const src = join(options.outDir, file);
+			if (!existsSync(src)) continue;
+			mkdirSync(priorDir, { recursive: true });
+			copyFileSync(src, join(priorDir, file));
+			hasPriorResume = true;
+		}
+	}
 	assertNoSecretFilesInDir(localStage);
-	return { localStage, hasInputs, findingsBase };
+	return { localStage, hasInputs, findingsBase, hasBaseDir, hasPriorResume };
 }
 
 function buildRemoteRunFactoryCmd(
 	options: RemoteBuildHostRunOptions,
 	remoteRepoDir: string,
 	remoteRunDir: string,
-	staged: { hasInputs: boolean; findingsBase?: string }
+	staged: { hasInputs: boolean; findingsBase?: string; hasBaseDir: boolean; hasPriorResume: boolean }
 ): string {
+	const remoteOut = staged.hasPriorResume
+		? `"$HOME/${remoteRunDir}/prior-work"`
+		: `"$HOME/${remoteRunDir}/out"`;
 	const args = [
 		'bun',
 		'src/cli.ts',
@@ -147,7 +184,7 @@ function buildRemoteRunFactoryCmd(
 		'run-factory',
 		quoted(options.factoryName),
 		'--out',
-		`"$HOME/${remoteRunDir}/out"`,
+		remoteOut,
 		'--model',
 		quoted(options.model),
 		'--json'
@@ -162,9 +199,37 @@ function buildRemoteRunFactoryCmd(
 	if (staged.hasInputs) args.push('--inputs', `"$HOME/${remoteRunDir}/in/inputs.json"`);
 	if (staged.findingsBase)
 		args.push('--findings-file', `"$HOME/${remoteRunDir}/in/${staged.findingsBase}"`);
+	if (staged.hasBaseDir) args.push('--base', `"$HOME/${remoteRunDir}/in/base"`);
+	const prep = staged.hasPriorResume
+		? `mkdir -p "$HOME/${remoteRunDir}/prior-work" && cp -R "$HOME/${remoteRunDir}/in/prior/." "$HOME/${remoteRunDir}/prior-work/" && `
+		: '';
+	const collect = staged.hasPriorResume
+		? `; rc=$?; for d in "$HOME/${remoteRunDir}/prior-work"/resume-*; do [ -d "$d" ] && cp -R "$d/." "$HOME/${remoteRunDir}/out/"; done; exit $rc`
+		: '';
 	return `/bin/bash -c ${quoted(
-		`set -e; export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"; cd "$HOME/${remoteRepoDir}"; ${args.join(' ')}`
+		`export PATH="$HOME/.bun/bin:$HOME/.local/bin:/opt/homebrew/bin:$PATH"; cd "$HOME/${remoteRepoDir}"; ${prep}${args.join(' ')}${collect}`
 	)}`;
+}
+
+function last40Lines(stdout: Buffer, stderr: string): string[] {
+	const combined = `${stdout.toString('utf8')}\n${stderr}`.replace(/\r\n/g, '\n').trimEnd();
+	if (!combined) return [];
+	return combined.split('\n').slice(-40);
+}
+
+function findFreshReceipt(targetOutDir: string): string | undefined {
+	const direct = join(targetOutDir, 'run-receipt.json');
+	if (existsSync(direct)) return direct;
+	if (!existsSync(targetOutDir)) return undefined;
+	const resumes = readdirSync(targetOutDir)
+		.filter((name) => name.startsWith('resume-'))
+		.sort()
+		.reverse();
+	for (const name of resumes) {
+		const nested = join(targetOutDir, name, 'run-receipt.json');
+		if (existsSync(nested)) return nested;
+	}
+	return undefined;
 }
 
 /**
@@ -202,9 +267,14 @@ export async function runFactoryOnBuildHost(
 				pollMs: 25,
 				maxWaitMs: 600_000
 			});
+			const remoteRunId = `build-${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}`;
 			const remoteRunFolder = assertSafeRemoteBuildRunFolder(
-				`${REMOTE_BUILD_STAGE_ROOT}/build-${randomBytes(6).toString('hex')}-${randomBytes(6).toString('hex')}`
+				`${REMOTE_BUILD_STAGE_ROOT}/${remoteRunId}`
 			);
+			const nowDate = options.now?.() ?? new Date();
+			const startedAt = nowDate.toISOString();
+			const targetOutDir = resumeOutputDir(options.outDir, nowDate);
+			mkdirSync(targetOutDir, { recursive: true });
 			const staged = stageRemoteBuildInputs(options);
 			let createdRemote = false;
 			try {
@@ -263,22 +333,44 @@ export async function runFactoryOnBuildHost(
 					sleep: options.sleep,
 					timeoutMs: 1_800_000
 				});
-				mkdirSync(options.outDir, { recursive: true });
 				const pullRes = await runUnderLease(
 					buildSafeRemoteBuildRsyncArgv(
 						host,
 						`${host}:${remoteRunFolder}/out/`,
-						options.outDir + sep
+						targetOutDir + sep
 					),
 					{ cwd, runId, exec, retryDelaysMs: options.retryDelaysMs, sleep: options.sleep }
 				);
 				if (pullRes.code !== 0) {
 					throw new Error(`Failed to copy build results from ${host}: ${pullRes.stderr.trim()}`);
 				}
-				const receiptPath = join(options.outDir, 'run-receipt.json');
-				if (!existsSync(receiptPath)) {
-					throw new Error(
-						`Remote build on ${host} exited ${runRes.code} without run-receipt.json`
+				const receiptPath = findFreshReceipt(targetOutDir);
+				if (!receiptPath) {
+					const failurePath = join(targetOutDir, 'remote-run-without-receipt.json');
+					writeFileSync(
+						failurePath,
+						JSON.stringify(
+							{
+								error: 'remote run without receipt',
+								code: 'E_REMOTE_RUN_WITHOUT_RECEIPT',
+								host,
+								model,
+								remoteRunId,
+								startedAt,
+								endedAt: new Date().toISOString(),
+								exitCode: runRes.code,
+								outputTail: last40Lines(runRes.stdout, runRes.stderr)
+							},
+							null,
+							2
+						) + '\n',
+						'utf8'
+					);
+					throw Object.assign(
+						new Error(
+							`E_REMOTE_RUN_WITHOUT_RECEIPT: remote run without receipt on ${host} (exit ${runRes.code}); details in ${failurePath}`
+						),
+						{ code: 'E_REMOTE_RUN_WITHOUT_RECEIPT', exitCode: runRes.code, failurePath }
 					);
 				}
 				const raw = JSON.parse(readFileSync(receiptPath, 'utf8')) as RemoteBuildHostReceipt;

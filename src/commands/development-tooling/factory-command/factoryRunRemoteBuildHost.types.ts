@@ -44,12 +44,14 @@ export interface RemoteBuildHostRunOptions {
 	planPath?: string;
 	stepsDir?: string;
 	findingsFile?: string;
+	baseDir?: string;
 	resume?: boolean;
 	resumeFrom?: string;
 	budgetUsd?: number;
 	inputs?: Record<string, unknown>;
 	remoteRepoDir?: string;
 	cwd?: string;
+	now?: () => Date;
 	env?: Record<string, string | undefined>;
 	exec?: RemoteBuildHostExec;
 	quotaCheck?: () => Promise<GeminiQuotaCheckResult>;

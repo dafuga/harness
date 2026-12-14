@@ -6,6 +6,7 @@ import { ExpectedCliError } from '../../../core/errors';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
+import { readReceiptWithCorrection } from './factoryRunReceiptRead';
 import type {
 	FactoryRunModelHistoryEntry,
 	FactoryRunOptions,
@@ -188,7 +189,7 @@ export function buildModelHistory(
 		prior = (savedBag.__modelHistory as FactoryRunModelHistoryEntry[]).filter((e) => e && typeof e.model === 'string' && e.model.length > 0);
 	} else if (resumed && existsSync(join(baseCfg.outDir, 'run-receipt.json'))) {
 		try {
-			const rec = JSON.parse(readFileSync(join(baseCfg.outDir, 'run-receipt.json'), 'utf8')) as Partial<FactoryRunReceipt>;
+			const rec = readReceiptWithCorrection<Partial<FactoryRunReceipt>>(join(baseCfg.outDir, 'run-receipt.json'));
 			if (Array.isArray(rec.modelHistory) && rec.modelHistory.length > 0) prior = rec.modelHistory;
 			else if (typeof rec.model === 'string' && rec.model) prior = [{ model: rec.model, ...(rec.modelReason ? { reason: rec.modelReason } : {}) }];
 		} catch { /* ignore */ }

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { readReceiptWithCorrection } from './factoryRunReceiptRead';
 
 export interface VerifiedReceiptInfo {
 	page: string;
@@ -101,7 +102,7 @@ export function parseVerifiedReceipt(
 	requireFullPass = false
 ): VerifiedReceiptInfo | null {
 	if (!existsSync(receiptPath)) return null;
-	const raw = JSON.parse(readFileSync(receiptPath, 'utf8'));
+	const raw = readReceiptWithCorrection<any>(receiptPath);
 	const fullPassed = raw.status === 'passed';
 	if (requireFullPass && !fullPassed) return null;
 
@@ -109,7 +110,7 @@ export function parseVerifiedReceipt(
 	for (const dir of resumeChainDirs(receiptPath)) {
 		const p = join(dir, 'run-receipt.json');
 		if (!existsSync(p)) continue;
-		chainRaws.push({ dir, raw: dir === dirname(receiptPath) ? raw : JSON.parse(readFileSync(p, 'utf8')) });
+		chainRaws.push({ dir, raw: dir === dirname(receiptPath) ? raw : readReceiptWithCorrection<any>(p) });
 	}
 
 	const modActions: any[] = [];

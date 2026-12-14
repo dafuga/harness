@@ -125,6 +125,7 @@ export function registerFactoryRun(build: Command): void {
 					planPath: options.plan,
 					stepsDir: options.steps,
 					findingsFile: options.findingsFile,
+					baseDir: options.base,
 					resume: isResume,
 					resumeFrom: isResume ? options.from : undefined,
 					budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,

@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { readReceiptWithCorrection } from '../src/commands/development-tooling/factory-command/factoryRunReceiptRead';
 import {
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost
@@ -145,12 +147,21 @@ describe('remote --build-host and --probe', () => {
 		});
 	});
 
-	test('counts in shared limiter, copies results into builds/, stamps host+model, and keeps fake-home siblings intact', async () => {
+	test('counts in shared limiter, writes into fresh resume-<HHMMSS>/, preserves old receipt, and stamps host+model', async () => {
 		await withTempDir('remote-build-e2e-', async (dir) => {
 			const limiterDir = join(dir, 'muse-limiter');
 			const poolDir = join(dir, 'pool');
 			const outDir = join(dir, 'builds', 'Vault');
+			const oldReceiptPath = join(outDir, 'run-receipt.json');
+			const oldReceiptText = JSON.stringify({ name: 'UIBuildFactory', model: 'muse-ember-1.1:medium', status: 'failed' }) + '\n';
+			mkdirSync(join(outDir, 'rejected', '5'), { recursive: true });
+			writeFileSync(oldReceiptPath, oldReceiptText);
+			writeFileSync(join(outDir, 'rejected', '5', 'bundle.json'), '{"ok":true}\n');
+
+			const fixedNow = new Date('2026-12-14T11:40:00Z');
+			const expectedResumeDir = join(outDir, 'resume-114000');
 			let slotsDuringRun = 0;
+			let sawBaseFlag = false;
 			const calls: string[][] = [];
 
 			const exec: RemoteBuildHostExec = async (program, args) => {
@@ -164,6 +175,7 @@ describe('remote --build-host and --probe', () => {
 					return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
 				}
 				if (joined.includes('build run-factory')) {
+					sawBaseFlag = joined.includes('--base') && joined.includes('/in/base');
 					const state = JSON.parse(readFileSync(join(limiterDir, 'state.json'), 'utf8')) as {
 						slots: unknown[];
 					};
@@ -171,9 +183,9 @@ describe('remote --build-host and --probe', () => {
 					return { code: 0, stdout: Buffer.from('{}'), stderr: '' };
 				}
 				if (args.includes('rsync') && joined.includes('/out/')) {
-					mkdirSync(outDir, { recursive: true });
+					mkdirSync(expectedResumeDir, { recursive: true });
 					writeFileSync(
-						join(outDir, 'run-receipt.json'),
+						join(expectedResumeDir, 'run-receipt.json'),
 						JSON.stringify({
 							name: 'UIBuildFactory',
 							flow: 'build-ui',
@@ -195,9 +207,11 @@ describe('remote --build-host and --probe', () => {
 				host: 'harbor-mbp-2',
 				factoryName: 'UIBuildFactory',
 				outDir,
+				baseDir: 'rejected/5',
 				model: 'gemini-4-hydrogen:medium',
 				modelReason: 'overflow to MB2',
 				inputs: { page: 'Vault' },
+				now: () => fixedNow,
 				env: { TRACKER_RUN_ID: '4127' },
 				exec,
 				quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
@@ -206,14 +220,116 @@ describe('remote --build-host and --probe', () => {
 			});
 
 			expect(slotsDuringRun).toBe(1);
+			expect(sawBaseFlag).toBe(true);
 			const afterState = JSON.parse(readFileSync(join(limiterDir, 'state.json'), 'utf8')) as {
 				slots: unknown[];
 			};
 			expect(afterState.slots.length).toBe(0);
 			expect(receipt.buildHost).toBe('harbor-mbp-2');
 			expect(receipt.model).toBe('gemini-4-hydrogen:medium');
-			expect(receipt.receiptPath).toBe(join(outDir, 'run-receipt.json'));
+			expect(receipt.receiptPath).toBe(join(expectedResumeDir, 'run-receipt.json'));
+			// Old receipt MUST remain byte-for-byte untouched
+			expect(readFileSync(oldReceiptPath, 'utf8')).toBe(oldReceiptText);
 			expect(calls.some((a) => a.includes('rsync'))).toBe(true);
+		});
+	});
+
+	test('remote ends without receipt: preserves old receipt untouched and writes 40-line failure file in resume-<HHMMSS>/', async () => {
+		await withTempDir('remote-build-no-receipt-', async (dir) => {
+			const outDir = join(dir, 'builds', 'Scheduled');
+			const oldReceiptPath = join(outDir, 'run-receipt.json');
+			const oldReceiptText = JSON.stringify({ name: 'UIBuildFactory', model: 'muse-ember-1.1:medium', status: 'failed' }) + '\n';
+			mkdirSync(outDir, { recursive: true });
+			writeFileSync(oldReceiptPath, oldReceiptText);
+
+			const fiftyLines = Array.from({ length: 50 }, (_, i) => `remote-err-line-${i + 1}`).join('\n');
+			const fixedNow = new Date('2026-12-14T11:41:02Z');
+			const exec: RemoteBuildHostExec = async (_program, args) => {
+				const joined = args.join(' ');
+				if (joined.includes('AGY_SIGNED_IN=')) {
+					return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
+				}
+				if (joined.includes('build run-factory')) {
+					return { code: 1, stdout: Buffer.from(''), stderr: fiftyLines };
+				}
+				return { code: 0, stdout: Buffer.from(''), stderr: '' };
+			};
+
+			await expect(
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir,
+					model: 'gemini-4-hydrogen:medium',
+					now: () => fixedNow,
+					env: { TRACKER_RUN_ID: '4127' },
+					exec,
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: join(dir, 'muse-limiter'), totalMaxConcurrency: 4 },
+					poolStateDir: join(dir, 'pool')
+				})
+			).rejects.toMatchObject({ code: 'E_REMOTE_RUN_WITHOUT_RECEIPT', exitCode: 1 });
+
+			// Old receipt MUST NOT be modified
+			expect(readFileSync(oldReceiptPath, 'utf8')).toBe(oldReceiptText);
+			const failureFile = join(outDir, 'resume-114102', 'remote-run-without-receipt.json');
+			expect(existsSync(failureFile)).toBe(true);
+			const report = JSON.parse(readFileSync(failureFile, 'utf8')) as {
+				error: string;
+				exitCode: number;
+				host: string;
+				model: string;
+				outputTail: string[];
+			};
+			expect(report.error).toBe('remote run without receipt');
+			expect(report.exitCode).toBe(1);
+			expect(report.host).toBe('harbor-mbp-2');
+			expect(report.model).toBe('gemini-4-hydrogen:medium');
+			expect(report.outputTail).toHaveLength(40);
+			expect(report.outputTail[0]).toBe('remote-err-line-11');
+			expect(report.outputTail[39]).toBe('remote-err-line-50');
+		});
+	});
+
+	test('readReceiptWithCorrection applies matching targetSha256 correction and ignores mismatched hash', async () => {
+		await withTempDir('receipt-correction-', async (dir) => {
+			const receiptPath = join(dir, 'run-receipt.json');
+			const body = JSON.stringify({ name: 'UIBuildFactory', status: 'failed', buildHost: 'harbor-mbp-2' }, null, 2) + '\n';
+			writeFileSync(receiptPath, body);
+			const sha = createHash('sha256').update(body).digest('hex');
+			writeFileSync(
+				join(dir, 'run-receipt.correction.json'),
+				JSON.stringify({
+					version: 1,
+					targetFile: 'run-receipt.json',
+					targetSha256: sha,
+					recordedAt: '2026-12-14T11:39:00Z',
+					wrongSince: '2026-12-14T11:37:33Z',
+					fields: {
+						buildHost: { wrongValue: 'harbor-mbp-2', correctedValue: null, reason: 'false stamp' }
+					}
+				})
+			);
+			const corrected = readReceiptWithCorrection(receiptPath);
+			expect(corrected.buildHost).toBeUndefined();
+			expect(corrected.name).toBe('UIBuildFactory');
+
+			// Mismatched hash leaves receipt unchanged
+			writeFileSync(
+				join(dir, 'run-receipt.correction.json'),
+				JSON.stringify({
+					version: 1,
+					targetFile: 'run-receipt.json',
+					targetSha256: '0'.repeat(64),
+					recordedAt: '2026-12-14T11:39:00Z',
+					wrongSince: '2026-12-14T11:37:33Z',
+					fields: {
+						buildHost: { wrongValue: 'harbor-mbp-2', correctedValue: null, reason: 'stale' }
+					}
+				})
+			);
+			const untouched = readReceiptWithCorrection(receiptPath);
+			expect(untouched.buildHost).toBe('harbor-mbp-2');
 		});
 	});
 
