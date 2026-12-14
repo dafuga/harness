@@ -1,0 +1,54 @@
+{
+	"read-overview-status:call": {
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"overview": {
+						"counts": {
+							"total": 1
+						},
+						"syncedAt": "2026-12-14T00:00:00Z"
+					}
+				}
+			}
+		}
+	},
+	"read-overview-status:failure": {
+		"$actions": {
+			"d1:read": {
+				"error": {
+					"code": "D1_READ_FAILED",
+					"message": "D1 read failed"
+				}
+			}
+		}
+	},
+	"read-overview-status:transition": {
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"overview": {
+						"counts": {
+							"total": 1
+						},
+						"syncedAt": "2026-12-14T00:00:00Z"
+					}
+				}
+			}
+		}
+	},
+	"read-overview-status:flow-replay": {
+		"$actions": {
+			"d1:read": {
+				"reply": {
+					"overview": {
+						"counts": {
+							"total": 1
+						},
+						"syncedAt": "2026-12-14T00:00:00Z"
+					}
+				}
+			}
+		}
+	}
+}

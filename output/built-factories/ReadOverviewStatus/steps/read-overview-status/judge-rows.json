@@ -1,0 +1,67 @@
+[
+	{
+		"id": "read-overview-status:call",
+		"lane": "call",
+		"description": "Verify read-overview-status returns declared outputs [overview] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"overview"
+		],
+		"actionReplies": {
+			"d1:read": {
+				"overview": {
+					"counts": {
+						"total": 1
+					},
+					"syncedAt": "2026-12-14T00:00:00Z"
+				}
+			}
+		}
+	},
+	{
+		"id": "read-overview-status:failure",
+		"lane": "failure",
+		"description": "Verify read-overview-status honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "read-overview-status:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [succeeded, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [],
+		"actionReplies": {
+			"d1:read": {
+				"overview": {
+					"counts": {
+						"total": 1
+					},
+					"syncedAt": "2026-12-14T00:00:00Z"
+				}
+			}
+		}
+	},
+	{
+		"id": "read-overview-status:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against ReadOverviewStatus.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"actionReplies": {
+			"d1:read": {
+				"overview": {
+					"counts": {
+						"total": 1
+					},
+					"syncedAt": "2026-12-14T00:00:00Z"
+				}
+			}
+		}
+	}
+]

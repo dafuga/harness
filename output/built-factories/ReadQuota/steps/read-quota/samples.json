@@ -3,48 +3,19 @@
 		"$actions": {
 			"d1:read": {
 				"reply": {
-					"quota": {
-						"plan": "pro",
-						"monthlyCreditLimit": 1000,
-						"currency": "USD",
-						"periodStart": "2026-12-01",
-						"periodEnd": "2026-12-31",
-						"limits": {
-							"requestsPerMinute": 600
-						}
-					},
-					"quotaUsage": {
-						"creditsUsed": 250.5,
-						"creditsRemaining": 749.5,
-						"usagePercent": 25.05,
-						"history": [
-							{
-								"period": "2026-11",
-								"creditsUsed": 210
-							}
-						],
-						"fleet": [
-							{
-								"account": "fleet-a",
-								"creditsUsed": 100
-							},
-							{
-								"account": "fleet-b",
-								"creditsUsed": 150.5
-							}
-						]
-					}
+					"quota": "quota-sample",
+					"quotaUsage": "quotaUsage-sample",
+					"syncedAt": "syncedAt-sample"
 				}
 			}
 		}
 	},
 	"read-quota:failure": {
-		"forbiddenField": "not-allowed",
 		"$actions": {
 			"d1:read": {
 				"error": {
-					"code": "UNAUTHENTICATED",
-					"message": "Authentication required."
+					"code": "D1_READ_FAILED",
+					"message": "Simulated D1 read failure"
 				}
 			}
 		}
@@ -53,37 +24,9 @@
 		"$actions": {
 			"d1:read": {
 				"reply": {
-					"quota": {
-						"plan": "pro",
-						"monthlyCreditLimit": 1000,
-						"currency": "USD",
-						"periodStart": "2026-12-01",
-						"periodEnd": "2026-12-31",
-						"limits": {
-							"requestsPerMinute": 600
-						}
-					},
-					"quotaUsage": {
-						"creditsUsed": 250.5,
-						"creditsRemaining": 749.5,
-						"usagePercent": 25.05,
-						"history": [
-							{
-								"period": "2026-11",
-								"creditsUsed": 210
-							}
-						],
-						"fleet": [
-							{
-								"account": "fleet-a",
-								"creditsUsed": 100
-							},
-							{
-								"account": "fleet-b",
-								"creditsUsed": 150.5
-							}
-						]
-					}
+					"quota": "quota-sample",
+					"quotaUsage": "quotaUsage-sample",
+					"syncedAt": "syncedAt-sample"
 				}
 			}
 		}
@@ -92,37 +35,9 @@
 		"$actions": {
 			"d1:read": {
 				"reply": {
-					"quota": {
-						"plan": "pro",
-						"monthlyCreditLimit": 1000,
-						"currency": "USD",
-						"periodStart": "2026-12-01",
-						"periodEnd": "2026-12-31",
-						"limits": {
-							"requestsPerMinute": 600
-						}
-					},
-					"quotaUsage": {
-						"creditsUsed": 250.5,
-						"creditsRemaining": 749.5,
-						"usagePercent": 25.05,
-						"history": [
-							{
-								"period": "2026-11",
-								"creditsUsed": 210
-							}
-						],
-						"fleet": [
-							{
-								"account": "fleet-a",
-								"creditsUsed": 100
-							},
-							{
-								"account": "fleet-b",
-								"creditsUsed": 150.5
-							}
-						]
-					}
+					"quota": "quota-sample",
+					"quotaUsage": "quotaUsage-sample",
+					"syncedAt": "syncedAt-sample"
 				}
 			}
 		}

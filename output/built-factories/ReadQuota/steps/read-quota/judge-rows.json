@@ -2,14 +2,22 @@
 	{
 		"id": "read-quota:call",
 		"lane": "call",
-		"description": "Verify read-quota returns declared outputs [quota, quotaUsage] for valid inputs.",
+		"description": "Verify read-quota returns declared outputs [quota, quotaUsage, syncedAt] for valid inputs.",
 		"scenario": "success",
 		"checkMode": "contract",
 		"inputs": [],
 		"expectedOutputFields": [
 			"quota",
-			"quotaUsage"
-		]
+			"quotaUsage",
+			"syncedAt"
+		],
+		"actionReplies": {
+			"d1:read": {
+				"quota": "quota-sample",
+				"quotaUsage": "quotaUsage-sample",
+				"syncedAt": "syncedAt-sample"
+			}
+		}
 	},
 	{
 		"id": "read-quota:failure",
@@ -25,7 +33,14 @@
 		"description": "Verify state machine transitions reach terminal states [completed, failed].",
 		"scenario": "transition",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [],
+		"actionReplies": {
+			"d1:read": {
+				"quota": "quota-sample",
+				"quotaUsage": "quotaUsage-sample",
+				"syncedAt": "syncedAt-sample"
+			}
+		}
 	},
 	{
 		"id": "read-quota:flow-replay",
@@ -33,6 +48,13 @@
 		"description": "Replay declared factory flows end-to-end against ReadQuota.",
 		"scenario": "success",
 		"checkMode": "contract",
-		"inputs": []
+		"inputs": [],
+		"actionReplies": {
+			"d1:read": {
+				"quota": "quota-sample",
+				"quotaUsage": "quotaUsage-sample",
+				"syncedAt": "syncedAt-sample"
+			}
+		}
 	}
 ]
