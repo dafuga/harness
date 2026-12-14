@@ -688,7 +688,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					changed = true;
 					next = {
 						...next,
-						shows: 'Left-aligned PageHeading and ProjectCards with preview.thumbUrl from ListProjects (first accepted page in partPreviewManifest; null -> quiet 2-letter project initials, never "No screenshot yet"), Created date via timeLabel, Open project inside card',
+						shows: 'Left-aligned PageHeading and ProjectCards with preview.thumbUrl from ListProjects (first accepted page in partPreviewManifest; null -> quiet project initials, never "No screenshot yet"), Created via timeLabel, Open project in card',
 						fixtureProps: {
 							...next.fixtureProps,
 							[pageComp]: { ...next.fixtureProps[pageComp], projects: nextList },
