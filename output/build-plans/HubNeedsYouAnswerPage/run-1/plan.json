@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte",
       "componentName": "HubNeedsYouAnswerPage",
-      "content": "HubNeedsYouAnswerPage\nask -> ReadOpenAsks.read-open-asks\nsampleMode -> ui-local.sampleMode\nneedsYou -> route /needs-you\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval, sampleSent",
+      "content": "HubNeedsYouAnswerPage\nask -> ReadOpenAsks.read-open-asks\nsampleMode -> ui-local.sampleMode\nneedsYou -> route /needs-you\nsubmitAnswer -> SubmitAnswer.submit-answer\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval, sampleSent, otherOpen, otherTyped, otherConfirming, otherSent, requestChanges, longQuestion",
       "id": "HubNeedsYouAnswerPage",
       "sharedDependencies": [
         "AskAnswerForm",
@@ -24,13 +24,13 @@
     {
       "path": "packages/reports/src/built/components/AskAnswerForm.svelte",
       "componentName": "AskAnswerForm",
-      "content": "AskAnswerForm\nconfirm -> ReadOpenAsks.read-open-asks\noptions -> ReadOpenAsks.read-open-asks\nquestion -> ReadOpenAsks.read-open-asks\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval",
+      "content": "AskAnswerForm\nconfirm -> ReadOpenAsks.read-open-asks\noptions -> ReadOpenAsks.read-open-asks\nquestion -> ReadOpenAsks.read-open-asks\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval, sampleSent, otherOpen, otherTyped, otherConfirming, otherSent, requestChanges, longQuestion",
       "name": "AskAnswerForm"
     },
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ReadOpenAsks.read-open-asks\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval",
+      "content": "PageHeading\ntitle -> ReadOpenAsks.read-open-asks\nStates: loading, empty, error, offline, populated, selected, confirming, sending, sent, failed, sentDirect, disabled, pending approval, sampleSent, otherOpen, otherTyped, otherConfirming, otherSent, requestChanges, longQuestion",
       "name": "PageHeading"
     }
   ],
@@ -122,7 +122,7 @@
       },
       {
         "kind": "field",
-        "selector": "ul.ask-options, ul.ny-answer-grid, [role=\"radio\"]",
+        "selector": "ul.ask-options, ul.ny-answer-grid, [role=\"radio\"], button[data-action=\"selectOther\"], textarea#ny-free-text",
         "label": "Answer options",
         "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
         "prop": "options",
@@ -2526,6 +2526,401 @@
           },
           "expectedActionCalls": 0
         }
+      },
+      {
+        "name": "otherOpen",
+        "when": "User clicks the \"Other / reply\" tile at the end of the options grid",
+        "shows": "Your answer textarea opens below the grid, Submit answer disabled while empty, 0 submit calls",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
+            "ask": {
+              "id": "ask-1",
+              "itemId": "item-1",
+              "agentId": "agent-1",
+              "title": "Approve the release plan",
+              "question": "Should we approve the release plan for the next build?",
+              "options": [
+                {
+                  "label": "Approve plan",
+                  "effect": "Approves the plan and continues the build",
+                  "recommended": true
+                },
+                {
+                  "label": "Ask for changes",
+                  "effect": "Sends the plan back for revision"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:00:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:06:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should we approve the release plan for the next build?",
+            "options": [
+              {
+                "label": "Approve plan",
+                "effect": "Approves the plan and continues the build",
+                "recommended": true
+              },
+              {
+                "label": "Ask for changes",
+                "effect": "Sends the plan back for revision"
+              }
+            ],
+            "confirm": "deploy"
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the release plan"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button[data-action=\"selectOther\"]"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ],
+          "expectedActionCalls": 0
+        }
+      },
+      {
+        "name": "otherTyped",
+        "when": "User opens \"Other / reply\" and types a free-text answer",
+        "shows": "Typed text in Your answer textarea, Submit answer enabled, 0 submit calls",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
+            "ask": {
+              "id": "ask-1",
+              "itemId": "item-1",
+              "agentId": "agent-1",
+              "title": "Approve the release plan",
+              "question": "Should we approve the release plan for the next build?",
+              "options": [
+                {
+                  "label": "Approve plan",
+                  "effect": "Approves the plan and continues the build",
+                  "recommended": true
+                },
+                {
+                  "label": "Ask for changes",
+                  "effect": "Sends the plan back for revision"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:00:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:06:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should we approve the release plan for the next build?",
+            "options": [
+              {
+                "label": "Approve plan",
+                "effect": "Approves the plan and continues the build",
+                "recommended": true
+              },
+              {
+                "label": "Ask for changes",
+                "effect": "Sends the plan back for revision"
+              }
+            ],
+            "confirm": "deploy"
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the release plan"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button[data-action=\"selectOther\"]"
+            },
+            {
+              "selector": "textarea#ny-free-text",
+              "fill": "Proceed with the canary rollout first"
+            }
+          ],
+          "expectDisabledBefore": [
+            "button#pg-submit-answer"
+          ],
+          "expectedActionCalls": 0,
+          "expectValuesAfter": [
+            {
+              "selector": "textarea#ny-free-text",
+              "value": "Proceed with the canary rollout first"
+            }
+          ]
+        }
+      },
+      {
+        "name": "otherConfirming",
+        "when": "Ask with confirm deploy, user opens \"Other / reply\", types text, and clicks Submit answer",
+        "shows": "Mapped deploy confirm box with Confirm and Cancel inside form, Submit answer hidden, 0 submit calls",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
+            "ask": {
+              "id": "ask-1",
+              "itemId": "item-1",
+              "agentId": "agent-1",
+              "title": "Approve the release plan",
+              "question": "Should we approve the release plan for the next build?",
+              "options": [
+                {
+                  "label": "Approve plan",
+                  "effect": "Approves the plan and continues the build",
+                  "recommended": true
+                },
+                {
+                  "label": "Ask for changes",
+                  "effect": "Sends the plan back for revision"
+                }
+              ],
+              "confirm": "deploy",
+              "createdAt": "2026-12-13T09:00:00.000Z",
+              "updatedAt": "2026-12-13T09:05:00.000Z",
+              "syncedAt": "2026-12-13T09:06:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Should we approve the release plan for the next build?",
+            "options": [
+              {
+                "label": "Approve plan",
+                "effect": "Approves the plan and continues the build",
+                "recommended": true
+              },
+              {
+                "label": "Ask for changes",
+                "effect": "Sends the plan back for revision"
+              }
+            ],
+            "confirm": "deploy"
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Approve the release plan"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button[data-action=\"selectOther\"]"
+            },
+            {
+              "selector": "textarea#ny-free-text",
+              "fill": "Deploy to staging first"
+            },
+            {
+              "selector": "button#pg-submit-answer"
+            }
+          ],
+          "expectedActionCalls": 0
+        }
+      },
+      {
+        "name": "otherSent",
+        "when": "Ask without confirm, user opens \"Other / reply\", types text, and submits",
+        "shows": "Answer sent notice and Back to Needs you link on separate lines, 1 submit call with text only (no option or confirmed)",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
+            "ask": {
+              "id": "ask-2",
+              "itemId": "item-2",
+              "agentId": "agent-2",
+              "title": "Choose the meeting time",
+              "question": "Which time works best for the planning meeting?",
+              "options": [
+                {
+                  "label": "Morning slot",
+                  "effect": "Schedules the meeting in the morning",
+                  "recommended": true
+                },
+                {
+                  "label": "Afternoon slot",
+                  "effect": "Schedules the meeting in the afternoon"
+                }
+              ],
+              "confirm": null
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which time works best for the planning meeting?",
+            "options": [
+              {
+                "label": "Morning slot",
+                "effect": "Schedules the meeting in the morning",
+                "recommended": true
+              },
+              {
+                "label": "Afternoon slot",
+                "effect": "Schedules the meeting in the afternoon"
+              }
+            ],
+            "confirm": null
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Choose the meeting time"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "button[data-action=\"selectOther\"]"
+            },
+            {
+              "selector": "textarea#ny-free-text",
+              "fill": "Schedule for 10:00 tomorrow"
+            },
+            {
+              "selector": "button#pg-submit-answer",
+              "doubleClick": true
+            }
+          ],
+          "action": {
+            "prop": "submitAnswer",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "ans-stub-other",
+              "status": "sent"
+            }
+          },
+          "expectedActionCalls": 1,
+          "expectedPayloadKeys": [
+            "itemId",
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "requestChanges",
+        "when": "Delivery review ask, user selects \"Request changes\", types a comment, and submits",
+        "shows": "Your answer textarea opens for Request changes comment, submits text starting with \"Request changes\\n\" and shows Answer sent",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
+            "ask": {
+              "id": "ask-3",
+              "itemId": "item-3",
+              "agentId": "agent-3",
+              "title": "Review the v13 preview delivery",
+              "question": "Does the v13 preview meet the release bar? See https://preview.example.test/v13",
+              "options": [
+                {
+                  "label": "Approve delivery",
+                  "effect": "Accepts the build and marks it ready to ship",
+                  "recommended": true
+                },
+                {
+                  "label": "Request changes",
+                  "effect": "Returns the build with your required changes"
+                }
+              ],
+              "confirm": null
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Does the v13 preview meet the release bar? See https://preview.example.test/v13",
+            "options": [
+              {
+                "label": "Approve delivery",
+                "effect": "Accepts the build and marks it ready to ship",
+                "recommended": true
+              },
+              {
+                "label": "Request changes",
+                "effect": "Returns the build with your required changes"
+              }
+            ],
+            "confirm": null
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Review the v13 preview delivery"
+          }
+        },
+        "reach": {
+          "clicks": [
+            {
+              "selector": "[role=\"radio\"]",
+              "nth": 1
+            },
+            {
+              "selector": "textarea#ny-free-text",
+              "fill": "Fix the phone spacing on the header"
+            },
+            {
+              "selector": "button#pg-submit-answer",
+              "doubleClick": true
+            }
+          ],
+          "action": {
+            "prop": "submitAnswer",
+            "outcome": "resolves",
+            "resolveValue": {
+              "id": "ans-stub-rc",
+              "status": "sent"
+            }
+          },
+          "expectedActionCalls": 1,
+          "expectedPayloadKeys": [
+            "itemId",
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "longQuestion",
+        "when": "Open ask with a long multi-sentence question and option containing HTTP/HTTPS URLs",
+        "shows": "Long question and option URLs rendered as clickable external links (new tab, noopener noreferrer) that wrap without horizontal overflow",
+        "fixtureProps": {
+          "packages/reports/src/built/pages/HubNeedsYouAnswerPage.svelte": {
+            "sampleMode": false,
+            "ask": {
+              "id": "ask-4",
+              "itemId": "item-4",
+              "agentId": "agent-4",
+              "title": "Confirm rollout checklist and staging link",
+              "question": "Before promoting the release, please review the full verification matrix at https://docs.example.test/releases/2026-12/hub-v13-deployment-checklist?section=verification-matrix&env=staging and confirm which rollout path to take.",
+              "options": [
+                {
+                  "label": "Canary rollout",
+                  "effect": "Follows the staged checklist at https://status.example.test/pipelines/canary-rollout",
+                  "recommended": true
+                },
+                {
+                  "label": "Hold release",
+                  "effect": "Keeps the current production build active until tomorrow"
+                }
+              ],
+              "confirm": null
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Before promoting the release, please review the full verification matrix at https://docs.example.test/releases/2026-12/hub-v13-deployment-checklist?section=verification-matrix&env=staging and confirm which rollout path to take.",
+            "options": [
+              {
+                "label": "Canary rollout",
+                "effect": "Follows the staged checklist at https://status.example.test/pipelines/canary-rollout",
+                "recommended": true
+              },
+              {
+                "label": "Hold release",
+                "effect": "Keeps the current production build active until tomorrow"
+              }
+            ],
+            "confirm": null
+          },
+          "packages/reports/src/built/components/PageHeading.svelte": {
+            "title": "Confirm rollout checklist and staging link"
+          }
+        }
       }
     ],
     "issues": [],
@@ -2550,19 +2945,19 @@
           {
             "selector": "p.ask-question",
             "kind": "body",
-            "label": "Question",
+            "label": "Question with clickable http/https links",
             "source": "question"
           },
           {
             "selector": "ul.ask-options",
             "kind": "body",
-            "label": "Options (option.label, option.effect, option.recommended badge)",
+            "label": "2-col grid >=640px (1-col phone), Recommended first, Other/reply last",
             "source": "options"
           },
           {
             "selector": "#ny-confirm",
             "kind": "body",
-            "label": "Confirm text per category (deploy/money/secret, confirming phase only)",
+            "label": "Confirm box + Confirm/Cancel inside form (confirming phase only)",
             "source": "confirm"
           }
         ]
