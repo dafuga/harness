@@ -205,6 +205,17 @@ export function resolveAcceptedCatalogFiles(
 					locked,
 					props: [...acceptedProps].sort()
 				});
+				const typesPath = path.replace(/\.svelte$/, '.types.ts');
+				const typesFile = files?.find((f) => f.path === typesPath);
+				if (typesFile) {
+					seeded.set(typesPath, {
+						content: typesFile.content,
+						sourceBuild: relBuild,
+						sha256: createHash('sha256').update(typesFile.content).digest('hex'),
+						locked: true,
+						props: []
+					});
+				}
 				break;
 			}
 		}

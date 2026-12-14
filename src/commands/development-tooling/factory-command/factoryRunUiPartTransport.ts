@@ -28,6 +28,7 @@ const code = 'UI_PART_TRANSPORT_FAILED';
 export const uiPartTransportDigest = /^[a-f0-9]{64}$/;
 const digest = uiPartTransportDigest;
 const sveltePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+const companionTypesPath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.types\.ts$/;
 const partToken = /^[A-Za-z][\w-]*$/;
 const secretPatterns = [
 	/META_API_KEY/,
@@ -81,13 +82,21 @@ function parseFiles(codeText: string): { path: string; content: string }[] {
 		fail('UI part code is not JSON');
 	}
 	requireTransport(isRecord(parsed) && Array.isArray(parsed['files']), 'UI part code lacks files');
-	return (parsed['files'] as unknown[]).map((file) => {
+	const files = (parsed['files'] as unknown[]).map((file) => {
 		requireTransport(isRecord(file), 'Bundle file is not an object');
 		const { path, content } = file;
 		requireTransport(nonempty(path) && nonempty(content), 'Bundle file is malformed');
-		requireTransport(sveltePath.test(path), 'Invalid Svelte path');
 		return { path, content };
 	});
+	const sveltePaths = new Set(files.filter((f) => sveltePath.test(f.path)).map((f) => f.path));
+	for (const file of files) {
+		if (sveltePaths.has(file.path)) continue;
+		const isCompanionTypes =
+			companionTypesPath.test(file.path) &&
+			sveltePaths.has(file.path.slice(0, -'.types.ts'.length) + '.svelte');
+		requireTransport(isCompanionTypes, 'Invalid Svelte path');
+	}
+	return files;
 }
 
 type UiPartIdentity = { part: string; target: string; planCommit: string; planSha256: string };

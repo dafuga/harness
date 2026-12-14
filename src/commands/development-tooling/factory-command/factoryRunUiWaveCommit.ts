@@ -41,21 +41,29 @@ export function redactGitDiagnostic(raw: string): string {
 }
 
 const sveltePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/;
+const companionTypesPath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.types\.ts$/;
 
-function parseWaveFiles(codeText: string): { path: string; content: string }[] {
+/** Parse and validate generated wave files: `.svelte` plus optional sibling `<Name>.types.ts` in the same folder. */
+export function parseWaveFiles(codeText: string): { path: string; content: string }[] {
 	const parsed = JSON.parse(codeText) as { files?: unknown };
 	if (!parsed || !Array.isArray(parsed.files) || !parsed.files.length)
 		throw coded('E_GIT_PUSH_FAILED', 'Missing generated files for wave commit');
-	return parsed.files.map((entry) => {
+	const files = parsed.files.map((entry) => {
 		const row = entry as { path?: unknown; content?: unknown };
-		if (
-			typeof row.path !== 'string' ||
-			!sveltePath.test(row.path) ||
-			typeof row.content !== 'string'
-		)
+		if (typeof row.path !== 'string' || typeof row.content !== 'string')
 			throw coded('E_GIT_PUSH_FAILED', 'Invalid generated file path for wave commit');
 		return { path: row.path, content: row.content };
 	});
+	const sveltePaths = new Set(files.filter((f) => sveltePath.test(f.path)).map((f) => f.path));
+	for (const file of files) {
+		if (sveltePaths.has(file.path)) continue;
+		if (companionTypesPath.test(file.path)) {
+			const owner = file.path.slice(0, -'.types.ts'.length) + '.svelte';
+			if (sveltePaths.has(owner)) continue;
+		}
+		throw coded('E_GIT_PUSH_FAILED', 'Invalid generated file path for wave commit');
+	}
+	return files;
 }
 
 function commitEntriesOnParent(
