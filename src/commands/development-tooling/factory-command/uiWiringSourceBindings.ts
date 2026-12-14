@@ -14,7 +14,7 @@ import { checkSrOnlyTechnicalText, collectUsedTechnicalProps } from './uiWiringS
 import { collectSafeRowActions, plannedTaskLinks } from './uiWiringSourceActions';
 import { controls } from './uiWiringSourceControls';
 import { checkDesignStyling, checkStaticDataLiterals, checkTemplateDateFormatting } from './uiWiringSourceCss';
-import { checkStateFixturePropTypes } from './uiWiringSourceFixtures';
+import { checkDeclaredFixtureProps, checkStateFixturePropTypes } from './uiWiringSourceFixtures';
 import { checkComponentHrefAttr, checkFragmentBrokenText, collectShellNavLoops, DISALLOWED_GLUE_TYPES, isPageHeadingTitleEmpty } from './uiWiringSourceShellNav';
 import type { DeclaredScriptInfo, SourceBindingsContext } from './uiWiringSource.types';
 
@@ -185,6 +185,7 @@ export function sourceBindings(source: string, expected: Set<string>, routes: Ma
 	checkStaticDataLiterals(doc.fragment, issues);
 	checkHollowUiSource({ path: context.path, fragment: doc.fragment, declaredProps: dec.props, bindings: context.plan.bindings, issues });
 	checkStateFixturePropTypes(source, context.path, context.plan, issues);
+	checkDeclaredFixtureProps(dec.props, context.path, context.plan, issues);
 	const safe = { calls: new Set<object>(), arrows: new Set<object>(), events: new Set<object>(), assignments: new Set<object>(), news: new Set<object>(), binds: new Set<object>(), htmlTags: new Set<object>() };
 	const handlerActionBindings = new Map<object, string>();
 	checkTemplateDateFormatting(doc.fragment, dec.formatHelpers, safe.calls, issues);

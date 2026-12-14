@@ -41,6 +41,27 @@ function checkFallbackNullProp(
 	}
 }
 
+export function checkDeclaredFixtureProps(
+	declaredProps: ReadonlySet<string>,
+	path: string,
+	plan: UiWiringPlan,
+	issues: string[]
+): void {
+	const reported = new Set<string>();
+	for (const st of plan.states ?? []) {
+		if ('notApplicable' in st || !st.fixtureProps) continue;
+		const stateProps = st.fixtureProps[path];
+		if (!stateProps || typeof stateProps !== 'object') continue;
+		for (const propName of Object.keys(stateProps)) {
+			if (declaredProps.has(propName) || reported.has(propName)) continue;
+			reported.add(propName);
+			issues.push(
+				`Undeclared visual fixture prop "${propName}" (state="${st.name}"); declare "${propName}" in $props() or remove it from the plan's fixtureProps`
+			);
+		}
+	}
+}
+
 export function checkStateFixturePropTypes(source: string, path: string, plan: UiWiringPlan, issues: string[]) {
 	if (!path.includes('/pages/')) return;
 	const usesImportedPropsType = /import\s+type\s+\{[^}]*Props\b[^}]*\}\s+from\s+['"]\.\/[\w.-]+\.types(?:\.ts)?['"]/.test(source);
