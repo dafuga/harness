@@ -30,7 +30,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			source: 'agent.currentTask',
 			emptyText: 'No current task'
 		});
-		expect(map.slots.find((s) => s.kind === 'meta')?.source).toBe('agent.state, agent.machine');
+		expect(map.slots.find((s) => s.kind === 'meta')?.source).toBe('agent.state · agent.machine');
 		expect(map.slots.find((s) => s.kind === 'button')?.source).toBe('fixed:Open chat');
 		expect(slotMapIssues(maps, design)).toEqual([]);
 	});
@@ -95,6 +95,8 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 			approvedPlan: { uiWiring: { slotMaps } }
 		});
 		expect(prompt).toContain('NOT the exact sample titles');
+		expect(prompt).toContain('min-width: 0');
+		expect(prompt).toContain('flex-wrap: wrap');
 		expect(prompt).toContain(slotMapPromptSection(slotMaps));
 		expect(eyeReviewGuidance('code-part', {})).toBe('');
 	});

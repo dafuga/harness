@@ -108,7 +108,7 @@ function mapAgentSlot(raw: RawSlot): ComponentSlot {
 	if (/\bny-project\b/.test(raw.cls))
 		return { selector: raw.selector, kind: 'label', source: 'agent.name' };
 	if (/\bny-kind\b/.test(raw.cls))
-		return { selector: raw.selector, kind: 'meta', source: 'agent.state, agent.machine', formatter: 'capitalize' };
+		return { selector: raw.selector, kind: 'meta', source: 'agent.state · agent.machine', formatter: 'capitalize' };
 	if (raw.tag === 'button' || /\bny-review\b/.test(raw.cls))
 		return { selector: 'button[data-action="openChat"]', kind: 'button', source: 'fixed:Open chat' };
 	return { selector: raw.selector, kind: 'body', droppedReason: `Unbound decorative slot "${raw.text}"` };
@@ -210,7 +210,7 @@ export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: rea
 				issues.push(`Slot ${slot.selector} (${slot.kind}) on ${map.component} must map to a field/fixed text or provide droppedReason`);
 			}
 			if (slot.source && !slot.source.startsWith('fixed:')) {
-				for (const field of slot.source.split(',').map((f) => f.trim()).filter(Boolean)) {
+				for (const field of slot.source.split(/[,·]/).map((f) => f.trim()).filter(Boolean)) {
 					if (usedFields.has(field)) {
 						issues.push(`Slot map for ${map.component} maps field "${field}" more than once; each field may appear at most once per card`);
 					}
@@ -228,7 +228,7 @@ export function slotMapIssues(slotMaps: readonly ComponentSlotMap[], design: rea
 export function slotMapPromptSection(slotMaps: readonly ComponentSlotMap[] | undefined): string {
 	if (!slotMaps?.length) return '';
 	const lines = [
-		'Component slot map (exact field-to-slot truth shared by builder and eye-review judge; each field at most once per card):'
+		'Component slot map (exact field-to-slot truth shared by builder and eye-review judge; each field at most once per card; flexible text children MUST set min-width: 0 and overflow-wrap: anywhere, meta lines MUST set flex-wrap: wrap, combine meta pairs with " · " separator, and nothing may overflow past a card\'s inner edge at 390px phone width):'
 	];
 	for (const map of slotMaps) {
 		const variant = map.tileVariantField ? ` | tile variant by: ${map.tileVariantField}` : '';
