@@ -99,14 +99,20 @@ test('ProjectDetail 013932 null prop: prompt contract emits | null, code-part an
 	expect(issues1[0]).toContain('expected="{ name: string }"');
 	expect(issues1[0]).toContain('received="null"');
 
-	// Bad case 2: ProjectDetail 013932 imported non-nullable .types interface
-	const importedBad = `<script lang="ts">import type { HubProjectDetailPageProps } from './HubProjectDetailPage.types'; let { project = null }: HubProjectDetailPageProps = $props();</script><main data-part="HubProjectDetailPage"></main>`;
+	// Bad case 2: imported non-nullable .types interface without = null default is rejected
+	const importedBad = `<script lang="ts">import type { HubProjectDetailPageProps } from './HubProjectDetailPage.types'; let { project }: HubProjectDetailPageProps = $props();</script><main data-part="HubProjectDetailPage"></main>`;
 	const issues2: string[] = [];
 	checkStateFixturePropTypes(importedBad, pagePath, projectDetailPlan as never, issues2);
 	expect(issues2).toHaveLength(1);
 	expect(issues2[0]).toContain('state="empty"');
 	expect(issues2[0]).toContain('prop="project"');
 	expect(issues2[0]).toContain('received="null"');
+
+	// Good case 2 (8894f6a09c7): imported nullable .types interface with = null default passes
+	const importedNullableGood = `<script lang="ts">import type { HubProjectDetailPageProps } from './HubProjectDetailPage.types'; let { project = null }: HubProjectDetailPageProps = $props();</script><main data-part="HubProjectDetailPage"></main>`;
+	const issues2Good: string[] = [];
+	checkStateFixturePropTypes(importedNullableGood, pagePath, projectDetailPlan as never, issues2Good);
+	expect(issues2Good).toEqual([]);
 
 	// Good case: inline nullable type passes
 	const inlineGood = `<script lang="ts">let { project = null }: { project?: { name: string } | null } = $props();</script><main data-part="HubProjectDetailPage">{project?.name}</main>`;
@@ -308,36 +314,74 @@ test('ProjectComponents 015740 broken image bad case: fails when populated <img>
 			componentKind: 'page',
 			state: 'populated'
 		});
-		expect(issues.some((i) => i.includes('Broken image rendered') && i.includes('naturalWidth=0'))).toBe(true);
+		expect(issues.some((i) => i.includes('Broken or unloaded image') && i.includes('naturalWidth=0'))).toBe(true);
 	} finally {
 		await context.close();
 	}
 });
 
-test('collectPartPreviews emits content-hashed thumb+full WebP assets and manifest from passed runs while skipping factories', async () => {
+test('collectPartPreviews emits content-hashed thumb+full WebP assets for pages, components, and operation factories while skipping legacy page factories', async () => {
 	await withTempDir('part-previews-test-', async (root) => {
 		const buildsDir = join(root, 'builds');
 		const passRun = join(buildsDir, '010000', 'Tasks');
 		mkdirSync(join(passRun, 'proof-artifacts', 'HubTasksPage', 'populated'), { recursive: true });
+		mkdirSync(join(passRun, 'proof-artifacts', 'PageHeading', 'populated'), { recursive: true });
 		mkdirSync(join(passRun, 'proof-artifacts', 'TasksFactory', 'populated'), { recursive: true });
-		writeFileSync(join(passRun, 'run-receipt.json'), JSON.stringify({ status: 'passed' }));
+		const bundleJson = JSON.stringify({
+			files: [{ path: 'packages/reports/src/built/pages/HubTasksPage.svelte', content: '<main>Tasks</main>' }]
+		});
+		const codeSha256 = createHash('sha256').update(bundleJson).digest('hex');
+		writeFileSync(
+			join(passRun, 'run-receipt.json'),
+			JSON.stringify({
+				status: 'passed',
+				actions: [{ action: 'module-tests:invoke', request: { part: bundleJson } }]
+			})
+		);
+		mkdirSync(join(passRun, 'sub-factories', 'TestFactory', 'live'), { recursive: true });
+		writeFileSync(
+			join(passRun, 'sub-factories', 'TestFactory', 'live', 'run-receipt.json'),
+			JSON.stringify({
+				status: 'passed',
+				steps: [{ id: 'verify-ui-part', status: 'passed', output: { codeSha256 } }]
+			})
+		);
 		const png = await sharp({
 			create: { width: 640, height: 400, channels: 3, background: { r: 242, g: 239, b: 227 } }
 		})
 			.png()
 			.toBuffer();
 		writeFileSync(join(passRun, 'proof-artifacts', 'HubTasksPage', 'populated', 'desktop.png'), png);
+		writeFileSync(join(passRun, 'proof-artifacts', 'PageHeading', 'populated', 'desktop.png'), png);
 		writeFileSync(join(passRun, 'proof-artifacts', 'TasksFactory', 'populated', 'desktop.png'), png);
 
+		// Real operation factory gets a plan-sheet preview; legacy *PageFactory is skipped
+		mkdirSync(join(root, 'designs', 'factories', 'ReadTasks'), { recursive: true });
+		writeFileSync(join(root, 'designs', 'factories', 'ReadTasks', 'factory.json'), JSON.stringify({ name: 'ReadTasks' }));
+		writeFileSync(join(root, 'designs', 'factories', 'ReadTasks', 'sheet.png'), png);
+		mkdirSync(join(root, 'designs', 'factories', 'HubTasksPageFactory'), { recursive: true });
+		writeFileSync(join(root, 'designs', 'factories', 'HubTasksPageFactory', 'sheet.png'), png);
+
+		writeFileSync(join(root, 'accepted.txt'), 'Tasks 010000\n');
 		const outAssetsDir = join(root, 'static', 'part-previews');
 		const outManifestPath = join(root, 'generated', 'partPreviewManifest.json');
-		const manifest = await collectPartPreviews({ buildsDir, outAssetsDir, outManifestPath });
+		const manifest = await collectPartPreviews({
+			root,
+			buildsDir,
+			outAssetsDir,
+			outManifestPath,
+			acceptedLists: ['accepted.txt']
+		});
 
-		expect(Object.keys(manifest)).toEqual(['HubTasksPage']);
-		expect(manifest.HubTasksPage.thumbUrl).toMatch(/^\/part-previews\/[a-f0-9]{12}-thumb\.webp$/);
-		expect(manifest.HubTasksPage.fullUrl).toMatch(/^\/part-previews\/[a-f0-9]{12}-full\.webp$/);
-		expect(existsSync(join(outAssetsDir, manifest.HubTasksPage.thumbUrl.split('/').at(-1)!))).toBe(true);
-		expect(existsSync(join(outAssetsDir, manifest.HubTasksPage.fullUrl.split('/').at(-1)!))).toBe(true);
+		expect(Object.keys(manifest).sort()).toEqual(['HubTasksPage', 'PageHeading', 'ReadTasks']);
+		for (const key of ['HubTasksPage', 'PageHeading', 'ReadTasks']) {
+			expect(manifest[key].thumbUrl).toMatch(/^\/part-previews\/[a-f0-9]{12}-thumb\.webp$/);
+			expect(manifest[key].fullUrl).toMatch(/^\/part-previews\/[a-f0-9]{12}-full\.webp$/);
+			expect(existsSync(join(outAssetsDir, manifest[key].thumbUrl.split('/').at(-1)!))).toBe(true);
+			expect(existsSync(join(outAssetsDir, manifest[key].fullUrl.split('/').at(-1)!))).toBe(true);
+		}
+		expect(manifest.TasksFactory).toBeUndefined();
+		expect(manifest.HubTasksPageFactory).toBeUndefined();
 		expect(existsSync(outManifestPath)).toBe(true);
 	});
 });
