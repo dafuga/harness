@@ -1,0 +1,471 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-project-overview-tracker-field-values",
+	"uid": "u_b4dchyutp5",
+	"kind": "module",
+	"title": "trackerFieldValues",
+	"responsibility": "Checks single values of a Tracker answer, naming the field when one is malformed.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/project-overview/trackerFieldValues.ts"],
+		"symbols": [
+			"asList",
+			"asRecord",
+			"requiredText",
+			"optionalText",
+			"optionalBoolean",
+			"requiredTime",
+			"optionalTime",
+			"oneOf"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "asList.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "asList.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "asRecord.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "asRecord.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "requiredText.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "requiredText.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "optionalText.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "optionalText.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "optionalBoolean.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "optionalBoolean.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "requiredTime.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "requiredTime.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "optionalTime.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "optionalTime.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			},
+			{
+				"name": "oneOf.value",
+				"type": "Value",
+				"required": true,
+				"description": "The raw value."
+			},
+			{
+				"name": "oneOf.allowed",
+				"type": "ReadonlySet<string>",
+				"required": true,
+				"description": "The words that are accepted."
+			},
+			{
+				"name": "oneOf.name",
+				"type": "string",
+				"required": true,
+				"description": "What to call it in an error."
+			}
+		],
+		"outputs": [
+			{
+				"name": "asList",
+				"type": "unknown[]",
+				"description": "The list. Throws when it is malformed."
+			},
+			{
+				"name": "asRecord",
+				"type": "Record<string, unknown>",
+				"description": "The object. Throws when it is malformed."
+			},
+			{
+				"name": "requiredText",
+				"type": "string",
+				"description": "The text. Throws when it is malformed."
+			},
+			{
+				"name": "optionalText",
+				"type": "string | null | undefined",
+				"description": "The text, null or undefined. Throws when it is malformed."
+			},
+			{
+				"name": "optionalBoolean",
+				"type": "boolean | undefined",
+				"description": "The value or undefined. Throws when it is malformed."
+			},
+			{
+				"name": "requiredTime",
+				"type": "string",
+				"description": "The time as it was sent. Throws when it is malformed."
+			},
+			{
+				"name": "optionalTime",
+				"type": "string | null | undefined",
+				"description": "The time as it was sent, null or undefined. Throws when it is malformed."
+			},
+			{
+				"name": "oneOf",
+				"type": "string",
+				"description": "The allowed word. Throws when it is malformed."
+			}
+		],
+		"errors": [
+			{
+				"name": "TrackerReadError",
+				"type": "thrown",
+				"description": "The value is malformed or not one of the allowed words; the message names the field."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "asList",
+				"inputs": [
+					{
+						"name": "asList.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "asList.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "asList",
+						"type": "Value[]",
+						"description": "The list. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The value is malformed or not one of the allowed words; the message names the field."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "asRecord",
+				"inputs": [
+					{
+						"name": "asRecord.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "asRecord.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "asRecord",
+						"type": "Record<string, Value>",
+						"description": "The object. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The value is malformed or not one of the allowed words; the message names the field."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "requiredText",
+				"inputs": [
+					{
+						"name": "requiredText.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "requiredText.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requiredText",
+						"type": "string",
+						"description": "The text. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "optionalText",
+				"inputs": [
+					{
+						"name": "optionalText.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "optionalText.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "optionalText",
+						"type": "string | null | undefined",
+						"description": "The text, null or undefined. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The value is malformed or not one of the allowed words; the message names the field."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "optionalBoolean",
+				"inputs": [
+					{
+						"name": "optionalBoolean.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "optionalBoolean.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "optionalBoolean",
+						"type": "boolean | undefined",
+						"description": "The value or undefined. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "found"
+			},
+			{
+				"name": "requiredTime",
+				"inputs": [
+					{
+						"name": "requiredTime.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "requiredTime.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "requiredTime",
+						"type": "string",
+						"description": "The time as it was sent. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The value is malformed or not one of the allowed words; the message names the field."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "optionalTime",
+				"inputs": [
+					{
+						"name": "optionalTime.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "optionalTime.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "optionalTime",
+						"type": "string | null | undefined",
+						"description": "The time as it was sent, null or undefined. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The value is malformed or not one of the allowed words; the message names the field."
+					}
+				],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "oneOf",
+				"inputs": [
+					{
+						"name": "oneOf.value",
+						"type": "Value",
+						"required": true,
+						"description": "The raw value."
+					},
+					{
+						"name": "oneOf.allowed",
+						"type": "ReadonlySet<string>",
+						"required": true,
+						"description": "The words that are accepted."
+					},
+					{
+						"name": "oneOf.name",
+						"type": "string",
+						"required": true,
+						"description": "What to call it in an error."
+					}
+				],
+				"outputs": [
+					{
+						"name": "oneOf",
+						"type": "string",
+						"description": "The allowed word. Throws when it is malformed."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerReadError",
+						"type": "thrown",
+						"description": "The value is malformed or not one of the allowed words; the message names the field."
+					}
+				],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-error",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/project-overview/trackerFieldValues.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/project-overview/trackerFieldValues.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -4125,6 +4125,54 @@
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readOpenAsks",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/readShownFlagged",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/readShownFlagged.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/linkedReadPayload.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/services/networking-security/LinkedReadsService.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/services/networking-security/LinkedReadsService.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/services/networking-security/LinkedReadsService.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/services/networking-security/LinkedReadsService.types.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/hub/src/services/networking-security/mergeLinkedOpenAsks.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
+			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/geminiQuotaSource.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
@@ -4932,6 +4980,12 @@
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/homeChat.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChat.types.ts",
+			"reason": "Resolves cross-workspace import through the package build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/projectOverviewTracker.types.ts",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{

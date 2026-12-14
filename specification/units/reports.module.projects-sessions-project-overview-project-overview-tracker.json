@@ -14,6 +14,8 @@
 		],
 		"symbols": [
 			"readTrackerSources",
+			"readFlaggedItems",
+			"readTrackerItem",
 			"TrackerItemStatus",
 			"TrackerNote",
 			"TrackerItemRecord",
@@ -39,6 +41,24 @@
 				"type": "boolean",
 				"required": false,
 				"default": false
+			},
+			{
+				"name": "readFlaggedItems.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerItem.fetcher",
+				"type": "typeof fetch",
+				"required": true,
+				"description": "Reads the local Tracker."
+			},
+			{
+				"name": "readTrackerItem.id",
+				"type": "string",
+				"required": true,
+				"description": "The exact item id; the start of one finds nothing."
 			}
 		],
 		"outputs": [
@@ -88,6 +108,52 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "readFlaggedItems",
+				"inputs": [
+					{
+						"name": "readFlaggedItems.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readFlaggedItems",
+						"type": "Promise<Tracker.TrackerItemRecord[]>",
+						"description": "The validated flagged items. Rejects when the Tracker cannot be read or answers with malformed data."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "readTrackerItem",
+				"inputs": [
+					{
+						"name": "readTrackerItem.fetcher",
+						"type": "typeof fetch",
+						"required": true,
+						"description": "Reads the local Tracker."
+					},
+					{
+						"name": "readTrackerItem.id",
+						"type": "string",
+						"required": true,
+						"description": "The exact item id; the start of one finds nothing."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readTrackerItem",
+						"type": "Promise<Tracker.TrackerItemRecord | null>",
+						"description": "The validated item, or null when the text is no exact id. Rejects when the Tracker cannot be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []
@@ -95,11 +161,6 @@
 	"dependencies": [
 		{
 			"unit": "function.projects-sessions-tracker-attachment-types",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "function.projects-sessions-tracker-attachments",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -114,11 +175,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
 			"via": "import",
 			"origin": "derived"
@@ -129,12 +185,22 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.module.projects-sessions-project-overview-parse-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-run-detail",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-field-values",
 			"via": "import",
 			"origin": "derived"
 		},

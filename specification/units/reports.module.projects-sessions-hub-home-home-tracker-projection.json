@@ -9,11 +9,16 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeTrackerProjection.ts"],
-		"symbols": ["noProviders", "buildHomeSnapshot"]
+		"symbols": ["noProviders", "visibleTrackerItems", "buildHomeSnapshot"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
+			{
+				"name": "visibleTrackerItems.sources",
+				"type": "Pick<TrackerSources, 'items'> | null",
+				"required": true
+			},
 			{
 				"name": "buildHomeSnapshot.sources",
 				"type": "TrackerSources | null",
@@ -36,6 +41,10 @@
 				"type": "HomeProviderReadings"
 			},
 			{
+				"name": "visibleTrackerItems",
+				"type": "unknown"
+			},
+			{
 				"name": "buildHomeSnapshot",
 				"type": "OwnerHomeSnapshot"
 			}
@@ -43,6 +52,24 @@
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "visibleTrackerItems",
+				"inputs": [
+					{
+						"name": "visibleTrackerItems.sources",
+						"type": "Pick<TrackerSources, 'items'> | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "visibleTrackerItems",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "buildHomeSnapshot",
 				"inputs": [

@@ -65,6 +65,8 @@
 			"remoteLimits",
 			"attachMethod",
 			"readMethods",
+			"homeReadMethods",
+			"homeReadVersion",
 			"homeMethods",
 			"commentMethods",
 			"agentMethods",

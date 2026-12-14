@@ -4708,13 +4708,13 @@
 			"unit": "desktop.service.device-session",
 			"from": "packages/desktop/src/services/device-session-service/DeviceSessionService.ts",
 			"to": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
-			"definition": "56267df373c87d9bf477e17aba892e2e05fef88c1114cf9be7e903e818c88c33",
+			"definition": "79ad1e839e8e3ba822139c081a7bd3ee178a522bdfb1e2537ce40969c24b6539",
 			"relocationDefinition": "b7d6fcb27f7bddb260c21675238683b8dd638ab0e3360df590dd1a39a8c7a51f",
 			"review": {
-				"commit": "abbae47c79f63ae6382bc352bdb1b2144b157232",
+				"commit": "bffc3e129e9f216d7f47639578bbf4dbbd6beaad",
 				"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
-				"definition": "56267df373c87d9bf477e17aba892e2e05fef88c1114cf9be7e903e818c88c33",
-				"reason": "Adds the homeDocument device method: the signed-in Hub Home reads an open ask document through the linked Mac over the encrypted device channel; Tracker calls now come from one table."
+				"definition": "79ad1e839e8e3ba822139c081a7bd3ee178a522bdfb1e2537ce40969c24b6539",
+				"reason": "Adds single Home read methods: a signed-in account device asks this Mac for one operation, starting with open questions, over the encrypted device channel instead of the whole Home view."
 			},
 			"previousReviews": [
 				{
@@ -4740,6 +4740,12 @@
 					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
 					"definition": "4558e1455cff66946adad049fb222a550f0c6630e6d370ab91c224529e4edbb2",
 					"reason": "Adds the homeChat device method: a signed-in account device answers an open Tracker ask or notes a listed item over the encrypted device channel, because the Hub queue needs the Home upload that is off."
+				},
+				{
+					"commit": "abbae47c79f63ae6382bc352bdb1b2144b157232",
+					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/DeviceSessionService.ts",
+					"definition": "56267df373c87d9bf477e17aba892e2e05fef88c1114cf9be7e903e818c88c33",
+					"reason": "Adds the homeDocument device method: the signed-in Hub Home reads an open ask document through the linked Mac over the encrypted device channel; Tracker calls now come from one table."
 				}
 			]
 		},
@@ -5671,13 +5677,13 @@
 			"unit": "desktop.service.device-operations",
 			"from": "packages/desktop/src/services/device-operations-service/DeviceOperationsService.ts",
 			"to": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
-			"definition": "b6b0d8e2fcac1d8819de500fd536bcf295942be44c353ffddfaed4eff6af663e",
+			"definition": "bff1a614475dda11600df248de64212663eb8dd76f3134d64cbf925c16b1e867",
 			"relocationDefinition": "6af0c5d46f2451c29e1730ba56ac45579308fe38681e82c0a939181c136a54db",
 			"review": {
-				"commit": "abbae47c79f63ae6382bc352bdb1b2144b157232",
+				"commit": "bffc3e129e9f216d7f47639578bbf4dbbd6beaad",
 				"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
-				"definition": "b6b0d8e2fcac1d8819de500fd536bcf295942be44c353ffddfaed4eff6af663e",
-				"reason": "Adds the homeDocument device method: the signed-in Hub Home reads an open ask document through the linked Mac over the encrypted device channel; Tracker calls now come from one table."
+				"definition": "bff1a614475dda11600df248de64212663eb8dd76f3134d64cbf925c16b1e867",
+				"reason": "Adds single Home read methods: a signed-in account device asks this Mac for one operation, starting with open questions, over the encrypted device channel instead of the whole Home view."
 			},
 			"previousReviews": [
 				{
@@ -5703,6 +5709,12 @@
 					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
 					"definition": "7c6005e51c451ca772f1b253d9b31556843d5fe412b6ae8d9bd0a4ab90af6d30",
 					"reason": "Adds the homeChat device method: a signed-in account device answers an open Tracker ask or notes a listed item over the encrypted device channel, because the Hub queue needs the Home upload that is off."
+				},
+				{
+					"commit": "abbae47c79f63ae6382bc352bdb1b2144b157232",
+					"path": "packages/desktop/src/services/networking-security/remote-host-service/device-session-service/device-operations-service/DeviceOperationsService.ts",
+					"definition": "b6b0d8e2fcac1d8819de500fd536bcf295942be44c353ffddfaed4eff6af663e",
+					"reason": "Adds the homeDocument device method: the signed-in Hub Home reads an open ask document through the linked Mac over the encrypted device channel; Tracker calls now come from one table."
 				}
 			]
 		},

@@ -1,6 +1,7 @@
 // @harness-uid u_jfnzmu243b
 import type { ClientProjectsOptions } from './ClientProjectsService';
 import type { RemoteGrant } from '../../../../../../remote/src/index';
+import type { HomeReads } from './device-operations-service/DeviceOperationsService.types';
 
 export interface DeviceSessionOptions extends Omit<ClientProjectsOptions, 'emit'> {
 	host: { id: string; name: string };
@@ -12,6 +13,8 @@ export interface DeviceSessionOptions extends Omit<ClientProjectsOptions, 'emit'
 	homeChat?: (input: Record<string, unknown>) => Promise<unknown>;
 	/** One document belonging to an open ask on this computer. */
 	homeDocument?: (input: Record<string, unknown>) => Promise<unknown>;
+	/** Single Home operations, offered to the same devices. */
+	homeReads?: HomeReads;
 	trackerPull?: (input: Record<string, unknown>) => Promise<unknown>;
 	trackerPush?: (input: Record<string, unknown>, signal: AbortSignal) => Promise<unknown>;
 	epoch?: string;

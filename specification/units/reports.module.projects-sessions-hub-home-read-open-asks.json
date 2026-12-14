@@ -1,0 +1,90 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-read-open-asks",
+	"uid": "u_rsegqjirdj",
+	"kind": "module",
+	"title": "readOpenAsks",
+	"responsibility": "The open-questions operation: turns the displayable Tracker items into the questions waiting for an answer.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts"],
+		"symbols": ["readOpenAsks"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "readOpenAsks.data",
+				"type": "{ items: () => Promise<TrackerItemRecord[] | null>; now: () => number; }",
+				"required": true,
+				"description": "The displayable Tracker items, null when unreadable, and the current time in milliseconds."
+			}
+		],
+		"outputs": [
+			{
+				"name": "readOpenAsks",
+				"type": "Promise<HomeReadResult<HomeOpenAsksRead>>",
+				"description": "Ready with the questions, their total and the reading time, or unavailable when the Tracker could not be read."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "readOpenAsks",
+				"inputs": [
+					{
+						"name": "readOpenAsks.data",
+						"type": "{ items: () => Promise<TrackerItemRecord[] | null>; now: () => number; }",
+						"required": true,
+						"description": "The displayable Tracker items, null when unreadable, and the current time in milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readOpenAsks",
+						"type": "Promise<HomeReadResult<HomeOpenAsksRead>>",
+						"description": "Ready with the questions, their total and the reading time, or unavailable when the Tracker could not be read."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-ask-options",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/readOpenAsks.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
