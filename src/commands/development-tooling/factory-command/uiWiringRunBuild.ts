@@ -308,7 +308,7 @@ export function buildStep(
 						}).slice(0, 24000)
 					].join('\n')
 				: '';
-		const { output, issues, repairAttempts, ruleConflict } = await repairUiCode(
+		const { output, issues, repairAttempts, ruleConflict } = await repairUiCode<Record<string, unknown>>(
 			[
 				buildInstructions(promptPlan, draft, root, reusedPaths),
 				...CODE_PART_RULES,
@@ -337,7 +337,10 @@ export function buildStep(
 					for (const p of merged.returnedPaths) latestKnownFiles.set(p, merged.files.get(p) ?? '');
 					out['ui-part-code'] = merged.mergedJson;
 				}
-				const issuesList = await validateCandidate(out['ui-part-code'], merged?.lockedViolations ?? []);
+				const issuesList = await validateCandidate(
+					typeof out['ui-part-code'] === 'string' ? out['ui-part-code'] : '',
+					merged?.lockedViolations ?? []
+				);
 				if (merged && (!repairState.bestIssues || issuesList.length < repairState.bestIssues.length)) {
 					repairState.bestFiles = new Map(merged.files);
 					repairState.bestIssues = [...issuesList];

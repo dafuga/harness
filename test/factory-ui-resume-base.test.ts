@@ -50,10 +50,10 @@ describe('build --resume --from code-part --base and auto best rejected', () => 
 			modelCalls++;
 			throw new Error('Model must not be called when --base has 0 findings');
 		});
-		const out = await step(
+		const out = (await step(
 			{ ...pin, buildName: 'HubScheduledPage' },
 			{ paidModel: async () => ({}), actions: {}, outsideAdapter: async () => ({}) } as any
-		);
+		)) as Record<string, unknown>;
 		expect(modelCalls).toBe(0);
 		expect(typeof out['ui-part-code']).toBe('string');
 		expect(ctx.tally.codePartBase).toBeDefined();
@@ -81,10 +81,10 @@ describe('build --resume --from code-part --base and auto best rejected', () => 
 			modelCalls++;
 			throw new Error('Model must not be called when auto-selected rejected attempt has 0 findings');
 		});
-		const out = await step(
+		const out = (await step(
 			{ ...pin, buildName: 'HubScheduledPage' },
 			{ paidModel: async () => ({}), actions: {}, outsideAdapter: async () => ({}) } as any
-		);
+		)) as Record<string, unknown>;
 		expect(modelCalls).toBe(0);
 		expect(typeof out['ui-part-code']).toBe('string');
 		expect(ctx.tally.codePartBase?.origin).toBe('auto-best-rejected');
@@ -105,7 +105,7 @@ describe('build --resume --from code-part --base and auto best rejected', () => 
 			await (deps as any).model({ systemPrompt: '' });
 			return { 'ui-part-code': JSON.stringify({ files: r5Files }) };
 		});
-		const out = await step(
+		const out = (await step(
 			{ ...pin, buildName: 'HubScheduledPage' },
 			{
 				model: async (req: { systemPrompt: string }) => {
@@ -115,7 +115,7 @@ describe('build --resume --from code-part --base and auto best rejected', () => 
 				actions: {},
 				outsideAdapter: async () => ({})
 			} as any
-		);
+		)) as Record<string, unknown>;
 		expect(promptsSeen).toHaveLength(1);
 		expect(promptsSeen[0]).toContain('Repair 1.');
 		expect(promptsSeen[0]).toContain('$props() static defaults ONLY');
