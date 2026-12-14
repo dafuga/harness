@@ -5,6 +5,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
 import { filterScrollAndBlockClipCandidates } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeScrollClip';
 import { buildVisualRepairPrompt } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
+import { computePreservedNonFailingFiles } from '../src/commands/development-tooling/factory-command/uiWiringRunBuild';
 
 function baseSnap(overrides: Partial<RenderedDomSnapshot> = {}): RenderedDomSnapshot {
 	return {
@@ -135,5 +136,24 @@ describe('eye checks: hidden scroll-area content without hint, vertically clippe
 		expect(prompt).toContain('Coordinator review findings (MANDATORY');
 		expect(prompt).toContain('Week grid cuts off at 09:00');
 		expect(prompt).toContain('Glued words on <div.cal-head-row>');
+	});
+
+	it('unlocks non-failing files when coordinatorFindings may span page + child (Scheduled 103505) while locking pure browser-only failures', () => {
+		const prevFiles = [
+			{ path: 'packages/reports/src/built/pages/HubScheduledPage.svelte', content: '<main />' },
+			{ path: 'packages/reports/src/built/components/ScheduledCalendar.svelte', content: '<div />' },
+			{ path: 'packages/reports/src/built/components/ScheduledCard.svelte', content: '<article />' }
+		];
+		const locked = computePreservedNonFailingFiles(prevFiles, { failingParts: ['ScheduledCalendar'] });
+		expect([...locked.keys()]).toEqual([
+			'packages/reports/src/built/pages/HubScheduledPage.svelte',
+			'packages/reports/src/built/components/ScheduledCard.svelte'
+		]);
+
+		const unlockedForCoordinator = computePreservedNonFailingFiles(prevFiles, {
+			failingParts: ['ScheduledCalendar'],
+			coordinatorFindings: '3. Lisbon time pill orphaned below h1\n4. toolbar groups run together'
+		});
+		expect(unlockedForCoordinator.size).toBe(0);
 	});
 });

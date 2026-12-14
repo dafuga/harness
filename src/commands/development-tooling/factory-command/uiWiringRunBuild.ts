@@ -100,6 +100,27 @@ export function getPersistentRepairState(bag: Record<string, unknown>, target: s
 	return created;
 }
 
+/** Files locked byte-for-byte during pure automated visual repair; unlocked when coordinatorFindings may span multiple files. */
+export function computePreservedNonFailingFiles(
+	prevFiles: ReadonlyArray<{ path: string; content: string }>,
+	visualRepair: { failingPart?: string; failingParts?: string[]; coordinatorFindings?: string }
+): Map<string, string> {
+	const preserved = new Map<string, string>();
+	if (visualRepair.coordinatorFindings?.trim()) return preserved;
+	const failingParts = new Set(
+		visualRepair.failingParts?.length
+			? visualRepair.failingParts
+			: visualRepair.failingPart
+				? [visualRepair.failingPart]
+				: []
+	);
+	if (failingParts.size === 0) return preserved;
+	for (const f of prevFiles) {
+		if (!failingParts.has(basename(f.path, '.svelte'))) preserved.set(f.path, f.content);
+	}
+	return preserved;
+}
+
 export function saveRejectedAttempt(
 	outDir: string | undefined,
 	state: { nextRejectedSeq: number },
@@ -278,26 +299,15 @@ export function buildStep(
 		for (const [path, seed] of seededAccepted) {
 			if (!latestKnownFiles.has(path) || seed.locked) latestKnownFiles.set(path, seed.content);
 		}
-		const preserveNonFailingFiles = new Map<string, string>();
+		let preserveNonFailingFiles = new Map<string, string>();
 		if (visualRepair?.previousCode) {
-			const failingParts = new Set(
-				visualRepair.failingParts?.length
-					? visualRepair.failingParts
-					: visualRepair.failingPart
-						? [visualRepair.failingPart]
-						: []
-			);
 			const prevFiles = parseUiBundleFiles(visualRepair.previousCode) ?? [];
 			// Always start visual repair from the exact passing base bundle (not a broken earlier repair).
 			repairState.latestKnownFiles.clear();
 			repairState.bestFiles = undefined;
 			repairState.bestIssues = undefined;
-			for (const f of prevFiles) {
-				latestKnownFiles.set(f.path, f.content);
-				if (failingParts.size > 0 && !failingParts.has(basename(f.path, '.svelte'))) {
-					preserveNonFailingFiles.set(f.path, f.content);
-				}
-			}
+			for (const f of prevFiles) latestKnownFiles.set(f.path, f.content);
+			preserveNonFailingFiles = computePreservedNonFailingFiles(prevFiles, visualRepair);
 		}
 		const validateCandidate = async (rawCode: string, lockedViolations: string[] = []): Promise<string[]> => {
 			const apiIssues =

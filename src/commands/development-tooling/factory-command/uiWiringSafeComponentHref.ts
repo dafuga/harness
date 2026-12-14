@@ -12,8 +12,9 @@ const NON_CONTENT_ATTR_PROPS =
 export function formatSafeComponentHrefRule(prop: string): string {
 	return (
 		`for a component with planned prop "${prop}", either guard the link with: ` +
-		`{#if typeof ${prop} === 'string' && (${prop}.startsWith('https://') || (${prop}.startsWith('/') && !${prop}.startsWith('//') && !${prop}.startsWith('/\\\\')))}<a href={${prop}} target="_blank" rel="noopener noreferrer">...</a>{/if} ` +
-		`(javascript:, data:, http:, "//" and "/\\" are refused), or pass "${prop}" unchanged (href={${prop}}), an #each loop item's .href (href={action.href}), or an indexed planned array item (href={actions[0]?.href}) to a locked child component whose source proves that safe guard`
+		`{#if typeof ${prop} === 'string' && ${prop}.startsWith('https://')}<a href={${prop}} target="_blank" rel="noopener noreferrer">...</a>{:else if typeof ${prop} === 'string' && ${prop}.startsWith('/') && !${prop}.startsWith('//') && !${prop}.startsWith('/\\\\')}<a href={${prop}}>...</a>{/if} ` +
+		`(internal "/..." links stay in the same tab without target; only "https://" uses target="_blank" rel="noopener noreferrer"; javascript:, data:, http:, "//" and "/\\" are refused), ` +
+		`or pass "${prop}" unchanged (href={${prop}}), an #each loop item's .href (href={action.href}), or an indexed planned array item (href={actions[0]?.href}) to a locked child component whose source proves that safe guard`
 	);
 }
 

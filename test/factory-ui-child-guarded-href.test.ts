@@ -393,10 +393,25 @@ describe('childSourceSafelyGuardsHrefProp and locked-child dynamic href forwardi
 		expect(result.issues.filter((i) => /Unsafe dynamic href|unresolved props type|Prop contract failed/i.test(i))).toEqual([]);
 	});
 
-	it('names the #each and indexed forwarding forms in plainRouteInstruction for component plans', () => {
+	it('names the #each and indexed forwarding forms and same-tab internal "/" links in plainRouteInstruction', () => {
 		const instruction = plainRouteInstruction(makeRealInlineNoticePlan('component'));
 		expect(instruction).toContain('href={action.href}');
 		expect(instruction).toContain('href={actions[0]?.href}');
 		expect(instruction).toContain('locked child component');
+		expect(instruction).toContain('internal "/..." links stay in the same tab without target');
+		expect(instruction).toContain('<a href={href}>...</a>');
+		expect(instruction).toContain('<a href={href} target="_blank" rel="noopener noreferrer">...</a>');
+
+		const splitTargetButton = `<script lang="ts">
+	let { label, href }: { label: string; href?: string | null } = $props();
+</script>
+{#if typeof href === 'string' && href.startsWith('https://')}
+	<a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+{:else if typeof href === 'string' && href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\\\')}
+	<a href={href}>{label}</a>
+{:else}
+	<button type="button">{label}</button>
+{/if}`;
+		expect(childSourceSafelyGuardsHrefProp(splitTargetButton, 'href')).toBe(true);
 	});
 });
