@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "ReadVaultRequests",
-  "summary": "Read-only operation over the encrypted device connection that reads the credential broker's own request records on the Mac, returning strictly allowlisted metadata only (id, who, whatFor, when, state) plus readAt. Never reads cloud D1 tables, never exposes any field that could hold a secret value, and provides no approve/deny operation (approval happens only on the phone).",
+  "summary": "Read-only operation over the encrypted device connection that reads the credential broker's own request records on the Mac. The Mac applies the strict metadata allowlist { id, who, whatFor, when, state } BEFORE encryption and sending, with whatFor restricted to the site or service name from the broker record (no free text, no URL with parameters). The factory re-validates every record and refuses the WHOLE answer with UNEXPECTED_FIELD if any unexpected field or secret-bearing key arrives (never silent stripping). No cloud D1, no approve operation (phone-only). Build only once the Mac read exists.",
   "context": {
     "app": "Harness Hub",
     "environment": "live",
@@ -27,7 +27,7 @@
   "steps": [
     {
       "id": "read-vault-requests",
-      "summary": "Validate optional cursor and limit (integer 1..100, reject invalid or unexpected keys as INVALID_INPUT), invoke deps.vault('read', { operation: 'ReadVaultRequests', cursor, limit }) against the credential broker on the linked Mac, strip every field outside the strict metadata allowlist { id, who, whatFor, when, state }, and return { requests, nextCursor, readAt }. Never include any field that could hold a secret value, never fabricate rows, and never expose any approve or mutation action.",
+      "summary": "Validate optional cursor and limit (integer 1..100, reject invalid or unexpected keys as INVALID_INPUT), invoke deps.vault('read', { operation: 'ReadVaultRequests', cursor, limit }) against the Mac broker reader (which applies the { id, who, whatFor, when, state } allowlist BEFORE encryption and sending). Re-validate every returned record strictly: if ANY record contains an unexpected key outside { id, who, whatFor, when, state }, or whatFor contains a URL/query parameters or free text instead of a site/service name, REFUSE THE WHOLE ANSWER with UNEXPECTED_FIELD (never silently strip fields). Return { requests, nextCursor, readAt } with no approve or mutation action.",
       "kind": "code",
       "inputs": [
         "cursor",
@@ -64,7 +64,7 @@
       {
         "name": "requests",
         "type": "VaultRequestMetadata[]",
-        "description": "Strictly allowlisted broker request records with { id, who, whatFor, when, state } only; no secret, payload, token, credential, cookie, header, or body field may ever appear."
+        "description": "Broker request records strictly allowlisted on the Mac BEFORE encryption and sending to { id, who, whatFor, when, state } only, where whatFor is only the site or service name from the broker record (no free text, no URL with parameters)."
       },
       {
         "name": "nextCursor",
@@ -80,11 +80,15 @@
     "errors": [
       {
         "code": "INVALID_INPUT",
-        "when": "cursor is malformed, limit is not an integer 1..100, or unexpected keys are supplied."
+        "when": "cursor is malformed, limit is not an integer 1..100, or unexpected input keys are supplied."
       },
       {
         "code": "UNAUTHENTICATED",
         "when": "No verified owner session is present on the device connection."
+      },
+      {
+        "code": "UNEXPECTED_FIELD",
+        "when": "Any returned record contains a key outside { id, who, whatFor, when, state } or whatFor contains free text or a URL with parameters; refuse the WHOLE answer (no silent stripping)."
       },
       {
         "code": "MAC_UNREACHABLE",
@@ -105,15 +109,15 @@
       },
       {
         "id": "reading",
-        "description": "Reading allowlisted request metadata from the credential broker on the linked Mac."
+        "description": "Reading pre-allowlisted metadata from the credential broker on the linked Mac and verifying zero unexpected fields."
       },
       {
         "id": "completed",
-        "description": "Returned { requests, nextCursor, readAt } containing metadata fields { id, who, whatFor, when, state } only."
+        "description": "Verified and returned { requests, nextCursor, readAt } with only { id, who, whatFor, when, state } per record."
       },
       {
         "id": "failed",
-        "description": "Rejected invalid input, unauthenticated call, or unreachable Mac/broker without fabricating rows."
+        "description": "Refused the whole answer on unexpected field/leak, invalid input, unauthenticated call, or unreachable Mac/broker."
       }
     ],
     "transitions": [
@@ -125,7 +129,7 @@
       {
         "from": "reading",
         "to": "completed",
-        "on": "requests-loaded"
+        "on": "requests-verified"
       },
       {
         "from": "reading",
@@ -145,14 +149,14 @@
       "steps": [
         "read-vault-requests"
       ],
-      "description": "Read-only device handler invokes executeReadVaultRequests({ cursor, limit }, { vault }) on the Mac; Hub uses a generated transport over LinkedReadsService.vaultRequests(cursor, limit). Approval remains phone-only."
+      "description": "Read-only device handler on the Mac allowlists { id, who, whatFor, when, state } before encryption and sending; executeReadVaultRequests re-checks every record and refuses the whole answer on any unexpected field. Build only once the Mac read exists."
     }
   ],
   "failures": [
     {
       "action": "vault:read",
-      "failure": "Malformed cursor/limit, unauthenticated call, unreachable Mac, or broker read not connected.",
-      "handling": "Return declared error without fabricating sample rows, without exposing any secret-bearing field, and without offering any approve operation."
+      "failure": "Any record contains an unexpected key or invalid whatFor (free text or URL with parameters), or cursor/limit is invalid, or Mac/broker is unreachable.",
+      "handling": "Refuse the whole answer with UNEXPECTED_FIELD (never silently strip fields that could indicate a leak); never fabricate sample rows and never expose any approve operation."
     }
   ],
   "data": [
