@@ -84,7 +84,7 @@ const agent = z.object({
 });
 
 // A listed ask is always answerable by tap: 2 to 4 choices, exactly one recommended.
-const openAsk = z.object({
+export const openAskPayload = z.object({
 	itemId: id,
 	agentId: id,
 	agentName: short,
@@ -150,7 +150,7 @@ const snapshot = z.object({
 		)
 		.optional(),
 	agents: z.array(agent).max(100),
-	openAsks: z.array(openAsk).max(100).optional(),
+	openAsks: z.array(openAskPayload).max(100).optional(),
 	reminders: z.array(reminder).max(100).optional(),
 	plans: z.array(plan).max(100),
 	scheduled: z.array(homeRunPayload).max(200),

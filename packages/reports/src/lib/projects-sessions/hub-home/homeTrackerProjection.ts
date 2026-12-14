@@ -67,7 +67,8 @@ function planState(item: TrackerItemRecord): HomePlan['state'] {
 	return item.resolved && item.answer ? 'approved' : 'draft';
 }
 
-function visibleTrackerItems(sources: TrackerSources | null) {
+/** @pure Items that may be displayed: never a deleted, sensitive or ignored one. */
+export function visibleTrackerItems(sources: Pick<TrackerSources, 'items'> | null) {
 	return (
 		sources?.items.filter(
 			(item) => !item.deleted && !item.sensitive && item.status !== 'ignored'
