@@ -16,7 +16,7 @@ import {
 	runFactoryOnBuildHost,
 	smokeRemoteBuildHost
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost';
-import { loadReusableParts } from '../src/commands/development-tooling/factory-command/uiWiringReusableParts';
+import { deriveReusablePartsRegistry } from '../src/commands/development-tooling/factory-command/uiWiringReusableParts';
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
 	buildRemotePlanFetchScript,
@@ -753,7 +753,21 @@ describe('remote --build-host and --probe', () => {
 				JSON.stringify({
 					planCommit: EXPECTED_COMMIT,
 					planPath: 'output/build-plans/ActionButton/plan.json',
-					planSha256: 'a'.repeat(64)
+					planSha256: 'a'.repeat(64),
+					approvedPlan: {
+						kind: 'component',
+						uiWiring: {
+							target: 'ActionButton',
+							bindings: [
+								{
+									component: 'packages/reports/src/built/components/ActionButton.svelte',
+									kind: 'field',
+									prop: 'actionLabel',
+									label: 'Action label'
+								}
+							]
+						}
+					}
 				})
 			);
 			writeFileSync(join(localSource, 'output', 'ember', 'opus', 'pins', 'index.json'), '{"parts":["ActionButton"]}\n');
@@ -768,7 +782,7 @@ describe('remote --build-host and --probe', () => {
 					env: {}
 				})
 			).toThrow(/E_REQUIRED_INPUT_MISSING.*reusable-parts/);
-			expect(loadReusableParts(cleanCheckout, { env: {} })).toEqual([]);
+			expect(deriveReusablePartsRegistry(cleanCheckout, { env: {} })).toEqual([]);
 
 			// GREEN with staging: staged into in/reusable-parts with hashes in stage-manifest.json, cleanCheckout untouched
 			const staged = stageNonGitBuildInputs({
@@ -785,10 +799,10 @@ describe('remote --build-host and --probe', () => {
 				expect(existsSync(join(staged.localStage, 'reusable-parts', 'plans.bundle'))).toBe(false);
 				const exports = buildStagedInputEnvExports('.cache/harness-remote-builds/build-111111111111-222222222222', staged);
 				expect(exports.some((e) => e.startsWith('export HARNESS_REUSABLE_PARTS_DIR='))).toBe(true);
-				const found = loadReusableParts(cleanCheckout, {
+				const found = deriveReusablePartsRegistry(cleanCheckout, {
 					env: { HARNESS_REUSABLE_PARTS_DIR: join(staged.localStage, 'reusable-parts') }
 				});
-				expect(found.length).toBeGreaterThan(0);
+				expect(found.map((p) => p.name)).toContain('ActionButton');
 				expect(existsSync(join(cleanCheckout, 'output'))).toBe(false);
 			} finally {
 				rmSync(staged.localStage, { recursive: true, force: true });
