@@ -1,6 +1,7 @@
-import { homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import { askIdentityKey, homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type { HomeChatInput, HomeChatReceipt } from './needsAnswerClient.types';
 import type {
+	AnswerIdStorage,
 	NeedsAnswerApi,
 	NeedsAnswerBuildDeps,
 	NeedsAnswerRequest,
@@ -16,6 +17,68 @@ export const needsAnswerPath = '/api/hub-home/chat';
 
 const maxOptions = 4;
 const maxOtherText = 2000;
+const answerIdPrefix = 'harness:needs-answer-id:';
+const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function defaultStorage(): AnswerIdStorage | null {
+	try {
+		const candidate =
+			(globalThis as { sessionStorage?: AnswerIdStorage; localStorage?: AnswerIdStorage })
+				.sessionStorage ??
+			(globalThis as { localStorage?: AnswerIdStorage }).localStorage;
+		return candidate && typeof candidate.getItem === 'function' ? candidate : null;
+	} catch {
+		return null;
+	}
+}
+
+type AnswerKeyInput = Pick<NeedsAsk, 'agentId' | 'itemId' | 'question'> &
+	Partial<Pick<NeedsAsk, 'since' | 'options'>>;
+
+function answerIdKey(ask: AnswerKeyInput): string {
+	return `${answerIdPrefix}${askIdentityKey(ask)}`;
+}
+
+/**
+ * Returns one stable UUID per open question (keyed by question identity, not just itemId),
+ * persisted in browser storage so retries AND page reloads after an unclear timeout reuse the same id.
+ */
+export function stableAnswerId(
+	ask: AnswerKeyInput,
+	storage: AnswerIdStorage | null = defaultStorage()
+): string {
+	const key = answerIdKey(ask);
+	if (storage) {
+		try {
+			const existing = storage.getItem(key);
+			if (existing && uuidRe.test(existing)) return existing;
+		} catch {
+			// Fall back to generating a fresh UUID if storage is unavailable.
+		}
+	}
+	const generated = crypto.randomUUID();
+	if (storage) {
+		try {
+			storage.setItem(key, generated);
+		} catch {
+			// Ignore storage quota/privacy failures.
+		}
+	}
+	return generated;
+}
+
+/** Clears the stored answerId for a question once delivery is settled so sessionStorage does not grow. */
+export function clearAnswerId(
+	ask: AnswerKeyInput,
+	storage: AnswerIdStorage | null = defaultStorage()
+): void {
+	if (!storage) return;
+	try {
+		storage.removeItem(answerIdKey(ask));
+	} catch {
+		// Ignore storage failures.
+	}
+}
 
 function invalid(message: string): never {
 	throw new Error(`needs-answer: ${message}`);
@@ -63,7 +126,7 @@ export function buildOptionAnswer(
 	if (checked.confirm && choice.confirmed !== true)
 		invalid(`this ${checked.confirm} ask needs the confirm step first`);
 	return homeChatInput.parse({
-		id: deps.newId?.() ?? crypto.randomUUID(),
+		id: deps.newId?.() ?? stableAnswerId(checked, deps.storage),
 		agentId: checked.agentId,
 		itemId: checked.itemId,
 		kind: 'answer',
@@ -76,8 +139,7 @@ export function buildOptionAnswer(
 
 /**
  * The free-text Other answer from the modal: trimmed, non-empty, no option
- * number and no confirm flag, matching how the server accepts a written
- * answer to the same question.
+ * number. Pass `deps.confirmed: true` after the confirm step for confirm asks.
  */
 export function buildOtherAnswer(
 	ask: NeedsAsk,
@@ -89,12 +151,13 @@ export function buildOtherAnswer(
 	if (!answer) invalid('other answer is empty');
 	if (answer.length > maxOtherText) invalid('other answer is too long');
 	return homeChatInput.parse({
-		id: deps.newId?.() ?? crypto.randomUUID(),
+		id: deps.newId?.() ?? stableAnswerId(checked, deps.storage),
 		agentId: checked.agentId,
 		itemId: checked.itemId,
 		kind: 'answer',
 		question: checked.question,
-		text: answer
+		text: answer,
+		...(deps.confirmed === true && { confirmed: true as const })
 	});
 }
 
@@ -106,9 +169,18 @@ export function buildOtherAnswer(
  */
 export async function sendNeedsAnswer(
 	api: NeedsAnswerApi,
-	input: HomeChatInput
+	input: HomeChatInput,
+	options?: { ask?: AnswerKeyInput; storage?: AnswerIdStorage | null }
 ): Promise<HomeChatReceipt> {
-	return api.send<HomeChatReceipt>('POST', needsAnswerPath, homeChatInput.parse(input));
+	const parsed = homeChatInput.parse(input);
+	const receipt = await api.send<HomeChatReceipt>('POST', needsAnswerPath, parsed);
+	if (
+		options?.ask &&
+		(receipt?.status === 'queued' || receipt?.status === 'sent' || receipt?.status === 'refused')
+	) {
+		clearAnswerId(options.ask, options.storage);
+	}
+	return receipt;
 }
 
 /** Polls the receipt of one sent answer by its id. */

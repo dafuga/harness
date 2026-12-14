@@ -357,7 +357,11 @@ async function renderComponentClipsFromAcceptedPages(
 			try {
 				await page.goto(ORIGIN + '/', { waitUntil: 'load' });
 				await page.waitForTimeout(120);
+				const WIDE_STRIP_COMPONENTS = new Set(['AskCard', 'ReminderCard']);
 				for (const comp of components) {
+					const isWideStrip = WIDE_STRIP_COMPONENTS.has(comp);
+					await page.setViewportSize(isWideStrip ? { width: 640, height: 900 } : { width: 1440, height: 1200 });
+					await page.waitForTimeout(80);
 					const box = await page.evaluate((partName) => {
 						const rawEl = document.querySelector(`[data-part="${partName}"]`) as HTMLElement | null;
 						if (!rawEl) return null;
@@ -407,11 +411,13 @@ async function renderComponentClipsFromAcceptedPages(
 						await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
 						continue;
 					}
-					const air = 24;
+					const air = isWideStrip ? 10 : 24;
+					const vpW = isWideStrip ? 640 : 1440;
+					const vpH = isWideStrip ? 900 : 1200;
 					const x = Math.max(0, Math.floor(box.x - air));
 					const y = Math.max(0, Math.floor(box.y - air));
-					const w = Math.min(1440 - x, Math.ceil(box.width + air * 2));
-					const h = Math.min(1200 - y, Math.ceil(box.height + air * 2));
+					const w = Math.min(vpW - x, Math.ceil(box.width + air * 2));
+					const h = Math.min(vpH - y, Math.ceil(box.height + air * 2));
 					const pngBytes = await page.screenshot({ type: 'png', clip: { x, y, width: w, height: h } });
 					await page.evaluate(() => (window as unknown as { __restoreHidden?: () => void }).__restoreHidden?.());
 					results.set(comp, { pngBytes, receiptSha256, runId: build.runId, commit: build.commit });
@@ -536,7 +542,7 @@ export async function collectPartPreviews(
 			if (isPageOrShell) {
 				const rawPng = readFileSync(pngPath);
 				const cropped = part === 'HubPagesShell' ? rawPng : await cropPageToContent(rawPng, 32);
-				await writePair(part, cropped, 'contain-bg', {
+				await writePair(part, cropped, part === 'HubPagesShell' ? 'cover-nw' : 'contain-bg', {
 					scenario: 'populated',
 					state: 'populated',
 					viewport: 'desktop',

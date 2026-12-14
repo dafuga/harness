@@ -5,6 +5,7 @@ import type {
 } from '../../../../../../../../src/core/unitTypes';
 import type { CatalogEntity } from '../../../../../../../desktop/src/models/development-tooling/Desktop.types';
 import type { PlanRecord } from '../../../../../../../desktop/src/models/planning-collaboration/PlanningPort.types';
+import type { ExplorerGalleryItem } from '../../../../../../../reports/src/components/explorer-ui/explorer-gallery/explorerCaptureGallery.types';
 import type { Verification } from '../../../../../../../desktop/src/models/development-tooling/Desktop.types';
 
 export type ExplorerPartKind = 'pages' | 'components' | 'factories';
@@ -118,6 +119,7 @@ export interface ExplorerPageDetail extends ExplorerPageSummary {
 	};
 	states: ExplorerStateRef[];
 	previews: { design: ExplorerDesignImage[]; recorded: ExplorerRecordedPreview | null };
+	gallery?: ExplorerGalleryItem[];
 	plan: ExplorerPlanSheet | null;
 	factoryCallouts: { factory: string; stepUnitId: string; via: string }[];
 	declaredTests: ExplorerDeclaredTest[];
@@ -141,6 +143,7 @@ export interface ExplorerComponentDetail extends ExplorerComponentSummary {
 		via: string;
 	}[];
 	screenshots: { design: ExplorerDesignImage[]; recorded: ExplorerRecordedPreview | null };
+	gallery?: ExplorerGalleryItem[];
 	factories: { name: string; stepUnitIds: string[]; firstWriter: string | null }[];
 	declaredTests: ExplorerDeclaredTest[];
 }
