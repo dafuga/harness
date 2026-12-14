@@ -3694,9 +3694,21 @@
                 ]
               },
               "missingStates": [
-                "Empty",
-                "Loading",
-                "Error"
+                {
+                  "id": "empty",
+                  "title": "Empty",
+                  "reason": "No screenshot captured yet"
+                },
+                {
+                  "id": "loading",
+                  "title": "Loading",
+                  "reason": "No screenshot captured yet"
+                },
+                {
+                  "id": "error",
+                  "title": "Error",
+                  "reason": "No screenshot captured yet"
+                }
               ]
             },
             "projectId": "example-project"
@@ -3805,7 +3817,7 @@
           {
             "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-missing-states",
             "kind": "meta",
-            "label": "One line at end: \"No pictures yet: ...\" (no empty boxes)",
+            "label": "One line at end: \"No pictures yet: \" + missingStates.map(s=>s.title)",
             "source": "part.missingStates",
             "optional": true
           }
