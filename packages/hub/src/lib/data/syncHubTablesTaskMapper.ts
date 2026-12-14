@@ -52,7 +52,7 @@ export function mapTaskRows(snapshot: Partial<OwnerHomeSnapshot>): MappedRows<Sy
 				id: item.id,
 				title: item.title || item.id,
 				status: normalizeTaskStatus(item.status),
-				project: typeof (proj as { name?: unknown }).name === 'string' ? (proj as { name: string }).name : null,
+				project: proj.agent || null,
 				assignedAgent: null,
 				assignedAt: null,
 				latestNote: null,

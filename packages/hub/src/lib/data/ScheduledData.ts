@@ -16,6 +16,9 @@ export interface ReadScheduledQuery {
 	cursor?: string;
 	limit?: number;
 	source?: 'all' | 'tracker' | 'claude';
+	/** Epoch milliseconds compared with dueAt: from is inclusive, to is exclusive. */
+	from?: number;
+	to?: number;
 }
 
 export interface ReadScheduledResult {
@@ -52,6 +55,14 @@ function parseCursor(cursor: string): { sort: number; id: string } {
 	return { sort, id };
 }
 
+function dueWindow(query: ReadScheduledQuery): { from: number; to: number } {
+	const from = query.from ?? 0;
+	const to = query.to ?? Number.MAX_SAFE_INTEGER;
+	if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || from >= to)
+		fail('invalid-input', 'Invalid date range');
+	return { from, to };
+}
+
 function toSummary(row: Row): ScheduledRunSummary {
 	return {
 		id: row.id,
@@ -78,20 +89,20 @@ export async function listScheduled(
 	const filter = query.source ?? 'all';
 	if (!['all', 'tracker', 'claude'].includes(filter)) fail('invalid-input', 'Invalid source');
 	const source = filter === 'all' ? '%' : filter;
+	const { from, to } = dueWindow(query);
 	const take = limit + 1;
 	const cursor = query.cursor ? parseCursor(query.cursor) : null;
+	const columns =
+		'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? AND source LIKE ? AND due_at >= ? AND due_at < ?';
+	const order = ' ORDER BY due_at ASC, id ASC LIMIT ?';
 	const result = cursor
 		? await db
-				.prepare(
-					'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? AND source LIKE ? AND (due_at, id) > (?, ?) ORDER BY due_at ASC, id ASC LIMIT ?'
-				)
-				.bind(ownerId, source, cursor.sort, cursor.id, take)
+				.prepare(columns + ' AND (due_at, id) > (?, ?)' + order)
+				.bind(ownerId, source, from, to, cursor.sort, cursor.id, take)
 				.all<Row>()
 		: await db
-				.prepare(
-					'SELECT id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at FROM hub_scheduled WHERE owner_id = ? AND source LIKE ? ORDER BY due_at ASC, id ASC LIMIT ?'
-				)
-				.bind(ownerId, source, take)
+				.prepare(columns + order)
+				.bind(ownerId, source, from, to, take)
 				.all<Row>();
 	const rows = result.results;
 	const hasMore = rows.length > limit;

@@ -11,6 +11,8 @@ const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options'
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers });
 
 export interface SyncHubTablesDeps {
+	/** The one account whose Tracker snapshot may be copied; nobody else can write these tables. */
+	ownerActorId: string | null;
 	db: D1Database | null;
 	bucket: OverviewBucket | null;
 	resolveOwner: (request: Request) => Promise<string | null>;
@@ -31,6 +33,11 @@ async function readOwnerSnapshot(
 	return { snapshot, receivedAt: parsed.receivedAt };
 }
 
+function refuseAccount(actorId: string | null, ownerActorId: string | null): Response | null {
+	if (!actorId) return json({ error: 'session-required' }, 401);
+	return actorId === ownerActorId ? null : json({ error: 'forbidden' }, 403);
+}
+
 export async function serveSyncHubTables(
 	request: Request,
 	deps: SyncHubTablesDeps
@@ -41,7 +48,8 @@ export async function serveSyncHubTables(
 		return json({ error: 'origin-denied' }, 403);
 	}
 	const ownerId = await deps.resolveOwner(request);
-	if (!ownerId) return json({ error: 'session-required' }, 401);
+	const refusal = refuseAccount(ownerId, deps.ownerActorId);
+	if (refusal || !ownerId) return refusal!;
 	if (!deps.db || !deps.bucket) return json({ error: 'unavailable' }, 503);
 	let loaded: { snapshot: OwnerHomeSnapshot; receivedAt: number } | null;
 	try {
@@ -82,6 +90,7 @@ export async function handleSyncHubTables(
 ): Promise<Response> {
 	const config = hubEnvConfig({ ...env, ...platformEnv });
 	return serveSyncHubTables(request, {
+		ownerActorId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID ?? null,
 		db: config.DB ?? null,
 		bucket: config.CACHE ?? null,
 		resolveOwner: async (req) => {

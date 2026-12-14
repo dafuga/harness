@@ -27,6 +27,8 @@ export interface ReadOpenAsksQuery {
 
 export interface ReadOpenAsksResult {
 	asks: OpenAskSummary[];
+	/** Open questions on this page whose choices cannot be shown, so none disappears silently. */
+	unreadable: number;
 	nextCursor: string | null;
 }
 
@@ -110,6 +112,15 @@ function toSummary(row: Row): OpenAskSummary {
 	};
 }
 
+/** One question with unusable choices is counted, not listed, so the others can still be answered. */
+function readableAsk(row: Row): OpenAskSummary[] {
+	try {
+		return [toSummary(row)];
+	} catch {
+		return [];
+	}
+}
+
 export async function listOpenAsks(
 	db: D1Database,
 	ownerId: string,
@@ -135,7 +146,12 @@ export async function listOpenAsks(
 				.all<Row>();
 	const rows = result.results;
 	const hasMore = rows.length > limit;
-	const page = rows.slice(0, limit).map(toSummary);
-	const last = page.at(-1);
-	return { asks: page, nextCursor: hasMore && last ? `${last.createdAt}:${last.id}` : null };
+	const shown = rows.slice(0, limit);
+	const last = shown.at(-1);
+	const asks = shown.flatMap(readableAsk);
+	return {
+		asks,
+		unreadable: shown.length - asks.length,
+		nextCursor: hasMore && last ? `${last.created_at}:${last.id}` : null
+	};
 }
