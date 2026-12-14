@@ -549,6 +549,16 @@ test('page root rejects outer top padding/margin and vertical centering; populat
 		);
 		const goodSnap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
 		expect(auditRenderedDomIssues(goodSnap, { expectedSections: [], requireFlushRoot: true })).toEqual([]);
+
+		// Regression (Agents 234956): margin: auto 0 18px on heading inside flex column pushes h1 down on desktop
+		await page.setContent(
+			`<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;min-height:600px}.head{margin:auto 0 18px}</style>
+			<main data-part="HubAgentsPage" class="ny"><header class="head"><h1>Agents</h1></header><article class="ny-tile"><h2>Sam Example</h2></article></main>`,
+			{ waitUntil: 'load' }
+		);
+		const autoMarginSnap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		const autoMarginIssues = auditRenderedDomIssues(autoMarginSnap, { expectedSections: [], requireFlushRoot: true });
+		expect(autoMarginIssues.some((i) => /too far below page root|margin-top: auto/i.test(i))).toBe(true);
 	} finally {
 		await page.close();
 	}

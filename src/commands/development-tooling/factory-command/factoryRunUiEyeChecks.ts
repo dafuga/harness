@@ -201,6 +201,14 @@ function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpec
 				'Page root vertically centers content (justify-content: center); align page content to flex-start so the title starts at the top'
 			);
 		}
+		if (snap.h1Rect) {
+			const h1TopGap = Math.round(snap.h1Rect.top - snap.rootRect.top);
+			if (h1TopGap > 64) {
+				issues.push(
+					`Heading starts too far below page root at ${vp} (${h1TopGap}px > 64px); remove margin-top: auto or outer top spacing so the title starts at the top`
+				);
+			}
+		}
 	}
 	return issues;
 }
