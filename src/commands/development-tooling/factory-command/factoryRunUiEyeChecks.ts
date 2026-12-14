@@ -36,6 +36,7 @@ export type RenderedDomSnapshot = {
 	invalidHrefs?: Array<{ text: string; href: string }>;
 	bodyFontFamily?: string;
 	unresolvedHxTokens?: string[];
+	brokenImages?: Array<{ src: string; alt: string }>;
 };
 
 export type EyeReviewExpectation = {
@@ -347,6 +348,13 @@ export function auditRenderedDomIssues(
 	if (snap.unresolvedHxTokens?.length) {
 		issues.push(
 			`Missing Hub app stylesheet or unresolved design tokens (${snap.unresolvedHxTokens.slice(0, 4).join(', ')})`
+		);
+	}
+	if (snap.brokenImages?.length) {
+		const img = snap.brokenImages[0];
+		const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+		issues.push(
+			`Broken image rendered at ${vp}: <img src="${img.src}"> failed to load (naturalWidth=0); use a real local image or fall back to "No screenshot yet" on error`
 		);
 	}
 	issues.push(...countAndGapIssues(snap, spec));
@@ -816,6 +824,18 @@ export async function collectRenderedDomSnapshot(
 					!rootStyleForTokens.getPropertyValue(tok).trim() &&
 					!docStyleForTokens.getPropertyValue(tok).trim()
 			);
+			const brokenImages: Array<{ src: string; alt: string }> = [];
+			for (const img of Array.from(root.querySelectorAll('img'))) {
+				const cs = getComputedStyle(img);
+				if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) continue;
+				if (!img.complete || img.naturalWidth === 0) {
+					brokenImages.push({
+						src: (img.getAttribute('src') ?? '').slice(0, 80),
+						alt: (img.getAttribute('alt') ?? '').slice(0, 40)
+					});
+					if (brokenImages.length >= 4) break;
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -848,7 +868,8 @@ export async function collectRenderedDomSnapshot(
 				narrowWrappedTexts,
 				invalidHrefs,
 				bodyFontFamily,
-				unresolvedHxTokens
+				unresolvedHxTokens,
+				brokenImages
 			};
 		},
 		{ partName: part, shell: isShell }

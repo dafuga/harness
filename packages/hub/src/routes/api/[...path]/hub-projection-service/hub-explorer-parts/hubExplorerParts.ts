@@ -10,8 +10,28 @@ import type {
 	ExplorerPageSummary,
 	ExplorerPartDetail,
 	ExplorerPartKind,
-	ExplorerPartsData
+	ExplorerPartsData,
+	ExplorerRecordedPreview
 } from './hubExplorerParts.types';
+import partPreviewManifestJson from '../../../../../lib/generated/partPreviewManifest.json';
+
+const partPreviewManifest = partPreviewManifestJson as Record<string, ExplorerRecordedPreview>;
+
+export function resolveStaticPartPreview(
+	item: Pick<CatalogEntity, 'id' | 'title'>,
+	existing: ExplorerRecordedPreview | null
+): ExplorerRecordedPreview | null {
+	const keys = [
+		item.title,
+		item.id,
+		item.id.split('/').at(-1)?.replace(/\.svelte$/, '') ?? ''
+	].filter(Boolean);
+	for (const key of keys) {
+		const hit = partPreviewManifest[key];
+		if (hit) return { ...existing, ...hit };
+	}
+	return existing;
+}
 import { componentDetailOf, factoryDetailOf, pageDetailOf } from './hubExplorerDetails';
 import { baseFields, indexInventory, routeOf, type ExplorerIndexes } from './hubExplorerShared';
 
@@ -82,14 +102,21 @@ export function findExplorerPart(
 }
 
 export function pageSummaryOf(item: CatalogEntity, ix: ExplorerIndexes): ExplorerPageSummary {
-	return { ...baseFields(item), route: routeOf(ix.units.get(item.id)) };
+	const existing = ix.units.get(item.id)?.preview ?? null;
+	const preview = resolveStaticPartPreview(item, existing);
+	return {
+		...baseFields(item),
+		route: routeOf(ix.units.get(item.id)),
+		...(preview ? { preview } : {})
+	};
 }
 
 export function componentSummaryOf(
 	item: CatalogEntity,
 	ix: ExplorerIndexes
 ): ExplorerComponentSummary {
-	return { ...baseFields(item), preview: ix.units.get(item.id)?.preview ?? null };
+	const existing = ix.units.get(item.id)?.preview ?? null;
+	return { ...baseFields(item), preview: resolveStaticPartPreview(item, existing) };
 }
 
 function factorySummaryOf(detail: ExplorerFactoryDetail): ExplorerFactorySummary {

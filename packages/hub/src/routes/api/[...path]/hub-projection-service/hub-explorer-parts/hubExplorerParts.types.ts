@@ -43,6 +43,9 @@ export interface ExplorerRecordedPreview {
 	scenario: string;
 	state: string;
 	viewport: string;
+	thumbUrl?: string;
+	fullUrl?: string;
+	sha256?: string;
 }
 
 export interface ExplorerPlanSheet {
@@ -91,6 +94,7 @@ interface ExplorerItemBase {
 export interface ExplorerPageSummary extends ExplorerItemBase {
 	/** Route derived from the unit's owned +page.svelte path; null when it owns none. */
 	route: string | null;
+	preview?: ExplorerRecordedPreview | null;
 }
 
 export interface ExplorerPageDetail extends ExplorerPageSummary {

@@ -1,5 +1,10 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Browser } from '@playwright/test';
+import { collectPartPreviews } from '../packages/hub/scripts/collect-part-previews';
+import { syntheticPng } from './support/syntheticPng';
+import { withTempDir } from './support/temporary';
 import { loadChromium } from '../src/services/planning-collaboration/design-canvas-service/loadChromium';
 import {
 	auditRenderedDomIssues,
@@ -266,4 +271,64 @@ test('Explorer and src/pages Hub pages get pageRoot/Hub stylesheet and missing s
 	} finally {
 		await context.close();
 	}
+});
+
+test('ProjectComponents 015740 broken image bad case: fails when populated <img> has naturalWidth === 0 and passes when loaded', async () => {
+	const brokenHtml = `<!doctype html><html><head><style>
+		body { margin: 0; font-family: system-ui, sans-serif; }
+		main { display: flex; flex-direction: column; gap: 24px; padding: 0; margin: 0; }
+		h1 { margin: 0; }
+		img { width: 200px; height: 120px; display: block; }
+	</style></head><body>
+		<main data-part="ProjectComponents">
+			<h1>Components</h1>
+			<article class="hx-card"><h2>PageHeading</h2><img src="/missing-preview.webp" alt="PageHeading preview" /></article>
+		</main>
+	</body></html>`;
+	const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+	await context.route('**/*', (route) => {
+		const url = new URL(route.request().url());
+		if (url.origin === ORIGIN && url.pathname === '/') {
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: brokenHtml });
+		}
+		return route.abort();
+	});
+	const page = await context.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+		const snap = await collectRenderedDomSnapshot(page, 'ProjectComponents', false);
+		const issues = auditRenderedDomIssues(snap, {
+			expectedSections: [],
+			componentKind: 'page',
+			state: 'populated'
+		});
+		expect(issues.some((i) => i.includes('Broken image rendered') && i.includes('naturalWidth=0'))).toBe(true);
+	} finally {
+		await context.close();
+	}
+});
+
+test('collectPartPreviews emits content-hashed thumb+full WebP assets and manifest from passed runs while skipping factories', async () => {
+	await withTempDir('part-previews-test-', async (root) => {
+		const buildsDir = join(root, 'builds');
+		const passRun = join(buildsDir, '010000', 'Tasks');
+		mkdirSync(join(passRun, 'proof-artifacts', 'HubTasksPage', 'populated'), { recursive: true });
+		mkdirSync(join(passRun, 'proof-artifacts', 'TasksFactory', 'populated'), { recursive: true });
+		writeFileSync(join(passRun, 'run-receipt.json'), JSON.stringify({ status: 'passed' }));
+		const png = syntheticPng(1440, 900);
+		writeFileSync(join(passRun, 'proof-artifacts', 'HubTasksPage', 'populated', 'desktop.png'), png);
+		writeFileSync(join(passRun, 'proof-artifacts', 'TasksFactory', 'populated', 'desktop.png'), png);
+
+		const outAssetsDir = join(root, 'static', 'part-previews');
+		const outManifestPath = join(root, 'generated', 'partPreviewManifest.json');
+		const manifest = await collectPartPreviews({ buildsDir, outAssetsDir, outManifestPath });
+
+		expect(Object.keys(manifest)).toEqual(['HubTasksPage']);
+		expect(manifest.HubTasksPage.thumbUrl).toMatch(/^\/part-previews\/[a-f0-9]{12}-thumb\.webp$/);
+		expect(manifest.HubTasksPage.fullUrl).toMatch(/^\/part-previews\/[a-f0-9]{12}-full\.webp$/);
+		expect(existsSync(join(outAssetsDir, manifest.HubTasksPage.thumbUrl.split('/').at(-1)!))).toBe(true);
+		expect(existsSync(join(outAssetsDir, manifest.HubTasksPage.fullUrl.split('/').at(-1)!))).toBe(true);
+		expect(existsSync(outManifestPath)).toBe(true);
+	});
 });
