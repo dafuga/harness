@@ -4,7 +4,7 @@
 	"uid": "u_zr3oefn6in",
 	"kind": "repository",
 	"title": "VaultPhoneBindingRepository",
-	"responsibility": "Keeps the one phone bound to a protected browser in an executor-owned file where the first save wins.",
+	"responsibility": "Persist the first phone binding and allow only that phone to add its decision key once.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -22,29 +22,33 @@
 			{
 				"name": "VaultPhoneBindingRepository.constructor.file",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Private path of the bound phone record."
 			},
 			{
 				"name": "VaultPhoneBindingRepository.save.device",
 				"type": "VaultDevice",
-				"required": true
+				"required": true,
+				"description": "Phone ID, role and verified public keys to save."
 			}
 		],
 		"outputs": [
 			{
 				"name": "VaultPhoneBindingRepository.find",
-				"type": "VaultDevice | undefined"
+				"type": "VaultDevice | undefined",
+				"description": "Stored phone and its keys, or undefined before the first binding."
 			},
 			{
 				"name": "VaultPhoneBindingRepository.save",
-				"type": "VaultDevice"
+				"type": "VaultDevice",
+				"description": "The first binding, including any verified upgrade of the original polling key."
 			}
 		],
 		"errors": [
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "The bound phone record is unreadable."
+				"description": "The record is unreadable or a concurrent upgrade holds the binding lock."
 			}
 		],
 		"errorStatus": "declared",
@@ -55,7 +59,8 @@
 				"outputs": [
 					{
 						"name": "VaultPhoneBindingRepository.find",
-						"type": "VaultDevice | undefined"
+						"type": "VaultDevice | undefined",
+						"description": "Stored phone and its keys, or undefined before the first binding."
 					}
 				],
 				"errors": [
@@ -73,16 +78,24 @@
 					{
 						"name": "VaultPhoneBindingRepository.save.device",
 						"type": "VaultDevice",
-						"required": true
+						"required": true,
+						"description": "Phone ID, role and verified public keys to save."
 					}
 				],
 				"outputs": [
 					{
 						"name": "VaultPhoneBindingRepository.save",
-						"type": "VaultDevice"
+						"type": "VaultDevice",
+						"description": "The first binding, including any verified upgrade of the original polling key."
 					}
 				],
-				"errors": [],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown",
+						"description": "The record is unreadable or a concurrent upgrade holds the binding lock."
+					}
+				],
 				"errorStatus": "declared"
 			}
 		],
@@ -93,7 +106,8 @@
 					{
 						"name": "VaultPhoneBindingRepository.constructor.file",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Private path of the bound phone record."
 					}
 				],
 				"outputs": [

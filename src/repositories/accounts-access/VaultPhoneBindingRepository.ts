@@ -51,7 +51,7 @@ export class VaultPhoneBindingRepository {
 		try {
 			linkSync(draft, lock);
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === 'EEXIST')
+			if ((error as { code?: string }).code === 'EEXIST')
 				throw new ExpectedCliError('Phone binding upgrade is busy.');
 			throw error;
 		}

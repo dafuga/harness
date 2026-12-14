@@ -65,7 +65,8 @@ export class UnlockRequests {
 function requestedScope(proof: VaultProof): { path?: unknown; expiresAt?: unknown } {
 	try {
 		const body = JSON.parse(Buffer.from(proof.payload, 'base64url').toString('utf8')) as unknown;
-		return (body ?? {}) as { path?: unknown; expiresAt?: unknown };
+		if (!body || typeof body !== 'object' || !('path' in body)) return {};
+		return { path: body.path, expiresAt: 'expiresAt' in body ? body.expiresAt : undefined };
 	} catch {
 		return {};
 	}

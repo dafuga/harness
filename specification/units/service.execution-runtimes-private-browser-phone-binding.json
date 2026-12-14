@@ -4,7 +4,7 @@
 	"uid": "u_bernpjfupk",
 	"kind": "service",
 	"title": "PrivateBrowserPhoneBindingService",
-	"responsibility": "Trusts the assigned phone through the pinned Google account, with the sign-in nonce and a signature tied to its signing key; the first bind wins.",
+	"responsibility": "Bind the assigned phone to both distinct public keys through the pinned Google account and proofs of both keys.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -29,36 +29,49 @@
 			{
 				"name": "PrivateBrowserPhoneBindingService.constructor.config",
 				"type": "PrivateBrowserPhoneBindingConfig",
-				"required": true
+				"required": true,
+				"description": "Assigned browser, Google identity, verifier and stored binding."
 			},
 			{
 				"name": "PrivateBrowserPhoneBindingService.nonce.deviceId",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Assigned private browser phone identifier."
 			},
 			{
 				"name": "PrivateBrowserPhoneBindingService.nonce.signingKey",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Public polling key of the phone."
+			},
+			{
+				"name": "PrivateBrowserPhoneBindingService.nonce.decisionKey",
+				"type": "string",
+				"required": true,
+				"description": "Distinct P-256 key for approving or refusing private browser requests."
 			},
 			{
 				"name": "PrivateBrowserPhoneBindingService.bind.input",
 				"type": "PrivateBrowserPhoneBindingInput",
-				"required": true
+				"required": true,
+				"description": "Signed Google identity token and both key proofs for this browser."
 			}
 		],
 		"outputs": [
 			{
 				"name": "PrivateBrowserPhoneBindingService.bound",
-				"type": "VaultDevice | undefined"
+				"type": "VaultDevice | undefined",
+				"description": "The fully bound phone, or undefined before both keys have been verified."
 			},
 			{
 				"name": "PrivateBrowserPhoneBindingService.nonce",
-				"type": "string"
+				"type": "string",
+				"description": "Digest binding Google sign-in to origin, phone ID and both public keys."
 			},
 			{
 				"name": "PrivateBrowserPhoneBindingService.bind",
-				"type": "Promise<VaultDevice>"
+				"type": "Promise<VaultDevice>",
+				"description": "The phone bound to the verified Google account and both keys."
 			}
 		],
 		"errors": [
@@ -76,7 +89,8 @@
 				"outputs": [
 					{
 						"name": "PrivateBrowserPhoneBindingService.bound",
-						"type": "VaultDevice | undefined"
+						"type": "VaultDevice | undefined",
+						"description": "The fully bound phone, or undefined before both keys have been verified."
 					}
 				],
 				"errors": [],
@@ -88,18 +102,27 @@
 					{
 						"name": "PrivateBrowserPhoneBindingService.nonce.deviceId",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Assigned private browser phone identifier."
 					},
 					{
 						"name": "PrivateBrowserPhoneBindingService.nonce.signingKey",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Public polling key of the phone."
+					},
+					{
+						"name": "PrivateBrowserPhoneBindingService.nonce.decisionKey",
+						"type": "string",
+						"required": true,
+						"description": "Distinct P-256 key for approving or refusing private browser requests."
 					}
 				],
 				"outputs": [
 					{
 						"name": "PrivateBrowserPhoneBindingService.nonce",
-						"type": "string"
+						"type": "string",
+						"description": "Digest binding Google sign-in to origin, phone ID and both public keys."
 					}
 				],
 				"errors": [],
@@ -111,13 +134,15 @@
 					{
 						"name": "PrivateBrowserPhoneBindingService.bind.input",
 						"type": "PrivateBrowserPhoneBindingInput",
-						"required": true
+						"required": true,
+						"description": "Signed Google identity token and both key proofs for this browser."
 					}
 				],
 				"outputs": [
 					{
 						"name": "PrivateBrowserPhoneBindingService.bind",
-						"type": "Promise<VaultDevice>"
+						"type": "Promise<VaultDevice>",
+						"description": "The phone bound to the verified Google account and both keys."
 					}
 				],
 				"errors": [
@@ -137,7 +162,8 @@
 					{
 						"name": "PrivateBrowserPhoneBindingService.constructor.config",
 						"type": "PrivateBrowserPhoneBindingConfig",
-						"required": true
+						"required": true,
+						"description": "Assigned browser, Google identity, verifier and stored binding."
 					}
 				],
 				"outputs": [
