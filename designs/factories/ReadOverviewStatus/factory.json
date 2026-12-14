@@ -1,23 +1,27 @@
 {
   "schemaVersion": 1,
   "name": "ReadOverviewStatus",
-  "summary": "Serves owner-scoped overview status counts from D1 for the authenticated session, with no writes or side effects.",
+  "summary": "Reads owner-scoped overview status counts and sync timestamp from D1 for Harness Hub.",
   "context": {
     "app": "Harness Hub",
     "environment": "mock",
     "actsFor": "owner",
     "readableData": [
-      "hub_status_overview"
+      "hub_tasks",
+      "hub_needs_you",
+      "hub_agents",
+      "hub_reminders"
     ]
   },
   "budget": {
     "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "reserveBeforeCallUsd": 0,
+    "onCap": "stop"
   },
   "permissions": [
     {
       "action": "d1:read",
-      "scope": "hub_status_overview",
+      "scope": "hub_tasks,hub_needs_you,hub_agents,hub_reminders",
       "limits": {
         "maxPerRun": 1,
         "readOnly": true
@@ -27,7 +31,7 @@
   "steps": [
     {
       "id": "read-overview-status",
-      "summary": "Read the authenticated owner's overview status counts from hub_status_overview via OverviewStatusData.",
+      "summary": "Verify the authenticated owner session and read owner-scoped counts and syncedAt from D1.",
       "kind": "code",
       "inputs": [],
       "outputs": [
@@ -48,107 +52,119 @@
       {
         "name": "overview",
         "type": "object",
-        "description": "{ overview: { activeTasksCount: number; needsYouCount: number; activeAgentsCount: number; upcomingRemindersCount: number; syncedAt: string } } for the authenticated owner."
+        "description": "Overview status containing activeTasksCount, needsYouCount, activeAgentsCount, upcomingRemindersCount, and syncedAt."
       }
     ],
     "errors": [
       {
         "code": "UNAUTHENTICATED",
-        "when": "No authenticated session (401)."
+        "when": "No authenticated session is present (HTTP 401)."
+      },
+      {
+        "code": "NOT_SYNCED",
+        "when": "No rows have ever been synced for this owner (HTTP 404)."
       },
       {
         "code": "D1_READ_FAILED",
-        "when": "The database read fails (500); return failed state with no fabricated counts."
+        "when": "The D1 database read fails (HTTP 500)."
       }
     ]
   },
   "states": {
-    "initial": "waiting",
+    "initial": "reading",
     "terminal": [
       "succeeded",
       "failed"
     ],
     "nodes": [
       {
-        "id": "waiting",
-        "description": "Waiting for an authenticated request to GET /api/status/overview."
-      },
-      {
         "id": "reading",
-        "description": "Reading hub_status_overview for the authenticated session owner."
+        "description": "Verifying authenticated session and querying owner-scoped D1 tables."
       },
       {
         "id": "succeeded",
-        "description": "Overview counts returned for the authenticated owner."
+        "description": "Returned overview counts and syncedAt for the authenticated owner."
       },
       {
         "id": "failed",
-        "description": "Unauthenticated or database read failed; no counts fabricated."
+        "description": "Returned UNAUTHENTICATED, NOT_SYNCED, or D1_READ_FAILED with no fabricated zeros."
       }
     ],
     "transitions": [
       {
-        "from": "waiting",
-        "to": "reading",
-        "on": "authenticated-request"
-      },
-      {
         "from": "reading",
         "to": "succeeded",
-        "on": "overview-read"
-      },
-      {
-        "from": "waiting",
-        "to": "failed",
-        "on": "unauthenticated"
+        "on": "overview-loaded"
       },
       {
         "from": "reading",
         "to": "failed",
-        "on": "d1-read-failed"
+        "on": "read-error"
       }
     ]
   },
   "flows": [
     {
-      "name": "get-overview-status",
+      "name": "read-overview-status",
       "steps": [
         "read-overview-status"
       ],
-      "description": "GET /api/status/overview returns the authenticated owner's counts from hub_status_overview; owner identity comes strictly from the authenticated session, never caller-supplied."
+      "description": "Read owner-scoped overview status counts and syncedAt from D1 via OverviewStatusData."
     }
   ],
   "failures": [
     {
-      "action": "read-overview-status",
-      "failure": "UNAUTHENTICATED: no authenticated session",
-      "handling": "Return 401 UNAUTHENTICATED and return no counts."
-    },
-    {
-      "action": "read-overview-status",
-      "failure": "D1_READ_FAILED: database read fails",
-      "handling": "Return 500 D1_READ_FAILED in failed state with no fabricated counts."
-    },
-    {
-      "action": "read-overview-status",
-      "failure": "Another user's counts would be returned",
-      "handling": "Scope strictly by authenticated session actor id; never return another user's counts."
+      "action": "verify-session",
+      "failure": "UNAUTHENTICATED",
+      "handling": "Return 401 UNAUTHENTICATED when no authenticated session exists."
     },
     {
       "action": "d1:read",
-      "failure": "D1_READ_FAILED: database read fails",
-      "handling": "Return 500 D1_READ_FAILED in failed state with no fabricated counts."
+      "failure": "NOT_SYNCED",
+      "handling": "Return 404 NOT_SYNCED when no rows have ever been synced for this owner; never return fabricated zeros."
+    },
+    {
+      "action": "d1:read",
+      "failure": "D1_READ_FAILED",
+      "handling": "Return 500 D1_READ_FAILED when the database read fails; never return fabricated zeros."
     }
   ],
   "data": [
     {
-      "name": "hub_status_overview",
-      "owner": "owner",
+      "name": "hub_tasks",
+      "owner": "owner_id",
       "fields": [
-        "ownerActorId",
+        "owner_id",
         "activeTasksCount",
+        "syncedAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_needs_you",
+      "owner": "owner_id",
+      "fields": [
+        "owner_id",
         "needsYouCount",
+        "syncedAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_agents",
+      "owner": "owner_id",
+      "fields": [
+        "owner_id",
         "activeAgentsCount",
+        "syncedAt"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_reminders",
+      "owner": "owner_id",
+      "fields": [
+        "owner_id",
         "upcomingRemindersCount",
         "syncedAt"
       ],
