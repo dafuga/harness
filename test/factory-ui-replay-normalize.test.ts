@@ -94,4 +94,23 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		expect(next.bindings.some((b) => b.component.endsWith('/PageHeading.svelte') && b.prop === 'title')).toBe(true);
 		expect(next.states[0].fixtureProps?.['packages/reports/src/built/pages/HubTaskDetailPage.svelte']).toEqual({ status: 'active' });
 	});
+
+	test('refreshes FeedbackWidget canonical states with multi-action reach, drag, and expectDisabledAfter', () => {
+		const plan: NormalizablePlan = {
+			target: 'FeedbackWidget',
+			kind: 'component',
+			bindings: [],
+			states: [{ name: 'open', when: 'old', shows: 'old' }],
+			issues: []
+		};
+		const { plan: next, changed } = normalizeProposalPlan(plan);
+		expect(changed).toBe(true);
+		const sending = next.states.find((s) => s.name === 'sending') as Record<string, unknown> | undefined;
+		const empty = next.states.find((s) => s.name === 'empty') as Record<string, unknown> | undefined;
+		const cropped = next.states.find((s) => s.name === 'cropped') as Record<string, unknown> | undefined;
+		expect((sending?.reach as { actions?: unknown[]; expectDisabledAfter?: string[] })?.actions).toHaveLength(2);
+		expect((sending?.reach as { expectDisabledAfter?: string[] })?.expectDisabledAfter).toEqual(['button.btn.btn-send']);
+		expect((empty?.reach as { expectDisabledAfter?: string[] })?.expectDisabledAfter).toEqual(['button.btn.btn-send']);
+		expect((cropped?.reach as { actions?: unknown[] })?.actions).toHaveLength(2);
+	});
 });

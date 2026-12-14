@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
+import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
 import { ensureRouteParamBindings, missingRouteParamIssues } from './uiWiringRouteParams';
 import { stateFixtureIssues } from './uiWiringStateFixtures';
 
@@ -130,28 +131,35 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	}
 
 	const isTaskDetail = /^(?:Hub)?TaskDetail(?:Page)?$/i.test(plan.target);
-	const states = plan.states.map((st) => {
-		let next = st;
-		if (isTaskDetail && st.name === 'empty' && !st.notApplicable) {
-			const wanted = 'PageHeading title "Task not found" (once), notice box containing only "It may have been removed or the link is wrong." and a link back to /tasks, with no blank data card';
-			if (st.shows !== wanted) {
-				changed = true;
-				next = { ...next, shows: wanted };
+	let states: StateLike[];
+	if (isFeedbackWidgetTarget(plan.target)) {
+		const canonical = feedbackWidgetStates() as StateLike[];
+		if (JSON.stringify(plan.states) !== JSON.stringify(canonical)) changed = true;
+		states = canonical;
+	} else {
+		states = plan.states.map((st) => {
+			let next = st;
+			if (isTaskDetail && st.name === 'empty' && !st.notApplicable) {
+				const wanted = 'PageHeading title "Task not found" (once), notice box containing only "It may have been removed or the link is wrong." and a link back to /tasks, with no blank data card';
+				if (st.shows !== wanted) {
+					changed = true;
+					next = { ...next, shows: wanted };
+				}
+			} else if (isTaskDetail && st.name === 'populated' && !st.notApplicable) {
+				const wanted = 'Heading row aligned with full-width card (same left/right edges at desktop/tablet/phone; status pill under title at 390px), avatar circle with 2-letter initials only beside full agent name, Started time, Current work, labelled "Latest note" paragraph, Tasks back link, and Open chat button';
+				if (st.shows !== wanted) {
+					changed = true;
+					next = { ...next, shows: wanted };
+				}
 			}
-		} else if (isTaskDetail && st.name === 'populated' && !st.notApplicable) {
-			const wanted = 'Heading row aligned with full-width card (same left/right edges at desktop/tablet/phone; status pill under title at 390px), avatar circle with 2-letter initials only beside full agent name, Started time, Current work, labelled "Latest note" paragraph, Tasks back link, and Open chat button';
-			if (st.shows !== wanted) {
-				changed = true;
-				next = { ...next, shows: wanted };
-			}
-		}
-		if (!hasPageHeadingTitle || !next.fixtureProps || !pageComp || !next.fixtureProps[pageComp]) return next;
-		if (!('taskTitle' in next.fixtureProps[pageComp])) return next;
-		changed = true;
-		const nextPageProps = { ...next.fixtureProps[pageComp] };
-		delete nextPageProps.taskTitle;
-		return { ...next, fixtureProps: { ...next.fixtureProps, [pageComp]: nextPageProps } };
-	});
+			if (!hasPageHeadingTitle || !next.fixtureProps || !pageComp || !next.fixtureProps[pageComp]) return next;
+			if (!('taskTitle' in next.fixtureProps[pageComp])) return next;
+			changed = true;
+			const nextPageProps = { ...next.fixtureProps[pageComp] };
+			delete nextPageProps.taskTitle;
+			return { ...next, fixtureProps: { ...next.fixtureProps, [pageComp]: nextPageProps } };
+		});
+	}
 
 	const cleaned = ensureExplorerPlanClean({ ...plan, bindings, states });
 	const withParams = ensureRouteParamBindings(cleaned.plan);
