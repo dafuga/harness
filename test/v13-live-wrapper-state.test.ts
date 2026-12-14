@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { computeLiveWrapperState } from '../packages/hub/src/lib/preview/v13LiveWrapperState';
+import { computeLiveWrapperState, toInlineNoticeProps } from '../packages/hub/src/lib/preview/v13LiveWrapperState';
 
 const identity = <T>(v: T) => v;
 
@@ -74,5 +74,22 @@ describe('v13LiveWrapperState (live states, zero sample fallback, zero fake empt
 			mapValue: identity
 		});
 		expect(updateApp).toEqual({ view: 'error', showPage: false, banner: 'Update the Harness app on your Mac', retryable: false, props: null });
+
+		expect(toInlineNoticeProps(loading)).toEqual({ message: 'Loading Needs you...', tone: 'info', actions: [], busy: true });
+		expect(toInlineNoticeProps(stale)).toEqual({
+			message: 'Shown as of 10:15. Your Mac did not answer just now.',
+			tone: 'warning',
+			actions: [{ id: 'retry', label: 'Try again', variant: 'secondary' }]
+		});
+		expect(toInlineNoticeProps(unreachable)).toEqual({
+			message: 'No linked Mac answered. Try again.',
+			tone: 'error',
+			actions: [{ id: 'retry', label: 'Try again', variant: 'secondary' }]
+		});
+		expect(toInlineNoticeProps(updateApp)).toEqual({
+			message: 'Update the Harness app on your Mac',
+			tone: 'warning',
+			actions: []
+		});
 	});
 });

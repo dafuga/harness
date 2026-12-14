@@ -52,3 +52,34 @@ export function computeLiveWrapperState<TValue, TProps = Record<string, unknown>
 		props: null
 	};
 }
+
+export interface InlineNoticeProps {
+	message: string;
+	tone: 'info' | 'warning' | 'error' | 'success';
+	actions: Array<{ id: string; label: string; variant: 'primary' | 'secondary' }>;
+	busy?: boolean;
+}
+
+/** Map a LiveWrapperRenderState to shared InlineNotice props (uses ActionButton for "Try again"). */
+export function toInlineNoticeProps(state: LiveWrapperRenderState<unknown>): InlineNoticeProps | null {
+	if (state.view === 'sample' || state.view === 'ready') return null;
+	if (state.view === 'loading') {
+		return { message: state.banner, tone: 'info', actions: [], busy: true };
+	}
+	if (state.view === 'unconnected') {
+		return { message: state.banner, tone: 'info', actions: [] };
+	}
+	if (state.view === 'stale') {
+		return {
+			message: state.banner,
+			tone: 'warning',
+			actions: state.retryable ? [{ id: 'retry', label: 'Try again', variant: 'secondary' }] : []
+		};
+	}
+	const isUpdate = /Update the Harness app|Reload this page/i.test(state.banner);
+	return {
+		message: state.banner,
+		tone: isUpdate ? 'warning' : 'error',
+		actions: state.retryable ? [{ id: 'retry', label: 'Try again', variant: 'secondary' }] : []
+	};
+}
