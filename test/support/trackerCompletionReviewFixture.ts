@@ -6,6 +6,7 @@ import { TrackerNativeRuntimeService } from '../../src/services/projects-session
 import { TrackerItemReadRepository } from '../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerRunReadRepository } from '../../src/repositories/projects-sessions/TrackerRunReadRepository';
 import { idleHostResources } from './trackerHostResourceFixture';
+import { seedManagedFixtureOrigin } from './trackerManagedGitFixture';
 import { managedFixtureBindings } from './trackerManagedProcessFixture';
 import type { TemporaryRepo } from './temporary.types';
 import type { ReviewFixture } from './trackerCompletionReviewFixture.types';
@@ -15,8 +16,9 @@ export const reviewItem = 'abc123def4';
 const client = { node: reviewNode, role: 'hub' as const, apiPort: 49281, syncPort: 49282 };
 
 /** A real runtime and managed macOS launcher over a fake tmux and provider. */
-export function completionReviewFixture({ root, git }: TemporaryRepo, verify?: string) {
-	git('commit', '--allow-empty', '-m', 'Fixture source');
+export function completionReviewFixture(repo: TemporaryRepo, verify?: string) {
+	const { root } = repo;
+	seedManagedFixtureOrigin(repo);
 	const { config, profiles } = managedFixtureBindings(root);
 	vi.stubEnv('HOME', profiles.accountHome);
 	const database = new DatabaseSync(':memory:');

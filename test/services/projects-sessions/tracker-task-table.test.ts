@@ -115,7 +115,7 @@ test("the hub's table reaches another computer over its hub link", () =>
 			now: () => clock,
 			storage: { databaseId: () => 'fixture-hub' },
 			ladderConfig: { autolaunch: { modelStatusFile: file } },
-			syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret) }
+			syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret), now: () => clock }
 		});
 		const direct = wire(hub.sync!);
 		const spoke = new TrackerNativeRuntimeService(databases[1], {
