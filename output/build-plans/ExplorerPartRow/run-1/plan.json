@@ -3,8 +3,18 @@
   "name": "ExplorerPartRow",
   "kind": "component",
   "model": "muse-ember-1.1:medium",
-  "parts": [],
-  "sections": [],
+  "parts": [
+    "ExplorerPartRow"
+  ],
+  "sections": [
+    {
+      "componentName": "ExplorerPartRow",
+      "id": "ExplorerPartRow",
+      "path": "packages/reports/src/built/components/ExplorerPartRow.svelte",
+      "content": "Standalone ExplorerPartRow component. One compact link for a page or component without a picture. Props title:string, summary:string, href:string, no other inputs, no network. Render a.part-row using href unchanged, containing strong title and span summary on one line with ellipsis and full title attribute. No empty box, image, heading, extra actions or external icons. Use existing Harness tokens. Fill width, no horizontal overflow at 320px, keyboard focus outline.",
+      "sharedDependencies": []
+    }
+  ],
   "shared": [],
   "uiWiring": {
     "version": 1,
@@ -19,7 +29,20 @@
       }
     ],
     "bindings": [],
-    "components": [],
+    "components": [
+      {
+        "component": "packages/reports/src/built/components/ExplorerPartRow.svelte",
+        "actions": [
+          "open -> route /projects/:id/parts/:kind/:partId"
+        ],
+        "fields": [
+          "title -> ui-local.title",
+          "summary -> ui-local.summary",
+          "href -> ui-local.href"
+        ],
+        "missingFactories": []
+      }
+    ],
     "views": [
       {
         "id": "component-desktop",
@@ -128,7 +151,14 @@
       },
       {
         "name": "error",
-        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry",
+        "fixtureProps": {
+          "packages/reports/src/built/components/ExplorerPartRow.svelte": {
+            "href": "/projects/harness/parts/components/AccountMenu",
+            "title": "Account menu",
+            "summary": "Shows the signed-in person and the controls for their account."
+          }
+        }
       },
       {
         "name": "populated",
