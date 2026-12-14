@@ -43,16 +43,33 @@ extension VaultModel {
         let (api, context) = (session.api, session.context)
         let recipient = try importRecipient(context, at: connection)
         try request.verifyRecipient(recipient.publicKey)
-        connection.attemptedImports[request.id] = request.expiresAt
-        connection.remove(request)
-        let delivery: PasswordImportDelivery
+        let delivery = try await requestDelivery(request, at: connection, decision: decision, in: session)
+        let receipt = StoredImportReceipt(
+            origin: connection.configuration.origin, request: request, expiresAt: Date().addingTimeInterval(600)
+        )
+        try saveOpenedImport(delivery, for: .init(request: request, receipt: receipt), to: recipient, context: context)
+        try loadEntries()
+        await sendImportReceipt(receipt, using: api, at: connection)
+    }
+
+    private func requestDelivery(
+        _ request: ReviewedPasswordImport, at connection: BrokerConnection, decision: PasswordImportDecision,
+        in session: ImportSession
+    ) async throws -> PasswordImportDelivery {
+        let (api, context) = (session.api, session.context)
         do {
             guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
-                try await api.decideImport(decision, challengeSign: signer(for: connection), sign: decisionSign)
+                try await api.decideImport(decision, challengeSign: signer(for: connection)) { input in
+                    let signature = try decisionSign(input)
+                    connection.attemptedImports[request.id] = request.expiresAt
+                    connection.remove(request)
+                    return signature
+                }
             }) else {
                 throw PasswordImportError.invalidBundle
             }
-            delivery = claimed
+            if connection.live(request) { connection.remove(request) }
+            return claimed
         } catch BrokerError.http(409) {
             throw BrokerError.expired
         } catch BrokerError.routeProtected {
@@ -63,12 +80,6 @@ extension VaultModel {
             if PollFailure(error).isOffline { throw error }
             throw PasswordImportError.deliveryInterrupted
         }
-        let receipt = StoredImportReceipt(
-            origin: connection.configuration.origin, request: request, expiresAt: Date().addingTimeInterval(600)
-        )
-        try saveOpenedImport(delivery, for: .init(request: request, receipt: receipt), to: recipient, context: context)
-        try loadEntries()
-        await sendImportReceipt(receipt, using: api, at: connection)
     }
 
     private func saveOpenedImport(

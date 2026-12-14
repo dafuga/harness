@@ -20,11 +20,18 @@ export class UnlockRequests {
 	) {}
 
 	/** The path a challenge is for, or undefined when it is not about the unlock. */
-	begin(proof: VaultProof): string | undefined {
-		const path = requestedPath(proof);
+	begin(proof: VaultProof, now: number): string | undefined {
+		const { path, expiresAt } = requestedScope(proof);
 		if (proof.deviceId !== this.deviceId) return undefined;
 		if (path !== paths.offer && path !== paths.submit) return undefined;
 		this.authenticate(paths.challenge, proof);
+		if (
+			typeof expiresAt !== 'number' ||
+			!Number.isSafeInteger(expiresAt) ||
+			expiresAt <= now ||
+			expiresAt > now + 30000
+		)
+			throw refused();
 		if (this.starts.has(proof.nonce)) throw refused();
 		this.starts.add(proof.nonce);
 		return path;
@@ -55,12 +62,12 @@ export class UnlockRequests {
 	}
 }
 
-function requestedPath(proof: VaultProof): unknown {
+function requestedScope(proof: VaultProof): { path?: unknown; expiresAt?: unknown } {
 	try {
 		const body = JSON.parse(Buffer.from(proof.payload, 'base64url').toString('utf8')) as unknown;
-		return (body as { path?: unknown } | null)?.path;
+		return (body ?? {}) as { path?: unknown; expiresAt?: unknown };
 	} catch {
-		return undefined;
+		return {};
 	}
 }
 

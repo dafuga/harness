@@ -183,7 +183,8 @@ public enum DecisionKeyRoute {
     ) async throws -> T {
         let result = try await operation()
         // An unavailable private request can return false before checking the signature.
-        if (result as? Bool) != false { try confirm() }
+        // A claimed delivery cannot be requested twice. Retry the marker on a later decision.
+        if (result as? Bool) != false { try? confirm() }
         return result
     }
 

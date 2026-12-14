@@ -1,6 +1,6 @@
 // @harness-uid u_zr3oefn6in
 import { randomBytes } from 'node:crypto';
-import { linkSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { VaultDevice } from './VaultDeviceRepository.types';
@@ -8,7 +8,8 @@ import type { VaultDevice } from './VaultDeviceRepository.types';
 const record = z.strictObject({
 	id: z.string().min(1),
 	role: z.literal('approver'),
-	signingKey: z.string().min(1)
+	signingKey: z.string().min(1),
+	decisionKey: z.string().min(1).optional()
 });
 
 /**
@@ -37,10 +38,35 @@ export class VaultPhoneBindingRepository {
 			linkSync(draft, this.file);
 		} catch (error) {
 			if ((error as { code?: string }).code !== 'EEXIST') throw error;
+			if (device.decisionKey) this.upgrade(draft, device);
 		} finally {
 			rmSync(draft, { force: true });
 		}
 		return this.find()!;
+	}
+
+	// Publish a verified second key once, and only for the original polling key.
+	private upgrade(draft: string, device: VaultDevice): void {
+		const lock = this.file + '.upgrade';
+		try {
+			linkSync(draft, lock);
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code === 'EEXIST')
+				throw new ExpectedCliError('Phone binding upgrade is busy.');
+			throw error;
+		}
+		try {
+			const held = this.find();
+			if (
+				held &&
+				!held.decisionKey &&
+				held.id === device.id &&
+				held.signingKey === device.signingKey
+			)
+				renameSync(draft, this.file);
+		} finally {
+			rmSync(lock, { force: true });
+		}
 	}
 
 	private read(): string | undefined {

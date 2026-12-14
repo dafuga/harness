@@ -16,7 +16,11 @@ struct TestSignIn {
     let key: P256.Signing.PrivateKey
     private var signIn: PhoneSignIn?
 
-    init(key: P256.Signing.PrivateKey) { self.key = key }
+    let decision: P256.Signing.PrivateKey
+    init(key: P256.Signing.PrivateKey, decision: P256.Signing.PrivateKey) {
+        self.key = key
+        self.decision = decision
+    }
 
     static func step(_ line: String) throws -> Step? {
         let step = try JSONDecoder().decode(Step.self, from: Data(line.utf8))
@@ -26,7 +30,8 @@ struct TestSignIn {
     mutating func answer(_ step: Step) throws -> String {
         if let start = step.signInStart {
             let started = try PhoneSignIn(
-                origin: start.origin, deviceID: start.deviceId, publicKey: key.publicKey.x963Representation
+                origin: start.origin, deviceID: start.deviceId, publicKey: key.publicKey.x963Representation,
+                decisionPublicKey: decision.publicKey.x963Representation
             )
             signIn = started
             return try text(["authorizationUrl": started.authorizationURL().absoluteString])
@@ -41,9 +46,10 @@ struct TestSignIn {
             ])
         }
         guard let reply = step.signInToken?.reply else { throw BrokerError.invalidRequest }
-        let binding = try signIn.binding(tokenReply: Data(reply.utf8)) {
-            try key.signature(for: $0).rawRepresentation
-        }
+        let binding = try signIn.binding(
+            tokenReply: Data(reply.utf8), sign: { try key.signature(for: $0).rawRepresentation },
+            decisionSign: { try decision.signature(for: $0).rawRepresentation }
+        )
         return try text(binding)
     }
 

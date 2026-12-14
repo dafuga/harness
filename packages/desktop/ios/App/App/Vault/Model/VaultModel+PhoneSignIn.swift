@@ -9,7 +9,12 @@ extension VaultModel {
 
     /// Protected browsers this build trusts that this iPhone has no connection to yet.
     var browsersToConnect: [String] {
-        let connected = Set(connections.compactMap { BrokerMachine.endpoint(of: $0.configuration.origin) })
+        // A legacy binding must sign in again to prove and pin both keys.
+        let connected = Set(connections.compactMap { connection -> String? in
+            if connection.configuration.deviceID == Self.protectedBrowserDevice,
+               (try? keys.isDecisionKeyConfirmed(for: connection)) != true { return nil }
+            return BrokerMachine.endpoint(of: connection.configuration.origin)
+        })
         return trustedBrowserOrigins.filter { origin in
             BrokerMachine.endpoint(of: origin).map { !connected.contains($0) } ?? false
         }.sorted()
@@ -36,14 +41,20 @@ extension VaultModel {
             let context = try await authenticate("Connect Harness to \(title)")
             defer { context.invalidate() }
             let key = try keys.signingKey(for: connection, create: true)
+            let decision = try keys.decisionSigningKey(for: connection, context: context, create: true)
             let signIn = try PhoneSignIn(
-                origin: origin, deviceID: configuration.deviceID, publicKey: key.publicKey.x963Representation
+                origin: origin, deviceID: configuration.deviceID, publicKey: key.publicKey.x963Representation,
+                decisionPublicKey: decision.publicKey.x963Representation
             )
             let page = try signIn.authorizationURL()
             guard let returned = try await browse(page, PhoneSignIn.callbackScheme) else { return }
             let reply = try await Self.googleReply(to: signIn.tokenRequest(returned: returned))
-            let binding = try signIn.binding(tokenReply: reply) { try key.signature(for: $0).rawRepresentation }
+            let binding = try signIn.binding(
+                tokenReply: reply, sign: { try key.signature(for: $0).rawRepresentation },
+                decisionSign: { try decision.signature(for: $0).rawRepresentation }
+            )
             try await configuration.client().bindPhone(binding)
+            try keys.confirmDecisionKey(for: connection)
             try storePairedConnection(connection)
             connection.retryPoll()
         }

@@ -9,27 +9,30 @@ struct PhoneSignIn {
     static let clientID = "\(clientName).apps.googleusercontent.com"
     static let callbackScheme = "com.googleusercontent.apps.\(clientName)"
     static let redirect = "\(callbackScheme):/oauth2redirect"
-    private static let label = "CB-PHONE-BIND-V1"
+    private static let label = "CB-PHONE-BIND-V2"
 
     let origin: String
     let deviceID: String
     let signingKey: String
+    let decisionKey: String
     private let verifier: String
     private let state: String
 
-    init(origin: String, deviceID: String, publicKey: Data) throws {
+    init(origin: String, deviceID: String, publicKey: Data, decisionPublicKey: Data) throws {
         _ = try BrokerProtocol.origin(origin)
-        guard BrokerProtocol.validDeviceID(deviceID), publicKey.count == 65 else {
+        guard BrokerProtocol.validDeviceID(deviceID), publicKey.count == 65,
+              decisionPublicKey.count == 65, decisionPublicKey != publicKey else {
             throw BrokerError.invalidDevice
         }
         self.origin = origin
         self.deviceID = deviceID
         signingKey = RemoteCoding.base64url(publicKey)
+        decisionKey = RemoteCoding.base64url(decisionPublicKey)
         verifier = RemoteCoding.base64url(RemoteCoding.random(32))
         state = RemoteCoding.base64url(RemoteCoding.random(24))
     }
 
-    private var bindingFields: [String] { [Self.label, origin, deviceID, signingKey] }
+    private var bindingFields: [String] { [Self.label, origin, deviceID, signingKey, decisionKey] }
 
     private static func digest(_ value: String) -> String {
         RemoteCoding.base64url(RemoteCoding.sha256(Data(value.utf8)))
@@ -85,18 +88,22 @@ struct PhoneSignIn {
         return Data(pairs.joined(separator: "&").utf8)
     }
 
-    /// What the protected browser receives: the ID token and a signature by this phone's key.
+    /// What the protected browser receives: the ID token and proofs from both phone keys.
     /// Any other token in Google's reply is dropped here.
-    func binding(tokenReply: Data, sign: (Data) throws -> Data) throws -> PhoneBinding {
+    func binding(
+        tokenReply: Data, sign: (Data) throws -> Data, decisionSign: (Data) throws -> Data
+    ) throws -> PhoneBinding {
         struct Reply: Decodable { let id_token: String }
         let token = try JSONDecoder().decode(Reply.self, from: tokenReply).id_token
         guard !token.isEmpty, token.utf8.count <= 8_192 else { throw BrokerError.malformedResponse }
         let fields = bindingFields + [Self.digest(token)]
-        let signature = try sign(Data(fields.joined(separator: "\n").utf8))
-        guard signature.count == 64 else { throw BrokerError.invalidDevice }
+        let message = Data(fields.joined(separator: "\n").utf8)
+        let signature = try sign(message)
+        let decisionSignature = try decisionSign(message)
+        guard signature.count == 64, decisionSignature.count == 64 else { throw BrokerError.invalidDevice }
         return PhoneBinding(
-            deviceId: deviceID, signingKey: signingKey, idToken: token,
-            signature: RemoteCoding.base64url(signature)
+            deviceId: deviceID, signingKey: signingKey, decisionKey: decisionKey, idToken: token,
+            signature: RemoteCoding.base64url(signature), decisionSignature: RemoteCoding.base64url(decisionSignature)
         )
     }
 }
@@ -104,6 +111,8 @@ struct PhoneSignIn {
 struct PhoneBinding: Encodable, Equatable {
     let deviceId: String
     let signingKey: String
+    let decisionKey: String
     let idToken: String
     let signature: String
+    let decisionSignature: String
 }

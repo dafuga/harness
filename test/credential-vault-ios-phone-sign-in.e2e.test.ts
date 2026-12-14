@@ -37,17 +37,21 @@ test.skipIf(process.platform !== 'darwin')(
 		mkdirSync(state, { mode: 0o700 });
 		const google = await generateKeyPair('RS256');
 		new VaultExecutorKeyRepository(state).create();
-		const executor = await signInExecutor({
+		const setup = {
 			state,
 			origin,
 			subject,
 			deviceId,
 			google: google.publicKey
-		});
+		};
+		let executor = await signInExecutor(setup);
 		const phone = nativePhone(compileNativePhone(join(root, 'phone')));
 		try {
 			await phone.read<{ signingKey: string }>();
 			await signInAndBind(phone, executor.phonePort!, google.privateKey);
+			await expectEnrolled(phone, executor.phonePort!);
+			await executor.close();
+			executor = await signInExecutor(setup);
 			await expectEnrolled(phone, executor.phonePort!);
 		} finally {
 			await phone.close();
@@ -80,7 +84,14 @@ async function signInAndBind(phone: Phone, port: number, signer: CryptoKey) {
 	const idToken = await googleToken(signer, asked.nonce);
 	const reply = JSON.stringify({ id_token: idToken, access_token: 'synthetic-unused' });
 	const binding = await phone.write<Record<string, string>>({ signInToken: { reply } });
-	expect(Object.keys(binding).sort()).toEqual(['deviceId', 'idToken', 'signature', 'signingKey']);
+	expect(Object.keys(binding).sort()).toEqual([
+		'decisionKey',
+		'decisionSignature',
+		'deviceId',
+		'idToken',
+		'signature',
+		'signingKey'
+	]);
 	expect(await postPhone(port, '/v1/device/bind', binding)).toEqual([
 		200,
 		{ deviceId, status: 'bound' }

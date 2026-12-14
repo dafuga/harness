@@ -104,16 +104,18 @@ extension VaultModel {
     private func claimVaultAdd(
         _ request: VaultAddSummary, at connection: BrokerConnection, using api: any DeviceBroker, context: LAContext
     ) async throws -> VaultAddDelivery {
-        connection.attemptedAdds[request.id] = request.expiresAt
-        connection.remove(request)
         do {
             guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
-                try await api.decideVaultAdd(
-                    .init(.approve, request: request), challengeSign: signer(for: connection), sign: decisionSign
-                )
+                try await api.decideVaultAdd(.init(.approve, request: request), challengeSign: signer(for: connection)) { input in
+                    let signature = try decisionSign(input)
+                    connection.attemptedAdds[request.id] = request.expiresAt
+                    connection.remove(request)
+                    return signature
+                }
             }) else {
                 throw VaultAddError.invalidEnvelope
             }
+            if connection.live(request) { connection.remove(request) }
             return claimed
         } catch BrokerError.routeProtected {
             connection.attemptedAdds.removeValue(forKey: request.id)

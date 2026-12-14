@@ -94,7 +94,7 @@ enum TestPhone {
             "signingKey": RemoteCoding.base64url(key.publicKey.x963Representation),
             "decisionKey": RemoteCoding.base64url(decisionKey.publicKey.x963Representation)
         ])
-        var signIn = TestSignIn(key: key)
+        var signIn = TestSignIn(key: key, decision: decisionKey)
         while let line = readLine() {
             do {
                 if let step = try TestSignIn.step(line) {
