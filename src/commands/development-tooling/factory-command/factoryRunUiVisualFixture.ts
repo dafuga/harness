@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { isVaultClearance } from './factoryUiClearance';
+import { uiStateReachSchema, type UiStateReach } from './factoryRunUiStateReach';
 
 const sha256Hex = z.string().regex(/^[a-f0-9]{64}$/);
 const nonEmpty = z.string().regex(/\S/);
@@ -25,7 +26,8 @@ export const visualFixtureSchema = z.strictObject({
 	part: nonEmpty,
 	target: nonEmpty,
 	state: nonEmpty.optional(),
-	props: z.record(z.string(), z.json())
+	props: z.record(z.string(), z.json()),
+	reach: uiStateReachSchema.optional()
 });
 
 export type VisualFixtureInput = z.infer<typeof visualFixtureSchema>;
@@ -64,6 +66,7 @@ export function computeVisualFixtureSha256(input: {
 	target: string;
 	state?: string;
 	props: Record<string, unknown>;
+	reach?: unknown;
 }): string {
 	const state = input.state?.trim() || 'default';
 	const canonical = {
@@ -72,9 +75,41 @@ export function computeVisualFixtureSha256(input: {
 		part: input.part,
 		target: input.target,
 		state,
-		props: canonicalize(input.props)
+		props: canonicalize(input.props),
+		...(input.reach !== undefined ? { reach: canonicalize(input.reach) } : {})
 	};
 	return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
+}
+
+/** Single shared builder for signed visual fixtures across test-part and run-test-factory. */
+export function buildSignedVisualFixture(input: {
+	part: string;
+	target: string;
+	state: string;
+	planSha256: string;
+	props: Record<string, unknown>;
+	entry: unknown;
+	reach?: UiStateReach;
+}): VisualFixtureInput {
+	const designBindingSha256 = createHash('sha256').update(JSON.stringify(input.entry)).digest('hex');
+	const reach =
+		input.reach ??
+		(input.entry && typeof input.entry === 'object' && !Array.isArray(input.entry)
+			? ((input.entry as { reach?: UiStateReach }).reach)
+			: undefined);
+	const bound = {
+		part: input.part,
+		target: input.target,
+		state: input.state,
+		planSha256: input.planSha256,
+		props: input.props,
+		designBindingSha256,
+		...(reach !== undefined ? { reach } : {})
+	};
+	return {
+		...bound,
+		visualFixtureSha256: computeVisualFixtureSha256(bound)
+	} as VisualFixtureInput;
 }
 
 function requestBinding(request: Record<string, unknown>) {
@@ -127,7 +162,12 @@ export function uiVisualFixtureProps(request: Record<string, unknown>): Record<s
 	const binding = requestBinding(request);
 	assertSafeValue(request.visualFixture);
 	const parsed = visualFixtureSchema.safeParse(request.visualFixture);
-	if (!parsed.success) fail('Malformed visual fixture');
+	if (!parsed.success) {
+		const issue = parsed.error.issues[0];
+		const pathStr = issue?.path?.length ? issue.path.join('.') : 'root';
+		const msg = issue?.message ?? 'invalid schema';
+		fail(`Malformed visual fixture (state="${binding.state}", path="${pathStr}": ${msg})`);
+	}
 	const fixture = parsed.data;
 	if (
 		fixture.planSha256 !== binding.planSha256 ||
@@ -149,7 +189,8 @@ export function uiVisualFixtureProps(request: Record<string, unknown>): Record<s
 		part: fixture.part,
 		target: fixture.target,
 		state: binding.state,
-		props: fixture.props
+		props: fixture.props,
+		...(fixture.reach !== undefined ? { reach: fixture.reach } : {})
 	});
 	if (fixture.visualFixtureSha256 !== expected) fail('Visual fixture digest mismatch');
 	return structuredClone(fixture.props);

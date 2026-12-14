@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
+import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { sanitizeSamplePersonNames } from './uiWiringStateFixturesValue';
 import type {
 	FactoryCallFactoryCaller,
@@ -89,9 +89,10 @@ export function populatedPartFixture(
 	}
 	const props = sanitizeSamplePersonNames(rawProps);
 	const state = 'populated';
-	const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-	const bound = { part, target, state, planSha256, props, designBindingSha256 };
-	return { state, visualFixture: { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) } };
+	return {
+		state,
+		visualFixture: buildSignedVisualFixture({ part, target, state, planSha256, props, entry }) as unknown as Record<string, unknown>
+	};
 }
 
 import type { runFactory } from './factoryRunRunner';

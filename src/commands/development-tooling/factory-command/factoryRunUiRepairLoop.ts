@@ -28,6 +28,9 @@ const CODE_OR_VISUAL_RE =
 const NON_CODE_TESTER_FAULT_RE =
 	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
 
+const DETERMINISTIC_STOP_RE =
+	/Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
+
 const MAX_VISUAL_REPAIR_ROUNDS = 3;
 const MAX_TRANSPORT_RETRIES = 2;
 
@@ -171,8 +174,16 @@ export async function runUiVisualRepairLoop(input: {
 		err: string,
 		roundNum: number
 	): Promise<{ resolved: boolean; recovered?: boolean; error: string }> => {
+		if (DETERMINISTIC_STOP_RE.test(err)) {
+			delete input.bag._uiVisualRepair;
+			return { resolved: true, recovered: false, error: err };
+		}
 		let latest = err;
 		for (let attempt = 1; attempt <= MAX_TRANSPORT_RETRIES; attempt += 1) {
+			if (DETERMINISTIC_STOP_RE.test(latest)) {
+				delete input.bag._uiVisualRepair;
+				return { resolved: true, recovered: false, error: latest };
+			}
 			const c = classifyVisualRepairFailure(latest);
 			if (c.kind !== 'transport-retry') return { resolved: false, error: latest };
 			const retry = await input.runStep(input.triggerStep);

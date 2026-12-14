@@ -49,7 +49,7 @@ export const stateReachAction = z.strictObject({
 	expectedPayloadKeys: z.array(identifier).max(20).optional(),
 	expectedPayloadValues: z.record(identifier, z.json()).optional()
 });
-const stateReach = z.strictObject({
+export const stateReach = z.strictObject({
 	clicks: z
 		.array(
 			z.strictObject({

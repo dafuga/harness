@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { bindUiPartTester, runBoundUiPartTester } from './factoryRunUiPartTester';
-import { computeVisualFixtureSha256 } from './factoryRunUiVisualFixture';
+import { buildSignedVisualFixture } from './factoryRunUiVisualFixture';
 import { uiStateReachSchema } from './factoryRunUiStateReach';
 import type {
 	UiStateRenderRequest,
@@ -45,17 +45,7 @@ export async function renderPlannedState(req: UiStateRenderRequest) {
 	const { part, path: target } = req.target;
 	const { state, planSha256, projectId } = req;
 	const { entry, props } = resolvePlannedState(req);
-	const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-	const bound = {
-		part,
-		target,
-		state,
-		planSha256,
-		props,
-		designBindingSha256,
-		...(entry.reach ? { reach: entry.reach } : {})
-	};
-	const visualFixture = { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) };
+	const visualFixture = buildSignedVisualFixture({ part, target, state, planSha256, props, entry });
 	const inputs = { ...req.inputs, planSha256, state, projectId, visualFixture };
 	return runBoundUiPartTester(req.root, bindUiPartTester({ part, target }, inputs), req.outDir);
 }
@@ -66,19 +56,9 @@ export async function renderPlannedStates(req: UiStatesBatchRenderRequest) {
 	const { planSha256, projectId } = req;
 	const stateBatch = req.states.map(({ state, visualFixture }) => {
 		const { entry, props } = resolvePlannedState({ target: req.target, state, visualFixture });
-		const designBindingSha256 = createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-		const bound = {
-		part,
-		target,
-		state,
-		planSha256,
-		props,
-		designBindingSha256,
-		...(entry.reach ? { reach: entry.reach } : {})
-	};
 		return {
 			state,
-			visualFixture: { ...bound, visualFixtureSha256: computeVisualFixtureSha256(bound) }
+			visualFixture: buildSignedVisualFixture({ part, target, state, planSha256, props, entry })
 		};
 	});
 	const inputs = { ...req.inputs, planSha256, projectId, stateBatch };
