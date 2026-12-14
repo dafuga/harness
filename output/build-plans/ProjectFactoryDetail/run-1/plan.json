@@ -4417,14 +4417,14 @@
       {
         "name": "empty",
         "when": "ReadPartDetail returns null or a part with empty steps, consumers and tests",
-        "shows": "No factory yet sentence with no sample cards, empty steps, consumers and tests lists, and navigation tabs still available",
+        "shows": "PageHeading title \"Part not found\" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": null,
             "projectId": "example-project"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Factory not found"
+            "title": "Part not found"
           }
         }
       },
@@ -4458,9 +4458,16 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "part.projectName",
             "emptyText": "Project"
+          },
+          {
+            "selector": "nav.ex-crumb span[aria-current=\"page\"]",
+            "kind": "meta",
+            "label": "Current part (span aria-current=\"page\" with part.title, no <a>)",
+            "source": "part.title",
+            "emptyText": "Part"
           }
         ]
       }
