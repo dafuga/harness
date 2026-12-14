@@ -22,41 +22,53 @@ function isSafeStaticDefault(init: ts.Expression): boolean {
 	);
 }
 
-export function scriptRuleError(file: ts.SourceFile, node: ts.Node, message: string): never {
+export function formatScriptRuleIssue(file: ts.SourceFile, node: ts.Node, message: string): string {
 	const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
 	const snippet = node.getText(file).replace(/\s+/g, ' ').trim().slice(0, 80);
-	throw new Error(`Line ${line}: ${message} (found "${snippet}")`);
+	return `Line ${line}: ${message} (found "${snippet}")`;
+}
+
+export function scriptRuleError(file: ts.SourceFile, node: ts.Node, message: string): never {
+	throw new Error(formatScriptRuleIssue(file, node, message));
 }
 
 export function propNames(
 	file: ts.SourceFile,
 	s: ts.Statement,
-	allowDefaults = false
+	allowDefaults = false,
+	reportIssue?: (node: ts.Node, message: string) => void
 ): Array<{ name: string; hasDefault: boolean }> {
+	const fail = (node: ts.Node, message: string) => {
+		if (reportIssue) reportIssue(node, message);
+		else scriptRuleError(file, node, message);
+	};
 	if (!ts.isVariableStatement(s) || s.declarationList.declarations.length !== 1 || s.modifiers?.length) {
-		scriptRuleError(
-			file,
+		fail(
 			s,
-			'unsupported <script> statement; only type-only imports, approved catalog component imports, and one typed $props() destructuring are allowed in <script> (move helpers/formatting into inline template expressions)'
+			'unsupported <script> statement; only type-only imports, approved catalog component imports, and one typed $props() destructuring are allowed in <script> (move helpers/formatting into inline template expressions or import { formatTime, timeLabel, displayTime } from "$reports/helpers/strings/formatTime")'
 		);
+		return [];
 	}
 	const d = s.declarationList.declarations[0];
 	if (d.initializer?.getText(file) !== '$props()' || !ts.isObjectBindingPattern(d.name)) {
-		scriptRuleError(
-			file,
+		fail(
 			s,
-			'unsupported variable declaration in <script>; only one typed object destructuring let { ... }: Props = $props() is allowed (no const/let helpers or $derived in <script>)'
+			'unsupported variable declaration in <script>; only one typed object destructuring let { ... }: Props = $props() is allowed (do not declare const/let helpers or lookup tables like MONTHS in <script> — import { formatTime, timeLabel, displayTime } from "$reports/helpers/strings/formatTime" for dates)'
 		);
+		return [];
 	}
-	return d.name.elements.map((item) => {
+	const out: Array<{ name: string; hasDefault: boolean }> = [];
+	for (const item of d.name.elements) {
 		if (!ts.isIdentifier(item.name) || item.propertyName || item.dotDotDotToken) {
-			scriptRuleError(file, item, 'rest (...rest) or renamed alias (a: b) is not allowed in $props(); destructure each prop name directly');
+			fail(item, 'rest (...rest) or renamed alias (a: b) is not allowed in $props(); destructure each prop name directly');
+			continue;
 		}
 		if (item.initializer && !allowDefaults && !isSafeStaticDefault(item.initializer)) {
-			scriptRuleError(file, item, "non-static default in $props(); use only static defaults ('', 0, false, null, [], {}, () => {})");
+			fail(item, "non-static default in $props(); use only static defaults ('', 0, false, null, [], {}, () => {})");
 		}
-		return { name: item.name.text, hasDefault: Boolean(item.initializer) };
-	});
+		out.push({ name: item.name.text, hasDefault: Boolean(item.initializer) });
+	}
+	return out;
 }
 
 export function typeOnly(s: ts.Statement, allowProjectTypes = false): boolean {

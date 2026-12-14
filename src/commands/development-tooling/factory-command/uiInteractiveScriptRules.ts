@@ -83,7 +83,7 @@ function validateInteractiveBody(
 	file: ts.SourceFile,
 	root: ts.Node,
 	allowedCallees: ReadonlySet<string>,
-	onError: (node: ts.Node, message: string) => never
+	onError: (node: ts.Node, message: string) => void
 ): void {
 	const localVars = new Set<string>();
 	const collectLocals = (n: ts.Node) => {
@@ -113,11 +113,18 @@ function validateInteractiveBody(
 					parent.parent.left === parent
 				);
 			if (!isPropName && !isReadDocumentActiveElement) {
-				onError(n, `forbidden browser/network/timer API "${n.text}" in interactive <script>; use declared action props and local $state instead`);
+				const hint =
+					n.text === 'document' || n.text === 'window'
+						? `forbidden browser/network/timer API "${n.text}" in interactive <script>; do not use ${n.text} or global listeners — handle Escape via onkeydown on role="dialog" calling close(), manage local focus with bind:this={ref} + ref?.focus(), and read document.activeElement directly (without typeof document) only inside a focus-trap`
+						: `forbidden browser/network/timer API "${n.text}" in interactive <script>; use declared action props and local $state instead`;
+				onError(n, hint);
 			}
 		}
 		if (ts.isPropertyAccessExpression(n) && FORBIDDEN_FORMAT_METHODS.has(n.name.text)) {
-			onError(n, `data formatting method ".${n.name.text}()" belongs in a reviewed helper (e.g. timeLabel), not in interactive <script>`);
+			onError(
+				n,
+				`data formatting method ".${n.name.text}()" is not allowed in interactive <script>; import { formatTime, timeLabel, displayTime } from '$reports/helpers/strings/formatTime' and call timeLabel(iso) or formatTime(iso) instead of hand-rolling date/time formatters`
+			);
 		}
 		if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
 			const name = n.expression.text;
@@ -140,7 +147,7 @@ export function parseInteractiveScriptStatement(
 	file: ts.SourceFile,
 	s: ts.Statement,
 	info: InteractiveScriptInfo,
-	onError: (node: ts.Node, message: string) => never
+	onError: (node: ts.Node, message: string) => void
 ): boolean {
 	if (ts.isFunctionDeclaration(s) && s.name && ts.isIdentifier(s.name)) {
 		const called = new Set<string>();
@@ -204,7 +211,7 @@ export function validateInteractiveStatements(
 	file: ts.SourceFile,
 	statements: readonly ts.Statement[],
 	allowedCallees: ReadonlySet<string>,
-	onError: (node: ts.Node, message: string) => never
+	onError: (node: ts.Node, message: string) => void
 ): void {
 	for (const s of statements) {
 		validateInteractiveBody(file, s, allowedCallees, onError);

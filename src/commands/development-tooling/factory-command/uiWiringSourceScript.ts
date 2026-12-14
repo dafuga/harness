@@ -21,7 +21,7 @@ import {
 	parseShellNavItemsConst,
 	parseShellRoutePathnameHelper
 } from './uiWiringShellScript';
-import { propNames, scriptRuleError, typeOnly } from './uiWiringSourceProps';
+import { formatScriptRuleIssue, propNames, typeOnly } from './uiWiringSourceProps';
 import type { DeclaredScriptInfo, UiWiringPlan } from './uiWiringSource.types';
 
 const FORMAT_TIME_SPEC_RE =
@@ -53,13 +53,13 @@ export function planNeedsLocalUiState(plan: UiWiringPlan, path: string): boolean
 }
 
 function handleImportStatement(
-	file: ts.SourceFile,
 	s: ts.ImportDeclaration,
 	path: string,
 	shell: boolean,
 	allowed: ReturnType<typeof approvedCatalogComponents>,
 	imported: Map<string, string>,
-	formatHelpers: Set<string>
+	formatHelpers: Set<string>,
+	onErr: (node: ts.Node, message: string) => void
 ): void {
 	if (shell && matchShellAppStateImport(s)) return;
 	if (matchCompanionCssImport(s, path)) return;
@@ -70,26 +70,36 @@ function handleImportStatement(
 	}
 	if (ts.isStringLiteral(s.moduleSpecifier)) {
 		const bareHint = bareRepoImportHint(path, s.moduleSpecifier.text, allowed);
-		if (bareHint) scriptRuleError(file, s, bareHint);
+		if (bareHint) {
+			onErr(s, bareHint);
+			return;
+		}
 	}
 	const match = matchCatalogImport(s, path, allowed);
 	if (!match || imported.has(match.name)) {
 		const allowedWithPaths =
 			allowed.map((c) => `${c.name} ("${relativeImportSpecifier(path, c.component)}")`).join(', ') || 'none';
-		scriptRuleError(file, s, `unapproved or duplicate import; only type-only imports and approved catalog components [${allowedWithPaths}] are allowed`);
+		onErr(
+			s,
+			`unapproved or duplicate import; only type-only imports, approved catalog components [${allowedWithPaths}], and { formatTime, timeLabel, displayTime } from '$reports/helpers/strings/formatTime' are allowed`
+		);
+		return;
 	}
 	imported.set(match.name, canonicalComponentPath(match.component));
 }
 
 function handleShellStatement(
-	file: ts.SourceFile,
 	s: ts.Statement,
-	state: Pick<DeclaredScriptInfo, 'localStates' | 'props' | 'shellNavConsts' | 'shellHelpers' | 'shellDerivedNames' | 'shellPathnameUsed'>
+	state: Pick<
+		DeclaredScriptInfo,
+		'localStates' | 'props' | 'shellNavConsts' | 'shellHelpers' | 'shellDerivedNames' | 'shellPathnameUsed'
+	>,
+	onErr: (node: ts.Node, message: string) => void
 ): boolean {
 	const stateName = parseShellLocalToggleState(s, false);
 	if (stateName) {
 		if (state.localStates.has(stateName) || state.props.has(stateName)) {
-			scriptRuleError(file, s, `duplicate local state "${stateName}"`);
+			onErr(s, `duplicate local state "${stateName}"`);
 		}
 		state.localStates.add(stateName);
 		return true;
@@ -131,6 +141,8 @@ export function declared(
 		bindRefs: new Set<string>(),
 		statePropOrigin: new Map<string, string>()
 	};
+	const scriptIssues: string[] = [];
+	const seenIssues = new Set<string>();
 	const info: DeclaredScriptInfo = {
 		props: new Set<string>(),
 		imported: new Map<string, string>(),
@@ -141,23 +153,30 @@ export function declared(
 		shellNavConsts: new Map(),
 		shellHelpers: new Set<string>(),
 		shellDerivedNames: new Set<string>(),
-		shellPathnameUsed: false
+		shellPathnameUsed: false,
+		scriptIssues
 	};
 	const interactiveStmts: ts.Statement[] = [];
-	const onErr = (node: ts.Node, message: string): never => scriptRuleError(file!, node, message);
+	const onErr = (node: ts.Node, message: string): void => {
+		const formatted = formatScriptRuleIssue(file!, node, message);
+		if (!seenIssues.has(formatted)) {
+			seenIssues.add(formatted);
+			scriptIssues.push(formatted);
+		}
+	};
 	for (const s of file?.statements ?? []) {
 		if (typeOnly(s, allowDefaults)) continue;
 		if (ts.isImportDeclaration(s)) {
-			handleImportStatement(file!, s, path, shell, allowed, info.imported, info.formatHelpers);
+			handleImportStatement(s, path, shell, allowed, info.imported, info.formatHelpers, onErr);
 			continue;
 		}
-		if (shell && handleShellStatement(file!, s, info)) continue;
+		if (shell && handleShellStatement(s, info, onErr)) continue;
 		if (!shell && allowPlannedLocalState && parseInteractiveScriptStatement(file!, s, interactiveInfo, onErr)) {
 			interactiveStmts.push(s);
 			continue;
 		}
-		for (const { name: key, hasDefault } of propNames(file!, s, allowDefaults)) {
-			if (info.props.has(key) || info.localStates.has(key)) scriptRuleError(file!, s, `duplicate prop "${key}" in $props()`);
+		for (const { name: key, hasDefault } of propNames(file!, s, allowDefaults, onErr)) {
+			if (info.props.has(key) || info.localStates.has(key)) onErr(s, `duplicate prop "${key}" in $props()`);
 			info.props.add(key);
 			if (hasDefault) info.defaulted.add(key);
 		}

@@ -19,6 +19,7 @@ export type DeclaredScriptInfo = {
 	shellHelpers: Set<string>;
 	shellDerivedNames: Set<string>;
 	shellPathnameUsed: boolean;
+	scriptIssues: string[];
 };
 
 export type SafeActionSets = {
