@@ -35,7 +35,7 @@ function evaluate(code: string, scope: Record<string, unknown>) {
 function render(name: string, scope: Record<string, unknown> = {}) {
 	const template = source.split('const ' + name + ' = `')[1].split(/`;\n\s*writeFileSync/)[0];
 	return evaluate('return `' + template + '`;', {
-		shellImport: './Shell.svelte', shellModules: { chiefWidgetImport: './Chief.svelte', inlineNoticeImport: './Notice.svelte' },
+		shellImport: './Shell.svelte', shellModules: { chiefWidgetImport: './Chief.svelte', feedbackWidgetImport: './Feedback.svelte', inlineNoticeImport: './Notice.svelte' },
 		...scope
 	});
 }
@@ -172,8 +172,15 @@ test('MOCK only a current, explicit Chief send can write', async () => {
 
 test('MOCK compiles generated Svelte without running the build or browser', () => {
 	const layout = setup().layout;
-	expect(source).toContain('const LIVE2_INSTALLED = false;');
-	expect(source).toContain('const LIVE2_GREEN: readonly string[] = [];');
+	expect(layout).toContain('{#snippet topbarActions()}');
+	const shell = layout.split('<HubPagesShell')[1].split('</HubPagesShell>')[0];
+	expect(shell).toContain('<FeedbackWidget');
+	expect(layout).not.toContain('right: 68px');
+	expect(layout).not.toContain('right: 172px');
+	expect(source).toContain('const LIVE2_INSTALLED = true;');
+	expect(source).toContain('11d4d0b7ec8');
+	expect(source).toContain('live2-source.json');
+	expect(source).toContain('--build-only');
 	expect(layout).toContain('chiefOfStaff={toggleChief}');
 	expect(layout).toContain('onDestroy(closeLinked)');
 	expect(layout).toContain('{#key session.actor.id');
