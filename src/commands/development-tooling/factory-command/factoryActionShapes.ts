@@ -35,7 +35,7 @@ const FIXED: Record<string, FactoryActionShape> = {
 			'overview'
 		]
 	),
-	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt']),
+	'd1:write': shape(['operation', 'taskId', 'requestId', 'action?', 'message?'], ['receipt', 'syncResult']),
 	'repo:read-design-inputs': FS_READ,
 	'repo:write-designs': FS_WRITE,
 	'repo:write-approved-json': FS_WRITE,

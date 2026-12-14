@@ -182,7 +182,7 @@ export function buildFactoryTaskPrompt(
 		...answerLines(part),
 		...signatureLines(part, options?.outsideActions),
 		`Test rows it must pass:\n${JSON.stringify(part.judgeRows)}`,
-		'Also write samples: for each test row id, the input object that row runs with. Every row with lane "failure" MUST throw one of the declared Errors (so give it inputs or a fatal $actions error that causes the code to throw a declared error code); all other rows get realistic valid values.',
+		'Also write samples: for each test row id, the input object that row runs with. Every row with lane "failure" MUST throw one of the declared Errors (so give it inputs or a fatal $actions error that causes the code to throw a declared error code); all other rows get realistic valid values. When a test row defines actionReplies, use those exact top-level keys in $actions["<action>"].reply (or omit that action from $actions to reuse the planned reply verbatim).',
 		NO_PROVIDER_LINE,
 		NO_HOST_LINE,
 		MOCK_MODE_LINE,

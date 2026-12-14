@@ -57,6 +57,7 @@ export interface FactoryJudgeRow {
 	expectedTools?: string[];
 	expectedOutputFields?: string[];
 	fixture?: string;
+	actionReplies?: Record<string, Record<string, unknown>>;
 }
 
 export interface FactoryPlannedPart {

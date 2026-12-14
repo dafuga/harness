@@ -12,10 +12,27 @@ function sampleInput(names: string[]): Record<string, unknown> {
 	return Object.fromEntries(names.map((name) => [name, `${name}-sample`]));
 }
 
+function mergePlannedActionReplies(
+	row: FactoryJudgeRow,
+	sample: FactoryJsonRecord
+): FactoryJsonRecord {
+	if (!row.actionReplies || row.lane === 'failure' || row.scenario === 'failure') return sample;
+	const existing = isRecord(sample.$actions) ? { ...sample.$actions } : {};
+	let changed = false;
+	for (const [action, reply] of Object.entries(row.actionReplies)) {
+		if (!(action in existing)) {
+			existing[action] = { reply: reply as FactoryJsonValue };
+			changed = true;
+		}
+	}
+	return changed ? { ...sample, $actions: existing } : sample;
+}
+
 /** The build model's sample for the row when it wrote one; otherwise name placeholders. */
 export function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSamples) {
 	const written = samples?.[row.id];
-	return withSharedInputs(row, isRecord(written) ? written : sampleInput(names));
+	const base = withSharedInputs(row, isRecord(written) ? written : sampleInput(names));
+	return mergePlannedActionReplies(row, base);
 }
 
 /** Split a row sample's reserved `$model` and `$actions` scripts (replies or error codes) from its inputs. */

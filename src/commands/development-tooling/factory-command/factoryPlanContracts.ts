@@ -20,6 +20,10 @@ import type {
 	FactoryPlannedPart
 } from './factoryPlan.types';
 import {
+	dataActionReplyGuidance,
+	deriveRowActionReplies
+} from './factoryPlanActionReplies';
+import {
 	buildSchemaRetryPrompt,
 	contractPromptGuidance,
 	isRetryableSchemaError,
@@ -43,7 +47,14 @@ export function partContractReply(part: FactoryPlannedPart): PartContractReply {
 		inputs: [...part.contract.inputs],
 		outputs: [...part.contract.outputs],
 		errors: [...part.contract.errors],
-		testRows: part.judgeRows.map((row) => ({ ...row, inputs: rowInputs(row, part) }))
+		testRows: part.judgeRows.map((row) => {
+			const actionReplies = row.actionReplies ?? deriveRowActionReplies(part, row);
+			return {
+				...row,
+				inputs: rowInputs(row, part),
+				...(actionReplies ? { actionReplies } : {})
+			};
+		})
 	};
 }
 
@@ -62,6 +73,7 @@ function contractPrompt(spec: FactorySpec, part: FactoryPlannedPart): string {
 		`Write the contract and test rows for part ${part.unitId} of factory "${spec.name}".`,
 		'Use only the step inputs and outputs. Every test row names the inputs it feeds in.',
 		...contractPromptGuidance(),
+		...dataActionReplyGuidance(part),
 		`Step:\n${JSON.stringify(step)}`,
 		`Code-only draft:\n${JSON.stringify(partContractReply(part))}`
 	].join('\n');

@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
+import { validateDataActionReplies } from './factoryPlanActionReplies';
 import type { FactoryPartContractReply, FactoryPlannedPart } from './factoryPlan.types';
 
 export const TEST_ROW_LANES = [
@@ -34,7 +35,8 @@ const testRowSchema = z
 		inputs: z.array(z.string()),
 		expectedTools: z.array(z.string()).optional(),
 		expectedOutputFields: z.array(z.string()).optional(),
-		fixture: z.string().optional()
+		fixture: z.string().optional(),
+		actionReplies: z.record(z.string(), z.record(z.string(), z.unknown())).optional()
 	})
 	.strict();
 
@@ -57,10 +59,16 @@ const TEST_ROW_ALLOWED_KEYS = new Set([
 	'inputs',
 	'expectedTools',
 	'expectedOutputFields',
-	'fixture'
+	'fixture',
+	'actionReplies'
 ]);
 
-const OPTIONAL_ROW_KEYS = new Set(['expectedTools', 'expectedOutputFields', 'fixture']);
+const OPTIONAL_ROW_KEYS = new Set([
+	'expectedTools',
+	'expectedOutputFields',
+	'fixture',
+	'actionReplies'
+]);
 
 function aliasMap<T extends string>(
 	groups: ReadonlyArray<readonly [T, readonly string[]]>
@@ -183,6 +191,7 @@ export function parsePartContractReply(
 		refuseOutside(part.unitId, `row ${row.id}`, row.inputs, reply.inputs);
 		refuseOutside(part.unitId, `row ${row.id}`, row.expectedOutputFields ?? [], reply.outputs);
 	}
+	validateDataActionReplies(part, reply.outputs, reply.testRows);
 	return reply;
 }
 
@@ -190,7 +199,7 @@ export function parsePartContractReply(
 export function contractPromptGuidance(): string[] {
 	return [
 		'Return ONLY valid JSON with exact top-level keys: inputs, outputs, errors, testRows.',
-		'Each testRows item may contain ONLY these keys: id, lane, description, scenario, checkMode, inputs, and optional expectedTools, expectedOutputFields, fixture (no extra keys like expectedError).',
+		'Each testRows item may contain ONLY these keys: id, lane, description, scenario, checkMode, inputs, and optional expectedTools, expectedOutputFields, fixture, actionReplies (no extra keys like expectedError).',
 		`Allowed testRows[].lane values: ${TEST_ROW_LANES.join(' | ')}.`,
 		`Allowed testRows[].scenario values: ${TEST_ROW_SCENARIOS.join(' | ')}.`,
 		`Allowed testRows[].checkMode values: ${TEST_ROW_CHECK_MODES.join(' | ')}.`
