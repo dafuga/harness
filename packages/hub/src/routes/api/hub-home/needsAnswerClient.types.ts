@@ -18,6 +18,8 @@ export interface NeedsAsk {
 	options: HomeAskOption[];
 	/** Present only when the flag carries a `--confirm deploy|money|secret` warning. */
 	confirm?: HomeAskConfirm;
+	/** Snapshot timestamp (askedAt) when present; distinguishes re-flagged identical questions. */
+	since?: string;
 }
 
 /** A tapped choice: its 1-based number, plus the confirm step when the ask requires one. */

@@ -15,6 +15,33 @@ const id = z.string().min(1).max(200);
 
 export const chatId = z.string().uuid();
 
+/**
+ * Deterministic question identity: agentId + itemId + fingerprint of (since/askedAt, normalised question, options).
+ * Distinguishes re-flagged items (new question text or new askedAt) while deduplicating the same open question across tabs.
+ */
+export function askIdentityKey(ask: {
+	agentId: string;
+	itemId: string;
+	question: string;
+	since?: string | null;
+	options?: ReadonlyArray<{ label: string }>;
+}): string {
+	const normQ = ask.question.trim().replace(/\s+/g, ' ');
+	const normOpts = (ask.options ?? [])
+		.map((option) => option.label.trim().replace(/\s+/g, ' '))
+		.join('\u001f');
+	const basis = `${ask.since?.trim() ?? ''}\u001e${normQ}\u001e${normOpts}`;
+	let h1 = 0x811c9dc5;
+	let h2 = 0x9e3779b9;
+	for (let i = 0; i < basis.length; i += 1) {
+		const code = basis.charCodeAt(i);
+		h1 = Math.imul(h1 ^ code, 0x01000193) >>> 0;
+		h2 = Math.imul(h2 ^ (code + i), 0x85ebca6b) >>> 0;
+	}
+	const fp = h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+	return `${ask.agentId}:${ask.itemId}:${fp}`;
+}
+
 /** `<computer>#<run>`: one exact Tracker run, never "whichever session is there now". */
 export const homeRunId = z.string().regex(/^[^\s#]{1,100}#[1-9][0-9]{0,15}$/);
 

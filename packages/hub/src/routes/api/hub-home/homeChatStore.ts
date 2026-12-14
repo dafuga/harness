@@ -11,9 +11,11 @@ export async function queueChat(
 	db: D1Database,
 	actor: string,
 	message: HomeChatInput,
-	now: number
+	now: number,
+	askKey?: string
 ) {
-	if (message.kind === 'answer') {
+	if (message.kind === 'answer' && askKey) {
+		const storedPayload = JSON.stringify({ ...message, _askKey: askKey });
 		await db
 			.prepare(
 				`INSERT OR IGNORE INTO hub_home_chat (actor_id, id, payload, created_at, status)
@@ -27,14 +29,13 @@ export async function queueChat(
 						AND ((status = 'queued' AND created_at > ?) OR status = 'sent')
 						AND json_valid(payload)
 						AND json_extract(payload, '$.kind') = 'answer'
-						AND json_extract(payload, '$.agentId') = ?
-						AND json_extract(payload, '$.itemId') = ?
+						AND json_extract(payload, '$._askKey') = ?
 				)`
 			)
 			.bind(
 				actor,
 				message.id,
-				JSON.stringify(message),
+				storedPayload,
 				now,
 				actor,
 				now - expiry,
@@ -42,8 +43,7 @@ export async function queueChat(
 				message.id,
 				now - retain,
 				now - expiry,
-				message.agentId,
-				message.itemId
+				askKey
 			)
 			.run();
 	} else {
@@ -100,7 +100,11 @@ export async function claimChat(
 		.all<{ payload: string; created_at: number; id: string }>();
 	return result.results
 		.sort((left, right) => left.created_at - right.created_at || left.id.localeCompare(right.id))
-		.map((row) => JSON.parse(row.payload) as HomeChatInput);
+		.map((row) => {
+			const parsed = JSON.parse(row.payload) as HomeChatInput & { _askKey?: string };
+			delete parsed._askKey;
+			return parsed as HomeChatInput;
+		});
 }
 
 export async function finishChat(db: D1Database, actor: string, receipt: HomeChatReceipt) {
@@ -110,7 +114,7 @@ export async function finishChat(db: D1Database, actor: string, receipt: HomeCha
 		SET status = ?,
 			payload = CASE
 				WHEN ? = 'sent' AND json_valid(payload) AND json_extract(payload, '$.kind') = 'answer'
-				THEN json_object('kind', 'answer', 'agentId', json_extract(payload, '$.agentId'), 'itemId', json_extract(payload, '$.itemId'))
+				THEN json_object('kind', 'answer', '_askKey', json_extract(payload, '$._askKey'))
 				ELSE ''
 			END
 		WHERE actor_id = ? AND id = ?

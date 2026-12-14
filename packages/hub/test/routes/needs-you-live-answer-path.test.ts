@@ -9,6 +9,7 @@ import {
 	clearAnswerId,
 	hubNeedsAnswerAdapter,
 	needsAnswerPath,
+	sendNeedsAnswer,
 	stableAnswerId
 } from '../../src/routes/api/hub-home/needsAnswerClient';
 import { submitNeedsOptionAnswer, submitNeedsOtherAnswer } from '../../src/built/runtime/needsLiveSubmit';
@@ -205,7 +206,8 @@ describe('local live answer path (throwaway SQLite D1 + fake tracker, sample mod
 		const lateDistinct = buildOptionAnswer(ask as never, { option: 2 }, { newId: () => crypto.randomUUID() });
 		const lateRes = await h.browserPost(lateDistinct);
 		expect(lateRes.status).toBe(200);
-		expect(await lateRes.json()).toMatchObject({ id: lateDistinct.id, status: 'refused' });
+		expect(lateRes.headers.get('x-harness-answer-outcome')).toBe('already-answered');
+		expect(await lateRes.json()).toEqual({ id: lateDistinct.id, status: 'refused' });
 		expect(h.rowCount()).toBe(1);
 
 		// Normal chat messages (kind: 'message' to cos) remain completely unaffected and allow multiple messages
@@ -379,5 +381,90 @@ describe('local live answer path (throwaway SQLite D1 + fake tracker, sample mod
 		expect(serverTooLong.status).toBe(400);
 		expect(h.rowCount()).toBe(0);
 		expect(h.handovers).toHaveLength(0);
+	});
+
+	test('re-flagged item (new text OR new askedAt/since) allows second answer; changed question while open refused; old client & storage cleanup', async () => {
+		const h = createLocalHarness();
+		cleanup = h.close;
+		const backing = new Map<string, string>();
+		const storage = {
+			getItem: (k: string) => backing.get(k) ?? null,
+			setItem: (k: string, v: string) => void backing.set(k, v),
+			removeItem: (k: string) => void backing.delete(k)
+		};
+
+		// 1. First flag -> answered via sendNeedsAnswer -> stored id cleared from storage after success
+		const ask1 = makeAsk({ since: '2026-12-14T03:30:00.000Z' });
+		await h.trackerPublishAndClaim([ask1]);
+		const p1 = buildOptionAnswer(ask1 as never, { option: 1 }, { storage });
+		expect(backing.size).toBe(1);
+		const api = {
+			async send(_m: string, _p: string, body: unknown) {
+				return (await h.browserPost(body)).json();
+			},
+			async get() { return {}; }
+		};
+		const r1 = await sendNeedsAnswer(api as never, p1, { ask: ask1 as never, storage });
+		expect(r1).toMatchObject({ id: p1.id, status: 'queued' });
+		expect(backing.size).toBe(0);
+		await h.trackerPublishAndClaim([]);
+		expect(h.handovers).toHaveLength(1);
+
+		// 2. Re-flagged with NEW question text while first answer is still 'sent' in retain window -> allowed!
+		const ask2 = makeAsk({
+			question: 'Second question on the same item?',
+			since: '2026-12-14T03:32:00.000Z'
+		});
+		await h.trackerPublishAndClaim([ask2]);
+		// Old page submitting stale question text -> refused with "This question has changed."
+		const staleRes = await h.browserPost(buildOptionAnswer(ask1 as never, { option: 1 }, { newId: () => crypto.randomUUID() }));
+		expect(staleRes.headers.get('x-harness-answer-outcome')).toBe('question-changed');
+		expect(staleRes.headers.get('x-harness-answer-message')).toBe('This question has changed.');
+		expect(await staleRes.json()).toMatchObject({ status: 'refused' });
+		// Legitimate answer to new question -> succeeds!
+		const p2 = buildOptionAnswer(ask2 as never, { option: 2 }, { storage });
+		expect(p2.id).not.toBe(p1.id);
+		const p2Res = await h.browserPost(p2);
+		expect(p2Res.status).toBe(202);
+		expect(p2Res.headers.get('x-harness-answer-outcome')).toBe('stored');
+		await h.trackerPublishAndClaim([]);
+		expect(h.handovers).toHaveLength(2);
+
+		// 3. Re-flagged with SAME text as ask1 later with a NEW since (askedAt) -> allowed!
+		const ask3 = makeAsk({ since: '2026-12-14T03:35:00.000Z' });
+		await h.trackerPublishAndClaim([ask3]);
+		// Simulate older client (Mac/iPhone) sending raw HomeChatInput with NO question identity field
+		const oldClientPayload = {
+			id: crypto.randomUUID(),
+			agentId: ask3.agentId,
+			itemId: ask3.itemId,
+			kind: 'answer',
+			question: ask3.question,
+			text: 'Ship now',
+			option: 1
+		};
+		const oldRes = await h.browserPost(oldClientPayload);
+		expect(oldRes.status).toBe(202);
+		expect(oldRes.headers.get('x-harness-answer-outcome')).toBe('stored');
+		// Second submit from old client for same ask3 -> refused as already-answered
+		const oldClientDup = await h.browserPost({ ...oldClientPayload, id: crypto.randomUUID() });
+		expect(oldClientDup.headers.get('x-harness-answer-outcome')).toBe('already-answered');
+		expect(await oldClientDup.json()).toMatchObject({ status: 'refused' });
+		await h.trackerPublishAndClaim([]);
+		expect(h.handovers).toHaveLength(3);
+
+		// 4. Old client sending unconfirmed free text on a confirm=deploy ask -> readable confirm-required refusal
+		const askConfirm = makeAsk({ itemId: 'item-old-confirm', confirm: 'deploy', since: '2026-12-14T03:36:00.000Z' });
+		await h.trackerPublishAndClaim([askConfirm]);
+		const oldConfirmFreeText = await h.browserPost({
+			id: crypto.randomUUID(),
+			agentId: askConfirm.agentId,
+			itemId: askConfirm.itemId,
+			kind: 'answer',
+			question: askConfirm.question,
+			text: 'Deploy anyway'
+		});
+		expect(oldConfirmFreeText.headers.get('x-harness-answer-outcome')).toBe('confirm-required');
+		expect(await oldConfirmFreeText.json()).toMatchObject({ status: 'refused' });
 	});
 });

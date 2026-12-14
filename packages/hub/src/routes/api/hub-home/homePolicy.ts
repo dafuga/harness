@@ -13,6 +13,7 @@ import { browseHomeDocument, uploadHomeDocument } from './homeDocumentPolicy';
 import { browseHomeDesign } from './homeDesignPolicy';
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
+import { askIdentityKey } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
 import {
 	changeControlled,
@@ -30,7 +31,8 @@ const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
 const designPath = root + '/design';
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
+const json = (body: unknown, status = 200, extraHeaders?: Record<string, string>) =>
+	Response.json(body, { status, headers: extraHeaders ? { ...headers, ...extraHeaders } : headers });
 // Up to 65 plans with four 24 KiB stage artifacts, plus the existing Home snapshot.
 const maxHomeBytes = 8 * 1024 * 1024;
 const unreadable = { granted: false, snapshot: null };
@@ -162,25 +164,64 @@ async function browserAgents(
 	return json({ controlled });
 }
 
+function answerHeaders(outcome?: string, message?: string): Record<string, string> | undefined {
+	if (!outcome) return undefined;
+	return {
+		'X-Harness-Answer-Outcome': outcome,
+		...(message && { 'X-Harness-Answer-Message': message })
+	};
+}
+
 async function postChat(request: Request, deps: HomeDeps, actor: string) {
 	if (!deps.db || !deps.bucket) return json({ error: 'unavailable' }, 503);
 	const message = chatInput.parse(
 		JSON.parse(await readOverviewText(request, 8192 + reviewScreenshotMax))
 	);
 	const snapshot = await readPublishedHome(deps.bucket, actor, deps.now);
-	if (!snapshot || !matchesHome(message, snapshot))
-		return json({ id: message.id, status: 'refused' });
-	const receipt = await queueChat(deps.db, actor, message, deps.now);
+	if (!snapshot) {
+		return json(
+			{ id: message.id, status: 'refused' },
+			200,
+			message.kind === 'answer' ? answerHeaders('question-closed', 'No active Home snapshot.') : undefined
+		);
+	}
+	const match = evaluateHomeMatch(message, snapshot);
+	if (!match.ok) {
+		return json(
+			{ id: message.id, status: 'refused' },
+			200,
+			message.kind === 'answer' ? answerHeaders(match.reason, match.message) : undefined
+		);
+	}
+	const receipt = await queueChat(deps.db, actor, message, deps.now, match.askKey);
 	if (receipt?.status === 'queued') await ringAccount(deps.accounts, actor, 'chat');
-	return json(
-		receipt ?? { id: message.id, status: 'refused' },
-		receipt?.status === 'queued' ? 202 : 200
-	);
+	if (!receipt) {
+		return json(
+			{ id: message.id, status: 'refused' },
+			200,
+			message.kind === 'answer'
+				? answerHeaders('already-answered', 'This question was already answered.')
+				: undefined
+		);
+	}
+	const outcome =
+		message.kind === 'answer'
+			? receipt.status === 'queued'
+				? 'stored'
+				: receipt.status === 'sent'
+					? 'already-answered'
+					: 'refused'
+			: undefined;
+	return json(receipt, receipt.status === 'queued' ? 202 : 200, answerHeaders(outcome));
 }
 
-function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
-	if (message.armed) return matchesListedReminder(message, snapshot.reminders);
-	return matchesCurrentItem(message, snapshot);
+type MatchResult = { ok: true; askKey?: string } | { ok: false; reason?: string; message?: string };
+
+function evaluateHomeMatch(message: HomeChatInput, snapshot: OwnerHomeSnapshot): MatchResult {
+	if (message.armed) {
+		return matchesListedReminder(message, snapshot.reminders) ? { ok: true } : { ok: false };
+	}
+	return evaluateCurrentItem(message, snapshot);
 }
 
 /** A reminder tap must name a listed reminder at the time it is still armed for. */
@@ -188,14 +229,29 @@ function matchesListedReminder(message: HomeChatInput, reminders: HomeReminder[]
 	return reminders.some((entry) => entry.itemId === message.itemId && entry.at === message.armed);
 }
 
-function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
+function evaluateCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot): MatchResult {
 	const agent = snapshot.agents.find((entry) => entry.id === message.agentId);
-	if (message.kind === 'message') return matchesMessageTarget(message, agent);
-	if (message.kind === 'note') return agent?.itemId === message.itemId;
+	if (message.kind === 'message') return matchesMessageTarget(message, agent) ? { ok: true } : { ok: false };
+	if (message.kind === 'note') return agent?.itemId === message.itemId ? { ok: true } : { ok: false };
 	const ask = answerTarget(message, snapshot.openAsks, agent);
-	if (!ask || ask.question !== message.question) return false;
-	if (ask.confirm && message.confirmed !== true) return false;
-	return message.option === undefined || matchesChosenOption(message, ask);
+	if (!ask) return { ok: false, reason: 'question-closed', message: 'This question is no longer open.' };
+	if (ask.question !== message.question) {
+		return { ok: false, reason: 'question-changed', message: 'This question has changed.' };
+	}
+	if (ask.confirm && message.confirmed !== true) {
+		return { ok: false, reason: 'confirm-required', message: 'Confirmation is required before sending this answer.' };
+	}
+	if (message.option !== undefined && !matchesChosenOption(message, ask)) {
+		return { ok: false, reason: 'invalid-option', message: 'The selected option is not valid for this question.' };
+	}
+	const askKey = askIdentityKey({
+		agentId: message.agentId,
+		itemId: message.itemId,
+		question: ask.question,
+		since: ask.since,
+		options: ask.options
+	});
+	return { ok: true, askKey };
 }
 
 function answerTarget(message: HomeChatInput, asks?: HomeOpenAsk[], agent?: HomeAgent) {

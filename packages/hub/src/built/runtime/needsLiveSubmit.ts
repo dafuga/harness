@@ -1,6 +1,6 @@
 import { outputValue } from './hubAssemblySteps';
 import { NeedsLiveError, needsAnswerPath, needsAskFromOpenAsk } from './needsLiveRuntime';
-import { stableAnswerId } from '../../routes/api/hub-home/needsAnswerClient';
+import { clearAnswerId, stableAnswerId } from '../../routes/api/hub-home/needsAnswerClient';
 import type { HubStepExecute } from './hubAssemblyRuntime.types';
 import type {
 	HomeOpenAsk,
@@ -121,7 +121,12 @@ async function submitViaStep(request: SubmitViaStepInput): Promise<unknown> {
 	const output = await runStep(`${factory}/${label}`, step, input);
 	const descriptor = checkedDescriptor(outputValue(output, 'answerRequest'), ask, expectation);
 	try {
-		return await deps.adapter.request(descriptor);
+		const res = await deps.adapter.request(descriptor);
+		const status = isRecord(res) ? res.status : undefined;
+		if (status === 'queued' || status === 'sent' || status === 'refused') {
+			clearAnswerId(ask);
+		}
+		return res;
 	} catch {
 		return fail('ADAPTER_ERROR', `${factory}/${label} request POST ${needsAnswerPath} failed`);
 	}
