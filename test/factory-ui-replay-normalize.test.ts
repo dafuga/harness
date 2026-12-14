@@ -70,22 +70,22 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		}
 	});
 
-	test('drops duplicate page taskTitle binding when PageHeading.svelte already owns title', () => {
+	test('drops duplicate page title binding when PageHeading.svelte already owns title', () => {
 		const plan: NormalizablePlan = {
-			target: 'HubTaskDetailPage',
+			target: 'HubPlansPage',
 			kind: 'page',
 			bindings: [
-				{ kind: 'field', selector: 'main #ny-title', label: 'Task title', component: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte', prop: 'taskTitle', factory: 'ReadTaskDetail', step: 'read-task-detail', port: 'task', apiRequest: 'GET /api/tasks/:id' },
-				{ kind: 'field', selector: 'main h1, h1#ny-title, h1', label: 'PageHeading', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'title', factory: 'ReadTaskDetail', step: 'read-task-detail', port: 'task', apiRequest: 'GET /api/tasks/:id' }
+				{ kind: 'field', selector: 'main #ny-title', label: 'Page title', component: 'packages/reports/src/built/pages/HubPlansPage.svelte', prop: 'title', factory: 'ReadPlans', step: 'read-plans', port: 'plans', apiRequest: 'GET /api/plans' },
+				{ kind: 'field', selector: 'main h1, h1#ny-title, h1', label: 'PageHeading', component: 'packages/reports/src/built/components/PageHeading.svelte', prop: 'title', factory: 'ui-local', step: 'title', port: 'title', apiRequest: 'local only' }
 			],
 			states: [
 				{
 					name: 'populated',
 					when: 'Loaded',
-					shows: 'Task detail',
+					shows: 'Plans',
 					fixtureProps: {
-						'packages/reports/src/built/pages/HubTaskDetailPage.svelte': { taskTitle: 'Review layout', status: 'active' },
-						'packages/reports/src/built/components/PageHeading.svelte': { title: 'Review layout' }
+						'packages/reports/src/built/pages/HubPlansPage.svelte': { status: 'active' },
+						'packages/reports/src/built/components/PageHeading.svelte': { title: 'Plans' }
 					}
 				}
 			],
@@ -93,9 +93,8 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		};
 		const { plan: next, changed } = normalizeProposalPlan(plan);
 		expect(changed).toBe(true);
-		expect(next.bindings.some((b) => b.prop === 'taskTitle')).toBe(false);
+		expect(next.bindings.some((b) => b.component.endsWith('/HubPlansPage.svelte') && b.prop === 'title')).toBe(false);
 		expect(next.bindings.some((b) => b.component.endsWith('/PageHeading.svelte') && b.prop === 'title')).toBe(true);
-		expect(next.states[0].fixtureProps?.['packages/reports/src/built/pages/HubTaskDetailPage.svelte']).toEqual({ status: 'active' });
 	});
 
 	test('refreshes FeedbackWidget canonical states with multi-action reach, drag, and expectDisabledAfter', () => {

@@ -231,7 +231,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 				name: 'populated',
 				fixtureProps: {
 					'src/pages/ProjectFactoryDetail.svelte': {
-						part: { name: 'ReadTasks', projectName: 'Example Project' }
+						part: { name: 'ReadTasks', plainSummary: 'Loads workspace tasks.', projectName: 'Example Project' }
 					}
 				}
 			}
@@ -265,7 +265,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 				name: 'populated',
 				fixtureProps: {
 					'src/pages/ProjectFactoryDetail.svelte': {
-						part: { name: 'ReadTasks', projectName: 'Example Project', preview: { thumbUrl: '/part-previews/000000000000-thumb.webp' } }
+						part: { name: 'ReadTasks', plainSummary: 'Loads workspace tasks.', projectName: 'Example Project', preview: { thumbUrl: '/part-previews/000000000000-thumb.webp' } }
 					}
 				}
 			}
@@ -277,7 +277,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 				name: 'populated',
 				fixtureProps: {
 					'src/pages/ProjectFactoryDetail.svelte': {
-						part: { name: 'ReadTasks', projectName: 'Example Project', preview: { thumbUrl: '/part-previews/sample-page-thumb.webp' } }
+						part: { name: 'ReadTasks', plainSummary: 'Loads workspace tasks.', projectName: 'Example Project', preview: { thumbUrl: '/part-previews/sample-page-thumb.webp' } }
 					}
 				}
 			}

@@ -234,6 +234,53 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 			source: partLabelField,
 			emptyText: 'Part'
 		});
+		if (/ProjectFactoryDetail/i.test(target)) {
+			slots.push(
+				{
+					selector: 'main .ex-plain-summary',
+					kind: 'body',
+					label: 'Plain summary (fallback summary; technical text below)',
+					source: 'part.plainSummary'
+				},
+				{
+					selector: 'main .ex-factory-preview',
+					kind: 'preview',
+					label: 'Optional preview thumb (steps sheet top; else quiet step names)',
+					source: 'part.preview.thumbUrl',
+					optional: true
+				}
+			);
+		}
+	}
+	if (/^ProjectFactories$/i.test(target)) {
+		const prop = listField ?? 'factories';
+		slots.push(
+			{
+				selector: 'main section[data-group]',
+				kind: 'label',
+				label: 'Two groups: Hub operations & Build pipeline with count each',
+				source: `${prop}[0].group`
+			},
+			{
+				selector: 'main article.tile h2',
+				kind: 'title',
+				label: 'Square tile title (links to factory detail)',
+				source: `${prop}[0].title`
+			},
+			{
+				selector: 'main article.tile p',
+				kind: 'body',
+				label: 'Plain summary (fallback summary)',
+				source: `${prop}[0].plainSummary`
+			},
+			{
+				selector: 'main article.tile .tile-preview',
+				kind: 'preview',
+				label: 'Optional preview.thumbUrl; if null show stepNames, never No screenshot yet',
+				source: `${prop}[0].preview.thumbUrl`,
+				optional: true
+			}
+		);
 	}
 	return { component: comp, containerSelector: 'nav.ex-crumb', slots };
 }

@@ -160,11 +160,15 @@ export interface ExplorerFactoryStep {
 export interface ExplorerFactorySummary {
 	id: string;
 	name: string;
+	title?: string;
 	summary: string;
+	plainSummary?: string;
+	group?: 'hub-operations' | 'build-pipeline';
 	projectName?: string;
 	preview?: ExplorerRecordedPreview | null;
 	mode?: 'mock' | 'live' | null;
 	stepCount: number;
+	stepNames?: string[];
 	apiRequests: string[];
 	mockModes: string[];
 	consumerCount: number;

@@ -42,6 +42,104 @@ export type NormalizablePlan = {
 	issues: string[];
 };
 
+const V12_SAMPLE_FACTORIES = [
+	{
+		id: 'ReadTasks',
+		name: 'ReadTasks',
+		title: 'Read tasks',
+		summary: 'Reads live workspace tasks from GET /api/tasks.',
+		plainSummary: 'Loads the workspace task list with live status and assignment.',
+		group: 'hub-operations',
+		projectName: 'Example Project',
+		preview: { scenario: 'plan-sheet', state: 'plan-sheet', viewport: 'sheet', thumbUrl: '/part-previews/sample-factory-thumb.webp', fullUrl: '/part-previews/sample-factory-full.webp' },
+		mode: 'live',
+		stepCount: 2,
+		stepNames: ['read-tasks', 'format-status'],
+		apiRequests: ['GET /api/tasks'],
+		mockModes: ['live', 'sample'],
+		consumerCount: 2,
+		approved: true,
+		built: true,
+		status: 'approved'
+	},
+	{
+		id: 'ReadAgents',
+		name: 'ReadAgents',
+		title: 'Read agents',
+		summary: 'Reads active coding agents from GET /api/agents.',
+		plainSummary: 'Shows which agents are running, idle, or waiting on a machine.',
+		group: 'hub-operations',
+		projectName: 'Example Project',
+		preview: { scenario: 'plan-sheet', state: 'plan-sheet', viewport: 'sheet', thumbUrl: '/part-previews/sample-factory-thumb.webp', fullUrl: '/part-previews/sample-factory-full.webp' },
+		mode: 'live',
+		stepCount: 2,
+		stepNames: ['read-agents', 'join-hosts'],
+		apiRequests: ['GET /api/agents'],
+		mockModes: ['live', 'sample'],
+		consumerCount: 2,
+		approved: true,
+		built: true,
+		status: 'approved'
+	},
+	{
+		id: 'SubmitFeedback',
+		name: 'SubmitFeedback',
+		title: 'Submit feedback',
+		summary: 'Submits user feedback and cropped screenshot via POST /api/feedback.',
+		plainSummary: 'Sends a note and cropped screenshot from the Hub top bar.',
+		group: 'hub-operations',
+		projectName: 'Example Project',
+		preview: null,
+		mode: 'live',
+		stepCount: 3,
+		stepNames: ['validate-note', 'check-image', 'post-feedback'],
+		apiRequests: ['POST /api/feedback'],
+		mockModes: ['live', 'sample'],
+		consumerCount: 1,
+		approved: true,
+		built: true,
+		status: 'approved'
+	},
+	{
+		id: 'UIPlanFactory',
+		name: 'UIPlanFactory',
+		title: 'UI plan factory',
+		summary: 'Plans page sections, wiring bindings, slot maps, and fixture states.',
+		plainSummary: 'Turns an approved design board into a typed wiring plan.',
+		group: 'build-pipeline',
+		projectName: 'Example Project',
+		preview: { scenario: 'plan-sheet', state: 'plan-sheet', viewport: 'sheet', thumbUrl: '/part-previews/sample-factory-thumb.webp', fullUrl: '/part-previews/sample-factory-full.webp' },
+		mode: 'live',
+		stepCount: 8,
+		stepNames: ['load-and-capture', 'infer-data', 'plan-sections', 'save-plan'],
+		apiRequests: [],
+		mockModes: ['live', 'mock'],
+		consumerCount: 1,
+		approved: true,
+		built: true,
+		status: 'approved'
+	},
+	{
+		id: 'UIBuildFactory',
+		name: 'UIBuildFactory',
+		title: 'UI build factory',
+		summary: 'Generates Svelte components, verifies wiring, and captures device proofs.',
+		plainSummary: 'Builds verified Svelte parts from a pinned plan across desktop, tablet, and phone.',
+		group: 'build-pipeline',
+		projectName: 'Example Project',
+		preview: { scenario: 'plan-sheet', state: 'plan-sheet', viewport: 'sheet', thumbUrl: '/part-previews/sample-factory-thumb.webp', fullUrl: '/part-previews/sample-factory-full.webp' },
+		mode: 'live',
+		stepCount: 6,
+		stepNames: ['verify-plan', 'code-part', 'test-states', 'capture-proof'],
+		apiRequests: [],
+		mockModes: ['live', 'mock'],
+		consumerCount: 1,
+		approved: true,
+		built: true,
+		status: 'approved'
+	}
+];
+
 const HARDCODED_CRUMB_RE = /^(?:harness|card)$/i;
 
 /**
@@ -110,6 +208,14 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					...(isProject ? { route: '/projects/:id', step: '/projects/:id' } : {})
 				};
 			}
+			if (plan.target === 'ProjectFactories' && b.kind === 'route' && b.prop === 'factories') {
+				changed = true;
+				return { ...b, prop: 'factoriesTab' };
+			}
+			if (plan.target === 'ProjectFactories' && b.kind === 'field' && b.prop === 'parts2') {
+				changed = true;
+				return { ...b, prop: 'factories' };
+			}
 			if (b.kind === 'field' && b.component.endsWith('/ReminderCard.svelte') && b.selector === 'main .ny-grid') {
 				changed = true;
 				return { ...b, selector: 'section.card .reminder-row, section.card, main .ny-grid' };
@@ -169,6 +275,48 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 	} else {
 		states = plan.states.map((st) => {
 			let next = st;
+			if (plan.target === 'ProjectFactories' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const curPage = { ...next.fixtureProps[pageComp] };
+				if ('parts2' in curPage) delete curPage.parts2;
+				if (st.name === 'populated') {
+					curPage.factories = V12_SAMPLE_FACTORIES;
+					const wanted = 'Two groups "Hub operations" and "Build pipeline" with count each; square tiles with title, plainSummary, optional preview.thumbUrl or quiet step names (never "No screenshot yet") linking to detail';
+					changed = true;
+					next = { ...next, shows: wanted, fixtureProps: { ...next.fixtureProps, [pageComp]: curPage } };
+				} else if (st.name === 'empty') {
+					curPage.factories = [];
+					changed = true;
+					next = { ...next, fixtureProps: { ...next.fixtureProps, [pageComp]: curPage } };
+				}
+			} else if (plan.target === 'ProjectFactoryDetail' && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const curPart = next.fixtureProps[pageComp].part as Record<string, unknown> | null | undefined;
+				if (curPart && typeof curPart === 'object') {
+					const updatedPart = {
+						...curPart,
+						title: curPart.title ?? 'Read tasks',
+						plainSummary: curPart.plainSummary ?? 'Loads the workspace task list with live status and assignment.',
+						group: curPart.group ?? 'hub-operations',
+						stepNames: curPart.stepNames ?? ['read-tasks', 'format-status'],
+						preview: curPart.preview ?? {
+							scenario: 'plan-sheet',
+							state: 'plan-sheet',
+							viewport: 'sheet',
+							thumbUrl: '/part-previews/sample-factory-thumb.webp',
+							fullUrl: '/part-previews/sample-factory-full.webp'
+						}
+					};
+					const wanted = 'PageHeading title and plainSummary at top, optional steps preview, followed by technical summary, steps contract, mock/live mode, consumers, and tests further down';
+					changed = true;
+					next = {
+						...next,
+						shows: wanted,
+						fixtureProps: {
+							...next.fixtureProps,
+							[pageComp]: { ...next.fixtureProps[pageComp], part: updatedPart }
+						}
+					};
+				}
+			}
 			if (isExplorerPartDetail && st.name === 'empty' && !st.notApplicable) {
 				const wanted = 'PageHeading title "Part not found" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card';
 				const nextFp = { ...(next.fixtureProps ?? {}) };
