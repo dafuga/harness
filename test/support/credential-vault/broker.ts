@@ -8,6 +8,7 @@ import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSea
 import type { VaultRunnerKey } from '../../../src/adapters/accounts-access/VaultSealAdapter.types';
 import { VaultAuditRepository } from '../../../src/repositories/accounts-access/VaultAuditRepository';
 import { VaultDeviceRepository } from '../../../src/repositories/accounts-access/VaultDeviceRepository';
+import { VaultExecutorKeyRepository } from '../../../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { VaultBrokerService } from '../../../src/services/accounts-access/VaultBrokerService';
 import type { VaultCreated } from '../../../src/services/accounts-access/VaultBrokerService.types';
 import { VaultLeaseKeeperService } from '../../../src/services/accounts-access/VaultLeaseKeeperService';
@@ -150,6 +151,7 @@ export async function privateBrowserExecutorFixture(
 	const expected = fixtureExpected(fields);
 	let validField = false;
 	let disposed = 0;
+	new VaultExecutorKeyRepository(state).create();
 	const broker = await serveCredentialBroker({
 		socket: socketPath,
 		state,

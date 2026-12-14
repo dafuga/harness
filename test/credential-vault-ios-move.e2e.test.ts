@@ -24,6 +24,7 @@ test.skipIf(process.platform !== 'darwin')(
 			'xcrun',
 			[
 				'swiftc',
+				'packages/desktop/ios/App/App/Remote/RemoteCoding.swift',
 				...swiftFiles(`${vault}/Core`),
 				// The Harness Vault's own stored shapes: the plan must decode with them.
 				`${vault}/Model/BrokerConfiguration.swift`,

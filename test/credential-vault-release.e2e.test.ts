@@ -92,6 +92,7 @@ beforeAll(async () => {
 	const sources = readdirSync(core)
 		.filter((name) => name.endsWith('.swift'))
 		.map((name) => join(core, name));
+	sources.push('packages/desktop/ios/App/App/Remote/RemoteCoding.swift');
 	const driver = 'test/support/credential-vault/iosRelease.swift';
 	execFileSync('xcrun', ['swiftc', ...sources, driver, '-parse-as-library', '-o', binary]);
 }, 240_000);

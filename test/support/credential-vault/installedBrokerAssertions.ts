@@ -12,7 +12,7 @@ export async function assertInstalledBroker(
 	origin: string,
 	trust: string
 ) {
-	const fixture = installedBroker(directory, phone.deviceId);
+	const fixture = withInstalledKey(installedBroker(directory, phone.deviceId), directory);
 	const socketPath = join(directory, 'vault', 'broker.sock');
 	const args = [
 		'--socket',
@@ -60,6 +60,14 @@ export async function assertInstalledBroker(
 	} finally {
 		await unsafe.stop();
 	}
+}
+
+/** The install step's command makes the key once and prints only its public half. */
+function withInstalledKey(fixture: ReturnType<typeof installedBroker>, directory: string) {
+	const publicKey = fixture.installKey(directory);
+	expect(Buffer.from(publicKey, 'base64url')).toHaveLength(65);
+	expect(fixture.installKey(directory)).toBe(publicKey);
+	return fixture;
 }
 
 export async function assertPhoneIngress(
