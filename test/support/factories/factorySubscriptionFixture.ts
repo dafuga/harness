@@ -89,3 +89,24 @@ echo "$@" >> "$HOME/calls"
 	};
 	return { ...mock, status, request };
 }
+
+/** A signed-in Muse CLI whose first reply fails validation. Claude and Codex only record a call. */
+export function museSubscription(replies: [string, string]) {
+	const mock = subscription();
+	vi.stubEnv('META_API_KEY', 'synthetic');
+	const script = (name: string, body: string) =>
+		writeFileSync(join(mock.root, name), `#!/bin/sh\n${body}\n`, { mode: 0o700 });
+	for (const name of ['claude', 'codex']) script(name, `echo ${name} >> "$HOME/other"; exit 1`);
+	script(
+		'muse',
+		`[ -z "$META_API_KEY" ] || exit 93
+echo "$@" >> "$HOME/calls"
+for file; do :; done
+/bin/cat "$file" > "$HOME/input"
+if [ -f "$HOME/retried" ]; then /bin/cat "$HOME/second"; else : > "$HOME/retried"; /bin/cat "$HOME/first"; fi`
+	);
+	mock.set('first', replies[0]);
+	mock.set('second', replies[1]);
+	mock.set('other', '');
+	return mock;
+}
