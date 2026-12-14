@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/TasksBoard.svelte",
       "componentName": "TasksBoard",
-      "content": "TasksBoard\ntasks -> ReadTasks.read-tasks\nasks -> ReadOpenAsks.read-open-asks\ncolumns -> ui-local.board-columns\nunreadable -> ui-local.unreadable-asks\nsampleMode -> ui-local.sample-mode\nloading -> ui-local.board-status\nloadError -> ui-local.board-status\nsubmitAnswer -> SubmitAnswer.submit-answer\nopenDrawer -> ui-local.open-drawer\ncloseDrawer -> ui-local.close-drawer\ndrawerKeydown -> ui-local.drawer-keydown\nonFreeTextChange -> ui-local.free-text-input\nsendDrawerReply -> ui-local.send-drawer-reply\nundoAnswer -> ui-local.undo-answer\nshowMore -> ui-local.show-more\nselectTab -> ui-local.select-tab\nonRetry -> ui-local.on-retry\nStates: populated, columnsUnavailable, partialDone, tapped, undone, sending, sent, refused, confirmNeeded, requestChangesDrawer, drawerOpen, drawerEscape, freeText, emptyNeedsYou, empty, loading, error, sampleSent, unreadable, phoneTabs, disabled, offline, pending approval",
+      "content": "TasksBoard\ntasks -> ReadTasks.read-tasks\nasks -> ReadOpenAsks.read-open-asks\ncolumns -> ui-local.read-tasks-board\npendingAnswer -> ui-local.pending-answer\ncardPhases -> ui-local.card-phases\nunreadable -> ui-local.unreadable-asks\nsampleMode -> ui-local.sample-mode\nloading -> ui-local.board-status\nloadError -> ui-local.board-status\ncloseDrawer -> ui-local.close-drawer\ndrawerKeydown -> ui-local.drawer-keydown\nundo -> ui-local.undo-answer\nshowMore -> ui-local.show-more\nselectTab -> ui-local.select-tab\nonRetry -> ui-local.on-retry\nStates: populated, columnsUnavailable, partialDone, tapped, undone, sending, sent, refused, confirmNeeded, requestChangesDrawer, drawerOpen, drawerEscape, freeText, emptyNeedsYou, empty, loading, error, sampleSent, unreadable, phoneTabs, disabled, offline, pending approval",
       "id": "TasksBoard",
       "sharedDependencies": []
     }
@@ -90,14 +90,42 @@
       {
         "kind": "field",
         "selector": "div.tb-cols",
-        "label": "Board columns",
+        "label": "Board columns (ReadTasksBoard)",
         "component": "packages/reports/src/built/components/TasksBoard.svelte",
         "prop": "columns",
         "factory": "ui-local",
-        "step": "board-columns",
+        "step": "read-tasks-board",
         "port": "columns",
         "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/board-columns/board-columns.ts",
+        "module": "output/built-factories/ui-local/steps/read-tasks-board/read-tasks-board.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.tb-toast",
+        "label": "Pending undo answer (from wrapper)",
+        "component": "packages/reports/src/built/components/TasksBoard.svelte",
+        "prop": "pendingAnswer",
+        "factory": "ui-local",
+        "step": "pending-answer",
+        "port": "pendingAnswer",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/pending-answer/pending-answer.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.tb-wrap",
+        "label": "Card delivery phases (from wrapper)",
+        "component": "packages/reports/src/built/components/TasksBoard.svelte",
+        "prop": "cardPhases",
+        "factory": "ui-local",
+        "step": "card-phases",
+        "port": "cardPhases",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/card-phases/card-phases.ts",
         "moduleSha256": null,
         "definitionSha256": null
       },
@@ -117,7 +145,7 @@
       },
       {
         "kind": "field",
-        "selector": "div.tb-wrap",
+        "selector": "div.tb-banner--sample",
         "label": "Sample mode flag",
         "component": "packages/reports/src/built/components/TasksBoard.svelte",
         "prop": "sampleMode",
@@ -159,34 +187,6 @@
       },
       {
         "kind": "action",
-        "selector": "button.tb-opt",
-        "label": "Submit answer",
-        "component": "packages/reports/src/built/components/TasksBoard.svelte",
-        "prop": "submitAnswer",
-        "factory": "SubmitAnswer",
-        "step": "submit-answer",
-        "port": "choice",
-        "apiRequest": "POST /api/hub-home/chat",
-        "module": "output/built-factories/SubmitAnswer/steps/submit-answer/submit-answer.ts",
-        "moduleSha256": "c278354e74e2946ddd29603176146699e3fcb6c276e7e54459fd73a93156ba73",
-        "definitionSha256": "5d5eea9f99178c3593a662e0ec88af895ba55e4a0901d2aa2211fd8abeaac27c"
-      },
-      {
-        "kind": "action",
-        "selector": "button.tb-other-btn",
-        "label": "Other / reply",
-        "component": "packages/reports/src/built/components/TasksBoard.svelte",
-        "prop": "openDrawer",
-        "factory": "ui-local",
-        "step": "open-drawer",
-        "port": "openDrawer",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/open-drawer/open-drawer.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
-      },
-      {
-        "kind": "action",
         "selector": "button.tb-close",
         "label": "Close drawer",
         "component": "packages/reports/src/built/components/TasksBoard.svelte",
@@ -215,41 +215,13 @@
       },
       {
         "kind": "action",
-        "selector": "textarea#tb-reply",
-        "label": "Free-text reply input",
-        "component": "packages/reports/src/built/components/TasksBoard.svelte",
-        "prop": "onFreeTextChange",
-        "factory": "ui-local",
-        "step": "free-text-input",
-        "port": "onFreeTextChange",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/free-text-input/free-text-input.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
-      },
-      {
-        "kind": "action",
-        "selector": "button.tb-btn-primary",
-        "label": "Send drawer reply",
-        "component": "packages/reports/src/built/components/TasksBoard.svelte",
-        "prop": "sendDrawerReply",
-        "factory": "ui-local",
-        "step": "send-drawer-reply",
-        "port": "sendDrawerReply",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/send-drawer-reply/send-drawer-reply.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
-      },
-      {
-        "kind": "action",
         "selector": "button.tb-toast-undo",
-        "label": "Undo",
+        "label": "Undo pending answer",
         "component": "packages/reports/src/built/components/TasksBoard.svelte",
-        "prop": "undoAnswer",
+        "prop": "undo",
         "factory": "ui-local",
         "step": "undo-answer",
-        "port": "undoAnswer",
+        "port": "undo",
         "apiRequest": "local only",
         "module": "output/built-factories/ui-local/steps/undo-answer/undo-answer.ts",
         "moduleSha256": null,
@@ -296,19 +268,253 @@
         "module": "output/built-factories/ui-local/steps/on-retry/on-retry.ts",
         "moduleSha256": null,
         "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "article.tb-card",
+        "label": "Task card row",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "prop": "task",
+        "factory": "ReadTasks",
+        "step": "read-tasks",
+        "port": "tasks",
+        "apiRequest": "GET /api/tasks",
+        "module": "output/built-factories/ReadTasks/steps/read-tasks/read-tasks.ts",
+        "moduleSha256": "51d44b2db45e7aa4d6641753ee06797da724d7e50f329557dcd88735a4c90eae",
+        "definitionSha256": "9cd8e1902cda879bfbdfe134e816d4afe10ccab45980867517af79a68dcc3ad0"
+      },
+      {
+        "kind": "field",
+        "selector": "article.tb-card p.tb-question",
+        "label": "Needs-you ask on card",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "prop": "ask",
+        "factory": "ReadOpenAsks",
+        "step": "read-open-asks",
+        "port": "asks",
+        "apiRequest": "GET /api/needs-you",
+        "module": "output/built-factories/ReadOpenAsks/steps/read-open-asks/read-open-asks.ts",
+        "moduleSha256": "57cd79a2091b7beab182e33fc46b2612b0b869b5fef62dc2df9f1fb5f1d4b11e",
+        "definitionSha256": "d614a9fcc110425e614ca364bec4bbd36032f984dad74e324153a2eb7912cafe"
+      },
+      {
+        "kind": "action",
+        "selector": "button.tb-opt",
+        "label": "Submit one-tap option",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "prop": "submitAnswer",
+        "factory": "SubmitAnswer",
+        "step": "submit-answer",
+        "port": "choice",
+        "apiRequest": "POST /api/hub-home/chat",
+        "module": "output/built-factories/SubmitAnswer/steps/submit-answer/submit-answer.ts",
+        "moduleSha256": "c278354e74e2946ddd29603176146699e3fcb6c276e7e54459fd73a93156ba73",
+        "definitionSha256": "5d5eea9f99178c3593a662e0ec88af895ba55e4a0901d2aa2211fd8abeaac27c"
+      },
+      {
+        "kind": "action",
+        "selector": "button.tb-other-btn",
+        "label": "Other / reply",
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "prop": "openDrawer",
+        "factory": "ui-local",
+        "step": "open-drawer",
+        "port": "openDrawer",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/open-drawer/open-drawer.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "p.tb-drawer-q",
+        "label": "Drawer question",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "question",
+        "factory": "ui-local",
+        "step": "ask-question",
+        "port": "question",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/ask-question/ask-question.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.tb-drawer-opts",
+        "label": "Drawer options",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "options",
+        "factory": "ui-local",
+        "step": "ask-options",
+        "port": "options",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/ask-options/ask-options.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.tb-confirm-box",
+        "label": "Confirm category",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "confirm",
+        "factory": "ui-local",
+        "step": "ask-confirm",
+        "port": "confirm",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/ask-confirm/ask-confirm.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "div.tb-drawer-opts[data-selected]",
+        "label": "Selected option",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "selected",
+        "factory": "ui-local",
+        "step": "ask-selected",
+        "port": "selected",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/ask-selected/ask-selected.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "section.tb-drawer[data-disabled]",
+        "label": "Disabled flag",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "disabled",
+        "factory": "ui-local",
+        "step": "ask-disabled",
+        "port": "disabled",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/ask-disabled/ask-disabled.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "textarea#tb-reply",
+        "label": "Free-text reply",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "freeText",
+        "factory": "ui-local",
+        "step": "free-text",
+        "port": "freeText",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/free-text/free-text.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "textarea#tb-reply[data-focus]",
+        "label": "Focus free-text",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "focusFreeText",
+        "factory": "ui-local",
+        "step": "focus-free-text",
+        "port": "focusFreeText",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/focus-free-text/focus-free-text.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "field",
+        "selector": "section.tb-drawer[data-phase]",
+        "label": "Submit phase",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "phase",
+        "factory": "ui-local",
+        "step": "ask-phase",
+        "port": "phase",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/ask-phase/ask-phase.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.tb-drawer-opt",
+        "label": "Select option",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "onSelect",
+        "factory": "ui-local",
+        "step": "select-option",
+        "port": "onSelect",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/select-option/select-option.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "textarea#tb-reply",
+        "label": "Edit free text",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "onFreeTextChange",
+        "factory": "ui-local",
+        "step": "free-text-input",
+        "port": "onFreeTextChange",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/free-text-input/free-text-input.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.tb-btn-primary",
+        "label": "Send drawer answer",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "onSubmit",
+        "factory": "SubmitAnswer",
+        "step": "submit-answer",
+        "port": "choice",
+        "apiRequest": "POST /api/hub-home/chat",
+        "module": "output/built-factories/SubmitAnswer/steps/submit-answer/submit-answer.ts",
+        "moduleSha256": "c278354e74e2946ddd29603176146699e3fcb6c276e7e54459fd73a93156ba73",
+        "definitionSha256": "5d5eea9f99178c3593a662e0ec88af895ba55e4a0901d2aa2211fd8abeaac27c"
+      },
+      {
+        "kind": "action",
+        "selector": "button.tb-btn-confirm",
+        "label": "Confirm answer",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "onConfirm",
+        "factory": "ui-local",
+        "step": "confirm-answer",
+        "port": "onConfirm",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/confirm-answer/confirm-answer.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
+      },
+      {
+        "kind": "action",
+        "selector": "button.tb-btn-sec",
+        "label": "Cancel confirm",
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "prop": "onCancelConfirm",
+        "factory": "ui-local",
+        "step": "cancel-confirm",
+        "port": "onCancelConfirm",
+        "apiRequest": "local only",
+        "module": "output/built-factories/ui-local/steps/cancel-confirm/cancel-confirm.ts",
+        "moduleSha256": null,
+        "definitionSha256": null
       }
     ],
     "components": [
       {
         "component": "packages/reports/src/built/components/TasksBoard.svelte",
         "actions": [
-          "submitAnswer -> SubmitAnswer.submit-answer",
-          "openDrawer -> ui-local.open-drawer",
           "closeDrawer -> ui-local.close-drawer",
           "drawerKeydown -> ui-local.drawer-keydown",
-          "onFreeTextChange -> ui-local.free-text-input",
-          "sendDrawerReply -> ui-local.send-drawer-reply",
-          "undoAnswer -> ui-local.undo-answer",
+          "undo -> ui-local.undo-answer",
           "showMore -> ui-local.show-more",
           "selectTab -> ui-local.select-tab",
           "onRetry -> ui-local.on-retry"
@@ -316,17 +522,48 @@
         "fields": [
           "tasks -> ReadTasks.read-tasks",
           "asks -> ReadOpenAsks.read-open-asks",
-          "columns -> ui-local.board-columns",
+          "columns -> ui-local.read-tasks-board",
+          "pendingAnswer -> ui-local.pending-answer",
+          "cardPhases -> ui-local.card-phases",
           "unreadable -> ui-local.unreadable-asks",
           "sampleMode -> ui-local.sample-mode",
           "loading -> ui-local.board-status",
           "loadError -> ui-local.board-status"
         ],
-        "missingFactories": [
-          "ReadTasks",
-          "ReadOpenAsks",
-          "SubmitAnswer"
-        ]
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/TaskCard.svelte",
+        "actions": [
+          "submitAnswer -> SubmitAnswer.submit-answer",
+          "openDrawer -> ui-local.open-drawer"
+        ],
+        "fields": [
+          "task -> ReadTasks.read-tasks",
+          "ask -> ReadOpenAsks.read-open-asks"
+        ],
+        "missingFactories": []
+      },
+      {
+        "component": "packages/reports/src/built/components/AskAnswerForm.svelte",
+        "actions": [
+          "onSelect -> ui-local.select-option",
+          "onFreeTextChange -> ui-local.free-text-input",
+          "onSubmit -> SubmitAnswer.submit-answer",
+          "onConfirm -> ui-local.confirm-answer",
+          "onCancelConfirm -> ui-local.cancel-confirm"
+        ],
+        "fields": [
+          "question -> ui-local.ask-question",
+          "options -> ui-local.ask-options",
+          "confirm -> ui-local.ask-confirm",
+          "selected -> ui-local.ask-selected",
+          "disabled -> ui-local.ask-disabled",
+          "freeText -> ui-local.free-text",
+          "focusFreeText -> ui-local.focus-free-text",
+          "phase -> ui-local.ask-phase"
+        ],
+        "missingFactories": []
       }
     ],
     "views": [
@@ -2595,7 +2832,7 @@
       {
         "name": "populated",
         "when": "Default board with 4 columns (Needs you, In progress, Blocked 770, Done · 7d 550; 6 cards + Show 20 more)",
-        "shows": "4 columns on desktop, 2x2 on tablet, tabs with counts on phone; Recommended option first, >4 options as 3 + More, Other / reply, no input on cards",
+        "shows": "4 columns reusing TaskCard (2x2 tablet, tabs phone), Recommended first, >4 as 3+More, Other/reply, no form in card, >=96px bottom clearance",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -2944,17 +3181,70 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
       {
         "name": "columnsUnavailable",
         "when": "Blocked (noneLinked) and Done · 7d (noAnswer) are unavailable over the device connection",
-        "shows": "Blocked shows \"Link your Mac to see these\" and Done · 7d shows \"No linked Mac answered. Try again.\" (with Try again button, never \"offline\") and \"—\" count, never \"0\"",
+        "shows": "Blocked shows \"Link your Mac to see these\" and Done · 7d shows \"No linked Mac answered. Try again.\" (or \"Update the Harness app on your Mac\" for updateApp; never \"offline\") with \"—\" count",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -3219,17 +3509,70 @@
                 "unavailableReason": "noAnswer"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
       {
         "name": "partialDone",
         "when": "Older Mac app returns partial: true for Done · 7d",
-        "shows": "Done · 7d column shows quiet line \"Some tasks may be missing\" alongside its cards",
+        "shows": "Done · 7d shows quiet line \"Some tasks may be missing\" alongside its cards",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -3579,17 +3922,70 @@
                 "partial": true
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
       {
         "name": "tapped",
-        "when": "User taps a non-confirm option on a Needs you card",
-        "shows": "Card shows \"Sending shortly\" and 6s Undo toast above phone tabbar (\"Answer: Ship canary first. Undo\"); 0 calls during undo window",
+        "when": "Wrapper supplies pendingAnswer during 6s Undo window after option tap",
+        "shows": "Card shows \"Sending shortly\" and Undo toast above phone tabbar/Chief button; clicking Undo calls wrapper undo",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -3938,31 +4334,78 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": {
+              "itemId": "ask-rollout-1",
+              "optionLabel": "Ship canary first"
+            },
+            "cardPhases": {
+              "ask-rollout-1": {
+                "phase": "pending",
+                "choiceLabel": "Ship canary first"
+              }
+            },
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
-          }
-        },
-        "reach": {
-          "clicks": [
-            {
-              "selector": "button.tb-opt",
-              "nth": 0
-            }
-          ],
-          "action": {
-            "prop": "submitAnswer",
-            "outcome": "resolves",
-            "expectedCalls": 0
           },
-          "expectedActionCalls": 0
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
+          }
         }
       },
       {
         "name": "undone",
-        "when": "User taps an option then clicks Undo inside 6 seconds",
-        "shows": "Toast closes, card restores options, 0 SubmitAnswer calls",
+        "when": "User clicks Undo inside 6s window",
+        "shows": "Calls wrapper undo once; card restores options",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -4311,33 +4754,90 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": {
+              "itemId": "ask-rollout-1",
+              "optionLabel": "Ship canary first"
+            },
+            "cardPhases": {
+              "ask-rollout-1": {
+                "phase": "pending",
+                "choiceLabel": "Ship canary first"
+              }
+            },
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
           "clicks": [
-            {
-              "selector": "button.tb-opt",
-              "nth": 0
-            },
             {
               "selector": "button.tb-toast-undo"
             }
           ],
           "action": {
-            "prop": "submitAnswer",
+            "prop": "undo",
             "outcome": "resolves",
-            "expectedCalls": 0
+            "expectedCalls": 1
           },
-          "expectedActionCalls": 0
+          "expectedActionCalls": 1
         }
       },
       {
         "name": "sending",
-        "when": "SubmitAnswer is in flight after sending an answer",
+        "when": "Wrapper marks card phase as sending while SubmitAnswer is in flight",
         "shows": "Shows \"Sending...\" while SubmitAnswer is pending",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
@@ -4687,37 +5187,74 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {
+              "ask-rollout-1": {
+                "phase": "sending",
+                "choiceLabel": "Ship canary first"
+              }
+            },
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
-          }
-        },
-        "reach": {
-          "clicks": [
-            {
-              "selector": "button.tb-other-btn",
-              "nth": 0
-            },
-            {
-              "selector": "textarea#tb-reply",
-              "fill": "Ship canary first."
-            },
-            {
-              "selector": "button.tb-btn-primary"
-            }
-          ],
-          "action": {
-            "prop": "submitAnswer",
-            "outcome": "pending",
-            "expectedCalls": 1
           },
-          "expectedActionCalls": 1
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
+          }
         }
       },
       {
         "name": "sent",
-        "when": "SubmitAnswer returns receipt status \"sent\"",
+        "when": "Wrapper marks card phase as sent after receipt",
         "shows": "Card fades out (~300ms, respects prefers-reduced-motion)",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
@@ -5067,41 +5604,75 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {
+              "ask-rollout-1": {
+                "phase": "sent",
+                "choiceLabel": "Ship canary first"
+              }
+            },
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
-          }
-        },
-        "reach": {
-          "clicks": [
-            {
-              "selector": "button.tb-other-btn",
-              "nth": 0
-            },
-            {
-              "selector": "textarea#tb-reply",
-              "fill": "Ship canary first."
-            },
-            {
-              "selector": "button.tb-btn-primary"
-            }
-          ],
-          "action": {
-            "prop": "submitAnswer",
-            "outcome": "resolves",
-            "resolveValue": {
-              "status": "sent"
-            },
-            "expectedCalls": 1
           },
-          "expectedActionCalls": 1
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
+          }
         }
       },
       {
         "name": "refused",
-        "when": "SubmitAnswer returns status \"refused\"",
-        "shows": "Card returns with plain-word reason \"Not sent: this question was out of date. Your choice is kept.\" and Try again button",
+        "when": "Wrapper marks card phase as refused",
+        "shows": "Card returns with \"Not sent: this question was out of date. Your choice is kept.\" and Try again",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -5450,42 +6021,76 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {
+              "ask-rollout-1": {
+                "phase": "refused",
+                "choiceLabel": "Ship canary first",
+                "reason": "Not sent: this question was out of date. Your choice is kept."
+              }
+            },
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
-          }
-        },
-        "reach": {
-          "clicks": [
-            {
-              "selector": "button.tb-other-btn",
-              "nth": 0
-            },
-            {
-              "selector": "textarea#tb-reply",
-              "fill": "Ship canary first."
-            },
-            {
-              "selector": "button.tb-btn-primary"
-            }
-          ],
-          "action": {
-            "prop": "submitAnswer",
-            "outcome": "resolves",
-            "resolveValue": {
-              "status": "refused",
-              "reason": "question-changed"
-            },
-            "expectedCalls": 1
           },
-          "expectedActionCalls": 1
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
+          }
         }
       },
       {
         "name": "confirmNeeded",
         "when": "User taps an option on a deploy/money/secret confirm ask",
-        "shows": "Does NOT send; opens drawer with tapped option preselected and Confirm/Cancel (confirmed:true only on Confirm)",
+        "shows": "Does NOT send; opens drawer with AskAnswerForm, tapped option preselected, Confirm/Cancel",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -5766,10 +6371,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-deploy-3",
+              "itemId": "ask-deploy-3",
+              "agentId": "agent-1",
+              "title": "Deploy v13 to production",
+              "question": "Deploy v13 preview to production now? Checklist: https://example.com/v13",
+              "confirm": "deploy",
+              "options": [
+                {
+                  "label": "Deploy now",
+                  "effect": "Publishes live worker and updates routes.",
+                  "recommended": true
+                },
+                {
+                  "label": "Hold until tomorrow",
+                  "effect": "Keeps current v12.1 live."
+                }
+              ],
+              "createdAt": "2026-12-14T09:20:00.000Z",
+              "updatedAt": "2026-12-14T09:20:00.000Z",
+              "syncedAt": "2026-12-14T09:20:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Deploy v13 preview to production now? Checklist: https://example.com/v13",
+            "options": [
+              {
+                "label": "Deploy now",
+                "effect": "Publishes live worker and updates routes.",
+                "recommended": true
+              },
+              {
+                "label": "Hold until tomorrow",
+                "effect": "Keeps current v12.1 live."
+              }
+            ],
+            "confirm": "deploy",
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -5790,7 +6448,7 @@
       {
         "name": "requestChangesDrawer",
         "when": "User taps \"Request changes\" on a delivery review card",
-        "shows": "Never sends on one tap; opens drawer with free-text field focused",
+        "shows": "Never sends on one tap; opens drawer with AskAnswerForm free-text focused",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -6071,10 +6729,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-3:ask-review-4",
+              "itemId": "ask-review-4",
+              "agentId": "agent-3",
+              "title": "Delivery review for Calendar",
+              "question": "Approve the Lisbon calendar delivery or request changes with a comment.",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Approve",
+                  "effect": "Marks delivery accepted.",
+                  "recommended": true
+                },
+                {
+                  "label": "Request changes",
+                  "effect": "Opens comment drawer before sending."
+                }
+              ],
+              "createdAt": "2026-12-14T09:25:00.000Z",
+              "updatedAt": "2026-12-14T09:25:00.000Z",
+              "syncedAt": "2026-12-14T09:25:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Approve the Lisbon calendar delivery or request changes with a comment.",
+            "options": [
+              {
+                "label": "Approve",
+                "effect": "Marks delivery accepted.",
+                "recommended": true
+              },
+              {
+                "label": "Request changes",
+                "effect": "Opens comment drawer before sending."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -6094,8 +6805,8 @@
       },
       {
         "name": "drawerOpen",
-        "when": "User clicks \"Other / reply\" on a Needs you card",
-        "shows": "Drawer opens (full screen on phone) composing AskAnswerForm with nothing preselected, text field focused, clickable links, one Send button; Escape closes and returns focus",
+        "when": "User clicks \"Other / reply\" on a Needs you TaskCard",
+        "shows": "Drawer opens (full screen on phone) composing AskAnswerForm with nothing preselected, text field focused, clickable links, one Send button",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [
@@ -6444,10 +7155,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -6811,10 +7575,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -6836,7 +7653,7 @@
       },
       {
         "name": "freeText",
-        "when": "User opens drawer and sends trimmed free-text reply",
+        "when": "User opens drawer and sends trimmed free-text reply via AskAnswerForm",
         "shows": "One Send button submits kind \"answer\" without option + trimmed text (disabled when empty)",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
@@ -7186,10 +8003,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -7207,7 +8077,7 @@
             }
           ],
           "action": {
-            "prop": "submitAnswer",
+            "prop": "onSubmit",
             "outcome": "resolves",
             "resolveValue": {
               "status": "sent"
@@ -7455,10 +8325,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
@@ -7500,16 +8423,69 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
       {
         "name": "loading",
-        "when": "loading prop is true while tasks/asks load",
+        "when": "loading prop is true while ReadTasksBoard loads",
         "shows": "Calm loading notice \"Loading tasks…\"",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
@@ -7646,17 +8622,70 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": true,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
       {
         "name": "error",
         "when": "loadError prop carries a load failure message",
-        "shows": "Red error banner \"Could not load tasks right now. Try again in a moment.\" with 44px Try again button calling onRetry once",
+        "shows": "Red error banner with 44px Try again button calling onRetry once",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
             "tasks": [],
@@ -7792,10 +8821,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": "Could not load tasks right now. Try again in a moment."
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -8164,10 +9246,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": true,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -8537,16 +9672,69 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 2,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         }
       },
       {
         "name": "phoneTabs",
-        "when": "Phone viewport (390px) shows 4 column tabs with counts (Needs you first) and user taps In progress",
+        "when": "Phone viewport (390px) shows 4 column tabs with counts and user taps In progress",
         "shows": "Switches visible column with zero horizontal scroll",
         "fixtureProps": {
           "packages/reports/src/built/components/TasksBoard.svelte": {
@@ -8896,10 +10084,63 @@
                 "status": "ready"
               }
             ],
+            "pendingAnswer": null,
+            "cardPhases": {},
             "unreadable": 0,
             "sampleMode": false,
             "loading": false,
             "loadError": null
+          },
+          "packages/reports/src/built/components/TaskCard.svelte": {
+            "task": {
+              "id": "t-prog-1",
+              "project": "Harness Hub",
+              "title": "Check tablet layout",
+              "status": "running",
+              "detail": "Alex Rivera"
+            },
+            "ask": {
+              "id": "agent-1:ask-rollout-1",
+              "itemId": "ask-rollout-1",
+              "agentId": "agent-1",
+              "title": "Release rollout order",
+              "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+              "confirm": null,
+              "options": [
+                {
+                  "label": "Ship canary first",
+                  "effect": "Rolls out to 10% of traffic first.",
+                  "recommended": true
+                },
+                {
+                  "label": "Ship all at once",
+                  "effect": "Promotes all traffic immediately."
+                }
+              ],
+              "createdAt": "2026-12-14T09:00:00.000Z",
+              "updatedAt": "2026-12-14T09:00:00.000Z",
+              "syncedAt": "2026-12-14T09:00:00.000Z"
+            }
+          },
+          "packages/reports/src/built/components/AskAnswerForm.svelte": {
+            "question": "Which rollout order should we use for v13? Release notes: https://example.com/notes",
+            "options": [
+              {
+                "label": "Ship canary first",
+                "effect": "Rolls out to 10% of traffic first.",
+                "recommended": true
+              },
+              {
+                "label": "Ship all at once",
+                "effect": "Promotes all traffic immediately."
+              }
+            ],
+            "confirm": null,
+            "selected": null,
+            "disabled": false,
+            "freeText": "",
+            "focusFreeText": false,
+            "phase": "idle"
           }
         },
         "reach": {
@@ -8917,7 +10158,7 @@
       },
       {
         "name": "offline",
-        "notApplicable": "Offline connectivity banner is owned by HubPagesShell; per-column offline is covered by columnsUnavailable."
+        "notApplicable": "Offline banner is owned by HubPagesShell; per-column states are covered by columnsUnavailable."
       },
       {
         "name": "pending approval",
