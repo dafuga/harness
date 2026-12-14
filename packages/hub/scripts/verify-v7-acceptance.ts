@@ -120,6 +120,32 @@ async function checkViewportLayoutAndButtons(
 		const txt = (el: Element) => ((el as HTMLElement).innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
 		const scrollOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
 		const clipped: string[] = [];
+		const narrowText: string[] = [];
+		const rawIso: string[] = [];
+		const pageRoot = document.querySelector('[data-v7-page]');
+		if (pageRoot) {
+			const isoMatches = (txt(pageRoot).match(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g) ?? []);
+			for (const iso of isoMatches.slice(0, 3)) rawIso.push(iso);
+			for (const el of Array.from(pageRoot.querySelectorAll('dd,dt,span,p,div,li,a')).filter(vis)) {
+				if (el.children.length > 0) continue;
+				const t = txt(el);
+				if (t.length < 8) continue;
+				const r = el.getBoundingClientRect();
+				if (r.width < 45 && r.height >= 70) {
+					narrowText.push(`"${t.slice(0, 20)}" (${Math.round(r.width)}x${Math.round(r.height)}px)`);
+				}
+			}
+		}
+		let titleGapPx: number | null = null;
+		if (pageRoot) {
+			const head = pageRoot.querySelector('[data-part="PageHeading"], header, h1');
+			const content = pageRoot.querySelector('ul, ol, article, [data-part$="Card"], .grid, .list, .cards, .card');
+			if (head && content && vis(head) && vis(content) && !head.contains(content)) {
+				const hr = head.getBoundingClientRect();
+				const cr = content.getBoundingClientRect();
+				if (cr.top >= hr.bottom - 4) titleGapPx = Math.round(cr.top - hr.bottom);
+			}
+		}
 		for (const el of Array.from(document.querySelectorAll('span,p,h1,h2,h3,h4,a,button,div,li')).filter(vis)) {
 			const cs = getComputedStyle(el);
 			const t = txt(el);
@@ -142,6 +168,9 @@ async function checkViewportLayoutAndButtons(
 			scrollWidth: document.documentElement.scrollWidth,
 			innerWidth: window.innerWidth,
 			clipped: clipped.slice(0, 4),
+			narrowText: narrowText.slice(0, 4),
+			rawIso,
+			titleGapPx,
 			buttons
 		};
 	});
@@ -162,6 +191,33 @@ async function checkViewportLayoutAndButtons(
 			viewport: label,
 			owner: 'hub-neon-code',
 			detail: `Cut-off text: ${audit.clipped.join(', ')}`
+		});
+	}
+	if (audit.narrowText.length) {
+		failures.push({
+			check: 'no-narrow-vertical-text',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Narrow vertical text wrap: ${audit.narrowText.join(', ')}`
+		});
+	}
+	if (audit.rawIso.length) {
+		failures.push({
+			check: 'no-raw-iso-timestamp',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Raw ISO timestamp rendered: ${audit.rawIso.join(', ')}`
+		});
+	}
+	if (audit.titleGapPx !== null && audit.titleGapPx < 8) {
+		failures.push({
+			check: 'title-content-gap',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Title touches content below (gap=${audit.titleGapPx}px < 8px)`
 		});
 	}
 	failures.push(...checkDisabledButtonsHaveReason(route, label, audit.buttons));
@@ -306,7 +362,8 @@ async function checkClientNavAndHistory(page: Page, baseUrl: string): Promise<Ac
 async function renderContactSheets(
 	context: BrowserContext,
 	picturesDir: string,
-	shotsByWidth: Map<number, Array<{ label: string; file: string }>>
+	shotsByWidth: Map<number, Array<{ label: string; file: string }>>,
+	releaseTitle = 'Hub v8'
 ): Promise<string[]> {
 	const sheets: string[] = [];
 	const page = await context.newPage();
@@ -324,7 +381,7 @@ async function renderContactSheets(
 			const sheetW = cols * tileW + (cols + 1) * 16;
 			await page.setViewportSize({ width: sheetW, height: 900 });
 			await page.setContent(
-				`<!doctype html><html><body style="margin:0;padding:16px;background:#ece7d8;font-family:system-ui,sans-serif"><h1 style="margin:0 0 12px;font-size:18px;color:#162432">Hub v7 Assembled Contact Sheet — ${width}px (${items.length} views)</h1><div style="display:grid;grid-template-columns:repeat(${cols},${tileW}px);gap:16px;align-items:start">${tilesHtml}</div></body></html>`,
+				`<!doctype html><html><body style="margin:0;padding:16px;background:#ece7d8;font-family:system-ui,sans-serif"><h1 style="margin:0 0 12px;font-size:18px;color:#162432">${releaseTitle} Assembled Contact Sheet — ${width}px (${items.length} views)</h1><div style="display:grid;grid-template-columns:repeat(${cols},${tileW}px);gap:16px;align-items:start">${tilesHtml}</div></body></html>`,
 				{ waitUntil: 'load' }
 			);
 			const outPath = join(picturesDir, `contact-sheet-${width}.png`);
@@ -444,8 +501,64 @@ async function checkLiveApi500(
 	return failures;
 }
 
+async function checkNoNoopButtons(page: Page, baseUrl: string, route: string): Promise<AcceptanceFailure[]> {
+	const failures: AcceptanceFailure[] = [];
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+	await page.waitForTimeout(350);
+	const targets = await page.locator('[data-v7-page] button').evaluateAll((els) =>
+		els
+			.map((el, idx) => {
+				const btn = el as HTMLButtonElement;
+				const r = btn.getBoundingClientRect();
+				const visible = btn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && r.width > 0 && r.height > 0;
+				const disabled = btn.disabled || btn.getAttribute('aria-disabled') === 'true';
+				return { idx, visible, disabled, label: (btn.textContent ?? '').trim() };
+			})
+			.filter((b) => b.visible && !b.disabled)
+	);
+	for (const target of targets) {
+		const btn = page.locator('[data-v7-page] button').nth(target.idx);
+		if (!(await btn.isVisible().catch(() => false))) continue;
+		const beforeUrl = page.url();
+		const beforeMain = await page.locator('main').first().innerText().catch(() => '');
+		const beforeHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		let reqCount = 0;
+		const onReq = () => {
+			reqCount += 1;
+		};
+		page.on('request', onReq);
+		try {
+			await btn.click({ timeout: 3000 });
+			await page.waitForTimeout(250);
+		} finally {
+			page.off('request', onReq);
+		}
+		const afterUrl = page.url();
+		const afterMain = await page.locator('main').first().innerText().catch(() => '');
+		const afterHtml = await page.locator('[data-v7-page]').first().innerHTML().catch(() => '');
+		if (afterUrl === beforeUrl && reqCount === 0 && afterMain === beforeMain && afterHtml === beforeHtml) {
+			failures.push({
+				check: 'no-noop-button',
+				route,
+				viewport: 'desktop(1440x900)',
+				owner: 'hub-neon-builder',
+				detail: `Enabled button "${target.label || `#${target.idx}`}" had no effect on click (no navigation, request, or visible change)`
+			});
+		}
+		if (afterUrl !== beforeUrl) {
+			await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+			await page.waitForTimeout(300);
+		}
+	}
+	return failures;
+}
+
 async function runAcceptance(args: CliArgs) {
-	const deploySpecs = existsSync(args.deployDoc) ? parseDeployDoc(readFileSync(args.deployDoc, 'utf8')) : [];
+	const deployRaw = existsSync(args.deployDoc) ? readFileSync(args.deployDoc, 'utf8') : '';
+	const deploySpecs = deployRaw ? parseDeployDoc(deployRaw) : [];
+	const releaseTitleMatch = /^#\s+(Hub\s+v\d+)/m.exec(deployRaw);
+	const releaseTitle = releaseTitleMatch ? releaseTitleMatch[1] : 'Hub v8';
 	const failures: AcceptanceFailure[] = [];
 	failures.push(...(await checkSignedOut401(args.baseUrl)));
 
@@ -516,13 +629,16 @@ async function runAcceptance(args: CliArgs) {
 						shotsByWidth.get(vp.width)!.push({ label: `${spec.page} (${spec.dataMode}) ${vp.width}px`, file });
 					}
 				}
+				if (spec.dataMode !== 'coming-soon') {
+					failures.push(...(await checkNoNoopButtons(page, args.baseUrl, spec.route)));
+				}
 			}
 			const liveSpecs = deploySpecs.filter((s) => s.dataMode === 'live');
 			if (liveSpecs.length) {
 				failures.push(...(await checkLiveApi500(context, args.baseUrl, liveSpecs, picturesDir, shotsByWidth)));
 			}
 			if (picturesDir) {
-				contactSheets = await renderContactSheets(context, picturesDir, shotsByWidth);
+				contactSheets = await renderContactSheets(context, picturesDir, shotsByWidth, releaseTitle);
 			}
 		}
 		await context.close();
