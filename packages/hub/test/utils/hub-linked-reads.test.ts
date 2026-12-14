@@ -202,26 +202,101 @@ test('a personal item is listed under reminders only', async () => {
 	expect(await ask('homeTaskDetail', { itemId: 'mine' })).toMatchObject({ task: null });
 });
 
-const columnIds = ['progress', 'blocked', 'done'] as const;
-test('the columns hold what Home shows, with the true number and the newest cards first', async () => {
-	const old = task('old', { status: 'done', updated_at: '2026-11-01T00:00:00.000Z' });
-	const { ask, fetcher } = mac([old], true);
+type Board = NonNullable<ReturnType<typeof payload.parseTasksBoard>>;
+const cardsOf = (board: Board | null) => board?.columns.flatMap(({ cards }) => cards) ?? [];
+const totalOf = (board: Board | null) =>
+	board?.columns.reduce((sum, { total }) => sum + total, 0) ?? 0;
+
+test('every open item of any status, kind, owner, agent and flag has one card; totals add up', async () => {
+	const flags: Row[] = [
+		{},
+		question,
+		{ needs_daniel: true, resolved: false, question: 'No choices' },
+		{ needs_daniel: true, resolved: true, answer: 'Yes', question: 'Answered?' },
+		{ review_status: 'awaiting Chief of Staff review' },
+		{ parked_until: tomorrow },
+		{ remind_at: tomorrow },
+		{ auto: 'token' },
+		{ every: '1d', recurring: true }
+	];
+	const statuses = ['open', 'in_progress', 'blocked', 'done', 'a-new-status'];
+	const people = [
+		{ owner: 'cos', agent: 'cos' },
+		{ owner: 'Daniel' },
+		{ owner: null, agent: null }
+	];
+	const kinds = ['task', 'plan', 'reminder', 'a-new-kind'];
+	const rows = statuses.flatMap((status) =>
+		flags.flatMap((flag) =>
+			people.flatMap((who) => kinds.map((kind) => ({ ...who, kind, ...flag, status })))
+		)
+	);
+	const items = rows.map((row, index) => task(`every${index}`, row));
+	const out = [task('gone', { status: 'ignored' }), task('secret', { sensitive: true })];
+	const { ask } = mac([...items, ...out, task('removed', { deleted: true })]);
 	const board = payload.parseTasksBoard(await ask('homeTasksBoard'));
-	const home = buildHomeLiveOverview(await readTrackerSources(fetcher, true), now).board;
-	expect(board?.unreadable).toBe(0);
-	expect(board?.columns.map(({ column }) => column)).toEqual(columnIds);
-	for (const { column, cards, total, offset } of board?.columns ?? []) {
-		const ids = home?.cards.filter((card) => card.column === column).map((card) => card.row.itemId);
-		expect(ids?.length).toBeGreaterThan(0);
-		expect(offset).toBe(0);
-		expect(total).toBe(ids?.length);
-		expect(cards).toHaveLength(Math.min(20, total));
-		expect(ids).toEqual(expect.arrayContaining(cards.map((card) => card.row.itemId)));
-		const times = cards.map((card) => card.row.updatedAt);
-		expect(times).toEqual([...times].sort().reverse());
+	expect(board).toMatchObject({ unreadable: 0, leftOut: { ignored: 1, private: 1 } });
+	expect(totalOf(board)).toBe(items.length);
+	const seen: string[] = [];
+	for (const { column, total } of board?.columns ?? [])
+		for (let offset = 0; offset < total; offset += 50) {
+			const page = await ask('homeTasksBoard', { column, offset, limit: 50 });
+			seen.push(...cardsOf(payload.parseTasksBoard(page)).map(({ row }) => row.itemId));
+		}
+	expect(seen.sort()).toEqual(items.map(({ id }) => id as string).sort());
+	// 12 of each status and flag; a held question puts its 36 unblocked items in Blocked too.
+	expect(board?.columns.map(({ column, total }) => [column, total])).toEqual([
+		['needs-you', 48],
+		['blocked', 96 + 36],
+		['progress', 84],
+		['todo', 168],
+		['done', 108]
+	]);
+});
+
+test.each([
+	['done beats an open question', { ...question, status: 'done' }, 'done', {}],
+	['a question beats in progress', { ...question, status: 'in_progress' }, 'needs-you', {}],
+	['also for Chief of Staff', { ...question, owner: 'cos', agent: 'cos' }, 'needs-you', {}],
+	['an answer alone', { ...question, resolved: true, answer: 'Yes' }, 'blocked', {}],
+	['a note that says done', { notes_log: [{ at: recent, text: 'All done.' }] }, 'todo', {}],
+	['parked', { parked_until: tomorrow }, 'todo', { rest: 'parked' }],
+	['snoozed', { remind_at: tomorrow }, 'todo', { rest: 'snoozed' }],
+	['a snoozed question', { ...question, remind_at: tomorrow }, 'needs-you', { rest: 'snoozed' }],
+	['waiting for a session', { auto: 'token' }, 'todo', { rest: 'queued' }],
+	['started without a session', { status: 'in_progress' }, 'progress', {}],
+	['an unknown status', { status: 'a-new-status' }, 'todo', { unknownStatus: true }]
+])('%s: the card is in the right column', async (_, change, column, more) => {
+	const { ask } = mac([task('seen', change as Row)]);
+	const cards = cardsOf(payload.parseTasksBoard(await ask('homeTasksBoard')));
+	expect(cards).toMatchObject([{ column, ...(more as Row) }]);
+	expect(cards[0]?.ask?.question).toBe(column === 'needs-you' ? question.question : undefined);
+	const opened = payload.parseTaskDetail(await ask('homeTaskDetail', detail));
+	expect(opened?.task?.card).toEqual(cards[0]);
+});
+
+test('a question Chief of Staff holds back is said on a blocked card, never its text', async () => {
+	const held = { review_status: 'awaiting Chief of Staff review', question: 'Hidden words?' };
+	const { ask } = mac([task('seen', { ...held, blocked_reason: 'Hidden reason' })]);
+	const board = await ask('homeTasksBoard');
+	const now = 'Chief of Staff is checking a question';
+	expect(cardsOf(payload.parseTasksBoard(board))).toMatchObject([
+		{ column: 'blocked', held: true, row: { now } }
+	]);
+	expect(JSON.stringify(board)).not.toContain('Hidden');
+});
+
+test('a running session puts a task in progress, and a finished run does not finish it', async () => {
+	const { ask, fetcher } = mac([], true);
+	const sources = await readTrackerSources(fetcher, true);
+	const board = payload.parseTasksBoard(await ask('homeTasksBoard'));
+	const recorded = cardsOf(board);
+	expect(recorded.length).toBeGreaterThan(0);
+	for (const { column, row } of recorded) {
+		const item = sources.items.find(({ id }) => id === row.itemId);
+		expect(column === 'done').toBe(item?.status === 'done');
+		if (item?.status === 'in_progress') expect(['progress', 'needs-you']).toContain(column);
 	}
-	expect(board?.notStarted).toBe(home?.cards.filter((card) => card.column === 'todo').length);
-	expect(JSON.stringify(board)).not.toContain('Invented old');
 });
 
 test('more of one column follows on from the first cards, without gaps or repeats', async () => {
@@ -239,7 +314,7 @@ test('more of one column follows on from the first cards, without gaps or repeat
 	);
 	expect(ids).toEqual(done.map(({ id }) => id));
 	const todo = await ask('homeTasksBoard', { column: 'todo', offset: 0, limit: 20 });
-	expect(todo).toMatchObject({ notStarted: 1, columns: [{ total: 1, cards: [{}] }] });
+	expect(todo).toMatchObject({ columns: [{ column: 'todo', total: 1, cards: [{}] }] });
 	for (const wrong of [
 		{ column: 'done' },
 		{ ...page, limit: 51 },
@@ -261,7 +336,7 @@ test('a task is read with its newest notes and its open question', async () => {
 	]);
 	const read = payload.parseTaskDetail(await ask('homeTaskDetail', detail));
 	expect(read?.task).toMatchObject({
-		card: { column: 'blocked', row: { itemId: 'seen', title: 'Invented seen' } },
+		card: { column: 'needs-you', row: { itemId: 'seen', title: 'Invented seen' } },
 		ask: { itemId: 'seen', question: 'Invented question?' }
 	});
 	expect(read?.task?.notes).toHaveLength(20);

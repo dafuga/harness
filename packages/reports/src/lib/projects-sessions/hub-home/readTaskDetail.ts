@@ -1,8 +1,9 @@
 import type { TrackerSources } from '../project-overview/projectOverviewTracker.types';
-import { boardCard, latestNotes } from './homeBoardCards';
-import { boardWork, listItemWork } from './homeItemWork';
+import { latestNotes } from './homeBoardCards';
+import { listItemWork } from './homeItemWork';
 import { buildHomeOpenAsks } from './homeOpenAsks';
 import { homeReadStamp } from './homeReadStamp';
+import { homeTaskCard } from './homeTaskCards';
 import type { HomeTaskDetailRead, HomeReadResult } from './homeReads.types';
 
 const noteLimit = 20;
@@ -21,5 +22,5 @@ export async function readTaskDetail(data: {
 	if (!work) return { status: 'ready', ...stamp, task: null };
 	const notes = latestNotes(work.item.notes_log ?? [], noteLimit, noteLength);
 	const ask = buildHomeOpenAsks(sources.items)[0] ?? null;
-	return { status: 'ready', ...stamp, task: { card: boardCard(boardWork(work)), notes, ask } };
+	return { status: 'ready', ...stamp, task: { card: homeTaskCard(work), notes, ask } };
 }

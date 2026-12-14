@@ -60,7 +60,7 @@ export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHom
 			readOpenAsks({ items: () => readShownFlagged(fetcher), now })
 		),
 		homeTasksBoard: handler(boardReadInput, (input) =>
-			readTasksBoard({ sources, now }, 'column' in input ? input : undefined)
+			readTasksBoard({ sources: shared.read, now }, 'column' in input ? input : undefined)
 		),
 		homeTaskDetail: handler(taskReadInput, ({ itemId }) =>
 			readTaskDetail({ sources: () => readShownTask(fetcher, itemId), now })

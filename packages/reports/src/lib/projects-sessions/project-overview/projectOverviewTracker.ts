@@ -105,7 +105,7 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 	return {
 		id: requiredText(row.id, 'item id'),
 		title: requiredText(row.title, 'item title'),
-		status: oneOf(row.status, ITEM_STATUSES, 'item status') as Tracker.TrackerItemRecord['status'],
+		...itemStatus(row.status, includeHomeFields),
 		updated_at: requiredTime(row.updated_at, 'item updated_at'),
 		due: optionalTime(row.due, 'item due'),
 		agent: optionalText(row.agent, 'item agent'),
@@ -120,6 +120,16 @@ function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerI
 		...askFields(row),
 		...(includeHomeFields ? homeFields(row) : {})
 	};
+}
+
+/** On Home an unknown status must not hide the item, or fail the whole list: it counts as open. */
+function itemStatus(
+	value: unknown,
+	includeHomeFields: boolean
+): Pick<Tracker.TrackerItemRecord, 'status' | 'unknownStatus'> {
+	if (includeHomeFields && typeof value === 'string' && !ITEM_STATUSES.has(value))
+		return { status: 'open', unknownStatus: true };
+	return { status: oneOf(value, ITEM_STATUSES, 'item status') as Tracker.TrackerItemStatus };
 }
 
 function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
@@ -151,6 +161,8 @@ function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRe
 		recurring: row.recurring === true || Boolean(row.every),
 		remindAt: optionalTime(row.remind_at, 'item remind_at'),
 		every: optionalText(row.every, 'item every'),
+		parkedUntil: optionalTime(row.parked_until, 'item parked_until'),
+		heldForReview: Boolean(row.review_status),
 		scheduleOff: row.schedule_off === true || row.schedule_off === 1,
 		scheduleHold: scheduleHold.safeParse(row.schedule_hold).data,
 		priority: optionalText(row.priority, 'item priority'),

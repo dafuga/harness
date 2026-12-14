@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const version = z.number().int();
 const offset = z.number().int().min(0).max(100_000);
-const column = z.enum(['todo', 'progress', 'blocked', 'done']);
+const column = z.enum(['needs-you', 'blocked', 'progress', 'todo', 'done']);
 const page = { column, offset, limit: z.number().int().min(1).max(50) };
 
 /** A request that takes nothing but the version it was written for. */
