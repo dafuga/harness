@@ -11,13 +11,15 @@ const CAPTURE_SRC = resolve(ROOT, 'packages/hub/src/components/projects-sessions
 const SECRETS = {
 	pw: 'pw-secret-111',
 	pwShown: 'pw-shown-222',
+	pwHintlessShown: 'pw-hintless-000',
 	hidden: 'hidden-secret-333',
 	otp: 'otp-secret-444',
 	cc: 'cc-secret-555',
 	textarea: 'ta-secret-666',
 	contenteditable: 'ce-secret-777',
 	shadow: 'shadow-secret-888',
-	iframe: 'iframe-secret-999'
+	iframe: 'iframe-secret-999',
+	crossOriginIframe: 'xorigin-secret-1010'
 } as const;
 
 describe('FeedbackWidget capture redaction in real headless Chromium', () => {
@@ -30,15 +32,25 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
 				{ encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 }
 			);
 
+			// Start a second HTTP server on a different port to serve a true cross-origin iframe
+			const crossOriginServer = createServer((_req, res) => {
+				res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+				res.end(`<!doctype html><html><body style="margin:8px;background:#fff"><input type="text" value="${SECRETS.crossOriginIframe}" /></body></html>`);
+			});
+			await new Promise<void>((resolveListen) => crossOriginServer.listen(0, '127.0.0.1', resolveListen));
+			const xoAddr = crossOriginServer.address();
+			const xoPort = typeof xoAddr === 'object' && xoAddr ? xoAddr.port : 0;
+			const crossOriginUrl = `http://127.0.0.1:${xoPort}/xo-frame`;
+
 			const mainHtml = `<!doctype html>
 <html>
 <head>
 <meta charset="utf-8" />
 <style>
   body { margin: 16px; background: #f2efe3; font-family: sans-serif; color: #0d1a26; }
-  .row { margin: 10px 0; }
-  input, textarea, [contenteditable] { width: 220px; height: 32px; font-size: 14px; display: block; background: #fff; border: 1px solid #888; }
-  iframe { width: 260px; height: 64px; border: 1px solid #888; display: block; }
+  .row { margin: 8px 0; }
+  input, textarea, [contenteditable] { width: 220px; height: 28px; font-size: 14px; display: block; background: #fff; border: 1px solid #888; }
+  iframe { width: 260px; height: 52px; border: 1px solid #888; display: block; }
 </style>
 </head>
 <body>
@@ -48,6 +60,10 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
     <input id="pw-shown" type="password" autocomplete="current-password" value="${SECRETS.pwShown}" />
     <button id="toggle-pw" type="button">Show</button>
   </div>
+  <div class="row">
+    <input id="x-field" type="password" value="${SECRETS.pwHintlessShown}" />
+    <button id="toggle-x" type="button">Flip</button>
+  </div>
   <input id="hid" type="hidden" value="${SECRETS.hidden}" />
   <div class="row"><input id="otp" type="text" autocomplete="one-time-code" value="${SECRETS.otp}" /></div>
   <div class="row"><input id="cc" type="text" autocomplete="cc-number" value="${SECRETS.cc}" /></div>
@@ -55,17 +71,22 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
   <div class="row"><div id="ce" contenteditable="true" data-sensitive>${SECRETS.contenteditable}</div></div>
   <div class="row" id="shadow-host"></div>
   <div class="row"><iframe id="same-origin-frame" src="/frame"></iframe></div>
+  <div class="row"><iframe id="cross-origin-frame" src="${crossOriginUrl}"></iframe></div>
   <script>
     document.getElementById('toggle-pw').addEventListener('click', () => {
       document.getElementById('pw-shown').type = 'text';
     });
+    document.getElementById('toggle-x').addEventListener('click', () => {
+      document.getElementById('x-field').type = 'text';
+    });
     const host = document.getElementById('shadow-host');
     const sr = host.attachShadow({ mode: 'open' });
-    sr.innerHTML = '<input id="shadow-pw" type="password" style="width:220px;height:32px;display:block;background:#fff" value="${SECRETS.shadow}" />';
+    sr.innerHTML = '<input id="shadow-pw" type="password" style="width:220px;height:28px;display:block;background:#fff" value="${SECRETS.shadow}" />';
   </script>
   <script type="module">
     import * as cap from '/capture.js';
     window.__cap = cap;
+    cap.watchPasswordFields(document);
   </script>
 </body>
 </html>`;
@@ -105,10 +126,11 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
 				const page = await ctx.newPage();
 				await page.goto(baseUrl + '/', { waitUntil: 'networkidle' });
 
-				// Click "Show" button to switch #pw-shown from password -> text
+				// Click "Show" button and hintless "Flip" button to switch both password inputs -> type="text"
 				await page.locator('#toggle-pw').click();
-				const shownType = await page.locator('#pw-shown').getAttribute('type');
-				expect(shownType).toBe('text');
+				await page.locator('#toggle-x').click();
+				expect(await page.locator('#pw-shown').getAttribute('type')).toBe('text');
+				expect(await page.locator('#x-field').getAttribute('type')).toBe('text');
 
 				const result = await page.evaluate(async () => {
 					const mod = (window as unknown as { __cap: any }).__cap;
@@ -130,6 +152,7 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
 					const fieldCenters = {
 						pw: centerOf(document.getElementById('pw')!.getBoundingClientRect()),
 						pwShown: centerOf(document.getElementById('pw-shown')!.getBoundingClientRect()),
+						pwHintlessShown: centerOf(document.getElementById('x-field')!.getBoundingClientRect()),
 						otp: centerOf(document.getElementById('otp')!.getBoundingClientRect()),
 						cc: centerOf(document.getElementById('cc')!.getBoundingClientRect()),
 						textarea: centerOf(document.getElementById('ta')!.getBoundingClientRect()),
@@ -138,19 +161,22 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
 						iframe: {
 							x: Math.round(frameRect.left + framePwRect.left + framePwRect.width / 2),
 							y: Math.round(frameRect.top + framePwRect.top + framePwRect.height / 2)
-						}
+						},
+						crossOriginIframe: centerOf(document.getElementById('cross-origin-frame')!.getBoundingClientRect())
 					};
 
 					const liveValuesAfter = {
 						pw: (document.getElementById('pw') as HTMLInputElement).value,
 						pwShown: (document.getElementById('pw-shown') as HTMLInputElement).value,
+						pwHintlessShown: (document.getElementById('x-field') as HTMLInputElement).value,
 						hidden: (document.getElementById('hid') as HTMLInputElement).value,
 						otp: (document.getElementById('otp') as HTMLInputElement).value,
 						cc: (document.getElementById('cc') as HTMLInputElement).value,
 						textarea: (document.getElementById('ta') as HTMLTextAreaElement).value,
 						contenteditable: document.getElementById('ce')!.textContent ?? '',
 						shadow: shadowPw.value,
-						iframe: framePw.value
+						iframe: framePw.value,
+						crossOriginIframe: 'xorigin-secret-1010'
 					};
 
 					return { cloneHtml, captured, fieldCenters, liveValuesAfter };
@@ -177,10 +203,11 @@ describe('FeedbackWidget capture redaction in real headless Chromium', () => {
 						`Field "${name}" at (${pt.x},${pt.y}) was not covered by #111827 redaction mask`
 					).toEqual({ name, r: 17, g: 24, b: 39 });
 				}
-				expect(result.captured.redactedCount).toBeGreaterThanOrEqual(8);
+				expect(result.captured.redactedCount).toBeGreaterThanOrEqual(10);
 			} finally {
 				await browser.close();
 				server.close();
+				crossOriginServer.close();
 			}
 		},
 		30_000
