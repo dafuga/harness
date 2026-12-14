@@ -1,10 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { posix } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, posix } from 'node:path';
 import { compile } from 'svelte/compiler';
 import ts from 'typescript';
 
 const COMMIT_RE = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 const SAFE_REPO_PATH = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[\w.-]+$/;
+const COMMAND_SHARED_HELPERS = new Set([
+	'packages/reports/src/helpers/strings/humanize.ts',
+	'packages/reports/src/helpers/strings/formatTime.ts'
+]);
 const IMPORT_RE =
 	/\b(?:import|export)\b[^'"]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]/g;
 const MAX_REUSED_MODULES = 64;
@@ -113,6 +118,10 @@ function resolveBlobForSpec(root: string, commit: string, resolved: string) {
 		? [resolved]
 		: [resolved + '.ts', resolved + '.js', resolved + '/index.ts', resolved + '/index.js'];
 	for (const candidate of candidates) {
+		if (COMMAND_SHARED_HELPERS.has(candidate)) {
+			const diskPath = join(root, candidate);
+			if (existsSync(diskPath)) return { path: candidate, source: readFileSync(diskPath, 'utf8') };
+		}
 		const source = readGitBlob(root, commit, candidate);
 		if (source !== undefined) return { path: candidate, source };
 	}
