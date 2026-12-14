@@ -2909,7 +2909,7 @@
                   "scenario": "default",
                   "state": "populated",
                   "viewport": "desktop",
-                  "thumbUrl": "/part-previews/0ef00d0a29d1-thumb.webp"
+                  "thumbUrl": "/part-previews/sample-card-thumb.webp"
                 },
                 "id": "component-page-heading",
                 "title": "Page Heading",
@@ -2922,7 +2922,7 @@
                   "scenario": "default",
                   "state": "populated",
                   "viewport": "desktop",
-                  "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp"
+                  "thumbUrl": "/part-previews/sample-card-thumb.webp"
                 },
                 "id": "component-status-card",
                 "title": "Status Card",
@@ -2965,7 +2965,7 @@
           {
             "selector": "nav.ex-crumb a:nth-of-type(2)",
             "kind": "meta",
-            "label": "Project breadcrumb (href=/projects/${encodeURIComponent(projectId)})",
+            "label": "Project crumb: projectName, fallback \"Project\", never projectId",
             "source": "parts2[0].projectName",
             "emptyText": "Project"
           }
