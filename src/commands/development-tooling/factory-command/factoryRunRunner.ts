@@ -15,6 +15,7 @@ import {
 } from './factoryRunResume';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { maybeRunVisualRepair } from './factoryRunRunnerRepair';
+import { maybeRunPostTestFactoryStateJudge } from './factoryRunRunnerStateJudge';
 import {
 	buildModelHistory,
 	factoryStepInput,
@@ -88,6 +89,7 @@ async function runFlowStep(
 	}
 	await finishFactoryCalls(calls, step, stepInput, result);
 	checkGateExit(cfg.spec.name, step, result);
+	await maybeRunPostTestFactoryStateJudge({ cfg, ctx, step, options, result });
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);
 	options.onStepOutput?.(step.id, result.outputs);

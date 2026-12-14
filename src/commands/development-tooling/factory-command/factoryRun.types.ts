@@ -1,6 +1,7 @@
 // @harness-uid u_qoyaywfkzk
 import type { FactoryTokenCall, FactoryTokenReport, FactoryTokens } from './factoryRunModel.types';
 import type { JudgeImageProof } from './factoryRunUiJudgeImages.types';
+import type { StateJudgeModelCaller } from './factoryRunUiStateJudge.types';
 import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
@@ -100,6 +101,7 @@ export type FactoryOutsideAdapter = (
 export interface FactoryRunOptions {
 	uiProjectRoot?: string;
 	root?: string;
+	stateJudgeCaller?: StateJudgeModelCaller;
 	/** factory.json path; default designs/factories/<Name>/factory.json. */
 	planPath?: string;
 	/** Built steps folder; default output/built-factories/<Name>/steps. */
@@ -177,6 +179,7 @@ export interface FactoryRunStepReceipt {
 	fallback?: FactoryRunFallbackRecord;
 	rungHistory?: FactoryRunRungRecord[];
 	judgeImageProof?: JudgeImageProof;
+	judgeImageProofs?: JudgeImageProof[];
 	error?: string;
 	errorCode?: string;
 }

@@ -14,6 +14,8 @@ export type JudgeImageProof = {
 	imageCount: number;
 	images: JudgeImageProofEntry[];
 	visibleDetails: string[];
+	reviewedStates?: string[];
+	fallbackReason?: string;
 };
 
 export type CollectedJudgeImages = {

@@ -41,7 +41,7 @@ function maybeScaleForJudge(srcPath: string, width: number, height: number): str
 	}
 }
 
-function readVerifiedImage(
+export function readVerifiedImage(
 	filePath: string,
 	expectedSha: string | undefined,
 	meta: { viewport: string; kind: 'full' | 'viewport'; part: string; state: string }
