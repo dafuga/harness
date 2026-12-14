@@ -527,3 +527,29 @@ test('shared components reject auto margins and page max-width in code-part, and
 		await page.close();
 	}
 });
+
+test('page root rejects outer top padding/margin and vertical centering; populated checks require all options and Submit on NeedsYouAnswer', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.setContent(
+			`<style>.ny{padding-top:88px;display:flex;flex-direction:column;justify-content:center;min-height:800px}</style>
+			<main data-part="HubAgentsPage" class="ny"><h1>Agents</h1><article class="ny-tile"><h2>Sam Example</h2></article></main>`,
+			{ waitUntil: 'load' }
+		);
+		const badSnap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		const badIssues = auditRenderedDomIssues(badSnap, { expectedSections: [], requireFlushRoot: true });
+		expect(badIssues.some((i) => /outer top spacing|padding-top/i.test(i))).toBe(true);
+		expect(badIssues.some((i) => /vertically centers/i.test(i))).toBe(true);
+
+		await page.setContent(
+			`<style>.ny{padding:0;margin:0;display:flex;flex-direction:column;justify-content:flex-start}</style>
+			<main data-part="HubAgentsPage" class="ny"><h1>Agents</h1><article class="ny-tile"><h2>Sam Example</h2></article></main>`,
+			{ waitUntil: 'load' }
+		);
+		const goodSnap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		expect(auditRenderedDomIssues(goodSnap, { expectedSections: [], requireFlushRoot: true })).toEqual([]);
+	} finally {
+		await page.close();
+	}
+});

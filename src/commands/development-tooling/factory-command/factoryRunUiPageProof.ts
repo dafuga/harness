@@ -68,6 +68,10 @@ function requirementsFromFixture(props: Record<string, unknown>): FixtureExpecta
 	const rows: ExpectedRow[] = [];
 	const collectArray = (items: unknown[]) => {
 		for (const item of items) {
+			if (typeof item === 'string' && item.trim()) {
+				rows.push({ title: item.trim(), action: '' });
+				continue;
+			}
 			if (!isPlainObject(item)) continue;
 			const title = rowTitle(item);
 			if (title) rows.push({ title, action: text(item.actionLabel) });
@@ -76,8 +80,9 @@ function requirementsFromFixture(props: Record<string, unknown>): FixtureExpecta
 	for (const value of Object.values(props)) {
 		if (Array.isArray(value)) {
 			collectArray(value);
-		} else if (isPlainObject(value) && Array.isArray(value.rows)) {
-			collectArray(value.rows);
+		} else if (isPlainObject(value)) {
+			if (Array.isArray(value.rows)) collectArray(value.rows);
+			if (Array.isArray(value.options)) collectArray(value.options);
 		}
 	}
 	return { heading, summary, errorText, rows };

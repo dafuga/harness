@@ -24,6 +24,7 @@ export type RenderedDomSnapshot = {
 	h1Rect?: EyeBox | null;
 	firstContentRect?: EyeBox | null;
 	overlappingTexts?: Array<{ a: string; b: string }>;
+	rootBoxStyle?: { paddingTop: number; marginTop: number; verticallyCentered: boolean };
 };
 
 export type EyeReviewExpectation = {
@@ -31,6 +32,7 @@ export type EyeReviewExpectation = {
 	expectedNavItems?: string[];
 	expectedButtons?: string[];
 	requireActiveNav?: boolean;
+	requireFlushRoot?: boolean;
 	omitted?: readonly string[];
 	componentKind?: 'page' | 'heading' | 'card' | 'shell';
 	expectedTitle?: string;
@@ -183,7 +185,20 @@ function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpec
 		const topGap = Math.round(snap.h1Rect.top - snap.rootRect.top);
 		if (topGap > 48) {
 			issues.push(
-				`Excessive top spacing above <h1> on phone (${topGap}px > 48px); use consistent 24px top padding on mobile`
+				`Excessive top spacing above <h1> on phone (${topGap}px > 48px); remove outer top padding so the layout owns spacing`
+			);
+		}
+	}
+	if (spec?.requireFlushRoot && snap.rootBoxStyle) {
+		const { paddingTop, marginTop, verticallyCentered } = snap.rootBoxStyle;
+		if (paddingTop > 4 || marginTop > 4) {
+			issues.push(
+				`Page root adds outer top spacing (padding-top=${paddingTop}px, margin-top=${marginTop}px); set padding:0 and margin:0 on the page root so the layout owns spacing`
+			);
+		}
+		if (verticallyCentered) {
+			issues.push(
+				'Page root vertically centers content (justify-content: center); align page content to flex-start so the title starts at the top'
 			);
 		}
 	}
@@ -398,6 +413,14 @@ export async function collectRenderedDomSnapshot(
 					}
 				}
 			}
+			const rootCs = getComputedStyle(root);
+			const paddingTop = Math.round(parseFloat(rootCs.paddingTop) || 0);
+			const marginTop = Math.round(parseFloat(rootCs.marginTop) || 0);
+			const verticallyCentered =
+				(rootCs.display.includes('flex') &&
+					rootCs.flexDirection.startsWith('column') &&
+					rootCs.justifyContent === 'center') ||
+				(rootCs.display.includes('grid') && rootCs.alignContent === 'center');
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -418,7 +441,8 @@ export async function collectRenderedDomSnapshot(
 				activeNavItems,
 				h1Rect: firstH1El ? rectOf(firstH1El) : null,
 				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null,
-				overlappingTexts
+				overlappingTexts,
+				rootBoxStyle: { paddingTop, marginTop, verticallyCentered }
 			};
 		},
 		{ partName: part, shell: isShell }

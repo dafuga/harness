@@ -203,7 +203,7 @@ async function observe(
 					snap,
 					isHeading
 						? { expectedSections: [], componentKind: 'heading', expectedTitle }
-						: shellSpec
+						: shellSpec ?? (isPage ? { expectedSections: [], requireFlushRoot: true } : undefined)
 				);
 				const isSharedComp =
 					!part.endsWith('Shell') &&
