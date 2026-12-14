@@ -113,7 +113,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			);
 			chmodSync(fakeBin, 0o755);
 
-			const res = await museSubscription(dir, baseReq, 'hello', { bin: fakeBin, timeoutMs: 500 });
+			const res = await museSubscription(dir, baseReq, 'hello', {
+				bin: fakeBin,
+				timeoutMs: 600,
+				limiter: { stateDir: join(dir, 'limiter'), pollMs: 15 }
+			});
 			expect(res.data).toEqual({ ok: true });
 			expect(readFileSync(countFile, 'utf8').trim().split('\n')).toHaveLength(2);
 
@@ -151,7 +155,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 
 			let caught: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: fakeBin, timeoutMs: 400 });
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: fakeBin,
+					timeoutMs: 400,
+					limiter: { stateDir: join(dir, 'limiter'), pollMs: 15 }
+				});
 			} catch (err) {
 				caught = err;
 			}
@@ -203,7 +211,11 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 
 			let caught: unknown;
 			try {
-				await museSubscription(dir, baseReq, 'hello', { bin: streamBin, timeoutMs: 350 });
+				await museSubscription(dir, baseReq, 'hello', {
+					bin: streamBin,
+					timeoutMs: 350,
+					limiter: { stateDir: join(dir, 'limiter'), pollMs: 15 }
+				});
 			} catch (err) {
 				caught = err;
 			}

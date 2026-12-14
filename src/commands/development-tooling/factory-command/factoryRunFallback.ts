@@ -31,7 +31,7 @@ export function isJudgeStep(stepId: string, factoryName?: string): boolean {
 	return JUDGE_STEP_IDS.has(stepId) || factoryName === 'TestFactory';
 }
 
-const RATE_LIMIT_CODES = new Set(['E_MUSE_RATE_LIMIT', 'E_MODEL_LIMIT', 'E_RATE_LIMIT']);
+const RATE_LIMIT_CODES = new Set(['E_MUSE_RATE_LIMIT', 'E_MODEL_LIMIT', 'E_RATE_LIMIT', 'RATE_LIMITED']);
 const NON_FALLBACK_CODES = new Set([
 	'E_PAID_CALL_IN_MOCK',
 	'E_UNSAFE_REPLAY',

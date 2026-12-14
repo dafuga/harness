@@ -72,7 +72,7 @@ function failedReceipt(info: {
 		receipt: {
 			stepId: info.stepId,
 			status: 'failed',
-			attempts: code === 'PROVIDER_DOWN' ? 0 : info.attempt,
+			attempts: code === 'PROVIDER_DOWN' || code === 'RATE_LIMITED' ? 0 : info.attempt,
 			costUsd: info.costUsd,
 			outputs: [],
 			...(info.rungHistory ? { rungHistory: info.rungHistory } : {}),

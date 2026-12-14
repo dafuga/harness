@@ -4,11 +4,17 @@ import { join } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import type { FactoryRunModelRequest } from './factoryRun.types';
 import { decodeGeminiReply } from './factoryRunGemini';
+import {
+	acquireMuseSlot,
+	recordMuseRateLimit,
+	type MuseLimiterConfig
+} from './factoryRunMuseLimiter';
 
 const MUSE_MODEL_RE = /^muse-ember-[\w.-]+$/i;
 const PROVIDER_DOWN_STREAM_RE = /retrying\s+meta\s+model\s+stream/i;
 const PROVIDER_DOWN_5XX_RE =
 	/\b(?:50[0234]|52[0-9]|overloaded|service\s+unavailable|bad\s+gateway|gateway\s+timeout|upstream\s+(?:error|unavailable|reset)|temporarily\s+unavailable|internal\s+server\s+error)\b/i;
+const RATE_LIMITED_429_RE = /\b(?:429|too\s+many\s+requests|rate[-_\s]?limit(?:ed)?)\b/i;
 const AUTH_REQUIRED_RE =
 	/\b(?:not\s+logged\s+in|please\s+sign\s*in|sign\s*in\s+required|login\s+required|unauthenticated|unauthorized|401|expired\s+(?:token|session|auth|login)|invalid\s+(?:token|credentials|api\s*key)|auth(?:entication)?\s+(?:failed|required|expired))\b/i;
 const SECRET_SCRUB_RE =
@@ -109,6 +115,7 @@ export function decodeMuseReply(request: FactoryRunModelRequest, stdout: string)
 type MuseRunOptions = {
 	bin: string;
 	timeoutMs: number;
+	limiter?: Partial<MuseLimiterConfig>;
 };
 
 function hasJsonAnswer(stdout: string): boolean {
@@ -144,43 +151,59 @@ async function runMuseOnce(
 ): Promise<string> {
 	const promptFile = join(cwd, 'muse-prompt.txt');
 	await writeFile(promptFile, prompt, 'utf8');
-	const command = new BoundedCommandAdapter();
-	const args = museExecArgs(model, effort, promptFile);
+	const lease = await acquireMuseSlot({
+		...opts.limiter,
+		slotMaxAgeMs: opts.limiter?.slotMaxAgeMs ?? opts.timeoutMs + 60_000
+	});
 	let result;
 	try {
-		result = await command.run(opts.bin, args, {
-			cwd,
-			env: MUSE_ENV,
-			timeoutMs: opts.timeoutMs,
-			maxBuffer: 16 * 1024 * 1024
-		});
-	} catch (error) {
-		const err = error as {
-			errno?: unknown;
-			code?: unknown;
-			message?: unknown;
-			stdout?: unknown;
-			stderr?: unknown;
-		} | null;
-		const errno = typeof err?.errno === 'string' ? err.errno : typeof err?.code === 'string' ? err.code : '';
-		const msg = error instanceof Error ? error.message : String(error ?? '');
-		const capturedOut = bufferText(err?.stdout);
-		const capturedErr = bufferText(err?.stderr);
-		const combined = `${capturedOut}\n${capturedErr}`;
-		if (errno === 'ENOENT' || /\bENOENT\b/i.test(msg)) {
-			return fail('E_MODEL_NOT_FOUND', `Muse CLI (${opts.bin}) not found (ENOENT).`);
-		}
-		if (/timed out/i.test(msg) || errno === 'ETIMEDOUT') {
-			if (PROVIDER_DOWN_STREAM_RE.test(combined) && !hasJsonAnswer(capturedOut)) {
-				return fail(
-					'PROVIDER_DOWN',
-					`Muse provider is down (only printed "retrying meta model stream" until timeout); no attempt counted, no page fault — run --resume once provider recovers.`
-				);
+		const command = new BoundedCommandAdapter();
+		const args = museExecArgs(model, effort, promptFile);
+		try {
+			result = await command.run(opts.bin, args, {
+				cwd,
+				env: MUSE_ENV,
+				timeoutMs: opts.timeoutMs,
+				maxBuffer: 16 * 1024 * 1024
+			});
+		} catch (error) {
+			const err = error as {
+				errno?: unknown;
+				code?: unknown;
+				message?: unknown;
+				stdout?: unknown;
+				stderr?: unknown;
+			} | null;
+			const errno = typeof err?.errno === 'string' ? err.errno : typeof err?.code === 'string' ? err.code : '';
+			const msg = error instanceof Error ? error.message : String(error ?? '');
+			const capturedOut = bufferText(err?.stdout);
+			const capturedErr = bufferText(err?.stderr);
+			const combined = `${capturedOut}\n${capturedErr}`;
+			if (errno === 'ENOENT' || /\bENOENT\b/i.test(msg)) {
+				return fail('E_MODEL_NOT_FOUND', `Muse CLI (${opts.bin}) not found (ENOENT).`);
 			}
-			const secs = Math.max(1, Math.round(opts.timeoutMs / 1000));
-			return fail('E_MODEL_TIMEOUT', `Muse CLI (${opts.bin}) timed out after ${secs}s.`);
+			if (/timed out/i.test(msg) || errno === 'ETIMEDOUT') {
+				if (RATE_LIMITED_429_RE.test(combined) && !hasJsonAnswer(capturedOut)) {
+					const backoff = await recordMuseRateLimit(opts.limiter);
+					const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
+					return fail(
+						'RATE_LIMITED',
+						`Muse provider rate-limited (HTTP 429); concurrency reduced to 1 with ${secs}s backoff pause, no attempt counted — run --resume once pause clears.`
+					);
+				}
+				if (PROVIDER_DOWN_STREAM_RE.test(combined) && !hasJsonAnswer(capturedOut)) {
+					return fail(
+						'PROVIDER_DOWN',
+						`Muse provider is down (only printed "retrying meta model stream" until timeout); no attempt counted, no page fault — run --resume once provider recovers.`
+					);
+				}
+				const secs = Math.max(1, Math.round(opts.timeoutMs / 1000));
+				return fail('E_MODEL_TIMEOUT', `Muse CLI (${opts.bin}) timed out after ${secs}s.`);
+			}
+			return fail('E_MODEL_SPAWN', `Muse CLI (${opts.bin}) spawn error (${errno || msg || 'unknown'}).`);
 		}
-		return fail('E_MODEL_SPAWN', `Muse CLI (${opts.bin}) spawn error (${errno || msg || 'unknown'}).`);
+	} finally {
+		await lease.release();
 	}
 	const output = result.stdout.toString('utf8');
 	const stderr = String(result.stderr ?? '');
@@ -192,7 +215,15 @@ async function runMuseOnce(
 			`Muse CLI sign-in required or expired${stderrTail ? `: ${stderrTail}` : ''}; sign in again before resuming.`
 		);
 	}
-	if (/quota|rate|credit|limit|billing/i.test(combined) && result.code !== 0) {
+	if (RATE_LIMITED_429_RE.test(combined) && !hasJsonAnswer(output)) {
+		const backoff = await recordMuseRateLimit(opts.limiter);
+		const secs = Math.max(1, Math.round(backoff.pauseMs / 1000));
+		return fail(
+			'RATE_LIMITED',
+			`Muse provider rate-limited (HTTP 429); concurrency reduced to 1 with ${secs}s backoff pause, no attempt counted — run --resume once pause clears.`
+		);
+	}
+	if (/quota|credit|limit|billing/i.test(combined) && result.code !== 0) {
 		return fail('E_MODEL_LIMIT', 'Muse subscription usage limit reached.');
 	}
 	if ((PROVIDER_DOWN_STREAM_RE.test(combined) || PROVIDER_DOWN_5XX_RE.test(combined)) && !hasJsonAnswer(output)) {
@@ -240,13 +271,14 @@ export async function museSubscription(
 	cwd: string,
 	request: FactoryRunModelRequest,
 	prompt: string,
-	opts?: { bin?: string; timeoutMs?: number }
+	opts?: { bin?: string; timeoutMs?: number; limiter?: Partial<MuseLimiterConfig> }
 ) {
 	const model = request.model;
 	const effort = museReasoningEffort(request.effort);
 	const runOpts: MuseRunOptions = {
 		bin: opts?.bin?.trim() || process.env.HARNESS_MUSE_BIN?.trim() || 'muse',
-		timeoutMs: museTimeoutMsForStep(request.stepId, opts?.timeoutMs)
+		timeoutMs: museTimeoutMsForStep(request.stepId, opts?.timeoutMs),
+		...(opts?.limiter ? { limiter: opts.limiter } : {})
 	};
 	const firstOutput = await runMuse(cwd, model, effort, buildMusePrompt(prompt), runOpts);
 	try {
