@@ -167,7 +167,7 @@ async function mockGmailRoute() {
 	const adapter = new TrackerGmailWatchAdapter({
 		account,
 		readAccessToken: async () => 'MOCK',
-		fetcher
+		fetcher: Object.assign(fetcher, { preconnect: vi.fn() })
 	});
 	const poller = new TrackerWatchPollService(repo, watches, {
 		lease,
