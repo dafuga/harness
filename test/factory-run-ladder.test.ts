@@ -5,7 +5,9 @@ import {
 	usageRecorder
 } from '../src/commands/development-tooling/factory-command/factoryRunUsage';
 import type { FactoryRunTally } from '../src/commands/development-tooling/factory-command/factoryRun.types';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
@@ -186,16 +188,51 @@ it('keeps shell controls outside both isolated page calls', async () => {
 						'phone tabs'
 					])
 						expect(prompt).toContain(key);
-					return { model, costUsd: 0, data: 'checked' };
+					return {
+						model,
+						costUsd: 0,
+						data:
+							id === 'test-part-and-eye-review'
+								? { 'part-review-result': { visibleDetails: ['Sample heading'] } }
+								: 'checked'
+					};
 				}
 			},
-			{ id }
+			id === 'test-part-and-eye-review' ? { id, outputs: ['part-review-result'] } : { id }
 		);
-		await expect(
-			call({ prompt: 'Include shell controls', facts: {}, outputMode: 'text' })
-		).resolves.toBe('checked');
+		await withSampleEyeShot(async (shotFacts) => {
+			if (id === 'test-part-and-eye-review') {
+				await expect(
+					call({ prompt: 'Include shell controls', facts: shotFacts })
+				).resolves.toMatchObject({ 'part-review-result': { visibleDetails: ['Sample heading'] } });
+			} else {
+				await expect(
+					call({ prompt: 'Include shell controls', facts: {}, outputMode: 'text' })
+				).resolves.toBe('checked');
+			}
+		});
 	}
 });
+
+const TINY_PNG = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2dIAAAAASUVORK5CYII=',
+	'base64'
+);
+
+function withSampleEyeShot<T>(run: (facts: Record<string, unknown>) => Promise<T>): Promise<T> {
+	const dir = mkdtempSync(join(tmpdir(), 'harness-ladder-shot-'));
+	const shotPath = join(dir, 'desktop.png');
+	writeFileSync(shotPath, TINY_PNG);
+	return run({
+		'part-tester-results': [
+			{
+				part: 'Sample',
+				domAudit: { visibleTexts: ['Sample heading'] },
+				screenshots: [{ viewport: 'desktop', state: 'populated', path: shotPath }]
+			}
+		]
+	}).finally(() => rmSync(dir, { recursive: true, force: true }));
+}
 
 const preparedRow = (part: string, componentName: string, path: string) => ({
 	part,
@@ -217,20 +254,30 @@ async function uiPrompt(id: string, prepared: unknown) {
 			tally: { paidCalls: 0, costUsd: 0, modelCalls: 0, actions: [] },
 			caller: async ({ model, prompt }) => {
 				seen = prompt;
-				return { model, costUsd: 0, data: 'checked' };
+				return {
+					model,
+					costUsd: 0,
+					data:
+						id === 'test-part-and-eye-review'
+							? { 'part-review-result': { visibleDetails: ['Sample heading'] } }
+							: 'checked'
+				};
 			}
 		},
-		{ id }
+		id === 'test-part-and-eye-review' ? { id, outputs: ['part-review-result'] } : { id }
 	);
 	const rows = Array.isArray(prepared) ? prepared : [];
-	await call({
-		prompt: 'Code the part',
-		facts: {
-			'prepared-targets': prepared,
-			'judge-rows': rows.map((row) => ({ ...(row as object), status: 'pending-review' }))
-		},
-		outputMode: 'text'
-	});
+	await withSampleEyeShot((shotFacts) =>
+		call({
+			prompt: 'Code the part',
+			facts: {
+				'prepared-targets': prepared,
+				'judge-rows': rows.map((row) => ({ ...(row as object), status: 'pending-review' })),
+				...(id === 'test-part-and-eye-review' ? shotFacts : {})
+			},
+			...(id === 'test-part-and-eye-review' ? {} : { outputMode: 'text' as const })
+		})
+	);
 	return seen;
 }
 

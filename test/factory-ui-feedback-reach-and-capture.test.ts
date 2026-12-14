@@ -152,11 +152,13 @@ test('multi-action reach (actions[], expectDisabledAfter, drag, payload value eq
 });
 
 test('feedbackCapturePage headless browser test: redacts password, hidden, [data-private], and api_token in PNG while keeping normal text visible and live DOM unchanged', async () => {
-	const srcPath = join(process.cwd(), 'packages/hub/src/components/projects-sessions/feedbackCapturePage.ts');
-	const tsSource = readFileSync(srcPath, 'utf8');
-	const jsCode = ts.transpileModule(tsSource, {
-		compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext }
-	}).outputText;
+	const captureDir = join(process.cwd(), 'packages/hub/src/components/projects-sessions');
+	const transpileFile = (name: string) =>
+		ts.transpileModule(readFileSync(join(captureDir, name), 'utf8'), {
+			compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext }
+		}).outputText;
+	const jsCode = transpileFile('feedbackCapturePage.ts');
+	const redactCode = transpileFile('feedbackCaptureRedact.ts');
 
 	const ctx = await browser.newContext({ offline: true, viewport: { width: 800, height: 600 } });
 	await ctx.route('**/*', (route) => {
@@ -164,6 +166,9 @@ test('feedbackCapturePage headless browser test: redacts password, hidden, [data
 		if (u.origin !== ORIGIN) return route.abort();
 		if (u.pathname === '/capture.js') {
 			return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: jsCode });
+		}
+		if (u.pathname === '/feedbackCaptureRedact' || u.pathname === '/feedbackCaptureRedact.js') {
+			return route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: redactCode });
 		}
 		if (u.pathname === '/') {
 			return route.fulfill({
