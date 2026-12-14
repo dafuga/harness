@@ -12,7 +12,7 @@
     {
       "path": "packages/reports/src/built/pages/HubHomePage.svelte",
       "componentName": "HubHomePage",
-      "content": "HubHomePage\noverview -> ReadOverviewStatus.read-overview-status\nquota -> ReadQuota.read-quota\ncomputers -> ReadComputers.read-computers\nopenInbox -> route /needs-you\nviewAgents -> route /agents\nviewBlocked -> route /tasks\nviewTasks -> route /tasks\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "HubHomePage\noverview -> ReadOverviewStatus.read-overview-status\nquota -> ReadQuota.read-quota\ncomputers -> ReadComputers.read-computers\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "HubHomePage",
       "sharedDependencies": [
         "PageHeading",
@@ -119,11 +119,11 @@
         "component": "packages/reports/src/built/pages/HubHomePage.svelte",
         "prop": "viewBlocked",
         "factory": "route",
-        "step": "/tasks",
+        "step": "/tasks?status=blocked",
         "port": "navigate",
-        "route": "/tasks",
+        "route": "/tasks?status=blocked",
         "apiRequest": "local only",
-        "module": "route /tasks",
+        "module": "route /tasks?status=blocked",
         "moduleSha256": null,
         "definitionSha256": null
       },
@@ -216,12 +216,7 @@
     "components": [
       {
         "component": "packages/reports/src/built/pages/HubHomePage.svelte",
-        "actions": [
-          "openInbox -> route /needs-you",
-          "viewAgents -> route /agents",
-          "viewBlocked -> route /tasks",
-          "viewTasks -> route /tasks"
-        ],
+        "actions": [],
         "fields": [
           "overview -> ReadOverviewStatus.read-overview-status",
           "quota -> ReadQuota.read-quota",
@@ -306,9 +301,9 @@
             "component": "packages/reports/src/built/pages/HubHomePage.svelte",
             "prop": "viewBlocked",
             "factory": "route",
-            "step": "/tasks",
+            "step": "/tasks?status=blocked",
             "port": "navigate",
-            "route": "/tasks",
+            "route": "/tasks?status=blocked",
             "apiRequest": "local only",
             "missing": false,
             "matchedText": "View blocked",
@@ -606,9 +601,9 @@
             "component": "packages/reports/src/built/pages/HubHomePage.svelte",
             "prop": "viewBlocked",
             "factory": "route",
-            "step": "/tasks",
+            "step": "/tasks?status=blocked",
             "port": "navigate",
-            "route": "/tasks",
+            "route": "/tasks?status=blocked",
             "apiRequest": "local only",
             "missing": false,
             "matchedText": "View blocked",
@@ -951,9 +946,9 @@
             "component": "packages/reports/src/built/pages/HubHomePage.svelte",
             "prop": "viewBlocked",
             "factory": "route",
-            "step": "/tasks",
+            "step": "/tasks?status=blocked",
             "port": "navigate",
-            "route": "/tasks",
+            "route": "/tasks?status=blocked",
             "apiRequest": "local only",
             "missing": false,
             "matchedText": "View blocked",
@@ -1251,9 +1246,9 @@
             "component": "packages/reports/src/built/pages/HubHomePage.svelte",
             "prop": "viewBlocked",
             "factory": "route",
-            "step": "/tasks",
+            "step": "/tasks?status=blocked",
             "port": "navigate",
-            "route": "/tasks",
+            "route": "/tasks?status=blocked",
             "apiRequest": "local only",
             "missing": false,
             "matchedText": "View blocked",
@@ -1596,9 +1591,9 @@
             "component": "packages/reports/src/built/pages/HubHomePage.svelte",
             "prop": "viewBlocked",
             "factory": "route",
-            "step": "/tasks",
+            "step": "/tasks?status=blocked",
             "port": "navigate",
-            "route": "/tasks",
+            "route": "/tasks?status=blocked",
             "apiRequest": "local only",
             "missing": false,
             "matchedText": "View blocked",
@@ -1896,9 +1891,9 @@
             "component": "packages/reports/src/built/pages/HubHomePage.svelte",
             "prop": "viewBlocked",
             "factory": "route",
-            "step": "/tasks",
+            "step": "/tasks?status=blocked",
             "port": "navigate",
-            "route": "/tasks",
+            "route": "/tasks?status=blocked",
             "apiRequest": "local only",
             "missing": false,
             "matchedText": "View blocked",
@@ -2215,36 +2210,46 @@
     "states": [
       {
         "name": "populated",
-        "when": "overview, quota and computers data loaded with non-empty values",
-        "shows": "Page heading, status cards with counts and navigation links, quota status and linked computers status",
+        "when": "overview, quota and computers data have loaded and quota and computers arrays are non-empty",
+        "shows": "Page heading, four status cards with real counts and route links, and a quiet status line showing linked computers count and capitalized quota provider with remaining percent",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubHomePage.svelte": {
             "overview": {
-              "activeTasksCount": 4,
+              "activeTasksCount": 3,
               "blockedTasksCount": 1,
               "needsYouCount": 2,
-              "activeAgentsCount": 3,
+              "activeAgentsCount": 2,
               "upcomingRemindersCount": 1,
               "syncedAt": "2026-12-13T09:00:00.000Z"
             },
             "quota": [
               {
-                "id": "sub-example-1",
-                "provider": "Example Provider",
-                "plan": "Team",
-                "account": "Alex Rivera",
+                "id": "quota-claude-example",
+                "provider": "Claude",
+                "plan": "Max",
+                "account": "Sam Example",
                 "readAt": "2026-12-13T09:00:00.000Z",
-                "limits": [],
+                "limits": [
+                  {
+                    "label": "Session",
+                    "remainingPercent": 71,
+                    "resetAt": "2026-12-13T14:00:00.000Z"
+                  }
+                ],
                 "history": [
                   {
+                    "day": "2026-12-12",
+                    "used": 120
+                  },
+                  {
                     "day": "2026-12-13",
-                    "used": 3
+                    "used": 80
                   }
                 ],
                 "agents": [
                   {
-                    "name": "Sam Example",
-                    "description": "Helper agent"
+                    "name": "Alex Rivera",
+                    "description": "Example coding agent"
                   }
                 ]
               }
@@ -2252,8 +2257,13 @@
             "computers": [
               {
                 "hostId": "host-example-1",
-                "name": "Example Mac",
+                "name": "Primary Mac",
                 "online": true
+              },
+              {
+                "hostId": "host-example-2",
+                "name": "Studio Mac",
+                "online": false
               }
             ]
           },
@@ -2267,8 +2277,8 @@
       },
       {
         "name": "empty",
-        "when": "overview, quota and computers data loaded with zero counts and empty lists",
-        "shows": "Page heading, zero counts, and a visible sentence stating there is nothing yet, with no quota or computer entries",
+        "when": "data loads with empty quota and computers arrays and zero overview counts",
+        "shows": "Page heading, status cards at zero, route links, and a visible sentence stating there is nothing yet; empty quiet-status segments are omitted",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubHomePage.svelte": {
             "overview": {
@@ -2277,7 +2287,7 @@
               "needsYouCount": 0,
               "activeAgentsCount": 0,
               "upcomingRemindersCount": 0,
-              "syncedAt": "2026-12-13T10:00:00.000Z"
+              "syncedAt": "2026-12-13T09:05:00.000Z"
             },
             "quota": [],
             "computers": []
@@ -2304,13 +2314,60 @@
       },
       {
         "name": "disabled",
-        "notApplicable": "no disabled input or control state is bound on this page"
+        "notApplicable": "no disabling input on this read-only page"
       },
       {
         "name": "pending approval",
-        "notApplicable": "no pending approval input is bound on this page"
+        "notApplicable": "no approval input on this page; approvals live on the needs-you route"
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/pages/HubHomePage.svelte",
+        "containerSelector": "main",
+        "slots": [
+          {
+            "selector": "a#pg-open-inbox",
+            "kind": "button",
+            "label": "Open inbox (/needs-you)",
+            "source": "fixed:Open inbox"
+          },
+          {
+            "selector": "a#pg-view-blocked",
+            "kind": "button",
+            "label": "View blocked (/tasks?status=blocked)",
+            "source": "fixed:View blocked"
+          },
+          {
+            "selector": "a#pg-view-tasks",
+            "kind": "button",
+            "label": "View tasks (/tasks)",
+            "source": "fixed:View tasks"
+          },
+          {
+            "selector": "a#pg-view-agents",
+            "kind": "button",
+            "label": "View agents (/agents)",
+            "source": "fixed:View agents"
+          },
+          {
+            "selector": ".status-line .status-computers",
+            "kind": "meta",
+            "label": "Separate item with · separator (e.g. 1 linked computer: Mac)",
+            "source": "computers[0].name",
+            "emptyText": "No linked computers"
+          },
+          {
+            "selector": ".status-line .status-quota",
+            "kind": "meta",
+            "label": "Provider + % left (e.g. Claude: 71% left; never raw id)",
+            "source": "quota[0].provider + quota[0].limits[0].remainingPercent",
+            "formatter": "capitalizeProviderPercentLeft",
+            "emptyText": "No quota data"
+          }
+        ]
+      }
+    ]
   }
 }
