@@ -11,9 +11,9 @@ export function isTasksBoardTarget(target: string): boolean {
 }
 
 const ASK_ROLLOUT = {
-	id: 'agent-1:ask-rollout-1', itemId: 'ask-rollout-1', agentId: 'agent-1',
+	id: 'agent-1:ask-rollout-1', itemId: 'ask-rollout-1', agentId: 'agent-1', owner: 'Chief of Staff',
 	title: 'Release rollout order',
-	question: 'Which rollout order should we use for v13? Release notes: https://example.com/notes',
+	question: 'Chief of Staff asks: which rollout order should we use for v13? Notes: https://example.com/notes',
 	confirm: null,
 	options: [
 		{ label: 'Ship canary first', effect: 'Rolls out to 10% of traffic first.', recommended: true },
@@ -63,15 +63,19 @@ const ASK_REVIEW = {
 
 const makeTask = (id: string, project: string, title: string, status: string, detail: string) => ({ id, project, title, status, detail });
 
+const TODO_ITEMS = [
+	makeTask('t-todo-1', 'Harness Hub', 'Review mobile tabbar spacing', 'queued', 'Queued'),
+	makeTask('t-todo-2', 'Calendar', 'Archive old recurring drafts', 'parked', 'Parked')
+];
 const IN_PROGRESS = [
-	makeTask('t-prog-1', 'Harness Hub', 'Check tablet layout', 'running', 'Alex Rivera'),
+	makeTask('t-prog-1', 'Harness Hub', 'Check tablet layout', 'running', 'Alex Rivera · Answered, back in progress'),
 	makeTask('t-prog-2', 'Calendar', 'Lisbon DST boundary tests', 'running', 'Sam Example')
 ];
 const BLOCKED_6 = [
-	makeTask('t-blk-1', 'Bridge', 'Restore workspace bridge', 'blocked', 'Waiting on host'),
-	makeTask('t-blk-2', 'Relay', 'Refresh tunnel certificate', 'blocked', 'Needs renewal'),
+	makeTask('t-blk-1', 'Bridge', 'Restore workspace bridge', 'blocked', 'Waiting on host reconnect'),
+	makeTask('t-blk-2', 'Relay', 'Refresh tunnel certificate', 'blocked', 'Chief of Staff is checking a question'),
 	makeTask('t-blk-3', 'Mobile', 'Verify simulator build', 'blocked', 'Waiting on runner'),
-	makeTask('t-blk-4', 'Vault', 'Rotate signing key', 'blocked', 'Waiting on approval'),
+	makeTask('t-blk-4', 'Vault', 'Rotate signing key', 'blocked', 'Waiting on phone approval'),
 	makeTask('t-blk-5', 'Sync', 'Backfill schedule index', 'blocked', 'Waiting on Mac'),
 	makeTask('t-blk-6', 'Reports', 'Regenerate preview manifest', 'blocked', 'Waiting on build')
 ];
@@ -86,16 +90,19 @@ const DONE_6 = [
 
 function buildColumns(opts: {
 	asks?: unknown[];
+	todo?: unknown[];
 	inProgress?: unknown[];
 	blocked?: { items: unknown[]; total: number; status: string; unavailableReason?: string; partial?: boolean };
 	done?: { items: unknown[]; total: number; status: string; unavailableReason?: string; partial?: boolean };
 } = {}) {
 	const asks = opts.asks ?? [ASK_ROLLOUT, ASK_WEBHOOKS];
+	const todo = opts.todo ?? TODO_ITEMS;
 	const inProg = opts.inProgress ?? IN_PROGRESS;
 	const blocked = opts.blocked ?? { items: BLOCKED_6, total: 770, status: 'ready' };
 	const done = opts.done ?? { items: DONE_6, total: 550, status: 'ready' };
 	return [
 		{ id: 'needs-you', label: 'Needs you', items: asks, total: asks.length, status: 'ready' },
+		{ id: 'todo', label: 'To do', items: todo, total: todo.length, status: 'ready' },
 		{ id: 'in-progress', label: 'In progress', items: inProg, total: inProg.length, status: 'ready' },
 		{ id: 'blocked', label: 'Blocked', ...blocked },
 		{ id: 'done', label: 'Done · 7d', ...done }
@@ -104,7 +111,7 @@ function buildColumns(opts: {
 
 function boardProps(over: Record<string, unknown> = {}) {
 	const asks = (over.asks as typeof ASK_ROLLOUT[] | undefined) ?? [ASK_ROLLOUT, ASK_WEBHOOKS];
-	const tasks = (over.tasks as typeof IN_PROGRESS | undefined) ?? [...IN_PROGRESS, ...BLOCKED_6, ...DONE_6];
+	const tasks = (over.tasks as typeof IN_PROGRESS | undefined) ?? [...TODO_ITEMS, ...IN_PROGRESS, ...BLOCKED_6, ...DONE_6];
 	const columns = (over.columns as unknown[] | undefined) ?? buildColumns({ asks });
 	const firstAsk = asks[0] ?? ASK_ROLLOUT;
 	const firstTask = tasks[0] ?? IN_PROGRESS[0];
@@ -161,7 +168,7 @@ export function tasksBoardSlotMap(comp = BOARD_COMP): ComponentSlotMap {
 		component: comp,
 		containerSelector: 'div.tb-wrap',
 		slots: [
-			{ selector: 'div.tb-cols', kind: 'body', label: 'Data-driven columns reusing TaskCard (4 desktop, 2x2 tablet, tabs phone; >=96px bottom clearance)', source: 'columns' },
+			{ selector: 'div.tb-cols', kind: 'body', label: 'Data-driven columns (3-5 side by side desktop, 2/row tablet, scrollable tabs phone)', source: 'columns' },
 			{ selector: 'section.tb-col--needs', kind: 'body', label: 'Needs you TaskCards with Recommended first, 3+More, Other/reply (no form in card); drawer reuses AskAnswerForm', source: 'asks', emptyText: 'Nothing needs you right now.' },
 			{ selector: 'div.tb-unreadable', kind: 'meta', label: 'Unreadable count notice ("N questions cannot be shown here")', source: 'unreadable', optional: true },
 			{ selector: 'div.tb-banner', kind: 'meta', label: 'Sample/loading/loadError banner (Try again on error)', source: 'sampleMode | loadError', optional: true }
@@ -172,7 +179,7 @@ export function tasksBoardSlotMap(comp = BOARD_COMP): ComponentSlotMap {
 export function tasksBoardStates(): StateLike[] {
 	const pop = boardProps();
 	return [
-		{ name: 'populated', when: 'Default board with 4 columns (Needs you, In progress, Blocked 770, Done · 7d 550; 6 cards + Show 20 more)', shows: '4 columns reusing TaskCard (2x2 tablet, tabs phone), Recommended first, >4 as 3+More, Other/reply, no form in card, >=96px bottom clearance', fixtureProps: pop },
+		{ name: 'populated', when: 'Default board with 5 columns (Needs you, To do, In progress, Blocked 770, Done · 7d 550; 6 cards + Show 20 more)', shows: '5 columns (3-5 flexible: side by side desktop, 2/row tablet, scrollable tabs phone), Chief of Staff ask in Needs you, answered card in In progress, plain Blocked reasons, >=96px bottom clearance', fixtureProps: pop },
 		{ name: 'columnsUnavailable', when: 'Blocked (noneLinked) and Done · 7d (noAnswer) are unavailable over the device connection', shows: 'Blocked shows "Link your Mac to see these" and Done · 7d shows "No linked Mac answered. Try again." (or "Update the Harness app on your Mac" for updateApp; never "offline") with "—" count', fixtureProps: boardProps({ columns: buildColumns({ blocked: { items: [], total: 0, status: 'unavailable', unavailableReason: 'noneLinked' }, done: { items: [], total: 0, status: 'unavailable', unavailableReason: 'noAnswer' } }) }) },
 		{ name: 'partialDone', when: 'Older Mac app returns partial: true for Done · 7d', shows: 'Done · 7d shows quiet line "Some tasks may be missing" alongside its cards', fixtureProps: boardProps({ columns: buildColumns({ done: { items: DONE_6, total: 550, status: 'ready', partial: true } }) }) },
 		{ name: 'tapped', when: 'Wrapper supplies pendingAnswer during 6s Undo window after option tap', shows: 'Card shows "Sending shortly" and Undo toast above phone tabbar/Chief button; clicking Undo calls wrapper undo', fixtureProps: boardProps({ pendingAnswer: { itemId: 'ask-rollout-1', optionLabel: 'Ship canary first' }, cardPhases: { 'ask-rollout-1': { phase: 'pending', choiceLabel: 'Ship canary first' } } }) },
@@ -186,12 +193,12 @@ export function tasksBoardStates(): StateLike[] {
 		{ name: 'drawerEscape', when: 'User opens drawer then presses Escape', shows: 'Drawer closes and returns focus to opener button', fixtureProps: pop, reach: { clicks: [{ selector: 'button.tb-other-btn', nth: 0 }, { selector: 'section.tb-drawer', press: 'Escape' }], expectClosedAfter: ['section.tb-drawer'], expectFocusedAfter: 'button.tb-other-btn' } },
 		{ name: 'freeText', when: 'User opens drawer and sends trimmed free-text reply via AskAnswerForm', shows: 'One Send button submits kind "answer" without option + trimmed text (disabled when empty)', fixtureProps: pop, reach: { clicks: [{ selector: 'button.tb-other-btn', nth: 0 }, { selector: 'textarea#tb-reply', fill: 'Use canary for 24h first.' }, { selector: 'button.tb-btn-primary' }], action: { prop: 'onSubmit', outcome: 'resolves', resolveValue: { status: 'sent' }, expectedCalls: 1 }, expectedActionCalls: 1 } },
 		{ name: 'emptyNeedsYou', when: 'No open questions while other columns have tasks', shows: 'Needs you column shows "Nothing needs you right now."', fixtureProps: boardProps({ asks: [], columns: buildColumns({ asks: [] }) }) },
-		{ name: 'empty', when: 'All columns have zero items', shows: 'Visible empty-state message "No tasks yet." across columns', fixtureProps: boardProps({ tasks: [], asks: [], columns: buildColumns({ asks: [], inProgress: [], blocked: { items: [], total: 0, status: 'ready' }, done: { items: [], total: 0, status: 'ready' } }) }) },
+		{ name: 'empty', when: 'All columns have zero items', shows: 'Visible empty-state message "No tasks yet." across columns', fixtureProps: boardProps({ tasks: [], asks: [], columns: buildColumns({ asks: [], todo: [], inProgress: [], blocked: { items: [], total: 0, status: 'ready' }, done: { items: [], total: 0, status: 'ready' } }) }) },
 		{ name: 'loading', when: 'loading prop is true while ReadTasksBoard loads', shows: 'Calm loading notice "Loading tasks…"', fixtureProps: boardProps({ tasks: [], asks: [], loading: true }) },
 		{ name: 'error', when: 'loadError prop carries a load failure message', shows: 'Red error banner with 44px Try again button calling onRetry once', fixtureProps: boardProps({ tasks: [], asks: [], loadError: 'Could not load tasks right now. Try again in a moment.' }), reach: { clicks: [{ selector: 'button.tb-retry' }], action: { prop: 'onRetry', outcome: 'resolves', expectedCalls: 1 }, expectedActionCalls: 1 } },
 		{ name: 'sampleSent', when: 'sampleMode is true and user taps an option', shows: '"Sample mode: nothing was sent." banner, card stays, 0 SubmitAnswer calls', fixtureProps: boardProps({ sampleMode: true }), reach: { clicks: [{ selector: 'button.tb-opt', nth: 0 }], action: { prop: 'submitAnswer', outcome: 'resolves', expectedCalls: 0 }, expectedActionCalls: 0 } },
 		{ name: 'unreadable', when: 'unreadable > 0 in Needs you column', shows: '"2 questions cannot be shown here" shown at top of Needs you column', fixtureProps: boardProps({ unreadable: 2 }) },
-		{ name: 'phoneTabs', when: 'Phone viewport (390px) shows 4 column tabs with counts and user taps In progress', shows: 'Switches visible column with zero horizontal scroll', fixtureProps: pop, reach: { clicks: [{ selector: 'button.tb-tab', nth: 1 }] } },
+		{ name: 'phoneTabs', when: 'Phone viewport (390px) shows 5 horizontally scrollable column tabs with counts and user taps To do', shows: 'Switches visible column with sideways-scrolling tab bar and zero page-level horizontal scroll', fixtureProps: pop, reach: { clicks: [{ selector: 'button.tb-tab', nth: 1 }] } },
 		{ name: 'disabled', notApplicable: 'TasksBoard has no disabled page mode.' },
 		{ name: 'offline', notApplicable: 'Offline banner is owned by HubPagesShell; per-column states are covered by columnsUnavailable.' },
 		{ name: 'pending approval', notApplicable: 'Vault owns approval requests; TasksBoard covers open questions in Needs you.' }
