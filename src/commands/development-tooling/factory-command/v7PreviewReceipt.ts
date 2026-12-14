@@ -20,12 +20,31 @@ function sha256Hex(text: string): string {
 
 function resumeChainDirs(receiptPath: string): string[] {
 	const dirs: string[] = [];
+	const seen = new Set<string>();
+	const add = (d: string) => {
+		if (!seen.has(d)) {
+			seen.add(d);
+			dirs.push(d);
+		}
+	};
 	let cur = dirname(receiptPath);
 	while (true) {
-		dirs.push(cur);
+		add(cur);
 		if (!basename(cur).startsWith('resume-')) break;
 		const parent = dirname(cur);
 		if (parent === cur) break;
+		// Include earlier sibling resume-* folders (newest first) for resumes whose code lives in a sibling resume
+		const curName = basename(cur);
+		try {
+			const siblings = readdirSync(parent, { withFileTypes: true })
+				.filter((e) => e.isDirectory() && e.name.startsWith('resume-') && e.name < curName)
+				.map((e) => e.name)
+				.sort()
+				.reverse();
+			for (const s of siblings) add(join(parent, s));
+		} catch {
+			// ignore unreadable parent
+		}
 		cur = parent;
 	}
 	return dirs;
@@ -93,15 +112,12 @@ export function parseVerifiedReceipt(
 		chainRaws.push({ dir, raw: dir === dirname(receiptPath) ? raw : JSON.parse(readFileSync(p, 'utf8')) });
 	}
 
-	let modActions: any[] = [];
+	const modActions: any[] = [];
 	for (const entry of chainRaws) {
 		const found = (entry.raw.actions ?? []).filter(
 			(a: any) => a?.action === 'module-tests:invoke' && typeof a?.request?.part === 'string'
 		);
-		if (found.length > 0) {
-			modActions = found;
-			break;
-		}
+		modActions.push(...found);
 	}
 	if (modActions.length === 0) {
 		if (requireFullPass) {
