@@ -57,6 +57,7 @@ export const stateReach = z.strictObject({
 				nth: z.number().int().min(0).max(50).optional(),
 				doubleClick: z.boolean().optional(),
 				fill: z.string().max(400).optional(),
+				press: z.string().min(1).max(32).optional(),
 				drag: z
 					.strictObject({
 						from: z.tuple([z.number(), z.number()]),
@@ -73,7 +74,9 @@ export const stateReach = z.strictObject({
 	expectedPayloadKeys: z.array(identifier).max(20).optional(),
 	expectDisabledBefore: z.array(label).max(12).optional(),
 	expectDisabledAfter: z.array(label).max(12).optional(),
-	expectValuesAfter: z.array(z.strictObject({ selector: label, value: z.string().max(400) })).max(12).optional()
+	expectValuesAfter: z.array(z.strictObject({ selector: label, value: z.string().max(400) })).max(12).optional(),
+	expectClosedAfter: z.array(label).max(12).optional(),
+	expectFocusedAfter: label.optional()
 });
 const state = z.union([
 	z.strictObject({
