@@ -18,60 +18,26 @@ interface HomeFieldSpec {
 }
 
 const DEFAULT_HOME_COMPONENT = 'packages/reports/src/built/pages/HubHomePage.svelte';
+const STATUS_CARD_COMPONENT = 'packages/reports/src/built/components/StatusCard.svelte';
 const LEGACY_QUIET_SELECTOR = 'main p.ny-quiet-line';
 const LEGACY_HOME_FACTORY = 'HubHomePageFactory';
 
-export const HOME_COUNT_SPECS: readonly HomeFieldSpec[] = [
+export const HOME_COUNT_SPECS: readonly (HomeFieldSpec & { component?: string })[] = [
 	{
-		selector: 'main .ny-grid > li:nth-of-type(1) .ny-q',
-		label: 'Needs you',
-		prop: 'needsYouCount',
-		factory: 'ReadOpenAsks',
-		step: 'read-open-asks',
-		port: 'asks',
-		apiRequest: 'GET /api/needs-you'
-	},
-	{
-		selector: 'main .ny-grid > li:nth-of-type(2) .ny-q',
-		label: 'Blocked',
-		prop: 'blockedCount',
-		factory: 'ReadTasks',
-		step: 'read-tasks',
-		port: 'tasks',
-		apiRequest: 'GET /api/tasks'
-	},
-	{
-		selector: 'main .ny-grid > li:nth-of-type(3) .ny-q',
-		label: 'In progress',
-		prop: 'inProgressCount',
-		factory: 'ReadTasks',
-		step: 'read-tasks',
-		port: 'tasks',
-		apiRequest: 'GET /api/tasks'
-	},
-	{
-		selector: 'main .ny-grid > li:nth-of-type(4) .ny-q',
-		label: 'Agents',
-		prop: 'agentsCount',
-		factory: 'ReadAgents',
-		step: 'read-agents',
-		port: 'agents',
-		apiRequest: 'GET /api/agents'
+		selector: 'main .status-grid',
+		label: 'Overview status',
+		component: STATUS_CARD_COMPONENT,
+		prop: 'overview',
+		factory: 'ReadOverviewStatus',
+		step: 'read-overview-status',
+		port: 'overview',
+		apiRequest: 'GET /api/status/overview'
 	}
 ];
 
 export const HOME_QUIET_STATUS_SPECS: readonly HomeFieldSpec[] = [
 	{
-		selector: 'main p.ny-quiet-line [data-status="overview"]',
-		label: 'Overview status',
-		prop: 'overviewStatus',
-		factory: 'ReadOverviewStatus',
-		step: 'read-overview-status',
-		port: 'status',
-		apiRequest: 'GET /api/status/overview'
-	},
-	{
-		selector: 'main p.ny-quiet-line [data-status="quota"]',
+		selector: 'main .quiet-status [data-status="quota"]',
 		label: 'Quota status',
 		prop: 'quota',
 		factory: 'ReadQuota',
@@ -80,7 +46,7 @@ export const HOME_QUIET_STATUS_SPECS: readonly HomeFieldSpec[] = [
 		apiRequest: 'GET /api/status/quota'
 	},
 	{
-		selector: 'main p.ny-quiet-line [data-status="computers"]',
+		selector: 'main .quiet-status [data-status="computers"]',
 		label: 'Linked computers',
 		prop: 'computers',
 		factory: 'ReadComputers',
@@ -96,6 +62,13 @@ const HOME_FIELD_SPECS: readonly HomeFieldSpec[] = [
 ];
 const MANAGED_SELECTORS = new Set<string>([
 	LEGACY_QUIET_SELECTOR,
+	'main .ny-grid > li:nth-of-type(1) .ny-q',
+	'main .ny-grid > li:nth-of-type(2) .ny-q',
+	'main .ny-grid > li:nth-of-type(3) .ny-q',
+	'main .ny-grid > li:nth-of-type(4) .ny-q',
+	'main p.ny-quiet-line [data-status="overview"]',
+	'main p.ny-quiet-line [data-status="quota"]',
+	'main p.ny-quiet-line [data-status="computers"]',
 	...HOME_FIELD_SPECS.map((spec) => spec.selector)
 ]);
 const MANAGED_PROPS = new Set<string>([
@@ -103,6 +76,11 @@ const MANAGED_PROPS = new Set<string>([
 	'blocked1',
 	'inProgress2',
 	'agents4',
+	'needsYouCount',
+	'blockedCount',
+	'inProgressCount',
+	'agentsCount',
+	'overviewStatus',
 	...HOME_FIELD_SPECS.map((spec) => spec.prop)
 ]);
 
@@ -124,7 +102,9 @@ function resolveHomeComponent(rows: readonly PlanRow[]): string {
 }
 
 function isReplacedHomeField(row: PlanRow): boolean {
-	if (row.kind !== 'field' || !isHomePageComponent(row.component)) return false;
+	if (row.kind !== 'field') return false;
+	const isOwned = isHomePageComponent(row.component) || row.component === STATUS_CARD_COMPONENT;
+	if (!isOwned) return false;
 	return (
 		row.factory === LEGACY_HOME_FACTORY ||
 		MANAGED_SELECTORS.has(row.selector) ||
@@ -137,7 +117,7 @@ function buildCanonicalRows(component: string): PlanRow[] {
 		kind: 'field',
 		selector: spec.selector,
 		label: spec.label,
-		component,
+		component: ('component' in spec && spec.component) ? spec.component : component,
 		prop: spec.prop,
 		factory: spec.factory,
 		step: spec.step,

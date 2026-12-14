@@ -39,6 +39,17 @@ const req = (
 });
 const specs: CompositionSpec[] = [
 	{
+		page: 'HubHomePage',
+		required: [
+			pageHeading,
+			req(
+				'StatusCard',
+				builtRoot + 'StatusCard.svelte',
+				'each overview status card used four times (Needs you, Blocked, In progress, Agents) backed by ReadOverviewStatus'
+			)
+		]
+	},
+	{
 		page: 'HubTasksPage',
 		required: [
 			pageHeading,

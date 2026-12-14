@@ -96,58 +96,23 @@ test('maps four counts and three quiet-status reads for HubHomePage and Home wit
 		expect(bound.filter((r) => r.kind === 'route')).toHaveLength(4);
 
 		const bySelector = new Map(bound.map((r) => [r.selector, r]));
-		const expectedCounts: Array<[string, string, string, string, string]> = [
-			[
-				'main .ny-grid > li:nth-of-type(1) .ny-q',
-				'ReadOpenAsks',
-				'read-open-asks',
-				'asks',
-				'GET /api/needs-you'
-			],
-			[
-				'main .ny-grid > li:nth-of-type(2) .ny-q',
-				'ReadTasks',
-				'read-tasks',
-				'tasks',
-				'GET /api/tasks'
-			],
-			[
-				'main .ny-grid > li:nth-of-type(3) .ny-q',
-				'ReadTasks',
-				'read-tasks',
-				'tasks',
-				'GET /api/tasks'
-			],
-			[
-				'main .ny-grid > li:nth-of-type(4) .ny-q',
-				'ReadAgents',
-				'read-agents',
-				'agents',
-				'GET /api/agents'
-			]
-		];
-		for (const [selector, factory, step, port, apiRequest] of expectedCounts)
-			expect(bySelector.get(selector)).toMatchObject({
-				kind: 'field',
-				factory,
-				step,
-				port,
-				apiRequest
-			});
+		expect(bySelector.get('main .status-grid')).toMatchObject({
+			kind: 'field',
+			component: 'packages/reports/src/built/components/StatusCard.svelte',
+			prop: 'overview',
+			factory: 'ReadOverviewStatus',
+			step: 'read-overview-status',
+			port: 'overview',
+			apiRequest: 'GET /api/status/overview'
+		});
+		expect(bound.some((r) => r.factory === 'ReadTasks' || r.factory === 'ReadAgents' || r.factory === 'ReadOpenAsks')).toBe(false);
 
 		expect(bySelector.has('main p.ny-quiet-line')).toBe(false);
 		const quietSelectors = HOME_QUIET_STATUS_SPECS.map((s) => s.selector);
-		expect(new Set(quietSelectors).size).toBe(3);
+		expect(new Set(quietSelectors).size).toBe(2);
 		const expectedQuiet: Array<[string, string, string, string, string]> = [
-			[
-				quietSelectors[0],
-				'ReadOverviewStatus',
-				'read-overview-status',
-				'status',
-				'GET /api/status/overview'
-			],
-			[quietSelectors[1], 'ReadQuota', 'read-quota', 'quota', 'GET /api/status/quota'],
-			[quietSelectors[2], 'ReadComputers', 'read-computers', 'computers', 'GET /api/remote/hosts']
+			[quietSelectors[0], 'ReadQuota', 'read-quota', 'quota', 'GET /api/status/quota'],
+			[quietSelectors[1], 'ReadComputers', 'read-computers', 'computers', 'GET /api/remote/hosts']
 		];
 		for (const [selector, factory, step, port, apiRequest] of expectedQuiet)
 			expect(bySelector.get(selector)).toMatchObject({
@@ -255,5 +220,5 @@ test('reconciles Home counts, quiet status and route inventory', () => {
 
 	expect(issues).toEqual([]);
 	expect(bound.some((r) => r.factory === 'HubHomePageFactory')).toBe(false);
-	expect(bound.filter((r) => r.kind === 'field')).toHaveLength(7);
+	expect(bound.filter((r) => r.kind === 'field')).toHaveLength(3);
 });
