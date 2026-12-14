@@ -84,20 +84,24 @@ export async function handleReadOpenAsks(
 		if (!query) return json({ error: 'invalid-input' }, 400);
 		const db = config.DB;
 		const ownerId = session.actor.id;
+		let unreadable = 0;
 		const d1 = async (
 			action: string,
 			req: Record<string, unknown>
 		): Promise<Record<string, unknown>> => {
 			if (action !== 'read' || req.operation !== 'ReadOpenAsks')
 				throw Object.assign(new Error('Unsupported operation'), { code: 'invalid-input' });
-			return (await Data.listOpenAsks(db, ownerId, {
+			const result = await Data.listOpenAsks(db, ownerId, {
 				cursor: typeof req.cursor === 'string' ? req.cursor : undefined,
 				limit: typeof req.limit === 'number' ? req.limit : undefined
-			})) as unknown as Record<string, unknown>;
+			});
+			unreadable = result.unreadable;
+			return result as unknown as Record<string, unknown>;
 		};
 		const output = validateOutput(await executeReadOpenAsks(query, { d1 }));
 		if (!output) return json({ error: 'invalid-output' }, 502);
-		return json(output);
+		// The ReadOpenAsks step returns only its named fields, so the count travels beside it.
+		return json({ ...output, unreadable });
 	} catch (error) {
 		return operationFailure(error);
 	}

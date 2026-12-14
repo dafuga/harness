@@ -336,7 +336,7 @@ test('POST /api/sync/hub-tables refuses every account except the configured owne
 	expect(raw.prepare('SELECT COUNT(*) AS c FROM hub_quota').get()).toEqual({ c: 0 });
 });
 
-test('ReadOpenAsks leaves out a question with unusable choices and still pages past it', async () => {
+test('ReadOpenAsks counts a question with unusable choices and still pages past it', async () => {
 	const { db } = createMemoryD1();
 	const choices = [
 		{ label: 'Yes', effect: 'Go' },
@@ -347,9 +347,12 @@ test('ReadOpenAsks leaves out a question with unusable choices and still pages p
 		since: `2026-12-13T09:0${minute}:00.000Z`
 	});
 	await syncHubTables(db, 'owner-a', { openAsks: [ask('ok1', 1, choices), ask('bad', 2, []), ask('ok2', 3, choices)] } as never, 1000);
-	expect((await listOpenAsks(db, 'owner-a')).asks.map((row) => row.itemId)).toEqual(['ok1', 'ok2']);
+	const all = await listOpenAsks(db, 'owner-a');
+	expect(all.asks.map((row) => row.itemId)).toEqual(['ok1', 'ok2']);
+	expect(all.unreadable).toBe(1);
 	const first = await listOpenAsks(db, 'owner-a', { limit: 2 });
 	const second = await listOpenAsks(db, 'owner-a', { limit: 2, cursor: first.nextCursor! });
+	expect([first.unreadable, second.unreadable]).toEqual([1, 0]);
 	expect([...first.asks, ...second.asks].map((row) => row.itemId)).toEqual(['ok1', 'ok2']);
 });
 

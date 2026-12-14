@@ -27,6 +27,8 @@ export interface ReadOpenAsksQuery {
 
 export interface ReadOpenAsksResult {
 	asks: OpenAskSummary[];
+	/** Open questions on this page whose choices cannot be shown, so none disappears silently. */
+	unreadable: number;
 	nextCursor: string | null;
 }
 
@@ -110,7 +112,7 @@ function toSummary(row: Row): OpenAskSummary {
 	};
 }
 
-/** One question with unusable choices is left out, so the others can still be answered. */
+/** One question with unusable choices is counted, not listed, so the others can still be answered. */
 function readableAsk(row: Row): OpenAskSummary[] {
 	try {
 		return [toSummary(row)];
@@ -146,8 +148,10 @@ export async function listOpenAsks(
 	const hasMore = rows.length > limit;
 	const shown = rows.slice(0, limit);
 	const last = shown.at(-1);
+	const asks = shown.flatMap(readableAsk);
 	return {
-		asks: shown.flatMap(readableAsk),
+		asks,
+		unreadable: shown.length - asks.length,
 		nextCursor: hasMore && last ? `${last.created_at}:${last.id}` : null
 	};
 }
