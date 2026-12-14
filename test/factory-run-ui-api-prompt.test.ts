@@ -577,8 +577,9 @@ test('composed page allows safe static defaults in $props and rejects unguarded 
 		components: [],
 		issues: []
 	};
-	const reused = new Set([headingPath, cardPath]);
-	const unguarded = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; import PageHeading from '../components/PageHeading.svelte'; import ScheduledCard from '../components/ScheduledCard.svelte'; let { scheduled }: HubScheduledPageProps = $props();</script><PageHeading title="Scheduled" /><ScheduledCard /><span>{scheduled.length}</span><ul class="ny-grid" data-field="scheduled">{#each scheduled as row (row.id)}<li>{row.title}</li>{/each}</ul>`;
+	const calendarPath = 'packages/reports/src/built/components/ScheduledCalendar.svelte';
+	const reused = new Set([headingPath, cardPath, calendarPath]);
+	const unguarded = `<script lang="ts">import type { HubScheduledPageProps } from './HubScheduledPage.types'; import PageHeading from '../components/PageHeading.svelte'; import ScheduledCard from '../components/ScheduledCard.svelte'; import ScheduledCalendar from '../components/ScheduledCalendar.svelte'; let { scheduled }: HubScheduledPageProps = $props();</script><PageHeading title="Scheduled" /><ScheduledCard /><ScheduledCalendar /><span>{scheduled.length}</span><ul class="ny-grid" data-field="scheduled">{#each scheduled as row (row.id)}<li>{row.title}</li>{/each}</ul>`;
 	const badIssues = verifyUi(plan, JSON.stringify({ files: [{ path: pagePath, content: unguarded }] }), undefined, undefined, reused);
 	expect(badIssues.some((m) => m.includes('scheduled') && m.includes('default'))).toBe(true);
 
