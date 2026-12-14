@@ -15,6 +15,8 @@ export interface V12LinkCrawlReport {
 	ok: boolean;
 	routesVisited: number;
 	factoryTilesVisited: number;
+	directGetChecked: number;
+	middleClickOk: boolean;
 	comingSoonPages: string[];
 	backLinksChecked: number;
 	cosWidgetOk: boolean;
@@ -115,12 +117,18 @@ async function checkCosWidget(page: Page, url: string, faults: V12CrawlFault[]):
 
 export async function runV12LinkCrawl(
 	baseUrl: string,
-	options: { minFactories?: number; maxRoutes?: number } = {}
+	options: { minFactories?: number; maxRoutes?: number; localAuthMock?: boolean } = {}
 ): Promise<V12LinkCrawlReport> {
 	const cleanBase = baseUrl.replace(/\/+$/, '');
 	const origin = new URL(cleanBase).origin;
+	if (options.localAuthMock) {
+		const host = new URL(cleanBase).hostname;
+		if (host !== '127.0.0.1' && host !== 'localhost') {
+			throw new Error('--local-auth-mock is only allowed against 127.0.0.1 or localhost');
+		}
+	}
 	const minFactories = options.minFactories ?? 41;
-	const maxRoutes = options.maxRoutes ?? 160;
+	const maxRoutes = options.maxRoutes ?? 200;
 	const faults: V12CrawlFault[] = [];
 	const writeRequests: string[] = [];
 	const comingSoonPages = new Set<string>();
@@ -131,6 +139,19 @@ export async function runV12LinkCrawl(
 	const browser = await chromium.launch({ chromiumSandbox: true });
 	try {
 		const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+		if (options.localAuthMock) {
+			await ctx.route('**/api/auth/status', (route) =>
+				route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({
+						state: 'authenticated',
+						actor: { id: 'actor-trial', name: 'Sam Example', email: 'sam@example.com' },
+						googleClientId: 'trial-client-id'
+					})
+				})
+			);
+		}
 		const page = await ctx.newPage();
 		page.on('request', (req) => {
 			if (WRITE_METHODS.has(req.method().toUpperCase())) {
@@ -145,10 +166,11 @@ export async function runV12LinkCrawl(
 		});
 
 		const entryUrl = `${cleanBase}/preview`;
-		const firstResp = await page.goto(entryUrl, { waitUntil: 'networkidle' }).catch(() => null);
+		const firstResp = await page.goto(entryUrl, { waitUntil: 'load', timeout: 15_000 }).catch(() => null);
 		if (!firstResp || firstResp.status() >= 400) {
-			await page.goto(`${cleanBase}/`, { waitUntil: 'networkidle' });
+			await page.goto(`${cleanBase}/`, { waitUntil: 'load', timeout: 15_000 });
 		}
+		await page.waitForTimeout(250);
 		const marker = `v12-${Date.now()}`;
 		await page.evaluate((m) => {
 			(window as unknown as { __v12Marker?: string }).__v12Marker = m;
@@ -156,22 +178,30 @@ export async function runV12LinkCrawl(
 
 		const visited = new Set<string>();
 		const factoryTiles = new Set<string>();
-		const queue: string[] = [normalizeRoute(page.url(), origin) ?? '/'];
+		const directGetSources = new Map<string, string>();
+		const queue: Array<{ route: string; from: string }> = [
+			{ route: normalizeRoute(page.url(), origin) ?? '/preview', from: 'entry' }
+		];
 
 		const navigateSpa = async (route: string) => {
 			const clicked = await page.evaluate((target) => {
 				const a = Array.from(document.querySelectorAll('a[href]')).find((el) => {
 					const h = el.getAttribute('href') ?? '';
-					return h === target || new URL(h, location.origin).pathname + new URL(h, location.origin).search === target;
+					try {
+						return h === target || new URL(h, location.origin).pathname + new URL(h, location.origin).search === target;
+					} catch {
+						return false;
+					}
 				}) as HTMLAnchorElement | undefined;
 				if (!a) return false;
 				a.click();
 				return true;
 			}, route);
 			if (clicked) {
-				await page.waitForTimeout(80);
+				await page.waitForTimeout(120);
 			} else {
-				await page.goto(`${origin}${route}`, { waitUntil: 'networkidle' });
+				await page.goto(`${origin}${route}`, { waitUntil: 'load', timeout: 15_000 });
+				await page.waitForTimeout(150);
 				await page.evaluate((m) => {
 					(window as unknown as { __v12Marker?: string }).__v12Marker = m;
 				}, marker);
@@ -179,10 +209,22 @@ export async function runV12LinkCrawl(
 		};
 
 		while (queue.length > 0 && visited.size < maxRoutes) {
-			const route = queue.shift()!;
+			const item = queue.shift()!;
+			const route = item.route;
 			if (visited.has(route)) continue;
 			visited.add(route);
-			if (visited.size > 1) await navigateSpa(route);
+			if (visited.size > 1) {
+				try {
+					await navigateSpa(route);
+				} catch (err) {
+					faults.push({
+						area: 'navigation',
+						url: `${origin}${route}`,
+						detail: `Failed to navigate from ${item.from}: ${err instanceof Error ? err.message : String(err)}`
+					});
+					continue;
+				}
+			}
 
 			const health = await checkPageHealth(page, `${origin}${route}`, faults);
 			if (health.isComingSoon) comingSoonPages.add(route);
@@ -190,7 +232,12 @@ export async function runV12LinkCrawl(
 
 			for (const href of health.links) {
 				const norm = normalizeRoute(href, origin);
-				if (norm && !visited.has(norm) && !queue.includes(norm)) queue.push(norm);
+				if (norm) {
+					if (!directGetSources.has(norm)) directGetSources.set(norm, route);
+					if (!visited.has(norm) && !queue.some((q) => q.route === norm)) {
+						queue.push({ route: norm, from: route });
+					}
+				}
 			}
 
 			if (health.backHref && backLinksChecked < 12) {
@@ -250,6 +297,51 @@ export async function runV12LinkCrawl(
 			}
 		}
 
+		// Hard gate: direct GET on EVERY rendered same-origin href must return HTTP 200
+		let directGetChecked = 0;
+		for (const [hrefPath, sourceRoute] of directGetSources) {
+			const res = await ctx.request.get(`${origin}${hrefPath}`).catch(() => null);
+			directGetChecked += 1;
+			if (!res || res.status() !== 200) {
+				faults.push({
+					area: 'direct-get',
+					url: `${origin}${hrefPath}`,
+					detail: `Direct GET returned HTTP ${res ? res.status() : 'ERR'} (linked from ${sourceRoute})`
+				});
+			}
+		}
+
+		// Middle-click sample: open an in-page link in a new tab and verify HTTP 200 + non-empty content
+		let middleClickOk = true;
+		const sampleLink = page.locator('main a[href^="/"], nav a[href^="/"]').first();
+		if ((await sampleLink.count()) > 0) {
+			const sampleHref = (await sampleLink.getAttribute('href')) ?? '';
+			const [newTab] = await Promise.all([
+				ctx.waitForEvent('page', { timeout: 5_000 }).catch(() => null),
+				sampleLink.click({ button: 'middle' }).catch(() => {})
+			]);
+			if (!newTab) {
+				middleClickOk = false;
+				faults.push({ area: 'middle-click', url: `${origin}${sampleHref}`, detail: 'Middle-click did not open a new tab' });
+			} else {
+				try {
+					await newTab.waitForLoadState('load', { timeout: 10_000 }).catch(() => {});
+					const check = await ctx.request.get(newTab.url()).catch(() => null);
+					const len = await newTab.evaluate(() => (document.body?.innerText ?? '').trim().length).catch(() => 0);
+					if (!check || check.status() !== 200 || len < 12) {
+						middleClickOk = false;
+						faults.push({
+							area: 'middle-click',
+							url: newTab.url(),
+							detail: `Middle-click tab status=${check ? check.status() : 'ERR'} len=${len}`
+						});
+					}
+				} finally {
+					await newTab.close().catch(() => {});
+				}
+			}
+		}
+
 		if (writeRequests.length > 0) {
 			faults.push({ area: 'writes', url: cleanBase, detail: `Unexpected write requests in sample mode: ${writeRequests.join(', ')}` });
 		}
@@ -259,6 +351,8 @@ export async function runV12LinkCrawl(
 			ok: faults.length === 0,
 			routesVisited: visited.size,
 			factoryTilesVisited: factoryTiles.size,
+			directGetChecked,
+			middleClickOk,
 			comingSoonPages: [...comingSoonPages],
 			backLinksChecked,
 			cosWidgetOk,
@@ -277,11 +371,12 @@ if (import.meta.main) {
 	const baseUrl = args.find((a) => !a.startsWith('--'));
 	const minArg = args.find((a) => a.startsWith('--min-factories='));
 	const minFactories = minArg ? Number(minArg.split('=')[1]) : 41;
+	const localAuthMock = args.includes('--local-auth-mock');
 	if (!baseUrl) {
-		console.error('Usage: bun packages/hub/scripts/verify-v12-link-crawl.ts <baseUrl> [--min-factories=41]');
+		console.error('Usage: bun packages/hub/scripts/verify-v12-link-crawl.ts <baseUrl> [--min-factories=41] [--local-auth-mock]');
 		process.exit(2);
 	}
-	const report = await runV12LinkCrawl(baseUrl, { minFactories });
+	const report = await runV12LinkCrawl(baseUrl, { minFactories, localAuthMock });
 	console.log(JSON.stringify(report, null, 2));
 	process.exit(report.ok ? 0 : 1);
 }
