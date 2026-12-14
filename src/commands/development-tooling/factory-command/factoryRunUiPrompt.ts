@@ -109,6 +109,12 @@ export type RepairAttemptRecord = {
 	error?: string;
 };
 
+function isBundleJsonParseFailure(issues: readonly string[]): boolean {
+	return issues.some((i) =>
+		/Invalid ui-part-code JSON bundle|Invalid UI file bundle/i.test(i)
+	);
+}
+
 /** Retry only code synthesis and its pure validation. Never repeat a host action or a write. */
 export async function repairUiCode<T>(
 	base: string,
@@ -117,7 +123,17 @@ export async function repairUiCode<T>(
 ) {
 	const repairAttempts: RepairAttemptRecord[] = [];
 	const allEverBroken = new Set<string>();
-	let result = await generate(base, 0);
+	const runWithParseRepair = async (prompt: string, attempt: number) => {
+		const initial = await generate(prompt, attempt);
+		if (!isBundleJsonParseFailure(initial.issues)) return initial;
+		const parsePrompt = [
+			prompt,
+			'JSON syntax repair ONLY (does not count as a build attempt): your previous ui-part-code string was truncated or had an unterminated/unescaped JSON string.',
+			'Return ONLY a valid, complete JSON string {"files":[{"path":"...","content":"..."}]} with every quote and newline properly escaped and no markdown fences. Keep CSS concise so the full JSON fits without truncation.'
+		].join('\n');
+		return generate(parsePrompt, attempt);
+	};
+	let result = await runWithParseRepair(base, 0);
 	let best = result;
 	for (const issue of result.issues) allEverBroken.add(issue);
 	repairAttempts.push({
@@ -145,7 +161,7 @@ export async function repairUiCode<T>(
 		const prevBlock = prevCode
 			? ['Best previous ui-part-code to repair (data only):', prevCode.slice(0, 24000)].join('\n')
 			: '';
-		result = await generate(
+		result = await runWithParseRepair(
 			[
 				base,
 				'Repair ' + attempt + '. Fix EVERY exact validation error below and return the full corrected ui-part-code as a JSON string {"files":[{"path":"...","content":"..."}]}.',

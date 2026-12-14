@@ -329,6 +329,16 @@ export function assertUiTargetApis(
 	}
 }
 
+function expectedPinnedApiHint(fact: {
+	props: Array<{ name: string; optional?: boolean; type: string }>;
+	declaration?: string;
+}): string {
+	const sig = fact.props.map((p) => `${p.name}${p.optional ? '?' : ''}: ${p.type}`).join('; ');
+	return fact.declaration
+		? `expected exact declaration: ${fact.declaration}`
+		: `expected exact $props declaration: let { ${fact.props.map((p) => p.name).join(', ')} }: { ${sig} } = $props();`;
+}
+
 /** Shared check for code-part: returns exact per-file API mismatches using the same check as assertUiTargetApis. */
 export function uiTargetApiIssues(
 	root: string,
@@ -337,31 +347,47 @@ export function uiTargetApiIssues(
 	code: unknown
 ): string[] {
 	if (typeof planCommit !== 'string' || typeof code !== 'string') return [];
+	let parsedFiles: Map<string, string>;
+	try {
+		parsedFiles = new Map(files.parse(JSON.parse(code)).files.map((f) => [f.path, f.content]));
+	} catch {
+		// Unparseable JSON bundle is reported by JSON bundle validation; never add a spurious pinned-API error.
+		return [];
+	}
 	try {
 		assertUiTargetApis(root, planCommit, prepared, code);
 		return [];
 	} catch {
 		try {
-			const candidate = new Map(files.parse(JSON.parse(code)).files.map((f) => [f.path, f.content]));
 			const { facts, resolve } = readFacts(root, planCommit, prepared);
 			const issues: string[] = [];
 			for (const fact of facts) {
-				const src = candidate.get(fact.path);
+				const src = parsedFiles.get(fact.path);
 				if (!src) {
-					issues.push(`${fact.path} — Missing target file in bundle`);
+					issues.push(`${fact.path} — Missing target file in bundle (${expectedPinnedApiHint(fact)})`);
 					continue;
 				}
 				try {
 					checkGenerated(root, fact, src, resolve);
 				} catch {
-					const sig = fact.props.map((p) => `${p.name}${p.optional ? '?' : ''}: ${p.type}`).join('; ');
-					const hint = 'declaration' in fact && fact.declaration ? `preserve exact pinned declaration: ${fact.declaration}` : `preserve exact $props: { ${sig} }`;
-					issues.push(`${fact.path} — Generated target does not preserve its pinned component API (${hint})`);
+					issues.push(
+						`${fact.path} — Generated target does not preserve its pinned component API (${expectedPinnedApiHint(fact)})`
+					);
 				}
 			}
-			return issues.length ? issues : ['Generated target does not preserve its pinned component API.'];
-		} catch {
-			return ['Generated target does not preserve its pinned component API.'];
+			return issues.length
+				? issues
+				: facts.map(
+						(fact) =>
+							`${fact.path} — Generated target does not preserve its pinned component API (${expectedPinnedApiHint(fact)})`
+					);
+		} catch (err) {
+			const detail = err instanceof Error ? err.message : '';
+			return [
+				detail
+					? `Generated target does not preserve its pinned component API (${detail.slice(0, 280)}).`
+					: 'Generated target does not preserve its pinned component API.'
+			];
 		}
 	}
 }
