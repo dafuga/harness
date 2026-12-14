@@ -329,3 +329,81 @@ test('semanticPropBase turns selector-like labels into semantic prop names', () 
 	expect(semanticPropBase('textarea#feedback-note', 'action')).toBe('onNoteChange');
 	expect(semanticPropBase('textarea#feedback-note', 'field')).toBe('note');
 });
+
+test('pattern 7: nested {#each} aliases over bound prop paths (NeedsYouList 022856 rounds 0-2, key, index, destructuring) pass; unwired data-field and unbound each fail with fix hint', () => {
+	const cardPath = 'packages/reports/src/built/components/AskCard.svelte';
+	const plan: z.infer<typeof wiring> = {
+		version: 1,
+		target: 'AskCard',
+		kind: 'component',
+		inventory: [],
+		bindings: [
+			binding('field', cardPath, 'ask', 'ReadOpenAsks', 'read-open-asks', { apiRequest: 'GET /api/asks' })
+		],
+		components: [
+			{ component: cardPath, actions: [], fields: ['ask -> ReadOpenAsks.read-open-asks'], missingFactories: [] }
+		],
+		states: [{ name: 'populated', when: 'Loaded', shows: 'Ask card' }],
+		issues: []
+	};
+
+	const goodTemplates = [
+		`<article data-field="ask">
+			<h2 data-field="title">{ask.title}</h2>
+			{#each ask.options as option}
+				{#if option.recommended}
+					<p data-field="options"><span data-field="label">{option.label}</span><span data-field="effect">{option.effect}</span></p>
+				{/if}
+			{/each}
+		</article>`,
+		`<article data-field="ask">
+			<h2 data-field="title">{ask.title}</h2>
+			<div data-field="options">
+				{#each ask.options as option, idx (option.label)}
+					{#if option.recommended}
+						<span data-field="label">{option.label}</span>
+						<span data-field="effect">{option.effect}</span>
+					{/if}
+				{/each}
+			</div>
+		</article>`,
+		`<article data-field="ask">
+			{#each ask.options as { label, effect, tags }}
+				<span data-field="label">{label}</span>
+				<span data-field="effect">{effect}</span>
+				{#each tags as tag}
+					<span data-field="name">{tag.name}</span>
+				{/each}
+			{/each}
+		</article>`
+	];
+	for (const tmpl of goodTemplates) {
+		const src = `<script lang="ts">let { ask = {} }: { ask?: { title?: string; options?: Array<{ label: string; effect: string; recommended?: boolean; tags?: Array<{ name: string }> }> } } = $props();</script>\n${tmpl}`;
+		expect(runWholeLocalChain(plan, [{ path: cardPath, content: src }])).toEqual([]);
+	}
+
+	// Bad case 1: data-field="label" does NOT render {option.label}
+	const wrongFieldSrc = `<script lang="ts">let { ask = {} }: { ask?: { options?: Array<{ label: string; effect: string }> } } = $props();</script>
+		<article data-field="ask">
+			{#each ask.options as option (option.label)}
+				<span data-field="label">{option.effect}</span>
+			{/each}
+		</article>`;
+	const bad1 = runWholeLocalChain(plan, [{ path: cardPath, content: wrongFieldSrc }]);
+	expect(
+		bad1.some((i) => i.includes('Unwired field label (show {option.label} in this element or remove data-field)'))
+	).toBe(true);
+
+	// Bad case 2: {#each} over an unbound prop (not in plan bindings)
+	const unboundEachSrc = `<script lang="ts">
+		let { ask = {}, localItems = [] }: { ask?: { title?: string }; localItems?: Array<{ label: string }> } = $props();
+	</script>
+		<article data-field="ask">
+			<h2>{ask.title}</h2>
+			{#each localItems as item}
+				<span data-field="label">{item.label}</span>
+			{/each}
+		</article>`;
+	const bad2 = runWholeLocalChain(plan, [{ path: cardPath, content: unboundEachSrc }]);
+	expect(bad2.some((i) => i.includes('Unwired field label') && i.includes('remove data-field'))).toBe(true);
+});

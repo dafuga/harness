@@ -215,8 +215,7 @@ function checkTemplateScope(
 		if (node.type === 'EachBlock') {
 			checkExprIdentifiers(node.expression, props, eachVars, issues);
 			const next = new Set(eachVars);
-			const ctx = node.context as Record<string, unknown> | undefined;
-			if (ctx?.type === 'Identifier' && typeof ctx.name === 'string') next.add(ctx.name);
+			if (node.context) collectPatternNames(node.context, next, props, eachVars, issues);
 			if (typeof node.index === 'string' && node.index) next.add(node.index);
 			checkExprIdentifiers(node.key, props, next, issues);
 			visit(node.body, next);
@@ -379,15 +378,129 @@ function reads(node: AST.RegularElement, key: string) {
 	});
 	return found;
 }
+type EachAliasBinding = { root: string; path: string[] };
+
+function resolveBoundExprPath(
+	value: unknown,
+	expectedFields: ReadonlySet<string>,
+	scope: ReadonlyMap<string, EachAliasBinding>
+): EachAliasBinding | undefined {
+	if (!value || typeof value !== 'object') return undefined;
+	const node = value as Record<string, unknown>;
+	if (node.type === 'ChainExpression') {
+		return resolveBoundExprPath(node.expression, expectedFields, scope);
+	}
+	if (node.type === 'LogicalExpression') {
+		return (
+			resolveBoundExprPath(node.left, expectedFields, scope) ??
+			resolveBoundExprPath(node.right, expectedFields, scope)
+		);
+	}
+	if (node.type === 'Identifier' && typeof node.name === 'string') {
+		const aliased = scope.get(node.name);
+		if (aliased) return aliased;
+		if (expectedFields.has(node.name)) return { root: node.name, path: [] };
+		return undefined;
+	}
+	if (
+		node.type === 'MemberExpression' &&
+		node.computed === false &&
+		(node.property as Record<string, unknown> | undefined)?.type === 'Identifier'
+	) {
+		const prop = String((node.property as Record<string, unknown>).name ?? '');
+		const parent = resolveBoundExprPath(node.object, expectedFields, scope);
+		if (parent) return { root: parent.root, path: [...parent.path, prop] };
+	}
+	return undefined;
+}
+
+function bindEachPattern(
+	pattern: unknown,
+	binding: EachAliasBinding,
+	out: Map<string, EachAliasBinding>
+) {
+	if (!pattern || typeof pattern !== 'object') return;
+	const node = pattern as Record<string, unknown>;
+	if (node.type === 'Identifier' && typeof node.name === 'string') {
+		out.set(node.name, binding);
+		return;
+	}
+	if (node.type === 'AssignmentPattern') {
+		bindEachPattern(node.left, binding, out);
+		return;
+	}
+	if (node.type === 'ObjectPattern' && Array.isArray(node.properties)) {
+		for (const prop of node.properties) {
+			if (!prop || typeof prop !== 'object') continue;
+			const p = prop as Record<string, unknown>;
+			if (p.type === 'RestElement') {
+				bindEachPattern(p.argument, binding, out);
+				continue;
+			}
+			const key = p.key as Record<string, unknown> | undefined;
+			const keyName =
+				key?.type === 'Identifier' && typeof key.name === 'string'
+					? key.name
+					: key?.type === 'Literal' && typeof key.value === 'string'
+						? key.value
+						: undefined;
+			if (keyName) {
+				bindEachPattern(p.value, { root: binding.root, path: [...binding.path, keyName] }, out);
+			}
+		}
+		return;
+	}
+	if (node.type === 'ArrayPattern' && Array.isArray(node.elements)) {
+		for (const el of node.elements) {
+			if (!el || typeof el !== 'object') continue;
+			const item = el as Record<string, unknown>;
+			bindEachPattern(item.type === 'RestElement' ? item.argument : item, binding, out);
+		}
+	}
+}
+
+function collectEachAliases(
+	fragment: AST.Fragment,
+	expectedFields: ReadonlySet<string>
+): WeakMap<object, Map<string, EachAliasBinding>> {
+	const elementAliases = new WeakMap<object, Map<string, EachAliasBinding>>();
+	const visit = (value: unknown, scope: Map<string, EachAliasBinding>) => {
+		if (!value || typeof value !== 'object') return;
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, scope);
+			return;
+		}
+		const node = value as Record<string, unknown>;
+		if (node.type === 'RegularElement' && scope.size > 0) {
+			elementAliases.set(node, scope);
+		}
+		if (node.type === 'EachBlock') {
+			visit(node.expression, scope);
+			const next = new Map(scope);
+			const resolved = resolveBoundExprPath(node.expression, expectedFields, scope);
+			if (resolved) bindEachPattern(node.context, resolved, next);
+			visit(node.body, next);
+			visit(node.fallback, scope);
+			return;
+		}
+		for (const [k, item] of Object.entries(node)) {
+			if (!['loc', 'metadata', 'parent'].includes(k)) visit(item, scope);
+		}
+	};
+	visit(fragment, new Map());
+	return elementAliases;
+}
+
 function readsNestedExpr(
 	value: unknown,
 	field: string,
-	expectedFields: ReadonlySet<string>
+	expectedFields: ReadonlySet<string>,
+	aliases?: ReadonlyMap<string, EachAliasBinding>
 ): string | undefined {
 	if (!value || typeof value !== 'object') return undefined;
 	if (Array.isArray(value)) {
 		for (const item of value) {
-			const hit = readsNestedExpr(item, field, expectedFields);
+			const hit = readsNestedExpr(item, field, expectedFields, aliases);
 			if (hit) return hit;
 		}
 		return undefined;
@@ -402,10 +515,25 @@ function readsNestedExpr(
 		for (const parent of expectedFields) {
 			if (readsIdentifier(node.object, parent)) return parent;
 		}
+		if (aliases) {
+			const resolved = resolveBoundExprPath(node.object, expectedFields, aliases);
+			if (resolved && expectedFields.has(resolved.root)) return resolved.root;
+		}
+	}
+	if (node.type === 'Identifier' && typeof node.name === 'string' && aliases) {
+		const aliased = aliases.get(node.name);
+		if (
+			aliased &&
+			expectedFields.has(aliased.root) &&
+			aliased.path.length > 0 &&
+			aliased.path[aliased.path.length - 1] === field
+		) {
+			return aliased.root;
+		}
 	}
 	for (const [k, item] of Object.entries(node)) {
 		if (['loc', 'metadata', 'parent'].includes(k)) continue;
-		const hit = readsNestedExpr(item, field, expectedFields);
+		const hit = readsNestedExpr(item, field, expectedFields, aliases);
 		if (hit) return hit;
 	}
 	return undefined;
@@ -413,7 +541,8 @@ function readsNestedExpr(
 function readsNestedField(
 	node: AST.RegularElement,
 	field: string,
-	expectedFields: ReadonlySet<string>
+	expectedFields: ReadonlySet<string>,
+	aliases?: ReadonlyMap<string, EachAliasBinding>
 ): string | undefined {
 	let targetField = field;
 	let targetParents = expectedFields;
@@ -427,10 +556,17 @@ function readsNestedField(
 	let found: string | undefined;
 	walk(node.fragment, (n) => {
 		if (found) return;
-		if (n.type === 'ExpressionTag') found = readsNestedExpr(n.expression, targetField, targetParents);
-		else if (n.type === 'EachBlock') found = readsNestedExpr(n.expression, targetField, targetParents);
-		else if (n.type === 'IfBlock') found = readsNestedExpr(n.test, targetField, targetParents);
+		if (n.type === 'ExpressionTag') found = readsNestedExpr(n.expression, targetField, targetParents, aliases);
+		else if (n.type === 'EachBlock') found = readsNestedExpr(n.expression, targetField, targetParents, aliases);
+		else if (n.type === 'IfBlock') found = readsNestedExpr(n.test, targetField, targetParents, aliases);
 	});
+	if (!found) {
+		for (const attr of node.attributes) {
+			if (attr.type !== 'Attribute' || !['value', 'checked', 'src', 'alt', 'title'].includes(attr.name)) continue;
+			found = readsNestedExpr(attr.value, targetField, targetParents, aliases);
+			if (found) break;
+		}
+	}
 	return found;
 }
 const eventNames = new Set([
@@ -628,7 +764,8 @@ function controls(
 		taskLink,
 		dynamicRoute,
 		safeEvents,
-		expectedFields
+		expectedFields,
+		eachAliases
 	}: {
 		routes: Map<string, string[]>;
 		plannedRouteHrefs: ReadonlySet<string>;
@@ -637,6 +774,7 @@ function controls(
 		dynamicRoute?: string;
 		safeEvents: Set<object>;
 		expectedFields: ReadonlySet<string>;
+		eachAliases?: ReadonlyMap<string, EachAliasBinding>;
 	}
 ) {
 	const attrs = node.attributes.filter((a) => a.type === 'Attribute');
@@ -663,20 +801,33 @@ function controls(
 	if (!field && ['input', 'select', 'textarea', 'output'].includes(node.name))
 		issues.push('Unwired input field on ' + node.name);
 	if (field) {
-		if (
-			reads(node, field) ||
-			attrs.some(
-				(a) =>
-					['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field
-			)
-		)
+		const nestedParent = !expectedFields.has(field)
+			? readsNestedField(node, field, expectedFields, eachAliases)
+			: undefined;
+		if (nestedParent) {
+			seen.add('field ' + nestedParent);
+		} else if (
+			(expectedFields.has(field) || !eachAliases?.has(field)) &&
+			(reads(node, field) ||
+				attrs.some(
+					(a) =>
+						['value', 'checked', 'src', 'alt', 'title'].includes(a.name) && reference(a) === field
+				))
+		) {
 			mark(seen, 'field ' + field, issues);
-		else {
-			const parent = !expectedFields.has(field)
-				? readsNestedField(node, field, expectedFields)
-				: undefined;
-			if (parent) seen.add('field ' + parent);
-			else issues.push('Unwired field ' + field);
+		} else {
+			const firstAlias = eachAliases ? [...eachAliases.keys()][0] : undefined;
+			const firstExpected = [...expectedFields][0];
+			const exprHint = expectedFields.has(field)
+				? `{${field}}`
+				: firstAlias
+					? `{${firstAlias}.${field}}`
+					: firstExpected
+						? `{${firstExpected}.${field}}`
+						: `{${field}}`;
+			issues.push(
+				`Unwired field ${field} (show ${exprHint} in this element or remove data-field)`
+			);
 		}
 	}
 }
@@ -1093,6 +1244,7 @@ function sourceBindings(
 	let pageHeadingCount = 0;
 	let pageHeadingEmptyTitle = false;
 	let pathnameUsed = false;
+	const elementEachAliases = collectEachAliases(doc.fragment, expectedFields);
 	walk(doc.fragment, (n) => {
 		if (n.type === 'Fragment' && Array.isArray(n.nodes)) {
 			for (const child of n.nodes as Array<Record<string, unknown>>) {
@@ -1148,7 +1300,8 @@ function sourceBindings(
 				taskLink: taskLinks.has(n),
 				dynamicRoute: dynamicRoutes.get(n),
 				safeEvents,
-				expectedFields
+				expectedFields,
+				eachAliases: elementEachAliases.get(n)
 			});
 		}
 		if (
