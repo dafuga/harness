@@ -7,6 +7,12 @@ import { decodeGeminiReply } from './factoryRunGemini';
 
 const MUSE_MODEL_RE = /^muse-ember-[\w.-]+$/i;
 const PROVIDER_DOWN_STREAM_RE = /retrying\s+meta\s+model\s+stream/i;
+const PROVIDER_DOWN_5XX_RE =
+	/\b(?:50[0234]|52[0-9]|overloaded|service\s+unavailable|bad\s+gateway|gateway\s+timeout|upstream\s+(?:error|unavailable|reset)|temporarily\s+unavailable|internal\s+server\s+error)\b/i;
+const AUTH_REQUIRED_RE =
+	/\b(?:not\s+logged\s+in|please\s+sign\s*in|sign\s*in\s+required|login\s+required|unauthenticated|unauthorized|401|expired\s+(?:token|session|auth|login)|invalid\s+(?:token|credentials|api\s*key)|auth(?:entication)?\s+(?:failed|required|expired))\b/i;
+const SECRET_SCRUB_RE =
+	/(?:Bearer\s+[A-Za-z0-9._~+/=-]{8,}|(?:sk|ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{10,}|sk-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,}|(?:api[_-]?key|token|secret|password)\s*[:=]\s*\S+)/gi;
 export const MUSE_DEFAULT_TIMEOUT_MS = 240_000;
 export const MUSE_CODE_PART_TIMEOUT_MS = 420_000;
 const VALID_EFFORTS = new Set([
@@ -116,6 +122,19 @@ function bufferText(value: unknown): string {
 	return '';
 }
 
+export function scrubMuseStderrTail(stderr: string): string {
+	const lines = stderr
+		.split(/\r?\n/)
+		.map((l) => l.trim())
+		.filter(Boolean)
+		.slice(-3);
+	if (!lines.length) return '';
+	return lines
+		.join(' | ')
+		.replace(SECRET_SCRUB_RE, '[redacted]')
+		.slice(0, 300);
+}
+
 async function runMuseOnce(
 	cwd: string,
 	model: string,
@@ -166,23 +185,25 @@ async function runMuseOnce(
 	const output = result.stdout.toString('utf8');
 	const stderr = String(result.stderr ?? '');
 	const combined = output + '\n' + stderr;
+	const stderrTail = scrubMuseStderrTail(stderr);
+	if (AUTH_REQUIRED_RE.test(combined) && !hasJsonAnswer(output)) {
+		return fail(
+			'AUTH_REQUIRED',
+			`Muse CLI sign-in required or expired${stderrTail ? `: ${stderrTail}` : ''}; sign in again before resuming.`
+		);
+	}
 	if (/quota|rate|credit|limit|billing/i.test(combined) && result.code !== 0) {
 		return fail('E_MODEL_LIMIT', 'Muse subscription usage limit reached.');
 	}
-	if (PROVIDER_DOWN_STREAM_RE.test(combined) && !hasJsonAnswer(output)) {
+	if ((PROVIDER_DOWN_STREAM_RE.test(combined) || PROVIDER_DOWN_5XX_RE.test(combined)) && !hasJsonAnswer(output)) {
 		return fail(
 			'PROVIDER_DOWN',
-			`Muse provider is down (only printed "retrying meta model stream" without an answer); no attempt counted, no page fault — run --resume once provider recovers.`
+			`Muse provider is down${stderrTail ? ` (${stderrTail})` : ' (retrying meta model stream / 5xx)'}; no attempt counted, no page fault — run --resume once provider recovers.`
 		);
 	}
-	if (!extractMuseReplyText(output).trim()) {
-		return fail(
-			'PROVIDER_DOWN',
-			`Muse provider is down (exited with code ${result.code} without an answer); no attempt counted, no page fault — run --resume once provider recovers.`
-		);
-	}
-	if (result.code !== 0) {
-		return fail('E_MODEL_EXEC', `Muse subscription request failed (exit ${result.code}).`);
+	if (result.code !== 0 || !extractMuseReplyText(output).trim()) {
+		const detail = stderrTail ? `: ${stderrTail}` : ' (no answer)';
+		return fail('E_MODEL_EXEC', `Muse subscription request failed (exit ${result.code})${detail}`);
 	}
 	return output;
 }

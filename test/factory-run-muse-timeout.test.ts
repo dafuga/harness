@@ -250,7 +250,39 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			expect(loaded.stoppedAt).toBe('code-part');
 			expect(loaded.bag['ui-part-code']).toBe(code);
 
-			// 2. Exited with code 0 without an answer -> PROVIDER_DOWN
+			// 2. Clear 503 / overloaded text on exit -> PROVIDER_DOWN
+			const overloadedBin = join(dir, 'fake-muse-503.sh');
+			writeFileSync(overloadedBin, '#!/bin/sh\necho "HTTP 503 Service Unavailable: upstream overloaded" >&2\nexit 1\n');
+			chmodSync(overloadedBin, 0o755);
+			let overloadedErr: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', { bin: overloadedBin, timeoutMs: 1000 });
+			} catch (e) {
+				overloadedErr = e;
+			}
+			expect((overloadedErr as Error & { code?: string }).code).toBe('PROVIDER_DOWN');
+
+			// 3. Expired sign-in / 401 -> AUTH_REQUIRED hard stop (never PROVIDER_DOWN, no fallback)
+			const authBin = join(dir, 'fake-muse-auth.sh');
+			writeFileSync(authBin, '#!/bin/sh\necho "Error 401: not logged in, session expired" >&2\nexit 1\n');
+			chmodSync(authBin, 0o755);
+			let authErr: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', { bin: authBin, timeoutMs: 1000 });
+			} catch (e) {
+				authErr = e;
+			}
+			const aErr = authErr as Error & { code?: string };
+			expect(aErr.code).toBe('AUTH_REQUIRED');
+			expect(aErr.message).toContain('sign-in required');
+			expect(
+				emberFallbackReason(
+					[{ rungIndex: 0, model: 'muse-ember-1.1', effort: 'medium', status: 'failed', costUsd: 0, error: aErr.message }],
+					aErr
+				)
+			).toBeUndefined();
+
+			// 4. Plain empty exit (code 0 without outage text) -> E_MODEL_EXEC (NOT PROVIDER_DOWN)
 			const emptyBin = join(dir, 'fake-muse-empty.sh');
 			writeFileSync(emptyBin, '#!/bin/sh\nexit 0\n');
 			chmodSync(emptyBin, 0o755);
@@ -260,7 +292,35 @@ describe('factoryRunMuse timeout, retry, error classification, and child cleanup
 			} catch (e) {
 				emptyErr = e;
 			}
-			expect((emptyErr as Error & { code?: string }).code).toBe('PROVIDER_DOWN');
+			expect((emptyErr as Error & { code?: string }).code).toBe('E_MODEL_EXEC');
+			expect((emptyErr as Error).message).toContain('exit 0');
+
+			// 5. Wrong argument / missing file with secrets in stderr -> E_MODEL_EXEC with exit code + scrubbed stderr tail
+			const badArgBin = join(dir, 'fake-muse-badarg.sh');
+			writeFileSync(
+				badArgBin,
+				[
+					'#!/bin/sh',
+					'echo "debug: Authorization: Bearer secret-live-token-1234567890" >&2',
+					'echo "debug: api_key=sk-supersecretkey9876543210" >&2',
+					'echo "error: unknown flag --bad-flag" >&2',
+					'exit 2'
+				].join('\n')
+			);
+			chmodSync(badArgBin, 0o755);
+			let badArgErr: unknown;
+			try {
+				await museSubscription(dir, baseReq, 'hello', { bin: badArgBin, timeoutMs: 1000 });
+			} catch (e) {
+				badArgErr = e;
+			}
+			const bErr = badArgErr as Error & { code?: string };
+			expect(bErr.code).toBe('E_MODEL_EXEC');
+			expect(bErr.message).toContain('exit 2');
+			expect(bErr.message).toContain('unknown flag --bad-flag');
+			expect(bErr.message).not.toContain('secret-live-token-1234567890');
+			expect(bErr.message).not.toContain('sk-supersecretkey9876543210');
+			expect(bErr.message).toContain('[redacted]');
 		});
 	});
 

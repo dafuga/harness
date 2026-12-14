@@ -30,7 +30,7 @@ const NON_CODE_TESTER_FAULT_RE =
 	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|step=(?:push-plan-commit|push-bundle|mkdir-remote|fetch-result|cleanup)|Timed out waiting for push lock|bundle transfer failed|transfer truncated|transfer sha256 mismatch|response truncated|response sha256 mismatch|response transfer missing|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|E_MODEL_EXEC|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
 
 const DETERMINISTIC_STOP_RE =
-	/PROVIDER_DOWN|E_MODEL_NOT_FOUND|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
+	/PROVIDER_DOWN|AUTH_REQUIRED|E_MODEL_NOT_FOUND|Malformed visual fixture|Visual fixture does not match|Visual fixture digest mismatch|Invalid visual fixture|Missing required visual fixture|Undeclared visual fixture/i;
 
 const MAX_VISUAL_REPAIR_ROUNDS = 3;
 const MAX_TRANSPORT_RETRIES = 2;
