@@ -5136,13 +5136,13 @@
           {
             "selector": "section[aria-labelledby=\"screenshots-heading\"] .ex-gallery-grid",
             "kind": "preview",
-            "label": "Pass part.gallery (object-position:top, full width visible, one-line caption, capitalized Desktop/Tablet/Phone; compact empty notice with no large gap)",
+            "label": "part.gallery: object-position:top, 1-line caption, Desktop/Tablet/Phone",
             "source": "part.gallery[0].url"
           },
           {
             "selector": "section[aria-labelledby=\"outputs-heading\"] tbody",
             "kind": "body",
-            "label": "Outputs rows from part.outputs (missing type/description shows \"Not described\"; long lists wrap cleanly)",
+            "label": "Outputs from part.outputs (missing type/desc = \"Not described\")",
             "source": "part.outputs",
             "optional": true,
             "emptyText": "Not described"
