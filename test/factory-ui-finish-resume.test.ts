@@ -342,4 +342,17 @@ describe('finish-build reusedComponents partition and post-land --resume', () =>
 			}
 		}
 	});
+
+	test('resumeOutputDir creates a dedicated <run>/resume-<HHMMSS> subfolder so original run-receipt.json is never overwritten', async () => {
+		const { resumeOutputDir } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunResume'
+		);
+		const dir = mkdtempSync(join(tmpdir(), 'ui-resume-dir-'));
+		try {
+			const out = resumeOutputDir(dir, new Date('2026-12-14T01:22:05Z'));
+			expect(out).toBe(join(dir, 'resume-012205'));
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
 });

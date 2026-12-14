@@ -7,6 +7,17 @@ import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryRunReceipt, FactoryRunStepReceipt } from './factoryRun.types';
 
 export const RESUME_STATE_FILE = 'resume-state.json';
+
+/** Return a fresh `<outDir>/resume-<HHMMSS>` folder so resuming never overwrites the original run-receipt.json. */
+export function resumeOutputDir(baseDir: string, now = new Date()): string {
+	const pad = (n: number) => String(n).padStart(2, '0');
+	const stamp = `${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
+	let candidate = join(baseDir, `resume-${stamp}`);
+	for (let i = 1; existsSync(candidate); i++) {
+		candidate = join(baseDir, `resume-${stamp}-${i}`);
+	}
+	return candidate;
+}
 const LIMIT_CODES = new Set(['E_MODEL_LIMIT', 'E_MUSE_RATE_LIMIT', 'E_RATE_LIMIT']);
 const LIMIT_TEXT_RE = /\b(?:E_MODEL_LIMIT|E_MUSE_RATE_LIMIT|E_RATE_LIMIT)\b/;
 const POST_LAND_RESUME_STEPS = new Set(['run-test-factory', 'finish-build']);

@@ -31,6 +31,7 @@ import {
 	isLimitStepFailure,
 	isResumableStepFailure,
 	loadLimitResumeState,
+	resumeOutputDir,
 	saveLimitResumeState
 } from './factoryRunResume';
 import { runFactoryRunStep } from './factoryRunStep';
@@ -211,12 +212,16 @@ async function runFlowStep(
 
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
 export async function runFactory(name: string, options: FactoryRunOptions) {
-	const cfg = parseRunConfig(name, options);
-	const flow = pickFlow(cfg.spec, options.flow);
+	const baseCfg = parseRunConfig(name, options);
+	const flow = pickFlow(baseCfg.spec, options.flow);
+	const saved =
+		options.resume === true
+			? loadLimitResumeState(baseCfg.outDir, name, flow.name, flow.steps, options.inputs)
+			: undefined;
+	const cfg = saved ? { ...baseCfg, outDir: resumeOutputDir(baseCfg.outDir) } : baseCfg;
 	const ctx = runContext(cfg, options);
 	let startIndex = 0;
-	if (options.resume === true) {
-		const saved = loadLimitResumeState(cfg.outDir, name, flow.name, flow.steps, options.inputs);
+	if (saved) {
 		startIndex = flow.steps.indexOf(saved.stoppedAt);
 		Object.assign(ctx.bag, saved.bag, options.inputs);
 		ctx.receipts.push(...saved.receipts);
