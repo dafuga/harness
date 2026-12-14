@@ -132,13 +132,15 @@ test('rejects signed scope changes, another enrolled phone, the wrong route and 
 		expect(await service.submit(proof(offered, changes))).toBe('unavailable');
 	}
 	expect(await service.submit(proof(offered, {}, wrongPhone))).toBe('unavailable');
-	expect(await service.submit(proof(offered, {}, undefined, '/different'))).toBe('unavailable');
+	await expect(service.submit(proof(offered, {}, undefined, '/different'))).rejects.toMatchObject({
+		status: 401
+	});
 	const { runnerPublicKey, ...scope } = offered;
 	const sealed = phone.seal.seal(runnerPublicKey, offered.requestId, Buffer.from(fieldValue));
 	const pollingNonce = devices.issue(phone.deviceId).nonce;
-	expect(
-		await service.submit(phone.prove(brokerOrigin, submitPath, pollingNonce, { ...scope, sealed }))
-	).toBe('unavailable');
+	await expect(
+		service.submit(phone.prove(brokerOrigin, submitPath, pollingNonce, { ...scope, sealed }))
+	).rejects.toMatchObject({ status: 401 });
 	clock.now = offered.expiresAt;
 	expect(service.activeOffer(poll(phone))).toBeUndefined();
 	expect(await service.submit(proof(offered))).toBe('unavailable');
@@ -156,7 +158,7 @@ test('a refusal ends only the request it names, at once, and releases nothing', 
 	};
 	expect(await service.submit(refuse('00000000-0000-4000-8000-000000000000'))).toBe('unavailable');
 	const unsigned = { ...refuse(offered.requestId), signature: 'A'.repeat(86) };
-	expect(await service.submit(unsigned)).toBe('unavailable');
+	await expect(service.submit(unsigned)).rejects.toMatchObject({ status: 401 });
 	expect(gate.status()).toBe('private');
 	expect(await service.submit(refuse(offered.requestId))).toBe('refused');
 	expect(gate.status()).toBe('ready');

@@ -40,7 +40,7 @@ function engine(exitCode = 0) {
 test('the protected browser is confined, pinned to the phone and never restarts itself', async () => {
 	const host = engine();
 	const browser = new ProtectedBrowserAdapter(config, host);
-	await browser.start(approver);
+	await browser.start({ ...approver, decisionKey: 'decision-point' });
 	const run = host.calls.find(([command]) => command === 'run')!;
 	expect(run).toEqual(
 		expect.arrayContaining([
@@ -51,7 +51,8 @@ test('the protected browser is confined, pinned to the phone and never restarts 
 			`--mount=type=volume,source=${name}-profile,target=/profile`,
 			'--env=PROFILE_DEVICE=phone-1',
 			'--env=PROFILE_BROKER=https://broker.test',
-			'--env=PROFILE_APPROVER=public-point'
+			'--env=PROFILE_APPROVER=public-point',
+			'--env=PROFILE_DECISION_KEY=decision-point'
 		])
 	);
 	expect(run.at(-1)).toBe(config.image);

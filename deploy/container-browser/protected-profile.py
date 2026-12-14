@@ -50,7 +50,10 @@ def verify(path, proof):
     decode(proof['nonce'], 32)
     fields = ['CB-DEVICE-V1', os.environ['PROFILE_BROKER'], path, device,
               proof['nonce'], sha256(payload).hexdigest()]
-    pin = decode(os.environ['PROFILE_APPROVER'], 65)
+    verifier = os.environ['PROFILE_APPROVER']
+    if path == BASE + 'submit':
+        verifier = os.environ.get('PROFILE_DECISION_KEY', verifier)
+    pin = decode(verifier, 65)
     key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), pin)
     raw = decode(proof['signature'], 64)
     signature = utils.encode_dss_signature(int.from_bytes(raw[:32], 'big'), int.from_bytes(raw[32:], 'big'))

@@ -29,14 +29,13 @@ export class FakePhone {
 		origin: string,
 		nonce: string,
 		decision: VaultDecision,
-		binding: VaultApprovalBinding,
-		key: 'decision' | 'polling' = 'decision'
+		binding: VaultApprovalBinding & { usePollingKey?: boolean }
 	): VaultProof {
 		const payload = Buffer.from(JSON.stringify(decision)).toString('base64url');
 		const unsigned = { deviceId: this.deviceId, nonce, payload };
 		const input = this.seal.approvalSigningInput(origin, unsigned, binding);
 		const signature = sign('sha256', input, {
-			key: key === 'decision' ? this.decisionPair.privateKey : this.pair.privateKey,
+			key: binding.usePollingKey ? this.pair.privateKey : this.decisionPair.privateKey,
 			dsaEncoding: 'ieee-p1363'
 		});
 		return { ...unsigned, signature: signature.toString('base64url') };
@@ -44,20 +43,17 @@ export class FakePhone {
 
 	/** Signs a V1 device proof with the polling key, as the phone does for queue reads. */
 	prove(origin: string, path: string, nonce: string, body: unknown = {}): VaultProof {
-		return this.proveWith(this.pair.privateKey, origin, path, nonce, body);
+		return this.proveWith(this.pair.privateKey, { origin, path, nonce, body });
 	}
 
 	/** Signs a V1 decision-route proof with the Face-ID-bound decision key. */
 	proveDecision(origin: string, path: string, nonce: string, body: unknown = {}): VaultProof {
-		return this.proveWith(this.decisionPair.privateKey, origin, path, nonce, body);
+		return this.proveWith(this.decisionPair.privateKey, { origin, path, nonce, body });
 	}
 
 	private proveWith(
 		privateKey: ReturnType<typeof generateKeyPairSync>['privateKey'],
-		origin: string,
-		path: string,
-		nonce: string,
-		body: unknown
+		{ origin, path, nonce, body }: { origin: string; path: string; nonce: string; body: unknown }
 	): VaultProof {
 		const payload = Buffer.from(JSON.stringify(body)).toString('base64url');
 		const unsigned = { deviceId: this.deviceId, nonce, payload };

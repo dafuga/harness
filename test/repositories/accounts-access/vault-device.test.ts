@@ -99,16 +99,13 @@ test('decisions require a distinct enrolled decision key and reject the polling 
 	const pollingNonce = devices.issue(phone.deviceId).nonce;
 	expect(() =>
 		devices.authenticateDecision(
-			phone.decide(origin, pollingNonce, deny, binding, 'polling'),
+			phone.decide(origin, pollingNonce, deny, { ...binding, usePollingKey: true }),
 			binding
 		)
 	).toThrow('invalid or expired');
 	const decisionNonce = devices.issue(phone.deviceId).nonce;
 	expect(() =>
-		devices.authenticateDecision(
-			phone.decide(origin, decisionNonce, deny, binding, 'decision'),
-			binding
-		)
+		devices.authenticateDecision(phone.decide(origin, decisionNonce, deny, binding), binding)
 	).not.toThrow();
 
 	expect(
@@ -127,19 +124,31 @@ test('decisions require a distinct enrolled decision key and reject the polling 
 	).toThrow('Decision key must differ from signing key');
 });
 
+test('alternate key encodings and duplicate ids cannot erase decision protection', () => {
+	const { phone, devices } = setup();
+	const pinned = devices.approverDevice(phone.deviceId);
+	expect(() => devices.enroll({ ...pinned, decisionKey: undefined })).toThrow('Conflicting');
+	expect(
+		() => new VaultDeviceRepository([{ ...pinned, decisionKey: phone.signingKey + '=' }], origin)
+	).toThrow('must differ');
+	const route = '/v1/private-browser/submit';
+	expect(devices.isSigned(route, phone.prove(origin, route, randomNonce()))).toBe(false);
+	expect(devices.isSigned(route, phone.proveDecision(origin, route, randomNonce()))).toBe(true);
+});
+
 test('a device without a pinned decision key keeps deciding with its existing key', () => {
 	const legacy = setup('approver', false);
 	const unpinnedNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
 	expect(() =>
 		legacy.devices.authenticateDecision(
-			legacy.phone.decide(origin, unpinnedNonce, deny, binding, 'decision'),
+			legacy.phone.decide(origin, unpinnedNonce, deny, binding),
 			binding
 		)
 	).toThrow('invalid or expired');
 	const legacyNonce = legacy.devices.issue(legacy.phone.deviceId).nonce;
 	expect(() =>
 		legacy.devices.authenticateDecision(
-			legacy.phone.decide(origin, legacyNonce, deny, binding, 'polling'),
+			legacy.phone.decide(origin, legacyNonce, deny, { ...binding, usePollingKey: true }),
 			binding
 		)
 	).not.toThrow();

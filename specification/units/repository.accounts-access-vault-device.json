@@ -205,7 +205,7 @@
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "'Invalid device key.' or 'Decision key must differ from signing key.' when an enrolled signing or decision key is invalid or duplicates the polling key."
+				"description": "'Invalid device key.' or 'Decision key must differ from signing key.' for invalid or equivalent keys. Conflicting records for one device ID are rejected."
 			}
 		],
 		"errorStatus": "declared",
@@ -474,7 +474,7 @@
 					{
 						"name": "VaultDeviceRepository.isSigned",
 						"type": "boolean",
-						"description": "Whether the enrolled key signed this proof. It does not consume a nonce."
+						"description": "Whether the decision key signed a profile submission or the polling key signed a challenge or offer. Does not consume a nonce."
 					}
 				],
 				"errors": [],

@@ -24,9 +24,9 @@ test.skipIf(process.platform !== 'darwin')(
 		const fixture = vaultBroker();
 		const phone = nativePhone(compileNativePhone(join(fixture.state, 'phone')));
 		try {
-			const { signingKey } = await phone.read<{ signingKey: string }>();
-			await enterPrivately(fixture.state, phone, { id: deviceId, signingKey });
-			await enterPrivately(vaultBroker().state, phone, { id: deviceId, signingKey }, true);
+			const keys = await phone.read<Record<'signingKey' | 'decisionKey', string>>();
+			await enterPrivately(fixture.state, phone, { id: deviceId, ...keys });
+			await enterPrivately(vaultBroker().state, phone, { id: deviceId, ...keys }, true);
 		} finally {
 			await phone.close();
 		}
@@ -39,10 +39,10 @@ test.skipIf(process.platform !== 'darwin')(
 	async () => {
 		const { state } = vaultBroker();
 		const phone = nativePhone(compileNativePhone(join(state, 'phone')));
-		const { signingKey } = await phone.read<{ signingKey: string }>();
+		const keys = await phone.read<Record<'signingKey' | 'decisionKey', string>>();
 		const browser = protectedProfileContainer(state, origin, 'harness-browser-google-slack');
 		const ingress = { origin, phonePort: 0, container: browser.container };
-		const device = { id: deviceId, signingKey };
+		const device = { id: deviceId, ...keys };
 		const executor = await privateBrowserExecutorFixture(state, device, undefined, ingress);
 		const pinned = new VaultExecutorKeyRepository(state).create();
 		const unlock = (decision?: 'deny') =>
@@ -103,7 +103,7 @@ async function unlockProfile(
 async function enterPrivately(
 	state: string,
 	phone: ReturnType<typeof nativePhone>,
-	device: { id: string; signingKey: string },
+	device: { id: string; signingKey: string; decisionKey: string },
 	card = false
 ) {
 	const fields = card ? ['card-number', 'expiry-month', 'expiry-year', 'security-code'] : undefined;

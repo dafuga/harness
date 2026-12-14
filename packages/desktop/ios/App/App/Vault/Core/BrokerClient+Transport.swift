@@ -163,7 +163,10 @@ public enum DecisionKeyRoute {
         do {
             try await enrol()
         } catch BrokerError.http(409) {
-            // The broker already holds a decision key for this phone.
+            // A conflict alone cannot prove that the broker holds this particular key.
+            let result = try await withDecisionKey()
+            try confirm()
+            return result
         } catch let error as BrokerError where lacksEnrolment(error) {
             do {
                 return try await withSigningKey()

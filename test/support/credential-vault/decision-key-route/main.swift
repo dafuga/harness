@@ -85,6 +85,11 @@ await check("a broker rolled back and upgraded again is enrolled again") {
     try await broker.decide()
     return broker.enrolments == 2 && broker.used == ["face-id", "face-id"]
 }
+await check("a conflicting key is not confirmed by a 409 alone") {
+    let broker = Broker()
+    broker.enrolFailure = BrokerError.http(409)
+    return await fails(broker) && broker.used.isEmpty && !broker.confirmed
+}
 await check("a key the broker already holds is confirmed") {
     let broker = Broker()
     broker.holdsDecisionKey = true

@@ -21,18 +21,10 @@ export async function brokerWithViewer(root: string, now: () => number) {
 	const devices = new ViewerDeviceRepository(join(root, 'pairing'), now);
 	const phone = new FakePhone();
 	const trust = join(root, 'trust');
+	const { deviceId: id, signingKey, decisionKey } = phone;
 	await writeFile(
 		trust,
-		JSON.stringify({
-			devices: [
-				{
-					id: phone.deviceId,
-					role: 'approver',
-					signingKey: phone.signingKey,
-					decisionKey: phone.decisionKey
-				}
-			]
-		})
+		JSON.stringify({ devices: [{ id, role: 'approver', signingKey, decisionKey }] })
 	);
 	const agentSocket = join(root, 'agent.sock');
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;

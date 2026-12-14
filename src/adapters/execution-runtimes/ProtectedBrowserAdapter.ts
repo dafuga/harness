@@ -91,6 +91,7 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 			`--env=PROFILE_DEVICE=${approver.id}`,
 			`--env=PROFILE_BROKER=${config.broker}`,
 			`--env=PROFILE_APPROVER=${approver.signingKey}`,
+			...(approver.decisionKey ? [`--env=PROFILE_DECISION_KEY=${approver.decisionKey}`] : []),
 			config.image
 		];
 	}
