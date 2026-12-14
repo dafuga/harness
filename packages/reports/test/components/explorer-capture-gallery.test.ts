@@ -33,7 +33,9 @@ test('shown slots carry the exact build caption; every other state and device sl
 		build: 'abc1234',
 		capturedAt: '2026-12-13T10:00:00.000Z'
 	});
-	expect(shown[0].caption).toBe('Captured from build abc1234 at time Dec 13, 10:00');
+	expect(shown[0].caption).toBe(
+		'Captured from build abc1234 at time 2026-12-13T10:00:00.000Z'
+	);
 	const missing = items.filter((item) => item.missing);
 	expect(missing.every((item) => item.url === undefined && item.caption === undefined)).toBe(true);
 	expect(missing[0].note).toContain('No TestFactory capture recorded');
@@ -98,8 +100,7 @@ test('rendered gallery shows catalog counts verbatim, real images with captions,
 	expect(body).toContain('12 pages');
 	expect(body).toContain('34 components');
 	expect(body).toContain('5 factories');
-	expect(body).toContain('Captured from build abc1234 at time Dec 13, 10:00');
-	expect(body).not.toContain('2026-12-13T10:00:00.000Z');
+	expect(body).toContain('Captured from build abc1234 at time 2026-12-13T10:00:00.000Z');
 	expect(body).toContain('No TestFactory capture recorded');
 	expect(body.match(/<img/g)).toHaveLength(1);
 	expect(body).toContain('aria-pressed');

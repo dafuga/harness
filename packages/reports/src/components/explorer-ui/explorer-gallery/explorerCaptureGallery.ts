@@ -24,27 +24,6 @@ export type {
 
 export const EXPLORER_DEVICES: readonly ExplorerDevice[] = ['desktop', 'tablet', 'phone'];
 
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const ISO_TS_RE = /\b(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})\b/g;
-
-/** Pure human-readable formatter for ISO timestamps in gallery captions (keeps non-ISO text unchanged). */
-export function formatCaptureTime(raw: string): string {
-	const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.exec(
-		raw.trim()
-	);
-	if (!m) return raw;
-	const monthIdx = Number(m[2]) - 1;
-	const day = Number(m[3]);
-	const mon = SHORT_MONTHS[monthIdx];
-	if (!mon || day < 1 || day > 31) return raw;
-	return `${mon} ${day}, ${m[4]}:${m[5]}`;
-}
-
-/** Format any embedded raw ISO timestamps in a gallery caption so legacy pinned fixtures render cleanly. */
-export function formatGalleryCaption(caption: string): string {
-	return caption.replace(ISO_TS_RE, (match) => formatCaptureTime(match));
-}
-
 /** The device column a recorded viewport belongs to; null never shows. */
 export function deviceOfViewport(viewport: string): ExplorerDevice | null {
 	const name = viewport.toLowerCase();
@@ -93,7 +72,7 @@ function slot(
 ): ExplorerGalleryItem {
 	const base = { id: `${stateId}|${device}`, state: stateId, stateTitle, device };
 	if (found && usable(found)) {
-		const caption = `Captured from build ${found.build} at time ${formatCaptureTime(found.capturedAt)}`;
+		const caption = `Captured from build ${found.build} at time ${found.capturedAt}`;
 		return {
 			...base,
 			missing: false,
