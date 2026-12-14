@@ -11,7 +11,9 @@ export function trackerHiddenItems(rows: TrackerHiddenRow[]): TrackerHiddenItem[
 	const gone = (row: TrackerHiddenRow) => Number(row.deleted) !== 0 || row.status === 'ignored';
 	const own = (row: TrackerHiddenRow) =>
 		Number(row.sensitive) !== 0 || trackerPersonalAgent(row.agent);
-	const steps = Map.groupBy(rows, (row) => row.parent ?? '');
+	const steps = new Map<string, TrackerHiddenRow[]>();
+	for (const row of rows)
+		if (row.parent) steps.set(row.parent, [...(steps.get(row.parent) ?? []), row]);
 	const below = (start: TrackerHiddenRow[]) => {
 		const ids = new Set(start.map((row) => row.id));
 		// A set also visits what is added while it is walked.

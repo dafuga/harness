@@ -89,12 +89,11 @@ export class TrackerLocalApiService {
 					checkTrackerItem(this.items.candidates(now), query.text, { agent: query.agent, now })
 				);
 			}
-			case 'hidden-items':
-				if (parts.length > 1) break;
-				return trackerResponse(200, readHiddenTrackerItems(this.store.database));
 			case 'digest':
 				return trackerResponse(200, readDigestResponse(this.items, this.options, query));
 		}
+		if (parts.join('/') === 'hidden-items')
+			return trackerResponse(200, readHiddenTrackerItems(this.store.database));
 		const machine = readTrackerMachineEndpoint(parts, query, this.options.machines);
 		if (machine) return trackerResponse(machine.status, machine.body);
 		const run = readTrackerRunEndpoint(parts, query, { ...this.options, items: this.items });
