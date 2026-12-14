@@ -948,7 +948,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 	import { createLiveLists } from '$lib/preview/lists-live';
 	import { createHomeLive } from '$lib/preview/home-live';
 	import LiveTasks from '../../../../../output/HubTasksPage/HubTasksPage.svelte';
-	import { createTasksLive } from '$lib/preview/tasks-live';
+	import { taskScopes } from '$lib/preview/tasks-live/personalTasks';
 	import { createChatLive } from '$lib/preview/chat-live';
 	import { readFirstRealPageLive } from '$lib/preview/v13FirstRealPageRuntime';
 	import { createLinkedReadsClient, describeLinkedReadState } from '$lib/preview/v13LinkedReadsAdapter';
@@ -1049,10 +1049,8 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 				return read;
 			}
 		}, closeChat);
-		let tasks: ReturnType<typeof createTasksLive> | undefined;
 		return {
-			taskSession: () => tasks ??= createTasksLive(client, (status) => status === 'open' ? 'To do' : String(status).replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())),
-			clearTasks: () => tasks?.signOut(),
+			...taskScopes(client, () => client.personalTasks(), (status) => status === 'open' ? 'To do' : String(status).replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())),
 			actor, client, session: answers, lists: createLiveLists(client), home, coverage: () => coverage, chat
 		};
 	}
@@ -1295,8 +1293,18 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		return { ok: false, sent: false };
 	}
 
+	$effect(() => {
+		if (forcedDataMode === 'live' && (logicalPath !== '/tasks' || !session.actor || forceSignIn)) {
+			current?.clearTasks();
+			activeScope = 'work';
+		}
+	});
+
 	function setScope(next: 'work' | 'personal'): void {
-		if (forcedDataMode !== 'sample') return;
+		if (forcedDataMode === 'live') {
+			if (logicalPath !== '/tasks' || !session.actor || !allowed('Tasks') || next === activeScope) return;
+			current?.clearTasks();
+		}
 		activeScope = next;
 		showMoreMenu = false;
 	}
@@ -1395,7 +1403,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		<HubPagesShell
 			pathname={shellPathname}
 			accountIdentityNameAvatar={Array.from((session.actor.name || session.actor.email || '').trim())[0]?.toLocaleUpperCase() || 'A'}
-			activeScopeWorkPersonal={forcedDataMode === 'live' ? 'work' : activeScope}
+			activeScopeWorkPersonal={forcedDataMode === 'live' && logicalPath !== '/tasks' ? 'work' : activeScope}
 			account={toggleAccountMenu}
 			chiefOfStaff={${shellModules?.chiefWidgetImport ? 'toggleChief' : '() => {}'}}
 			morePhone={toggleMoreMenu}
@@ -1403,7 +1411,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			workScope={() => setScope('work')}
 		>
 			${connectedFeedback ? `{#snippet feedbackAction()}
-				{#key session.actor.id + ':' + forcedDataMode + ':' + page.url.pathname}
+				{#key session.actor.id + ':' + forcedDataMode + ':' + page.url.pathname + ':' + activeScope}
 					<FeedbackWidget send={sendFeedback} sample={forcedDataMode !== 'live'} />
 				{/key}
 			{/snippet}` : ''}
@@ -1427,7 +1435,9 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 					{#if disconnected}
 						<p role="status">Reload to reconnect.</p>
 					{:else if logicalPath === '/tasks' && allowed('Tasks')}
-						<LiveTasks live={linked().taskSession()} questionId={page.url.searchParams.get('question')} />
+						{#key activeScope}
+							<LiveTasks live={linked().taskSession(activeScope)} questionId={activeScope === 'work' ? page.url.searchParams.get('question') : null} />
+						{/key}
 					{:else}
 						{@render children()}
 					{/if}

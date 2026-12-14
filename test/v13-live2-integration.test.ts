@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 import ts from 'typescript';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { taskScopes } from '../packages/hub/src/lib/preview/tasks-live/personalTasks';
 import { createLiveLists } from '../packages/hub/src/lib/preview/lists-live';
 import { createHomeLive } from '../packages/hub/src/lib/preview/home-live';
 import { createChatLive } from '../packages/hub/src/lib/preview/chat-live';
@@ -35,7 +36,7 @@ function evaluate(code: string, scope: Record<string, unknown>) {
 function render(name: string, scope: Record<string, unknown> = {}) {
 	const template = source.split('const ' + name + ' = `')[1].split(/`;\n\s*writeFileSync/)[0];
 	return evaluate('return `' + template + '`;', {
-		shellImport: './Shell.svelte', shellModules: { chiefWidgetImport: './Chief.svelte', feedbackWidgetImport: './Feedback.svelte', inlineNoticeImport: './Notice.svelte' },
+		connectedFeedback: true, shellImport: './Shell.svelte', shellModules: { chiefWidgetImport: './Chief.svelte', feedbackWidgetImport: './Feedback.svelte', inlineNoticeImport: './Notice.svelte' },
 		...scope
 	});
 }
@@ -55,7 +56,7 @@ function setup(green = pages, installed = true) {
 	const layout = render('layoutSvelte', { LIVE2_GREEN: green, LIVE2_INSTALLED: installed });
 	const block = layout.slice(layout.indexOf('// Begin linked wrapper'), layout.indexOf('// End linked wrapper'));
 	const wrapper = evaluate(block + '\nreturn { readPage, closeLinked, toggleChief, get chat() { return liveChat; } };', {
-		createLiveLists, createHomeLive, createChatLive, createLinkedReadsSession, describeLinkedReadState,
+		taskScopes, createLiveLists, createHomeLive, createChatLive, createLinkedReadsSession, describeLinkedReadState,
 		readFirstRealPageLive, createLinkedReadsClient, session, api: {}, forcedDataMode: 'live', forceSignIn: false,
 		$state: (x: unknown) => x, shellNotice: null, showChiefWidget: false,
 		fetch: network
@@ -172,7 +173,9 @@ test('MOCK only a current, explicit Chief send can write', async () => {
 
 test('MOCK compiles generated Svelte without running the build or browser', () => {
 	const layout = setup().layout;
-	expect(layout).toContain('{#snippet topbarActions()}');
+	expect(layout).toContain('{#snippet feedbackAction()}');
+	expect(layout).not.toContain('{#snippet topbarActions()}');
+	expect(layout).toContain("page.url.pathname + ':' + activeScope}");
 	const shell = layout.split('<HubPagesShell')[1].split('</HubPagesShell>')[0];
 	expect(shell).toContain('<FeedbackWidget');
 	expect(layout).not.toContain('right: 68px');
@@ -260,7 +263,10 @@ test('MOCK integrated pages preserve unavailable values and honest delivery', as
 test('MOCK Tasks uses its scoped adapter with a trusted confirm button', () => {
 	const tasks = readFileSync('output/HubTasksPage/HubTasksPage.svelte', 'utf8');
 	expect(tasks).toContain('event.isTrusted');
-	expect(source).toContain('createTasksLive(');
+	expect(source).toContain('taskScopes(client, () => client.personalTasks()');
+	expect(source).toContain('linked().taskSession(activeScope)');
+	expect(source).toContain('{#key activeScope}');
+	expect(source).toContain('linkedFeedback(connection.client');
 	expect(source).toContain('<LiveTasks');
 });
 

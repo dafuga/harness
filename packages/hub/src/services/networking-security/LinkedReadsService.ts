@@ -11,6 +11,7 @@ import type {
 	HomeReminder
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { Feedback } from '../../components/projects-sessions/feedbackDelivery';
+import { personalTasks } from '../../lib/preview/tasks-live/personalTasks';
 import * as payload from '../../routes/api/hub-home/linkedReadPayload';
 import type { BrowserApi } from '../../utils/browserApi';
 import { freshestRead } from './freshestRead';
@@ -72,6 +73,11 @@ export class LinkedReadsService {
 	taskDetail(itemId: string) {
 		const fields = { itemId };
 		return this.freshest({ method: 'homeTaskDetail', parse: payload.parseTaskDetail, fields });
+	}
+
+	/** A visit to the Personal board uses the same approved links without sharing Work reads. */
+	personalTasks() {
+		return personalTasks(this.computers);
 	}
 
 	/** The last messages with Chief of Staff, with receipts and replies. */

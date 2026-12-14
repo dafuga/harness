@@ -96,6 +96,7 @@
 					: 'Delivery not confirmed. Check before retrying the same answer.';
 	}
 	function close() {
+failure='';
 		sequence++;
 		selected = undefined;
 		detail = undefined;
@@ -121,14 +122,72 @@
 			.replace(/^Reply to Hub message [^:]+:\s*/i, '')
 			.replace(/^Hub message [^:]+:\s*/i, '');
 	}
+	import { onDestroy } from 'svelte';
+	let completing = false;
+	let undoId: string | null = null;
+	let failure = '';
+	let undoTimer: ReturnType<typeof setTimeout> | undefined;
+
+	let completeSeq = 0;
+	function clearUndoTimer() {
+		if (undoTimer !== undefined) {
+			clearTimeout(undoTimer);
+			undoTimer = undefined;
+		}
+	}
+	function hideUndo() {
+		clearUndoTimer();
+		undoId = null;
+	}
+
+	function dismissToast() {
+		hideUndo();
+		toast = '';
+	}
+	onDestroy(() => {
+		completeSeq++;
+		hideUndo();
+	});
+	async function completeTask(id: string, action: 'done' | 'undo' = 'done') {
+		if (completing || !live.complete || (action === 'done' && !live.canComplete?.(id))) return;
+		const session = live;
+		const token = ++completeSeq;
+		completing = true;
+		dismissToast();
+		failure = '';
+		const result = await live
+			.complete(id, action)
+			.catch(() => ({ status: 'uncertain' as const, open: 0 }));
+		if (token !== completeSeq || session !== live) return;
+		completing = false;
+		if (result.status === 'closed') {
+			close();
+			undoId = id;
+			const count = result.open ?? 0;
+			toast = count
+				? 'Closed. ' + count + ' subtask' + (count === 1 ? '' : 's') + ' still open.'
+				: 'Closed.';
+			undoTimer = setTimeout(dismissToast, 10000);
+		} else if (result.status === 'reopened') {
+			toast = 'Reopened.';
+		} else {
+			const message =
+				result.status === 'refused'
+					? 'Change refused. Refresh and check this task.'
+					: 'Change not confirmed. Check before retrying.';
+			if (selected === id) failure = message;
+			else toast = message;
+			return;
+		}
+		void page.read();
+	}
 </script>
 
 <main aria-label="Tasks" bind:this={board} use:guardClicks>
 	<h1 tabindex="-1">Tasks</h1>
 	{#if toast}<aside class="toast" role="status">
-			<span>{toast}</span><button on:click={() => (toast = '')}>Dismiss</button>
-		</aside>{/if}
-	{#if message}
+			<span>{toast}</span>{#if undoId}<button disabled={completing} on:click={()=>undoId && completeTask(undoId,'undo')}>Undo</button>{/if}<button on:click={dismissToast}>Dismiss</button></aside>{/if}
+{#if message}
 		<aside role="status">
 			<span
 				>{#if $page.data?.stale}Showing older tasks from {$page.data.readAt}.
@@ -191,8 +250,8 @@
 		</div>
 	{/if}
 	{#if task}
-		<dialog use:modal aria-labelledby="task-title" on:cancel|preventDefault={close}>
-			<header><small>{task.project}</small><button on:click={close}>Close</button></header>
+		<dialog use:modal aria-labelledby="task-title" on:cancel|preventDefault={()=>{if(!completing)close()}}>
+			<header><small>{task.project}</small><button disabled={completing} on:click={close}>Close</button></header>
 			<h2 id="task-title">{plain(task.title)}</h2>
 			{#if ask && !ask.confirm}
 				<p>{ask.question}</p>
@@ -211,7 +270,10 @@
 					{detail.stale ? 'Showing older details. ' : ''}{notice(detail.state)}
 				</p>
 			{:else if detail.card?.id === task.id}
-				{#if detail.card.now}<p>{plain(detail.card.now)}</p>{/if}
+				{#if failure}<p role="alert">{failure}</p>{:else}{#if detail?.card?.id === task.id && live.canComplete?.(task.id)}
+				<button class="primary" disabled={completing} on:click={() => completeTask(task.id)}>{completing ? 'Closing…' : 'Done'}</button>
+			{/if}{/if}
+{#if detail.card.now}<p>{plain(detail.card.now)}</p>{/if}
 				{#each detail.notes as note}<p>{plain(note.text)}</p>{/each}
 			{:else}<p>Details unavailable.</p>{/if}
 		</dialog>

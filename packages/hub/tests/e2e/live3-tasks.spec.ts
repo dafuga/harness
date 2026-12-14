@@ -380,8 +380,9 @@ for (const { width, height } of VIEWPORTS) {
 		const lane = page.locator('section[data-column="blocked"]');
 		await expect(page.locator('section[data-column="todo"]')).toBeVisible({ timeout: 20000 });
 		const lanes = page.locator('section[data-column]');
-		expect(await lanes.evaluateAll((els) => els.map((el) => el.getAttribute('data-column'))))
-			.toEqual(['todo', 'blocked', 'progress', 'done']);
+		expect(
+			await lanes.evaluateAll((els) => els.map((el) => el.getAttribute('data-column')))
+		).toEqual(['todo', 'blocked', 'progress', 'done']);
 		const tabs = page.locator('.tabs button');
 		if (await tabs.first().isVisible())
 			await expect(tabs).toHaveText([/^To do/, /^Blocked/, /^In progress/, /^Done/]);
@@ -391,7 +392,9 @@ for (const { width, height } of VIEWPORTS) {
 				.locator('section[data-column]')
 				.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
 			expect(boxes).toHaveLength(4);
-			const left = await lanes.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
+			const left = await lanes.evaluateAll((els) =>
+				els.map((el) => el.getBoundingClientRect().left)
+			);
 			expect(left.every((x, i) => !i || x > left[i - 1])).toBe(true);
 			expect(new Set(boxes).size).toBe(1);
 		}
@@ -427,3 +430,151 @@ for (const { width, height } of VIEWPORTS) {
 			await page.screenshot({ path: process.env.LIVE3_PICTURES + '/' + width + '-detail.png' });
 	});
 }
+
+function privateBoard() {
+	const work = taskReads([]);
+	const at = new Date().toISOString();
+	const stamp = { readAt: at, changedAt: at };
+	const actions: string[] = [];
+	let done = false;
+	let permit = crypto.randomUUID();
+	const itemId = 'garden1234';
+	const card = () => ({
+		column: done ? 'done' : 'todo',
+		kind: 'task',
+		project: 'Garden',
+		row: {
+			...work.homeTasksBoard().columns[3].cards[0].row,
+			itemId,
+			key: 'item:' + itemId,
+			title: 'Plant the mint seedlings',
+			now: 'Upcoming · Sat 21 Nov, 10:00',
+			status: done ? 'done' : 'open'
+		}
+	});
+	const reads = {
+		...work,
+		personalTasksBoard: () => ({
+			...stamp,
+			columns: ['todo', 'blocked', 'progress', 'done'].map((column) => {
+				const cards = column === card().column ? [card()] : [];
+				return { column, cards, offset: 0, total: cards.length };
+			})
+		}),
+		personalTaskDetail: () => ({
+			...stamp,
+			permit,
+			task: { card: card(), ask: null, notes: [{ at, text: 'Use the blue pot.' }] }
+		}),
+		personalCompletion: (input?: unknown) => {
+			const action = done ? 'undo' : 'done';
+			expect(input).toEqual({ itemId, action, permit, version: homeReadVersion });
+			actions.push(action);
+			done = !done;
+			permit = crypto.randomUUID();
+			return done ? { status: 'closed', open: 0, permit } : { status: 'reopened' };
+		}
+	};
+	return { reads, actions };
+}
+
+for (const { width, height } of VIEWPORTS) {
+	test('Work to Personal, Done, Undo, Feedback isolation and back ' + width, async ({ page }) => {
+		const { reads, actions } = privateBoard();
+		const calls: string[] = [];
+		await page.setViewportSize({ width, height });
+		await stubSignedInAuth(page, calls);
+		await linkedComputersFixture(page, undefined, [], undefined, { reads });
+		page.on('request', (r) => {
+			if (
+				/Plant the mint seedlings|Private fixture note|garden1234/.test(
+					r.url() + (r.postData() || '')
+				)
+			)
+				calls.push('unexpected plaintext');
+		});
+		await page.goto(livePath('/preview/tasks'));
+		const work = page.locator('[data-column="todo"] button.title').first();
+		const mint = page.getByRole('button', { name: 'Plant the mint seedlings' });
+		const snap = async (name: string) => {
+			if (process.env.LIVE3_PICTURES)
+				await page.screenshot({
+					path: process.env.LIVE3_PICTURES + '/' + width + '-personal-' + name + '.png'
+				});
+		};
+		await expect(work).toContainText('Review accessibility', { timeout: 20000 });
+		await expect(mint).toHaveCount(0);
+		await page.locator('[data-action="personalScope"]').click();
+		await expect(mint).toBeVisible();
+		await expect(page.locator('body')).not.toContainText('Review accessibility');
+		await expect(page.locator('[data-column="needs-you"]')).toHaveCount(0);
+		await snap('board');
+		await mint.click();
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toContainText('Use the blue pot.');
+		await snap('detail');
+		await dialog.getByRole('button', { name: 'Done', exact: true }).click();
+		await expect(page.locator('.toast span')).toHaveText('Closed.');
+		await expect(page.locator('[data-column="todo"] button.title')).toHaveCount(0);
+		await snap('closed');
+		await page.getByRole('button', { name: 'Undo', exact: true }).click();
+		await expect(page.locator('.toast span')).toHaveText('Reopened.');
+		await expect(mint).toBeVisible();
+		expect(actions).toEqual(['done', 'undo']);
+		await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
+		const box = (await mint.boundingBox())!;
+		await page.locator('.fb-trigger').click();
+		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+		await expect(page.locator('.fb-note img')).toBeVisible();
+		await page.getByLabel('Note', { exact: true }).fill('Private fixture note');
+		await snap('feedback');
+		await page.locator('.fb-send').click();
+		await expect(page.locator('.fb-note')).toContainText('Delivery unconfirmed');
+		await page.keyboard.press('Escape');
+		await page.locator('[data-action="workScope"]').click();
+		await expect(work).toContainText('Review accessibility');
+		await expect(page.locator('body')).not.toContainText('Plant the mint seedlings');
+		await expect(page.locator('.fb-note')).toHaveCount(0);
+		expect(calls).toEqual([]);
+	});
+}
+
+test('Personal offline has no stale Work cards or actions', async ({ page }) => {
+	await stubSignedInAuth(page, []);
+	await linkedComputersFixture(page, undefined, [], undefined, { reads: taskReads([]) });
+	await page.goto(livePath('/preview/tasks'));
+	await expect(page.locator('button.title').first()).toBeVisible({ timeout: 20000 });
+	await page.route('**/api/remote/hosts', (route) =>
+		route.fulfill({
+			json: { computers: [{ hostId: 'b'.repeat(40), name: 'Offline', online: false }] }
+		})
+	);
+	await page.locator('[data-action="personalScope"]').click();
+	await expect(page.getByText('No linked computer answered.')).toBeVisible();
+	await expect(page.locator('button.title,dialog,.toast')).toHaveCount(0);
+	if (process.env.LIVE3_PICTURES)
+		await page.screenshot({ path: process.env.LIVE3_PICTURES + '/personal-offline.png' });
+});
+
+test('signed out Tasks cannot switch scope or read linked computers', async ({ page }) => {
+	let reads = 0;
+	await page.route('**/api/auth/status', (route) =>
+		route.fulfill({ json: { configured: true, signedIn: false } })
+	);
+	await page.route('**/api/remote/**', (route) => {
+		reads++;
+		return route.abort();
+	});
+	await page.route('https://accounts.google.com/**', (r) =>
+		r.fulfill({
+			contentType: 'application/javascript',
+			body: 'window.google={accounts:{id:{initialize(){},renderButton(el){el.innerHTML="<button>Sign in with Google</button>"}}}}'
+		})
+	);
+	await page.goto(livePath('/preview/tasks'));
+	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+	await expect(page.locator('[data-action="personalScope"],button.title,.fb-trigger')).toHaveCount(
+		0
+	);
+	expect(reads).toBe(0);
+});

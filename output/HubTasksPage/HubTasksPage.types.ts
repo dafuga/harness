@@ -34,6 +34,8 @@ interface Read {
 }
 /** A scoped createTasksLive instance. Its owner replaces it when session or scope changes. */
 export interface TasksLive {
+ canComplete?(id:string):boolean;
+ complete?(id:string,action:'done'|'undo'):Promise<{status:'closed'|'reopened'|'uncertain'|'refused';open?:number}>;
 	readonly board?: Read & { columns: Lane[]; asks: Ask[]; unreadable: number };
 	readonly current?: Read & { card: Task | null; notes: { at: string; text: string }[] };
 	refresh(): Promise<void>;

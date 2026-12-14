@@ -40,6 +40,7 @@ export const readMethods = [
 	'pendingComments',
 	'providers'
 ] as const;
+export const personalReadMethods = ['personalTasksBoard', 'personalTaskDetail'] as const;
 /** One Home operation each: its answer holds that operation's data and nothing else. */
 export const homeReadMethods = [
 	'homeOpenAsks',
@@ -59,7 +60,9 @@ export const homeMethods = [
 	'homeSnapshot',
 	'homeDocument',
 	'homeChat',
-	...homeReadMethods
+	...homeReadMethods,
+	...personalReadMethods,
+	'personalCompletion'
 ] as const;
 /** A person's own comment, and the thread it needs. No planning, approval or run comes with it. */
 export const commentMethods = ['addComment', 'openThread'] as const;
@@ -135,6 +138,7 @@ export const projectlessMethods: readonly RemoteMethod[] = [
 export const mutationMethods: readonly RemoteMethod[] = [
 	'trackerReplicaPush',
 	'homeChat',
+	'personalCompletion',
 	'trackerInboxWrite',
 	'outgoingDrafts',
 	'hubRequest',
