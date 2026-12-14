@@ -134,7 +134,8 @@ async function runFeedbackFlow(page: Page, baseUrl: string): Promise<SampleFlowR
 	for (const vp of [
 		{ name: 'desktop', width: 1440, height: 900 },
 		{ name: 'phone-390', width: 390, height: 844 },
-		{ name: 'phone-320', width: 320, height: 640 }
+		{ name: 'phone-360', width: 360, height: 640 },
+		{ name: 'phone-320', width: 320, height: 568 }
 	]) {
 		await page.setViewportSize({ width: vp.width, height: vp.height });
 		await page.goto(`${baseUrl.replace(/\/+$/, '')}/preview/home`, { waitUntil: 'domcontentloaded', timeout: 15_000 });
@@ -153,6 +154,8 @@ async function runFeedbackFlow(page: Page, baseUrl: string): Promise<SampleFlowR
 			const sr = sheet?.getBoundingClientRect();
 			return {
 				found: Boolean(sheet && sr && sr.width > 0),
+				left: sr ? Math.round(sr.left) : 0,
+				right: sr ? Math.round(sr.right) : 0,
 				width: sr ? Math.round(sr.width) : 0,
 				bottom: sr ? Math.round(sr.bottom) : 0,
 				vpW: window.innerWidth,
@@ -162,6 +165,11 @@ async function runFeedbackFlow(page: Page, baseUrl: string): Promise<SampleFlowR
 		if (!sheetMetrics.found) {
 			problems.push(`${vp.name}: Feedback sheet did not open`);
 			continue;
+		}
+		if (sheetMetrics.left < 0 || sheetMetrics.right > sheetMetrics.vpW) {
+			problems.push(
+				`${vp.name}: Feedback sheet overflows viewport horizontally (left=${sheetMetrics.left}, right=${sheetMetrics.right}, vpW=${sheetMetrics.vpW})`
+			);
 		}
 		if (vp.width <= 640 && sheetMetrics.width < vp.width - 32) {
 			problems.push(`${vp.name}: Feedback sheet too narrow (${sheetMetrics.width}px < ${vp.width - 32}px)`);
@@ -178,11 +186,37 @@ async function runFeedbackFlow(page: Page, baseUrl: string): Promise<SampleFlowR
 			problems.push(`${vp.name}: Send feedback button not found`);
 			continue;
 		}
-		await send.scrollIntoViewIfNeeded().catch(() => {});
-		await page.waitForTimeout(100);
 		const sendBox = await send.boundingBox();
-		if (!sendBox || sendBox.y < 0 || sendBox.y + sendBox.height > vp.height || sendBox.x < 0 || sendBox.x + sendBox.width > vp.width) {
+		if (
+			!sendBox ||
+			sendBox.y < 0 ||
+			sendBox.y + sendBox.height > vp.height ||
+			sendBox.x < 0 ||
+			sendBox.x + sendBox.width > vp.width
+		) {
 			problems.push(`${vp.name}: Send feedback button outside viewport (${JSON.stringify(sendBox)})`);
+			continue;
+		}
+		const hitCheck = await page.evaluate(() => {
+			const btn = (document.querySelector('button.btn-send') ||
+				Array.from(document.querySelectorAll('button')).find((b) =>
+					/send feedback/i.test(b.textContent ?? '')
+				)) as HTMLElement | null;
+			if (!btn) return { ok: false, reason: 'button missing' };
+			const r = btn.getBoundingClientRect();
+			const cx = r.left + r.width / 2;
+			const cy = r.top + r.height / 2;
+			const hit = document.elementFromPoint(cx, cy);
+			const ok = Boolean(hit && (hit === btn || btn.contains(hit)));
+			const desc = hit
+				? `${hit.tagName.toLowerCase()}${hit.id ? `#${hit.id}` : ''}${hit.className && typeof hit.className === 'string' ? `.${hit.className.trim().split(/\s+/).slice(0, 2).join('.')}` : ''}`
+				: 'null';
+			return { ok, cx: Math.round(cx), cy: Math.round(cy), hit: desc };
+		});
+		if (!hitCheck.ok) {
+			problems.push(
+				`${vp.name}: Send feedback center (${hitCheck.cx},${hitCheck.cy}) not hittable (elementFromPoint=${hitCheck.hit})`
+			);
 			continue;
 		}
 		if (!(await send.isEnabled())) {
