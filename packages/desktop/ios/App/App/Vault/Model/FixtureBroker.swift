@@ -51,14 +51,14 @@ final class FixtureBroker: DeviceBroker {
         code == "123456"
     }
 
-    func submitSealedFields(_ payload: Data, sign: BrokerClient.Sign) async throws -> Bool {
+    func submitSealedFields(_ payload: Data, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool {
         guard let offer = privateOffer, (offer.action == "fill-card" || offer.profileRequest), !payload.isEmpty else { return false }
         _ = try sign(payload)
         privateOffer = nil
         return true
     }
 
-    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, sign: BrokerClient.Sign) async throws -> Bool {
+    func refusePrivateBrowser(_ offer: PrivateBrowserOffer, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign) async throws -> Bool {
         guard privateOffer == offer else { return false }
         _ = try sign(offer.refusal())
         privateOffer = nil

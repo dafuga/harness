@@ -57,7 +57,9 @@ extension FixtureBroker {
         throw BrokerError.transport
     }
 
-    func uploadRecoveryBackup(_ blob: Data, sign: BrokerClient.Sign) async throws -> BackupVersionInfo? {
+    func uploadRecoveryBackup(
+        _ blob: Data, challengeSign: BrokerClient.Sign?, sign: BrokerClient.Sign
+    ) async throws -> BackupVersionInfo? {
         BackupVersionInfo(
             id: "fixture-\(Int64(Date().timeIntervalSince1970 * 1_000))",
             createdAt: Int64(Date().timeIntervalSince1970 * 1_000),

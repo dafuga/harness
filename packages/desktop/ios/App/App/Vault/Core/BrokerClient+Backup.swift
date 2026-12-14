@@ -56,10 +56,14 @@ extension BrokerClient {
         return blob
     }
 
-    public func uploadRecoveryBackup(_ blob: Data, sign: Sign) async throws -> BackupVersionInfo? {
+    public func uploadRecoveryBackup(
+        _ blob: Data, challengeSign: Sign? = nil, sign: Sign
+    ) async throws -> BackupVersionInfo? {
         guard blob.count <= VaultBackup.maxBlobSize else { throw BackupError.tooLarge }
         let payload = try JSONEncoder().encode(RecoveryUpload(blob: BrokerProtocol.base64url(blob)))
-        let response: RecoveryUploadResponse = try await authenticated(.backupPut, payload: payload, sign: sign)
+        let response: RecoveryUploadResponse = try await authenticated(
+            .backupPut, payload: payload, challengeSign: challengeSign, sign: sign
+        )
         guard response.ok else { throw BrokerError.malformedResponse }
         return response.version
     }

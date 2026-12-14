@@ -88,11 +88,18 @@ extension VaultModel {
         }
     }
 
-    /// Refusing releases nothing, so it needs no Face ID. If it cannot be sent, the request stays.
+    /// Sign refusals with the same key as approvals. Keep the offer if authentication fails.
     func refuse(_ offer: PrivateBrowserOffer, at connection: BrokerConnection) async -> Bool {
         await perform(at: connection) {
             guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
-            let refused = try await client(for: connection).refusePrivateBrowser(offer, sign: signer(for: connection))
+            let context = try await authenticate("Refuse this private browser request")
+            defer { context.invalidate() }
+            guard isCurrent(connection), connection.live(offer) else { throw BrokerError.expired }
+            let refused = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await client(for: connection).refusePrivateBrowser(
+                    offer, challengeSign: signer(for: connection), sign: decisionSign
+                )
+            }
             connection.removePrivateOffer()
             guard refused else { throw BrokerError.privateEntryUnavailable }
         }
@@ -204,8 +211,10 @@ extension VaultModel {
             try Task.checkCancellation()
             guard connection.live(offer) else { throw BrokerError.expired }
             connection.removePrivateOffer()
-            guard try await client(for: connection).submitSealedFields(payload, sign: signer(for: connection))
-            else { throw BrokerError.privateEntryUnavailable }
+            let submitted = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await client(for: connection).submitSealedFields(payload, challengeSign: signer(for: connection), sign: decisionSign)
+            }
+            guard submitted else { throw BrokerError.privateEntryUnavailable }
         }
     }
 
@@ -227,8 +236,10 @@ extension VaultModel {
             try Task.checkCancellation()
             guard binding == connection.configuration, connection.live(offer) else { throw BrokerError.expired }
             connection.removePrivateOffer()
-            guard try await api.submitSealedFields(payload, sign: signer(for: connection))
-            else { throw BrokerError.privateEntryUnavailable }
+            let submitted = try await withDecisionKey(at: connection, context: context) { decisionSign in
+                try await api.submitSealedFields(payload, challengeSign: signer(for: connection), sign: decisionSign)
+            }
+            guard submitted else { throw BrokerError.privateEntryUnavailable }
         }
     }
 }
