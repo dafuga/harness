@@ -75,10 +75,12 @@ afterAll(async () => {
 	await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
-test('verify-v12-link-crawl crawls all 41 factory tiles, coming-soon, back links, CoS open/close, and browser Back with 0 writes', async () => {
+test('verify-v12-link-crawl crawls all 41 factory tiles, direct GET 200 on every href, middle-click tab, coming-soon, back links, CoS open/close, and browser Back with 0 writes', async () => {
 	const report = await runV12LinkCrawl(baseUrl, { minFactories: 41 });
 	expect(report.ok).toBe(true);
 	expect(report.factoryTilesVisited).toBe(41);
+	expect(report.directGetChecked).toBeGreaterThanOrEqual(45);
+	expect(report.middleClickOk).toBe(true);
 	expect(report.comingSoonPages).toContain('/settings');
 	expect(report.backLinksChecked).toBeGreaterThanOrEqual(1);
 	expect(report.cosWidgetOk).toBe(true);
@@ -87,3 +89,24 @@ test('verify-v12-link-crawl crawls all 41 factory tiles, coming-soon, back links
 	expect(report.writeRequests).toEqual([]);
 	expect(report.faults).toEqual([]);
 }, 60_000);
+
+test('verify-v12-link-crawl fails as a hard fault when any rendered href returns 404 on direct GET', async () => {
+	const badServer = createServer((req, res) => {
+		if (req.url === '/needs-you') {
+			res.writeHead(404, { 'content-type': 'text/plain' });
+			res.end('Not Found');
+			return;
+		}
+		res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+		res.end(`<!doctype html><html><body><nav><a href="/preview/home">Home</a></nav><main><h1>Home</h1><a href="/needs-you">Open inbox</a></main><button>Chief</button><div role="dialog" style="display:none"><button aria-label="Close">Close</button></div></body></html>`);
+	});
+	await new Promise<void>((resolve) => badServer.listen(0, '127.0.0.1', () => resolve()));
+	const port = (badServer.address() as { port: number }).port;
+	try {
+		const report = await runV12LinkCrawl(`http://127.0.0.1:${port}`, { minFactories: 0 });
+		expect(report.ok).toBe(false);
+		expect(report.faults.some((f) => f.area === 'direct-get' && f.url.endsWith('/needs-you') && f.detail.includes('HTTP 404'))).toBe(true);
+	} finally {
+		await new Promise<void>((resolve) => badServer.close(() => resolve()));
+	}
+}, 30_000);
