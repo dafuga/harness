@@ -243,11 +243,9 @@ test('design and plan do not push by default (no flag leaves bare remote unchang
 				'revised-html': '<!doctype html><html><body><main>FeedbackWidget</main></body></html>'
 			},
 			{
-				tools: {
-					'git:push': async (req) => outside('git', 'push', req as Record<string, unknown>),
-					'git:commit': async () => ({ ok: true, commit: baseMain }),
-					'tracker:write': async () => ({ ok: true })
-				}
+				git: async (action, req) =>
+					action === 'push' ? outside('git', 'push', req) : { ok: true, commit: baseMain },
+				tracker: async () => ({ ok: true })
 			}
 		);
 		expect(designStepRes['published-commit']).toBe('no-publish');
@@ -257,10 +255,10 @@ test('design and plan do not push by default (no flag leaves bare remote unchang
 		const planStepRes = await executePublishAndPostReview(
 			{ 'target name': 'FeedbackWidget', 'no-publish': true, 'out-dir': join(root, 'out') },
 			{
-				tools: {
-					'git.push-registry': async (req) => outside('git', 'push', req as Record<string, unknown>),
-					'git.push-build-plans': async (req) => outside('git', 'push', req as Record<string, unknown>)
-				}
+				'git.commit': async () => ({ ok: true, commit: baseMain }),
+				'git.push-registry': async (_action, req) => outside('git', 'push', req),
+				'git.push-build-plans': async (_action, req) => outside('git', 'push', req),
+				'tracker.flag-review': async () => ({ ok: true })
 			}
 		);
 		expect(planStepRes['local commit']).toBe('no-publish');

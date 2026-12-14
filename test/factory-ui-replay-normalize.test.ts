@@ -214,7 +214,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		const plan: NormalizablePlan = {
 			target: 'HubSettingsPage',
 			kind: 'page',
-			design: [{ viewport: 'desktop', width: 1440, height: 900, html, css }],
+			design: [{ viewport: 'desktop', html, css }],
 			bindings: [],
 			states: [{ name: 'populated', when: 'Loaded', shows: 'Settings', fixtureProps: {} }],
 			issues: []
@@ -242,8 +242,6 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			design: [
 				{
 					viewport: 'desktop',
-					width: 1440,
-					height: 900,
 					html: '<main><p>The card destination, present only when a destination is supplied.</p><p class="note">The card still renders when optional content is missing.</p></main>',
 					css: ''
 				}
@@ -261,8 +259,6 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			design: [
 				{
 					viewport: 'desktop',
-					width: 1440,
-					height: 900,
 					html: '<main><p>Reads the tasks for a project and prepares them.</p><p class="sub">How this factory behaves when sample data is used for preview.</p><p class="body">In mock mode the same steps run on sample data, so the result can be checked without live data. Switch to live data to read the project tasks.</p></main>',
 					css: ''
 				}
@@ -284,7 +280,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		const rawCos: NormalizablePlan = {
 			target: 'ChiefOfStaffWidget',
 			kind: 'component',
-			design: [{ viewport: 'desktop', width: 1440, height: 900, html: '<main><section class="cos-widget"><textarea class="cos-composer-input"></textarea><button class="cos-close-btn">Close</button></section></main>', css: '' }],
+			design: [{ viewport: 'desktop', html: '<main><section class="cos-widget"><textarea class="cos-composer-input"></textarea><button class="cos-close-btn">Close</button></section></main>', css: '' }],
 			bindings: [
 				{ kind: 'field', selector: 'textarea.cos-composer-input', label: 'Draft', component: cosComp, prop: 'draft', factory: 'ui', step: 'ui-local', port: 'draft' },
 				{ kind: 'action', selector: 'button.cos-close-btn', label: 'Close', component: cosComp, prop: 'close', factory: 'ui', step: 'ui-local', port: 'close' }
@@ -301,7 +297,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		const backPlan: NormalizablePlan = {
 			target: 'HubNeedsYouAnswerPage',
 			kind: 'page',
-			design: [{ viewport: 'phone', width: 390, height: 844, html: '<main><a id="pg-needs-you" href="/needs-you">← Needs you</a></main>', css: 'main { padding: 24px 16px; }' }],
+			design: [{ viewport: 'phone', html: '<main><a id="pg-needs-you" href="/needs-you">← Needs you</a></main>', css: 'main { padding: 24px 16px; }' }],
 			bindings: [],
 			states: [{ name: 'populated', when: 'Loaded', shows: 'Answer', fixtureProps: {} }],
 			issues: []
@@ -357,8 +353,8 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 			['ProjectPageDetail', 'src/pages/ProjectPageDetail.svelte']
 		] as const) {
 			const maps = deriveComponentSlotMaps(target, [], [
-				{ kind: 'route', component: comp, prop: 'project', selector: 'nav.ex-crumb a:nth-of-type(2)', label: 'Project' },
-				{ kind: 'field', component: comp, prop: 'part', selector: 'main', label: 'Part' }
+				{ kind: 'route', component: comp, prop: 'project', selector: 'nav.ex-crumb a:nth-of-type(2)' },
+				{ kind: 'field', component: comp, prop: 'part', selector: 'main' }
 			]);
 			for (const s of maps[0].slots) {
 				if (s.label) expect(s.label.length).toBeLessThanOrEqual(80);
@@ -380,7 +376,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		const fbPlan: NormalizablePlan = {
 			target: 'FeedbackWidget',
 			kind: 'component',
-			design: [{ viewport: 'phone', width: 390, height: 844, html: '<main><button class="trigger" aria-label="Open feedback"><span class="mark"></span><span>Feedback</span></button></main>', css: '' }],
+			design: [{ viewport: 'phone', html: '<main><button class="trigger" aria-label="Open feedback"><span class="mark"></span><span>Feedback</span></button></main>', css: '' }],
 			bindings: [],
 			states: [{ name: 'open', when: 'Open', shows: 'Open', fixtureProps: {} }],
 			issues: []
@@ -396,7 +392,7 @@ describe('normalizeProposalPlan and replayNormalizePlanRun', () => {
 		const tabPlan: NormalizablePlan = {
 			target: 'HubNeedsYouAnswerPage',
 			kind: 'page',
-			design: [{ viewport: 'phone', width: 390, height: 844, html: '<main><nav class="ex-tabs"><a href="#">Pages</a></nav><button id="pg-submit-answer">Submit</button></main>', css: '' }],
+			design: [{ viewport: 'phone', html: '<main><nav class="ex-tabs"><a href="#">Pages</a></nav><button id="pg-submit-answer">Submit</button></main>', css: '' }],
 			bindings: [],
 			states: [{ name: 'populated', when: 'Loaded', shows: 'Answer', fixtureProps: {} }],
 			issues: []

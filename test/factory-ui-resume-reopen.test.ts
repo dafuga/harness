@@ -42,6 +42,8 @@ function stepReceipt(stepId: string, status: 'passed' | 'failed' = 'passed') {
 		stepId,
 		status,
 		attempts: 1,
+		costUsd: 0,
+		outputs: {},
 		startedAt: '2026-12-14T00:00:00.000Z',
 		finishedAt: '2026-12-14T00:00:01.000Z',
 		...(status === 'failed' ? { error: `${stepId} failed` } : {})
