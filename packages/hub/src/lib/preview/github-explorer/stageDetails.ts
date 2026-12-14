@@ -34,12 +34,20 @@ export function stageDetails(root: string) {
 			'{#if project.collaborationCommit}' + revision + '{:else}No commit yet{/if}'
 		]
 	]);
+	const fit: [string, string] = [
+		'</style>',
+		`
+ main :global(.ex-gallery-shot){max-height:22rem;max-width:32rem;grid-template-rows:minmax(0,1fr);overflow:hidden}
+ main :global(.ex-gallery-shot img){min-height:0;max-height:20rem;object-fit:contain}
+ </style>`
+	];
 	const gallery: [RegExp, string] = [
 		/<ExplorerCaptureGallery items=\{[^\n]+?\} \/>/,
 		'{#if part.gallery?.some(item => !item.missing)}$&{:else}<p>No picture yet</p>{/if}'
 	];
 	update('src/pages/ProjectComponentDetail.svelte', [
 		gallery,
+		fit,
 		[
 			'</style>',
 			`
@@ -51,7 +59,14 @@ export function stageDetails(root: string) {
  </style>`
 		]
 	]);
-	update('src/pages/ProjectPageDetail.svelte', [gallery]);
+	update('src/pages/ProjectPageDetail.svelte', [
+		gallery,
+		fit,
+		[
+			/part.verificationNote \? 'Recorded'/g,
+			"part.verification && part.verification !== 'unknown' ? 'Recorded'"
+		]
+	]);
 	update('src/pages/ProjectFactoryDetail.svelte', [
 		[
 			/(<img src=\{part.preview.thumbUrl\}[^\n]+\s*<\/div>\s*)\{\/if\}/,

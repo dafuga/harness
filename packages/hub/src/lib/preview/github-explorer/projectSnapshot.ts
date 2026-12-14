@@ -60,7 +60,20 @@ export async function snapshot() {
 							stepNames: part.steps.map((s) => s.name || s.id)
 						}
 					: {};
-			const props = { kind: kind.slice(0, -1), projectName: 'Harness', preview, ...factory };
+			const label =
+				part.id === 'hub.page.root'
+					? {
+							title: 'Hub home',
+							summary: 'Shows your workspace when signed in and sign-in options otherwise.'
+						}
+					: {};
+			const props = {
+				...label,
+				kind: kind.slice(0, -1),
+				projectName: 'Harness',
+				preview,
+				...factory
+			};
 			const paths = sourcePaths(part.id, kind, metadata, files);
 			details[kind + '/' + part.id] = {
 				...part,

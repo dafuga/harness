@@ -93,6 +93,11 @@ for (const width of [390, 768, 1440]) {
 				.locator('.ex-tabs a[href$="/' + kind + '"]')
 				.first()
 				.click();
+			await expect(
+				page.locator('[data-part="Project' + kind[0].toUpperCase() + kind.slice(1) + '"]')
+			).toBeVisible();
+			if (kind !== 'factories')
+				await expect(page.locator('a.part-row')).toHaveCount(kind === 'pages' ? 68 : 470);
 			const item = page.locator('a[href*="/parts/' + kind + '/"]').first();
 			await expect(item).toBeVisible();
 			if (kind !== 'factories') {
@@ -106,8 +111,14 @@ for (const width of [390, 768, 1440]) {
 			).toHaveAttribute('href', /^https:\/\/github.com\/dafuga\/harness\/blob\/[a-f0-9]{40}\//);
 			if (kind !== 'factories') {
 				const thumb = page.locator('.ex-gallery-shot img').first();
+				if (kind === 'pages')
+					await expect(page.getByText('Verification: Not recorded', { exact: true })).toBeVisible();
 				await thumb.scrollIntoViewIfNeeded();
 				await thumb.evaluate((img: HTMLImageElement) => img.decode());
+				expect(
+					await thumb.evaluate((img) => img.getBoundingClientRect().height)
+				).toBeLessThanOrEqual(352);
+				await page.evaluate(() => window.scrollTo(0, 0));
 				await expect(page.locator('.ex-gallery-caption').first()).toHaveText(
 					/Recorded \d{4}-\d{2}-\d{2}/
 				);
@@ -129,6 +140,15 @@ for (const width of [390, 768, 1440]) {
 				)
 			);
 			await capture(kind + '-detail');
+			if (kind !== 'factories') {
+				await page.locator('.ex-gallery-shot').first().click();
+				const large = page.locator('.ex-gallery-lightbox img').first();
+				await expect(large).toBeVisible();
+				await large.evaluate((i: HTMLImageElement) => i.decode());
+				await capture(kind + '-picture');
+				await page.keyboard.press('Escape');
+				await expect(large).toHaveCount(0);
+			}
 			const code = page.getByRole('region', { name: 'Source code' }).locator('code').first();
 			await expect(code).toBeVisible();
 			expect((await code.textContent())!.length).toBeGreaterThan(24);
