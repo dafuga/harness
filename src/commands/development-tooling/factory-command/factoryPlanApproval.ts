@@ -14,6 +14,7 @@ import {
 import type { ApprovalTarget } from '../../../services/planning-collaboration/factory-review-service/recordApproval.types';
 import type { FactoryPlanReceipt } from './factoryPlan.types';
 import { computeApprovalHash } from './factoryPlanCoverage';
+import { wiring } from './uiWiringPlanSchema';
 
 /** Default folder of plan.json, plan-table.png and the plan's approved.json. */
 export function factoryPlanDir(name: string): string {
@@ -86,6 +87,64 @@ export function commitAndAskFactoryPlan(
 	});
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isLegacyPlannedPart(value: unknown): boolean {
+	if (!isPlainObject(value)) return false;
+	return Array.isArray(value.dependsOn) && Array.isArray(value.designRowsCovered);
+}
+
+function resolvePlanApprovalHash(rawBytes: Buffer, parsed: unknown, path: string): string {
+	if (!isPlainObject(parsed)) {
+		throw new ExpectedCliError(`malformed-plan: ${path} must be a JSON object.`);
+	}
+	const hasUiMarkers =
+		'uiWiring' in parsed || 'schemaVersion' in parsed || 'sections' in parsed || 'shared' in parsed;
+	const hasFactoryMarkers =
+		'approvalHash' in parsed ||
+		'judgeContentHash' in parsed ||
+		'coverage' in parsed ||
+		(Array.isArray(parsed.parts) && parsed.parts.some((p) => isPlainObject(p)));
+	if (hasUiMarkers && hasFactoryMarkers) {
+		throw new ExpectedCliError(`malformed-plan: ${path} mixes factory-plan and UI-plan fields.`);
+	}
+	if (hasUiMarkers) {
+		const validParts =
+			Array.isArray(parsed.parts) &&
+			parsed.parts.length > 0 &&
+			parsed.parts.every((p) => typeof p === 'string' && p.trim().length > 0);
+		const validUiEnvelope =
+			parsed.schemaVersion === 1 &&
+			typeof parsed.name === 'string' &&
+			parsed.name.trim().length > 0 &&
+			(parsed.kind === 'page' || parsed.kind === 'component') &&
+			validParts &&
+			Array.isArray(parsed.sections) &&
+			Array.isArray(parsed.shared) &&
+			'uiWiring' in parsed;
+		if (!validUiEnvelope) {
+			throw new ExpectedCliError(`malformed-ui-plan: ${path} is missing required canonical UI plan fields.`);
+		}
+		const checked = wiring.safeParse(parsed.uiWiring);
+		if (!checked.success) {
+			throw new ExpectedCliError(
+				`malformed-ui-plan: ${path} failed canonical uiWiring validation (${checked.error.issues[0]?.message ?? 'invalid'}).`
+			);
+		}
+		return createHash('sha256').update(rawBytes).digest('hex');
+	}
+	if (
+		!Array.isArray(parsed.parts) ||
+		parsed.parts.length === 0 ||
+		!parsed.parts.every((p) => isLegacyPlannedPart(p))
+	) {
+		throw new ExpectedCliError(`malformed-plan: ${path} has missing, empty, or non-factory parts.`);
+	}
+	return computeApprovalHash((parsed as unknown as FactoryPlanReceipt).parts);
+}
+
 /** Record Daniel's approval of plan.json at a commit, with the plan row hash, in approved.json. */
 export function approveFactoryPlan(
 	name: string,
@@ -93,25 +152,23 @@ export function approveFactoryPlan(
 ) {
 	const root = resolve(options.root);
 	const target = planTarget(name, root, options.outDir);
-	let plan: FactoryPlanReceipt;
-	let bytes: string;
+	let rawBytes: Buffer;
 	try {
-		bytes = execFileSync('git', ['show', `${options.commit}:${target.path}`], {
+		rawBytes = execFileSync('git', ['show', `${options.commit}:${target.path}`], {
 			cwd: root,
-			encoding: 'utf8',
 			maxBuffer: 32 * 1024 * 1024,
 			stdio: ['ignore', 'pipe', 'ignore']
 		});
-		plan = JSON.parse(bytes) as FactoryPlanReceipt;
 	} catch {
 		throw new ExpectedCliError(`commit not found: ${options.commit} does not hold ${target.path}.`);
 	}
-	const isUiPlan =
-		'uiWiring' in (plan as unknown as Record<string, unknown>) ||
-		(Array.isArray(plan.parts) && plan.parts.every((p) => typeof p === 'string'));
-	const planHash = isUiPlan
-		? createHash('sha256').update(bytes, 'utf8').digest('hex')
-		: computeApprovalHash(plan.parts);
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(rawBytes.toString('utf8'));
+	} catch {
+		throw new ExpectedCliError(`malformed-plan: ${target.path} at ${options.commit} is not valid JSON.`);
+	}
+	const planHash = resolvePlanApprovalHash(rawBytes, parsed, target.path);
 	return recordApproval(target, options.commit, { planHash });
 }
 
@@ -128,13 +185,18 @@ export function readApprovedFactoryPlan(name: string, root: string, outDir?: str
 		'the plan',
 		`Run harness plan factory ${name} --approve <commit>.`
 	);
-	const plan = JSON.parse(
-		readFileSync(join(target.root, target.path), 'utf8')
-	) as FactoryPlanReceipt;
-	if (record.planHash !== computeApprovalHash(plan.parts)) {
+	const rawBytes = readFileSync(join(target.root, target.path));
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(rawBytes.toString('utf8'));
+	} catch {
+		throw new ExpectedCliError(`malformed-plan: ${target.path} is not valid JSON.`);
+	}
+	const planHash = resolvePlanApprovalHash(rawBytes, parsed, target.path);
+	if (record.planHash !== planHash) {
 		throw new ExpectedCliError(
 			`changed-since-approval: ${target.path} rows differ from the approved plan hash.`
 		);
 	}
-	return plan;
+	return parsed as FactoryPlanReceipt;
 }
