@@ -146,7 +146,7 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					next = { ...next, shows: wanted };
 				}
 			} else if (isTaskDetail && st.name === 'populated' && !st.notApplicable) {
-				const wanted = 'Heading row aligned with full-width card (same left/right edges at desktop/tablet/phone; status pill under title at 390px), avatar circle with 2-letter initials only beside full agent name, Started time, Current work, labelled "Latest note" paragraph, Tasks back link, and Open chat button';
+				const wanted = 'Heading aligned with full-width card (pill under title at 390px), avatar with 2-letter initials beside agent name, Started time, Current work, "Latest note" label, Tasks link, and Open chat button';
 				if (st.shows !== wanted) {
 					changed = true;
 					next = { ...next, shows: wanted };
