@@ -22,7 +22,7 @@
     {
       "path": "packages/reports/src/built/components/PageHeading.svelte",
       "componentName": "PageHeading",
-      "content": "PageHeading\ntitle -> ui-local.title\nStates: loading, empty, error, populated, disabled, offline, pending approval",
+      "content": "PageHeading\ntitle -> ReadTaskDetail.read-task-detail\nStates: loading, empty, error, populated, disabled, offline, pending approval",
       "name": "PageHeading"
     }
   ],
@@ -208,17 +208,17 @@
       },
       {
         "kind": "field",
-        "selector": "h1#ny-title",
+        "selector": "main h1, h1#ny-title, h1",
         "label": "PageHeading",
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "prop": "title",
-        "factory": "ui-local",
-        "step": "title",
-        "port": "title",
-        "apiRequest": "local only",
-        "module": "output/built-factories/ui-local/steps/title/title.ts",
-        "moduleSha256": null,
-        "definitionSha256": null
+        "factory": "ReadTaskDetail",
+        "step": "read-task-detail",
+        "port": "task",
+        "apiRequest": "GET /api/tasks/:id",
+        "module": "output/built-factories/ReadTaskDetail/steps/read-task-detail/read-task-detail.ts",
+        "moduleSha256": "bc7bc777d3f603b88063524c35be226d62b32ae6b549bf7232b9ceeced2fbfec",
+        "definitionSha256": "520bab880fa66154da38d27acb8d92797d528a5aa05f704473bcf186811b922c"
       }
     ],
     "components": [
@@ -243,7 +243,7 @@
         "component": "packages/reports/src/built/components/PageHeading.svelte",
         "actions": [],
         "fields": [
-          "title -> ui-local.title"
+          "title -> ReadTaskDetail.read-task-detail"
         ],
         "missingFactories": []
       }
@@ -271,6 +271,7 @@
             "route": "/tasks",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 260,
               "y": 96,
@@ -290,6 +291,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Astra",
             "box": {
               "x": 328,
               "y": 263,
@@ -309,6 +311,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Checking navigation at 768px",
             "box": {
               "x": 283,
               "y": 338,
@@ -328,6 +331,7 @@
             "port": "latestNote",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "All nine labels are visible. Next I’ll check the spacing around each one.",
             "box": {
               "x": 283,
               "y": 395,
@@ -347,6 +351,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "HARNESS",
             "box": {
               "x": 313,
               "y": 156,
@@ -366,6 +371,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "09:20 Lisbon",
             "box": {
               "x": 906,
               "y": 263,
@@ -385,6 +391,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Running",
             "box": {
               "x": 1310,
               "y": 169,
@@ -404,6 +411,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 313,
               "y": 176,
@@ -423,6 +431,7 @@
             "port": "message",
             "apiRequest": "POST /api/tasks/:id/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 283,
               "y": 428,
@@ -434,14 +443,15 @@
             "index": 10,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadTaskDetail",
+            "step": "read-task-detail",
+            "port": "task",
+            "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 313,
               "y": 176,
@@ -638,6 +648,7 @@
             "route": "/tasks",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -657,6 +668,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Astra",
             "box": {
               "x": 92,
               "y": 191,
@@ -676,6 +688,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Checking navigation at 768px",
             "box": {
               "x": 47,
               "y": 266,
@@ -695,6 +708,7 @@
             "port": "latestNote",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "All nine labels are visible. Next I’ll check the spacing around each one.",
             "box": {
               "x": 47,
               "y": 323,
@@ -714,6 +728,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "HARNESS",
             "box": {
               "x": 77,
               "y": 84,
@@ -733,6 +748,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "09:20 Lisbon",
             "box": {
               "x": 670,
               "y": 191,
@@ -752,6 +768,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Running",
             "box": {
               "x": 1074,
               "y": 97,
@@ -771,6 +788,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 77,
               "y": 104,
@@ -790,6 +808,7 @@
             "port": "message",
             "apiRequest": "POST /api/tasks/:id/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 47,
               "y": 356,
@@ -893,14 +912,15 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadTaskDetail",
+            "step": "read-task-detail",
+            "port": "task",
+            "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 24,
               "y": 24,
@@ -946,6 +966,7 @@
             "route": "/tasks",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 246,
               "y": 88,
@@ -965,6 +986,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Astra",
             "box": {
               "x": 314,
               "y": 255,
@@ -984,6 +1006,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Checking navigation at 768px",
             "box": {
               "x": 269,
               "y": 330,
@@ -1003,6 +1026,7 @@
             "port": "latestNote",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "All nine labels are visible. Next I’ll check the spacing around each one.",
             "box": {
               "x": 269,
               "y": 387,
@@ -1022,6 +1046,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "HARNESS",
             "box": {
               "x": 299,
               "y": 148,
@@ -1041,6 +1066,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "09:20 Lisbon",
             "box": {
               "x": 594,
               "y": 255,
@@ -1060,6 +1086,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Running",
             "box": {
               "x": 622,
               "y": 161,
@@ -1079,6 +1106,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 299,
               "y": 168,
@@ -1098,6 +1126,7 @@
             "port": "message",
             "apiRequest": "POST /api/tasks/:id/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 269,
               "y": 438,
@@ -1109,14 +1138,15 @@
             "index": 10,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadTaskDetail",
+            "step": "read-task-detail",
+            "port": "task",
+            "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 299,
               "y": 168,
@@ -1319,6 +1349,7 @@
             "route": "/tasks",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -1338,6 +1369,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Astra",
             "box": {
               "x": 92,
               "y": 191,
@@ -1357,6 +1389,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Checking navigation at 768px",
             "box": {
               "x": 47,
               "y": 266,
@@ -1376,6 +1409,7 @@
             "port": "latestNote",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "All nine labels are visible. Next I’ll check the spacing around each one.",
             "box": {
               "x": 47,
               "y": 323,
@@ -1395,6 +1429,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "HARNESS",
             "box": {
               "x": 77,
               "y": 84,
@@ -1414,6 +1449,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "09:20 Lisbon",
             "box": {
               "x": 372,
               "y": 191,
@@ -1433,6 +1469,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Running",
             "box": {
               "x": 400,
               "y": 97,
@@ -1452,6 +1489,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 77,
               "y": 104,
@@ -1471,6 +1509,7 @@
             "port": "message",
             "apiRequest": "POST /api/tasks/:id/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 47,
               "y": 374,
@@ -1580,14 +1619,15 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadTaskDetail",
+            "step": "read-task-detail",
+            "port": "task",
+            "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 24,
               "y": 24,
@@ -1633,6 +1673,7 @@
             "route": "/tasks",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 32,
               "y": 80,
@@ -1652,6 +1693,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Astra",
             "box": {
               "x": 93,
               "y": 253,
@@ -1671,6 +1713,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Checking navigation at 768px",
             "box": {
               "x": 48,
               "y": 320,
@@ -1690,6 +1733,7 @@
             "port": "latestNote",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "All nine labels are visible. Next I’ll check the spacing around each one.",
             "box": {
               "x": 48,
               "y": 369,
@@ -1709,6 +1753,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "HARNESS",
             "box": {
               "x": 74,
               "y": 138,
@@ -1728,6 +1773,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "09:20 Lisbon",
             "box": {
               "x": 251,
               "y": 253,
@@ -1747,6 +1793,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Running",
             "box": {
               "x": 282,
               "y": 138,
@@ -1766,6 +1813,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 74,
               "y": 155,
@@ -1785,6 +1833,7 @@
             "port": "message",
             "apiRequest": "POST /api/tasks/:id/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 48,
               "y": 414,
@@ -1796,14 +1845,15 @@
             "index": 10,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadTaskDetail",
+            "step": "read-task-detail",
+            "port": "task",
+            "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 74,
               "y": 155,
@@ -1982,6 +2032,7 @@
             "route": "/tasks",
             "apiRequest": "local only",
             "missing": false,
+            "matchedText": "Tasks",
             "box": {
               "x": 24,
               "y": 24,
@@ -2001,6 +2052,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Astra",
             "box": {
               "x": 85,
               "y": 197,
@@ -2020,6 +2072,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Checking navigation at 768px",
             "box": {
               "x": 40,
               "y": 264,
@@ -2039,6 +2092,7 @@
             "port": "latestNote",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "All nine labels are visible. Next I’ll check the spacing around each one.",
             "box": {
               "x": 40,
               "y": 313,
@@ -2058,6 +2112,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "HARNESS",
             "box": {
               "x": 66,
               "y": 82,
@@ -2077,6 +2132,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "09:20 Lisbon",
             "box": {
               "x": 243,
               "y": 197,
@@ -2096,6 +2152,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Running",
             "box": {
               "x": 274,
               "y": 82,
@@ -2115,6 +2172,7 @@
             "port": "task",
             "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 66,
               "y": 99,
@@ -2134,6 +2192,7 @@
             "port": "message",
             "apiRequest": "POST /api/tasks/:id/chat",
             "missing": false,
+            "matchedText": "Open chat",
             "box": {
               "x": 40,
               "y": 358,
@@ -2249,14 +2308,15 @@
             "index": 1,
             "kind": "field",
             "label": "PageHeading",
-            "selector": "h1#ny-title",
+            "selector": "main h1, h1#ny-title, h1",
             "component": "packages/reports/src/built/components/PageHeading.svelte",
             "prop": "title",
-            "factory": "ui-local",
-            "step": "title",
-            "port": "title",
-            "apiRequest": "local only",
+            "factory": "ReadTaskDetail",
+            "step": "read-task-detail",
+            "port": "task",
+            "apiRequest": "GET /api/tasks/:id",
             "missing": false,
+            "matchedText": "Check tablet layout",
             "box": {
               "x": 24,
               "y": 24,
@@ -2307,157 +2367,64 @@
     "states": [
       {
         "name": "loading",
-        "when": "ReadTaskDetail.read-task-detail is pending for the taskId",
-        "shows": "Loading placeholders for the heading, facts, current work and latest note; Open chat is unavailable until data arrives",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "",
-            "latestNote": {
-              "text": "",
-              "updatedAt": ""
-            },
-            "startedAt": "",
-            "status": "Loading",
-            "taskTitle": "",
-            "project": "",
-            "currentWork": ""
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Loading task"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "empty",
-        "when": "The task loads but latestNote text and currentWork are empty",
-        "shows": "Task title, status, agent, project and start time with empty placeholders for current work and latest note",
+        "when": "ReadTaskDetail returns null or missing task for the route taskId",
+        "shows": "Task not found heading, visible sentence stating the task was not found, link back to /tasks, and no blank data card",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "Sam Example",
-            "latestNote": {
-              "text": "",
-              "updatedAt": ""
-            },
-            "startedAt": "Today 09:00",
-            "status": "Open",
-            "taskTitle": "Untitled task",
-            "project": "Harness Hub",
-            "currentWork": ""
+            "taskTitle": null,
+            "status": null,
+            "project": null,
+            "agent": null,
+            "startedAt": null,
+            "currentWork": null,
+            "latestNote": null
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Untitled task"
+            "title": "Task not found"
           }
         }
       },
       {
         "name": "error",
-        "when": "ReadTaskDetail.read-task-detail fails or the task is not found",
-        "shows": "An error message for the task detail with the Tasks route still available and no misleading populated fields",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "",
-            "latestNote": {
-              "text": "",
-              "updatedAt": ""
-            },
-            "startedAt": "",
-            "status": "Unavailable",
-            "taskTitle": "Task unavailable",
-            "project": "",
-            "currentWork": ""
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Task unavailable"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "populated",
-        "when": "ReadTaskDetail.read-task-detail returns a task and latestNote",
-        "shows": "Project eyebrow, task title, status, agent, started time, current work, the full latest note as wrapping paragraph text and an enabled Open chat button",
+        "when": "ReadTaskDetail returns a task for the route taskId",
+        "shows": "PageHeading task title, project eyebrow, status pill, agent, human-formatted started time, current work heading, latest note paragraph, Tasks back link and Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "Sam Example",
-            "latestNote": {
-              "text": "Latest work is ready for review.",
-              "updatedAt": "Today 10:15"
-            },
-            "startedAt": "Today 09:00",
+            "taskTitle": "Design hub task detail page",
             "status": "In progress",
-            "taskTitle": "Build task detail page",
             "project": "Harness Hub",
-            "currentWork": "Implementing the task detail view"
+            "agent": "Alex Rivera",
+            "startedAt": "2026-12-13T09:00:00.000Z",
+            "currentWork": "Building the task detail card layout",
+            "latestNote": {
+              "text": "Draft card layout is ready for review.",
+              "updatedAt": "2026-12-13T10:30:00.000Z"
+            }
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Build task detail page"
+            "title": "Design hub task detail page"
           }
         }
       },
       {
         "name": "disabled",
-        "when": "OpenTaskChat.open-task-chat is pending or the task is updating",
-        "shows": "Open chat disabled with progress announced, while the populated task fields remain readable",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "Sam Example",
-            "latestNote": {
-              "text": "Chat is unavailable while this task is being updated.",
-              "updatedAt": "Today 11:00"
-            },
-            "startedAt": "Today 09:00",
-            "status": "Updating",
-            "taskTitle": "Build task detail page",
-            "project": "Harness Hub",
-            "currentWork": "Waiting for the current update to finish"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Build task detail page"
-          }
-        }
+        "notApplicable": "no disabled input prop on this page; Open chat pending disabling is local UI state"
       },
       {
         "name": "offline",
-        "when": "The device is offline and only the last saved task data is available",
-        "shows": "The last saved task fields with an offline notice and Open chat unavailable until connectivity returns",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "Sam Example",
-            "latestNote": {
-              "text": "You are offline. The last saved note is shown.",
-              "updatedAt": "Yesterday 16:30"
-            },
-            "startedAt": "Yesterday 15:00",
-            "status": "Offline",
-            "taskTitle": "Build task detail page",
-            "project": "Harness Hub",
-            "currentWork": "Offline changes are queued locally"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Build task detail page"
-          }
-        }
+        "notApplicable": "owned by the preview route, which shows loading, or error with Retry"
       },
       {
         "name": "pending approval",
-        "when": "The returned task status is pending approval",
-        "shows": "Status text Pending approval, current work awaiting approval, the latest note and Open chat for follow-up, with no bypass of approval",
-        "fixtureProps": {
-          "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
-            "agent": "Sam Example",
-            "latestNote": {
-              "text": "Submitted for approval.",
-              "updatedAt": "Today 12:00"
-            },
-            "startedAt": "Today 09:00",
-            "status": "Pending approval",
-            "taskTitle": "Build task detail page",
-            "project": "Harness Hub",
-            "currentWork": "Awaiting approval"
-          },
-          "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Build task detail page"
-          }
-        }
+        "notApplicable": "no pending approval state for this task detail page"
       }
     ],
     "issues": []
