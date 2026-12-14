@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import { buildEyeReviewGuidance } from '../src/commands/development-tooling/factory-command/factoryRunUiEyeGuidance';
 import {
@@ -7,18 +9,34 @@ import {
 	collectJudgeImagesFromFacts
 } from '../src/commands/development-tooling/factory-command/factoryRunUiJudgeImages';
 
-const SCV_DIR = path.join(process.cwd(), 'output/ember/opus/builds/111515/SourceCodeView/part-hFwdob');
+// Tiny synthetic 1x1 PNG (invented pixel, safe for public repo and clean checkouts).
+const TINY_PNG = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+	'base64'
+);
 
-describe('build eye-review clipped-text rule on 111515/SourceCodeView pictures', () => {
-	it('attaches all 3 SourceCodeView full-page pictures and includes the cut-off text without visible scroll rule', () => {
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eye-clipped-'));
+afterAll(() => {
+	fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+describe('build eye-review clipped-text rule on self-contained screenshots', () => {
+	it('attaches all 3 full-page pictures and includes the cut-off text without visible scroll rule', () => {
+		const desk = path.join(tmpDir, '1440-full.png');
+		const tab = path.join(tmpDir, '768-full.png');
+		const ph = path.join(tmpDir, '390-full.png');
+		fs.writeFileSync(desk, TINY_PNG);
+		fs.writeFileSync(tab, TINY_PNG);
+		fs.writeFileSync(ph, TINY_PNG);
+
 		const facts: Record<string, unknown> = {
 			'part-tester-results': [
 				{
 					part: 'SourceCodeView',
 					screenshots: [
-						{ viewport: 'desktop', state: 'populated', fullPagePath: path.join(SCV_DIR, '1440-full.png'), width: 1440, height: 900 },
-						{ viewport: 'tablet', state: 'populated', fullPagePath: path.join(SCV_DIR, '768-full.png'), width: 768, height: 1024 },
-						{ viewport: 'phone', state: 'populated', fullPagePath: path.join(SCV_DIR, '390-full.png'), width: 390, height: 844 }
+						{ viewport: 'desktop', state: 'populated', fullPagePath: desk, width: 1440, height: 900 },
+						{ viewport: 'tablet', state: 'populated', fullPagePath: tab, width: 768, height: 1024 },
+						{ viewport: 'phone', state: 'populated', fullPagePath: ph, width: 390, height: 844 }
 					]
 				}
 			]

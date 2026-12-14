@@ -23,7 +23,7 @@ export type AcceptedCatalogSeed = {
 	sourceBuild: string;
 	sha256: string;
 	locked: boolean;
-	props: string[];
+	props?: string[];
 };
 
 /** Parse a serialized `{"files":[{"path","content"}]}` ui-part-code string. */
@@ -217,7 +217,7 @@ export function formatRequiredFilesPrompt(
 		if (lockedEntries.length) {
 			const lockedList = lockedEntries.map(
 				([p, s]) =>
-					`${p} (accepted from ${s.sourceBuild}, sha256 ${s.sha256.slice(0, 12)}, props: [${s.props.join(', ')}])`
+					`${p} (accepted from ${s.sourceBuild}, sha256 ${s.sha256.slice(0, 12)}${s.props?.length ? `, props: [${s.props.join(', ')}]` : ''})`
 			);
 			lines.push(
 				`LOCKED accepted sub-parts (DO NOT write, return, or modify — only import and pass their listed props; any returned version is ignored): ${lockedList.join('; ')}.`

@@ -54,13 +54,14 @@ describe('TasksBoard rule fixes (1..4)', () => {
 				{
 					path: 'packages/reports/src/built/components/AskAnswerForm.svelte',
 					content:
-						'<div class="btn">Ok</div><style>.btn{border:1px solid var(--hx-color-primary-gold-line);background:var(--hx-color-primary-gold);color:var(--hx-color-primary-gold-ink);}</style>'
+						'<div class="btn">Ok</div><style>.btn{font-family:var(--hx-font-mono);color:var(--hx-color-made-up-accent);}</style>'
 				}
 			]
 		});
 		const { normalizedJson, normalizations } = normalizeUnknownHubTokens(process.cwd(), raw);
-		expect(normalizations.length).toBeGreaterThanOrEqual(1);
-		expect(normalizations.every((n) => n.path.endsWith('AskAnswerForm.svelte') && n.from !== n.to)).toBe(true);
+		expect(normalizations.length).toBe(2);
+		expect(normalizations.some((n) => n.from === '--hx-font-mono' && n.to === '--hx-font-family-code')).toBe(true);
+		expect(normalizations.some((n) => n.from === '--hx-color-made-up-accent' && n.to !== n.from)).toBe(true);
 		const remaining = uiColorTokenIssues(process.cwd(), normalizedJson).filter((i) => i.includes('unknown token'));
 		expect(remaining).toEqual([]);
 	});
