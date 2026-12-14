@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
 	deriveComponentSlotMaps,
@@ -8,12 +6,13 @@ import {
 } from '../src/commands/development-tooling/factory-command/uiWiringSlotMap';
 import { eyeReviewGuidance } from '../src/commands/development-tooling/factory-command/factoryRunUiPrompt';
 
-const ROOT = process.cwd();
+const AGENTS_DESIGN_HTML = `<main><ul class="ny-grid"><li><article class="hx-card ny-tile ny-tile--first"><div class="ny-tile-head"><span class="ny-glyph ny-glyph--mark"><svg></svg></span><div class="ny-meta"><p class="ny-project"><span class="ny-chief-short">Chief</span><span class="ny-chief-full">Chief of Staff</span></p><p class="ny-kind">Available</p></div></div><h2 class="ny-q">Triage requests</h2><button id="pg-open-chat" aria-label="Open chat" class="ny-review" type="button">Open chat</button></article></li></ul></main>`;
+
+const VAULT_DESIGN_HTML = `<main><ul class="ny-grid"><li class="ny-card"><div class="ny-card-top"><span class="ny-agent"><span class="ny-agent-dot" aria-hidden="true"></span>Inbox Triage Agent</span><span class="ny-badge ny-badge--pending">Pending</span></div><h2 class="ny-card-title">Access billing mailbox for Q4 receipts</h2><p class="ny-card-scope">Read-only access to invoices.</p><div class="ny-card-meta"><span class="ny-scope-chip">Mail · Read-only</span><span>2 min ago</span></div></li></ul></main>`;
 
 describe('component slot map derivation, validation, and prompt sharing', () => {
 	it('derives Agents slot map from real Agents design HTML with no duplicate fields and tile variant by state', () => {
-		const html = readFileSync(join(ROOT, 'output/alignment/_framed/Agents/Agents-desktop.html'), 'utf8');
-		const design = [{ viewport: 'desktop', html }];
+		const design = [{ viewport: 'desktop', html: AGENTS_DESIGN_HTML }];
 		const bindings = [
 			{
 				kind: 'field',
@@ -37,11 +36,7 @@ describe('component slot map derivation, validation, and prompt sharing', () => 
 	});
 
 	it('derives Vault slot map from real Vault design HTML with safeOutcome chip, timeLabel date, and dropped description slot', () => {
-		const html = readFileSync(
-			join(ROOT, 'output/explorer-designs/redraw-vault-v9-014931/HubVaultPage/files/design/hubvaultpage-desktop.html'),
-			'utf8'
-		);
-		const design = [{ viewport: 'desktop', html }];
+		const design = [{ viewport: 'desktop', html: VAULT_DESIGN_HTML }];
 		const bindings = [
 			{
 				kind: 'field',
