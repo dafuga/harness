@@ -9,16 +9,11 @@
 	"status": "active",
 	"owns": {
 		"source": ["src/adapters/projects-sessions/tracker-gmail-watch-adapter/gmailWatchMessage.ts"],
-		"symbols": ["stripQuotedReplyChain", "toGmailWatchEvent"]
+		"symbols": ["toGmailWatchEvent"]
 	},
 	"contract": {
 		"origin": "derived",
 		"inputs": [
-			{
-				"name": "stripQuotedReplyChain.text",
-				"type": "string",
-				"required": true
-			},
 			{
 				"name": "toGmailWatchEvent.account",
 				"type": "string",
@@ -32,35 +27,13 @@
 		],
 		"outputs": [
 			{
-				"name": "stripQuotedReplyChain",
-				"type": "string"
-			},
-			{
 				"name": "toGmailWatchEvent",
-				"type": "InboundWatchEvent"
+				"type": "InboundWatchEvent | undefined"
 			}
 		],
 		"errors": [],
 		"errorStatus": "unknown",
 		"operations": [
-			{
-				"name": "stripQuotedReplyChain",
-				"inputs": [
-					{
-						"name": "stripQuotedReplyChain.text",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "stripQuotedReplyChain",
-						"type": "string"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
 			{
 				"name": "toGmailWatchEvent",
 				"inputs": [
@@ -78,7 +51,7 @@
 				"outputs": [
 					{
 						"name": "toGmailWatchEvent",
-						"type": "InboundWatchEvent"
+						"type": "InboundWatchEvent | undefined"
 					}
 				],
 				"errors": [],

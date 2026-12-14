@@ -17,6 +17,8 @@ export interface TrackerWatchAddInput {
 export interface TrackerWatchServiceOptions {
 	now?: () => number;
 	createId?: () => string;
+	/** Runs inside the receipt transaction for the private Gmail poller only. */
+	queueReply?: (watch: TrackerWatch, messageId: string) => void;
 }
 
 export interface TrackerWatchApplyResult {

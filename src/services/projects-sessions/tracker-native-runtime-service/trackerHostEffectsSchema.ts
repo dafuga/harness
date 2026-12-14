@@ -120,6 +120,14 @@ export const trackerHostEffectsSchema = z.discriminatedUnion('mode', [
 	z.strictObject({
 		mode: z.literal('active'),
 		checkpoint,
+		gmailWatch: z
+			.strictObject({
+				enabled: z.literal(true),
+				watchId: z.string().regex(/^w_[a-z0-9]{10}$/),
+				threadId: z.string().regex(/^[a-f0-9]{1,32}$/),
+				peer: z.email()
+			})
+			.optional(),
 		launch: z
 			.union([
 				z

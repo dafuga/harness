@@ -11,12 +11,21 @@ export type TrackerHostEffectsMode =
 	| { mode: 'held' }
 	| ({ mode: 'active'; checkpoint: string } & Omit<
 			TrackerHostEffects,
-			'adapter' | 'workerClient' | 'hostResources'
+			'gmailWatch' | 'adapter' | 'workerClient' | 'hostResources'
 	  > & {
+				gmailWatch?: TrackerGmailPin;
 				adapter?: TrackerHostAdapterConfig;
 			});
 
+export interface TrackerGmailPin {
+	enabled: true;
+	watchId: string;
+	threadId: string;
+	peer: string;
+}
+
 export interface TrackerHostEffects {
+	gmailWatch?: TrackerGmailPin & { leaseFile: string };
 	workerClient?: TrackerWorkerClient;
 	/** Replaces the live readings of this computer used by launch guards. */
 	hostResources?: TrackerHostResources;
