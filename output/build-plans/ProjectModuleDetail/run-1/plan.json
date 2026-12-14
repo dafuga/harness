@@ -591,7 +591,7 @@
             "port": "route",
             "apiRequest": "local only",
             "missing": false,
-            "matchedText": "SyncHubTablesData",
+            "matchedText": "DeviceConnectionData",
             "box": {
               "x": 75,
               "y": 604,
@@ -650,7 +650,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "TasksData",
             "box": {
               "x": 36,
@@ -670,7 +670,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Modules / TasksData Pages Components Factories Modules TasksData What it does Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner. Inputs & outputs Name Type Description ownerId string Authenticated owner ident",
             "box": {
               "x": 0,
@@ -1215,7 +1215,7 @@
             "port": "route",
             "apiRequest": "local only",
             "missing": false,
-            "matchedText": "SyncHubTablesData",
+            "matchedText": "DeviceConnectionData",
             "box": {
               "x": 75,
               "y": 604,
@@ -1274,7 +1274,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Modules / TasksData Pages Components Factories Modules TasksData What it does Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner. Inputs & outputs Name Type Description ownerId string Authenticated owner ident",
             "box": {
               "x": 0,
@@ -1638,7 +1638,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "TasksData",
             "box": {
               "x": 24,
@@ -1858,7 +1858,7 @@
             "port": "route",
             "apiRequest": "local only",
             "missing": false,
-            "matchedText": "SyncHubTablesData",
+            "matchedText": "DeviceConnectionData",
             "box": {
               "x": 55,
               "y": 751,
@@ -1917,7 +1917,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "TasksData",
             "box": {
               "x": 16,
@@ -1937,7 +1937,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Modules / TasksData Pages Components Factories Modules TasksData What it does Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner. Inputs & outputs Name Type Description ownerId string Authenticated owner ident",
             "box": {
               "x": 0,
@@ -2488,7 +2488,7 @@
             "port": "route",
             "apiRequest": "local only",
             "missing": false,
-            "matchedText": "SyncHubTablesData",
+            "matchedText": "DeviceConnectionData",
             "box": {
               "x": 55,
               "y": 751,
@@ -2547,7 +2547,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Modules / TasksData Pages Components Factories Modules TasksData What it does Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner. Inputs & outputs Name Type Description ownerId string Authenticated owner ident",
             "box": {
               "x": 0,
@@ -2917,7 +2917,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "TasksData",
             "box": {
               "x": 16,
@@ -3137,7 +3137,7 @@
             "port": "route",
             "apiRequest": "local only",
             "missing": false,
-            "matchedText": "SyncHubTablesData",
+            "matchedText": "DeviceConnectionData",
             "box": {
               "x": 55,
               "y": 751,
@@ -3196,7 +3196,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "TasksData",
             "box": {
               "x": 16,
@@ -3216,7 +3216,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Modules / TasksData Pages Components Factories Modules TasksData What it does Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner. Inputs & outputs Name Type Description ownerId string Authenticated owner ident",
             "box": {
               "x": 0,
@@ -3767,7 +3767,7 @@
             "port": "route",
             "apiRequest": "local only",
             "missing": false,
-            "matchedText": "SyncHubTablesData",
+            "matchedText": "DeviceConnectionData",
             "box": {
               "x": 55,
               "y": 751,
@@ -3826,7 +3826,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "Projects / Harness / Parts / Modules / TasksData Pages Components Factories Modules TasksData What it does Provides typed, read-only queries for listing project tasks and fetching one task detail for the signed-in owner. Inputs & outputs Name Type Description ownerId string Authenticated owner ident",
             "box": {
               "x": 0,
@@ -4196,7 +4196,7 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/modules/:partId",
-            "missing": true,
+            "missing": false,
             "matchedText": "TasksData",
             "box": {
               "x": 16,
