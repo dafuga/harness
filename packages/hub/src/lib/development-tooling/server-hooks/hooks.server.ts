@@ -2,10 +2,27 @@
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 import { HubResponsesMiddleware } from './HubResponsesMiddleware';
 
+const previewOrigin = 'https://hub-fmpprv.dafuga-harness.pages.dev';
+
 export const handle: Handle = async ({
 	event,
 	resolve
 }: {
 	event: RequestEvent;
 	resolve: Parameters<Handle>[0]['resolve'];
-}) => new HubResponsesMiddleware().handle(await resolve(event));
+}) => {
+	const bindings = event.platform?.env;
+	// Pin the trusted request URL, never Origin or a forwarded host. The browser
+	// still has to send the exact matching Origin on every unsafe request.
+	if (
+		bindings?.HARNESS_ENVIRONMENT === 'staging' &&
+		bindings.HARNESS_PUBLIC_ORIGIN?.startsWith('https://') &&
+		new URL(event.request.url).origin === previewOrigin
+	) {
+		event.platform = {
+			...event.platform,
+			env: { ...bindings, HARNESS_PUBLIC_ORIGIN: previewOrigin }
+		};
+	}
+	return new HubResponsesMiddleware().handle(await resolve(event));
+};

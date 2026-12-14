@@ -1,9 +1,9 @@
 export interface ChiefMessage {
 	id: string;
-	author: 'chief' | 'owner';
+	author: string;
 	text: string;
 	time: string;
-	deliveryState: 'queued' | 'delivered' | 'failed';
+	deliveryState: string;
 }
 
 export interface ReadChiefMessagesQuery {

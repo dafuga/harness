@@ -18,7 +18,7 @@
 	<hx-div class="home-download-actions">
 		{#if mac}<hx-a
 				class="home-button home-button-primary home-button-large"
-				href={mac}
+				href={mac} rel="noopener noreferrer"
 				download
 				data-sveltekit-reload>Download for Mac</hx-a
 			>{:else}<hx-button
@@ -30,7 +30,7 @@
 			<hx-p class="home-fine" id="home-mac-pending">
 				The Mac build is being prepared and will be posted here.
 			</hx-p>{/if}
-		{#if ios}<hx-a class="home-badge" href={ios}>Get the iPhone app</hx-a>{:else}<hx-span
+		{#if ios}<hx-a class="home-badge" href={ios} rel="noopener noreferrer">Get the iPhone app</hx-a>{:else}<hx-span
 				class="home-badge">iPhone app · Coming soon</hx-span
 			>{/if}
 	</hx-div>
