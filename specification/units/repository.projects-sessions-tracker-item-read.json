@@ -4,7 +4,7 @@
 	"uid": "u_xba7ieg4je",
 	"kind": "repository",
 	"title": "TrackerItemReadRepository",
-	"responsibility": "Read Tracker items and digests from SQLite with stage projection and stage filters.",
+	"responsibility": "Read Tracker items and digests from SQLite, including compact Home lists and the selected cards with their notes.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -18,6 +18,7 @@
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerBriefDigest.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/formatTrackerDigest.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/listBlockedOnCos.ts",
+			"src/repositories/projects-sessions/tracker-item-read-repository/readHomeItems.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/readUrgentTrackerWorkstreams.types.ts",
 			"src/repositories/projects-sessions/tracker-item-read-repository/recurringDigestProblem.ts",
@@ -65,6 +66,8 @@
 			"TrackerBriefDigest",
 			"formatTrackerDigest",
 			"listBlockedOnCos",
+			"readHomeItems",
+			"readHomeDetails",
 			"readUrgentTrackerWorkstreams",
 			"WorkstreamRow",
 			"WorkstreamJournalRow",
@@ -247,6 +250,30 @@
 				"type": "readonly string[]",
 				"required": false,
 				"default": []
+			},
+			{
+				"name": "readHomeItems.database",
+				"type": "SqliteDatabase",
+				"required": true,
+				"description": "The initialized local Tracker database."
+			},
+			{
+				"name": "readHomeItems.remindersOnly",
+				"type": "boolean",
+				"required": true,
+				"description": "Select reminder and timing fields instead of the project and board selection fields."
+			},
+			{
+				"name": "readHomeDetails.items",
+				"type": "TrackerItemReadRepository",
+				"required": true,
+				"description": "The local repository that reads each exact item and its public notes."
+			},
+			{
+				"name": "readHomeDetails.ids",
+				"type": "string",
+				"required": true,
+				"description": "One to one hundred comma-separated item ids selected on the Mac."
 			},
 			{
 				"name": "readUrgentTrackerWorkstreams.database",
@@ -816,6 +843,64 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "readHomeItems",
+				"inputs": [
+					{
+						"name": "readHomeItems.database",
+						"type": "SqliteDatabase",
+						"required": true,
+						"description": "The initialized local Tracker database."
+					},
+					{
+						"name": "readHomeItems.remindersOnly",
+						"type": "boolean",
+						"required": true,
+						"description": "Select reminder and timing fields instead of the project and board selection fields."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeItems",
+						"type": "unknown",
+						"description": "Item identities and timestamps with list-specific fields, without notes or planning documents."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "readHomeDetails",
+				"inputs": [
+					{
+						"name": "readHomeDetails.items",
+						"type": "TrackerItemReadRepository",
+						"required": true,
+						"description": "The local repository that reads each exact item and its public notes."
+					},
+					{
+						"name": "readHomeDetails.ids",
+						"type": "string",
+						"required": true,
+						"description": "One to one hundred comma-separated item ids selected on the Mac."
+					}
+				],
+				"outputs": [
+					{
+						"name": "readHomeDetails",
+						"type": "unknown",
+						"description": "Fields used by board and agent cards, including notes and the inferred task type, in request order."
+					}
+				],
+				"errors": [
+					{
+						"name": "TrackerItemReadError",
+						"type": "thrown",
+						"description": "Rejects invalid selections, missing exact ids and deleted items."
+					}
+				],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "readUrgentTrackerWorkstreams",

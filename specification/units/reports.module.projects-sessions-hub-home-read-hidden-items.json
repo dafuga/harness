@@ -4,12 +4,12 @@
 	"uid": "u_5jm23ukazj",
 	"kind": "module",
 	"title": "readHiddenItems",
-	"responsibility": "Asks the local Tracker which items may not be shown or named, so that answers can be checked before they leave.",
+	"responsibility": "Validate the hidden item list on its own or alongside selected details before the Mac answers a linked request.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
 		"source": ["packages/reports/src/lib/projects-sessions/hub-home/readHiddenItems.ts"],
-		"symbols": ["readHiddenItems"]
+		"symbols": ["hiddenItems", "readHiddenItems"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -22,6 +22,11 @@
 			}
 		],
 		"outputs": [
+			{
+				"name": "hiddenItems",
+				"type": "unknown",
+				"description": "Validates the complete hidden list from either local response before a linked read can use it."
+			},
 			{
 				"name": "readHiddenItems",
 				"type": "Promise<TrackerHiddenItem[]>",

@@ -4,7 +4,7 @@
 	"uid": "u_g7kdpz7bel",
 	"kind": "service",
 	"title": "TrackerLocalApiService",
-	"responsibility": "Serve the local Tracker item API, including stage promotion artifact writes and result rejection through the item journal.",
+	"responsibility": "Serve local Tracker reads and journal writes, including the Home indexes and selected details with a fresh privacy list.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -112,7 +112,8 @@
 			{
 				"name": "TrackerLocalApiService.handle.request",
 				"type": "Request",
-				"required": true
+				"required": true,
+				"description": "The loopback request for a Tracker operation."
 			},
 			{
 				"name": "mentionsItemId.reason",
@@ -571,7 +572,8 @@
 		"outputs": [
 			{
 				"name": "TrackerLocalApiService.handle",
-				"type": "Promise<Response>"
+				"type": "Promise<Response>",
+				"description": "A local response with the requested data or an HTTP error without internal diagnostics."
 			},
 			{
 				"name": "planChiefReviewStep",
@@ -691,13 +693,15 @@
 					{
 						"name": "TrackerLocalApiService.handle.request",
 						"type": "Request",
-						"required": true
+						"required": true,
+						"description": "The loopback request for a Tracker operation."
 					}
 				],
 				"outputs": [
 					{
 						"name": "TrackerLocalApiService.handle",
-						"type": "Promise<Response>"
+						"type": "Promise<Response>",
+						"description": "A local response with the requested data or an HTTP error without internal diagnostics."
 					}
 				],
 				"errors": [],

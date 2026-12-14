@@ -153,3 +153,23 @@ test('one task finished long ago still shows its notes, without those that quote
 	const { task: shown } = await ask('homeTaskDetail', { itemId: 'seen' });
 	expect(shown.notes.map(({ text }: Row) => text)).toEqual(['Invented step']);
 });
+
+test.each(['homeTasksBoard', 'homeAgents'] as const)(
+	'%s checks privacy again when reading selected details',
+	async (method) => {
+		const { createHomeReads } =
+			await import('../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads');
+		const { fetcher } = mac([
+			task('changing', { status: 'in_progress', title: 'Zebra appointment' })
+		]);
+		const read = (hidden: unknown) =>
+			createHomeReads((async (target, init) => {
+				const response = await fetcher(target, init);
+				if (new URL(String(target)).pathname !== '/home-details') return response;
+				return Response.json({ ...((await response.json()) as Row), hidden });
+			}) as typeof fetch)[method]({ version: 1 });
+		expect(await read(null)).toEqual({ version: 1, status: 'unavailable' });
+		const changed = await read([{ id: 'changing', title: 'Zebra appointment', secret: true }]);
+		expect(changed).toEqual(await mac().ask(method));
+	}
+);

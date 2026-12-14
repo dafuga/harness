@@ -7,7 +7,10 @@ import {
 } from '$reports/lib/projects-sessions/hub-home/homeReadInputs';
 import { readAgents } from '$reports/lib/projects-sessions/hub-home/readAgents';
 import { readChiefMessages } from '$reports/lib/projects-sessions/hub-home/readChiefMessages';
-import { readHiddenItems } from '$reports/lib/projects-sessions/hub-home/readHiddenItems';
+import {
+	hiddenItems,
+	readHiddenItems
+} from '$reports/lib/projects-sessions/hub-home/readHiddenItems';
 import { readOpenAsks } from '$reports/lib/projects-sessions/hub-home/readOpenAsks';
 import { readPlans } from '$reports/lib/projects-sessions/hub-home/readPlans';
 import { readReminders } from '$reports/lib/projects-sessions/hub-home/readReminders';
@@ -20,7 +23,21 @@ import { readTasksBoard } from '$reports/lib/projects-sessions/hub-home/readTask
 import { shareSources } from '$reports/lib/projects-sessions/hub-home/shareSources';
 import type { SharedSources } from '$reports/lib/projects-sessions/hub-home/shareSources.types';
 import { guardHidden } from '$reports/lib/projects-sessions/hub-home/hiddenGuard';
-import { readTrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
+import { cosChatItem } from '$reports/lib/projects-sessions/hub-home/homeTrackerThread';
+import type {
+	HomeAgentsRead,
+	HomeReadResult,
+	HomeTasksBoardRead
+} from '$reports/lib/projects-sessions/hub-home/homeReads.types';
+import { getTrackerJson } from '$reports/lib/projects-sessions/project-overview/trackerJsonRead';
+import { TRACKER_GET_URLS } from '$reports/lib/projects-sessions/project-overview/trackerReadTargets';
+import {
+	asList,
+	asRecord
+} from '$reports/lib/projects-sessions/project-overview/trackerFieldValues';
+import { parseTrackerItem } from '$reports/lib/projects-sessions/project-overview/parseTrackerItem';
+import { TrackerReadError } from '$reports/lib/projects-sessions/project-overview/TrackerReadError';
+import { readTrackerActivity } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker';
 import type {
 	TrackerItemRecord,
 	TrackerSources
@@ -44,25 +61,97 @@ function handler<S extends z.ZodType<{ version: number }>, T extends object>(
 /** What is hidden now; null when the Tracker cannot say, and then nothing is answered. */
 const readGuard = (fetcher: typeof fetch) => readHiddenItems(fetcher).then(guardHidden, () => null);
 
-/** The one full read the lists share. What is hidden is taken out before any of them sees it. */
-export function shareHomeSources(fetcher: typeof fetch = fetch): SharedSources<TrackerSources> {
-	return shareSources(async () => {
-		const [all, guard] = await Promise.all([readTrackerSources(fetcher, true), readGuard(fetcher)]);
-		return guard && guard.cleanSources(all, Date.now());
-	});
+/** Share only the runs and machines. Every list checks current items and privacy anew. */
+export function shareHomeSources(fetcher: typeof fetch = fetch) {
+	return shareSources(() => readTrackerActivity(fetcher));
+}
+
+function matchesSelection(items: TrackerItemRecord[], ids: string[]) {
+	return items.length === ids.length && items.every((item, i) => item.id === ids[i]);
+}
+
+async function narrowItems(fetcher: typeof fetch, url: string, ids?: string[]) {
+	try {
+		const target = ids ? url + '?ids=' + encodeURIComponent(ids.join(',')) : url;
+		const value = await getTrackerJson(fetcher, target, 8000);
+		const batch = ids ? asRecord(value, 'details') : undefined;
+		const items = asList(batch ? batch.items : value, 'items').map((row) =>
+			parseTrackerItem(row, true)
+		);
+		if (ids && !matchesSelection(items, ids)) return null;
+		return { items, guard: batch && guardHidden(hiddenItems.parse(batch.hidden)) };
+	} catch (error) {
+		if (error instanceof TrackerReadError && error.status === 404)
+			throw new RemoteFailure('unknown-method');
+		return null;
+	}
+}
+
+function selectedIds(list: HomeTasksBoardRead | HomeAgentsRead, items: TrackerItemRecord[]) {
+	if ('columns' in list)
+		return list.columns.flatMap((column) => column.cards.map((card) => card.row.itemId));
+	const ids = new Set(list.agents.flatMap((agent) => (agent.itemId ? [agent.itemId] : [])));
+	const chat = cosChatItem(items);
+	if (chat && list.agents.some((agent) => agent.id === 'cos')) ids.add(chat.id);
+	return [...ids];
+}
+
+async function readSelection(
+	fetcher: typeof fetch,
+	shared: SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>
+) {
+	const [index, activity, guard] = await Promise.all([
+		narrowItems(fetcher, TRACKER_GET_URLS.homeItems),
+		shared.read(),
+		readGuard(fetcher)
+	]);
+	return index && activity && guard && { items: index.items, activity, guard };
+}
+
+/** Select with the actual page and agent rules before loading notes or inferred task types. */
+async function withDetails<T extends HomeTasksBoardRead | HomeAgentsRead>(
+	fetcher: typeof fetch,
+	shared: SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>,
+	project: (data: {
+		sources: () => Promise<TrackerSources>;
+		now: () => number;
+	}) => Promise<HomeReadResult<T>>,
+	retryBoard: boolean
+): Promise<HomeReadResult<T>> {
+	const initial = await readSelection(fetcher, shared);
+	if (!initial) return { status: 'unavailable' };
+	const { items, activity, guard } = initial;
+	const time = Date.now();
+	const now = () => time;
+	const clean = guard.cleanSources({ ...activity, items }, time);
+	const first = await project({ sources: async () => clean, now });
+	if (first.status !== 'ready') return first;
+	const ids = selectedIds(first, clean.items);
+	if (!ids.length) return first;
+	const batch = await narrowItems(fetcher, TRACKER_GET_URLS.homeDetails, ids);
+	if (!batch?.guard) return { status: 'unavailable' };
+	const byId = new Map(batch.items.map((item) => [item.id, item]));
+	const full = items.map((item) => byId.get(item.id) ?? item);
+	const checked = batch.guard.cleanSources({ ...activity, items: full }, time);
+	const result = await project({ sources: async () => checked, now });
+	// A change during the read could bring a different, incomplete card onto this page.
+	if (result.status !== 'ready') return result;
+	if (selectedIds(result, checked.items).every((id) => byId.has(id))) return result;
+	if (!retryBoard) return { status: 'unavailable' };
+	shared.expire();
+	return withDetails(fetcher, shared, project, false);
 }
 
 /**
  * The Home operations this Mac answers one at a time over the encrypted device connection. Each
  * returns that operation's data only. Short lists are read when asked; nothing is stored.
  */
-export function createHomeReads(
-	fetcher: typeof fetch = fetch,
-	shared: SharedSources<TrackerSources> = shareHomeSources(fetcher)
-) {
+export function createHomeReads(fetcher: typeof fetch = fetch, shared = shareHomeSources(fetcher)) {
 	const now = () => Date.now();
-	const sources = () => shared.read();
-	const items = async () => (await sources())?.items ?? null;
+	const items = () =>
+		cleaned(
+			narrowItems(fetcher, TRACKER_GET_URLS.reminderItems).then((list) => list?.items ?? null)
+		);
 	const cleaned = async (read: Promise<TrackerItemRecord[] | null>) => {
 		const [own, guard] = await Promise.all([read, readGuard(fetcher)]);
 		return own && guard && guard.clean(own);
@@ -78,7 +167,12 @@ export function createHomeReads(
 			readOpenAsks({ items: () => cleaned(readShownFlagged(fetcher)), now })
 		),
 		homeTasksBoard: handler(boardReadInput, (input) =>
-			readTasksBoard({ sources, now }, 'column' in input ? input : undefined)
+			withDetails(
+				fetcher,
+				shared,
+				(data) => readTasksBoard(data, 'column' in input ? input : undefined),
+				true
+			)
 		),
 		homeTaskDetail: handler(taskReadInput, ({ itemId }) =>
 			readTaskDetail({ sources: () => task(itemId), now })
@@ -87,7 +181,7 @@ export function createHomeReads(
 			readChiefMessages({ items: () => cleaned(readShownChat(fetcher)), now })
 		),
 		homeReminders: handler(plainReadInput, () => readReminders({ items, now })),
-		homeAgents: handler(plainReadInput, () => readAgents({ sources, now })),
+		homeAgents: handler(plainReadInput, () => withDetails(fetcher, shared, readAgents, false)),
 		homePlans: handler(plainReadInput, () =>
 			readPlans({ items: () => cleaned(readShownPlans(fetcher)), now })
 		)

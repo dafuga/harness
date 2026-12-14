@@ -113,7 +113,7 @@ test('more of one column follows on from the first cards, without gaps or repeat
 	const done = Array.from({ length: 65 }, (_, index) =>
 		task(`done${index}`, { status: 'done', updated_at: new Date(now - index * 1000).toISOString() })
 	);
-	const { ask } = mac([...done, task('waiting')]);
+	const { ask, asked } = mac([...done, task('waiting')]);
 	const first = payload.parseTasksBoard(await ask('homeTasksBoard'));
 	const start = first?.columns.find(({ column }) => column === 'done');
 	const page = { column: 'done', offset: 20, limit: 50 };
@@ -123,6 +123,10 @@ test('more of one column follows on from the first cards, without gaps or repeat
 		part?.cards.map((card) => card.row.itemId)
 	);
 	expect(ids).toEqual(done.map(({ id }) => id));
+	const selections = asked
+		.filter((path) => path.startsWith('/home-details?'))
+		.map((path) => new URLSearchParams(path.split('?')[1]).get('ids')?.split(','));
+	expect(selections).toEqual([cardsOf(first).map((card) => card.row.itemId), ids.slice(20)]);
 	const todo = await ask('homeTasksBoard', { column: 'todo', offset: 0, limit: 20 });
 	expect(todo).toMatchObject({ columns: [{ column: 'todo', total: 1, cards: [{}] }] });
 	for (const wrong of [
@@ -132,4 +136,30 @@ test('more of one column follows on from the first cards, without gaps or repeat
 		{ ...page, column: 'x' }
 	])
 		await expect(ask('homeTasksBoard', wrong)).rejects.toMatchObject({ code: 'invalid-message' });
+});
+
+test.each([1, 2])('a page retries once when its selected card moves %i time(s)', async (moves) => {
+	const { createHomeReads } =
+		await import('../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads');
+	const rows = ['first', 'second', 'third'].map((id) => task(id));
+	const { fetcher, asked } = mac(rows);
+	let selections = 0;
+	const reads = createHomeReads((async (target, init) => {
+		if (new URL(String(target)).pathname === '/home-details') {
+			if (selections < moves) rows[selections].status = 'done';
+			selections++;
+		}
+		return fetcher(target, init);
+	}) as typeof fetch);
+	const page = await reads.homeTasksBoard({ version: 1, column: 'todo', offset: 0, limit: 1 });
+	expect(asked.filter((path) => path === '/home-items')).toHaveLength(2);
+	expect(asked.filter((path) => path === '/hidden-items')).toHaveLength(2);
+	expect(asked.filter((path) => path.startsWith('/runs?'))).toHaveLength(2);
+	expect(selections).toBe(2);
+	if (moves === 1)
+		expect(page).toMatchObject({
+			status: 'ready',
+			columns: [{ total: 2, cards: [{ row: { itemId: 'second' } }] }]
+		});
+	else expect(page).toEqual({ version: 1, status: 'unavailable' });
 });

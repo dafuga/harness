@@ -30,5 +30,14 @@ test('the local Tracker lists hidden items with their steps by id and title only
 		{ id: 'step', title: 'Invented step', secret: true }
 	]);
 	expect((await read('/hidden-items/private')).status).toBe(404);
+	for (const path of ['/home-items', '/reminder-items']) {
+		const response = await read(path);
+		expect(response.status).toBe(200);
+		const list = await response.json();
+		expect(list).toContainEqual(expect.objectContaining({ id: 'shown' }));
+		expect(JSON.stringify(list)).not.toMatch(/notes|Invented note/);
+	}
+	expect((await read('/home-details?ids=shown')).status).toBe(200);
+	expect((await read('/home-details?ids=sho')).ok).toBe(false);
 	database.close();
 });

@@ -5251,6 +5251,48 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/readHiddenItems",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/readHiddenItems.ts",
 			"reason": "The single Home reads share the Reports Home types and operations through the app build alias."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeReads.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeReads.types.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeTrackerThread",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeTrackerThread.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/TrackerReadError",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/TrackerReadError.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/parseTrackerItem",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/parseTrackerItem.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerFieldValues",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerFieldValues.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerJsonRead",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerJsonRead.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
+			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
+			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
+			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
 		}
 	]
 }

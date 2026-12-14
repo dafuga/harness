@@ -1,5 +1,9 @@
 // @harness-uid u_g7kdpz7bel
 import type { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
+import {
+	readHomeDetails,
+	readHomeItems
+} from '../../repositories/projects-sessions/tracker-item-read-repository/readHomeItems';
 import { readHiddenTrackerItems } from '../../repositories/projects-sessions/tracker-item-read-repository/readHiddenTrackerItems';
 import { checkTrackerItem } from '../../utils/projects-sessions/checkTrackerItem';
 import { trackerHostWorkEndpoint } from './tracker-local-api-service/trackerHostWorkEndpoint';
@@ -92,12 +96,24 @@ export class TrackerLocalApiService {
 			case 'digest':
 				return trackerResponse(200, readDigestResponse(this.items, this.options, query));
 		}
-		if (parts.join('/') === 'hidden-items')
-			return trackerResponse(200, readHiddenTrackerItems(this.store.database));
+		const home = this.readHome(parts.join('/'), query.ids);
+		if (home) return home;
 		const machine = readTrackerMachineEndpoint(parts, query, this.options.machines);
 		if (machine) return trackerResponse(machine.status, machine.body);
 		const run = readTrackerRunEndpoint(parts, query, { ...this.options, items: this.items });
 		return run === undefined ? undefined : trackerResponse(200, run);
+	}
+	private readHome(path: string, ids = '') {
+		if (path === 'home-items' || path === 'reminder-items')
+			return trackerResponse(200, readHomeItems(this.store.database, path === 'reminder-items'));
+		if (path === 'home-details')
+			return trackerResponse(200, {
+				items: readHomeDetails(this.items, ids),
+				hidden: readHiddenTrackerItems(this.store.database)
+			});
+		if (path === 'hidden-items')
+			return trackerResponse(200, readHiddenTrackerItems(this.store.database));
+		return undefined;
 	}
 	private readItems(parts: string[], query: Record<string, string>): Response | undefined {
 		if (parts.length === 1)

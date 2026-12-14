@@ -1,0 +1,49 @@
+{
+	"name": "wxe4fm",
+	"goal": "Prove identical private Hub replies without full Tracker reads on invented SQLite data",
+	"createdAt": "2026-12-14T15:53:36.460Z",
+	"updatedAt": "2026-12-14T16:27:59.308Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-14T15:54:51.869Z",
+			"evidence": "Linked list parity, privacy, limits and full-read exclusion on invented SQLite. Measure loopback JSON bytes and elapsed time."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-14T16:11:57.551Z",
+			"evidence": "4ef51ff168 adds compact local indexes and exact card details. Desktop uses existing reply projections and checks privacy a second time with selected details."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-14T16:11:58.185Z",
+			"evidence": "Paired red dcfbe4a49f and green 4ef51ff168. 82 Hub, 38 desktop and 13 Tracker tests passed. SQLite 1505 items, identical replies. Cold bytes 65072497 to 3833681 board, 654230 agents and 471435 reminders."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-14T16:27:59.308Z",
+			"evidence": "Paired retry proof d6fa486890 to 2fd251b449. All 84 linked tests, typechecks, lint, registry, contract readability and 13 shared impact tests passed. Nine unrelated Tracker failures matched main. Host verification tracked separately."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

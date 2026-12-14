@@ -4,7 +4,7 @@
 	"uid": "u_zzarmdgcjo",
 	"kind": "module",
 	"title": "createHomeReads",
-	"responsibility": "Answers single Home operations on this Mac for linked devices: checks the request version, runs one operation and returns only its data.",
+	"responsibility": "Answer linked Home requests on the Mac. Check privacy before choosing cards and again with their details, keeping only runs and machines between reads.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
@@ -30,9 +30,9 @@
 			},
 			{
 				"name": "createHomeReads.shared",
-				"type": "SharedSources<TrackerSources>",
+				"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
 				"required": false,
-				"description": "The full read that the reads share, with hidden items taken out. Made from the fetcher when absent."
+				"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
 			}
 		],
 		"outputs": [
@@ -46,7 +46,7 @@
 			{
 				"name": "RemoteFailure",
 				"type": "thrown",
-				"description": "A handler rejects with invalid-message for anything but a version, and with unknown-method for a version it does not support."
+				"description": "Rejects invalid input with invalid-message and unsupported versions or missing list routes with unknown-method."
 			}
 		],
 		"errorStatus": "declared",
@@ -64,8 +64,8 @@
 				"outputs": [
 					{
 						"name": "shareHomeSources",
-						"type": "SharedSources<TrackerSources>",
-						"description": "The shared full read, and a way to make the next one fresh."
+						"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
+						"description": "Shares runs and machines for up to thirty seconds and expires them after writes."
 					}
 				],
 				"errors": [],
@@ -82,9 +82,9 @@
 					},
 					{
 						"name": "createHomeReads.shared",
-						"type": "SharedSources<TrackerSources>",
+						"type": "SharedSources<Pick<TrackerSources, 'runs' | 'machines'>>",
 						"required": false,
-						"description": "The full read that the reads share, with hidden items taken out. Made from the fetcher when absent."
+						"description": "Shares activity between board and agent requests. Defaults to an activity reader built from the fetcher."
 					}
 				],
 				"outputs": [
@@ -98,7 +98,7 @@
 					{
 						"name": "RemoteFailure",
 						"type": "thrown",
-						"description": "A handler rejects with invalid-message for anything but a version, and with unknown-method for a version it does not support."
+						"description": "Rejects invalid input with invalid-message and unsupported versions or missing list routes with unknown-method."
 					}
 				],
 				"errorStatus": "declared"
@@ -124,6 +124,16 @@
 		},
 		{
 			"unit": "reports.module.projects-sessions-hub-home-home-read-inputs",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-reads-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-tracker-agents",
 			"via": "import",
 			"origin": "derived"
 		},
@@ -193,7 +203,32 @@
 			"origin": "derived"
 		},
 		{
+			"unit": "reports.module.projects-sessions-project-overview-parse-tracker-item",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
 			"unit": "reports.module.projects-sessions-project-overview-project-overview-tracker",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-field-values",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-json-read",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-error",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-project-overview-tracker-read-targets",
 			"via": "import",
 			"origin": "derived"
 		}
