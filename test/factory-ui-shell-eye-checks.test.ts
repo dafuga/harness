@@ -437,3 +437,36 @@ test('buildInstructions emits targeted anti-regression rules for Agents, NeedsYo
 	expect(buildInstructions(mkPlan('NeedsYouAnswer') as never, false)).toContain('options: []');
 	expect(buildInstructions(mkPlan('Reminders') as never, false)).toContain('max-width: 100%');
 });
+
+test('eye checks fail when h1 left edge misaligns with first card (>2px) or phone top gap is excessive', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.setContent(
+			`<style>.wrap{padding:24px}.head{margin-left:120px}.ny-tile{width:240px;padding:16px;border:1px solid #ccc}</style>
+			<main data-part="HubScheduledPage" class="wrap">
+				<header class="head"><h1>Scheduled</h1></header>
+				<article class="ny-tile"><h2>Daily check</h2></article>
+			</main>`,
+			{ waitUntil: 'load' }
+		);
+		const misSnap = await collectRenderedDomSnapshot(page, 'HubScheduledPage', false);
+		const misIssues = auditRenderedDomIssues(misSnap);
+		expect(misIssues.some((i) => /alignment|left/i.test(i))).toBe(true);
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.setContent(
+			`<style>.wrap{padding:88px 16px 24px}.ny-tile{width:240px;padding:16px;border:1px solid #ccc}</style>
+			<main data-part="HubAgentsPage" class="wrap">
+				<h1>Agents</h1>
+				<article class="ny-tile"><h2>Sam Example</h2></article>
+			</main>`,
+			{ waitUntil: 'load' }
+		);
+		const gapSnap = await collectRenderedDomSnapshot(page, 'HubAgentsPage', false);
+		const gapIssues = auditRenderedDomIssues(gapSnap);
+		expect(gapIssues.some((i) => /top spacing|phone/i.test(i))).toBe(true);
+	} finally {
+		await page.close();
+	}
+});

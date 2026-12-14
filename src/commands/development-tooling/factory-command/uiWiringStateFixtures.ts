@@ -17,8 +17,16 @@ const SCREENSHOT_STATE_KEYS = [
 interface ComponentRegistry {
 	registeredPaths: Set<string>;
 	fieldsByComponent: Map<string, Set<string>>;
+	uiLocalFieldsByComponent: Map<string, Set<string>>;
 	actionsByComponent: Map<string, Set<string>>;
 }
+
+const UI_LOCAL_FIXED_COUNT_RE =
+	/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:tasks?|agents?|projects?|plans?|runs?|reminders?|requests?|items?|apps?)\b/i;
+const UI_LOCAL_WEEKDAY_RE =
+	/\b(?:Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/;
+const UI_LOCAL_DATE_RE =
+	/\b(?:\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+\d{1,2})\b/i;
 
 function addSetEntry(map: Map<string, Set<string>>, key: string, value: string): void {
 	const set = map.get(key) ?? new Set<string>();
@@ -39,8 +47,10 @@ function collectBindings(bindings: unknown, registry: ComponentRegistry): void {
 		if (!isPlainObject(b) || typeof b.component !== 'string') continue;
 		registry.registeredPaths.add(b.component);
 		if (typeof b.prop !== 'string') continue;
-		if (b.kind === 'field') addSetEntry(registry.fieldsByComponent, b.component, b.prop);
-		else if (b.kind === 'action' || b.kind === 'route')
+		if (b.kind === 'field') {
+			addSetEntry(registry.fieldsByComponent, b.component, b.prop);
+			if (b.factory === 'ui-local') addSetEntry(registry.uiLocalFieldsByComponent, b.component, b.prop);
+		} else if (b.kind === 'action' || b.kind === 'route')
 			addSetEntry(registry.actionsByComponent, b.component, b.prop);
 	}
 }
@@ -52,6 +62,7 @@ function collectComponentRegistry(
 	const registry: ComponentRegistry = {
 		registeredPaths: new Set<string>(),
 		fieldsByComponent: new Map<string, Set<string>>(),
+		uiLocalFieldsByComponent: new Map<string, Set<string>>(),
 		actionsByComponent: new Map<string, Set<string>>()
 	};
 	for (const entry of Array.isArray(plan.components) ? plan.components : []) {
@@ -87,6 +98,17 @@ function validateComponentProps(
 			issues.push(`${context} must not include action/route handler "${propName}" in fixtureProps`);
 		}
 		validateFixtureValue(propVal, `${context} prop "${propName}"`, issues);
+		if (
+			typeof propVal === 'string' &&
+			registry.uiLocalFieldsByComponent.get(compPath)?.has(propName) &&
+			(UI_LOCAL_FIXED_COUNT_RE.test(propVal) ||
+				UI_LOCAL_WEEKDAY_RE.test(propVal) ||
+				UI_LOCAL_DATE_RE.test(propVal))
+		) {
+			issues.push(
+				`${context} ui-local prop "${propName}" contains fixed count/date/weekday text ("${propVal.slice(0, 40)}"); use a timeless description without hardcoded counts or dates`
+			);
+		}
 		if (
 			stateName.toLowerCase() === 'empty' &&
 			propName === 'title' &&

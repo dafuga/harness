@@ -632,4 +632,26 @@ describe('planned component enforcement and exact provider errors', () => {
 		});
 		expect(good).toEqual([]);
 	});
+
+	test('rejects number words, dates, and weekdays in ui-local fixture texts', () => {
+		const headingPath = 'packages/reports/src/built/components/PageHeading.svelte';
+		const plan = (subtitle: string) => ({
+			bindings: [
+				{ kind: 'field', component: headingPath, prop: 'title', factory: 'ui-local' },
+				{ kind: 'field', component: headingPath, prop: 'subtitle', factory: 'ui-local' }
+			],
+			states: [
+				{
+					name: 'populated',
+					when: 'Loaded',
+					shows: 'Heading',
+					fixtureProps: { [headingPath]: { title: 'Tasks', subtitle } }
+				}
+			]
+		});
+		expect(stateFixtureIssues(plan('Four tasks across your workspaces.')).some((i) => /ui-local/i.test(i))).toBe(true);
+		expect(stateFixtureIssues(plan('Lisbon · Fri 11 Dec')).some((i) => /ui-local/i.test(i))).toBe(true);
+		expect(stateFixtureIssues(plan('Tasks across your workspaces.'))).toEqual([]);
+		expect(stateFixtureIssues(plan('Upcoming runs, Lisbon time.'))).toEqual([]);
+	});
 });

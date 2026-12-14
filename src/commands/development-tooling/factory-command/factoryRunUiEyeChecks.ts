@@ -21,6 +21,8 @@ export type RenderedDomSnapshot = {
 	visibleNavItems?: string[];
 	visibleButtons?: string[];
 	activeNavItems?: string[];
+	h1Rect?: EyeBox | null;
+	firstContentRect?: EyeBox | null;
 };
 
 export type EyeReviewExpectation = {
@@ -164,6 +166,29 @@ function sectionIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): 
 	return missing.length ? [`Missing design sections: ${missing.slice(0, 6).join(', ')}`] : [];
 }
 
+function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
+	if (snap.isShell || spec?.componentKind === 'shell' || spec?.componentKind === 'heading') return [];
+	const issues: string[] = [];
+	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
+	if (snap.h1Rect && snap.firstContentRect) {
+		const diffLeft = Math.abs(snap.h1Rect.left - snap.firstContentRect.left);
+		if (diffLeft > 2) {
+			issues.push(
+				`Heading alignment mismatch at ${vp}: <h1> left (${Math.round(snap.h1Rect.left)}px) differs from first card/list left (${Math.round(snap.firstContentRect.left)}px) by ${Math.round(diffLeft)}px (must match within 2px)`
+			);
+		}
+	}
+	if (snap.h1Rect && snap.viewport.width <= 640) {
+		const topGap = Math.round(snap.h1Rect.top - snap.rootRect.top);
+		if (topGap > 48) {
+			issues.push(
+				`Excessive top spacing above <h1> on phone (${topGap}px > 48px); use consistent 24px top padding on mobile`
+			);
+		}
+	}
+	return issues;
+}
+
 function navigationAndButtonIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpectation): string[] {
 	if (!spec) return [];
 	const issues: string[] = [];
@@ -217,6 +242,7 @@ export function auditRenderedDomIssues(
 	}
 	issues.push(...countAndGapIssues(snap, spec));
 	issues.push(...sectionIssues(snap, spec));
+	issues.push(...headingAlignmentIssues(snap, spec));
 	issues.push(...navigationAndButtonIssues(snap, spec));
 	return issues;
 }
@@ -336,6 +362,10 @@ export async function collectRenderedDomSnapshot(
 				.filter(vis)
 				.map(txt)
 				.filter(Boolean);
+			const firstH1El = Array.from(root.querySelectorAll('h1')).find((el) => vis(el) && txt(el).length > 0);
+			const firstContentCardEl = Array.from(root.querySelectorAll('article,.hx-card,.ny-tile,[data-card],ul,ol')).find(
+				(el) => vis(el) && !el.closest('header')
+			);
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -353,7 +383,9 @@ export async function collectRenderedDomSnapshot(
 				sectionTexts,
 				visibleNavItems,
 				visibleButtons,
-				activeNavItems
+				activeNavItems,
+				h1Rect: firstH1El ? rectOf(firstH1El) : null,
+				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null
 			};
 		},
 		{ partName: part, shell: isShell }
