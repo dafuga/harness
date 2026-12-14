@@ -24,10 +24,14 @@ private struct Command: Decodable {
     func proof(sign: VaultApprovalCrypto.Sign, decisionSign: VaultApprovalCrypto.Sign) throws -> VaultDeviceProof {
         if let privateRequest {
             guard let path = BrokerPath(rawValue: privateRequest.path),
-                  path == .privateBrowserChallenge || path == .privateBrowserOffer else {
+                  path == .privateBrowserChallenge || path == .privateBrowserOffer || path == .privateBrowserSubmit else {
                 throw BrokerError.invalidRequest
             }
-            return try privateProof(path, payload: BrokerProtocol.decode(privateRequest.payload), sign: sign)
+            let payload = try BrokerProtocol.decode(privateRequest.payload)
+            if path == .privateBrowserSubmit && decision == "deny" {
+                return try privateProof(path, payload: payload, sign: decisionSign)
+            }
+            return try privateProof(path, payload: payload, sign: sign)
         }
         if let offerReply {
             let pinned = try offerReply.verified(origin: origin, deviceID: deviceId, executorKey: executorKey)

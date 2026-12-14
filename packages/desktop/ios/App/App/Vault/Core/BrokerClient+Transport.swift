@@ -100,7 +100,7 @@ extension BrokerClient {
             for: .init(origin: origin, deviceID: deviceID), path: path, nonce: nonce, payload: payload
         )
         let signature = try await sign(input)
-        try Task.checkCancellation()
+        if Task.isCancelled { throw UnsentCancellation() }
         guard signature.count == 64 else { throw BrokerError.invalidDevice }
         return try await post(path.rawValue, body: Envelope(
             deviceId: deviceID, nonce: nonce, payload: BrokerProtocol.base64url(payload),
@@ -193,6 +193,28 @@ public enum DecisionKeyRoute {
         switch error {
         case .http(400), .http(404), .routeProtected: return true
         default: return false
+        }
+    }
+}
+
+struct UnsentCancellation: Error {}
+
+extension DecisionKeyRoute {
+    @MainActor
+    static func attempt<T>(onRejected: () -> Void, send: @MainActor () async throws -> T) async throws -> T {
+        do {
+            return try await send()
+        } catch {
+            // Re-arm only when the broker could not have consumed the claim.
+            switch error {
+            case is UnsentCancellation:
+                onRejected()
+                throw CancellationError()
+            case BrokerError.http(401), BrokerError.routeProtected:
+                onRejected()
+            default: break
+            }
+            throw error
         }
     }
 }

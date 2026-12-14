@@ -59,11 +59,15 @@ extension VaultModel {
         let (api, context) = (session.api, session.context)
         do {
             guard let claimed = try await withDecisionKey(at: connection, context: context, { decisionSign in
-                try await api.decideImport(decision, challengeSign: signer(for: connection)) { input in
-                    let signature = try decisionSign(input)
-                    connection.attemptedImports[request.id] = request.expiresAt
-                    connection.remove(request)
-                    return signature
+                try await DecisionKeyRoute.attempt(onRejected: {
+                    connection.attemptedImports.removeValue(forKey: request.id)
+                }) {
+                    try await api.decideImport(decision, challengeSign: signer(for: connection)) { input in
+                        let signature = try decisionSign(input)
+                        connection.attemptedImports[request.id] = request.expiresAt
+                        connection.remove(request)
+                        return signature
+                    }
                 }
             }) else {
                 throw PasswordImportError.invalidBundle
@@ -73,8 +77,6 @@ extension VaultModel {
         } catch BrokerError.http(409) {
             throw BrokerError.expired
         } catch BrokerError.routeProtected {
-            // The transport gate answered before the broker could consume the request.
-            connection.attemptedImports.removeValue(forKey: request.id)
             throw BrokerError.routeProtected
         } catch {
             if PollFailure(error).isOffline { throw error }

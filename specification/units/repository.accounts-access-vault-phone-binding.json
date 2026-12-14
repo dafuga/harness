@@ -48,7 +48,7 @@
 			{
 				"name": "ExpectedCliError",
 				"type": "thrown",
-				"description": "The record is unreadable or a concurrent upgrade holds the binding lock."
+				"description": "The record is unreadable or the upgrade does not match the original phone."
 			}
 		],
 		"errorStatus": "declared",
@@ -93,7 +93,7 @@
 					{
 						"name": "ExpectedCliError",
 						"type": "thrown",
-						"description": "The record is unreadable or a concurrent upgrade holds the binding lock."
+						"description": "The record is unreadable or the upgrade does not match the original phone."
 					}
 				],
 				"errorStatus": "declared"

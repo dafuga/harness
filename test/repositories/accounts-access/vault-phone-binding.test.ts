@@ -33,3 +33,21 @@ test('VaultPhoneBindingRepository refuses a damaged binding instead of rebinding
 	expect(() => repository.find()).toThrow('The bound phone record is unreadable.');
 	expect(() => repository.save(second)).toThrow('The bound phone record is unreadable.');
 });
+
+test('a restart after linking the upgrade keeps the first decision pin even against competing keys', () => {
+	const bound = { ...first, decisionKey: 'first-pin' };
+	new VaultPhoneBindingRepository(file).save(first);
+	writeFileSync(file + '.upgrade', JSON.stringify(bound), { mode: 0o600 });
+	const restarted = new VaultPhoneBindingRepository(file);
+	expect(restarted.find()).toEqual(bound);
+	expect(restarted.save({ ...first, decisionKey: 'other-pin' })).toEqual(bound);
+	expect(restarted.save({ ...second, decisionKey: 'other-pin' })).toEqual(bound);
+	rmSync(file);
+	expect(restarted.find()).toBeUndefined();
+});
+
+test('an upgrade for another polling key cannot change a legacy binding', () => {
+	new VaultPhoneBindingRepository(file).save(first);
+	writeFileSync(file + '.upgrade', JSON.stringify({ ...second, decisionKey: 'wrong' }));
+	expect(() => new VaultPhoneBindingRepository(file).find()).toThrow('unreadable');
+});

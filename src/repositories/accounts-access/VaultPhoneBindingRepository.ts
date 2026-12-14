@@ -1,6 +1,6 @@
 // @harness-uid u_zr3oefn6in
 import { randomBytes } from 'node:crypto';
-import { linkSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { VaultDevice } from './VaultDeviceRepository.types';
@@ -14,13 +14,27 @@ const record = z.strictObject({
 
 /**
  * The one phone bound to a protected browser, in an executor-owned file. The first save wins:
- * replacing the phone means removing the file in the administrator step.
+ * replacing the phone means removing the primary record and its optional .upgrade file in the administrator step.
  */
 export class VaultPhoneBindingRepository {
 	constructor(private readonly file: string) {}
 
 	find(): VaultDevice | undefined {
-		const text = this.read();
+		const primary = this.load(this.file);
+		if (!primary || primary.decisionKey) return primary;
+		const upgrade = this.load(this.file + '.upgrade');
+		if (!upgrade) return primary;
+		if (
+			!upgrade.decisionKey ||
+			upgrade.id !== primary.id ||
+			upgrade.signingKey !== primary.signingKey
+		)
+			throw new ExpectedCliError('The bound phone record is unreadable.');
+		return upgrade;
+	}
+
+	private load(file: string): VaultDevice | undefined {
+		const text = this.read(file);
 		if (text === undefined) return undefined;
 		try {
 			return record.parse(JSON.parse(text));
@@ -47,31 +61,20 @@ export class VaultPhoneBindingRepository {
 
 	// Publish a verified second key once, and only for the original polling key.
 	private upgrade(draft: string, device: VaultDevice): void {
-		const lock = this.file + '.upgrade';
+		const held = this.find();
+		if (!held || held.decisionKey || held.id !== device.id || held.signingKey !== device.signingKey)
+			return;
+		// The link itself commits the first pin. No lock or rename remains to finish on restart.
 		try {
-			linkSync(draft, lock);
+			linkSync(draft, this.file + '.upgrade');
 		} catch (error) {
-			if ((error as { code?: string }).code === 'EEXIST')
-				throw new ExpectedCliError('Phone binding upgrade is busy.');
-			throw error;
-		}
-		try {
-			const held = this.find();
-			if (
-				held &&
-				!held.decisionKey &&
-				held.id === device.id &&
-				held.signingKey === device.signingKey
-			)
-				renameSync(draft, this.file);
-		} finally {
-			rmSync(lock, { force: true });
+			if ((error as { code?: string }).code !== 'EEXIST') throw error;
 		}
 	}
 
-	private read(): string | undefined {
+	private read(file: string): string | undefined {
 		try {
-			return readFileSync(this.file, 'utf8');
+			return readFileSync(file, 'utf8');
 		} catch (error) {
 			if ((error as { code?: string }).code === 'ENOENT') return undefined;
 			throw error;

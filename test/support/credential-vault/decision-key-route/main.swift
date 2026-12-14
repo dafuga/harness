@@ -134,6 +134,42 @@ await check("cancelling Face ID during enrolment never falls back to the old key
     return await fails(broker) && broker.used.isEmpty && !broker.confirmed
 }
 
+for queue in ["import", "add"] {
+    for failEnrolment in [true, false] {
+        await check("\(queue) can poll again after rejection then failed enrolment or challenge") {
+            var attempted = false
+            var calls = 0
+            do {
+                try await DecisionKeyRoute.perform(
+                    isConfirmed: { true }, confirm: {},
+                    enrol: { if failEnrolment { throw FaceIDCancelled() } },
+                    withDecisionKey: {
+                        try await DecisionKeyRoute.attempt(onRejected: { attempted = false }) {
+                            calls += 1
+                            if calls > 1 { throw FaceIDCancelled() }
+                            attempted = true
+                            throw BrokerError.http(401)
+                        }
+                    },
+                    withSigningKey: { throw BrokerError.invalidDevice }
+                ) as Void
+                return false
+            } catch { return !attempted && calls == (failEnrolment ? 1 : 2) }
+        }
+    }
+}
+await check("only certain non-delivery re-arms a signed claim") {
+    let cases: [(Error, Bool)] = [(UnsentCancellation(), true), (BrokerError.routeProtected, true),
+                                  (CancellationError(), false), (BrokerError.http(500), false)]
+    for (failure, retry) in cases {
+        var cleared = false
+        do {
+            try await DecisionKeyRoute.attempt(onRejected: { cleared = true }) { throw failure } as Void
+        } catch { if cleared != retry { return false } }
+    }
+    return true
+}
+
 if !failures.isEmpty {
     FileHandle.standardError.write(Data((failures.joined(separator: "\n") + "\n").utf8))
     exit(1)
