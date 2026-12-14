@@ -65,7 +65,25 @@ function checkOutcome(
 	}
 }
 
-function completedBuild(initial: Record<string, unknown>, landed: Record<string, unknown>) {
+function reusedPartNames(raw: unknown): Set<string> {
+	const out = new Set<string>();
+	if (!Array.isArray(raw)) return out;
+	for (const entry of raw) {
+		if (typeof entry === 'string' && entry.trim()) out.add(entry.trim());
+		else if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+			const rec = entry as Record<string, unknown>;
+			const name = text(rec.part ?? rec.componentName);
+			if (name) out.add(name);
+		}
+	}
+	return out;
+}
+
+function completedBuild(
+	initial: Record<string, unknown>,
+	landed: Record<string, unknown>,
+	reusedRaw?: unknown
+) {
 	const trackerItem = text(initial.trackerItem);
 	const item =
 		text(initial.item ?? initial.trackerItemId ?? initial.id) ?? trackerItem?.split(':')[0].trim();
@@ -77,11 +95,13 @@ function completedBuild(initial: Record<string, unknown>, landed: Record<string,
 	const isBuildKind = initial.target === 'component' || initial.target === 'page';
 	if (initial.target && target !== initial.target && !(isBuildKind && target.endsWith('.svelte')))
 		fail('INVALID_BUILD_REQUEST', 'Landed target differs from the requested target');
-	if (
-		Array.isArray(initial.parts) &&
-		(initial.parts.length !== parts.length || initial.parts.some((part) => !parts.includes(part)))
-	)
-		fail('INVALID_BUILD_REQUEST', 'Landed parts differ from the requested parts');
+	const reused = reusedPartNames(reusedRaw ?? landed.reusedComponents);
+	if (Array.isArray(initial.parts)) {
+		const missing = initial.parts.some((part) => !parts.includes(part) && !reused.has(String(part)));
+		const extra = parts.some((part) => !initial.parts!.includes(part));
+		if (missing || extra)
+			fail('INVALID_BUILD_REQUEST', 'Landed parts differ from the requested parts');
+	}
 	const branch = 'build/' + item;
 	if (initial.branch !== branch || (initial.requestedBranch && initial.requestedBranch !== branch))
 		fail('INVALID_BUILD_REQUEST', 'Receipt does not belong to the requested build branch');
@@ -120,7 +140,7 @@ export async function executeFinishBuild(
 	if (!landed) fail('INVALID_BUILD_REQUEST', 'Missing landed parts');
 	if (!factory) fail('TEST_FACTORY_FAILED', 'Missing TestFactory result');
 	checkOutcome(initial, landed, factory);
-	const build = completedBuild(initial, landed);
+	const build = completedBuild(initial, landed, input?.reusedComponents);
 	const remote = text(landed.remote) ?? text(initial.remote) ?? 'origin';
 	if (!deps?.git) fail('INVALID_BUILD_REQUEST', 'Missing git adapter');
 	const result = await deps.git('push-branch', { branch: build.branch, remote });

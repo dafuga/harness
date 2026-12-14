@@ -365,4 +365,44 @@ test('finish-build accepts landed Svelte path for component/page build kind and 
 			{ git }
 		)
 	).rejects.toThrow(/Landed target differs from the requested target/);
+
+	// Reused read-only catalog components (e.g. PageHeading) are in initial.parts but not re-landed in landed.parts
+	const reusedOk = await executeFinishBuild(
+		{
+			'initial-receipt': {
+				...baseInput['initial-receipt'],
+				target: 'page',
+				parts: ['PageHeading', 'HubTaskDetailPage']
+			},
+			'landed-parts': {
+				...baseInput['landed-parts'],
+				target: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte',
+				parts: ['HubTaskDetailPage']
+			},
+			reusedComponents: [{ part: 'PageHeading', componentName: 'PageHeading' }],
+			'test-factory-result': { ok: true, passed: true }
+		},
+		{ git }
+	);
+	expect((reusedOk.receipt as Record<string, unknown>).status).toBe('completed');
+
+	// Still refuses when a non-reused requested part is missing from landed.parts
+	await expect(
+		executeFinishBuild(
+			{
+				'initial-receipt': {
+					...baseInput['initial-receipt'],
+					target: 'page',
+					parts: ['PageHeading', 'HubTaskDetailPage']
+				},
+				'landed-parts': {
+					...baseInput['landed-parts'],
+					target: 'packages/reports/src/built/pages/HubTaskDetailPage.svelte',
+					parts: ['HubTaskDetailPage']
+				},
+				'test-factory-result': { ok: true, passed: true }
+			},
+			{ git }
+		)
+	).rejects.toThrow(/Landed parts differ from the requested parts/);
 });
