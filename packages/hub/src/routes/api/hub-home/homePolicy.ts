@@ -194,6 +194,7 @@ function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot)
 	if (message.kind === 'note') return agent?.itemId === message.itemId;
 	const ask = answerTarget(message, snapshot.openAsks, agent);
 	if (!ask || ask.question !== message.question) return false;
+	if (ask.confirm && message.confirmed !== true) return false;
 	return message.option === undefined || matchesChosenOption(message, ask);
 }
 

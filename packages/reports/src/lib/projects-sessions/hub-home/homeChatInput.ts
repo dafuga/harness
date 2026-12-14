@@ -40,7 +40,7 @@ export const homeChatInput = z
 	.strict()
 	.refine((value) => (value.kind === 'answer') === Boolean(value.question))
 	.refine((value) => value.option === undefined || value.kind === 'answer')
-	.refine((value) => value.confirmed === undefined || value.option !== undefined)
+	.refine((value) => value.confirmed === undefined || value.kind === 'answer')
 	.refine(
 		(value) =>
 			!value.reviewScreenshot ||

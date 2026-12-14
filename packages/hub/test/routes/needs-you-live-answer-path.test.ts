@@ -6,8 +6,10 @@ import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
 import {
 	buildOptionAnswer,
 	buildOtherAnswer,
+	clearAnswerId,
 	hubNeedsAnswerAdapter,
-	needsAnswerPath
+	needsAnswerPath,
+	stableAnswerId
 } from '../../src/routes/api/hub-home/needsAnswerClient';
 import { submitNeedsOptionAnswer, submitNeedsOtherAnswer } from '../../src/built/runtime/needsLiveSubmit';
 import type { HomeDeps } from '../../src/routes/api/hub-home/homePolicy.types';
@@ -175,58 +177,123 @@ describe('local live answer path (throwaway SQLite D1 + fake tracker, sample mod
 		expect(h.handovers[0]).toMatchObject({ itemId: 'item-synth-1', option: 1, text: 'Ship now' });
 	});
 
-	test('double click with same answer id deduplicates to 1 row & 1 handover; two tabs with distinct ids currently duplicate (gap)', async () => {
+	test('20 parallel submits with distinct ids store exactly 1 row and 1 handover; already-answered before next snapshot is refused; normal chat unchanged', async () => {
 		const h = createLocalHarness();
 		cleanup = h.close;
 		const ask = makeAsk();
 		await h.trackerPublishAndClaim([ask]);
 
-		// Same id (double click / retry) -> deduplicated by PRIMARY KEY (actor_id, id)
-		const sameId = '22222222-2222-4222-8222-222222222222';
-		const p1 = buildOptionAnswer(ask as never, { option: 1 }, { newId: () => sameId });
-		const [r1, r2] = await Promise.all([h.browserPost(p1), h.browserPost(p1)]);
-		expect(r1.status).toBe(202);
-		expect(r2.status).toBe(202);
+		// 20 parallel submits with 20 distinct UUIDs (two tabs / rapid double clicks) -> atomically 1 row & 1 handover
+		const responses = await Promise.all(
+			Array.from({ length: 20 }, (_, i) =>
+				h.browserPost(
+					buildOptionAnswer(ask as never, { option: (i % 2) + 1 }, { newId: () => crypto.randomUUID() })
+				)
+			)
+		);
+		const queuedCount = responses.filter((r) => r.status === 202).length;
+		const refusedCount = responses.filter((r) => r.status === 200).length;
+		expect(queuedCount).toBe(1);
+		expect(refusedCount).toBe(19);
 		expect(h.rowCount()).toBe(1);
 
-		// Two tabs sending distinct UUIDs for the same ask before next snapshot push -> currently NOT deduplicated by itemId
-		const tabB = buildOptionAnswer(ask as never, { option: 2 }, { newId: () => '33333333-3333-4333-8333-333333333333' });
-		const rTabB = await h.browserPost(tabB);
-		expect(rTabB.status).toBe(202);
-		expect(h.rowCount()).toBe(2);
-		await h.trackerPublishAndClaim([]);
-		expect(h.handovers).toHaveLength(2);
+		// Claim & mark 'sent', keeping the SAME snapshot (ask still in openAsks) -> a later submit with new id is STILL refused
+		const claimed = await h.trackerPublishAndClaim([ask]);
+		expect(claimed).toHaveLength(1);
+		expect(h.handovers).toHaveLength(1);
+
+		const lateDistinct = buildOptionAnswer(ask as never, { option: 2 }, { newId: () => crypto.randomUUID() });
+		const lateRes = await h.browserPost(lateDistinct);
+		expect(lateRes.status).toBe(200);
+		expect(await lateRes.json()).toMatchObject({ id: lateDistinct.id, status: 'refused' });
+		expect(h.rowCount()).toBe(1);
+
+		// Normal chat messages (kind: 'message' to cos) remain completely unaffected and allow multiple messages
+		const m1 = await h.browserPost({ id: crypto.randomUUID(), agentId: 'cos', itemId: 'cos', kind: 'message', question: null, text: 'First chat' });
+		const m2 = await h.browserPost({ id: crypto.randomUUID(), agentId: 'cos', itemId: 'cos', kind: 'message', question: null, text: 'Second chat' });
+		expect(m1.status).toBe(202);
+		expect(m2.status).toBe(202);
+		expect(h.rowCount()).toBe(3);
 	});
 
-	test('confirm=deploy|money|secret refuses unconfirmed option on client and server, accepts confirmed:true', async () => {
+	test('confirm=deploy|money|secret refuses unconfirmed option AND unconfirmed free-text Other on server; accepts confirmed:true', async () => {
 		const h = createLocalHarness();
 		cleanup = h.close;
 		for (const confirm of ['deploy', 'money', 'secret'] as const) {
-			const ask = makeAsk({ itemId: `item-${confirm}`, confirm });
-			await h.trackerPublishAndClaim([ask]);
+			const askOpt = makeAsk({ itemId: `item-opt-${confirm}`, confirm });
+			const askOther = makeAsk({ itemId: `item-other-${confirm}`, confirm });
+			await h.trackerPublishAndClaim([askOpt, askOther]);
 
-			// Client refuses without confirmed:true
-			expect(() => buildOptionAnswer(ask as never, { option: 1 })).toThrow(/needs the confirm step first/);
+			// Client refuses unconfirmed option
+			expect(() => buildOptionAnswer(askOpt as never, { option: 1 })).toThrow(/needs the confirm step first/);
 
-			// Server ALSO refuses hand-crafted unconfirmed payload
-			const unconfirmed = {
+			// Server refuses unconfirmed option
+			const badOpt = await h.browserPost({
 				id: crypto.randomUUID(),
-				agentId: ask.agentId,
-				itemId: ask.itemId,
+				agentId: askOpt.agentId,
+				itemId: askOpt.itemId,
 				kind: 'answer',
-				question: ask.question,
+				question: askOpt.question,
 				text: 'Ship now',
 				option: 1
-			};
-			const badRes = await h.browserPost(unconfirmed);
-			expect(await badRes.json()).toMatchObject({ status: 'refused' });
+			});
+			expect(await badOpt.json()).toMatchObject({ status: 'refused' });
 
-			// Confirmed succeeds
-			const okPayload = buildOptionAnswer(ask as never, { option: 1, confirmed: true });
-			const okRes = await h.browserPost(okPayload);
-			expect(okRes.status).toBe(202);
+			// Server refuses unconfirmed free-text ("Other")
+			const badOther = await h.browserPost(
+				buildOtherAnswer(askOther as never, 'Custom deploy note', { newId: () => crypto.randomUUID() })
+			);
+			expect(badOther.status).toBe(200);
+			expect(await badOther.json()).toMatchObject({ status: 'refused' });
+
+			// Confirmed option AND confirmed free-text both succeed
+			const okOpt = await h.browserPost(
+				buildOptionAnswer(askOpt as never, { option: 1, confirmed: true }, { newId: () => crypto.randomUUID() })
+			);
+			const okOther = await h.browserPost(
+				buildOtherAnswer(askOther as never, 'Custom deploy note', {
+					newId: () => crypto.randomUUID(),
+					confirmed: true
+				})
+			);
+			expect(okOpt.status).toBe(202);
+			expect(okOther.status).toBe(202);
 		}
-		expect(h.rowCount()).toBe(3);
+		expect(h.rowCount()).toBe(6);
+	});
+
+	test('stableAnswerId keeps one answerId per open question across retries and page reload after unclear timeout', async () => {
+		const h = createLocalHarness();
+		cleanup = h.close;
+		const ask = makeAsk();
+		await h.trackerPublishAndClaim([ask]);
+
+		// Simulate persistent browser sessionStorage surviving a page reload
+		const backing = new Map<string, string>();
+		const storage = {
+			getItem: (k: string) => backing.get(k) ?? null,
+			setItem: (k: string, v: string) => void backing.set(k, v),
+			removeItem: (k: string) => void backing.delete(k)
+		};
+
+		// First submit reaches server (queued), then client experiences unclear network timeout
+		const firstPayload = buildOptionAnswer(ask as never, { option: 1 }, { storage });
+		const firstRes = await h.browserPost(firstPayload);
+		expect(firstRes.status).toBe(202);
+
+		// Page reloads -> fresh call to buildOptionAnswer/stableAnswerId gets the EXACT same id
+		const afterReloadPayload = buildOptionAnswer(ask as never, { option: 1 }, { storage });
+		expect(afterReloadPayload.id).toBe(firstPayload.id);
+		expect(stableAnswerId(ask, storage)).toBe(firstPayload.id);
+
+		const retryRes = await h.browserPost(afterReloadPayload);
+		expect(retryRes.status).toBe(202);
+		expect(h.rowCount()).toBe(1);
+		await h.trackerPublishAndClaim([]);
+		expect(h.handovers).toHaveLength(1);
+
+		clearAnswerId(ask, storage);
+		expect(stableAnswerId(ask, storage)).not.toBe(firstPayload.id);
 	});
 
 	test('already answered (after snapshot update) and closed meanwhile are refused with 0 rows and 0 handovers', async () => {

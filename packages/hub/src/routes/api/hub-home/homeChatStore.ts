@@ -13,15 +13,50 @@ export async function queueChat(
 	message: HomeChatInput,
 	now: number
 ) {
-	await db
-		.prepare(
-			`INSERT OR IGNORE INTO hub_home_chat (actor_id, id, payload, created_at, status)
-			SELECT ?, ?, ?, ?, 'queued' WHERE (
-				SELECT count(*) FROM hub_home_chat WHERE actor_id = ? AND status = 'queued' AND created_at > ?
-			) < 100`
-		)
-		.bind(actor, message.id, JSON.stringify(message), now, actor, now - expiry)
-		.run();
+	if (message.kind === 'answer') {
+		await db
+			.prepare(
+				`INSERT OR IGNORE INTO hub_home_chat (actor_id, id, payload, created_at, status)
+				SELECT ?, ?, ?, ?, 'queued' WHERE (
+					SELECT count(*) FROM hub_home_chat WHERE actor_id = ? AND status = 'queued' AND created_at > ?
+				) < 100 AND NOT EXISTS (
+					SELECT 1 FROM hub_home_chat
+					WHERE actor_id = ?
+						AND id != ?
+						AND created_at > ?
+						AND ((status = 'queued' AND created_at > ?) OR status = 'sent')
+						AND json_valid(payload)
+						AND json_extract(payload, '$.kind') = 'answer'
+						AND json_extract(payload, '$.agentId') = ?
+						AND json_extract(payload, '$.itemId') = ?
+				)`
+			)
+			.bind(
+				actor,
+				message.id,
+				JSON.stringify(message),
+				now,
+				actor,
+				now - expiry,
+				actor,
+				message.id,
+				now - retain,
+				now - expiry,
+				message.agentId,
+				message.itemId
+			)
+			.run();
+	} else {
+		await db
+			.prepare(
+				`INSERT OR IGNORE INTO hub_home_chat (actor_id, id, payload, created_at, status)
+				SELECT ?, ?, ?, ?, 'queued' WHERE (
+					SELECT count(*) FROM hub_home_chat WHERE actor_id = ? AND status = 'queued' AND created_at > ?
+				) < 100`
+			)
+			.bind(actor, message.id, JSON.stringify(message), now, actor, now - expiry)
+			.run();
+	}
 	return await chatReceipt(db, actor, message.id, now);
 }
 
@@ -71,9 +106,16 @@ export async function claimChat(
 export async function finishChat(db: D1Database, actor: string, receipt: HomeChatReceipt) {
 	await db
 		.prepare(
-			`UPDATE hub_home_chat SET status = ?, payload = '' WHERE actor_id = ? AND id = ?
+			`UPDATE hub_home_chat
+		SET status = ?,
+			payload = CASE
+				WHEN ? = 'sent' AND json_valid(payload) AND json_extract(payload, '$.kind') = 'answer'
+				THEN json_object('kind', 'answer', 'agentId', json_extract(payload, '$.agentId'), 'itemId', json_extract(payload, '$.itemId'))
+				ELSE ''
+			END
+		WHERE actor_id = ? AND id = ?
 		AND status = 'queued' AND claimed_at IS NOT NULL`
 		)
-		.bind(receipt.status, actor, receipt.id)
+		.bind(receipt.status, receipt.status, actor, receipt.id)
 		.run();
 }

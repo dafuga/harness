@@ -152,6 +152,7 @@ test('built answers queue once on the real route with an isolated store', async 
 		const cookie = await fixture.browser();
 		const bearer = await fixture.native();
 		const otherCookie = await fixture.browser(OTHER);
+		const askOther = { ...ask, itemId: `${ask.itemId}-other` };
 		const published = {
 			...payload,
 			openAsks: [
@@ -163,6 +164,16 @@ test('built answers queue once on the real route with an isolated store', async 
 					question: ask.question,
 					options: ask.options,
 					confirm: ask.confirm,
+					since: agent.since
+				},
+				{
+					itemId: askOther.itemId,
+					agentId: askOther.agentId,
+					agentName: agent.name,
+					title: agent.task,
+					question: askOther.question,
+					options: askOther.options,
+					confirm: askOther.confirm,
 					since: agent.since
 				}
 			]
@@ -183,8 +194,9 @@ test('built answers queue once on the real route with an isolated store', async 
 		expect((await serve(homeRequest('POST', { cookie }, '/chat', tap))).status).toBe(202);
 		// Idempotent replay: the same id queues nothing twice.
 		expect((await serve(homeRequest('POST', { cookie }, '/chat', tap))).status).toBe(202);
-		const written = buildOtherAnswer(ask, 'Hold for the morning release.', {
-			newId: fixedId('748e9822-86b2-4b55-9a7f-beedac7525b8')
+		const written = buildOtherAnswer(askOther, 'Hold for the morning release.', {
+			newId: fixedId('748e9822-86b2-4b55-9a7f-beedac7525b8'),
+			confirmed: true
 		});
 		expect((await serve(homeRequest('POST', { cookie }, '/chat', written))).status).toBe(202);
 		const stale: HomeChatInput = {

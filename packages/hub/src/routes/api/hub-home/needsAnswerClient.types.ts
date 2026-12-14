@@ -27,9 +27,18 @@ export interface NeedsOptionChoice {
 	confirmed?: boolean;
 }
 
-/** Builds one answer message; `newId` exists so retries keep one idempotent id. */
+/** Minimal Web Storage subset for persisting one idempotent answerId across retries and reloads. */
+export interface AnswerIdStorage {
+	getItem(key: string): string | null;
+	setItem(key: string, value: string): void;
+	removeItem(key: string): void;
+}
+
+/** Builds one answer message; `newId` or `storage` keeps one idempotent id across retries and reloads. */
 export interface NeedsAnswerBuildDeps {
 	newId?: () => string;
+	storage?: AnswerIdStorage;
+	confirmed?: boolean;
 }
 
 /** Signed-in browser calls the answer client needs; satisfied by the Hub `browserApi`. */
