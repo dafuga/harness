@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildExplorerGallery } from '../../../../packages/reports/src/components/explorer-ui/explorer-gallery/explorerCaptureGallery';
 import { designCoverageIssues } from './uiWiringDesignCoverage';
 import { ensureExplorerPlanClean, explorerPlanIssues } from './uiWiringExplorerChecks';
 import { feedbackWidgetStates, isFeedbackWidgetTarget } from './uiWiringFeedbackStates';
@@ -737,12 +738,42 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 					};
 				}
 			}
-			if (/^Project(?:Page|Component)Detail$/i.test(plan.target) && st.name === 'populated' && !st.notApplicable) {
-				const note = 'Single Screenshots heading owned by ExplorerCaptureGallery (no duplicate page h2); real sample WebP preview with width/height';
-				if (!st.shows?.includes('Single Screenshots heading')) {
-					changed = true;
-					next = { ...next, shows: note };
-				}
+			if (/^Project(?:Page|Component)Detail$/i.test(plan.target) && st.name === 'populated' && !st.notApplicable && pageComp && next.fixtureProps?.[pageComp]) {
+				const isComp = /Component/i.test(plan.target);
+				const imgUrl = isComp ? '/part-previews/sample-card-full.webp' : '/part-previews/sample-page-full.webp';
+				const declaredStates = [
+					{ scenarioId: 'sc-1', id: 'populated', title: 'Populated', coverage: 'verified' },
+					{ scenarioId: 'sc-1', id: 'empty', title: 'Empty', coverage: 'declared' }
+				];
+				const galleryItems = buildExplorerGallery({
+					states: declaredStates.map((s) => ({ id: s.id, title: s.title })),
+					captures: [
+						{ state: 'populated', viewport: 'desktop', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' },
+						{ state: 'populated', viewport: 'tablet', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' },
+						{ state: 'populated', viewport: 'phone', url: imgUrl, build: 'v12', capturedAt: '2026-12-13T09:00:00.000Z' }
+					]
+				});
+				const curPart = (next.fixtureProps[pageComp].part ?? {}) as Record<string, unknown>;
+				const nextPart: Record<string, unknown> = {
+					...curPart,
+					states: declaredStates,
+					gallery: galleryItems,
+					...(isComp ? {} : { composition: { level: 'page', uses: ['PageHeading', 'ExplorerCaptureGallery'] } })
+				};
+				const galKey = 'packages/reports/src/components/explorer-ui/explorer-gallery/ExplorerCaptureGallery.svelte';
+				const note = isComp
+					? 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); no duplicate page h2'
+					: 'Single Screenshots heading owned by ExplorerCaptureGallery (items={part.gallery} via buildExplorerGallery, desktop/tablet/phone + missing); real part.composition.level (never "Planned"); Declared states label once';
+				changed = true;
+				next = {
+					...next,
+					shows: note,
+					fixtureProps: {
+						...next.fixtureProps,
+						[pageComp]: { ...next.fixtureProps[pageComp], part: nextPart },
+						...(next.fixtureProps[galKey] ? { [galKey]: { items: galleryItems } } : {})
+					}
+				};
 			}
 			if (isExplorerPartDetail && st.name === 'empty' && !st.notApplicable) {
 				const wanted = 'PageHeading title "Part not found" with at least 24px gap to the notice box below, breadcrumb and tabs intact, and no sample card';

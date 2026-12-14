@@ -266,11 +266,35 @@ function deriveExplorerBreadcrumbSlotMap(target: string, bindings: readonly Bind
 				}
 			);
 		} else {
-			slots.push({
-				selector: 'section[aria-labelledby="screenshots-heading"] > h2#screenshots-heading',
-				kind: 'label',
-				droppedReason: 'ExplorerCaptureGallery owns the Screenshots heading; do not render a second page h2'
-			});
+			slots.push(
+				{
+					selector: 'section[aria-labelledby="screenshots-heading"] > h2#screenshots-heading',
+					kind: 'label',
+					droppedReason: 'ExplorerCaptureGallery owns the Screenshots heading; do not render a second page h2'
+				},
+				{
+					selector: 'section[aria-labelledby="screenshots-heading"] .ex-gallery-grid',
+					kind: 'preview',
+					label: 'Pass part.gallery (built by buildExplorerGallery, ExplorerGalleryItem[])',
+					source: 'part.gallery[0].url'
+				}
+			);
+			if (/ProjectPageDetail/i.test(target)) {
+				slots.push(
+					{
+						selector: 'section[aria-labelledby="composition-heading"] dd',
+						kind: 'meta',
+						label: 'Composition level: real part.composition.level (NEVER "Planned")',
+						source: 'part.composition.level'
+					},
+					{
+						selector: 'section[aria-labelledby="states-heading"] dd',
+						kind: 'meta',
+						label: 'Label "Declared states" ONCE; render part.states as a list',
+						source: 'part.states[0].title'
+					}
+				);
+			}
 		}
 	}
 	if (hasOverview) {

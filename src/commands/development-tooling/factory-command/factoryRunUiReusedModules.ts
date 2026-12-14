@@ -81,13 +81,18 @@ function rewriteAliasImports(code: string): string {
 		);
 }
 
+function lowerAtomicTags(source: string): string {
+	if (!/@harness-atoms\b/.test(source)) return source;
+	return source.replace(/<(\/?)hx-([a-z][a-z0-9]*)(?=[\s/>])/gi, '<$1$2');
+}
+
 function compileReusedBlob(path: string, source: string): string | undefined {
 	if (path.endsWith('.json')) {
 		return `export default ${JSON.stringify(JSON.parse(source))};\n`;
 	}
 	if (path.endsWith('.svelte')) {
 		return rewriteAliasImports(
-			compile(source, { filename: path, modernAst: true, css: 'injected' }).js.code
+			compile(lowerAtomicTags(source), { filename: path, modernAst: true, css: 'injected' }).js.code
 		);
 	}
 	if (path.endsWith('.css')) {
