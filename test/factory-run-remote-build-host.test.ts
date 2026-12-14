@@ -1,14 +1,20 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import {
+	buildStagedInputEnvExports,
+	NON_GIT_BUILD_INPUT_SPEC,
+	stageNonGitBuildInputs
+} from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
 import { readReceiptWithCorrection } from '../src/commands/development-tooling/factory-command/factoryRunReceiptRead';
 import {
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
 	smokeRemoteBuildHost
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost';
+import { loadReusableParts } from '../src/commands/development-tooling/factory-command/uiWiringReusableParts';
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
 	buildRemotePlanFetchScript,
@@ -43,6 +49,20 @@ const OK_PROBE_STDOUT = [
 	`REPO_HEAD=${EXPECTED_COMMIT}`,
 	'REPO_CLEAN=1'
 ].join('\n');
+
+function makeFakePinsDir(root: string): string {
+	const pinsDir = join(root, 'fake-pins');
+	mkdirSync(pinsDir, { recursive: true });
+	writeFileSync(
+		join(pinsDir, 'ActionButton.input.json'),
+		JSON.stringify({
+			planCommit: EXPECTED_COMMIT,
+			planPath: 'output/build-plans/ActionButton/plan.json',
+			planSha256: 'a'.repeat(64)
+		})
+	);
+	return pinsDir;
+}
 
 describe('remote --build-host and --probe', () => {
 	test('refuses without tracker host-work lease (TRACKER_RUN_ID) and never spawns direct ssh', async () => {
@@ -156,7 +176,7 @@ describe('remote --build-host and --probe', () => {
 					outDir: join(dir, 'builds', 'Vault'),
 					model: 'gemini-4-hydrogen:medium',
 					expectedCommit: EXPECTED_COMMIT,
-					env: { TRACKER_RUN_ID: '4127' },
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: makeFakePinsDir(dir) },
 					exec,
 					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 50, fiveHourPercent: 80 }),
 					limiterOverrides: { stateDir: join(dir, 'muse-limiter'), totalMaxConcurrency: 4 },
@@ -232,7 +252,7 @@ describe('remote --build-host and --probe', () => {
 				expectedCommit: EXPECTED_COMMIT,
 				inputs: { page: 'Vault' },
 				now: () => fixedNow,
-				env: { TRACKER_RUN_ID: '4127' },
+				env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: makeFakePinsDir(dir) },
 				exec,
 				quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
 				limiterOverrides: { stateDir: limiterDir, totalMaxConcurrency: 4 },
@@ -284,7 +304,7 @@ describe('remote --build-host and --probe', () => {
 					model: 'gemini-4-hydrogen:medium',
 					expectedCommit: EXPECTED_COMMIT,
 					now: () => fixedNow,
-					env: { TRACKER_RUN_ID: '4127' },
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: makeFakePinsDir(dir) },
 					exec,
 					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
 					limiterOverrides: { stateDir: join(dir, 'muse-limiter'), totalMaxConcurrency: 4 },
@@ -322,6 +342,7 @@ describe('remote --build-host and --probe', () => {
 
 		await withTempDir('remote-build-guards-', async (dir) => {
 			const wrongCommitProbe = OK_PROBE_STDOUT.replace(EXPECTED_COMMIT, 'b'.repeat(40));
+			const pinsDir = makeFakePinsDir(dir);
 			await expect(
 				runFactoryOnBuildHost({
 					host: 'harbor-mbp-2',
@@ -329,7 +350,7 @@ describe('remote --build-host and --probe', () => {
 					outDir: join(dir, 'builds', 'ActionButton'),
 					model: 'gemini-4-hydrogen:medium',
 					expectedCommit: EXPECTED_COMMIT,
-					env: { TRACKER_RUN_ID: '4127' },
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
 					exec: async () => ({ code: 0, stdout: Buffer.from(wrongCommitProbe), stderr: '' }),
 					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
 					limiterOverrides: { stateDir: join(dir, 'limiter1'), totalMaxConcurrency: 4 },
@@ -345,7 +366,7 @@ describe('remote --build-host and --probe', () => {
 					outDir: join(dir, 'builds', 'ActionButton'),
 					model: 'gemini-4-hydrogen:medium',
 					expectedCommit: EXPECTED_COMMIT,
-					env: { TRACKER_RUN_ID: '4127' },
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
 					exec: async () => ({ code: 0, stdout: Buffer.from(dirtyProbe), stderr: '' }),
 					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
 					limiterOverrides: { stateDir: join(dir, 'limiter2'), totalMaxConcurrency: 4 },
@@ -366,7 +387,7 @@ describe('remote --build-host and --probe', () => {
 					model: 'gemini-4-hydrogen:medium',
 					expectedCommit: EXPECTED_COMMIT,
 					signal: ac.signal,
-					env: { TRACKER_RUN_ID: '4127' },
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
 					exec: async (_p, args, opts) => {
 						const joined = args.join(' ');
 						if (joined.includes('AGY_SIGNED_IN=')) {
@@ -514,7 +535,7 @@ describe('remote --build-host and --probe', () => {
 					model: 'gemini-4-hydrogen:medium',
 					expectedCommit: EXPECTED_COMMIT,
 					now: () => fixedNow,
-					env: { TRACKER_RUN_ID: '4127' },
+					env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: makeFakePinsDir(dir) },
 					exec: async () => {
 						remoteCalls += 1;
 						return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
@@ -647,8 +668,18 @@ describe('remote --build-host and --probe', () => {
 		});
 	});
 
-	test('smokeRemoteBuildHost verifies src/cli/index.ts, isUiPartTesterHost, trackerItem, and 0 model calls', async () => {
+	test('smokeRemoteBuildHost runs real --smoke flow up to first model call with 0 model calls and exports HARNESS_REUSABLE_PARTS_DIR', async () => {
 		await withTempDir('remote-build-smoke-', async (dir) => {
+			const pinsDir = join(dir, 'pins');
+			mkdirSync(pinsDir, { recursive: true });
+			writeFileSync(
+				join(pinsDir, 'ActionButton.input.json'),
+				JSON.stringify({
+					planCommit: EXPECTED_COMMIT,
+					planPath: 'output/build-plans/ActionButton/plan.json',
+					planSha256: 'a'.repeat(64)
+				})
+			);
 			const seenScripts: string[] = [];
 			const res = await smokeRemoteBuildHost({
 				host: 'harbor-mbp-2',
@@ -657,18 +688,30 @@ describe('remote --build-host and --probe', () => {
 				expectedCommit: EXPECTED_COMMIT,
 				trackerItem: '292g3r',
 				inputs: { page: 'ActionButton', trackerItem: '292g3r' },
-				env: { TRACKER_RUN_ID: '4127' },
+				env: { TRACKER_RUN_ID: '4127', HARNESS_REUSABLE_PARTS_DIR: pinsDir },
 				exec: async (_p, args) => {
 					const joined = args.join(' ');
 					seenScripts.push(joined);
 					if (joined.includes('AGY_SIGNED_IN=')) {
 						return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
 					}
-					if (joined.includes('CLI_OK=')) {
+					if (joined.includes('--smoke')) {
 						return {
 							code: 0,
 							stdout: Buffer.from(
-								'RAN_ON=harbor-mbp-2\nCLI_OK=1\nTESTER_OK=1\nSPEC_OK=1\nMANIFEST_OK=1\nTRACKER_OK=1\n'
+								JSON.stringify({
+									status: 'passed',
+									steps: [
+										{ stepId: 'validate-build-request', status: 'passed' },
+										{ stepId: 'resolve-tracker-item', status: 'passed' }
+									],
+									smokeStop: {
+										reason: 'would-call-model',
+										nextStep: 'code-part',
+										message: 'would now call the model for code-part',
+										passedSteps: ['validate-build-request', 'resolve-tracker-item']
+									}
+								})
 							),
 							stderr: ''
 						};
@@ -679,14 +722,69 @@ describe('remote --build-host and --probe', () => {
 			expect(res.ok).toBe(true);
 			expect(res.ranOn).toBe('harbor-mbp-2');
 			expect(res.cliEntry).toBe('src/cli/index.ts');
-			expect(res.cliEntryOk).toBe(true);
-			expect(res.isTesterHost).toBe(true);
-			expect(res.trackerItem).toBe('292g3r');
-			expect(res.trackerItemOk).toBe(true);
-			expect(res.planCommitOk).toBe(true);
-			expect(res.baseStagedOk).toBe(true);
+			expect(res.passedSteps).toEqual(['validate-build-request', 'resolve-tracker-item']);
+			expect(res.nextStep).toBe('code-part');
+			expect(res.smokeMessage).toBe('would now call the model for code-part');
 			expect(res.modelCalls).toBe(0);
-			expect(seenScripts.some((s) => s.includes('src/cli/index.ts') && s.includes('292g3r'))).toBe(true);
+			expect(
+				seenScripts.some(
+					(s) =>
+						s.includes('src/cli/index.ts') &&
+						s.includes('--smoke') &&
+						s.includes('HARNESS_REUSABLE_PARTS_DIR=') &&
+						s.includes('292g3r')
+				)
+			).toBe(true);
+		});
+	});
+
+	test('fake-home checkout without output/: red without staging, green with staged HARNESS_REUSABLE_PARTS_DIR', async () => {
+		expect(NON_GIT_BUILD_INPUT_SPEC.some((s) => s.envVar === 'HARNESS_REUSABLE_PARTS_DIR')).toBe(true);
+		await withTempDir('fake-checkout-no-output-', async (dir) => {
+			const cleanCheckout = join(dir, 'repo');
+			const localSource = join(dir, 'primary');
+			mkdirSync(cleanCheckout, { recursive: true });
+			mkdirSync(join(localSource, 'output', 'ember', 'opus', 'pins'), { recursive: true });
+			writeFileSync(
+				join(localSource, 'output', 'ember', 'opus', 'pins', 'ActionButton.input.json'),
+				JSON.stringify({
+					planCommit: EXPECTED_COMMIT,
+					planPath: 'output/build-plans/ActionButton/plan.json',
+					planSha256: 'a'.repeat(64)
+				})
+			);
+
+			// RED without staging: clean checkout has no output/ -> missing locally refuses, reusable catalogue is empty
+			expect(() =>
+				stageNonGitBuildInputs({
+					factoryName: 'UIBuildFactory',
+					cwd: cleanCheckout,
+					outDir: join(dir, 'builds', 'ActionButton'),
+					env: {}
+				})
+			).toThrow(/E_REQUIRED_INPUT_MISSING.*reusable-parts/);
+			expect(loadReusableParts(cleanCheckout, { env: {} })).toEqual([]);
+
+			// GREEN with staging: staged into in/reusable-parts with hashes in stage-manifest.json, cleanCheckout untouched
+			const staged = stageNonGitBuildInputs({
+				factoryName: 'UIBuildFactory',
+				cwd: localSource,
+				outDir: join(dir, 'builds', 'ActionButton'),
+				env: {}
+			});
+			try {
+				expect(staged.hasReusableParts).toBe(true);
+				expect(staged.manifestFiles.some((f) => f.path === 'reusable-parts/ActionButton.input.json')).toBe(true);
+				const exports = buildStagedInputEnvExports('.cache/harness-remote-builds/build-111111111111-222222222222', staged);
+				expect(exports.some((e) => e.startsWith('export HARNESS_REUSABLE_PARTS_DIR='))).toBe(true);
+				const found = loadReusableParts(cleanCheckout, {
+					env: { HARNESS_REUSABLE_PARTS_DIR: join(staged.localStage, 'reusable-parts') }
+				});
+				expect(found.length).toBeGreaterThan(0);
+				expect(existsSync(join(cleanCheckout, 'output'))).toBe(false);
+			} finally {
+				rmSync(staged.localStage, { recursive: true, force: true });
+			}
 		});
 	});
 

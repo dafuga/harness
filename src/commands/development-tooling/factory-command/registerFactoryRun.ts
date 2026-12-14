@@ -129,10 +129,7 @@ export function registerFactoryRun(build: Command): void {
 				console.log(JSON.stringify(result, null, 2));
 				return;
 			}
-			if (options.smoke) {
-				if (!options.buildHost) {
-					throw new ExpectedCliError('--smoke requires --build-host <host>.');
-				}
+			if (options.smoke && options.buildHost) {
 				const isResume = options.resume === true;
 				const inputOptions = isResume && options.from ? { ...options, from: undefined } : options;
 				const result = await smokeRemoteBuildHost({
@@ -140,11 +137,14 @@ export function registerFactoryRun(build: Command): void {
 					factoryName: name,
 					outDir: options.out ?? process.cwd(),
 					expectedCommit: options.commit,
+					flow: options.flow,
 					planPath: options.plan,
+					stepsDir: options.steps,
 					findingsFile: options.findingsFile,
 					baseDir: options.base,
 					trackerItem: options.trackerItem,
 					resume: isResume,
+					resumeFrom: isResume ? options.from : undefined,
 					inputs: runInputs(inputOptions),
 					cwd: process.cwd()
 				});
@@ -191,6 +191,7 @@ export function registerFactoryRun(build: Command): void {
 				flow: options.flow,
 				outDir: options.out,
 				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
+				stopBeforeModel: options.smoke === true,
 				resume: isResume,
 				resumeFrom: isResume ? options.from : undefined,
 				baseDir: options.base,

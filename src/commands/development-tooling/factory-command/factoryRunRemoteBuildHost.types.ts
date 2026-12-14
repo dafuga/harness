@@ -78,19 +78,16 @@ export interface RemoteBuildHostSmokeResult {
 	ranOn: string;
 	commit: string;
 	cliEntry: string;
-	cliEntryOk: boolean;
-	isTesterHost: boolean;
-	agySignedIn: boolean;
-	trackerItem?: string;
-	trackerItemOk: boolean;
-	factorySpecOk: boolean;
+	passedSteps: string[];
+	nextStep?: string;
+	smokeMessage: string;
 	planCommit?: string;
-	planCommitOk: boolean;
 	planTransferred?: boolean;
-	baseStagedOk: boolean;
 	stagedFiles: number;
 	load1: number;
 	modelCalls: 0;
+	exitCode: number;
+	error?: string;
 }
 
 export type RemoteBuildHostReceipt = FactoryRunReceipt & {

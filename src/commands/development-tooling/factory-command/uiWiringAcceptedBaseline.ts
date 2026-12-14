@@ -73,7 +73,7 @@ export function findAcceptedReferenceImages(
 	root: string,
 	partName: string
 ): AcceptedReferenceImage[] {
-	const showRoot = join(root, 'output/show');
+	const showRoot = process.env.HARNESS_SHOW_DIR?.trim() || join(root, 'output/show');
 	if (!existsSync(showRoot) || !partName.trim()) return [];
 	let candidates: Array<{ partDir: string; mtimeMs: number }>;
 	try {

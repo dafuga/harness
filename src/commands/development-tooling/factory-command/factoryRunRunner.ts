@@ -176,6 +176,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		}
 	}
 	let coordinatorReviewPending = Boolean(saved && coordinatorFindings);
+	let smokeStop: FactoryRunReceipt['smokeStop'];
 	for (let i = startIndex; i < flow.steps.length; i += 1) {
 		const id = flow.steps[i];
 		const step = cfg.spec.steps.find((s) => s.id === id);
@@ -183,6 +184,26 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		if (stoppedAt) {
 			ctx.receipts.push(skippedStep(id, `not run: ${stoppedAt} stopped the run`));
 			continue;
+		}
+		if (options.stopBeforeModel) {
+			if (step.kind === 'ai') {
+				smokeStop = {
+					reason: 'would-call-model',
+					nextStep: step.id,
+					message: `would now call the model for ${step.id}`,
+					passedSteps: ctx.receipts.filter((r) => r.status === 'passed').map((r) => r.stepId)
+				};
+				break;
+			}
+			if (step.id === 'test-part-and-eye-review') {
+				smokeStop = {
+					reason: 'ready-for-test-part',
+					nextStep: step.id,
+					message: 'test-part is ready to start',
+					passedSteps: ctx.receipts.filter((r) => r.status === 'passed').map((r) => r.stepId)
+				};
+				break;
+			}
 		}
 		const stepFailed = await runFlowStep(cfg, ctx, step, options);
 		const repair = await maybeRunVisualRepair({
@@ -204,6 +225,16 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	const stoppedReceipt = stoppedAt
 		? [...ctx.receipts].reverse().find((r) => r.stepId === stoppedAt)
 		: undefined;
+	if (smokeStop) {
+		const receipt = writeRunReceipt(cfg, {
+			name,
+			flow: flow.name,
+			stoppedAt,
+			receipts: ctx.receipts,
+			tally: ctx.tally
+		});
+		return { ...receipt, smokeStop };
+	}
 	if (stoppedAt && isResumableStepFailure(name, stoppedReceipt)) {
 		const priorReceipts = ctx.receipts.filter(
 			(r) => r.status === 'passed' && flow.steps.indexOf(r.stepId) < flow.steps.indexOf(stoppedAt!)

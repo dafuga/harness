@@ -104,6 +104,8 @@ export interface FactoryRunOptions {
 	stateJudgeCaller?: StateJudgeModelCaller;
 	/** factory.json path; default designs/factories/<Name>/factory.json. */
 	planPath?: string;
+	/** Stop right before the first AI model call (or test-part if no model needed); 0 model calls. */
+	stopBeforeModel?: boolean;
 	/** Built steps folder; default output/built-factories/<Name>/steps. */
 	stepsDir?: string;
 	flow?: string;
@@ -283,6 +285,12 @@ export interface FactoryRunReceipt {
 		from: string;
 		to: string;
 	}>;
+	smokeStop?: {
+		reason: 'would-call-model' | 'ready-for-test-part';
+		nextStep: string;
+		message: string;
+		passedSteps: string[];
+	};
 	receiptPath: string;
 }
 

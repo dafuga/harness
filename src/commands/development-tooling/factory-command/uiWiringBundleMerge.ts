@@ -158,7 +158,8 @@ export function resolveAcceptedCatalogFiles(
 		.map((c) => c.component)
 		.filter((p) => !reusedPaths?.has(p));
 	if (!catalogPaths.length) return seeded;
-	const acceptedListPath = join(root, 'output/ember/opus/accepted/v13.txt');
+	const acceptedListPath =
+		process.env.HARNESS_ACCEPTED_LIST_PATH?.trim() || join(root, 'output/ember/opus/accepted/v13.txt');
 	if (!existsSync(acceptedListPath)) return seeded;
 	const entries = readFileSync(acceptedListPath, 'utf8')
 		.split(/\r?\n/)
@@ -172,8 +173,10 @@ export function resolveAcceptedCatalogFiles(
 			plan.bindings.filter((b) => b.component === path && b.kind !== 'route').map((b) => b.prop)
 		);
 		if (!plannedProps.size) continue;
+		const buildsRoot =
+			process.env.HARNESS_ACCEPTED_BUILDS_DIR?.trim() || join(root, 'output/ember/opus/builds');
 		for (const [, relBuild] of entries) {
-			const receiptPath = join(root, 'output/ember/opus/builds', relBuild, 'run-receipt.json');
+			const receiptPath = join(buildsRoot, relBuild, 'run-receipt.json');
 			const files = readBundleFromReceipt(receiptPath);
 			const match = files?.find((f) => f.path === path);
 			if (!match) continue;
