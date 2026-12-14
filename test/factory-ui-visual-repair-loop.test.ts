@@ -187,4 +187,34 @@ describe('UI visual/eye-review repair loop', () => {
 		expect(res.lastError).toContain('Heading alignment mismatch');
 		expect(res.lastError).toContain('Missing glyph');
 	});
+
+	test('Plans 003730 & Tasks 003731: tester/proof/fixture faults never recode; retry step once then stop with tester error', async () => {
+		const { classifyVisualRepairFailure, runUiVisualRepairLoop } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		for (const testerErr of [
+			'[PlanCard state=disabled] TEST_FACTORY_FAILED: Stale screenshot proof for PlanCard populated desktop ; [PlanCard state=empty] PART_REVIEW_FAILED: Visual fixture prop type mismatch (state="empty")',
+			'[PlanCard state=disabled] TEST_FACTORY_FAILED: Mismatched screenshot proof for PlanCard pending approval desktop',
+			'Landed targets must match the tested module'
+		]) {
+			expect(classifyVisualRepairFailure(testerErr).kind).toBe('transport-retry');
+		}
+		const executed: string[] = [];
+		const origCode = JSON.stringify({ files: [{ path: 'HubPlansPage.svelte', content: '<main>accepted</main>' }] });
+		const bag: Record<string, unknown> = { 'ui-part-code': origCode };
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'run-test-factory',
+			initialError: '[PlanCard state=disabled] TEST_FACTORY_FAILED: Mismatched screenshot proof for PlanCard pending approval desktop',
+			bag,
+			runStep: async (stepId) => {
+				executed.push(stepId);
+				return { failed: true, error: 'Mismatched screenshot proof' };
+			}
+		});
+		expect(res.recovered).toBe(false);
+		expect(executed).toEqual(['run-test-factory']);
+		expect(bag['ui-part-code']).toBe(origCode);
+		expect(res.rounds).toHaveLength(1);
+		expect(res.rounds[0].kind).toBe('transport-retry');
+	});
 });

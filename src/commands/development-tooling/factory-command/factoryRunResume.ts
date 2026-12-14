@@ -216,30 +216,55 @@ function reconstructPostLandFromReceipt(
 		return undefined;
 	const steps = Array.isArray(receipt.steps) ? receipt.steps : [];
 	const latestByStep = new Map<string, FactoryRunStepReceipt>();
-	for (const s of steps) latestByStep.set(s.stepId, s);
+	const lastPassedByStep = new Map<string, FactoryRunStepReceipt>();
+	for (const s of steps) {
+		latestByStep.set(s.stepId, s);
+		if (s.status === 'passed') lastPassedByStep.set(s.stepId, s);
+	}
 	const stopIdx = flowSteps.indexOf(stoppedAt);
 	if (stopIdx <= 0) return undefined;
 	const priorStepIds = flowSteps.slice(0, stopIdx);
 	for (const id of priorStepIds) {
-		const st = latestByStep.get(id);
+		const st = id === 'run-test-factory' ? latestByStep.get(id) : lastPassedByStep.get(id);
 		if (!st || st.status !== 'passed') return undefined;
 	}
 	const actions = Array.isArray(receipt.actions) ? receipt.actions : [];
 	const validateReq = actions.find((a) => a.stepId === 'validate-build-request')?.request as Record<string, unknown> | undefined;
 	const prepReq = actions.find((a) => a.stepId === 'prepare-targets-and-judge')?.request as Record<string, unknown> | undefined;
-	const modActs = actions.filter((a) => a.action === 'module-tests:invoke' && typeof a.request?.part === 'string');
-	const lastCode = modActs[modActs.length - 1]?.request?.part as string | undefined;
-	const regActs = actions.filter((a) => a.stepId === 'land-wave' && a.action === 'registry:update');
-	const landedPartNames = (regActs[regActs.length - 1]?.request?.parts as string[] | undefined) ?? [];
+	let pendingCode: string | undefined;
+	let pendingRound = 0;
+	let lastLanded: { code: string; parts: string[]; round: number } | undefined;
+	for (const a of actions) {
+		if (a.action === 'module-tests:invoke' && typeof a.request?.part === 'string') {
+			pendingCode = a.request.part;
+			pendingRound += 1;
+		} else if (
+			a.stepId === 'land-wave' &&
+			a.action === 'registry:update' &&
+			Array.isArray(a.request?.parts) &&
+			a.request.parts.length > 0 &&
+			pendingCode
+		) {
+			lastLanded = {
+				code: pendingCode,
+				parts: a.request.parts.map(String),
+				round: pendingRound
+			};
+		}
+	}
 	const initialPlan = (prepReq?.plan ?? {}) as Record<string, unknown>;
 	const planCommit = typeof validateReq?.branch === 'string' ? validateReq.branch : typeof initialPlan.from === 'string' ? initialPlan.from : undefined;
-	if (!initialPlan.item || !landedPartNames.length || !lastCode) return undefined;
+	if (!initialPlan.item || !lastLanded) return undefined;
+	const lastCode = lastLanded.code;
+	const landedPartNames = lastLanded.parts;
 	const planSha256 =
 		typeof expectedInputs?.planSha256 === 'string' && expectedInputs.planSha256
 			? expectedInputs.planSha256
 			: undefined;
 	const rebuilt = buildPreparedTargetsFromCode(lastCode, planSha256 ?? '0'.repeat(64), landedPartNames);
-	const pagePath = rebuilt?.prepared.find((r) => r.path.includes('/pages/'))?.path ?? rebuilt?.prepared[0]?.path;
+	const landedPaths = rebuilt?.moduleTestResult.paths;
+	const landedPartsOrdered = rebuilt?.moduleTestResult.parts ?? landedPartNames;
+	const landedTarget = landedPaths?.[0] ?? (initialPlan.target as string | undefined) ?? 'page';
 	const bag: FactoryJsonRecord = {
 		...(planCommit ? { planCommit } : {}),
 		...(planSha256 ? { planSha256 } : {}),
@@ -254,9 +279,16 @@ function reconstructPostLandFromReceipt(
 		'landed-parts': {
 			branch: initialPlan.branch ?? `build/${String(initialPlan.item)}`,
 			remote: 'origin',
-			target: pagePath ?? initialPlan.target ?? 'page',
-			parts: landedPartNames,
-			updated: landedPartNames.length
+			target: landedTarget,
+			parts: landedPartsOrdered,
+			...(landedPaths ? { paths: landedPaths } : {}),
+			...(rebuilt
+				? {
+						codeSha256: rebuilt.moduleTestResult.codeSha256,
+						planSha256: rebuilt.moduleTestResult.planSha256
+					}
+				: {}),
+			updated: landedPartsOrdered.length
 		},
 		...(rebuilt
 			? {
@@ -271,16 +303,17 @@ function reconstructPostLandFromReceipt(
 		...(receipt.reusedComponents?.length ? { reusedComponents: receipt.reusedComponents } : {})
 	};
 	const oldCommit = readSummaryCliCommit(outDir) ?? planCommit;
+	const hashes = extractHashes(bag);
 	return {
 		version: 1,
 		name,
 		flow,
 		stoppedAt,
 		errorCode: 'POST_LAND_RESUME',
-		resumeReason: `resumed from ${stoppedAt} via verified run-receipt.json (land-wave and all earlier steps passed; no old screenshots reused)`,
+		resumeReason: `resumed from ${stoppedAt} via verified run-receipt.json using last landed source (round ${lastLanded.round}, codeSha256=${hashes.codeSha256?.slice(0, 12) ?? 'none'}; no old screenshots reused)`,
 		...(oldCommit ? { oldCommit } : {}),
-		hashes: extractHashes(bag),
-		receipts: priorStepIds.map((id) => latestByStep.get(id)!),
+		hashes,
+		receipts: priorStepIds.map((id) => lastPassedByStep.get(id)!),
 		bag
 	};
 }
@@ -331,5 +364,27 @@ export function loadLimitResumeState(
 	}
 	const saved = parsed as FactoryLimitResumeState;
 	verifyResumeHashes(name, saved, expectedInputs);
+	const landed = saved.bag['landed-parts'] as Record<string, unknown> | undefined;
+	const modRes = saved.bag['module-test-result'] as Record<string, unknown> | undefined;
+	const savedCode = typeof saved.bag['ui-part-code'] === 'string' ? saved.bag['ui-part-code'] : undefined;
+	if (
+		isPostLand &&
+		landed &&
+		!Array.isArray(landed.paths) &&
+		modRes &&
+		Array.isArray(modRes.paths) &&
+		modRes.paths.length > 0 &&
+		savedCode &&
+		modRes.codeSha256 === sha256(savedCode)
+	) {
+		saved.bag['landed-parts'] = {
+			...landed,
+			target: modRes.paths[0],
+			paths: [...modRes.paths],
+			parts: Array.isArray(modRes.parts) ? [...modRes.parts] : landed.parts,
+			codeSha256: modRes.codeSha256,
+			planSha256: modRes.planSha256
+		};
+	}
 	return saved;
 }

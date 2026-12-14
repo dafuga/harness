@@ -274,4 +274,72 @@ describe('finish-build reusedComponents partition and post-land --resume', () =>
 			rmSync(dir, { recursive: true, force: true });
 		}
 	});
+
+	test('Plans 003730 & Tasks 003731: --resume picks the last source that passed test-part-and-eye-review AND land-wave, never a later failed repair', async () => {
+		const { loadLimitResumeState } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunResume'
+		);
+		const flowSteps = [
+			'validate-build-request',
+			'resolve-tracker-item',
+			'write-initial-receipt',
+			'verify-plan-and-settle-parts',
+			'prepare-targets-and-judge',
+			'group-dependency-waves',
+			'queue-wave-work',
+			'code-part',
+			'run-module-unit-tests',
+			'test-part-and-eye-review',
+			'land-wave',
+			'run-test-factory',
+			'finish-build'
+		];
+
+		// 1. Plans 003730: mod[4] (31b67ff6109d) failed eye review; MUST pick mod[3] (57981c6aa660, round 4)
+		const plansSrc = join(process.cwd(), 'output/ember/opus/builds/003730/Plans');
+		if (existsSync(join(plansSrc, 'run-receipt.json'))) {
+			const dir = mkdtempSync(join(tmpdir(), 'ui-resume-plans-003730-'));
+			try {
+				copyFileSync(join(plansSrc, 'run-receipt.json'), join(dir, 'run-receipt.json'));
+				if (existsSync(join(plansSrc, 'summary.txt'))) {
+					copyFileSync(join(plansSrc, 'summary.txt'), join(dir, 'summary.txt'));
+				}
+				const loaded = loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps);
+				expect(loaded.stoppedAt).toBe('run-test-factory');
+				expect(loaded.hashes?.codeSha256?.startsWith('57981c6aa660')).toBe(true);
+				expect(loaded.hashes?.codeSha256?.startsWith('31b67ff6109d')).toBe(false);
+				expect(loaded.resumeReason).toContain('round 4');
+			} finally {
+				rmSync(dir, { recursive: true, force: true });
+			}
+		}
+
+		// 2. Tasks 003731: later code-part attempts failed; MUST pick mod[0] (the landed source)
+		const tasksSrc = join(process.cwd(), 'output/ember/opus/builds/003731/Tasks');
+		if (existsSync(join(tasksSrc, 'run-receipt.json'))) {
+			const dir = mkdtempSync(join(tmpdir(), 'ui-resume-tasks-003731-'));
+			try {
+				copyFileSync(join(tasksSrc, 'run-receipt.json'), join(dir, 'run-receipt.json'));
+				if (existsSync(join(tasksSrc, 'resume-state.json'))) {
+					copyFileSync(join(tasksSrc, 'resume-state.json'), join(dir, 'resume-state.json'));
+				}
+				if (existsSync(join(tasksSrc, 'summary.txt'))) {
+					copyFileSync(join(tasksSrc, 'summary.txt'), join(dir, 'summary.txt'));
+				}
+				const { uiTarget } = await import(
+					'../src/commands/development-tooling/factory-command/factoryRunUiModuleTestsChecks'
+				);
+				const loaded = loadLimitResumeState(dir, 'UIBuildFactory', 'build-approved-ui-page', flowSteps);
+				expect(loaded.stoppedAt).toBe('run-test-factory');
+				expect(loaded.hashes?.codeSha256?.startsWith('8caec59fe3fb')).toBe(true);
+				expect((loaded.bag['landed-parts'] as Record<string, unknown>).parts).toContain('HubTasksPage');
+				// Must pass the REAL strict uiTarget() check used by run-test-factory!
+				const verified = uiTarget(loaded.bag);
+				expect(verified.codeSha256).toBe(loaded.hashes?.codeSha256);
+				expect(Array.isArray((loaded.bag['landed-parts'] as Record<string, unknown>).paths)).toBe(true);
+			} finally {
+				rmSync(dir, { recursive: true, force: true });
+			}
+		}
+	});
 });

@@ -21,10 +21,10 @@ export interface UiVisualRepairBrief {
 }
 
 const CODE_OR_VISUAL_RE =
-	/Eye review hard check failed|Eye review rejected|Invalid rendered part|Required page content|Unsupported or invalid pinned component|Generated target does not preserve|consoleErrors=|pageerror@|Rendered card without|Duplicate page title|Missing <h1>|overflow\/clip outside card|Cut-off text|Empty visible/i;
+	/Eye review hard check failed|Eye review rejected|Invalid rendered part|Required page content|Unsupported or invalid pinned component|Generated target does not preserve|consoleErrors=|pageerror@|Rendered card without|Duplicate page title|Missing <h1>|overflow\/clip outside card|Cut-off text|Empty visible|Low text contrast|Text wrapped in too-narrow box|Overlapping text inside card|Heading alignment mismatch|Excessive top spacing|Large empty gap/i;
 
-const INFRA_OR_TRANSPORT_RE =
-	/\[stage=host\]|\[stage=input\]|Transport step failed: push-|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|Remote out dir already exists|Browser worker failed|page-open|\bssh\b/i;
+const NON_CODE_TESTER_FAULT_RE =
+	/\[stage=(?:host|input|proof)\]|Transport step failed: push-|timed out|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|E_MODEL_LIMIT|Remote out dir already exists|Browser worker failed|page-open|\bssh\b|Stale screenshot proof|Mismatched screenshot proof|Visual fixture prop|Missing required visual fixture|Undeclared visual fixture|Invalid visual fixture|Landed targets must match|Expected fresh TestFactory receipts/i;
 
 const MAX_VISUAL_REPAIR_ROUNDS = 3;
 const MAX_TRANSPORT_RETRIES = 1;
@@ -43,13 +43,13 @@ export function classifyVisualRepairFailure(error: string): {
 	const findings = extractVisualFindings(error);
 	const partMatch = /\bpart="([^"]+)"/.exec(findings) ?? /\bpart="([^"]+)"/.exec(error);
 	const failingPart = partMatch?.[1];
+	if (NON_CODE_TESTER_FAULT_RE.test(error)) {
+		return { kind: 'transport-retry', failingPart, findings };
+	}
 	if (CODE_OR_VISUAL_RE.test(error)) {
 		return { kind: 'visual-repair', failingPart, findings };
 	}
-	if (INFRA_OR_TRANSPORT_RE.test(error)) {
-		return { kind: 'transport-retry', failingPart, findings };
-	}
-	return { kind: 'visual-repair', failingPart, findings };
+	return { kind: 'transport-retry', failingPart, findings };
 }
 
 function findingFingerprint(findings: string): string {
