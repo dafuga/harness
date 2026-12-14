@@ -1098,7 +1098,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			// The adapter does not distinguish an unlink from incomplete counts.
 			const coverage = link.coverage();
 			if (!coverage || !value?.overview.syncedAt) return unavailable();
-			if (Object.values(value.overview).includes(0)) return unavailable('no-answer');
+			if (Object.values(value.overview).includes(null)) return unavailable('no-answer');
 			return { status: 'ready', value, ...coverage, staleNotice: null, error: null };
 		}
 		const result = await (name === 'Agents' ? link.lists.agents() :
@@ -1107,7 +1107,10 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 			return { status: 'error', value: null, staleNotice: null, error: describeLinkedReadState({ state: result.state })! };
 		}
 		const { props, linked, answered, partial, total } = result.data;
-		if (partial || !answered || !total || !Object.values(props)[0]?.length) return unavailable('no-answer');
+		const rows = Object.values(props)[0];
+		if (partial || !answered || linked !== answered || !Number.isSafeInteger(total) ||
+			!Array.isArray(rows) || total < rows.length || (total > 0 && !rows.length))
+			return unavailable('no-answer');
 		return { status: 'ready', value: props, linked, answered, staleNotice: null, error: null };
 	}
 
@@ -1122,7 +1125,7 @@ export const load: LayoutServerLoad = ({ platform, url }) => {
 		const state = await link.chat.read();
 		if (!active()) return;
 		if (state === 'none-linked' || state === 'not-connected') return disconnect();
-		if (state !== 'ready' || !link.chat.bindings().messages.length) { shellNotice = 'Could not load chat. Try again.'; return; }
+		if (state !== 'ready') { shellNotice = 'Could not load chat. Try again.'; return; }
 		const bindings = link.chat.bindings();
 		liveChat = {
 			...bindings,
