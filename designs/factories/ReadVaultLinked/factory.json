@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "name": "ReadVaultLinked",
+  "summary": "Read-only pending and history for Hub Vault via guarded Mac metadata only, returning allowlisted generic labels with no D1 or server query.",
+  "context": {
+    "app": "hub-vault",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "guarded-mac-vault-metadata"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "host:mac:homeVaultRequests",
+      "scope": "vault-metadata",
+      "limits": {
+        "maxPerRun": 1,
+        "readOnly": true
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-vault-requests",
+      "summary": "Call homeVaultRequests({version:homeReadVersion}) on the Mac, validate strictly, check the current device grant before and after, filter hidden projects and agents with guardHidden before shaping, and return only allowlisted generic labels.",
+      "kind": "code",
+      "inputs": [
+        "version"
+      ],
+      "outputs": [
+        "vault-response"
+      ],
+      "placement": "host:mac",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "host:mac:homeVaultRequests"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "version",
+        "type": "string",
+        "description": "The homeReadVersion passed to homeVaultRequests."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "vault-response",
+        "type": "string",
+        "description": "Either {version,status:'ready',requests:[{id,status,requestedAt,updatedAt,safeLabel}]} or {version,status:'unavailable'}, encrypted Mac to browser only."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UPDATE_APP",
+        "when": "The method or version is unsupported, with no fallback."
+      },
+      {
+        "code": "UNAVAILABLE",
+        "when": "The vault requests are unavailable."
+      },
+      {
+        "code": "MALFORMED",
+        "when": "Input or output is malformed or contains unexpected fields."
+      },
+      {
+        "code": "GRANT_DENIED",
+        "when": "The current device grant check fails before or after the read."
+      },
+      {
+        "code": "PRIVACY_RULES_MISSING",
+        "when": "Privacy rules are missing, failing closed."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "unavailable",
+      "update-app"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting to read vault requests from the Mac."
+      },
+      {
+        "id": "ready",
+        "description": "Ready response with filtered requests and allowlisted generic labels."
+      },
+      {
+        "id": "unavailable",
+        "description": "Unavailable response with no requests."
+      },
+      {
+        "id": "update-app",
+        "description": "Unsupported method or version requiring an app update, with no fallback."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "ready",
+        "on": "homeVaultRequests returns ready after guardHidden filtering and strict validation"
+      },
+      {
+        "from": "waiting",
+        "to": "unavailable",
+        "on": "homeVaultRequests returns unavailable"
+      },
+      {
+        "from": "waiting",
+        "to": "update-app",
+        "on": "method or version is unsupported"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "read-vault-requests",
+      "steps": [
+        "read-vault-requests"
+      ],
+      "description": "One host:mac step performs current device grant checks before and after, strict input validation, guardHidden filtering before shaping, and returns the ready or unavailable response with no homeSnapshot, D1 query, server query, fallback read, logs, or storage."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-vault-requests",
+      "failure": "Unsupported method or version",
+      "handling": "Return update-app with no fallback and no homeSnapshot read."
+    },
+    {
+      "action": "read-vault-requests",
+      "failure": "Malformed data or unexpected fields",
+      "handling": "Reject the data, return no extra fields, and use no invented defaults."
+    },
+    {
+      "action": "read-vault-requests",
+      "failure": "Missing privacy rules or device grant check failure",
+      "handling": "Fail closed before or after the read and return no vault data."
+    },
+    {
+      "action": "read-vault-requests",
+      "failure": "Hidden project, agent, descendant, quote, or count would be exposed",
+      "handling": "Filter with guardHidden before shaping, count totals only after filtering, and give a hidden item the same reply as an unknown one."
+    },
+    {
+      "action": "read-vault-requests",
+      "failure": "Sensitive data would be returned",
+      "handling": "Never return passwords, codes, secrets, tokens, account or site identifiers, URLs, raw task labels, outcomes, or free text; return only fixed allowlisted generic labels."
+    },
+    {
+      "action": "host:mac:homeVaultRequests",
+      "failure": "Unsupported method or version, malformed data or unexpected fields, missing privacy rules, device grant check failure, or sensitive data would be returned",
+      "handling": "Return update-app with no fallback for unsupported method or version, reject malformed data with no extra fields or invented defaults, fail closed on missing privacy rules or grant failure, filter hidden items with guardHidden before shaping, and return only the ready or unavailable response with fixed allowlisted generic labels and no sensitive data."
+    }
+  ],
+  "data": [
+    {
+      "name": "vault-response",
+      "owner": "host:mac",
+      "fields": [
+        "version",
+        "status",
+        "id",
+        "status",
+        "requestedAt",
+        "updatedAt",
+        "safeLabel"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
