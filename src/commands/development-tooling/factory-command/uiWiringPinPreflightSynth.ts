@@ -74,7 +74,7 @@ function addFixtureProps(
 }
 
 function isForwardableChildAction(cb: PlanBinding): boolean {
-	return cb.kind === 'action' && cb.factory !== 'ui-local' && VALID_ID_RE.test(cb.prop);
+	return cb.kind === 'action' && VALID_ID_RE.test(cb.prop);
 }
 
 function addChildActionProps(
