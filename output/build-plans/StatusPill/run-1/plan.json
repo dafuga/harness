@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/StatusPill.svelte",
       "componentName": "StatusPill",
-      "content": "StatusPill\nlabel -> ui-local.pill-label\ntone -> ui-local.pill-tone\nStates: populated, info, success, warning, error, recommended, loading, empty, error, disabled, offline, pending approval",
+      "content": "StatusPill\nlabel -> ui-local.pill-label\ntone -> ui-local.pill-tone\nStates: populated, info, success, warning, error, recommended, loading, empty, disabled, offline, pending approval",
       "id": "StatusPill",
       "sharedDependencies": []
     }
@@ -662,10 +662,6 @@
       {
         "name": "empty",
         "notApplicable": "Empty handling is owned by the parent card."
-      },
-      {
-        "name": "error",
-        "notApplicable": "Error presentation is covered by InlineNotice and ChatCardShell."
       },
       {
         "name": "disabled",
