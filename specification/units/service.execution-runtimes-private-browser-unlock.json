@@ -244,9 +244,9 @@
 				"description": "409 when the waiting container cannot provide a valid challenge or offer."
 			},
 			{
-				"name": "Error",
+				"name": "NodeJS.ErrnoException",
 				"type": "thrown",
-				"description": "The private container connection may fail before the request is sent."
+				"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
 			}
 		],
 		"errorStatus": "declared",
@@ -345,9 +345,9 @@
 						"description": "409 when the waiting container cannot provide a valid challenge or offer."
 					},
 					{
-						"name": "Error",
+						"name": "NodeJS.ErrnoException",
 						"type": "thrown",
-						"description": "The private container connection may fail before the request is sent."
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
 					}
 				],
 				"errorStatus": "declared"
@@ -381,9 +381,9 @@
 						"description": "409 when the waiting container cannot provide a valid challenge or offer."
 					},
 					{
-						"name": "Error",
+						"name": "NodeJS.ErrnoException",
 						"type": "thrown",
-						"description": "The private container connection may fail before the request is sent."
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
 					}
 				],
 				"errorStatus": "declared"
@@ -412,9 +412,9 @@
 						"description": "401 for an invalid signature, stale signed start or repeated start. Unenrolled and recovery devices cannot approve."
 					},
 					{
-						"name": "Error",
+						"name": "NodeJS.ErrnoException",
 						"type": "thrown",
-						"description": "The private container connection may fail before the request is sent."
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
 					}
 				],
 				"errorStatus": "declared"
@@ -576,9 +576,9 @@
 				],
 				"errors": [
 					{
-						"name": "Error",
+						"name": "NodeJS.ErrnoException",
 						"type": "thrown",
-						"description": "The private container connection may fail before the request is sent."
+						"description": "Preparing the private Docker configuration or opening its pipe may fail before sending."
 					}
 				],
 				"errorStatus": "declared"

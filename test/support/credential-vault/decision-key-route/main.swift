@@ -179,7 +179,7 @@ func timedClaim(retry: Bool) async throws -> Bool {
     var now = start.advanced(by: .seconds(44))
     var signatures = 0
     do {
-        let result = try await DecisionKeyRoute.perform(
+        let result: String = try await DecisionKeyRoute.perform(
             isConfirmed: { true }, confirm: {},
             enrol: { now = start.advanced(by: .seconds(46)) },
             withDecisionKey: {
