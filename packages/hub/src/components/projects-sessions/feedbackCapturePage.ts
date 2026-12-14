@@ -1,0 +1,215 @@
+export interface SensitiveRect {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+export interface CapturedViewport {
+	dataUrl: string;
+	width: number;
+	height: number;
+	redactedCount: number;
+}
+
+export const SENSITIVE_SELECTOR = [
+	'input[type="password"]',
+	'input[type="hidden"]',
+	'[data-sensitive]',
+	'[data-private]',
+	'[data-harness-sensitive]',
+	'[autocomplete*="cc-"]',
+	'[autocomplete="current-password"]',
+	'[autocomplete="new-password"]',
+	'.sensitive',
+	'input[name*="token" i]',
+	'input[name*="secret" i]',
+	'input[name*="password" i]',
+	'input[name*="key" i]'
+].join(', ');
+
+export const IGNORE_SELECTOR = '[data-feedback-ignore]';
+const PNG_PREFIX = 'data:image/png;base64,';
+
+function clamp(value: number, min: number, max: number): number {
+	return Math.min(max, Math.max(min, value));
+}
+
+function escapeXmlAttr(value: string): string {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/"/g, '&quot;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+}
+
+/** Collect viewport-clamped bounding rectangles for sensitive DOM regions. */
+export function extractSensitiveRects(
+	doc: Document,
+	viewportWidth: number,
+	viewportHeight: number
+): SensitiveRect[] {
+	const rects: SensitiveRect[] = [];
+	for (const node of doc.querySelectorAll(SENSITIVE_SELECTOR)) {
+		if (typeof (node as Element).getBoundingClientRect !== 'function') continue;
+		const box = (node as Element).getBoundingClientRect();
+		if (box.width <= 0 || box.height <= 0) continue;
+		const x = clamp(Math.floor(box.left), 0, viewportWidth);
+		const y = clamp(Math.floor(box.top), 0, viewportHeight);
+		const right = clamp(Math.ceil(box.right), 0, viewportWidth);
+		const bottom = clamp(Math.ceil(box.bottom), 0, viewportHeight);
+		if (right > x && bottom > y) rects.push({ x, y, width: right - x, height: bottom - y });
+	}
+	return rects;
+}
+
+function getInputTag(el: Element): 'INPUT' | 'TEXTAREA' | null {
+	if (typeof HTMLInputElement !== 'undefined' && el instanceof HTMLInputElement) return 'INPUT';
+	if (typeof HTMLTextAreaElement !== 'undefined' && el instanceof HTMLTextAreaElement) return 'TEXTAREA';
+	const tag = (el as { tagName?: unknown }).tagName;
+	if (typeof tag !== 'string') return null;
+	const upper = tag.toUpperCase();
+	return upper === 'INPUT' || upper === 'TEXTAREA' ? upper : null;
+}
+
+/** Clone the document root, strip scripts/ignored controls, and redact sensitive values. */
+export function createRedactedClone(doc: Document): HTMLElement | null {
+	const source = doc.body ?? doc.documentElement;
+	if (!source) return null;
+	const clone = source.cloneNode(true) as HTMLElement;
+	for (const el of clone.querySelectorAll(`script, ${IGNORE_SELECTOR}`)) el.remove();
+	for (const el of clone.querySelectorAll(SENSITIVE_SELECTOR)) {
+		el.setAttribute('data-redacted', 'true');
+		const inputTag = getInputTag(el);
+		if (inputTag) {
+			(el as HTMLInputElement | HTMLTextAreaElement).value = '';
+			el.setAttribute('value', '');
+			el.setAttribute('placeholder', '••••••••');
+			if (inputTag === 'TEXTAREA') el.textContent = '••••••••';
+		} else {
+			el.textContent = '••••••••';
+		}
+	}
+	return clone;
+}
+
+function collectSameOriginCss(doc: Document, win?: Window): string {
+	const sheets = doc.styleSheets ? Array.from(doc.styleSheets) : [];
+	const origin = win?.location?.origin ?? doc.location?.origin;
+	const baseHref = win?.location?.href ?? doc.location?.href ?? origin;
+	const chunks: string[] = [];
+	for (const sheet of sheets) {
+		if (sheet.href && origin && origin !== 'null') {
+			try {
+				if (new URL(sheet.href, baseHref).origin !== origin) continue;
+			} catch {
+				continue;
+			}
+		}
+		try {
+			const rules = sheet.cssRules;
+			if (!rules) continue;
+			for (const rule of Array.from(rules)) chunks.push(rule.cssText);
+		} catch {
+			// Skip unreadable cross-origin stylesheets.
+		}
+	}
+	return chunks.join('\n').replace(/<\/style/gi, '<\\/style');
+}
+
+function resolveBackground(doc: Document, win?: Window): string {
+	for (const el of [doc.body, doc.documentElement]) {
+		if (!el) continue;
+		const bg = win?.getComputedStyle?.(el)?.backgroundColor;
+		if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') return bg;
+	}
+	return '#ffffff';
+}
+
+function buildSvgDataUrl(
+	doc: Document,
+	win: Window | undefined,
+	clone: HTMLElement,
+	width: number,
+	height: number
+): string {
+	if (typeof XMLSerializer === 'undefined') throw new Error('XMLSerializer unavailable');
+	const xhtml = new XMLSerializer().serializeToString(clone);
+	const css = collectSameOriginCss(doc, win);
+	const bg = escapeXmlAttr(resolveBackground(doc, win));
+	const theme = escapeXmlAttr(doc.documentElement?.getAttribute('data-theme') ?? 'light');
+	const rootClass = escapeXmlAttr(doc.documentElement?.className ?? '');
+	const scrollX = Math.max(0, Math.round(win?.scrollX ?? doc.documentElement?.scrollLeft ?? 0));
+	const scrollY = Math.max(0, Math.round(win?.scrollY ?? doc.documentElement?.scrollTop ?? 0));
+	const translate =
+		scrollX !== 0 || scrollY !== 0
+			? `transform:translate(${-scrollX}px,${-scrollY}px);transform-origin:0 0;`
+			: '';
+	const svg = `<svg data-theme="${theme}" class="${rootClass}" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="${rootClass}" style="width:${width}px;height:${height}px;overflow:hidden;margin:0;padding:0;background:${bg};"><style>${css}</style><div style="${translate}width:100%;height:100%;">${xhtml}</div></div></foreignObject></svg>`;
+	return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+	if (typeof Image === 'undefined') return Promise.reject(new Error('Image unavailable'));
+	return new Promise((resolve, reject) => {
+		const img = new Image();
+		img.onload = () => resolve(img);
+		img.onerror = () => reject(new Error('Image load failed'));
+		img.src = src;
+	});
+}
+
+function hasContentPixels(ctx: CanvasRenderingContext2D, width: number, height: number): boolean {
+	if (typeof ctx.getImageData !== 'function') return true;
+	const data = ctx.getImageData(0, 0, width, height).data;
+	if (data.length < 4) return false;
+	const [r0, g0, b0, a0] = [data[0], data[1], data[2], data[3]];
+	for (let i = 0; i < data.length; i += 4) {
+		if (data[i] !== r0 || data[i + 1] !== g0 || data[i + 2] !== b0 || data[i + 3] !== a0) return true;
+	}
+	return false;
+}
+
+/** Capture the current viewport as a PNG data URL with sensitive regions redacted. */
+export async function captureViewportPng(
+	doc: Document | undefined = typeof document !== 'undefined' ? document : undefined,
+	win: Window | undefined = typeof window !== 'undefined' ? window : undefined
+): Promise<CapturedViewport> {
+	if (!doc) throw new Error('document unavailable');
+	const width = Math.max(1, Math.round((win ? win.innerWidth : 1280) || 1280));
+	const height = Math.max(1, Math.round((win ? win.innerHeight : 720) || 720));
+	const clone = createRedactedClone(doc);
+	if (!clone) throw new Error('document root unavailable');
+	const sensitiveRects = extractSensitiveRects(doc, width, height);
+	const canvas = doc.createElement('canvas');
+	canvas.width = width;
+	canvas.height = height;
+	const ctx = canvas.getContext('2d');
+	if (!ctx) throw new Error('2D canvas context unavailable');
+	const img = await loadImage(buildSvgDataUrl(doc, win, clone, width, height));
+	ctx.drawImage(img, 0, 0, width, height);
+	if (!hasContentPixels(ctx, width, height)) throw new Error('rendered capture is blank');
+	if (sensitiveRects.length) {
+		ctx.save();
+		ctx.fillStyle = '#111827';
+		for (const rect of sensitiveRects) ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+		ctx.restore();
+	}
+	const dataUrl = canvas.toDataURL('image/png');
+	if (!dataUrl.startsWith(PNG_PREFIX) || dataUrl.length <= PNG_PREFIX.length) {
+		throw new Error('Failed to encode PNG data URL');
+	}
+	return { dataUrl, width, height, redactedCount: sensitiveRects.length };
+}
+
+/** CapturePage action: returns a redacted PNG data URL or null on failure (never throws). */
+export async function capturePage(
+	doc: Document | undefined = typeof document !== 'undefined' ? document : undefined,
+	win: Window | undefined = typeof window !== 'undefined' ? window : undefined
+): Promise<string | null> {
+	try {
+		return (await captureViewportPng(doc, win)).dataUrl;
+	} catch {
+		return null;
+	}
+}
