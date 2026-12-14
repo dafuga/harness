@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,8 +18,11 @@ import { verifyUiPartProof } from '../src/commands/development-tooling/factory-c
 import {
 	UI_SCREENSHOT_HOST,
 	UI_SCREENSHOT_VIEWPORTS,
+	uiScreenshotBuildId,
 	verifyUiScreenshotProofs
 } from '../src/commands/development-tooling/factory-command/factoryRunUiScreenshotProof';
+import { stripPageRootFramePadding } from '../src/commands/development-tooling/factory-command/uiWiringDesign';
+import { checkPageRootStaticCss } from '../src/commands/development-tooling/factory-command/uiWiringSource';
 import {
 	captureAndVerifyUiPlanStates,
 	type UiStatesBatchRenderRequest
@@ -596,4 +600,154 @@ test('bindUiPartTester is immune to TDZ under concurrent dynamic imports and eye
 		);
 	}
 	expect(auditRenderedDomIssues({ ...baseSnap, invalidHrefs: [] })).toEqual([]);
+});
+
+test('fresh process parallel import of every tester entry has zero TDZ or circular init errors', () => {
+	const script = `
+		const mods = await Promise.all([
+			import('./src/commands/development-tooling/factory-command/factoryRunUiPartTester.ts'),
+			import('./src/commands/development-tooling/factory-command/factoryRunUiTestFactory.ts'),
+			import('./src/commands/development-tooling/factory-command/factoryRunUiPartRemote.ts'),
+			import('./src/commands/development-tooling/factory-command/factoryRunAdapterRegistry.ts'),
+			import('./src/commands/development-tooling/factory-command/factoryRunCallFactory.ts'),
+			import('./src/commands/development-tooling/factory-command/factoryRunUiPartLocalRunner.ts'),
+			import('./src/commands/development-tooling/factory-command/factoryRunUiPartTransportExecute.ts')
+		]);
+		if (typeof mods[0].runBoundUiPartTester !== 'function') throw new Error('missing runBoundUiPartTester');
+		const bound = mods[0].bindUiPartTester({ part: 'P', target: 'src/P.svelte' }, { x: 1 });
+		const out = await mods[0].runBoundUiPartTesterWithDeps('/tmp', bound, '/tmp', {
+			isTesterHost: () => true,
+			direct: async () => ({ ok: true, passed: true })
+		});
+		if (!out.ok) throw new Error('not ok');
+		console.log('FRESH_PARALLEL_OK');
+	`;
+	const stdout = execFileSync('bun', ['-e', script], { encoding: 'utf8' });
+	expect(stdout).toContain('FRESH_PARALLEL_OK');
+});
+
+test('stripPageRootFramePadding strips root padding in prompt and checkPageRootStaticCss catches root padding, centering, and missing heading gap in code-part', () => {
+	const designCss = 'main { padding: 88px 0 136px; margin-top: 20px; } main .card { padding: 16px; }';
+	const stripped = stripPageRootFramePadding(designCss);
+	expect(stripped).toContain('padding: 0;');
+	expect(stripped).toContain('margin-top: 0;');
+	expect(stripped).toContain('main .card { padding: 16px; }');
+
+	const badIssues: string[] = [];
+	checkPageRootStaticCss(
+		'main.ny { padding: 88px 0 136px; justify-content: center; } @media (max-width: 560px) { main.ny { padding-top: 24px; } }',
+		'<main class="ny"><PageHeading title="Tasks" /><div class="grid"></div></main>',
+		badIssues
+	);
+	expect(badIssues.some((i) => i.includes('outer top padding'))).toBe(true);
+	expect(badIssues.some((i) => i.includes('vertically centers'))).toBe(true);
+	expect(badIssues.some((i) => i.includes('PageHeading'))).toBe(true);
+
+	const goodIssues: string[] = [];
+	checkPageRootStaticCss(
+		'main.ny { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; } main.ny .card { padding: 16px; }',
+		'<main class="ny"><PageHeading title="Tasks" /><div class="grid"></div></main>',
+		goodIssues
+	);
+	expect(goodIssues).toEqual([]);
+});
+
+test('reuseVerifiedPopulated skips re-rendering populated when code/plan/build hashes match and records reusedStates', async () => {
+	await withTempDir('ui-reuse-pop-', async (outDir) => {
+		const planSha256 = 'a'.repeat(64);
+		const planCommit = 'b'.repeat(40);
+		const codeSha256 = 'c'.repeat(64);
+		const buildId = uiScreenshotBuildId({ planCommit, planSha256, codeSha256 });
+		const pagePath = 'packages/reports/src/built/pages/HubTasksPage.svelte';
+		const cardPath = 'packages/reports/src/built/components/TaskCard.svelte';
+		const plan = {
+			uiWiring: {
+				states: [
+					{
+						name: 'empty',
+						when: 'none',
+						shows: 'empty',
+						fixtureProps: { [pagePath]: { tasks: [] }, [cardPath]: { task: null } }
+					},
+					{
+						name: 'populated',
+						when: 'loaded',
+						shows: 'cards',
+						fixtureProps: { [pagePath]: { tasks: [{ id: '1' }] }, [cardPath]: { task: { id: '1' } } }
+					}
+				]
+			}
+		};
+		// Pre-save verified populated shots from test-part-and-eye-review (2 min before run-test-factory notBefore)
+		const priorTs = new Date(Date.now() - 120_000).toISOString();
+		for (const [part, target] of [
+			['HubTasksPage', pagePath],
+			['TaskCard', cardPath]
+		]) {
+			const shots = UI_SCREENSHOT_VIEWPORTS.map((vp) => {
+				const bytes = syntheticPng(vp.width, vp.height);
+				return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+			});
+			saveUiPart(outDir, shots, {
+				part,
+				target,
+				planSha256,
+				codeSha256,
+				state: 'populated',
+				buildId,
+				projectId: 'harness-test',
+				capturedAt: priorTs,
+				capturedHost: UI_SCREENSHOT_HOST
+			});
+		}
+
+		const renderedCalls: Array<[string, string[]]> = [];
+		const index = await captureAndVerifyUiPlanStates(
+			{
+				root: outDir,
+				outDir,
+				targets: [
+					{ part: 'HubTasksPage', path: pagePath },
+					{ part: 'TaskCard', path: cardPath }
+				],
+				codeSha256,
+				planSha256,
+				planCommit,
+				projectId: 'harness-test',
+				plan,
+				notBefore: new Date(),
+				reuseVerifiedPopulated: true
+			},
+			{
+				async renderStates(req) {
+					renderedCalls.push([req.target.part, req.states.map((s) => s.state)]);
+					for (const { state } of req.states) {
+						const shots = UI_SCREENSHOT_VIEWPORTS.map((vp) => {
+							const bytes = syntheticPng(vp.width, vp.height);
+							return { width: vp.width, height: vp.height, bytes, sha256: digest(bytes) };
+						});
+						saveUiPart(req.outDir, shots, {
+							part: req.target.part,
+							target: req.target.path,
+							planSha256: req.planSha256,
+							codeSha256: req.codeSha256,
+							state,
+							buildId: req.buildId,
+							projectId: req.projectId,
+							capturedAt: new Date().toISOString(),
+							capturedHost: UI_SCREENSHOT_HOST
+						});
+					}
+				}
+			}
+		);
+
+		// TaskCard needed 0 transports (empty skipped + populated reused!); HubTasksPage only rendered empty!
+		expect(renderedCalls).toEqual([['HubTasksPage', ['empty']]]);
+		expect(index.reusedStates?.map((r) => `${r.targetId}:${r.state}`).sort()).toEqual([
+			'HubTasksPage:populated',
+			'TaskCard:populated'
+		]);
+		expect(index.entries).toHaveLength(9);
+	});
 });

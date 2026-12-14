@@ -192,8 +192,13 @@ export async function runBoundUiPartTesterWithDeps(
 	}
 }
 
-export const runBoundUiPartTester = (root: string, request: Record<string, unknown>, outDir?: string) =>
-	runBoundUiPartTesterWithDeps(root, request, outDir, {});
+export function runBoundUiPartTester(
+	root: string,
+	request: Record<string, unknown>,
+	outDir?: string
+) {
+	return runBoundUiPartTesterWithDeps(root, request, outDir, {});
+}
 
 /** Render the exact generated target in an isolated browser before eye review. */
 export async function runUiPartTester(root: string, request: Record<string, unknown>, outDir?: string): Promise<Record<string, unknown>> {

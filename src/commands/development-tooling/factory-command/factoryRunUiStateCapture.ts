@@ -11,6 +11,7 @@ import {
 	verifyUiScreenshotProofs
 } from './factoryRunUiScreenshotProof';
 import type {
+	UiReusedStateRecord,
 	UiScreenshotGateTarget,
 	UiScreenshotPublishedIndex,
 	UiScreenshotViewport,
@@ -67,6 +68,7 @@ export type UiStateCaptureInput = {
 	testerInputs?: Record<string, unknown>;
 	now?: Date;
 	notBefore?: Date;
+	reuseVerifiedPopulated?: boolean;
 };
 
 export type UiStateCaptureDeps = {
@@ -208,9 +210,13 @@ export async function captureAndVerifyUiPlanStates(
 	const ctx: VerifyCtx = { outDir, codeSha256, planSha256, buildId, projectId, now, notBefore };
 	const failures: Array<{ error: unknown; message: string }> = [];
 	const skippedStates: UiSkippedStateRecord[] = [];
+	const reusedStates: UiReusedStateRecord[] = [];
+	const reusedStateKeys = new Set<string>();
 	const applicableByTarget = new Map<string, string[]>();
+	const toRenderByTarget = new Map<string, string[]>();
 	for (const target of input.targets) {
 		const targetStates: string[] = [];
+		const renderStatesList: string[] = [];
 		for (const state of states) {
 			if (isChildNotRenderedInState(target, entries.get(state))) {
 				skippedStates.push({
@@ -219,17 +225,57 @@ export async function captureAndVerifyUiPlanStates(
 					state,
 					reason: 'not rendered in this state'
 				});
-			} else {
-				targetStates.push(state);
+				continue;
 			}
+			targetStates.push(state);
+			if (input.reuseVerifiedPopulated && state === 'populated') {
+				const key = `${target.part}:${state}`;
+				try {
+					const existing = verifyUiScreenshotProofs({
+						outDir,
+						expected: [
+							{
+								targetId: target.part,
+								target: target.path,
+								codeSha256,
+								planSha256,
+								buildId,
+								projectId,
+								states: [state]
+							}
+						],
+						now,
+						notBefore,
+						reusedStateKeys: new Set([key])
+					});
+					const mine = existing.filter(
+						(r) => r.targetId === target.part && r.target === target.path && r.state === state
+					);
+					if (UI_SCREENSHOT_VIEWPORTS.every((vp) => mine.some((r) => r.viewport === vp.name))) {
+						for (const rec of mine) seenPaths.add(rec.path);
+						reusedStateKeys.add(key);
+						reusedStates.push({
+							targetId: target.part,
+							target: target.path,
+							state,
+							reason: 'reused verified capture from test-part-and-eye-review'
+						});
+						continue;
+					}
+				} catch {
+					/* no valid reusable capture; render normally */
+				}
+			}
+			renderStatesList.push(state);
 		}
 		applicableByTarget.set(target.part, targetStates);
+		toRenderByTarget.set(target.part, renderStatesList);
 	}
 	if (typeof deps.renderStates === 'function') {
 		const renderBatch = deps.renderStates;
 		await Promise.all(
 			input.targets.map(async (target) => {
-				const targetStates = applicableByTarget.get(target.part) ?? [];
+				const targetStates = toRenderByTarget.get(target.part) ?? [];
 				if (!targetStates.length) return;
 				const batch = targetStates.map((state) => ({
 					state,
@@ -261,7 +307,7 @@ export async function captureAndVerifyUiPlanStates(
 	} else {
 		const renderSingle = deps.renderState!;
 		for (const target of input.targets) {
-			const targetStates = applicableByTarget.get(target.part) ?? [];
+			const targetStates = toRenderByTarget.get(target.part) ?? [];
 			for (const state of targetStates) {
 				const visualFixture = buildStateFixture(input, target, state, entries);
 				try {
@@ -308,7 +354,12 @@ export async function captureAndVerifyUiPlanStates(
 		projectId: input.projectId,
 		planStates: states,
 		now,
-		notBefore
+		notBefore,
+		...(reusedStateKeys.size ? { reusedStateKeys } : {})
 	});
-	return skippedStates.length ? { ...published, skippedStates } : published;
+	return {
+		...published,
+		...(skippedStates.length ? { skippedStates } : {}),
+		...(reusedStates.length ? { reusedStates } : {})
+	};
 }

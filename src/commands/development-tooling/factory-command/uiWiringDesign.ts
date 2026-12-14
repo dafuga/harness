@@ -276,6 +276,23 @@ export function designFramingIssues(
 	return issues;
 }
 
+/** Strip outer top padding/margin from page-root CSS selectors in the prompt copy so models do not copy frame padding into flush page roots. */
+export function stripPageRootFramePadding(css: string): string {
+	return css.replace(/([^{}@]+)\{([^{}]+)\}/g, (full, rawSel: string, rawBody: string) => {
+		const selectors = rawSel
+			.split(',')
+			.map((s) => s.trim())
+			.filter(Boolean);
+		const isPageRootSel = (s: string) =>
+			/^(?:main(?:\.[\w-]+|\[data-part=[^\]]+\])?|\.ny|\.page|\.ny-wrap|\.page-wrap)$/i.test(s);
+		if (!selectors.length || !selectors.some(isPageRootSel)) return full;
+		const cleaned = rawBody
+			.replace(/\bpadding(?:-top)?\s*:[^;]+;?/gi, 'padding: 0;')
+			.replace(/\bmargin-top\s*:[^;]+;?/gi, 'margin-top: 0;');
+		return `${rawSel}{${cleaned}}`;
+	});
+}
+
 export function designPromptSection(
 	design?: readonly UiWiringDesignViewport[],
 	target = ''
@@ -284,13 +301,16 @@ export function designPromptSection(
 	const shell = isShellTarget(target);
 	const sizingRule = shell
 		? 'keep artboard html/body background, font and full-viewport height min-height:100vh;height:100dvh on the component root, scope button rules as <root> button.<class> with appearance:none so global app button styles never override them, keep min-height:0 on .shell header.topbar so global .topbar min-height never stretches it'
-		: 'size the component to its own content height (NEVER set min-height:100vh or height:100dvh on a non-shell component or page heading root), scope button rules as <root> button.<class> with appearance:none so global app button styles never override them';
+		: 'size the component to its own content height (NEVER set min-height:100vh or height:100dvh on a non-shell component or page heading root), set padding:0;margin:0 on the page root (the shell owns outer spacing), scope button rules as <root> button.<class> with appearance:none so global app button styles never override them';
 	const parts = [
 		`Approved design HTML and CSS (reproduce this design exactly: keep the DOM structure and class names, put the CSS in the component’s own <style> block, add media queries for tablet and phone from the other viewports, replace sample rows with {#each} over the planned array prop, replace sample copy with the fields of the row, show every planned state, keep no sample data in the source, and Never add elements that the approved design lacks such as extra count pills or badges; ${sizingRule}, and never put "inherit" inside a CSS font shorthand):`
 	];
 	for (const vp of design) {
 		parts.push(`--- ${vp.viewport} HTML ---\n${vp.html}`);
-		if (vp.css) parts.push(`--- ${vp.viewport} CSS ---\n${vp.css}`);
+		if (vp.css) {
+			const promptCss = shell ? vp.css : stripPageRootFramePadding(vp.css);
+			parts.push(`--- ${vp.viewport} CSS ---\n${promptCss}`);
+		}
 	}
 	return parts.join('\n');
 }

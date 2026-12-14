@@ -222,7 +222,8 @@ export async function resolveUiTestScreenshots(options: {
 				plan: proof.plan,
 				visualFixture: proof.visualFixture,
 				visualFixtures: proof.visualFixtures,
-				testerInputs: proof.testerInputs
+				testerInputs: proof.testerInputs,
+				reuseVerifiedPopulated: true
 			},
 			{ renderState, renderStates }
 		);

@@ -220,7 +220,9 @@ export async function runUiTestFactory(
 					screenshots: {
 						indexPath: screenshots.indexPath,
 						count: screenshots.entries.length,
-						entries: screenshots.entries
+						entries: screenshots.entries,
+						...(screenshots.skippedStates?.length ? { skippedStates: screenshots.skippedStates } : {}),
+						...(screenshots.reusedStates?.length ? { reusedStates: screenshots.reusedStates } : {})
 					}
 				}
 			: {})

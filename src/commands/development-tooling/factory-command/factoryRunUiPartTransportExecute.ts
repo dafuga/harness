@@ -10,6 +10,11 @@ import {
 	uiPartTransportSha256,
 	UI_PART_TRANSPORT_HOST
 } from './factoryRunUiPartTransport';
+import {
+	checkUiPartTransportLocalRepoRoot,
+	checkUiPartTransportRepoDir,
+	checkUiPartTransportStageDir
+} from './factoryRunUiPartTransportPlan';
 import type {
 	UiPartTransportManifest,
 	UiPartTransportOutcome,
@@ -133,11 +138,6 @@ export async function executeUiPartTransport(
 	return { manifest: plan.manifest, steps, proof };
 }
 
-import {
-	checkUiPartTransportLocalRepoRoot,
-	checkUiPartTransportRepoDir,
-	checkUiPartTransportStageDir
-} from './factoryRunUiPartTransportPlan';
 const RETURNED_BOUND_DIGESTS = [
 	'visualFixtureSha256',
 	'stateSha256',

@@ -761,9 +761,11 @@ export function checkPageRootStaticCss(css: string, source: string, issues: stri
 				if (g !== null && g >= 16) hasHeadingGap = true;
 			}
 		} else if (!hasHeadingGap) {
-			for (const mm of body.matchAll(/\bmargin(?:-top)?\s*:\s*([^;]+)/gi)) {
-				const top = parseCssPx(mm[1]);
-				if (top !== null && top >= 16) {
+			for (const mm of body.matchAll(/\bmargin(?:-(?:top|bottom))?\s*:\s*([^;]+)/gi)) {
+				const tokens = mm[1].trim().split(/\s+/);
+				const top = parseCssPx(tokens[0] ?? '');
+				const bottom = tokens.length >= 3 ? parseCssPx(tokens[2] ?? '') : top;
+				if ((top !== null && top >= 16) || (bottom !== null && bottom >= 16)) {
 					hasHeadingGap = true;
 					break;
 				}

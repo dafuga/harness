@@ -15,6 +15,7 @@ import type {
 	FactoryRunStepSpec
 } from './factoryRun.types';
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
+import { bindUiPartTester } from './factoryRunUiPartTester';
 import {
 	bindUiModuleChild,
 	bindUiTestChild,
@@ -351,7 +352,6 @@ export function stepFactoryCalls(...args: Parameters<typeof createSubFactoryCall
 			inputs,
 			cfg.mock ? ['mock'] : modes
 		);
-		const { bindUiPartTester } = await import('./factoryRunUiPartTester');
 		const result = await ctx.outsideAdapter(
 			'part-tester',
 			'run',

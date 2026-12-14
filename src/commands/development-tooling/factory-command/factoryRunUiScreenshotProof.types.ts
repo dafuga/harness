@@ -42,6 +42,7 @@ export type UiScreenshotVerifyInput = {
 	expected: UiScreenshotExpected[];
 	now?: Date;
 	notBefore?: Date;
+	reusedStateKeys?: ReadonlySet<string>;
 };
 
 export type UiScreenshotPublishInput = {
@@ -59,10 +60,18 @@ export type UiSkippedStateRecord = {
 	reason: 'not rendered in this state';
 };
 
+export type UiReusedStateRecord = {
+	targetId: string;
+	target: string;
+	state: string;
+	reason: 'reused verified capture from test-part-and-eye-review';
+};
+
 export type UiScreenshotPublishedIndex = {
 	indexPath: string;
 	entries: UiScreenshotRecord[];
 	skippedStates?: UiSkippedStateRecord[];
+	reusedStates?: UiReusedStateRecord[];
 };
 
 export type UiScreenshotGateTarget = {
@@ -82,4 +91,5 @@ export type UiScreenshotGateInput = {
 	planStates?: string[];
 	now?: Date;
 	notBefore?: Date;
+	reusedStateKeys?: ReadonlySet<string>;
 };

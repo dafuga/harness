@@ -175,10 +175,11 @@ export function verifyUiScreenshotProofs(input: UiScreenshotVerifyInput): UiScre
 			(r) => r.targetId === expected.targetId && r.target === expected.target
 		);
 		for (const state of requiredStatesFor(expected, mine)) {
+			const stateBoundary = input.reusedStateKeys?.has(`${expected.targetId}:${state}`) ? 0 : boundary;
 			for (const viewport of UI_SCREENSHOT_VIEWPORTS) {
 				const label = expected.targetId + ' ' + state + ' ' + viewport.name;
 				const candidates = mine.filter((r) => r.state === state && r.viewport === viewport.name);
-				const ctx = { expected, outDir: input.outDir, viewport, boundary, now };
+				const ctx = { expected, outDir: input.outDir, viewport, boundary: stateBoundary, now };
 				verified.push(pickVerified(candidates, ctx, label));
 			}
 		}
@@ -217,7 +218,8 @@ export function gateUiScreenshotProofs(input: UiScreenshotGateInput) {
 		outDir: input.outDir,
 		expected,
 		now: input.now,
-		notBefore: input.notBefore
+		notBefore: input.notBefore,
+		reusedStateKeys: input.reusedStateKeys
 	});
 	return publishUiScreenshotIndex({
 		outDir: input.outDir,

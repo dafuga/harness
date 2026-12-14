@@ -6,6 +6,9 @@ import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
 import { prepareUiTargets } from './factoryRunUiTargets';
 import { runBoundUiRegistryUpdate } from './factoryRunUiRegistryUpdate';
+import { runBoundUiPartTester } from './factoryRunUiPartTester';
+import { runBoundUiModuleTests } from './factoryRunUiModuleTests';
+import { boundUiTestFactoryHandler } from './factoryRunUiTestFactory';
 import { DATA_MODULE_HANDLERS } from './factoryRunDataModule';
 import { redactGitDiagnostic, replayCommitOnRemote } from './factoryRunUiWaveCommit';
 
@@ -185,19 +188,10 @@ export const EXTENDED_HANDLERS: Record<
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'target:prepare': (root, req) => prepareUiTargets(root, req),
-	'module-tests:invoke': async (_root, req) => {
-		const { runBoundUiModuleTests } = await import('./factoryRunUiModuleTests');
-		return runBoundUiModuleTests(req);
-	},
-	'part-tester:run': async (root, req, outDir) => {
-		const { runBoundUiPartTester } = await import('./factoryRunUiPartTester');
-		return runBoundUiPartTester(root, req, outDir ?? root);
-	},
+	'module-tests:invoke': async (_root, req) => runBoundUiModuleTests(req),
+	'part-tester:run': async (root, req, outDir) => runBoundUiPartTester(root, req, outDir ?? root),
 	'registry:update': (root, req, outDir) => runBoundUiRegistryUpdate(root, req, outDir),
-	'test-factory:invoke': async (root, req, outDir) => {
-		const { boundUiTestFactoryHandler } = await import('./factoryRunUiTestFactory');
-		return boundUiTestFactoryHandler()(root, req, outDir);
-	},
+	'test-factory:invoke': async (root, req, outDir) => boundUiTestFactoryHandler()(root, req, outDir),
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.
