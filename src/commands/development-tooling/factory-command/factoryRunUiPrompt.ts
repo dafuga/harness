@@ -117,7 +117,8 @@ export async function repairUiCode<T>(
 	base: string,
 	generate: (prompt: string, attempt: number, bestOutput?: T) => Promise<{ output: T; issues: string[] }>,
 	repairs = 2,
-	maxTotalAttempts = MAX_PROGRESS_ATTEMPTS
+	maxTotalAttempts = MAX_PROGRESS_ATTEMPTS,
+	initialCandidate?: { output: T; issues: string[] }
 ) {
 	const repairAttempts: RepairAttemptRecord[] = [];
 	const allEverBroken = new Set<string>();
@@ -134,7 +135,7 @@ export async function repairUiCode<T>(
 		].join('\n');
 		return generate(parsePrompt, attempt, bestOutput);
 	};
-	let result = await runWithParseRepair(base, 0);
+	let result = initialCandidate ?? (await runWithParseRepair(base, 0));
 	let best = result;
 	let fixedAllPrevious = false;
 	const maxAttempts = repairs > 0 ? Math.max(repairs + 1, maxTotalAttempts) : 1;

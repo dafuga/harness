@@ -74,6 +74,7 @@ export function registerFactoryRun(build: Command): void {
 		.option('--goal <text>', 'Brief text.')
 		.option('--spec <file>', 'Brief file.')
 		.option('--from <item>', 'Brief from a tracker item (or step id to reopen from when used with --resume).')
+		.option('--base <dir>', 'Rejected attempt folder (e.g. rejected/5) to use as starting code base when resuming code-part.')
 		.option('--tracker-item <id>', 'Tracker item the run reports to.')
 		.option('--input <key=value>', 'Extra run input (repeatable).', collect)
 		.option('--inputs <file>', 'JSON file of run inputs.')
@@ -100,6 +101,7 @@ export function registerFactoryRun(build: Command): void {
 				mock: options.mock === true || process.env.HARNESS_BUILD_MOCK === '1',
 				resume: isResume,
 				resumeFrom: isResume ? options.from : undefined,
+				baseDir: options.base,
 				findingsFile: options.findingsFile,
 				budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 				model: factoryCommandModel(options),

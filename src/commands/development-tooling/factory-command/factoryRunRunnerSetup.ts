@@ -229,6 +229,7 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 		...(parts.tally.callersToBeUpdated?.length ? { callersToBeUpdated: parts.tally.callersToBeUpdated } : {}),
 		...(parts.tally.lockedBuildingBlocks?.length ? { lockedBuildingBlocks: parts.tally.lockedBuildingBlocks } : {}),
 		...(parts.tally.rebuildAffectedCards ? { rebuildAffectedCards: parts.tally.rebuildAffectedCards } : {}),
+		...(parts.tally.codePartBase ? { codePartBase: parts.tally.codePartBase } : {}),
 		actions: parts.tally.actions,
 		...summarizeTargetCounts(parts.receipts),
 		receiptPath

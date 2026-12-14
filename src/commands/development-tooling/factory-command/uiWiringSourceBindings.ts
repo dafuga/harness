@@ -9,7 +9,7 @@ import { collectSafeInteractiveTemplateNodes } from './uiInteractiveScriptRules'
 import { walk } from './uiWiringSourceAst';
 import { collectEachAliases } from './uiWiringSourceNested';
 import { checkTemplateScope, forwardedProps, isForwardedCatalogProp, safeChildrenCall } from './uiWiringSourceScope';
-import { isForwardedChildActionProp, recordChildForwardedProps } from './uiWiringChildActionForwarding';
+import { isForwardedChildActionProp, recordChildForwardedProps, unforwardedChildActionOwner } from './uiWiringChildActionForwarding';
 import { declared, isShellPath, isWrapperPath, planNeedsLocalUiState } from './uiWiringSourceScript';
 import { checkSrOnlyTechnicalText, collectUsedTechnicalProps } from './uiWiringSourceSrOnly';
 import { collectSafeRowActions, plannedTaskLinks } from './uiWiringSourceActions';
@@ -101,7 +101,10 @@ function checkBindingCompleteness(
 		const mapped = context.pinnedProps?.has(prop) || context.parentPassedProps?.has(prop) || forwardedSafeActions.has(prop)
 			|| isForwardedChildActionProp(prop, context.path, forwardedByChild, importedPaths, context.plan.bindings, context.descendantPaths)
 			|| isForwardedCatalogProp(prop, forwarded, importedPaths, context.plan.bindings, context.catalogPinnedProps, context.descendantPaths);
-		if (!mapped) issues.push('Unmapped prop ' + prop);
+		if (!mapped) {
+			const owner = unforwardedChildActionOwner(prop, context.path, context.plan.bindings);
+			issues.push(owner ? `Unmapped prop ${prop} (declared in $props() but not passed to <${owner}> — pass ${prop}={${prop}} or call ${prop}(...) inside the handler passed to <${owner} ${prop}={...} />)` : 'Unmapped prop ' + prop);
+		}
 	}
 }
 

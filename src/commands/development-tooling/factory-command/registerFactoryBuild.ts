@@ -84,6 +84,7 @@ function configureFactoryBuild(command: Command): void {
 		)
 		.option('--resume', 'Reuse already-built steps in --out that pass every judge row right now.')
 		.option('--from <step>', 'Step id to reopen from when used with --resume.')
+		.option('--base <dir>', 'Rejected attempt folder (e.g. rejected/5) to use as starting code base when resuming code-part.')
 		.option('--findings-file <path>', 'Coordinator review findings file injected verbatim into the first repair round when resuming.')
 		.option('--json', 'Print the complete build receipt as JSON.')
 		.action(

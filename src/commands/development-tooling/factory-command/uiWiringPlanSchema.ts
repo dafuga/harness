@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { annotatedViewSchema, stateThumbnailSchema } from './uiWiringViews';
-import { designViewportSchema } from './uiWiringDesign';
+import { designViewportSchema } from './uiWiringDesign.types';
 import { componentSlotMapSchema } from './uiWiringSlotMap';
 
 export const uiStates = ['loading', 'empty', 'error', 'populated', 'disabled', 'offline', 'pending approval'];

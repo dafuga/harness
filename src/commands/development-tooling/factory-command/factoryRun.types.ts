@@ -113,6 +113,8 @@ export interface FactoryRunOptions {
 	resume?: boolean;
 	/** Explicit step id to reopen from when resuming (e.g. test-part-and-eye-review). */
 	resumeFrom?: string;
+	/** Explicit rejected attempt folder (e.g. rejected/5) to use as starting base for code-part. */
+	baseDir?: string;
 	/** Path to coordinator review findings file injected verbatim into the first repair round. */
 	findingsFile?: string;
 	budgetUsd?: number;
@@ -268,6 +270,12 @@ export interface FactoryRunReceipt {
 		affectedBlocks: string[];
 		affectedCards: string[];
 	};
+	codePartBase?: {
+		base: string;
+		codeSha256: string;
+		origin: 'explicit-base' | 'auto-best-rejected';
+		initialFindings: number;
+	};
 	receiptPath: string;
 }
 
@@ -287,6 +295,7 @@ export interface FactoryRunTally extends Pick<
 	| 'callersToBeUpdated'
 	| 'lockedBuildingBlocks'
 	| 'rebuildAffectedCards'
+	| 'codePartBase'
 > {
 	tokenCalls?: FactoryTokenCall[];
 }
@@ -334,6 +343,7 @@ export interface FactoryRunCliOptions extends Pick<
 	goal?: string;
 	spec?: string;
 	from?: string;
+	base?: string;
 	trackerItem?: string;
 	input?: string[];
 	inputs?: string;

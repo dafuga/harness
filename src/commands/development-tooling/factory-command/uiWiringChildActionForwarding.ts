@@ -74,3 +74,16 @@ export function isForwardedChildActionProp(
 	}
 	return false;
 }
+
+/** Return the child component name if prop is a planned action of a child part (for clearer diagnostics). */
+export function unforwardedChildActionOwner(
+	prop: string,
+	currentPath: string,
+	bindings: UiWiringPlan['bindings']
+): string | undefined {
+	for (const b of bindings) {
+		if (b.kind !== 'action' || b.prop !== prop || b.component === currentPath) continue;
+		return (b.component.split('/').pop() ?? b.component).replace(/\.svelte$/, '');
+	}
+	return undefined;
+}

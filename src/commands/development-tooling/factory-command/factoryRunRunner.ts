@@ -161,8 +161,10 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	if (saved) {
 		startIndex = flow.steps.indexOf(saved.stoppedAt);
 		hydrateSavedResume(cfg, ctx, saved, options, coordinatorFindings);
+		ctx.bag._resumeSourceOutDir = baseCfg.outDir;
 		if (coordinatorFindingsMeta) ctx.bag._coordinatorFindings = coordinatorFindingsMeta.text;
 	}
+	if (options.baseDir) ctx.bag._resumeBaseDir = options.baseDir;
 	let stoppedAt: string | undefined;
 	if (saved?.needsFreshModuleTests && flow.steps.includes('run-module-unit-tests')) {
 		const modStep = cfg.spec.steps.find((s) => s.id === 'run-module-unit-tests');
