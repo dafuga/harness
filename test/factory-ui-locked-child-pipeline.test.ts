@@ -25,7 +25,7 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiRegistryUpdate';
 import { buildReconstructedBag } from '../src/commands/development-tooling/factory-command/factoryRunResumeBag';
 import { buildPreparedTargetsFromCode } from '../src/commands/development-tooling/factory-command/factoryRunResumeTargets';
-import { stageNonGitRemoteBuildInputs } from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
+import { stageNonGitBuildInputs } from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
 import { parseWaveFiles } from '../src/commands/development-tooling/factory-command/factoryRunUiWaveCommit';
 import { mergeUiBundleFiles, resolveLockedBundleSeeds } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
 import {
@@ -480,13 +480,13 @@ describe('locked child building blocks across module-tests, part-tester, registr
 			/E_MISSING_PLAN_FOR_LOCKED_SEEDS/
 		);
 
-		// (D) stageNonGitRemoteBuildInputs refuses missing v13.txt when plan requires locked ActionButton
+		// (D) stageNonGitBuildInputs refuses missing v13.txt when plan requires locked ActionButton
 		const emptyRoot = mkdtempSync(join(tmpdir(), 'missing-v13-'));
 		dirs.push(emptyRoot);
 		const outDir = join(emptyRoot, 'out');
 		mkdirSync(outDir, { recursive: true });
 		expect(() =>
-			stageNonGitRemoteBuildInputs({
+			stageNonGitBuildInputs({
 				cwd: emptyRoot,
 				factoryName: 'UIBuildFactory',
 				outDir,
