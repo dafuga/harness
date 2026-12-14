@@ -3566,7 +3566,7 @@
       {
         "name": "populated",
         "when": "ReadPartDetail returns a part for the project and page identifiers",
-        "shows": "Page heading with part title, summary once under the title, route beside the title, lifecycle and verification pills, breadcrumb and Pages Components Factories tabs with Pages active, composition, states, verification and a capture gallery",
+        "shows": "Single Screenshots heading owned by ExplorerCaptureGallery (no duplicate page h2); real sample WebP preview with width/height",
         "fixtureProps": {
           "src/pages/ProjectPageDetail.svelte": {
             "part": {
@@ -3596,11 +3596,13 @@
                 "design": [
                   {
                     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-                    "url": "/api/reports/example-project/example-page/populated-desktop.png",
+                    "url": "/part-previews/sample-page-full.webp",
                     "scenario": "populated",
                     "state": "populated",
                     "viewport": "desktop",
-                    "title": "Populated desktop capture"
+                    "title": "Populated desktop capture",
+                    "width": 584,
+                    "height": 428
                   }
                 ],
                 "recorded": null
@@ -3616,7 +3618,9 @@
               "preview": {
                 "scenario": "populated",
                 "state": "populated",
-                "viewport": "desktop"
+                "viewport": "desktop",
+                "thumbUrl": "/part-previews/sample-page-thumb.webp",
+                "fullUrl": "/part-previews/sample-page-full.webp"
               }
             },
             "projectId": "example-project"
@@ -3628,12 +3632,14 @@
             "items": [
               {
                 "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-                "url": "/api/reports/example-project/example-page/populated-desktop.png",
+                "url": "/part-previews/sample-page-full.webp",
                 "scenario": "populated",
                 "state": "populated",
                 "viewport": "desktop",
                 "title": "Populated desktop capture",
-                "caption": "Captured from build"
+                "caption": "Captured from build",
+                "width": 584,
+                "height": 428
               }
             ]
           }
@@ -3671,6 +3677,11 @@
             "label": "Current part (span aria-current=\"page\" with part.title, no <a>)",
             "source": "part.title",
             "emptyText": "Part"
+          },
+          {
+            "selector": "section[aria-labelledby=\"screenshots-heading\"] > h2#screenshots-heading",
+            "kind": "label",
+            "droppedReason": "ExplorerCaptureGallery owns the Screenshots heading; do not render a second page h2"
           }
         ]
       }
