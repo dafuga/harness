@@ -10,11 +10,16 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost';
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
+	buildPrepareApplyScript,
+	prepareRemoteBuildHost
+} from '../src/commands/development-tooling/factory-command/factoryRunRemotePrepareHost';
+import {
 	assertNoSecretFilesInDir,
 	assertSafeRemoteBuildRepoDir,
 	assertSafeRemoteBuildRunFolder,
 	buildSafeRemoteBuildCleanupCmd,
-	buildSafeRemoteBuildRsyncArgv
+	buildSafeRemoteBuildRsyncArgv,
+	resolveExpectedRemoteCommit
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHostSafety';
 import { withTempDir } from './support/temporary';
 
@@ -484,6 +489,109 @@ describe('remote --build-host and --probe', () => {
 			expect(readFileSync(join(fakeHome, 'sibling.txt'), 'utf8')).toBe('keep-home\n');
 			expect(readFileSync(join(fakeHome, '.ssh', 'keep_key'), 'utf8')).toBe('keep-key\n');
 			expect(readFileSync(join(siblingRun, 'keep.txt'), 'utf8')).toBe('keep-sibling-build\n');
+		});
+	});
+
+	test('refusal writes remote-run.log with reason, and missing non-git inputs refuse before any remote call', async () => {
+		await withTempDir('remote-build-refusal-log-', async (dir) => {
+			const outDir = join(dir, 'builds', 'ActionButton');
+			const fixedNow = new Date('2026-12-14T12:05:00Z');
+			let remoteCalls = 0;
+
+			await expect(
+				runFactoryOnBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir,
+					findingsFile: join(dir, 'missing-findings.md'),
+					model: 'gemini-4-hydrogen:medium',
+					expectedCommit: EXPECTED_COMMIT,
+					now: () => fixedNow,
+					env: { TRACKER_RUN_ID: '4127' },
+					exec: async () => {
+						remoteCalls += 1;
+						return { code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' };
+					},
+					quotaCheck: async () => ({ allowed: true, reason: 'ok', weeklyPercent: 40, fiveHourPercent: 90 }),
+					limiterOverrides: { stateDir: join(dir, 'limiter'), totalMaxConcurrency: 4 },
+					poolStateDir: join(dir, 'pool')
+				})
+			).rejects.toMatchObject({ code: 'E_REQUIRED_INPUT_MISSING' });
+			expect(remoteCalls).toBe(0);
+			const refusalLog = join(outDir, 'resume-120500', 'remote-run.log');
+			expect(existsSync(refusalLog)).toBe(true);
+			const logText = readFileSync(refusalLog, 'utf8');
+			expect(logText).toContain('refused=true');
+			expect(logText).toContain('code=E_REQUIRED_INPUT_MISSING');
+
+			expect(resolveExpectedRemoteCommit(dir, EXPECTED_COMMIT)).toBe(EXPECTED_COMMIT);
+			expect(() => resolveExpectedRemoteCommit(dir)).toThrow(/E_EXPECTED_COMMIT_REQUIRED/);
+		});
+	});
+
+	test('prepareRemoteBuildHost dry-run lists writes and fake-home apply preserves planted neighbours', async () => {
+		const dry = await prepareRemoteBuildHost({
+			host: 'harbor-mbp-2',
+			commit: EXPECTED_COMMIT,
+			dryRun: true
+		});
+		expect(dry.ok).toBe(true);
+		expect(dry.dryRun).toBe(true);
+		expect(dry.remoteRepoDir).toBe('.cache/harness-remote-builds/repo');
+		expect(dry.plannedWrites.join('\n')).toContain(EXPECTED_COMMIT);
+		expect(dry.plannedWrites.join('\n')).toContain('never written');
+
+		await withTempDir('prepare-host-fake-home-', async (dir) => {
+			const fakeHome = join(dir, 'home');
+			const refRepo = join(fakeHome, 'projects', 'harness');
+			const neighbourDir = join(fakeHome, '.cache', 'harness-remote-builds', 'neighbour-keep');
+			mkdirSync(join(fakeHome, '.config', 'harness'), { recursive: true });
+			mkdirSync(join(fakeHome, '.ssh'), { recursive: true });
+			mkdirSync(refRepo, { recursive: true });
+			mkdirSync(neighbourDir, { recursive: true });
+			writeFileSync(join(fakeHome, '.config', 'harness', 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+			writeFileSync(join(fakeHome, '.ssh', 'keep_key'), 'keep-ssh\n');
+			writeFileSync(join(neighbourDir, 'keep.txt'), 'keep-neighbour\n');
+
+			const gitEnv = {
+				...process.env,
+				GIT_AUTHOR_NAME: 'Test',
+				GIT_AUTHOR_EMAIL: 'test@example.com',
+				GIT_COMMITTER_NAME: 'Test',
+				GIT_COMMITTER_EMAIL: 'test@example.com'
+			};
+			execFileSync('git', ['-C', refRepo, 'init', '--quiet'], { env: gitEnv });
+			writeFileSync(join(refRepo, 'file.txt'), 'v1\n');
+			execFileSync('git', ['-C', refRepo, 'add', 'file.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', refRepo, 'commit', '-m', 'v1', '--quiet'], { env: gitEnv });
+			const baseCommit = execFileSync('git', ['-C', refRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+			const srcRepo = join(dir, 'src-repo');
+			execFileSync('git', ['clone', '--quiet', refRepo, srcRepo], { env: gitEnv });
+			writeFileSync(join(srcRepo, 'file.txt'), 'v2\n');
+			execFileSync('git', ['-C', srcRepo, 'add', 'file.txt'], { env: gitEnv });
+			execFileSync('git', ['-C', srcRepo, 'commit', '-m', 'v2', '--quiet'], { env: gitEnv });
+			const targetCommit = execFileSync('git', ['-C', srcRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+			execFileSync('git', ['-C', srcRepo, 'update-ref', 'refs/harness/prepare', targetCommit]);
+			const bundleRel = '.cache/harness-remote-builds/prep-abcdef123456.bundle';
+			execFileSync('git', ['-C', srcRepo, 'bundle', 'create', join(fakeHome, bundleRel), 'refs/harness/prepare', `^${baseCommit}`]);
+
+			const applyCmd = buildPrepareApplyScript({
+				host: 'harbor-mbp-2',
+				remoteRepoDir: '.cache/harness-remote-builds/repo',
+				referenceRepoDir: 'projects/harness',
+				commit: targetCommit,
+				bundleRelPath: bundleRel,
+				skipInstall: true
+			});
+			execFileSync('/bin/sh', ['-c', applyCmd], { env: { ...gitEnv, HOME: fakeHome } });
+
+			const preparedRepo = join(fakeHome, '.cache', 'harness-remote-builds', 'repo');
+			expect(execFileSync('git', ['-C', preparedRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()).toBe(targetCommit);
+			expect(execFileSync('git', ['-C', refRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()).toBe(baseCommit);
+			expect(readFileSync(join(fakeHome, '.ssh', 'keep_key'), 'utf8')).toBe('keep-ssh\n');
+			expect(readFileSync(join(neighbourDir, 'keep.txt'), 'utf8')).toBe('keep-neighbour\n');
+			expect(existsSync(join(fakeHome, bundleRel))).toBe(false);
 		});
 	});
 });

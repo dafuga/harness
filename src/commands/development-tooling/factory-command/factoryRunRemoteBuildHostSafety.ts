@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { readLocalTrackerProfile } from './factoryRunUiPartHost';
@@ -7,6 +8,7 @@ import type { RemoteBuildHostProbeResult } from './factoryRunRemoteBuildHost.typ
 
 export const REMOTE_BUILD_STAGE_ROOT = '.cache/harness-remote-builds';
 export const REMOTE_BUILD_DEFAULT_REPO_DIR = '.cache/harness-remote-builds/repo';
+export const REMOTE_BUILD_RELEASED_REF = 'refs/heads/slot-fix/combined-4';
 export const REMOTE_BUILD_LOAD_LIMIT = 15;
 
 const HOST_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$/;
@@ -108,6 +110,28 @@ export function assertExpectedFullCommit(commit: string): string {
 		return checkUiPartCommandCommit(commit);
 	} catch {
 		throw coded('E_INVALID_COMMIT', `Expected full 40/64-char commit hash (got "${commit}")`);
+	}
+}
+
+/**
+ * Resolve the expected full commit hash: explicit --commit first, otherwise the released ref
+ * (slot-fix/combined-4), NEVER the moving HEAD of the shared working tree.
+ */
+export function resolveExpectedRemoteCommit(cwd: string, explicitCommit?: string): string {
+	if (explicitCommit?.trim()) {
+		return assertExpectedFullCommit(explicitCommit.trim());
+	}
+	try {
+		const raw = execFileSync('git', ['-C', cwd, 'rev-parse', '--verify', REMOTE_BUILD_RELEASED_REF], {
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore']
+		}).trim();
+		return assertExpectedFullCommit(raw);
+	} catch {
+		throw coded(
+			'E_EXPECTED_COMMIT_REQUIRED',
+			`Specify --commit <full-hash> or ensure released ref "${REMOTE_BUILD_RELEASED_REF}" exists; moving HEAD is refused`
+		);
 	}
 }
 

@@ -8,6 +8,7 @@ import type {
 	FactoryRunReceipt
 } from './factoryRun.types';
 import { probeRemoteBuildHost, runFactoryOnBuildHost } from './factoryRunRemoteBuildHost';
+import { prepareRemoteBuildHost } from './factoryRunRemotePrepareHost';
 import {
 	parseRemoteReleaseCheckNames,
 	runReleaseChecksOnBuildHost
@@ -70,6 +71,9 @@ export function registerFactoryRun(build: Command): void {
 		.description('Run a built factory flow end to end and write run-receipt.json.')
 		.option('--out <dir>', 'Output folder for run-receipt.json and written files.')
 		.option('--build-host <host>', 'Run a Hydrogen build on a remote build host via tracker host-work ssh.')
+		.option('--prepare-host <host>', 'Prepare or update ~/.cache/harness-remote-builds/repo on a remote build host.')
+		.option('--commit <full-hash>', 'Explicit full 40/64-char commit hash for --build-host or --prepare-host (default: released ref slot-fix/combined-4).')
+		.option('--dry-run', 'With --prepare-host: list what would be written without touching the remote host.')
 		.option('--probe', 'Read-only check of --build-host under one lease (status only, no account data).')
 		.option('--flow <name>', 'Flow to run (default: the first flow).')
 		.option('--steps <dir>', 'Built steps folder (default: output/built-factories/<name>/steps).')
@@ -97,6 +101,20 @@ export function registerFactoryRun(build: Command): void {
 		)
 		.option('--json', 'Print the run receipt as JSON.')
 		.action(async (name: string, options: FactoryRunCliOptions) => {
+			if (options.prepareHost) {
+				if (!options.commit) {
+					throw new ExpectedCliError('--prepare-host requires --commit <full-hash>.');
+				}
+				const result = await prepareRemoteBuildHost({
+					host: options.prepareHost,
+					commit: options.commit,
+					dryRun: options.dryRun === true,
+					cwd: process.cwd()
+				});
+				if (!result.ok) process.exitCode = 1;
+				console.log(JSON.stringify(result, null, 2));
+				return;
+			}
 			if (options.probe) {
 				if (!options.buildHost) {
 					throw new ExpectedCliError('--probe requires --build-host <host>.');
@@ -121,6 +139,7 @@ export function registerFactoryRun(build: Command): void {
 					outDir: options.out,
 					model,
 					modelReason: options.modelReason,
+					expectedCommit: options.commit,
 					flow: options.flow,
 					planPath: options.plan,
 					stepsDir: options.steps,
@@ -162,11 +181,13 @@ export function registerFactoryRun(build: Command): void {
 		.command('remote-checks')
 		.description('Run release checks (tsc, sweep, preflight) on a remote build host under tracker host-work lease.')
 		.requiredOption('--build-host <host>', 'Remote build host (e.g. harbor-mbp-2).')
+		.option('--commit <full-hash>', 'Expected full commit hash (default: released ref slot-fix/combined-4).')
 		.option('--checks <list>', 'Comma-separated checks: tsc,sweep,preflight (default: all).')
 		.option('--json', 'Print check report as JSON.')
-		.action(async (options: { buildHost: string; checks?: string; json?: boolean }) => {
+		.action(async (options: { buildHost: string; commit?: string; checks?: string; json?: boolean }) => {
 			const report = await runReleaseChecksOnBuildHost({
 				host: options.buildHost,
+				expectedCommit: options.commit,
 				checks: parseRemoteReleaseCheckNames(options.checks),
 				cwd: process.cwd()
 			});

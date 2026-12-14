@@ -358,6 +358,9 @@ export interface FactoryRunCliOptions extends Pick<
 	fixture?: string;
 	out?: string;
 	buildHost?: string;
+	prepareHost?: string;
+	commit?: string;
+	dryRun?: boolean;
 	probe?: boolean;
 	json?: boolean;
 }

@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
 	copyFileSync,
 	cpSync,
@@ -12,13 +11,12 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, isAbsolute, join, resolve, sep } from 'node:path';
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { withHydrogenSlot } from './factoryRunMuseLimiter';
 import { checkFreshGeminiQuota } from './factoryRunQuota';
 import { resumeOutputDir } from './factoryRunResume';
 import {
-	assertExpectedFullCommit,
 	assertNoSecretFilesInDir,
 	assertRemoteBuildHydrogenModel,
 	assertSafeRemoteBuildHost,
@@ -33,7 +31,8 @@ import {
 	REMOTE_BUILD_DEFAULT_REPO_DIR,
 	REMOTE_BUILD_LOAD_LIMIT,
 	REMOTE_BUILD_STAGE_ROOT,
-	requireHostWorkLeaseRunId
+	requireHostWorkLeaseRunId,
+	resolveExpectedRemoteCommit
 } from './factoryRunRemoteBuildHostSafety';
 import type {
 	RemoteBuildHostExec,
@@ -47,11 +46,6 @@ import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
 
 const quoted = uiPartTransportQuoted;
-
-function resolveLocalHeadCommit(cwd: string): string {
-	const raw = execFileSync('git', ['-C', cwd, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-	return assertExpectedFullCommit(raw);
-}
 
 function defaultExec(): RemoteBuildHostExec {
 	const bounded = new BoundedCommandAdapter();
@@ -137,9 +131,30 @@ function resolveLocalBaseDir(options: RemoteBuildHostRunOptions): string | undef
 	if (existsSync(underOut)) return underOut;
 	const underCwd = resolve(options.cwd ?? process.cwd(), options.baseDir);
 	if (existsSync(underCwd)) return underCwd;
-	throw Object.assign(new Error(`E_BASE_DIR_MISSING: --base folder not found: ${options.baseDir}`), {
-		code: 'E_BASE_DIR_MISSING'
+	throw Object.assign(new Error(`E_REQUIRED_INPUT_MISSING: --base folder not found: ${options.baseDir}`), {
+		code: 'E_REQUIRED_INPUT_MISSING'
 	});
+}
+
+function hashStagedTree(rootDir: string): Array<{ path: string; sha256: string; bytes: number }> {
+	const entries: Array<{ path: string; sha256: string; bytes: number }> = [];
+	const walk = (dir: string) => {
+		for (const item of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+			const abs = join(dir, item.name);
+			if (item.isDirectory()) {
+				walk(abs);
+			} else if (item.isFile() && item.name !== 'stage-manifest.json') {
+				const buf = readFileSync(abs);
+				entries.push({
+					path: relative(rootDir, abs).split(sep).join('/'),
+					sha256: createHash('sha256').update(buf).digest('hex'),
+					bytes: buf.byteLength
+				});
+			}
+		}
+	};
+	walk(rootDir);
+	return entries;
 }
 
 function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
@@ -148,6 +163,7 @@ function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
 	findingsBase?: string;
 	hasBaseDir: boolean;
 	hasPriorResume: boolean;
+	manifestFiles: Array<{ path: string; sha256: string; bytes: number }>;
 } {
 	const localStage = mkdtempSync(join(tmpdir(), 'harness-remote-build-stage-'));
 	let hasInputs = false;
@@ -158,7 +174,13 @@ function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
 		hasInputs = true;
 	}
 	let findingsBase: string | undefined;
-	if (options.findingsFile && existsSync(options.findingsFile)) {
+	if (options.findingsFile) {
+		if (!existsSync(options.findingsFile)) {
+			throw Object.assign(
+				new Error(`E_REQUIRED_INPUT_MISSING: --findings-file not found: ${options.findingsFile}`),
+				{ code: 'E_REQUIRED_INPUT_MISSING' }
+			);
+		}
 		findingsBase = basename(options.findingsFile);
 		copyFileSync(options.findingsFile, join(localStage, findingsBase));
 	}
@@ -171,16 +193,30 @@ function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
 	let hasPriorResume = false;
 	if (options.resume) {
 		const priorDir = join(localStage, 'prior');
-		for (const file of ['resume-state.json', 'run-receipt.json']) {
+		for (const file of ['resume-state.json', 'run-receipt.json', 'plans.bundle']) {
 			const src = join(options.outDir, file);
 			if (!existsSync(src)) continue;
 			mkdirSync(priorDir, { recursive: true });
 			copyFileSync(src, join(priorDir, file));
-			hasPriorResume = true;
+			if (file === 'resume-state.json' || file === 'run-receipt.json') hasPriorResume = true;
+		}
+		if (!hasPriorResume) {
+			throw Object.assign(
+				new Error(
+					`E_REQUIRED_INPUT_MISSING: --resume requires resume-state.json or run-receipt.json in ${options.outDir}`
+				),
+				{ code: 'E_REQUIRED_INPUT_MISSING' }
+			);
 		}
 	}
 	assertNoSecretFilesInDir(localStage);
-	return { localStage, hasInputs, findingsBase, hasBaseDir, hasPriorResume };
+	const manifestFiles = hashStagedTree(localStage);
+	writeFileSync(
+		join(localStage, 'stage-manifest.json'),
+		JSON.stringify({ version: 1, files: manifestFiles }, null, 2) + '\n',
+		{ mode: 0o600 }
+	);
+	return { localStage, hasInputs, findingsBase, hasBaseDir, hasPriorResume, manifestFiles };
 }
 
 function buildRemoteRunFactoryCmd(
@@ -312,9 +348,7 @@ export async function runFactoryOnBuildHost(
 	const remoteRepoDir = assertSafeRemoteBuildRepoDir(
 		options.remoteRepoDir ?? REMOTE_BUILD_DEFAULT_REPO_DIR
 	);
-	const expectedCommit = options.expectedCommit
-		? assertExpectedFullCommit(options.expectedCommit)
-		: resolveLocalHeadCommit(cwd);
+	const expectedCommit = resolveExpectedRemoteCommit(cwd, options.expectedCommit);
 	const abortController = new AbortController();
 	const onSignal = () => abortController.abort(new Error('Remote build interrupted by signal'));
 	const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
@@ -342,9 +376,10 @@ export async function runFactoryOnBuildHost(
 				const startedAt = nowDate.toISOString();
 				const targetOutDir = resumeOutputDir(options.outDir, nowDate);
 				mkdirSync(targetOutDir, { recursive: true });
-				const staged = stageRemoteBuildInputs(options);
+				let staged: ReturnType<typeof stageRemoteBuildInputs> | undefined;
 				let createdRemote = false;
 				try {
+					staged = stageRemoteBuildInputs(options);
 					const probe = await probeRemoteBuildHost(host, {
 						remoteRepoDir,
 						cwd,
@@ -496,6 +531,30 @@ export async function runFactoryOnBuildHost(
 					};
 					writeFileSync(receiptPath, JSON.stringify(stamped, null, 2) + '\n', 'utf8');
 					return stamped;
+				} catch (error) {
+					const logPath = join(targetOutDir, 'remote-run.log');
+					if (!existsSync(logPath)) {
+						const errCode =
+							error && typeof error === 'object' && typeof (error as { code?: unknown }).code === 'string'
+								? (error as { code: string }).code
+								: 'E_REMOTE_BUILD_REFUSED';
+						const msg = error instanceof Error ? error.message : String(error);
+						writeFileSync(
+							logPath,
+							[
+								'refused=true',
+								`code=${errCode}`,
+								`host=${host}`,
+								`expectedCommit=${expectedCommit}`,
+								`remoteRunId=${remoteRunId}`,
+								`startedAt=${startedAt}`,
+								`endedAt=${new Date().toISOString()}`,
+								`reason=${msg}`
+							].join('\n') + '\n',
+							'utf8'
+						);
+					}
+					throw error;
 				} finally {
 					if (createdRemote) {
 						const cleanupArgv = buildHostWorkSshArgv(
@@ -512,7 +571,7 @@ export async function runFactoryOnBuildHost(
 							sleep: options.sleep
 						}).catch(() => undefined);
 					}
-					rmSync(staged.localStage, { recursive: true, force: true });
+					if (staged) rmSync(staged.localStage, { recursive: true, force: true });
 					await buildSlot.release();
 				}
 			},

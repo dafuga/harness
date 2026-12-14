@@ -1,16 +1,15 @@
-import { execFileSync } from 'node:child_process';
 import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { probeRemoteBuildHost } from './factoryRunRemoteBuildHost';
 import type { RemoteBuildHostExec } from './factoryRunRemoteBuildHost.types';
 import {
-	assertExpectedFullCommit,
 	assertSafeRemoteBuildHost,
 	assertSafeRemoteBuildRepoDir,
 	buildHostWorkSshArgv,
 	buildRemoteHostIdentityGuardLines,
 	REMOTE_BUILD_DEFAULT_REPO_DIR,
 	REMOTE_BUILD_LOAD_LIMIT,
-	requireHostWorkLeaseRunId
+	requireHostWorkLeaseRunId,
+	resolveExpectedRemoteCommit
 } from './factoryRunRemoteBuildHostSafety';
 import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
@@ -103,11 +102,7 @@ export async function runReleaseChecksOnBuildHost(
 	const remoteRepoDir = assertSafeRemoteBuildRepoDir(
 		options.remoteRepoDir ?? REMOTE_BUILD_DEFAULT_REPO_DIR
 	);
-	const expectedCommit = options.expectedCommit
-		? assertExpectedFullCommit(options.expectedCommit)
-		: assertExpectedFullCommit(
-				execFileSync('git', ['-C', cwd, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
-			);
+	const expectedCommit = resolveExpectedRemoteCommit(cwd, options.expectedCommit);
 	const checks = options.checks?.length ? [...options.checks] : (['tsc', 'sweep', 'preflight'] as const);
 
 	const probe = await probeRemoteBuildHost(host, {
