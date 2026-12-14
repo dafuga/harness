@@ -11,6 +11,10 @@ import {
 	auditTextAndDataIssues,
 	extractDesignSections
 } from './factoryRunUiEyeText';
+import {
+	auditCroppedImagesIssues,
+	collectCroppedImagesMetrics
+} from './factoryRunUiEyeCroppedImg';
 import { auditRawStatusLabelIssues } from './factoryRunUiEyeRawStatus';
 import {
 	cardAndControlIssues,
@@ -58,6 +62,7 @@ export function auditRenderedDomIssues(
 		...cardAndControlIssues(snap),
 		...auditTextAndDataIssues(snap, spec, vp),
 		...auditRawStatusLabelIssues(snap, spec, vp),
+		...auditCroppedImagesIssues(snap, vp),
 		...auditMediaAndStyleIssues(snap, vp),
 		...countAndGapIssues(snap, spec),
 		...sectionIssues(snap, spec),
@@ -73,7 +78,7 @@ export async function collectRenderedDomSnapshot(
 	part: string,
 	isShell: boolean
 ): Promise<RenderedDomSnapshot> {
-	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints, rowAlign] =
+	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, croppedImgs, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap, flexDialog, extraHints, rowAlign] =
 		await Promise.all([
 			collectBaseDomMetrics(page, part, isShell),
 			collectCardMetrics(page, part),
@@ -82,6 +87,7 @@ export async function collectRenderedDomSnapshot(
 			collectOverlapAndWrapMetrics(page, part),
 			collectContrastMetrics(page, part),
 			collectBrokenImagesMetrics(page, part),
+			collectCroppedImagesMetrics(page, part),
 			collectRoundedAndMarginMetrics(page, part, isShell),
 			collectGluedAndLeakMetrics(page, part),
 			collectBusyAndSiblingGapMetrics(page, part),
@@ -102,6 +108,7 @@ export async function collectRenderedDomSnapshot(
 		clippedTexts: [...base.clippedTexts, ...overlapWrap.extraClippedTexts],
 		...contrast,
 		...images,
+		...croppedImgs,
 		...roundedMargins,
 		...gluedLeaks,
 		...busyGaps,

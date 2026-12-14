@@ -22,6 +22,17 @@ export type FlexItemSample = {
 	isLeafText: boolean;
 };
 
+export type CroppedImageRecord = {
+	selector: string;
+	src: string;
+	hiddenPct: number;
+	reason: string;
+	naturalWidth: number;
+	naturalHeight: number;
+	boxWidth: number;
+	boxHeight: number;
+};
+
 export type RenderedDomSnapshot = {
 	isShell: boolean;
 	viewport: { width: number; height: number };
@@ -56,6 +67,7 @@ export type RenderedDomSnapshot = {
 	bodyFontFamily?: string;
 	unresolvedHxTokens?: string[];
 	brokenImages?: Array<{ selector?: string; src: string; alt: string; reason?: string }>;
+	croppedImages?: CroppedImageRecord[];
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;
