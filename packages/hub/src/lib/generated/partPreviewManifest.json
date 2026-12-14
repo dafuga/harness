@@ -55,6 +55,14 @@
     "thumbUrl": "/part-previews/fa6ba688fe6b-thumb.webp",
     "fullUrl": "/part-previews/fa6ba688fe6b-full.webp"
   },
+  "HubProjectDetailPage": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "953146a38e80a9695549944e4de6ab3ed55842536a08fda4a86b3494c2f4aded",
+    "thumbUrl": "/part-previews/953146a38e80-thumb.webp",
+    "fullUrl": "/part-previews/953146a38e80-full.webp"
+  },
   "HubRemindersPage": {
     "scenario": "populated",
     "state": "populated",
@@ -111,6 +119,14 @@
     "thumbUrl": "/part-previews/8f0adac295b6-thumb.webp",
     "fullUrl": "/part-previews/8f0adac295b6-full.webp"
   },
+  "ProjectComponentDetail": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "8d0d7f9a71ad687c9d866f460d1294185dfc590d6cd648d856e5c3a3154f4a87",
+    "thumbUrl": "/part-previews/8d0d7f9a71ad-thumb.webp",
+    "fullUrl": "/part-previews/8d0d7f9a71ad-full.webp"
+  },
   "ProjectComponents": {
     "scenario": "populated",
     "state": "populated",
@@ -126,6 +142,14 @@
     "sha256": "c3242fc9e1f0231b700911c4cd01bf119fc06e89714e1bc17709a118c08461d1",
     "thumbUrl": "/part-previews/c3242fc9e1f0-thumb.webp",
     "fullUrl": "/part-previews/c3242fc9e1f0-full.webp"
+  },
+  "ProjectPageDetail": {
+    "scenario": "populated",
+    "state": "populated",
+    "viewport": "desktop",
+    "sha256": "3b8844f01eae2e5781a4e43bb138d48e0e3dbb30289be26440bf15449ed01e19",
+    "thumbUrl": "/part-previews/3b8844f01eae-thumb.webp",
+    "fullUrl": "/part-previews/3b8844f01eae-full.webp"
   },
   "ProjectPages": {
     "scenario": "populated",
