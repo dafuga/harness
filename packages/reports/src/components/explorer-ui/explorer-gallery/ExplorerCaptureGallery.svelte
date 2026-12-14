@@ -6,7 +6,7 @@
 		ExplorerCaptureGalleryProps,
 		ExplorerGalleryItem
 	} from './explorerCaptureGallery.types';
-	import { groupGalleryByState } from './explorerCaptureGallery';
+	import { formatGalleryCaption, groupGalleryByState } from './explorerCaptureGallery';
 	import Card from '../explorer-kit/Card.svelte';
 	import EmptyState from '../explorer-kit/EmptyState.svelte';
 	import Pill from '../explorer-kit/Pill.svelte';
@@ -91,7 +91,7 @@
 										type="button"
 										class="ex-gallery-shot"
 										aria-pressed={selected?.id === item.id}
-										aria-label={`Open ${item.stateTitle} at ${item.device} (${item.caption})`}
+										aria-label={`Open ${item.stateTitle} at ${item.device} (${formatGalleryCaption(item.caption)})`}
 										onclick={(event) => openLightbox(item.id, event.currentTarget)}
 									>
 										<hx-img
@@ -100,7 +100,7 @@
 											loading="lazy"
 										/>
 									</hx-button>
-									<hx-figcaption class="ex-gallery-caption">{item.caption}</hx-figcaption>
+									<hx-figcaption class="ex-gallery-caption">{formatGalleryCaption(item.caption)}</hx-figcaption>
 								{:else}
 									<EmptyState as="p" className="ex-empty ex-gallery-missing" role="note">
 										{item.note}

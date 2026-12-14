@@ -240,6 +240,45 @@ export function stateFixturePrompt(): string {
 	].join('\n');
 }
 
+const DISPLAY_TEXT_FIXTURE_KEYS = new Set([
+	'caption',
+	'note',
+	'label',
+	'subtitle',
+	'summary',
+	'description',
+	'text',
+	'title'
+]);
+const RAW_ISO_DISPLAY_RE =
+	/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})\b/;
+
+function scanDisplayRawIso(
+	value: unknown,
+	stateName: string,
+	path: string,
+	issues: string[]
+): void {
+	if (!value || typeof value !== 'object') return;
+	if (Array.isArray(value)) {
+		value.forEach((item, idx) => scanDisplayRawIso(item, stateName, `${path}[${idx}]`, issues));
+		return;
+	}
+	for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+		const nextPath = path ? `${path}.${key}` : key;
+		if (typeof entry === 'string' && DISPLAY_TEXT_FIXTURE_KEYS.has(key)) {
+			const match = RAW_ISO_DISPLAY_RE.exec(entry);
+			if (match) {
+				issues.push(
+					`State "${stateName}" display fixture field ${nextPath} contains raw ISO date "${match[0]}"; format dates into human-readable text before storing display strings`
+				);
+			}
+			continue;
+		}
+		if (entry && typeof entry === 'object') scanDisplayRawIso(entry, stateName, nextPath, issues);
+	}
+}
+
 /** Validate state.fixtureProps across every applicable state and registered component path. */
 export function stateFixtureIssues(plan: unknown): string[] {
 	if (!isPlainObject(plan) || !Array.isArray(plan.states)) {
@@ -251,7 +290,12 @@ export function stateFixtureIssues(plan: unknown): string[] {
 	const issues: string[] = [];
 	const registry = collectComponentRegistry(plan, issues);
 	const seenByState = new Map<string, string>();
-	for (const state of plan.states) validateStateEntry(state, registry, seenByState, issues);
+	for (const state of plan.states) {
+		validateStateEntry(state, registry, seenByState, issues);
+		if (isPlainObject(state) && !state.notApplicable && isPlainObject(state.fixtureProps)) {
+			scanDisplayRawIso(state.fixtureProps, String(state.name ?? 'unknown'), '', issues);
+		}
+	}
 	stateHonestyIssues(plan, registry.fieldsByComponent, issues);
 	issues.push(
 		...planStateReachIssues(
