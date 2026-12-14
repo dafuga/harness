@@ -2356,7 +2356,7 @@
       {
         "name": "empty",
         "when": "ReadTaskDetail returns null or missing task for the route taskId",
-        "shows": "Task not found heading, visible sentence stating the task was not found, link back to /tasks, and no blank data card",
+        "shows": "PageHeading title \"Task not found\" (once), notice box containing only \"It may have been removed or the link is wrong.\" and a link back to /tasks, with no blank data card",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
             "status": null,
@@ -2378,7 +2378,7 @@
       {
         "name": "populated",
         "when": "ReadTaskDetail returns a task for the route taskId",
-        "shows": "PageHeading task title, project eyebrow, status pill, agent, human-formatted started time, current work heading, latest note paragraph, Tasks back link and Open chat button",
+        "shows": "Heading row aligned with full-width card (same left/right edges at desktop/tablet/phone; status pill under title at 390px), avatar circle with 2-letter initials only beside full agent name, Started time, Current work, labelled \"Latest note\" paragraph, Tasks back link, and Open chat button",
         "fixtureProps": {
           "packages/reports/src/built/pages/HubTaskDetailPage.svelte": {
             "status": "In progress",
@@ -2409,6 +2409,44 @@
         "notApplicable": "no pending approval state for this task detail page"
       }
     ],
-    "issues": []
+    "issues": [],
+    "slotMaps": [
+      {
+        "component": "packages/reports/src/built/pages/HubTaskDetailPage.svelte",
+        "containerSelector": "main",
+        "slots": [
+          {
+            "selector": "main .ny-task-facts div strong",
+            "kind": "meta",
+            "source": "agent"
+          },
+          {
+            "selector": "main .ny-current-work h2",
+            "kind": "title",
+            "source": "currentWork"
+          },
+          {
+            "selector": "main .ny-latest-note p",
+            "kind": "body",
+            "source": "latestNote"
+          },
+          {
+            "selector": "main .ny-project-identity .ny-eyebrow",
+            "kind": "meta",
+            "source": "project"
+          },
+          {
+            "selector": "main .ny-task-start strong",
+            "kind": "date",
+            "source": "startedAt"
+          },
+          {
+            "selector": "main .ny-status",
+            "kind": "badge",
+            "source": "status"
+          }
+        ]
+      }
+    ]
   }
 }
