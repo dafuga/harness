@@ -4737,12 +4737,17 @@
 		{
 			"unit": "function.project",
 			"entry": "src/workflows/projects-sessions/generate-code/project.ts",
-			"exports": ["detectProjectKind"]
+			"exports": [
+				"detectProjectKind"
+			]
 		},
 		{
 			"unit": "function.exports",
 			"entry": "src/workflows/projects-sessions/generate-code/exports.ts",
-			"exports": ["applyExports", "appendMissingExports"]
+			"exports": [
+				"applyExports",
+				"appendMissingExports"
+			]
 		},
 		{
 			"unit": "function.validation",
@@ -6973,6 +6978,13 @@
 			"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 			"reason": "Ask the planner to estimate real test cost and include the mock-mode checklist in costly app proposals.",
 			"definition": "8bd18d770bb636dbf1ed28c5a0bbe1471d261c8c9e870acf9e22ed74de3a01d3"
+		},
+		{
+			"unit": "hub.function.google-button",
+			"name": "googleButton",
+			"commit": "a85fe58291cfb65df3c8d4c413bbbef15b7816e9",
+			"reason": "Use light Google sign-in button treatment matching Hub theme.",
+			"definition": "a96367ed46fb5b3845dfdf1b818cf6df6c8dd3e29196cdb8212d2a216d7b359e"
 		}
 	],
 	"retiredOwners": [
