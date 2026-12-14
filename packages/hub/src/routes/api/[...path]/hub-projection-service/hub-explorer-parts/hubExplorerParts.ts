@@ -129,11 +129,13 @@ export function componentSummaryOf(
 }
 
 function factorySummaryOf(detail: ExplorerFactoryDetail): ExplorerFactorySummary {
+	const preview = resolveStaticPartPreview({ id: detail.id, title: detail.name }, null);
 	return {
 		id: detail.id,
 		name: detail.name,
 		summary: detail.summary,
 		...(detail.projectName ? { projectName: detail.projectName } : {}),
+		...(preview ? { preview } : {}),
 		mode: detail.mode ?? null,
 		stepCount: detail.stepCount,
 		apiRequests: detail.apiRequests,
