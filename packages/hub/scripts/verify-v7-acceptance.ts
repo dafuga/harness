@@ -121,18 +121,97 @@ async function checkViewportLayoutAndButtons(
 		const scrollOverflow = document.documentElement.scrollWidth > window.innerWidth + 1;
 		const clipped: string[] = [];
 		const narrowText: string[] = [];
+		const overlappingText: string[] = [];
 		const rawIso: string[] = [];
 		const pageRoot = document.querySelector('[data-v7-page]');
+		const isPaintedNotSrOnly = (el: Element) => {
+			const cs = getComputedStyle(el);
+			if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0) return false;
+			const isClip = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+			if (cs.position === 'absolute' && el.clientWidth <= 1 && el.clientHeight <= 1 && isClip) return false;
+			return true;
+		};
+		const paintedGlyphRects = (el: Element): DOMRect[] => {
+			const rects: DOMRect[] = [];
+			for (const node of Array.from(el.childNodes)) {
+				if (node.nodeType !== Node.TEXT_NODE || !(node.textContent ?? '').trim()) continue;
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				for (const r of Array.from(range.getClientRects())) {
+					if (r.width > 0 && r.height > 0) rects.push(r);
+				}
+			}
+			return rects;
+		};
 		if (pageRoot) {
 			const isoMatches = (txt(pageRoot).match(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g) ?? []);
 			for (const iso of isoMatches.slice(0, 3)) rawIso.push(iso);
-			for (const el of Array.from(pageRoot.querySelectorAll('dd,dt,span,p,div,li,a')).filter(vis)) {
-				if (el.children.length > 0) continue;
+			// Range glyph overlap check (from 97274e52dd9)
+			const paintedEntries: Array<{ el: Element; text: string; rects: DOMRect[] }> = [];
+			for (const el of Array.from(
+				pageRoot.querySelectorAll('h1,h2,h3,h4,p,span,a,button,strong,small,label,time,li,dt,dd,td,th,code,em')
+			)) {
+				if (!isPaintedNotSrOnly(el)) continue;
 				const t = txt(el);
-				if (t.length < 8) continue;
+				if (!t) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
+				paintedEntries.push({ el, text: t, rects });
+			}
+			for (let i = 0; i < paintedEntries.length && overlappingText.length < 3; i += 1) {
+				const a = paintedEntries[i];
+				for (let j = i + 1; j < paintedEntries.length && overlappingText.length < 3; j += 1) {
+					const b = paintedEntries[j];
+					if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+					let hit = false;
+					for (const ar of a.rects) {
+						for (const br of b.rects) {
+							const ow = Math.min(ar.right, br.right) - Math.max(ar.left, br.left);
+							const oh = Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top);
+							if (ow > 2 && oh > 2) {
+								hit = true;
+								break;
+							}
+						}
+						if (hit) break;
+					}
+					if (hit) overlappingText.push(`"${a.text.slice(0, 24)}" overlaps "${b.text.slice(0, 24)}"`);
+				}
+			}
+			// Range glyph narrow vertical text + clipping check (from 97274e52dd9)
+			for (const el of Array.from(
+				pageRoot.querySelectorAll('p,span,dd,dt,td,strong,em,code,small,time,a,div,li')
+			)) {
+				if (el.children.length > 0 || !isPaintedNotSrOnly(el)) continue;
+				const t = txt(el);
+				if (t.length < 4) continue;
+				const rects = paintedGlyphRects(el);
+				if (!rects.length) continue;
+				const cs = getComputedStyle(el);
 				const r = el.getBoundingClientRect();
-				if (r.width < 45 && r.height >= 70) {
-					narrowText.push(`"${t.slice(0, 20)}" (${Math.round(r.width)}x${Math.round(r.height)}px)`);
+				const fontSize = parseFloat(cs.fontSize) || 14;
+				const lineTops: number[] = [];
+				let maxLineW = 0;
+				let minLeft = Infinity;
+				let maxRight = -Infinity;
+				for (const gr of rects) {
+					if (gr.width > maxLineW) maxLineW = gr.width;
+					if (gr.left < minLeft) minLeft = gr.left;
+					if (gr.right > maxRight) maxRight = gr.right;
+					if (!lineTops.some((top) => Math.abs(top - gr.top) < fontSize * 0.5)) lineTops.push(gr.top);
+				}
+				const lines = Math.max(1, lineTops.length);
+				const effectiveWidth = r.width > 2 ? Math.min(r.width, Math.max(maxLineW, maxRight - minLeft)) : maxLineW;
+				const longestWord = t.split(/\s+/).reduce((m, w) => Math.max(m, w.length), 0);
+				const zeroWidthBox = r.width <= 2 && lines >= 2;
+				const tooNarrowForFourChars = effectiveWidth < fontSize * 2.4 && lines >= 2;
+				const wordBrokenOverThreeLines =
+					lines >= 3 && longestWord >= 6 && effectiveWidth < Math.min(longestWord, 8) * fontSize * 0.55;
+				if (zeroWidthBox || tooNarrowForFourChars || wordBrokenOverThreeLines) {
+					narrowText.push(`"${t.slice(0, 20)}" (${Math.round(r.width <= 2 ? r.width : effectiveWidth)}px, ${lines}L)`);
+				}
+				if ((cs.overflowX === 'hidden' || cs.overflowX === 'clip') && maxRight > r.right + 2) {
+					clipped.push(`${t.slice(0, 32)} (${Math.round(maxRight - minLeft)}>${Math.round(r.width)})`);
 				}
 			}
 		}
@@ -169,6 +248,7 @@ async function checkViewportLayoutAndButtons(
 			innerWidth: window.innerWidth,
 			clipped: clipped.slice(0, 4),
 			narrowText: narrowText.slice(0, 4),
+			overlappingText: overlappingText.slice(0, 3),
 			rawIso,
 			titleGapPx,
 			buttons
@@ -200,6 +280,15 @@ async function checkViewportLayoutAndButtons(
 			viewport: label,
 			owner: 'hub-neon-code',
 			detail: `Narrow vertical text wrap: ${audit.narrowText.join(', ')}`
+		});
+	}
+	if (audit.overlappingText.length) {
+		failures.push({
+			check: 'no-overlapping-text',
+			route,
+			viewport: label,
+			owner: 'hub-neon-code',
+			detail: `Overlapping painted text: ${audit.overlappingText.join(', ')}`
 		});
 	}
 	if (audit.rawIso.length) {
