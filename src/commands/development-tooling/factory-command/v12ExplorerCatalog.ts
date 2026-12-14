@@ -36,6 +36,8 @@ const LEGACY_PAGE_SHAPED = new Set([
 	'VaultRequestsFactory'
 ]);
 
+const RETIRED_FACTORIES = new Set(['SyncHubTables', 'SyncHubTablesData']);
+
 const CLI_PIPELINE_META = new Set([
 	'BuildFactory',
 	'DesignFactory',
@@ -114,6 +116,10 @@ export function buildRealOperationFactoryCatalog(repoRoot: string): ExplorerFact
 		if (!existsSync(specPath)) continue;
 		totalScanned++;
 
+		if (RETIRED_FACTORIES.has(name)) {
+			excluded.push({ name, reason: 'retired-factory' });
+			continue;
+		}
 		if (LEGACY_PAGE_SHAPED.has(name) || /^Hub.*Factory$/i.test(name)) {
 			excluded.push({ name, reason: 'legacy-page-shaped-factory' });
 			continue;

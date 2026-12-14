@@ -18,6 +18,29 @@ export {
 } from './v13ExplorerContractsData';
 
 const HTTP_REQ_RE = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[A-Za-z0-9_/:.-]+)/;
+const STALE_D1_HUB_RE = /\b(?:D1\s+table|D1\s+hub_[a-z_]+|hub_(?:tasks|needs_you|agents|reminders|scheduled|plans|quota|vault_requests|overview|sync)|SyncHubTables(?:Data)?)\b/gi;
+
+const FACTORY_TO_READ_METHOD: Record<string, string> = {
+	ReadOpenAsks: 'openAsks',
+	ReadTasks: 'tasksBoard',
+	ReadTaskDetail: 'taskDetail',
+	ReadChiefMessages: 'chiefMessages',
+	ReadReminders: 'reminders',
+	ReadAgents: 'agents',
+	ReadPlans: 'plans'
+};
+
+function resolveDeviceWireMethodsFromCode(root: string): Map<string, string> {
+	const out = new Map<string, string>();
+	const svcPath = join(root, 'packages/hub/src/services/networking-security/LinkedReadsService.ts');
+	if (!existsSync(svcPath)) return out;
+	const src = readFileSync(svcPath, 'utf8');
+	for (const [factoryName, clientMethod] of Object.entries(FACTORY_TO_READ_METHOD)) {
+		const m = new RegExp(`${clientMethod}\\s*\\([^)]*\\)[\\s\\S]{0,220}?method:\\s*['"]([a-zA-Z0-9_]+)['"]`).exec(src);
+		if (m) out.set(factoryName, m[1]);
+	}
+	return out;
+}
 
 function scanFactoryConsumers(root: string): Map<string, Array<{ id: string; unitId: string; title: string }>> {
 	const map = new Map<string, Array<{ id: string; unitId: string; title: string }>>();
@@ -65,17 +88,22 @@ function scanTestFiles(root: string): Array<{ rel: string; content: string }> {
 	return files;
 }
 
-function mapFactoryStep(s: any): V13FactoryStepDetail {
-	const summary = String(s.summary ?? '');
+function mapFactoryStep(s: any, deviceWireMethod?: string): V13FactoryStepDetail {
+	const rawSummary = String(s.summary ?? '');
+	const summary = deviceWireMethod
+		? rawSummary.replace(STALE_D1_HUB_RE, `Linked Mac, encrypted (${deviceWireMethod})`)
+		: rawSummary.replace(STALE_D1_HUB_RE, 'Linked Mac, encrypted');
 	const reqMatch = HTTP_REQ_RE.exec(summary);
 	const explicitReq =
-		typeof s.apiRequest === 'string'
-			? s.apiRequest
-			: typeof s.request === 'string'
-				? s.request
-				: reqMatch
-					? `${reqMatch[1]} ${reqMatch[2]}`
-					: null;
+		deviceWireMethod
+			? `Linked Mac, encrypted · ${deviceWireMethod}`
+			: typeof s.apiRequest === 'string'
+				? s.apiRequest
+				: typeof s.request === 'string'
+					? s.request
+					: reqMatch
+						? `${reqMatch[1]} ${reqMatch[2]}`
+						: null;
 	const stepLabel = toPlainWords(String(s.name ?? s.id ?? 'step').replace(/[-_]+/g, ' '));
 	return {
 		id: String(s.id ?? ''),
@@ -102,13 +130,15 @@ export function buildV13FactoryDetails(
 	const ordered = [...catalog.hubOperations, ...catalog.buildPipeline];
 	const consumersByFactory = scanFactoryConsumers(root);
 	const testFiles = scanTestFiles(root);
+	const deviceWireMethods = resolveDeviceWireMethodsFromCode(root);
 	const missingSummary: Record<string, number> = { preview: 0, request: 0, placement: 0, consumers: 0, tests: 0 };
 
 	const details: V13FactoryDetailPart[] = ordered.map((item) => {
 		const factoryJsonPath = join(root, 'designs/factories', item.id, 'factory.json');
 		const raw = existsSync(factoryJsonPath) ? JSON.parse(readFileSync(factoryJsonPath, 'utf8')) : {};
 		const rawSteps: any[] = Array.isArray(raw.steps) ? raw.steps : [];
-		const steps = rawSteps.map(mapFactoryStep);
+		const deviceWireMethod = deviceWireMethods.get(item.id);
+		const steps = rawSteps.map((s) => mapFactoryStep(s, deviceWireMethod));
 		const apiRequests = [...new Set(steps.map((s) => s.apiRequest).filter((r) => r && r !== 'None'))];
 		const mockModes = [...new Set(steps.map((s) => s.mockMode).filter((m): m is string => Boolean(m)))];
 		const consumers = consumersByFactory.get(item.id) ?? [];
