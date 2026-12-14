@@ -50,11 +50,14 @@ export function mac(extra: Row[] = [], recorded = false) {
 	const fetcher = (async (target: string | URL | Request) => {
 		const { pathname, search, searchParams } = new URL(String(target));
 		asked.push(pathname + search);
-		if (pathname === '/home-items' || pathname === '/reminder-items')
+		if (['/home-items', '/reminder-items'].includes(pathname))
 			return Response.json(listed(searchParams).map((item) => ({ ...item, notes_log: undefined })));
 		if (pathname === '/home-details') {
 			const ids = searchParams.get('ids')?.split(',') ?? [];
-			return Response.json(ids.map((id) => items.find((item) => item.id === id)));
+			return Response.json({
+				items: ids.map((id) => items.find((item) => item.id === id)),
+				hidden: trackerHiddenItems(items as unknown as TrackerHiddenRow[])
+			});
 		}
 		if (pathname === '/items') return Response.json(listed(searchParams));
 		if (pathname === '/hidden-items')
