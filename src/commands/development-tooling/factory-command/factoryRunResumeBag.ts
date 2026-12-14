@@ -108,6 +108,9 @@ export function buildReconstructedBag(params: {
 	if (typeof params.expectedInputs?.planPath === 'string' && params.expectedInputs.planPath) {
 		bag.planPath = params.expectedInputs.planPath;
 	}
+	if (params.expectedInputs?.approvedPlan !== undefined) bag.approvedPlan = params.expectedInputs.approvedPlan;
+	if (params.expectedInputs?.uiWiring !== undefined) bag.uiWiring = params.expectedInputs.uiWiring;
+	if (params.expectedInputs?.reusedComponents !== undefined) bag.reusedComponents = params.expectedInputs.reusedComponents;
 	if (meta.planSha256) bag.planSha256 = meta.planSha256;
 	attachRebuiltOutputs(bag, rebuilt, needsFreshModuleTests, stoppedAt, receipt);
 	return { bag, planCommit: meta.planCommit, needsFreshModuleTests };

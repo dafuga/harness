@@ -55,7 +55,7 @@ function childTarget(
 		(!cfg.mock || options.testActions?.has('test-factory:invoke'))
 	) {
 		const out = join(cfg.outDir, 'sub-factories', request.factory, mode);
-		const ui = uiTestChild(request.inputs, mode === 'live' ? out : undefined);
+		const ui = uiTestChild(request.inputs, mode === 'live' ? out : undefined, cfg.root);
 		const budgetUsd = mode === 'mock' ? 0 : request.budgetUsd;
 		return { ...ui, inputs: { ...ui.inputs, mode, budgetUsd } };
 	}

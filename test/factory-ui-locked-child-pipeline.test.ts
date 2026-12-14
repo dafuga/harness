@@ -23,6 +23,9 @@ import { verifyUiPartProof } from '../src/commands/development-tooling/factory-c
 import {
 	uiRegistryEvidence
 } from '../src/commands/development-tooling/factory-command/factoryRunUiRegistryUpdate';
+import { buildReconstructedBag } from '../src/commands/development-tooling/factory-command/factoryRunResumeBag';
+import { buildPreparedTargetsFromCode } from '../src/commands/development-tooling/factory-command/factoryRunResumeTargets';
+import { stageNonGitRemoteBuildInputs } from '../src/commands/development-tooling/factory-command/factoryRunNonGitInputs';
 import { mergeUiBundleFiles, resolveLockedBundleSeeds } from '../src/commands/development-tooling/factory-command/uiWiringBundleMerge';
 import {
 	computePreservedNonFailingFiles,
@@ -417,5 +420,75 @@ describe('locked child building blocks across module-tests, part-tester, registr
 		expect(merged!.files.get(ACTION_BTN_PATH)).toBe(ACTION_BTN_SVELTE);
 		expect(merged!.files.get(NOTICE_PATH)).toContain('<!-- repaired -->');
 		expect(merged!.lockedViolations.some((v) => v.includes(ACTION_BTN_PATH))).toBe(true);
+	});
+
+	it('(B)+(C)+(D) passes root to uiTestChild, keeps approvedPlan & excludes locked files on resume reconstruction, and fails closed when v13.txt/plan is missing', async () => {
+		const root = setupAcceptedActionButton();
+		const bag = makeBag([
+			{ path: NOTICE_PATH, content: INLINE_NOTICE_SVELTE },
+			{ path: ACTION_BTN_PATH, content: ACTION_BTN_SVELTE },
+			{ path: ACTION_BTN_TYPES_PATH, content: ACTION_BTN_TYPES }
+		]);
+
+		// (B) uiTestChild passes explicit root through to runModuleUnitTestFactory
+		const modResult = await runUiModuleTests(root, bag);
+		const fullBag = {
+			...bag,
+			'module-test-result': modResult,
+			'landed-parts': { target: NOTICE_PATH, paths: [NOTICE_PATH], parts: ['InlineNotice'] }
+		};
+		const child = uiTestChild(fullBag, undefined, root);
+		const childOut = await child.outsideAdapter('run-target-factory', 'run', {
+			name: 'ModuleUnitTestFactory'
+		});
+		expect(childOut.ok).toBe(true);
+
+		// (C) buildPreparedTargetsFromCode excludes locked ActionButton.svelte & ActionButton.types.ts
+		const rebuilt = buildPreparedTargetsFromCode(
+			bag['ui-part-code'],
+			PLAN_SHA,
+			['InlineNotice'],
+			bag.approvedPlan
+		);
+		expect(rebuilt?.prepared.map((r) => r.part)).toEqual(['InlineNotice']);
+		expect(rebuilt?.prepared.map((r) => r.path)).toEqual([NOTICE_PATH]);
+
+		// (C) buildReconstructedBag preserves approvedPlan, uiWiring, reusedComponents
+		const recon = buildReconstructedBag({
+			initialPlan: { item: 'inline-notice-item', name: 'InlineNotice', target: 'component' },
+			validateReq: undefined,
+			expectedInputs: {
+				approvedPlan: bag.approvedPlan,
+				uiWiring: bag.approvedPlan.uiWiring,
+				reusedComponents: [{ path: ACTION_BTN_PATH }]
+			},
+			lastCode: bag['ui-part-code'],
+			landedPartNames: ['InlineNotice'],
+			stoppedAt: 'test-part-and-eye-review',
+			receipt: {}
+		});
+		expect(recon.bag.approvedPlan).toEqual(bag.approvedPlan);
+		expect(recon.bag.uiWiring).toEqual(bag.approvedPlan.uiWiring);
+		expect(recon.bag.reusedComponents).toEqual([{ path: ACTION_BTN_PATH }]);
+
+		// (D) resolveLockedBundleSeeds with requirePlan fails closed without a plan
+		expect(() => resolveLockedBundleSeeds(root, {}, { requirePlan: true })).toThrow(
+			/E_MISSING_PLAN_FOR_LOCKED_SEEDS/
+		);
+
+		// (D) stageNonGitRemoteBuildInputs refuses missing v13.txt when plan requires locked ActionButton
+		const emptyRoot = mkdtempSync(join(tmpdir(), 'missing-v13-'));
+		dirs.push(emptyRoot);
+		const outDir = join(emptyRoot, 'out');
+		mkdirSync(outDir, { recursive: true });
+		expect(() =>
+			stageNonGitRemoteBuildInputs({
+				cwd: emptyRoot,
+				factoryName: 'UIBuildFactory',
+				outDir,
+				inputs: { approvedPlan: bag.approvedPlan },
+				env: {}
+			})
+		).toThrow(/E_MISSING_LOCKED_CATALOG/);
 	});
 });

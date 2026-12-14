@@ -226,11 +226,20 @@ export function resolveAcceptedCatalogFiles(
 /** Resolve locked building-block seeds (e.g. ActionButton.svelte + .types.ts) from a step's bag/inputs. */
 export function resolveLockedBundleSeeds(
 	root: string,
-	inputs: Record<string, unknown>
+	inputs: Record<string, unknown>,
+	options?: { requirePlan?: boolean }
 ): Map<string, AcceptedCatalogSeed> {
 	const approved = inputs.approvedPlan as { uiWiring?: unknown } | undefined;
 	const plan = approved?.uiWiring ?? inputs.uiWiring ?? inputs.plan;
-	if (!plan || typeof plan !== 'object') return new Map();
+	if (!plan || typeof plan !== 'object') {
+		if (options?.requirePlan) {
+			throw Object.assign(
+				new Error('E_MISSING_PLAN_FOR_LOCKED_SEEDS: Cannot resolve locked building blocks without approvedPlan/uiWiring in inputs'),
+				{ code: 'E_MISSING_PLAN_FOR_LOCKED_SEEDS' }
+			);
+		}
+		return new Map();
+	}
 	const reused = Array.isArray(inputs.reusedComponents)
 		? new Set(
 				inputs.reusedComponents

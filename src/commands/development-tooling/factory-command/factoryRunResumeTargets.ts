@@ -109,21 +109,28 @@ export function buildPreparedTargetsFromCode(
 		return undefined;
 	}
 	if (!files.length) return undefined;
-	const prepared = files
-		.filter((f): f is { path: string; content: string } => typeof f.path === 'string' && typeof f.content === 'string')
-		.map((f) => {
-			const componentName = basename(f.path, '.svelte');
-			const part = landedPartNames.find((p) => p === componentName) ?? componentName;
-			return {
-				part,
-				target: f.path,
-				path: f.path,
-				componentName,
-				content: targetContentFromPlan(part, f.path, approvedPlan),
-				sharedDependencies: [] as string[],
-				planSha256
-			};
-		});
+	const svelteFiles = files.filter(
+		(f): f is { path: string; content: string } =>
+			typeof f.path === 'string' && typeof f.content === 'string' && f.path.endsWith('.svelte')
+	);
+	const landedSet = new Set(landedPartNames);
+	const targetFiles =
+		landedSet.size > 0 && svelteFiles.some((f) => landedSet.has(basename(f.path, '.svelte')))
+			? svelteFiles.filter((f) => landedSet.has(basename(f.path, '.svelte')))
+			: svelteFiles;
+	const prepared = targetFiles.map((f) => {
+		const componentName = basename(f.path, '.svelte');
+		const part = landedPartNames.find((p) => p === componentName) ?? componentName;
+		return {
+			part,
+			target: f.path,
+			path: f.path,
+			componentName,
+			content: targetContentFromPlan(part, f.path, approvedPlan),
+			sharedDependencies: [] as string[],
+			planSha256
+		};
+	});
 	if (!prepared.length) return undefined;
 	return {
 		prepared,

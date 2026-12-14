@@ -130,7 +130,7 @@ export function runBoundUiModuleTests(request: FactoryJsonRecord) {
 }
 
 /** Give TestFactory a local module contract, never a path to execute or the parent factory itself. */
-export function uiTestChild(inputs: FactoryJsonRecord, liveDir?: string) {
+export function uiTestChild(inputs: FactoryJsonRecord, liveDir?: string, root?: string) {
 	const target = uiTarget(inputs);
 	const contract = { name: targetFactory, schemaVersion: 1, steps: [{ id: 'module-tests' }] };
 	let checked = false;
@@ -141,7 +141,7 @@ export function uiTestChild(inputs: FactoryJsonRecord, liveDir?: string) {
 			return { content: JSON.stringify(contract) };
 		if (key !== 'run-target-factory:run' || request.name !== targetFactory || checked)
 			failUiTest('Unexpected UI test action');
-		const output = await runModuleUnitTestFactory({ factory: targetFactory, inputs }, ['mock']);
+		const output = await runModuleUnitTestFactory({ factory: targetFactory, inputs }, ['mock'], root);
 		if (
 			output.codeSha256 !== target.codeSha256 ||
 			output.planSha256 !== target.planSha256 ||

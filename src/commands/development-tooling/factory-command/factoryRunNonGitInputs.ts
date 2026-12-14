@@ -13,7 +13,9 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { assertNoSecretFilesInDir } from './factoryRunRemoteBuildHostSafety';
 import { extractRemotePlanPin } from './factoryRunRemotePlanSync';
+import { isChatSharedBuildingBlock } from '../../../configs/agents-providers/chatSharedPartsConfig';
 import { readPlanShaForBaseDir } from './uiWiringResumeBase';
+import { approvedCatalogComponents } from './uiWiringComposition';
 
 /**
  * Single authoritative registry of every non-Git path that build-approved-ui-page reads
@@ -145,20 +147,44 @@ function stageReusablePartsPins(
 	return true;
 }
 
+function requiredLockedCatalogParts(inputs?: Record<string, unknown>): string[] {
+	const approved = inputs?.approvedPlan as { uiWiring?: { target?: string; bindings?: Array<{ component?: string; kind?: string }> } } | undefined;
+	const wiring = approved?.uiWiring ?? (inputs?.uiWiring as { target?: string; bindings?: Array<{ component?: string; kind?: string }> } | undefined);
+	if (!wiring?.target || !Array.isArray(wiring.bindings)) return [];
+	const catalog = approvedCatalogComponents(wiring.target);
+	if (!catalog.length) return [];
+	const boundPaths = new Set(wiring.bindings.filter((b) => b.kind !== 'route' && b.component).map((b) => b.component!));
+	return catalog
+		.filter((c) => isChatSharedBuildingBlock(c.name) && boundPaths.has(c.component) && c.name !== wiring.target)
+		.map((c) => c.name);
+}
+
 function stageAcceptedCatalogue(
 	cwd: string,
 	localStage: string,
-	env: Record<string, string | undefined>
+	env: Record<string, string | undefined>,
+	requiredLockedParts: readonly string[] = []
 ): { hasAcceptedList: boolean; hasAcceptedBuilds: boolean } {
 	const listPath =
 		env['HARNESS_ACCEPTED_LIST_PATH']?.trim() || join(cwd, 'output/ember/opus/accepted/v13.txt');
-	if (!existsSync(listPath)) return { hasAcceptedList: false, hasAcceptedBuilds: false };
+	if (!existsSync(listPath)) {
+		if (requiredLockedParts.length > 0) {
+			throw Object.assign(
+				new Error(
+					`E_MISSING_LOCKED_CATALOG: Plan requires locked building block(s) [${requiredLockedParts.join(', ')}] but accepted list v13.txt is missing`
+				),
+				{ code: 'E_MISSING_LOCKED_CATALOG' }
+			);
+		}
+		return { hasAcceptedList: false, hasAcceptedBuilds: false };
+	}
 	const acceptedDir = join(localStage, 'accepted');
 	mkdirSync(acceptedDir, { recursive: true });
 	copyFileSync(listPath, join(acceptedDir, 'v13.txt'));
 	const buildsRoot =
 		env['HARNESS_ACCEPTED_BUILDS_DIR']?.trim() || join(cwd, 'output/ember/opus/builds');
 	let copiedAnyReceipt = false;
+	const copiedParts = new Set<string>();
 	const lines = readFileSync(listPath, 'utf8')
 		.split(/\r?\n/)
 		.map((l) => l.trim())
@@ -174,6 +200,17 @@ function stageAcceptedCatalogue(
 		mkdirSync(dirname(receiptDest), { recursive: true });
 		copyFileSync(receiptSrc, receiptDest);
 		copiedAnyReceipt = true;
+		copiedParts.add(parts[0]);
+	}
+	for (const reqPart of requiredLockedParts) {
+		if (!copiedParts.has(reqPart)) {
+			throw Object.assign(
+				new Error(
+					`E_MISSING_LOCKED_CATALOG: Plan requires locked building block "${reqPart}" but its accepted receipt is missing from v13.txt/builds`
+				),
+				{ code: 'E_MISSING_LOCKED_CATALOG' }
+			);
+		}
 	}
 	return { hasAcceptedList: true, hasAcceptedBuilds: copiedAnyReceipt };
 }
@@ -280,7 +317,12 @@ export function stageNonGitBuildInputs(options: {
 		}
 	}
 	const hasReusableParts = stageReusablePartsPins(options.cwd, localStage, options.factoryName, env);
-	const { hasAcceptedList, hasAcceptedBuilds } = stageAcceptedCatalogue(options.cwd, localStage, env);
+	const { hasAcceptedList, hasAcceptedBuilds } = stageAcceptedCatalogue(
+		options.cwd,
+		localStage,
+		env,
+		requiredLockedCatalogParts(options.inputs)
+	);
 	const partName =
 		typeof options.inputs?.page === 'string'
 			? options.inputs.page
