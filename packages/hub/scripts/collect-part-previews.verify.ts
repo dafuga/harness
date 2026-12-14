@@ -56,6 +56,48 @@ export async function buildContactSheet(
 		.toFile(outPath);
 }
 
+const MIN_SMALL_ASSET_WIDTH = 16;
+const MIN_SMALL_ASSET_HEIGHT = 12;
+
+async function verifyDecodedAsset(
+	part: string,
+	kind: 'thumb' | 'full',
+	sizeBytes: number,
+	buf: Buffer,
+	errors: string[]
+): Promise<void> {
+	let meta: sharp.Metadata;
+	try {
+		meta = await sharp(buf).metadata();
+	} catch {
+		errors.push(`${part}: ${kind} asset is corrupted or unreadable`);
+		return;
+	}
+	const width = meta.width ?? 0;
+	const height = meta.height ?? 0;
+	const needsRatio = sizeBytes < MIN_FILE_BYTES || kind === 'thumb';
+	const ratio = needsRatio ? await measureNonBackgroundRatio(buf) : 1;
+
+	if (sizeBytes < MIN_FILE_BYTES) {
+		const dimsOk = width >= MIN_SMALL_ASSET_WIDTH && height >= MIN_SMALL_ASSET_HEIGHT;
+		if (!dimsOk || ratio < MIN_NON_BG_RATIO) {
+			errors.push(
+				`${part}: ${kind} asset too small (${sizeBytes} B < ${MIN_FILE_BYTES} B, ${width}x${height}, ${(ratio * 100).toFixed(2)}% non-bg)`
+			);
+		}
+	}
+	if (kind !== 'thumb') return;
+	if (sizeBytes > MAX_THUMB_BYTES) {
+		errors.push(`${part}: thumb exceeds 40 KB (${sizeBytes} B > ${MAX_THUMB_BYTES} B)`);
+	}
+	if (width > THUMB_W) {
+		errors.push(`${part}: thumb width ${width} > ${THUMB_W}`);
+	}
+	if (sizeBytes >= MIN_FILE_BYTES && ratio < MIN_NON_BG_RATIO) {
+		errors.push(`${part}: thumb is mostly blank (${(ratio * 100).toFixed(2)}% non-background pixels < 2%)`);
+	}
+}
+
 async function verifyAssetUrl(
 	part: string,
 	kind: 'thumb' | 'full',
@@ -74,22 +116,8 @@ async function verifyAssetUrl(
 		errors.push(`${part}: missing ${kind} asset ${filePath}`);
 		return;
 	}
-	if (st.size < MIN_FILE_BYTES) {
-		errors.push(`${part}: ${kind} asset too small (${st.size} B < ${MIN_FILE_BYTES} B)`);
-	}
-	if (kind !== 'thumb') return;
-	if (st.size > MAX_THUMB_BYTES) {
-		errors.push(`${part}: thumb exceeds 40 KB (${st.size} B > ${MAX_THUMB_BYTES} B)`);
-	}
 	const buf = readFileSync(filePath);
-	const meta = await sharp(buf).metadata();
-	if ((meta.width ?? 0) > THUMB_W) {
-		errors.push(`${part}: thumb width ${meta.width} > ${THUMB_W}`);
-	}
-	const ratio = await measureNonBackgroundRatio(buf);
-	if (ratio < MIN_NON_BG_RATIO) {
-		errors.push(`${part}: thumb is mostly blank (${(ratio * 100).toFixed(2)}% non-background pixels < 2%)`);
-	}
+	await verifyDecodedAsset(part, kind, st.size, buf, errors);
 }
 
 /** Strict packaging gate: unique image per part, >=2 KB, thumb <=40 KB, >=2% non-bg pixels, required parts covered. */
