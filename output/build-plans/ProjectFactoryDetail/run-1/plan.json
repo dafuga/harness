@@ -11,7 +11,7 @@
     {
       "path": "src/pages/ProjectFactoryDetail.svelte",
       "componentName": "ProjectFactoryDetail",
-      "content": "ProjectFactoryDetail\npart -> ReadPartDetail.read-part-detail\ncomponents -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nfactories2 -> route /projects/:id/parts/factories\nharness -> route /projects/:id\nopenConsumer -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
+      "content": "ProjectFactoryDetail\npart -> ReadPartDetail.read-part-detail\nprojectId -> route.route-param\ncomponents -> route /projects/:id/parts/components\nfactories -> route /projects/:id/parts/factories\nfactories2 -> route /projects/:id/parts/factories\nproject -> route /projects/:id\nopenConsumer -> route /projects/:id/parts/pages/:partid\npages -> route /projects/:id/parts/pages\nparts -> route /projects/:id/parts\nprojects -> route /projects\nStates: populated, empty, loading, error, offline, disabled, pending approval",
       "id": "ProjectFactoryDetail",
       "sharedDependencies": [
         "PageHeading"
@@ -174,7 +174,7 @@
         "selector": "nav.ex-crumb a:nth-of-type(2)",
         "label": "Project",
         "component": "src/pages/ProjectFactoryDetail.svelte",
-        "prop": "harness",
+        "prop": "project",
         "factory": "route",
         "step": "/projects/:id",
         "port": "navigate",
@@ -290,16 +290,7 @@
     "components": [
       {
         "component": "src/pages/ProjectFactoryDetail.svelte",
-        "actions": [
-          "components -> route /projects/:id/parts/components",
-          "factories -> route /projects/:id/parts/factories",
-          "factories2 -> route /projects/:id/parts/factories",
-          "harness -> route /projects/:id",
-          "openConsumer -> route /projects/:id/parts/pages/:partid",
-          "pages -> route /projects/:id/parts/pages",
-          "parts -> route /projects/:id/parts",
-          "projects -> route /projects"
-        ],
+        "actions": [],
         "fields": [
           "part -> ReadPartDetail.read-part-detail",
           "projectId -> route.route-param"
@@ -531,6 +522,26 @@
               "y": 126,
               "width": 680,
               "height": 37
+            }
+          },
+          {
+            "index": 11,
+            "kind": "field",
+            "label": "Project ID (route param)",
+            "selector": "main",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projectId",
+            "factory": "route",
+            "step": "route-param",
+            "port": "projectId",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 1440,
+              "height": 990
             }
           }
         ],
@@ -1116,6 +1127,26 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
+            "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 1440,
+              "height": 990
+            }
+          },
+          {
+            "index": 10,
+            "kind": "field",
+            "label": "Project ID (route param)",
+            "selector": "main",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projectId",
+            "factory": "route",
+            "step": "route-param",
+            "port": "projectId",
+            "apiRequest": "local only",
             "missing": false,
             "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
             "box": {
@@ -1781,6 +1812,26 @@
               "width": 560,
               "height": 35
             }
+          },
+          {
+            "index": 11,
+            "kind": "field",
+            "label": "Project ID (route param)",
+            "selector": "main",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projectId",
+            "factory": "route",
+            "step": "route-param",
+            "port": "projectId",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 768,
+              "height": 1027
+            }
           }
         ],
         "obstacles": [
@@ -2401,6 +2452,26 @@
             "step": "read-part-detail",
             "port": "part",
             "apiRequest": "GET /api/projects/:projectId/parts/factories/:partId",
+            "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 768,
+              "height": 1027
+            }
+          },
+          {
+            "index": 10,
+            "kind": "field",
+            "label": "Project ID (route param)",
+            "selector": "main",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projectId",
+            "factory": "route",
+            "step": "route-param",
+            "port": "projectId",
+            "apiRequest": "local only",
             "missing": false,
             "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. STEP INPUTS ",
             "box": {
@@ -3102,6 +3173,26 @@
               "width": 358,
               "height": 31
             }
+          },
+          {
+            "index": 11,
+            "kind": "field",
+            "label": "Project ID (route param)",
+            "selector": "main",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projectId",
+            "factory": "route",
+            "step": "route-param",
+            "port": "projectId",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. Step Inputs ",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 2155
+            }
           }
         ],
         "obstacles": [
@@ -3718,6 +3809,26 @@
               "width": 390,
               "height": 2155
             }
+          },
+          {
+            "index": 10,
+            "kind": "field",
+            "label": "Project ID (route param)",
+            "selector": "main",
+            "component": "src/pages/ProjectFactoryDetail.svelte",
+            "prop": "projectId",
+            "factory": "route",
+            "step": "route-param",
+            "port": "projectId",
+            "apiRequest": "local only",
+            "missing": false,
+            "matchedText": "Projects / Harness / Parts / Factories / ReadTasks Pages Components Factories ReadTasks Reads the tasks for a project and prepares them for display, with the data each step needs, what it produces, and where the result appears. Active Steps What runs, in order, to produce the task list. Step Inputs ",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 2155
+            }
           }
         ],
         "obstacles": [
@@ -4204,118 +4315,116 @@
     "states": [
       {
         "name": "populated",
-        "when": "the part record loads with steps, consumers, tests and a last run",
-        "shows": "heading, summary, status, steps table, mock modes, last run result, consumer links and declared tests",
+        "when": "ReadPartDetail returns a part for the route projectId and partId",
+        "shows": "PageHeading title and summary, lifecycle and mode pills with at most one Mock or Live chip active, steps table rendering every step from its own fields, mock modes, last run, consumer links and declared tests",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
             "part": {
-              "steps": [
-                {
-                  "id": "read-part-detail",
-                  "name": "Read part detail",
-                  "status": "built"
-                },
-                {
-                  "id": "read-parts-overview",
-                  "name": "Read parts overview",
-                  "status": "built"
-                }
+              "id": "factory-build-example",
+              "name": "Build Factory",
+              "summary": "Builds and reviews a UI part from an approved plan",
+              "projectName": "Example Project",
+              "mode": "mock",
+              "stepCount": 2,
+              "apiRequests": [
+                "GET /api/projects/example-project/parts/factories/factory-build-example"
+              ],
+              "mockModes": [
+                "mock",
+                "live"
+              ],
+              "consumerCount": 1,
+              "approved": true,
+              "built": true,
+              "status": "built",
+              "stepUnitIds": [
+                "step-validate-request",
+                "step-generate-part"
               ],
               "interface": {
                 "inputs": [
                   {
-                    "name": "projectId",
+                    "name": "item",
                     "type": "string"
                   },
                   {
-                    "name": "partId",
+                    "name": "kind",
                     "type": "string"
                   }
                 ],
                 "outputs": [
                   {
-                    "name": "part",
-                    "type": "ExplorerFactoryDetail"
+                    "name": "build-outcome",
+                    "type": "string"
                   }
                 ],
                 "errors": []
               },
-              "stepUnitIds": [
-                "read-part-detail",
-                "read-parts-overview"
+              "steps": [
+                {
+                  "id": "step-validate-request",
+                  "name": "Validate request",
+                  "summary": "Checks build inputs before work starts",
+                  "kind": "validate",
+                  "inputs": [
+                    "item",
+                    "kind"
+                  ],
+                  "outputs": [
+                    "validated-request"
+                  ],
+                  "apiRequest": "local validation only",
+                  "placement": "Build pipeline start",
+                  "mockMode": "mock"
+                },
+                {
+                  "id": "step-generate-part",
+                  "name": "Generate part",
+                  "summary": "Creates the part code from wave contracts",
+                  "kind": "generate",
+                  "inputs": [
+                    "wave-contracts",
+                    "coder"
+                  ],
+                  "outputs": [
+                    "generated-part"
+                  ],
+                  "apiRequest": "POST /api/projects/example-project/build",
+                  "placement": "Build pipeline wave",
+                  "mockMode": "live"
+                }
               ],
               "consumers": [
                 {
-                  "unitId": "example-page",
-                  "title": "Example Page",
+                  "unitId": "page-example-dashboard",
+                  "title": "Example Dashboard Page",
                   "kind": "page"
                 }
               ],
               "tests": [
                 {
-                  "name": "Shows factory steps",
-                  "status": "passed"
+                  "name": "Module unit tests"
                 }
-              ],
-              "lastRun": {
-                "status": "passed",
-                "finishedAt": "2026-12-13T09:00:00.000Z"
-              },
-              "id": "example-factory",
-              "name": "Example Factory",
-              "summary": "Shows the steps, mock modes, consumers and tests for one factory.",
-              "stepCount": 2,
-              "apiRequests": [
-                "GET /api/projects/:projectId/parts/factories/:partId"
-              ],
-              "mockModes": [
-                "live",
-                "mock"
-              ],
-              "consumerCount": 1,
-              "approved": true,
-              "built": true,
-              "status": "built"
+              ]
             },
-            "projectId": "project-example"
+            "projectId": "example-project"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Example Factory"
+            "title": "Build Factory"
           }
         }
       },
       {
         "name": "empty",
-        "when": "the part record loads with no steps, consumers, tests or last run",
-        "shows": "heading with empty step, consumer and test lists and no sample rows",
+        "when": "ReadPartDetail returns null or a part with empty steps, consumers and tests",
+        "shows": "No factory yet sentence with no sample cards, empty steps, consumers and tests lists, and navigation tabs still available",
         "fixtureProps": {
           "src/pages/ProjectFactoryDetail.svelte": {
-            "part": {
-              "steps": [],
-              "interface": {
-                "inputs": [],
-                "outputs": [],
-                "errors": []
-              },
-              "stepUnitIds": [],
-              "consumers": [],
-              "tests": [],
-              "lastRun": null,
-              "id": "example-factory",
-              "name": "Example Factory",
-              "summary": "",
-              "stepCount": 0,
-              "apiRequests": [],
-              "mockModes": [],
-              "consumerCount": 0,
-              "approved": false,
-              "built": false,
-              "status": "not built"
-            },
-            "projectId": "project-example"
+            "part": null,
+            "projectId": "example-project"
           },
           "packages/reports/src/built/components/PageHeading.svelte": {
-            "title": "Example Factory"
+            "title": "Factory not found"
           }
         }
       },
@@ -4333,11 +4442,11 @@
       },
       {
         "name": "disabled",
-        "notApplicable": "no disabled control is shown on this read-only detail page"
+        "notApplicable": "Read-only detail page has no disableable controls or submit action"
       },
       {
         "name": "pending approval",
-        "notApplicable": "no approval action or pending-approval control is shown on this read-only detail page"
+        "notApplicable": "Detail page has no approval action; approval is only displayed as part status"
       }
     ],
     "issues": []
