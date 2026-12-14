@@ -11,6 +11,12 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost';
 import type { RemoteBuildHostExec } from '../src/commands/development-tooling/factory-command/factoryRunRemoteBuildHost.types';
 import {
+	buildRemotePlanFetchScript,
+	buildRemotePlanVerifyScript,
+	createReadOnlyPlanBundle,
+	ensureRemotePlanCommit
+} from '../src/commands/development-tooling/factory-command/factoryRunRemotePlanSync';
+import {
 	buildPrepareApplyScript,
 	prepareRemoteBuildHost
 } from '../src/commands/development-tooling/factory-command/factoryRunRemotePrepareHost';
@@ -677,8 +683,121 @@ describe('remote --build-host and --probe', () => {
 			expect(res.isTesterHost).toBe(true);
 			expect(res.trackerItem).toBe('292g3r');
 			expect(res.trackerItemOk).toBe(true);
+			expect(res.planCommitOk).toBe(true);
+			expect(res.baseStagedOk).toBe(true);
 			expect(res.modelCalls).toBe(0);
 			expect(seenScripts.some((s) => s.includes('src/cli/index.ts') && s.includes('292g3r'))).toBe(true);
+		});
+	});
+
+	test('planCommit bundle sync keeps checkout on released commit, keeps source read-only, and refuses mismatches', async () => {
+		await withTempDir('plan-sync-fake-home-', async (dir) => {
+			const fakeHome = join(dir, 'home');
+			const remoteRepo = join(fakeHome, '.cache', 'harness-remote-builds', 'repo');
+			const pinRepo = join(dir, 'pins-work');
+			mkdirSync(join(fakeHome, '.config', 'harness'), { recursive: true });
+			mkdirSync(remoteRepo, { recursive: true });
+			mkdirSync(pinRepo, { recursive: true });
+			writeFileSync(join(fakeHome, '.config', 'harness', 'tracker.json'), JSON.stringify({ node: 'harbor-mbp-2' }));
+
+			const gitEnv = {
+				...process.env,
+				GIT_AUTHOR_NAME: 'Test',
+				GIT_AUTHOR_EMAIL: 'test@example.com',
+				GIT_COMMITTER_NAME: 'Test',
+				GIT_COMMITTER_EMAIL: 'test@example.com'
+			};
+			execFileSync('git', ['-C', remoteRepo, 'init', '--quiet'], { env: gitEnv });
+			writeFileSync(join(remoteRepo, 'README.md'), 'released\n');
+			execFileSync('git', ['-C', remoteRepo, 'add', 'README.md'], { env: gitEnv });
+			execFileSync('git', ['-C', remoteRepo, 'commit', '-m', 'released', '--quiet'], { env: gitEnv });
+			const releasedHead = execFileSync('git', ['-C', remoteRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+			execFileSync('git', ['-C', pinRepo, 'init', '--quiet'], { env: gitEnv });
+			const planRel = 'output/build-plans/ActionButton/plan.json';
+			const planBody = '{"schemaVersion":1,"name":"ActionButton"}\n';
+			const planSha = createHash('sha256').update(planBody).digest('hex');
+			mkdirSync(join(pinRepo, 'output', 'build-plans', 'ActionButton'), { recursive: true });
+			writeFileSync(join(pinRepo, planRel), planBody);
+			execFileSync('git', ['-C', pinRepo, 'add', planRel], { env: gitEnv });
+			execFileSync('git', ['-C', pinRepo, 'commit', '-m', 'pin ActionButton', '--quiet'], { env: gitEnv });
+			const planCommit = execFileSync('git', ['-C', pinRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+			const refsBefore = execFileSync('git', ['-C', pinRepo, 'show-ref'], { encoding: 'utf8' });
+
+			const bundleRel = '.cache/harness-remote-builds/plan-123456abcdef.bundle';
+			createReadOnlyPlanBundle(pinRepo, planCommit, join(fakeHome, bundleRel));
+			// Source pin repo must remain 100% read-only (no new refs)
+			expect(execFileSync('git', ['-C', pinRepo, 'show-ref'], { encoding: 'utf8' })).toBe(refsBefore);
+
+			const fetchCmd = buildRemotePlanFetchScript('harbor-mbp-2', '.cache/harness-remote-builds/repo', planCommit, bundleRel);
+			execFileSync('/bin/sh', ['-c', fetchCmd], { env: { ...gitEnv, HOME: fakeHome } });
+			expect(existsSync(join(fakeHome, bundleRel))).toBe(false);
+			// Checkout HEAD must stay on releasedHead
+			expect(execFileSync('git', ['-C', remoteRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()).toBe(releasedHead);
+
+			const verifyCmd = buildRemotePlanVerifyScript('harbor-mbp-2', '.cache/harness-remote-builds/repo', {
+				planCommit,
+				planPath: planRel,
+				planSha256: planSha
+			});
+			const verifyOut = execFileSync('/bin/sh', ['-c', verifyCmd], {
+				env: { ...gitEnv, HOME: fakeHome },
+				encoding: 'utf8'
+			});
+			expect(verifyOut).toContain('PLAN_COMMIT_PRESENT=1');
+			expect(verifyOut).toContain(`PLAN_SHA=${planSha}`);
+
+			// Missing planCommit everywhere -> E_PLAN_COMMIT_MISSING
+			await expect(
+				ensureRemotePlanCommit({
+					host: 'harbor-mbp-2',
+					runId: '4127',
+					remoteRepoDir: '.cache/harness-remote-builds/repo',
+					pin: { planCommit: 'f'.repeat(40), planPath: planRel, planSha256: planSha },
+					cwd: dir,
+					pinSourceRepos: [dir],
+					exec: async () => ({
+						code: 0,
+						stdout: Buffer.from('RAN_ON=harbor-mbp-2\nPLAN_COMMIT_PRESENT=0\n'),
+						stderr: ''
+					})
+				})
+			).rejects.toMatchObject({ code: 'E_PLAN_COMMIT_MISSING' });
+
+			// Mismatched planSha256 -> E_PLAN_SHA_MISMATCH
+			await expect(
+				ensureRemotePlanCommit({
+					host: 'harbor-mbp-2',
+					runId: '4127',
+					remoteRepoDir: '.cache/harness-remote-builds/repo',
+					pin: { planCommit, planPath: planRel, planSha256: '0'.repeat(64) },
+					cwd: dir,
+					pinSourceRepos: [pinRepo],
+					exec: async () => ({
+						code: 0,
+						stdout: Buffer.from(`RAN_ON=harbor-mbp-2\nPLAN_COMMIT_PRESENT=1\nPLAN_SHA=${planSha}\n`),
+						stderr: ''
+					})
+				})
+			).rejects.toMatchObject({ code: 'E_PLAN_SHA_MISMATCH' });
+
+			// --base receipt with mismatched planSha256 -> E_BASE_PLAN_SHA_MISMATCH before any remote call
+			const outDir = join(dir, 'builds', 'ActionButton');
+			mkdirSync(join(outDir, 'rejected', '5'), { recursive: true });
+			writeFileSync(join(outDir, 'rejected', '5', 'bundle.json'), '{}');
+			writeFileSync(join(outDir, 'run-receipt.json'), JSON.stringify({ planSha256: 'e'.repeat(64) }));
+			await expect(
+				smokeRemoteBuildHost({
+					host: 'harbor-mbp-2',
+					factoryName: 'UIBuildFactory',
+					outDir,
+					baseDir: 'rejected/5',
+					expectedCommit: EXPECTED_COMMIT,
+					inputs: { planCommit, planPath: planRel, planSha256: planSha },
+					env: { TRACKER_RUN_ID: '4127' },
+					exec: async () => ({ code: 0, stdout: Buffer.from(OK_PROBE_STDOUT), stderr: '' })
+				})
+			).rejects.toMatchObject({ code: 'E_BASE_PLAN_SHA_MISMATCH' });
 		});
 	});
 });

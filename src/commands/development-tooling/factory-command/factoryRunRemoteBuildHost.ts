@@ -43,6 +43,10 @@ import type {
 	RemoteBuildHostRunOptions,
 	RemoteBuildHostSmokeResult
 } from './factoryRunRemoteBuildHost.types';
+import {
+	ensureRemotePlanCommit,
+	extractRemotePlanPin
+} from './factoryRunRemotePlanSync';
 import { acquireTestHostSlot } from './factoryRunTestHostPool';
 import { runTrackerHostWorkWithRetry } from './factoryRunTrackerRetry';
 import { uiPartTransportQuoted } from './factoryRunUiPartTransport';
@@ -191,6 +195,39 @@ function stageRemoteBuildInputs(options: RemoteBuildHostRunOptions): {
 	if (resolvedBase) {
 		cpSync(resolvedBase, join(localStage, 'base'), { recursive: true });
 		hasBaseDir = true;
+		const baseReceiptSrc = [
+			join(resolvedBase, 'run-receipt.json'),
+			join(options.outDir, 'run-receipt.json')
+		].find((p) => existsSync(p));
+		if (baseReceiptSrc) {
+			copyFileSync(baseReceiptSrc, join(localStage, 'base-receipt.json'));
+		}
+		const pin = extractRemotePlanPin(options.inputs);
+		if (pin?.planSha256 && baseReceiptSrc) {
+			try {
+				const rawBase = JSON.parse(readFileSync(baseReceiptSrc, 'utf8')) as Record<string, unknown>;
+				const basePlanSha =
+					typeof rawBase['planSha256'] === 'string'
+						? rawBase['planSha256']
+						: Array.isArray(rawBase['steps'])
+							? (rawBase['steps'] as Array<Record<string, unknown>>).find(
+									(s) => typeof s?.['planSha256'] === 'string'
+								)?.['planSha256']
+							: undefined;
+				if (typeof basePlanSha === 'string' && basePlanSha && basePlanSha !== pin.planSha256) {
+					throw Object.assign(
+						new Error(
+							`E_BASE_PLAN_SHA_MISMATCH: --base receipt planSha256=${basePlanSha} != pin planSha256=${pin.planSha256}`
+						),
+						{ code: 'E_BASE_PLAN_SHA_MISMATCH' }
+					);
+				}
+			} catch (err) {
+				if (err && typeof err === 'object' && (err as { code?: string }).code === 'E_BASE_PLAN_SHA_MISMATCH') {
+					throw err;
+				}
+			}
+		}
 	}
 	let hasPriorResume = false;
 	if (options.resume) {
@@ -421,6 +458,21 @@ export async function runFactoryOnBuildHost(
 							{ code: 'E_REMOTE_REPO_DIRTY' }
 						);
 					}
+					const pin = extractRemotePlanPin(options.inputs);
+					if (pin) {
+						await ensureRemotePlanCommit({
+							host,
+							runId,
+							remoteRepoDir,
+							pin,
+							cwd,
+							pinSourceRepos: options.pinSourceRepos,
+							exec,
+							retryDelaysMs: options.retryDelaysMs,
+							sleep: options.sleep,
+							signal: abortController.signal
+						});
+					}
 					const mkdirCmd = `/bin/bash -c ${quoted(
 						[
 							...buildRemoteHostIdentityGuardLines(host),
@@ -640,6 +692,22 @@ export async function smokeRemoteBuildHost(
 				{ code: 'E_REMOTE_REPO_DIRTY' }
 			);
 		}
+		const pin = extractRemotePlanPin(options.inputs);
+		let planTransferred = false;
+		if (pin) {
+			const synced = await ensureRemotePlanCommit({
+				host,
+				runId,
+				remoteRepoDir,
+				pin,
+				cwd,
+				pinSourceRepos: options.pinSourceRepos,
+				exec,
+				retryDelaysMs: options.retryDelaysMs,
+				sleep: options.sleep
+			});
+			planTransferred = synced.transferred;
+		}
 		const mkdirCmd = `/bin/bash -c ${quoted(
 			[
 				...buildRemoteHostIdentityGuardLines(host),
@@ -668,13 +736,19 @@ export async function smokeRemoteBuildHost(
 			`spec_ok=0; if [ -f ${quoted(planFile)} ]; then spec_ok=1; fi`,
 			'manifest_ok=0',
 			`if [ -f "$HOME/${remoteRunFolder}/in/stage-manifest.json" ]; then manifest_ok=1; fi`,
+			...(staged.hasBaseDir
+				? [
+						'base_ok=0',
+						`if [ -d "$HOME/${remoteRunFolder}/in/base" ]; then base_ok=1; fi`
+					]
+				: ['base_ok=1']),
 			...(trackerItemId
 				? [
 						'tracker_ok=0',
 						`if tracker show ${quoted(trackerItemId)} >/dev/null 2>&1; then tracker_ok=1; fi`
 					]
 				: ['tracker_ok=1']),
-			'printf "RAN_ON=%s\\nCLI_OK=%s\\nTESTER_OK=%s\\nSPEC_OK=%s\\nMANIFEST_OK=%s\\nTRACKER_OK=%s\\n" "$actual_host" "$cli_ok" "$tester_ok" "$spec_ok" "$manifest_ok" "$tracker_ok"'
+			'printf "RAN_ON=%s\\nCLI_OK=%s\\nTESTER_OK=%s\\nSPEC_OK=%s\\nMANIFEST_OK=%s\\nBASE_OK=%s\\nTRACKER_OK=%s\\n" "$actual_host" "$cli_ok" "$tester_ok" "$spec_ok" "$manifest_ok" "$base_ok" "$tracker_ok"'
 		];
 		const smokeRes = await runUnderLease(
 			buildHostWorkSshArgv(host, `/bin/bash -c ${quoted(smokeLines.join('\n'))}`),
@@ -702,6 +776,7 @@ export async function smokeRemoteBuildHost(
 		const isTesterHost = kv.get('TESTER_OK') === '1';
 		const factorySpecOk = kv.get('SPEC_OK') === '1';
 		const manifestOk = kv.get('MANIFEST_OK') === '1';
+		const baseStagedOk = kv.get('BASE_OK') !== '0';
 		const trackerItemOk = kv.get('TRACKER_OK') === '1';
 		return {
 			ok:
@@ -711,6 +786,7 @@ export async function smokeRemoteBuildHost(
 				probe.loadBelow15 &&
 				factorySpecOk &&
 				manifestOk &&
+				baseStagedOk &&
 				trackerItemOk,
 			host,
 			ranOn,
@@ -722,6 +798,9 @@ export async function smokeRemoteBuildHost(
 			...(trackerItemId ? { trackerItem: trackerItemId } : {}),
 			trackerItemOk,
 			factorySpecOk,
+			...(pin ? { planCommit: pin.planCommit, planTransferred } : {}),
+			planCommitOk: true,
+			baseStagedOk,
 			stagedFiles: staged.manifestFiles.length,
 			load1: probe.load1,
 			modelCalls: 0

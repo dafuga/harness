@@ -59,6 +59,7 @@ export interface RemoteBuildHostRunOptions {
 	inputs?: Record<string, unknown>;
 	remoteRepoDir?: string;
 	expectedCommit?: string;
+	pinSourceRepos?: readonly string[];
 	cwd?: string;
 	now?: () => Date;
 	env?: Record<string, string | undefined>;
@@ -83,6 +84,10 @@ export interface RemoteBuildHostSmokeResult {
 	trackerItem?: string;
 	trackerItemOk: boolean;
 	factorySpecOk: boolean;
+	planCommit?: string;
+	planCommitOk: boolean;
+	planTransferred?: boolean;
+	baseStagedOk: boolean;
 	stagedFiles: number;
 	load1: number;
 	modelCalls: 0;
