@@ -1594,7 +1594,7 @@
       {
         "name": "populated",
         "when": "Signed-in sample mode on /home with Work scope active",
-        "shows": "Brand header, Work scope active (#scope-work aria-pressed=\"true\", #scope-personal aria-pressed=\"false\"), topbarActions slot immediately left of #account-btn (\"Sam Example\", avatar \"S\"), 9-item sidebar without \"Needs you\" (/home aria-current=\"page\"), Chief of Staff button, and nested children content.",
+        "shows": "Brand header, Work active (#scope-work aria-pressed=\"true\"), topbarActions left of #account-btn (\"Sam Example\", \"S\"), 9-item sidebar without \"Needs you\" (/home active), Chief of Staff button, and children.",
         "fixtureProps": {
           "packages/reports/src/built/components/HubPagesShell.svelte": {
             "accountIdentityNameAvatar": "Sam Example",
@@ -1717,14 +1717,14 @@
           {
             "selector": "header .topbar-actions",
             "kind": "meta",
-            "label": "Optional topbarActions snippet immediately left of #account-btn (hosts FeedbackWidget)",
+            "label": "Optional topbarActions snippet left of #account-btn (FeedbackWidget)",
             "source": "topbarActions",
             "optional": true
           },
           {
             "selector": "button#account-btn",
             "kind": "button",
-            "label": "Account button with dynamic uppercase initial + accountIdentityNameAvatar (\"Sam Example\")",
+            "label": "Account button with dynamic initial + accountIdentityNameAvatar",
             "source": "accountIdentityNameAvatar"
           },
           {
