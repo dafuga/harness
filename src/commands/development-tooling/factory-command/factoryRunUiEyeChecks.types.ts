@@ -33,6 +33,22 @@ export type CroppedImageRecord = {
 	boxHeight: number;
 };
 
+export type HiddenScrollAreaRecord = {
+	el: string;
+	hiddenCount: number;
+	totalCount: number;
+	scrollH: number;
+	clientH: number;
+	sampleText?: string;
+};
+
+export type VerticallyClippedBlockRecord = {
+	el: string;
+	text: string;
+	scrollH: number;
+	clientH: number;
+};
+
 export type RenderedDomSnapshot = {
 	isShell: boolean;
 	viewport: { width: number; height: number };
@@ -68,6 +84,8 @@ export type RenderedDomSnapshot = {
 	unresolvedHxTokens?: string[];
 	brokenImages?: Array<{ selector?: string; src: string; alt: string; reason?: string }>;
 	croppedImages?: CroppedImageRecord[];
+	hiddenScrollAreas?: HiddenScrollAreaRecord[];
+	verticallyClippedBlocks?: VerticallyClippedBlockRecord[];
 	roundedBoxOverflows?: Array<{ el: string; text: string; textW: number; boxW: number }>;
 	asymmetricMargins?: Array<{ el: string; leftMargin: number; rightMargin: number }>;
 	gluedTexts?: Array<{ el: string; text: string }>;

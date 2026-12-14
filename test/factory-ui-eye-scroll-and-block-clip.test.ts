@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import {
+	auditRenderedDomIssues,
+	type RenderedDomSnapshot
+} from '../src/commands/development-tooling/factory-command/factoryRunUiEyeChecks';
+import { buildVisualRepairPrompt } from '../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop';
+
+function baseSnap(overrides: Partial<RenderedDomSnapshot> = {}): RenderedDomSnapshot {
+	return {
+		isShell: false,
+		viewport: { width: 1440, height: 900 },
+		rootText: 'Scheduled Mon 14 Dec',
+		rootRect: { top: 44, left: 52, right: 1388, bottom: 860, width: 1336, height: 816 },
+		firstContentTop: 44,
+		h1s: [{ text: 'Scheduled', visible: true }],
+		headings: [{ tag: 'h1', text: 'Scheduled', visible: true }],
+		cards: [],
+		looseIconsOrButtons: 0,
+		clippedTexts: [],
+		countLabels: [],
+		visibleItemCount: 5,
+		sectionTexts: ['Scheduled'],
+		...overrides
+	};
+}
+
+describe('eye checks: hidden scroll-area content without hint, vertically clipped blocks, and --findings-file in visual repair', () => {
+	it('fails when items are hidden below a scroll fold without a visible hint (ScheduledCalendar 09:00 cutoff)', () => {
+		const issues = auditRenderedDomIssues(
+			baseSnap({
+				hiddenScrollAreas: [
+					{
+						el: 'div.cal-week-scroll',
+						hiddenCount: 4,
+						totalCount: 5,
+						scrollH: 1440,
+						clientH: 520,
+						sampleText: '09:30 Daily digest'
+					}
+				]
+			})
+		);
+		expect(issues.some((i) => /Content hidden in scroll area <div\.cal-week-scroll> at 1440x900: 4 of 5 items sit below the fold/i.test(i))).toBe(true);
+	});
+
+	it('fails when text is cut off vertically inside a block (08:00 Morning tracker sync)', () => {
+		const issues = auditRenderedDomIssues(
+			baseSnap({
+				verticallyClippedBlocks: [
+					{
+						el: 'button.cal-event',
+						text: '08:00 Morning tracker sync',
+						scrollH: 38,
+						clientH: 24
+					}
+				]
+			})
+		);
+		expect(issues.some((i) => /Text cut off vertically in <button\.cal-event> at 1440x900 \("08:00 Morning tracker sync"\)/i.test(i))).toBe(true);
+	});
+
+	it('passes cleanly when no scroll area hides items without a hint and no block clips text vertically', () => {
+		const issues = auditRenderedDomIssues(
+			baseSnap({
+				hiddenScrollAreas: [],
+				verticallyClippedBlocks: []
+			})
+		);
+		expect(issues.filter((i) => /Content hidden in scroll area|Text cut off vertically/i.test(i))).toEqual([]);
+	});
+
+	it('injects --findings-file coordinator findings alongside browser findings into the visual repair prompt', () => {
+		const prompt = buildVisualRepairPrompt({
+			round: 1,
+			triggerStep: 'test-part-and-eye-review',
+			failingPart: 'ScheduledCalendar',
+			failingParts: ['ScheduledCalendar'],
+			findings: 'Glued words on <div.cal-head-row> / Empty optional element (div.cal-now-line)',
+			coordinatorFindings: '1. Week grid cuts off at 09:00\n2. 08:00 block clips title\n3. Lisbon time pill on its own line',
+			previousCode: JSON.stringify({
+				files: [{ path: 'packages/reports/src/built/components/ScheduledCalendar.svelte', content: '<div />' }]
+			}),
+			effort: 'medium'
+		});
+		expect(prompt).toContain('Coordinator review findings (MANDATORY');
+		expect(prompt).toContain('Week grid cuts off at 09:00');
+		expect(prompt).toContain('Glued words on <div.cal-head-row>');
+	});
+});
