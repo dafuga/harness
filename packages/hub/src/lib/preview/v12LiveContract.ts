@@ -1,5 +1,6 @@
 // Pure live-data mapper, strict /api/hub-home/chat payload builders, and
 // receipt status/polling helpers shared by the preview wrapper and tests.
+import { resolveWorkStatus } from '../../../../reports/src/lib/projects-sessions/hub-home/workStatusCatalog';
 
 const TIME_KEYS = new Set([
 	'createdAt', 'updatedAt', 'syncedAt', 'dueAt', 'startedAt', 'at', 'time', 'since',
@@ -23,9 +24,9 @@ export function epochToIso(value: unknown): string {
 
 const STATUS_KEYS = new Set(['status', 'state', 'dueState']);
 
-const STATUS_LABELS: Record<string, string> = {
-	in_progress: 'In progress', 'in-progress': 'In progress', blocked: 'Blocked', done: 'Done',
-	completed: 'Done', open: 'Open', todo: 'To do', working: 'Working', active: 'Active',
+const EXTRA_STATUS_LABELS: Record<string, string> = {
+	in_progress: 'In progress', 'in-progress': 'In progress',
+	open: 'Open', todo: 'To do', working: 'Working', active: 'Active',
 	idle: 'Idle', offline: 'Offline', needs_you: 'Needs you', 'needs-you': 'Needs you',
 	upcoming: 'Upcoming', overdue: 'Past due', past_due: 'Past due', 'past-due': 'Past due',
 	pending: 'Pending', approved: 'Approved', draft: 'Draft', denied: 'Denied', none: 'None'
@@ -36,7 +37,9 @@ export function formatLiveStatus(value: unknown): string {
 	if (typeof value !== 'string') return '';
 	const trimmed = value.trim();
 	if (!trimmed) return '';
-	const mapped = STATUS_LABELS[trimmed.toLowerCase()];
+	const canonical = resolveWorkStatus(trimmed);
+	if (canonical) return canonical.label;
+	const mapped = EXTRA_STATUS_LABELS[trimmed.toLowerCase()];
 	if (mapped) return mapped;
 	const words = trimmed.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
 	return words ? words[0].toUpperCase() + words.slice(1) : '';
