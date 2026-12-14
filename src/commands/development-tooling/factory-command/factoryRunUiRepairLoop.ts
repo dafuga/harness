@@ -15,6 +15,7 @@ export interface UiVisualRepairBrief {
 	triggerStep: UiVisualRepairTriggerStep;
 	failingPart?: string;
 	findings: string;
+	priorFindings?: Array<{ round: number; findings: string }>;
 	previousCode: string;
 	effort: 'medium' | 'high';
 }
@@ -51,14 +52,40 @@ export function classifyVisualRepairFailure(error: string): {
 	return { kind: 'visual-repair', failingPart, findings };
 }
 
+function findingFingerprint(findings: string): string {
+	const rules: Array<[RegExp, string]> = [
+		[/Heading alignment mismatch/i, 'heading-alignment'],
+		[/Missing <h1>/i, 'missing-h1'],
+		[/Duplicate page title/i, 'duplicate-h1'],
+		[/Excessive top spacing/i, 'top-spacing'],
+		[/Large empty gap/i, 'empty-top-gap'],
+		[/Low text contrast/i, 'low-contrast'],
+		[/overflow\/clip outside card/i, 'card-overflow'],
+		[/Text wrapped in too-narrow box/i, 'narrow-wrap'],
+		[/Overlapping text inside card/i, 'card-overlap'],
+		[/Missing.*(?:glyph|eyebrow|status pill)/i, 'missing-design-header-parts'],
+		[/duplicate.*(?:project|status)/i, 'duplicate-header-fields']
+	];
+	const hits = rules.filter(([re]) => re.test(findings)).map(([, id]) => id);
+	if (hits.length) return hits.sort().join('+');
+	return findings.toLowerCase().replace(/\d+px/g, 'Npx').replace(/\s+/g, ' ').trim().slice(0, 140);
+}
+
 export function buildVisualRepairPrompt(brief: UiVisualRepairBrief): string {
 	const targetLabel = brief.failingPart ? `"${brief.failingPart}"` : 'the failing part';
+	const historyBlock = brief.priorFindings?.length
+		? [
+				'Earlier rounds\' findings that MUST remain fixed (do NOT regress any of these):',
+				...brief.priorFindings.map((p) => `- Round ${p.round}: ${p.findings.slice(0, 500)}`)
+			].join('\n')
+		: '';
 	return [
 		`VISUAL / EYE-REVIEW REPAIR ROUND ${brief.round} (triggered by ${brief.triggerStep}).`,
 		`The previous build passed code-part checks but FAILED real browser rendering / eye review on ${targetLabel}.`,
 		`Repair ONLY ${targetLabel} to fix EVERY exact finding below; keep every other file in ui-part-code verbatim.`,
 		'Do NOT loosen or remove any required binding, route, or design section—fix the actual layout, CSS, sizing, overflow, or state rendering.',
-		`Exact browser / eye-review findings:\n${brief.findings}`,
+		`Exact browser / eye-review findings (latest):\n${brief.findings}`,
+		historyBlock,
 		brief.previousCode
 			? `Previous ui-part-code to repair (data only):\n${brief.previousCode.slice(0, 24000)}`
 			: ''
@@ -103,6 +130,8 @@ export async function runUiVisualRepairLoop(input: {
 			? ['code-part', 'run-module-unit-tests', 'test-part-and-eye-review', 'land-wave', 'run-test-factory']
 			: ['code-part', 'run-module-unit-tests', 'test-part-and-eye-review'];
 
+	const seenFindings: Array<{ round: number; findings: string; fingerprint: string }> = [];
+
 	for (let round = 1; round <= MAX_VISUAL_REPAIR_ROUNDS; round++) {
 		const classified = classifyVisualRepairFailure(currentError);
 		if (classified.kind === 'transport-retry') {
@@ -123,12 +152,17 @@ export async function runUiVisualRepairLoop(input: {
 			continue;
 		}
 
+		const currentFp = findingFingerprint(classified.findings);
+		const priorFindings = seenFindings.map(({ round: r, findings }) => ({ round: r, findings }));
+		seenFindings.push({ round: round - 1, findings: classified.findings, fingerprint: currentFp });
+
 		const effort: 'medium' | 'high' = round === MAX_VISUAL_REPAIR_ROUNDS ? 'high' : 'medium';
 		const brief: UiVisualRepairBrief = {
 			round,
 			triggerStep: input.triggerStep,
 			failingPart: classified.failingPart,
 			findings: classified.findings,
+			...(priorFindings.length ? { priorFindings } : {}),
 			previousCode: typeof input.bag['ui-part-code'] === 'string' ? input.bag['ui-part-code'] : '',
 			effort
 		};
@@ -160,6 +194,21 @@ export async function runUiVisualRepairLoop(input: {
 			return { recovered: true, rounds };
 		}
 		currentError = roundError ?? currentError;
+
+		const nextClassified = classifyVisualRepairFailure(currentError);
+		if (nextClassified.kind === 'visual-repair') {
+			const nextFp = findingFingerprint(nextClassified.findings);
+			const prevSame = seenFindings.find(
+				(entry, idx) => entry.fingerprint === nextFp && idx < seenFindings.length - 1
+			);
+			const between = prevSame ? seenFindings[seenFindings.length - 1] : undefined;
+			if (prevSame && between && between.fingerprint !== nextFp) {
+				const contradiction = `Contradicting findings across repair rounds: round ${prevSame.round} (${prevSame.findings.slice(0, 160)}) was fixed in round ${between.round} (${between.findings.slice(0, 160)}) but returned after round ${round} (${nextClassified.findings.slice(0, 160)}); stopping instead of burning remaining rounds.`;
+				rounds[rounds.length - 1] = { ...rounds[rounds.length - 1], reason: contradiction.slice(0, 300) };
+				delete input.bag._uiVisualRepair;
+				return { recovered: false, rounds, lastError: contradiction };
+			}
+		}
 	}
 
 	delete input.bag._uiVisualRepair;

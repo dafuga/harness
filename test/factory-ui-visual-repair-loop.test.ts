@@ -144,4 +144,47 @@ describe('UI visual/eye-review repair loop', () => {
 		expect(prompt).toContain('HubPlansPage.svelte');
 		expect(prompt).toContain('Repair ONLY');
 	});
+
+	test('passes all earlier round findings into subsequent rounds and stops early on contradicting findings', async () => {
+		const { runUiVisualRepairLoop, buildVisualRepairPrompt } = await import(
+			'../src/commands/development-tooling/factory-command/factoryRunUiRepairLoop'
+		);
+		const promptsSeen: string[] = [];
+		const bag: Record<string, unknown> = {
+			'ui-part-code': JSON.stringify({ files: [{ path: 'HubTaskDetailPage.svelte', content: '<main/>' }] })
+		};
+		const FINDING_A =
+			'Eye review hard check failed (state="populated", part="HubTaskDetailPage", viewport=1440x900): Heading alignment mismatch at 1440x900: <h1> left (77px) differs from first card/list left (24px) by 53px';
+		const FINDING_B =
+			'Eye review rejected (state="populated", part="HubTaskDetailPage", viewport=1440x900): Missing glyph, eyebrow and status pill from approved design';
+
+		// Round 0 (initial): FINDING_A -> Round 1 fixes A, hits FINDING_B -> Round 2 fixes B, brings back FINDING_A!
+		// Loop must stop at Round 2 with "contradicting findings" instead of burning Round 3.
+		let reviewIdx = 0;
+		const res = await runUiVisualRepairLoop({
+			triggerStep: 'test-part-and-eye-review',
+			initialError: FINDING_A,
+			bag,
+			runStep: async (stepId) => {
+				if (stepId === 'code-part') {
+					promptsSeen.push(buildVisualRepairPrompt(bag._uiVisualRepair as never));
+					return { failed: false };
+				}
+				if (stepId === 'test-part-and-eye-review') {
+					reviewIdx++;
+					if (reviewIdx === 1) return { failed: true, error: FINDING_B };
+					if (reviewIdx === 2) return { failed: true, error: FINDING_A };
+				}
+				return { failed: false };
+			}
+		});
+
+		expect(res.recovered).toBe(false);
+		expect(res.rounds).toHaveLength(2);
+		expect(promptsSeen[1]).toContain('Heading alignment mismatch');
+		expect(promptsSeen[1]).toContain('Missing glyph');
+		expect(res.lastError).toMatch(/contradicting findings/i);
+		expect(res.lastError).toContain('Heading alignment mismatch');
+		expect(res.lastError).toContain('Missing glyph');
+	});
 });

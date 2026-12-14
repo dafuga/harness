@@ -846,3 +846,41 @@ test('Projects 003731 & Scheduled 003729 regressions: fail narrow 1-letter-per-l
 	);
 	expect(contrastFail.some((i) => /Low text contrast.*Open chat/i.test(i))).toBe(true);
 });
+
+test('TaskDetail 010842 heading alignment: leading glyph/avatar row aligns by row left edge; without glyph h1 left must still match card', async () => {
+	// 1. With leading glyph directly before <h1> in the same row, row left (24px) matches card left (24px) -> PASSES even though <h1> itself is at 77px (+53px)
+	const withGlyphOk = await auditHtml(
+		`<style>
+			.ny{padding:24px}
+			.row{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+			.glyph{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+			.eyebrow{display:block;font-size:11px}
+			h1{margin:0;font-size:28px;line-height:1.2}
+			.card{padding:16px;background:#fff;border:1px solid #d5d0c0}
+		</style>
+		<main class="ny" data-part="HubTaskDetailPage">
+			<div class="row">
+				<span class="glyph ny-glyph--mark"><svg data-brand-mark="modular-h" width="22" height="22" viewBox="0 0 32 32"><rect width="10" height="10"/></svg></span>
+				<div><span class="eyebrow">Harness</span><h1>Check tablet layout</h1></div>
+			</div>
+			<article class="card"><h2>Current work</h2><p>Checking navigation at 768px</p></article>
+		</main>`,
+		'HubTaskDetailPage'
+	);
+	expect(withGlyphOk).toEqual([]);
+
+	// 2. Without a leading glyph, an <h1> indented 53px right of the card -> MUST STILL FAIL
+	const withoutGlyphFail = await auditHtml(
+		`<style>
+			.ny{padding:24px}
+			h1{margin:0 0 20px 53px;font-size:28px;line-height:1.2}
+			.card{padding:16px;background:#fff;border:1px solid #d5d0c0}
+		</style>
+		<main class="ny" data-part="HubTaskDetailPage">
+			<h1>Check tablet layout</h1>
+			<article class="card"><h2>Current work</h2><p>Checking navigation at 768px</p></article>
+		</main>`,
+		'HubTaskDetailPage'
+	);
+	expect(withoutGlyphFail.some((i) => /Heading alignment mismatch/i.test(i))).toBe(true);
+});

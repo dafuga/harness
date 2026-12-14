@@ -22,6 +22,7 @@ export type RenderedDomSnapshot = {
 	visibleButtons?: string[];
 	activeNavItems?: string[];
 	h1Rect?: EyeBox | null;
+	headingRowLeft?: number | null;
 	firstContentRect?: EyeBox | null;
 	titleToContentGap?: number | null;
 	h1OverlapElement?: string | null;
@@ -182,10 +183,13 @@ function headingAlignmentIssues(snap: RenderedDomSnapshot, spec?: EyeReviewExpec
 	const issues: string[] = [];
 	const vp = `${snap.viewport.width}x${snap.viewport.height}`;
 	if (snap.h1Rect && snap.firstContentRect) {
-		const diffLeft = Math.abs(snap.h1Rect.left - snap.firstContentRect.left);
+		const headingLeft =
+			typeof snap.headingRowLeft === 'number' ? snap.headingRowLeft : snap.h1Rect.left;
+		const diffLeft = Math.abs(headingLeft - snap.firstContentRect.left);
 		if (diffLeft > 2) {
+			const label = typeof snap.headingRowLeft === 'number' ? 'heading row left' : '<h1> left';
 			issues.push(
-				`Heading alignment mismatch at ${vp}: <h1> left (${Math.round(snap.h1Rect.left)}px) differs from first card/list left (${Math.round(snap.firstContentRect.left)}px) by ${Math.round(diffLeft)}px (must match within 2px)`
+				`Heading alignment mismatch at ${vp}: ${label} (${Math.round(headingLeft)}px) differs from first card/list left (${Math.round(snap.firstContentRect.left)}px) by ${Math.round(diffLeft)}px (must match within 2px)`
 			);
 		}
 	}
@@ -648,6 +652,35 @@ export async function collectRenderedDomSnapshot(
 					if (narrowWrappedTexts.length >= 4) break;
 				}
 			}
+			let headingRowLeft: number | null = null;
+			if (firstH1El) {
+				const h1R = firstH1El.getBoundingClientRect();
+				let anc: Element | null = firstH1El.parentElement;
+				for (let depth = 0; depth < 3 && anc && anc !== root && root.contains(anc); depth++) {
+					const acs = getComputedStyle(anc);
+					const horiz =
+						(acs.display.includes('flex') && !acs.flexDirection.startsWith('column')) ||
+						acs.display.includes('grid');
+					if (horiz) {
+						const glyphs = Array.from(
+							anc.querySelectorAll('svg, img, .ny-glyph, .ny-avatar, [class*="glyph"], [class*="avatar"], [class*="mark"]')
+						).filter((g) => vis(g) && !firstH1El.contains(g));
+						for (const g of glyphs) {
+							const gr = g.getBoundingClientRect();
+							if (
+								gr.left < h1R.left - 4 &&
+								gr.right <= h1R.left + 20 &&
+								gr.bottom > h1R.top - 16 &&
+								gr.top < h1R.bottom + 16
+							) {
+								headingRowLeft = Math.min(headingRowLeft ?? gr.left, gr.left);
+							}
+						}
+						if (headingRowLeft !== null) break;
+					}
+					anc = anc.parentElement;
+				}
+			}
 			return {
 				isShell: shell,
 				viewport: { width: window.innerWidth, height: window.innerHeight },
@@ -667,6 +700,7 @@ export async function collectRenderedDomSnapshot(
 				visibleButtons,
 				activeNavItems,
 				h1Rect: firstH1El ? rectOf(firstH1El) : null,
+				headingRowLeft,
 				firstContentRect: firstContentCardEl ? rectOf(firstContentCardEl) : null,
 				titleToContentGap,
 				h1OverlapElement,
