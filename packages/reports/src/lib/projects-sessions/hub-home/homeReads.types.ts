@@ -60,8 +60,6 @@ export interface HomeTasksPage {
 /** All five columns, done being the last seven days; or the one column that was asked for. */
 export interface HomeTasksBoardRead extends HomeReadStamp {
 	columns: HomeTasksColumn[];
-	/** Items without a card: ignored ones, and sensitive or personal ones. */
-	leftOut: { ignored: number; private: number };
 }
 
 /** One task. `notes` are the newest first, at most 20, without automated ones. */

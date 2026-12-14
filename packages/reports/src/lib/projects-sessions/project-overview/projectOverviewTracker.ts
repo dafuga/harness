@@ -1,12 +1,4 @@
 // @harness-uid u_nves237tvx
-import type { TrackerAttachmentListingSource } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
-import { trackerAttachmentFields } from '../../../../../../src/utils/projects-sessions/trackerAttachments';
-import {
-	trackerPlanningSchema,
-	trackerStageSchema
-} from '../../../../../../src/utils/projects-sessions/trackerPlanning';
-import { readHomeAskConfirm, readHomeAskOptions } from '../hub-home/homeAskOptions';
-import type { HomeAskInput } from '../hub-home/hubHome.types';
 import { z } from 'zod';
 import type { MachineStatus } from './projectOverview.types';
 import type * as Tracker from './projectOverviewTracker.types';
@@ -14,12 +6,13 @@ import {
 	TRACKER_GET_URLS,
 	trackerItemUrl,
 	trackerStepsUrl,
-	ITEM_STATUSES,
 	MACHINE_STATUSES,
 	trackerMachineAgentsSchema,
 	trackerMachineRamSchema,
 	trackerUtilizationSchema
 } from './trackerReadTargets';
+import { parseTrackerItem } from './parseTrackerItem';
+import { asList, asRecord, oneOf, optionalText, requiredText } from './trackerFieldValues';
 import { trackerRunDetail } from './projectOverviewRunDetail';
 import { getTrackerJson } from './trackerJsonRead';
 import { readTrackerPreference } from './readTrackerPreference';
@@ -45,7 +38,7 @@ export async function readTrackerSources(
 	]);
 	return {
 		...(providerPreference && { providerPreference }),
-		items: asList(items, 'items').map((item) => parseItem(item, includeHomeFields)),
+		items: asList(items, 'items').map((item) => parseTrackerItem(item, includeHomeFields)),
 		runs: asList(runs, 'runs').map((run) => parseRun(run, includeHomeFields)),
 		machines: asList(machines, 'machines').map((machine) =>
 			parseMachine(machine, includeHomeFields)
@@ -72,7 +65,7 @@ export async function readTrackerSteps(
 
 async function readItems(fetcher: typeof fetch, url: string) {
 	const items = await getTrackerJson(fetcher, url, homeTrackerReadMs);
-	return asList(items, 'items').map((item) => parseItem(item, true));
+	return asList(items, 'items').map((item) => parseTrackerItem(item, true));
 }
 
 /** One item with its Home fields. Null for text that is no id, or only the start of one. */
@@ -82,7 +75,7 @@ export async function readTrackerItem(
 ): Promise<Tracker.TrackerItemRecord | null> {
 	const url = trackerItemUrl(id);
 	if (!url) return null;
-	const item = parseItem(await getTrackerJson(fetcher, url, homeTrackerReadMs), true);
+	const item = parseTrackerItem(await getTrackerJson(fetcher, url, homeTrackerReadMs), true);
 	return item.id === id ? item : null;
 }
 
@@ -100,83 +93,10 @@ export async function readTrackerActivity(
 	};
 }
 
-function parseItem(value: unknown, includeHomeFields: boolean): Tracker.TrackerItemRecord {
-	const row = asRecord(value, 'item');
-	return {
-		id: requiredText(row.id, 'item id'),
-		title: requiredText(row.title, 'item title'),
-		...itemStatus(row.status, includeHomeFields),
-		updated_at: requiredTime(row.updated_at, 'item updated_at'),
-		due: optionalTime(row.due, 'item due'),
-		agent: optionalText(row.agent, 'item agent'),
-		sensitive: optionalBoolean(row.sensitive, 'item sensitive'),
-		deleted: optionalBoolean(row.deleted, 'item deleted'),
-		blocked_reason: optionalText(row.blocked_reason, 'item blocked_reason'),
-		needs_daniel: optionalBoolean(row.needs_daniel, 'item needs_daniel'),
-		resolved: optionalBoolean(row.resolved, 'item resolved'),
-		question: optionalText(row.question, 'item question'),
-		area_claim: optionalText(row.area_claim, 'item area_claim'),
-		notes_log: optionalNotes(row.notes_log),
-		...askFields(row),
-		...(includeHomeFields ? homeFields(row) : {})
-	};
-}
-
-/** On Home an unknown status must not hide the item, or fail the whole list: it counts as open. */
-function itemStatus(
-	value: unknown,
+function parseRun(
+	value: Tracker.TrackerRunDetailValue,
 	includeHomeFields: boolean
-): Pick<Tracker.TrackerItemRecord, 'status' | 'unknownStatus'> {
-	if (includeHomeFields && typeof value === 'string' && !ITEM_STATUSES.has(value))
-		return { status: 'open', unknownStatus: true };
-	return { status: oneOf(value, ITEM_STATUSES, 'item status') as Tracker.TrackerItemStatus };
-}
-
-function askFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
-	const options = readHomeAskOptions(row.options as HomeAskInput);
-	const confirm = readHomeAskConfirm(row.confirm as HomeAskInput);
-	const askedAt = optionalTime(row.asked_at, 'item asked_at');
-	return {
-		...(options.length && { options }),
-		...(options.length && confirm && { confirm }),
-		...(askedAt && { askedAt }),
-		...trackerAttachmentFields(row.attachments as TrackerAttachmentListingSource)
-	};
-}
-
-const scheduleHold = z.object({
-	reason: z.string().min(1).max(200),
-	until: z.iso.datetime().nullable()
-});
-
-function homeFields(row: Record<string, unknown>): Partial<Tracker.TrackerItemRecord> {
-	return {
-		project: typeof row.project === 'string' ? row.project : null,
-		kind: optionalText(row.kind, 'item kind'),
-		parent: optionalText(row.parent, 'item parent'),
-		computer: optionalText(row.computer, 'item computer'),
-		model: optionalText(row.model, 'item model'),
-		taskType: optionalText(row.task_type, 'item task_type'),
-		occurrence: optionalTime(row.occurrence, 'item occurrence'),
-		recurring: row.recurring === true || Boolean(row.every),
-		remindAt: optionalTime(row.remind_at, 'item remind_at'),
-		every: optionalText(row.every, 'item every'),
-		parkedUntil: optionalTime(row.parked_until, 'item parked_until'),
-		heldForReview: Boolean(row.review_status),
-		scheduleOff: row.schedule_off === true || row.schedule_off === 1,
-		scheduleHold: scheduleHold.safeParse(row.schedule_hold).data,
-		priority: optionalText(row.priority, 'item priority'),
-		owner: typeof row.owner === 'string' ? row.owner : null,
-		launchRequested: Boolean(row.auto),
-		launchToken: typeof row.auto === 'string' ? row.auto : null,
-		answer: typeof row.answer === 'string' ? row.answer : null,
-		answeredAt: optionalTime(row.answered_at, 'item answered_at'),
-		stage: trackerStageSchema.safeParse(row.stage).data ?? null,
-		planning: trackerPlanningSchema.safeParse(row.planning).data
-	};
-}
-
-function parseRun(value: unknown, includeHomeFields: boolean): Tracker.TrackerRunRecord {
+): Tracker.TrackerRunRecord {
 	const row = asRecord(value, 'run');
 	const ended = row.ended_at ?? null;
 	if (ended !== null && (typeof ended !== 'number' || !Number.isFinite(ended)))
@@ -196,7 +116,10 @@ const remoteRefs = z.array(z.object({ node: z.string().min(1).max(128), id: z.in
 const nonnegative = z.number().nonnegative();
 const diskRow = z.object({ mount: z.string(), free_gb: nonnegative });
 
-function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.TrackerMachineRecord {
+function parseMachine(
+	value: Tracker.TrackerRunDetailValue,
+	includeHomeFields: boolean
+): Tracker.TrackerMachineRecord {
 	const row = asRecord(value, 'machine');
 	const remoteRuns = z.int().min(0).max(1_000_000).safeParse(row.remote_runs).data;
 	const utilization = trackerUtilizationSchema.safeParse(row.utilization).data;
@@ -218,7 +141,7 @@ function parseMachine(value: unknown, includeHomeFields: boolean): Tracker.Track
 	};
 }
 
-function machineResources(row: Record<string, unknown>) {
+function machineResources(row: Record<string, Tracker.TrackerRunDetailValue>) {
 	const memory = trackerMachineRamSchema.safeParse(row.ram).data;
 	const disks = z.array(diskRow).safeParse(row.disks).data;
 	const root = disks?.find(({ mount }) => mount === '/') ?? disks?.[0];
@@ -232,49 +155,4 @@ function machineResources(row: Record<string, unknown>) {
 		loadOne: load?.[0],
 		diskFreeGB: root?.free_gb
 	};
-}
-
-function optionalNotes(value: unknown): Tracker.TrackerItemRecord['notes_log'] {
-	if (value === undefined || value === null) return undefined;
-	return asList(value, 'notes_log').map((note) => {
-		const row = asRecord(note, 'note');
-		return { at: requiredTime(row.at, 'note at'), text: requiredText(row.text, 'note text') };
-	});
-}
-function asList(value: unknown, name: string): unknown[] {
-	if (!Array.isArray(value)) throw new Error(`malformed tracker ${name}`);
-	return value;
-}
-function asRecord(value: unknown, name: string): Record<string, unknown> {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-		throw new Error(`malformed tracker ${name}`);
-	}
-	return value as Record<string, unknown>;
-}
-function requiredText(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new Error(`malformed ${name}`);
-	return value;
-}
-function optionalText(value: unknown, name: string): string | null | undefined {
-	if (value === undefined || value === null) return value;
-	return requiredText(value, name);
-}
-function optionalBoolean(value: unknown, name: string): boolean | undefined {
-	if (value === undefined) return undefined;
-	if (typeof value !== 'boolean') throw new Error(`malformed ${name}`);
-	return value;
-}
-function requiredTime(value: unknown, name: string): string {
-	const text = requiredText(value, name);
-	if (Number.isNaN(Date.parse(text))) throw new Error(`malformed ${name}`);
-	return text;
-}
-function optionalTime(value: unknown, name: string): string | null | undefined {
-	if (value === undefined || value === null) return value;
-	return requiredTime(value, name);
-}
-function oneOf(value: unknown, allowed: ReadonlySet<string>, name: string): string {
-	const text = requiredText(value, name);
-	if (!allowed.has(text)) throw new Error(`unknown ${name}`);
-	return text;
 }

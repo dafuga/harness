@@ -32,7 +32,7 @@ export const LIVE_REFRESH_INTERVAL_MS = {
 	reminders: 30_000,
 	agents: 30_000,
 	plans: 30_000,
-	tasksBoard: 120_000
+	tasksBoard: 30_000
 } as const;
 
 export function formatStaleAsOfNotice(isoTimestamp: string): string {
@@ -42,95 +42,94 @@ export function formatStaleAsOfNotice(isoTimestamp: string): string {
 	return `Shown as of ${hh}:${mm}. Your Mac did not answer just now.`;
 }
 
+interface SessionState {
+	lastGood: Map<string, { value: unknown; readAt: string }>;
+	hasReadOpenAsks: boolean;
+	hasReadReminders: boolean;
+	hasAnyRead: boolean;
+	closed: boolean;
+}
+
+async function runSessionRead<T extends { readAt: string }>(
+	state: SessionState,
+	key: string,
+	fn: () => Promise<LinkedRead<T>>
+): Promise<SessionReadOutcome<T>> {
+	if (state.closed) {
+		return { status: 'error', value: null, staleNotice: null, error: { state: 'not-connected', message: 'Not connected here yet', retryable: false } };
+	}
+	const res = await fn();
+	if (res.state === 'ready') {
+		state.lastGood.set(key, { value: res.value, readAt: res.value.readAt });
+		state.hasAnyRead = true;
+		if (key === 'openAsks') state.hasReadOpenAsks = true;
+		if (key === 'reminders') state.hasReadReminders = true;
+		return { status: 'ready', value: res.value, linked: res.linked, answered: res.answered, staleNotice: null, error: null };
+	}
+	const err = describeLinkedReadState(res)!;
+	const cached = state.lastGood.get(key);
+	if (cached) {
+		return { status: 'stale', value: cached.value as T, staleNotice: formatStaleAsOfNotice(cached.readAt), error: err };
+	}
+	return { status: 'error', value: null, staleNotice: null, error: err };
+}
+
+function interpretChiefReceipt(payloadId: string, receipt: LinkedSendReceipt | null): LinkedSendResult {
+	if (!receipt) return { ok: false, status: 'not-sent', id: payloadId, message: 'Not sent — no connected computer answered.', keepDraft: true };
+	if (receipt.status === 'sent') return { ok: true, status: 'sent', id: receipt.id, message: 'Sent.', keepDraft: false };
+	if (receipt.status === 'unconfirmed') return { ok: false, status: 'unconfirmed', id: receipt.id, message: 'Could not confirm delivery — check messages before sending again.', keepDraft: true };
+	return { ok: false, status: 'refused', id: receipt.id, message: 'Not delivered.', keepDraft: true };
+}
+
 export function createLinkedReadsSession(client: LinkedBatchClient) {
-	const lastGood = new Map<string, { value: unknown; readAt: string }>();
-	let hasReadOpenAsks = false;
-	let hasReadReminders = false;
-	let hasAnyRead = false;
-	let closed = false;
-
-	async function runRead<T extends { readAt: string }>(key: string, fn: () => Promise<LinkedRead<T>>): Promise<SessionReadOutcome<T>> {
-		if (closed) {
-			return { status: 'error', value: null, staleNotice: null, error: { state: 'not-connected', message: 'Not connected here yet', retryable: false } };
-		}
-		const res = await fn();
-		if (res.state === 'ready') {
-			lastGood.set(key, { value: res.value, readAt: res.value.readAt });
-			hasAnyRead = true;
-			if (key === 'openAsks') hasReadOpenAsks = true;
-			if (key === 'reminders') hasReadReminders = true;
-			return { status: 'ready', value: res.value, linked: res.linked, answered: res.answered, staleNotice: null, error: null };
-		}
-		const err = describeLinkedReadState(res)!;
-		const cached = lastGood.get(key);
-		if (cached) {
-			return { status: 'stale', value: cached.value as T, staleNotice: formatStaleAsOfNotice(cached.readAt), error: err };
-		}
-		return { status: 'error', value: null, staleNotice: null, error: err };
-	}
-
-	const readOpenAsks = () => runRead<LinkedOpenAsks>('openAsks', () => client.openAsks());
-	const readTaskDetail = (itemId: string) => runRead(`taskDetail:${itemId}`, () => client.taskDetail(itemId));
-	const readChiefMessages = () => runRead('chiefMessages', () => client.chiefMessages());
-	const readReminders = () => runRead('reminders', () => client.reminders());
-	const readAgents = () => runRead('agents', () => client.agents());
-	const readPlans = () => runRead('plans', () => client.plans());
-
-	async function refreshIfVisible<T extends { readAt: string }>(
-		key: string,
-		fn: () => Promise<LinkedRead<T>>,
-		isVisible: () => boolean
-	): Promise<{ skipped: true } | { skipped: false; outcome: SessionReadOutcome<T> }> {
-		if (closed || !isVisible()) return { skipped: true };
-		return { skipped: false, outcome: await runRead(key, fn) };
-	}
-
-	async function sendAnswer(
-		ask: HomeOpenAsk | null | undefined,
-		input: { optionIndex?: number; freeText?: string; confirmed?: boolean; id?: string }
-	): Promise<LinkedSendResult> {
-		if (!hasReadOpenAsks) await readOpenAsks();
-		return sendLinkedAskAnswer(client, ask, input);
-	}
+	const state: SessionState = {
+		lastGood: new Map(),
+		hasReadOpenAsks: false,
+		hasReadReminders: false,
+		hasAnyRead: false,
+		closed: false
+	};
+	const read = <T extends { readAt: string }>(key: string, fn: () => Promise<LinkedRead<T>>) => runSessionRead(state, key, fn);
+	const readOpenAsks = () => read<LinkedOpenAsks>('openAsks', () => client.openAsks());
+	const readChiefMessages = () => read('chiefMessages', () => client.chiefMessages());
+	const readReminders = () => read('reminders', () => client.reminders());
 
 	async function sendChiefMessage(text: string): Promise<LinkedSendResult> {
 		const payload = buildChiefChatPayload(text);
 		if (!payload) return { ok: false, status: 'invalid', message: 'Enter a message before sending.', keepDraft: true };
-		if (!hasAnyRead) await readChiefMessages();
-		const receipt: LinkedSendReceipt | null = await client.send(payload);
-		if (!receipt) return { ok: false, status: 'not-sent', id: payload.id, message: 'Not sent — no connected computer answered.', keepDraft: true };
-		if (receipt.status === 'sent') return { ok: true, status: 'sent', id: receipt.id, message: 'Sent.', keepDraft: false };
-		if (receipt.status === 'unconfirmed') return { ok: false, status: 'unconfirmed', id: receipt.id, message: 'Could not confirm delivery — check messages before sending again.', keepDraft: true };
-		return { ok: false, status: 'refused', id: receipt.id, message: 'Not delivered.', keepDraft: true };
-	}
-
-	async function sendReminderAction(payload: Parameters<LinkedReadsClient['send']>[0]): Promise<LinkedSendReceipt | null> {
-		if (!hasReadReminders) await readReminders();
-		return client.send(payload);
-	}
-
-	function signOut(): void {
-		closed = true;
-		hasReadOpenAsks = false;
-		hasReadReminders = false;
-		hasAnyRead = false;
-		lastGood.clear();
-		client.close();
+		if (!state.hasAnyRead) await readChiefMessages();
+		return interpretChiefReceipt(payload.id, await client.send(payload));
 	}
 
 	return {
 		readOpenAsks,
-		readTaskDetail,
+		readTaskDetail: (itemId: string) => read(`taskDetail:${itemId}`, () => client.taskDetail(itemId)),
 		readChiefMessages,
 		readReminders,
-		readAgents,
-		readPlans,
-		refreshIfVisible,
-		sendAnswer,
+		readAgents: () => read('agents', () => client.agents()),
+		readPlans: () => read('plans', () => client.plans()),
+		refreshIfVisible: async <T extends { readAt: string }>(key: string, fn: () => Promise<LinkedRead<T>>, isVisible: () => boolean) => {
+			if (state.closed || !isVisible()) return { skipped: true as const };
+			return { skipped: false as const, outcome: await read(key, fn) };
+		},
+		sendAnswer: async (ask: HomeOpenAsk | null | undefined, input: { optionIndex?: number; freeText?: string; confirmed?: boolean; id?: string }) => {
+			if (!state.hasReadOpenAsks) await readOpenAsks();
+			return sendLinkedAskAnswer(client, ask, input);
+		},
 		sendChiefMessage,
-		sendReminderAction,
-		signOut,
-		getCached: (key: string) => lastGood.get(key)?.value ?? null
+		sendReminderAction: async (payload: Parameters<LinkedReadsClient['send']>[0]) => {
+			if (!state.hasReadReminders) await readReminders();
+			return client.send(payload);
+		},
+		signOut: () => {
+			state.closed = true;
+			state.hasReadOpenAsks = false;
+			state.hasReadReminders = false;
+			state.hasAnyRead = false;
+			state.lastGood.clear();
+			client.close();
+		},
+		getCached: (key: string) => state.lastGood.get(key)?.value ?? null
 	};
 }
 

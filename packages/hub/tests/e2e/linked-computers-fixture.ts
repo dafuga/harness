@@ -39,7 +39,12 @@ export async function linkedComputersFixture(
 	/** Collects what the Mac is asked to write; without it the Mac offers no `homeChat`. */
 	chats?: unknown[],
 	/** The Mac's reply to one write; by default it was sent. */
-	answer?: (input: never) => unknown
+	answer?: (input: never) => unknown,
+	/** Optional extra live read handlers (e.g. `{ homeOpenAsks: () => ... }`) and drop control. */
+	extra?: {
+		reads?: Record<string, (input?: unknown) => unknown>;
+		onSocket?: (drop: () => void) => void;
+	}
 ) {
 	const keys = await remoteKeys();
 	const hostId = await remoteIdentity(keys.publicKey);
@@ -76,7 +81,7 @@ export async function linkedComputersFixture(
 			json: { deviceId: device?.deviceId, sealed: device?.sealed, credential: randomCredential() }
 		})
 	);
-	await connectFixture(page, { host, keys, grant, home, chats, answer, device: () => device! });
+	await connectFixture(page, { host, keys, grant, home, chats, answer, extra, device: () => device! });
 	return online;
 }
 
@@ -90,16 +95,23 @@ async function connectFixture(
 		home?: unknown;
 		chats?: unknown[];
 		answer?: (input: never) => unknown;
+		extra?: {
+			reads?: Record<string, (input?: unknown) => unknown>;
+			onSocket?: (drop: () => void) => void;
+		};
 		device: () => Awaited<ReturnType<HostPairingService['approve']>>;
 	}
 ) {
-	const { host, keys, grant, home, chats, answer, device } = input;
+	const { host, keys, grant, home, chats, answer, extra, device } = input;
+	const extraMethods = Object.keys(extra?.reads ?? {});
 	const offered = [
 		'listProjects' as const,
 		...(home === undefined ? [] : ['homeSnapshot' as const]),
-		...(chats ? ['homeChat' as const] : [])
+		...(chats ? ['homeChat' as const] : []),
+		...extraMethods
 	];
 	await page.routeWebSocket('**/api/remote/hosts/' + host.id + '/connect/*', (socket) => {
+		extra?.onSocket?.(() => socket.close());
 		const approved = device();
 		const channel = new SecureChannelService({
 			role: 'host',
@@ -111,13 +123,16 @@ async function connectFixture(
 		});
 		const wire = new WireSessionService({
 			role: 'device',
-			methods: () => offered,
+			methods: () => offered as any,
 			describe: () => ({ host, device: { id: approved.deviceId, name: 'Web browser' }, grant }),
 			handle: async (request) => {
 				if (request.method === 'homeChat') {
 					chats?.push(request.input);
 					if (answer) return answer(request.input as never);
 					return { id: (request.input as { id: string }).id, status: 'sent' };
+				}
+				if (extra?.reads && Object.hasOwn(extra.reads, request.method)) {
+					return extra.reads[request.method](request.input);
 				}
 				if (request.method !== 'homeSnapshot') return [project];
 				return typeof home === 'function' ? (home as () => unknown)() : home;

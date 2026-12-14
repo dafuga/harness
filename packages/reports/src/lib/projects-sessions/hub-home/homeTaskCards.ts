@@ -1,3 +1,4 @@
+// @harness-uid u_rtoimcxz7r
 import { trackerStructuredAsk } from '../../../../../../src/utils/projects-sessions/trackerStructuredAsk';
 import { isWithin, WEEK_MS } from '../project-overview/projectOverviewItems';
 import { isActiveHomeRun } from './buildHomeMachines';
@@ -17,7 +18,8 @@ const heldText = 'Chief of Staff is checking a question';
  * @pure The one column of an item, in Daniel's order. Only the Tracker's own status makes it done:
  * never a note, a finished run or an answer. Whatever nothing else claims is still to do.
  */
-export function homeTaskColumn({ item, runs }: ItemWork): HomeTaskColumn {
+export function homeTaskColumn(work: ItemWork): HomeTaskColumn {
+	const { item, runs } = work;
 	if (item.status === 'done') return 'done';
 	if (trackerStructuredAsk(item)) return 'needs-you';
 	if (item.status === 'blocked' || item.heldForReview) return 'blocked';
@@ -68,6 +70,7 @@ export function homeTaskCard(work: ItemWork): HomeTaskCard {
 }
 
 /** @pure Open items all stay; done ones stay for seven days after their last change. */
-export function onHomeTaskBoard({ item, now }: ItemWork): boolean {
+export function onHomeTaskBoard(work: ItemWork): boolean {
+	const { item, now } = work;
 	return item.status !== 'done' || isWithin(item.updated_at, WEEK_MS, now);
 }

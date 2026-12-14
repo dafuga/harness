@@ -1,3 +1,4 @@
+// @harness-uid u_qyj44ivpkb
 import type { HomeReadStamp } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
 
 /**

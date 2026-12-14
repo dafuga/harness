@@ -1,7 +1,7 @@
 // Live Reads v1 adapter backed by the real LinkedReadsService (encrypted device connection).
 // Never falls back to POST /api/hub-home/chat or any cloud hub_* table API.
-import type { LinkedOpenAsks, LinkedRead } from '../../../../reports/src/lib/projects-sessions/hub-home/homeReads.types';
-import type { HomeChatInput, HomeChatReceipt, HomeOpenAsk } from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+import type { LinkedOpenAsks, LinkedRead } from '$reports/lib/projects-sessions/hub-home/homeReads.types';
+import type { HomeChatInput, HomeChatReceipt, HomeOpenAsk } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { LinkedReadsService } from '../../services/networking-security/LinkedReadsService';
 import type { Connect } from '../../services/networking-security/LinkedReadsService.types';
 import type { BrowserApi } from '../../utils/browserApi';
@@ -56,17 +56,18 @@ export function mapLinkedOpenAsksList(result: LinkedRead<LinkedOpenAsks>) {
 	};
 }
 
+function resolveMissingAskMessage(unreadable: number): string {
+	if (unreadable > 0) return formatLinkedUnreadable(unreadable, true) ?? 'This question cannot be shown here.';
+	return 'This question is no longer open.';
+}
+
 export function mapLinkedOpenAskDetail(result: LinkedRead<LinkedOpenAsks>, itemId: string) {
 	if (result.state !== 'ready') {
 		return { ready: false as const, error: describeLinkedReadState(result)!, ask: null as HomeOpenAsk | null, notFoundMessage: null as string | null, partialComputers: false };
 	}
 	const want = itemId.trim();
 	const ask = result.value.asks.find((a) => a.itemId === want) ?? null;
-	const notFoundMessage = ask
-		? null
-		: result.value.unreadable > 0
-			? formatLinkedUnreadable(result.value.unreadable, true)
-			: 'This question is no longer open.';
+	const notFoundMessage = ask ? null : resolveMissingAskMessage(result.value.unreadable);
 	return {
 		ready: true as const,
 		error: null,
@@ -76,15 +77,22 @@ export function mapLinkedOpenAskDetail(result: LinkedRead<LinkedOpenAsks>, itemI
 	};
 }
 
+function hasAskIdentity(
+	ask: Pick<HomeOpenAsk, 'agentId' | 'itemId' | 'question' | 'confirm'> | null | undefined
+): ask is Pick<HomeOpenAsk, 'agentId' | 'itemId' | 'question' | 'confirm'> {
+	return Boolean(ask && ask.agentId && ask.itemId && ask.question);
+}
+
 export function buildFreeTextAnswerPayload(
 	ask: Pick<HomeOpenAsk, 'agentId' | 'itemId' | 'question' | 'confirm'> | null | undefined,
 	rawText: string,
 	confirmed?: boolean,
 	id = makeUuid()
 ) {
-	if (!ask?.agentId || !ask?.itemId || !ask?.question) return null;
+	if (!hasAskIdentity(ask)) return null;
 	const text = rawText.trim();
 	if (!text) return null;
+	const confirmField = ask.confirm && confirmed ? { confirmed: true as const } : {};
 	return {
 		id,
 		agentId: ask.agentId,
@@ -92,7 +100,7 @@ export function buildFreeTextAnswerPayload(
 		kind: 'answer' as const,
 		question: ask.question,
 		text,
-		...(ask.confirm && confirmed ? { confirmed: true as const } : {})
+		...confirmField
 	};
 }
 

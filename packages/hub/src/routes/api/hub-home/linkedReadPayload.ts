@@ -26,7 +26,6 @@ const taskCard = boardCardPayload.extend({
 });
 const boardRead = z.object({
 	...stamp,
-	leftOut: z.object({ ignored: total, private: total }),
 	columns: z
 		.array(
 			z.object({
