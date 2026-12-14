@@ -12,6 +12,11 @@ import {
 import { readReceiptWithCorrection } from '../src/commands/development-tooling/factory-command/factoryRunReceiptRead';
 import { parseVerifiedReceipt } from '../src/commands/development-tooling/factory-command/v7PreviewReceipt';
 import { remoteBuildOptions } from '../src/commands/development-tooling/factory-command/registerFactoryRun';
+import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
+import {
+	readPlanShaForBaseDir,
+	resolveResumeCodeBase
+} from '../src/commands/development-tooling/factory-command/uiWiringResumeBase';
 import {
 	probeRemoteBuildHost,
 	runFactoryOnBuildHost,
@@ -1042,5 +1047,166 @@ describe('remote --build-host and --probe', () => {
 		expect(smokeWithoutFlag).toEqual(realOpts);
 		expect(smokeOpts.modelReason).toBe('MB2 offload while primary Mac is OOM');
 		expect(smokeOpts.budgetUsd).toBe(2.5);
+	});
+
+	test('smoke with --base stages parent receipt structure and stops right before model call (or ready-for-test-part on 0 findings)', async () => {
+		await withTempDir('smoke-base-parent-receipt-', async (dir) => {
+			const planSha = '8469ccd0d608' + 'a'.repeat(52);
+			const pinsDir = makeFakePinsDir(dir);
+
+			// 1A. --base WITHOUT parent receipt: staged without receipt -> uiWiringResumeBase refuses planSha256
+			const noReceiptOut = join(dir, 'no-receipt-run');
+			mkdirSync(join(noReceiptOut, 'rejected', '5'), { recursive: true });
+			writeFileSync(join(noReceiptOut, 'rejected', '5', 'Page.svelte'), '<div>hi</div>\n');
+			const stagedNoReceipt = stageNonGitBuildInputs({
+				factoryName: 'UIBuildFactory',
+				cwd: dir,
+				outDir: noReceiptOut,
+				baseDir: 'rejected/5',
+				env: { HARNESS_REUSABLE_PARTS_DIR: pinsDir }
+			});
+			try {
+				const stagedBaseAbs = join(stagedNoReceipt.localStage, stagedNoReceipt.stagedBaseRel ?? 'base');
+				expect(readPlanShaForBaseDir(stagedBaseAbs)).toBeUndefined();
+				await expect(
+					resolveResumeCodeBase({
+						baseDir: stagedBaseAbs,
+						expectedPlanSha256: planSha,
+						validate: async () => []
+					})
+				).rejects.toThrow(/unable to verify planSha256/);
+			} finally {
+				rmSync(stagedNoReceipt.localStage, { recursive: true, force: true });
+			}
+
+			// 1B. --base WITH parent run-receipt.json: staged preserving rejected/5 + parent receipt -> uiWiringResumeBase passes unchanged
+			const withReceiptOut = join(dir, 'with-receipt-run');
+			mkdirSync(join(withReceiptOut, 'rejected', '5'), { recursive: true });
+			writeFileSync(join(withReceiptOut, 'rejected', '5', 'Page.svelte'), '<div>hi</div>\n');
+			writeFileSync(
+				join(withReceiptOut, 'run-receipt.json'),
+				JSON.stringify({ resumed: { verifiedHashes: { planSha256: planSha } } })
+			);
+			const stagedWithReceipt = stageNonGitBuildInputs({
+				factoryName: 'UIBuildFactory',
+				cwd: dir,
+				outDir: withReceiptOut,
+				baseDir: 'rejected/5',
+				env: { HARNESS_REUSABLE_PARTS_DIR: pinsDir }
+			});
+			try {
+				expect(stagedWithReceipt.stagedBaseRel).toBe('base/rejected/5');
+				expect(existsSync(join(stagedWithReceipt.localStage, 'base', 'run-receipt.json'))).toBe(true);
+				const stagedBaseAbs = join(stagedWithReceipt.localStage, stagedWithReceipt.stagedBaseRel!);
+				expect(readPlanShaForBaseDir(stagedBaseAbs)).toBe(planSha);
+				const resolved = await resolveResumeCodeBase({
+					baseDir: stagedBaseAbs,
+					expectedPlanSha256: planSha,
+					validate: async () => []
+				});
+				expect(resolved?.origin).toBe('explicit-base');
+				expect(resolved?.initialFindings).toBe(0);
+			} finally {
+				rmSync(stagedWithReceipt.localStage, { recursive: true, force: true });
+			}
+
+			// 2. Real runFactory with stopBeforeModel: true runs code-part pre-checks before stopping at deps.model
+			const planPath = join(dir, 'factory.json');
+			const stepsDir = join(dir, 'steps');
+			mkdirSync(join(stepsDir, 'code-part'), { recursive: true });
+			mkdirSync(join(stepsDir, 'test-part-and-eye-review'), { recursive: true });
+			writeFileSync(
+				planPath,
+				JSON.stringify({
+					name: 'SmokeTestFactory',
+					flows: [{ name: 'main', steps: ['code-part', 'test-part-and-eye-review'] }],
+					steps: [
+						{
+							id: 'code-part',
+							kind: 'ai',
+							inputs: ['baseValid', 'openFindings'],
+							outputs: ['ui-part-code'],
+							ai: { model: 'gpt-6-luna', effort: 'medium' }
+						},
+						{
+							id: 'test-part-and-eye-review',
+							kind: 'code',
+							inputs: ['ui-part-code'],
+							outputs: ['tested']
+						}
+					]
+				})
+			);
+			writeFileSync(
+				join(stepsDir, 'code-part', 'code-part.ts'),
+				[
+					'export async function executeCodePart(input: Record<string, unknown>, deps: { model: (req: { prompt: string; facts: Record<string, unknown> }) => Promise<unknown> }) {',
+					'  if (!input.baseValid) throw new Error("Cannot use --base: unable to verify planSha256");',
+					'  if (Number(input.openFindings ?? 0) === 0) return { "ui-part-code": "{}" };',
+					'  await deps.model({ prompt: "fix findings", facts: {} });',
+					'  return { "ui-part-code": "{}" };',
+					'}'
+				].join('\n')
+			);
+			writeFileSync(
+				join(stepsDir, 'test-part-and-eye-review', 'test-part-and-eye-review.ts'),
+				'export async function executeTestPartAndEyeReview() { return { tested: true }; }\n'
+			);
+
+			// 2A. Base check fails inside code-part -> smoke FAILS (not masked by early stop) and writes only smoke-report.json
+			const failOut = join(dir, 'smoke-fail');
+			const failRes = await runFactory('SmokeTestFactory', {
+				root: dir,
+				planPath,
+				stepsDir,
+				outDir: failOut,
+				mock: true,
+				stopBeforeModel: true,
+				inputs: { baseValid: false, openFindings: 1 }
+			});
+			expect(failRes.status).toBe('failed');
+			expect(failRes.stoppedAt).toBe('code-part');
+			expect(failRes.modelCalls).toBe(0);
+			expect(existsSync(join(failOut, 'smoke-report.json'))).toBe(true);
+			expect(existsSync(join(failOut, 'run-receipt.json'))).toBe(false);
+			expect(existsSync(join(failOut, 'resume-state.json'))).toBe(false);
+
+			// 2B. Base check passes + 1 open finding -> stops RIGHT BEFORE deps.model with status="smoke", 0 model calls
+			const modelStopOut = join(dir, 'smoke-model-stop');
+			const modelStopRes = await runFactory('SmokeTestFactory', {
+				root: dir,
+				planPath,
+				stepsDir,
+				outDir: modelStopOut,
+				mock: true,
+				stopBeforeModel: true,
+				inputs: { baseValid: true, openFindings: 1 }
+			});
+			expect(modelStopRes.status).toBe('smoke');
+			expect(modelStopRes.modelCalls).toBe(0);
+			expect(modelStopRes.smokeStop?.reason).toBe('would-call-model');
+			expect(modelStopRes.smokeStop?.nextStep).toBe('code-part');
+			expect(existsSync(join(modelStopOut, 'smoke-report.json'))).toBe(true);
+			expect(existsSync(join(modelStopOut, 'run-receipt.json'))).toBe(false);
+
+			// 2C. Base check passes + 0 open findings -> no model call needed -> proceeds to ready-for-test-part
+			const zeroFindOut = join(dir, 'smoke-zero-findings');
+			const zeroFindRes = await runFactory('SmokeTestFactory', {
+				root: dir,
+				planPath,
+				stepsDir,
+				outDir: zeroFindOut,
+				mock: true,
+				stopBeforeModel: true,
+				inputs: { baseValid: true, openFindings: 0 }
+			});
+			expect(zeroFindRes.status).toBe('smoke');
+			expect(zeroFindRes.modelCalls).toBe(0);
+			expect(zeroFindRes.smokeStop?.reason).toBe('ready-for-test-part');
+			expect(zeroFindRes.smokeStop?.nextStep).toBe('test-part-and-eye-review');
+			expect(zeroFindRes.smokeStop?.passedSteps).toEqual(['code-part']);
+			expect(existsSync(join(zeroFindOut, 'smoke-report.json'))).toBe(true);
+			expect(existsSync(join(zeroFindOut, 'run-receipt.json'))).toBe(false);
+		});
 	});
 });

@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { assertNoSecretFilesInDir } from './factoryRunRemoteBuildHostSafety';
 import { extractRemotePlanPin } from './factoryRunRemotePlanSync';
+import { readPlanShaForBaseDir } from './uiWiringResumeBase';
 
 /**
  * Single authoritative registry of every non-Git path that build-approved-ui-page reads
@@ -60,6 +61,7 @@ export interface StagedRemoteBuildInputs {
 	hasInputs: boolean;
 	findingsBase?: string;
 	hasBaseDir: boolean;
+	stagedBaseRel?: string;
 	hasPriorResume: boolean;
 	hasReusableParts: boolean;
 	hasAcceptedList: boolean;
@@ -73,6 +75,19 @@ function missingInput(name: string, pathDesc: string): never {
 		new Error(`E_REQUIRED_INPUT_MISSING: missing non-git build input "${name}" (${pathDesc})`),
 		{ code: 'E_REQUIRED_INPUT_MISSING', missingInput: name, missingPath: pathDesc }
 	);
+}
+
+function findBaseReceiptAnchor(resolvedBase: string): { anchorDir: string; relBase: string } | undefined {
+	let cur = resolve(resolvedBase);
+	for (let depth = 0; depth < 4; depth += 1) {
+		if (existsSync(join(cur, 'run-receipt.json')) || existsSync(join(cur, 'resume-state.json'))) {
+			return { anchorDir: cur, relBase: relative(cur, resolve(resolvedBase)).split(sep).join('/') };
+		}
+		const parent = dirname(cur);
+		if (parent === cur) break;
+		cur = parent;
+	}
+	return undefined;
 }
 
 function resolveLocalBaseDir(baseDir: string, outDir: string, cwd: string): string {
@@ -216,34 +231,38 @@ export function stageNonGitBuildInputs(options: {
 		copyFileSync(options.findingsFile, join(localStage, findingsBase));
 	}
 	let hasBaseDir = false;
+	let stagedBaseRel: string | undefined;
 	if (options.baseDir) {
 		const resolvedBase = resolveLocalBaseDir(options.baseDir, options.outDir, options.cwd);
-		cpSync(resolvedBase, join(localStage, 'base'), { recursive: true });
-		hasBaseDir = true;
-		const baseReceiptSrc = [
-			join(resolvedBase, 'run-receipt.json'),
-			join(options.outDir, 'run-receipt.json')
-		].find((p) => existsSync(p));
-		if (baseReceiptSrc) copyFileSync(baseReceiptSrc, join(localStage, 'base-receipt.json'));
-		const pin = extractRemotePlanPin(options.inputs);
-		if (pin?.planSha256 && baseReceiptSrc) {
-			const rawBase = JSON.parse(readFileSync(baseReceiptSrc, 'utf8')) as Record<string, unknown>;
-			const basePlanSha =
-				typeof rawBase['planSha256'] === 'string'
-					? rawBase['planSha256']
-					: Array.isArray(rawBase['steps'])
-						? (rawBase['steps'] as Array<Record<string, unknown>>).find(
-								(s) => typeof s?.['planSha256'] === 'string'
-							)?.['planSha256']
-						: undefined;
-			if (typeof basePlanSha === 'string' && basePlanSha && basePlanSha !== pin.planSha256) {
-				throw Object.assign(
-					new Error(
-						`E_BASE_PLAN_SHA_MISMATCH: --base receipt planSha256=${basePlanSha} != pin planSha256=${pin.planSha256}`
-					),
-					{ code: 'E_BASE_PLAN_SHA_MISMATCH' }
-				);
+		const anchor = findBaseReceiptAnchor(resolvedBase);
+		if (anchor) {
+			const rel = anchor.relBase && anchor.relBase !== '.' ? anchor.relBase : '';
+			const destBase = rel ? join(localStage, 'base', rel) : join(localStage, 'base');
+			mkdirSync(dirname(destBase), { recursive: true });
+			cpSync(resolvedBase, destBase, { recursive: true });
+			if (rel) {
+				mkdirSync(join(localStage, 'base'), { recursive: true });
+				for (const f of ['run-receipt.json', 'resume-state.json']) {
+					const src = join(anchor.anchorDir, f);
+					if (existsSync(src)) copyFileSync(src, join(localStage, 'base', f));
+				}
 			}
+			stagedBaseRel = rel ? `base/${rel}` : 'base';
+		} else {
+			mkdirSync(join(localStage, 'base'), { recursive: true });
+			cpSync(resolvedBase, join(localStage, 'base', 'attempt'), { recursive: true });
+			stagedBaseRel = 'base/attempt';
+		}
+		hasBaseDir = true;
+		const pin = extractRemotePlanPin(options.inputs);
+		const basePlanSha = readPlanShaForBaseDir(resolvedBase);
+		if (pin?.planSha256 && basePlanSha && basePlanSha !== pin.planSha256) {
+			throw Object.assign(
+				new Error(
+					`E_BASE_PLAN_SHA_MISMATCH: --base receipt planSha256=${basePlanSha} != pin planSha256=${pin.planSha256}`
+				),
+				{ code: 'E_BASE_PLAN_SHA_MISMATCH' }
+			);
 		}
 	}
 	let hasPriorResume = false;
@@ -282,6 +301,7 @@ export function stageNonGitBuildInputs(options: {
 		hasInputs,
 		findingsBase,
 		hasBaseDir,
+		stagedBaseRel,
 		hasPriorResume,
 		hasReusableParts,
 		hasAcceptedList,

@@ -181,6 +181,12 @@ function modelCall(ctx: FactoryStepDepsContext) {
 		if (!allowsModelCall(ctx.step)) {
 			throw coded('E_UNDECLARED_ACTION', `step ${ctx.step.id} did not declare a model call`);
 		}
+		if (ctx.stopBeforeModel) {
+			throw Object.assign(new Error(`would now call the model for ${ctx.step.id}`), {
+				code: 'SMOKE_MODEL_STOP',
+				smokeStepId: ctx.step.id
+			});
+		}
 		const review = ctx.mock ? request : await reviewRequest(ctx, request);
 		ctx.tally.modelCalls += 1;
 		if (!ctx.mock) return ctx.paidModel(review);

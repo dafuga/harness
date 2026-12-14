@@ -167,7 +167,9 @@ function buildRemoteRunFactoryCmd(
 	if (staged.hasInputs) args.push('--inputs', `"$HOME/${remoteRunDir}/in/inputs.json"`);
 	if (staged.findingsBase)
 		args.push('--findings-file', `"$HOME/${remoteRunDir}/in/${staged.findingsBase}"`);
-	if (staged.hasBaseDir) args.push('--base', `"$HOME/${remoteRunDir}/in/base"`);
+	if (staged.hasBaseDir) {
+		args.push('--base', `"$HOME/${remoteRunDir}/in/${staged.stagedBaseRel ?? 'base'}"`);
+	}
 	const localRootAbs = resolve(options.cwd ?? process.cwd());
 	const localOutAbs = resolve(options.outDir);
 	const translatePriorLines = staged.hasPriorResume

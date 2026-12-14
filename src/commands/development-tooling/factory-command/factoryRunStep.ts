@@ -205,6 +205,7 @@ export async function runFactoryRunStep(
 					})
 				: await runCodeStepAttempt(scopedRun, attempt, before);
 		if ('receipt' in res) return attachEyeReviewProof(step.id, res);
+		if (errorCode(res.error) === 'SMOKE_MODEL_STOP') throw res.error;
 		last = res.error;
 		if (res.rungHistory) rungHistory = res.rungHistory;
 		if (shouldStopRetrying(res.error, attempt, limit)) {

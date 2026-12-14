@@ -75,6 +75,7 @@ async function runFlowStep(
 			maxModel: cfg.maxModel,
 			disabledProviders: cfg.disabledProviders,
 			env: cfg.env,
+			stopBeforeModel: options.stopBeforeModel,
 			geminiQuotaCheck: options.geminiQuotaCheck,
 			outsideAdapter: calls.outsideAdapter,
 			testActions: options.testActions,
@@ -99,7 +100,10 @@ async function runFlowStep(
 		if (!list.includes('eye-review')) list.push('eye-review');
 	}
 	options.onStepOutput?.(step.id, result.outputs);
-	return result.receipt.status === 'failed' && step.failurePolicy !== 'continue';
+	return (
+		(result.receipt.status === 'failed' || result.receipt.status === 'command fault') &&
+		step.failurePolicy !== 'continue'
+	);
 }
 
 function hydrateSavedResume(
@@ -187,8 +191,20 @@ export async function runFactory(name: string, options: FactoryRunOptions): Prom
 			ctx.receipts.push(skippedStep(id, `not run: ${stoppedAt} stopped the run`));
 			continue;
 		}
-		if (options.stopBeforeModel) {
-			if (step.kind === 'ai') {
+		if (options.stopBeforeModel && step.id === 'test-part-and-eye-review') {
+			smokeStop = {
+				reason: 'ready-for-test-part',
+				nextStep: step.id,
+				message: 'test-part is ready to start',
+				passedSteps: ctx.receipts.filter((r) => r.status === 'passed').map((r) => r.stepId)
+			};
+			break;
+		}
+		let stepFailed = false;
+		try {
+			stepFailed = await runFlowStep(cfg, ctx, step, options);
+		} catch (err) {
+			if (options.stopBeforeModel && (err as { code?: unknown })?.code === 'SMOKE_MODEL_STOP') {
 				smokeStop = {
 					reason: 'would-call-model',
 					nextStep: step.id,
@@ -197,17 +213,8 @@ export async function runFactory(name: string, options: FactoryRunOptions): Prom
 				};
 				break;
 			}
-			if (step.id === 'test-part-and-eye-review') {
-				smokeStop = {
-					reason: 'ready-for-test-part',
-					nextStep: step.id,
-					message: 'test-part is ready to start',
-					passedSteps: ctx.receipts.filter((r) => r.status === 'passed').map((r) => r.stepId)
-				};
-				break;
-			}
+			throw err;
 		}
-		const stepFailed = await runFlowStep(cfg, ctx, step, options);
 		const repair = await maybeRunVisualRepair({
 			cfg,
 			ctx,
@@ -230,11 +237,14 @@ export async function runFactory(name: string, options: FactoryRunOptions): Prom
 	if (options.stopBeforeModel || smokeStop) {
 		mkdirSync(cfg.outDir, { recursive: true });
 		const smokeReportPath = join(cfg.outDir, 'smoke-report.json');
+		const hasFault =
+			Boolean(stoppedAt) ||
+			ctx.receipts.some((r) => r.status === 'failed' || r.status === 'command fault');
 		const smokeReceipt: FactoryRunReceipt = {
 			name,
 			flow: flow.name,
 			mode: cfg.mock ? 'mock' : 'live',
-			status: stoppedAt ? 'failed' : 'smoke',
+			status: hasFault ? 'failed' : 'smoke',
 			...(stoppedAt ? { stoppedAt } : {}),
 			...(cfg.model ? { model: cfg.model } : {}),
 			...(cfg.modelReason ? { modelReason: cfg.modelReason } : {}),

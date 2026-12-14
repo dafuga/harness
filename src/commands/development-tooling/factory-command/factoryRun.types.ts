@@ -319,7 +319,7 @@ export interface FactoryRunTally extends Pick<
 /** What a step's deps need from the run. */
 export interface FactoryStepDepsContext extends Pick<
 	FactoryRunOptions,
-	'maxModel' | 'env' | 'geminiQuotaCheck' | 'testActions' | 'callFactory'
+	'maxModel' | 'env' | 'geminiQuotaCheck' | 'testActions' | 'callFactory' | 'stopBeforeModel'
 > {
 	step: FactoryRunStepSpec;
 	mock: boolean;
