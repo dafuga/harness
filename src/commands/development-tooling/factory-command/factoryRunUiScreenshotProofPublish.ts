@@ -2,7 +2,7 @@
 // for verified UI build screenshots. Callers invoke this only after verify.
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type {
 	UiScreenshotPublishInput,
@@ -78,10 +78,15 @@ function archiveReplacedProofDir(outDir: string, now: Date): string {
 	return rel;
 }
 
-/** Canonical build-run root identity: strips any trailing `resume-*` folder so resumes share their parent run. */
-export function canonicalProofRunRoot(outDir: string): string {
-	const abs = resolve(outDir).replace(/[\\/]+$/, '');
-	return /^resume-/i.test(basename(abs)) ? dirname(abs) : abs;
+/** Canonical build-run root identity: strips all trailing `resume-*` folders and keeps only `<parent>/<run>` (never absolute/home paths). */
+export function canonicalProofRunRoot(outDirOrId: string): string {
+	const trimmed = outDirOrId.trim();
+	if (!trimmed) return 'run';
+	if (!/[\\/]/.test(trimmed)) return trimmed;
+	const parts = trimmed.replace(/\\/g, '/').replace(/\/+$/, '').split('/').filter(Boolean);
+	while (parts.length > 0 && /^resume-/i.test(parts[parts.length - 1])) parts.pop();
+	if (parts.length >= 2) return `${parts[parts.length - 2]}/${parts[parts.length - 1]}`;
+	return parts[0] ?? 'run';
 }
 
 function handleExistingIndex(
@@ -107,7 +112,7 @@ function handleExistingIndex(
 	}
 	const existingRunId =
 		typeof existing['runId'] === 'string' && existing['runId'].trim()
-			? existing['runId'].trim()
+			? canonicalProofRunRoot(existing['runId'])
 			: canonicalProofRunRoot(outDir);
 	if (
 		!replaceSameRun ||
@@ -137,7 +142,7 @@ export function publishUiScreenshotIndex(
 	const entries = planEntries(input.records);
 	const originals = new Map(entries.map((entry, i) => [entry, input.records[i].path]));
 	const indexPath = join(input.outDir, UI_SCREENSHOT_INDEX_PATH);
-	const runId = (typeof input.runId === 'string' && input.runId.trim()) || canonicalProofRunRoot(input.outDir);
+	const runId = canonicalProofRunRoot((typeof input.runId === 'string' && input.runId.trim()) || input.outDir);
 	let replacedProofs: string[] = [];
 	if (lstatSync(indexPath, { throwIfNoEntry: false }) !== undefined) {
 		const res = handleExistingIndex(

@@ -250,8 +250,52 @@ describe('E2: same-run proof-artifacts replacement vs different-run refusal', ()
 		});
 		expect(res.entries[0].sha256).toBe(newSha);
 		const idx = JSON.parse(readFileSync(join(resumeDir, UI_SCREENSHOT_INDEX_PATH), 'utf8'));
-		expect(idx.runId).toBe(canonicalProofRunRoot(runDir));
+		expect(idx.runId).toBe('092725/Vault');
+		expect(readFileSync(join(resumeDir, UI_SCREENSHOT_INDEX_PATH), 'utf8')).not.toContain('/Users/');
 		expect(idx.replacedProofs).toHaveLength(1);
+	});
+
+	it('normalizes nested resumes, matches MB2 and local paths, and converts legacy absolute runId without leaking /Users/', () => {
+		expect(canonicalProofRunRoot('builds/030004/ChiefOfStaffWidget/resume-032703/resume-033413')).toBe('030004/ChiefOfStaffWidget');
+		expect(canonicalProofRunRoot('/Users/harbor/mb2/builds/092725/Vault/resume-095043')).toBe(
+			canonicalProofRunRoot('/Users/localdev/projects/harness/output/builds/092725/Vault')
+		);
+		expect(canonicalProofRunRoot('/Users/harbor/mb2/builds/092725/Vault/resume-095043')).toBe('092725/Vault');
+
+		const root = makeTmp();
+		const resumeDir = join(root, '092725', 'Vault', 'resume-095043');
+		mkdirSync(resumeDir, { recursive: true });
+		const planCommit = 'fed349179e5c1111111111111111111111111111';
+		const planSha256 = '2f5dff89c49d'.padEnd(64, 'a');
+		const b1 = uiScreenshotBuildId({ planCommit, planSha256, codeSha256: '2fba352b6a0f'.padEnd(64, '1') });
+		const b2 = uiScreenshotBuildId({ planCommit, planSha256, codeSha256: '364ec1c17173'.padEnd(64, '2') });
+		const oldSha = writeShot(resumeDir, 'screenshots/HubVaultPage/populated/desktop.png', 'old-abs');
+		mkdirSync(join(resumeDir, 'proof-artifacts/HubVaultPage/populated'), { recursive: true });
+		writeFileSync(join(resumeDir, 'proof-artifacts/HubVaultPage/populated/desktop.png'), 'old-abs');
+		writeFileSync(
+			join(resumeDir, UI_SCREENSHOT_INDEX_PATH),
+			JSON.stringify({
+				schemaVersion: 1,
+				buildId: b1,
+				projectId: 'hub',
+				runId: '/Users/someone/builds/092725/Vault',
+				publishedAt: '2026-12-14T09:50:43.000Z',
+				entries: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'proof-artifacts/HubVaultPage/populated/desktop.png', sha256: oldSha, buildId: b1 })]
+			}, null, 2) + '\n'
+		);
+
+		const newSha = writeShot(resumeDir, 'screenshots/HubVaultPage/populated/desktop.png', 'new-rel');
+		publishUiScreenshotIndex({
+			outDir: resumeDir,
+			buildId: b2,
+			projectId: 'hub',
+			now: new Date('2026-12-14T10:06:00.000Z'),
+			records: [makeRecord({ targetId: 'HubVaultPage', target: 'p.svelte', state: 'populated', viewport: 'desktop', path: 'screenshots/HubVaultPage/populated/desktop.png', sha256: newSha, buildId: b2 })],
+			replaceSameRun: true
+		});
+		const rawIdx = readFileSync(join(resumeDir, UI_SCREENSHOT_INDEX_PATH), 'utf8');
+		expect(rawIdx).not.toContain('/Users/');
+		expect(JSON.parse(rawIdx).runId).toBe('092725/Vault');
 	});
 
 	it('still refuses a DIFFERENT run (different pin, different planSha, or different projectId) even when replaceSameRun is true', () => {
