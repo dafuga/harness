@@ -75,7 +75,7 @@ extension BrokerClient {
         ))
     }
 
-    private func post<Response: Decodable>(_ path: String, body: some Encodable) async throws -> Response {
+    func post<Response: Decodable>(_ path: String, body: some Encodable) async throws -> Response {
         guard let url = URL(string: origin + path) else { throw BrokerError.invalidOrigin }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
         request.httpShouldHandleCookies = false

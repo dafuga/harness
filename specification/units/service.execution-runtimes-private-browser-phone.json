@@ -20,6 +20,7 @@
 			"PrivateBrowserPhoneService.challenge",
 			"PrivateBrowserPhoneService.grantViewer",
 			"PrivateBrowserPhoneService.activeOffer",
+			"PrivateBrowserPhoneService.signedOffer",
 			"PrivateBrowserPhoneService.submit",
 			"PrivateBrowserFieldScope",
 			"PrivateBrowserPhoneOffer",
@@ -71,6 +72,11 @@
 				"type": "VaultProof",
 				"required": true,
 				"description": "An enrolled device proof signed for offer discovery with a fresh nonce and an empty JSON object as its payload."
+			},
+			{
+				"name": "PrivateBrowserPhoneService.signedOffer.proof",
+				"type": "VaultProof",
+				"required": true
 			},
 			{
 				"name": "PrivateBrowserPhoneService.submit.proof",
@@ -224,6 +230,24 @@
 					}
 				],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "PrivateBrowserPhoneService.signedOffer",
+				"inputs": [
+					{
+						"name": "PrivateBrowserPhoneService.signedOffer.proof",
+						"type": "VaultProof",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "PrivateBrowserPhoneService.signedOffer",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "PrivateBrowserPhoneService.submit",

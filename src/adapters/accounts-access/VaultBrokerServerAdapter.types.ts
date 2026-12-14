@@ -12,6 +12,8 @@ export interface VaultBrokerServerConfig {
 	devices: VaultDeviceRepository;
 	/** Enable only on the protected executor, using the same enrolled device repository. */
 	privateBrowser?: PrivateBrowserPhoneService;
+	/** Served on the phone listener only, for a phone that is not trusted yet. */
+	phoneSignIn?: { bind(input: unknown): Promise<object> };
 	/** Absolute socket path; its directory is created owner-only. */
 	socketPath: string;
 	/** Kernel-verified peer user of a connection, or null when the platform cannot tell. */

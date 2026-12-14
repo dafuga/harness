@@ -19,10 +19,12 @@ export function compileNativePhone(binary: string): string {
 		...vaultSources.map((file) => join(core, file)),
 		'test/support/credential-vault/iosPhone.swift',
 		'test/support/credential-vault/iosLegacyAdd.swift',
+		'test/support/credential-vault/iosPhoneSignIn.swift',
 		'-o',
 		binary
 	];
-	execFileSync('xcrun', swiftArguments, { timeout: 60_000 });
+	// The low-priority check lane compiles with a cold module cache, about ten times slower.
+	execFileSync('xcrun', swiftArguments, { timeout: 180_000 });
 	return binary;
 }
 

@@ -2,10 +2,12 @@ import { offlinePayPal, checkCardGuards } from './support/credential-vault/paypa
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { VaultExecutorKeyRepository } from '../src/repositories/accounts-access/VaultExecutorKeyRepository';
 import { privateBrowserPhonePaths } from '../src/services/execution-runtimes/PrivateBrowserPhoneService';
-import type { PrivateBrowserPhoneOffer } from '../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import type { VaultProof } from '../src/validators/accounts-access/VaultWireValidator.types';
+import { createOfferSigner } from '../src/workflows/accounts-access/serve-credential-broker/createOfferSigner';
 import { privateBrowserExecutorFixture, vaultBroker } from './support/credential-vault/broker';
+import type { SignedOffer } from './support/credential-vault/signedOffer.types';
 import { compileNativePhone, nativePhone } from './support/credential-vault/nativePhone';
 import { randomNonce } from './support/credential-vault/phone';
 
@@ -27,7 +29,7 @@ test.skipIf(process.platform !== 'darwin')(
 			await phone.close();
 		}
 	},
-	120_000
+	240_000
 );
 
 async function enterPrivately(
@@ -37,6 +39,7 @@ async function enterPrivately(
 	card = false
 ) {
 	const fields = card ? ['card-number', 'expiry-month', 'expiry-year', 'security-code'] : undefined;
+	const executorKey = new VaultExecutorKeyRepository(state).create();
 	const fixture = card ? await offlinePayPal() : undefined;
 	const executor = await privateBrowserExecutorFixture(state, device, fields, {
 		cardDriver: fixture?.driver,
@@ -54,26 +57,27 @@ async function enterPrivately(
 		expect((await executor.agent('/private-entry'))[0]).toBe(202);
 		expect((await call('/v1/device/pair/submit', {})).status).toBe(404);
 		const polling = await sign(phone, offer, undefined, (await issue(offer)).nonce);
-		const offered = await call<{ offer: PrivateBrowserPhoneOffer }>(offer, polling);
-		expect(offered.status).toBe(200);
-		expect(await executor.agent('/read')).toEqual([409, { error: 'Read unavailable' }]);
-		if (fixture) await rejectChangedOffers(phone, offered.body.offer, () => issue(submit));
-		const sealed = await phone.write<VaultProof>({
-			origin,
-			deviceId,
-			...(await issue(submit)),
-			privateOffer: offered.body.offer
-		});
+		const offered = await call<SignedOffer>(offer, polling);
+		expect([offered.status, (await executor.agent('/read'))[0]]).toEqual([200, 409]);
+		const open = async (reply: object, pin?: string) =>
+			phone.write<VaultProof | { error: string }>({
+				origin,
+				deviceId,
+				...(await issue(submit)),
+				offerReply: reply,
+				executorKey: pin
+			});
+		const honest = offered.body.offer;
+		await rejectUntrustedOffers(offered.body, open, [executorKey, device.signingKey]);
+		if (fixture) await rejectChangedOffers(state, honest, (reply) => open(reply, executorKey));
+		const sealed = (await open(offered.body, executorKey)) as VaultProof;
 		expect((await call(submit, sealed)).body).toEqual({ status: 'completed' });
 		expect((await call<{ status: string }>(submit, sealed)).body.status).toBe('unavailable');
 		if (fixture) {
 			expect(fixture.proved()).toBe(true);
 			expect(await executor.agent('/status', 'GET')).toEqual([
 				200,
-				{
-					phase: 'ready',
-					receipt: { requestId: offered.body.offer.requestId, outcome: 'completed' }
-				}
+				{ phase: 'ready', receipt: { requestId: honest.requestId, outcome: 'completed' } }
 			]);
 			expect((await executor.agent('/private-entry'))[0]).toBe(409);
 		}
@@ -121,11 +125,27 @@ test(
 	60_000
 );
 
-async function rejectChangedOffers(
-	phone: ReturnType<typeof nativePhone>,
-	offered: PrivateBrowserPhoneOffer,
-	challenge: () => Promise<{ nonce: string; expiresAt: number }>
+/** The phone accepts only the whole offer, signed by the executor key it pins. */
+async function rejectUntrustedOffers(
+	{ offer, signature }: SignedOffer,
+	open: (reply: object, pin?: string) => Promise<object>,
+	[pinned, other]: string[]
 ) {
+	const refused = { error: 'Native Vault refused the request.' };
+	const redirected = { offer: { ...offer, action: 'pay-someone-else' }, signature };
+	expect(await open(redirected, pinned)).toEqual(refused);
+	expect(await open({ offer }, pinned)).toEqual(refused);
+	expect(await open({ offer, signature })).toEqual(refused);
+	expect(await open({ offer, signature }, other)).toEqual(refused);
+}
+
+/** Each change is signed again, so the phone's own scope checks refuse it, not the signature. */
+async function rejectChangedOffers(
+	state: string,
+	offered: SignedOffer['offer'],
+	open: (reply: object) => Promise<object>
+) {
+	const resign = createOfferSigner(state, origin);
 	for (const change of [
 		{ origin: 'https://other.test' },
 		{ executor: 'other' },
@@ -137,12 +157,8 @@ async function rejectChangedOffers(
 		{ recipeDigest: 'a'.repeat(64) },
 		{ expiresAt: 1 }
 	]) {
-		const result = await phone.write<{ error?: string }>({
-			origin,
-			deviceId,
-			...(await challenge()),
-			privateOffer: { ...offered, ...change }
-		});
-		expect(Boolean(result.error)).toBe(true);
+		const changed = { ...offered, ...change };
+		const reply = { offer: changed, signature: resign(deviceId, changed) };
+		expect(await open(reply)).toEqual({ error: 'Native Vault refused the request.' });
 	}
 }
