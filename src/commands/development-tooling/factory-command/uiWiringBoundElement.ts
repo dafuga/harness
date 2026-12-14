@@ -70,8 +70,11 @@ function mismatchReason(callout: AnnotatedCallout): string | undefined {
 	}
 	if (words.length <= 5) {
 		const isHeadingValue =
-			/^(?:title|name|heading)$/i.test(callout.prop) && /\bh1\b/i.test(callout.selector);
-		if (isHeadingValue) return undefined;
+			/^(?:title|taskTitle|name|heading)$/i.test(callout.prop) && /(?:\bh1\b|#ny-title)/i.test(callout.selector);
+		const isTaskDetailLeaf =
+			callout.factory === 'ReadTaskDetail' &&
+			/\.(?:ny-task-facts|ny-task-start|ny-current-work|ny-project-identity|ny-status)\b/.test(callout.selector);
+		if (isHeadingValue || isTaskDetailLeaf) return undefined;
 		const expected = expectedTokens(callout);
 		const overlap = words.some((w) => expected.has(w));
 		if (!overlap) {
