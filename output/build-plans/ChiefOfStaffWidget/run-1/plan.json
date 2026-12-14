@@ -10,7 +10,7 @@
     {
       "path": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
       "componentName": "ChiefOfStaffWidget",
-      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nsession -> ReadSession.read-session\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, emptyNoComputer, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, refused, unconfirmed, repliesNotShown, notSent, updateApp, updatePage",
+      "content": "ChiefOfStaffWidget\ncomputers -> ReadComputers.read-computers\ndraft -> ui-local.draft\nmessages -> ReadChiefMessages.read-chief-messages\nsampleMode -> ui-local.sampleMode\nloading -> ui-local.loading\nloadError -> ui-local.loadError\nclose -> ui-local.close\nonDraftChange -> ui-local.onDraftChange\nsendChiefMessage -> SendChiefMessage.send-chief-message\nonRetry -> ui-local.onRetry\nStates: populated, loading, empty, emptyNoComputer, error, offline, disabled, pending approval, typing, sending, sampleSent, liveSent, sendFailed, escapeCloses, refused, unconfirmed, repliesNotShown, notSent, updateApp, updatePage",
       "id": "ChiefOfStaffWidget",
       "sharedDependencies": []
     }
@@ -34,7 +34,7 @@
       },
       {
         "kind": "action",
-        "selector": "button.cos-send-btn",
+        "selector": "button.cos-send-btn, button.cos-retry-send-btn",
         "label": "Send message to Chief of Staff (SendChiefMessage.send-chief-message, POST /api/hub-home/chat)"
       },
       {
@@ -101,20 +101,6 @@
         "definitionSha256": null
       },
       {
-        "kind": "field",
-        "selector": "header.cos-widget-header",
-        "label": "Owner session",
-        "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
-        "prop": "session",
-        "factory": "ReadSession",
-        "step": "read-session",
-        "port": "request",
-        "apiRequest": "GET /api/auth/status",
-        "module": "output/built-factories/ReadSession/steps/read-session/read-session.ts",
-        "moduleSha256": "f629cc622b958a7d6c1f8bb2ad755c8035a50d427e3cf26a6a748c7b3c68efc3",
-        "definitionSha256": "5b874a3fd0e5ae709f2555bc645e22af7a2168be177ca7cda9a2a59ffec58b54"
-      },
-      {
         "kind": "action",
         "selector": "button.cos-close-btn",
         "label": "Close Chief of Staff panel",
@@ -144,7 +130,7 @@
       },
       {
         "kind": "action",
-        "selector": "button.cos-send-btn",
+        "selector": "button.cos-send-btn, button.cos-retry-send-btn",
         "label": "Send message to Chief of Staff (SendChiefMessage.send-chief-message, POST /api/hub-home/chat)",
         "component": "packages/reports/src/built/components/ChiefOfStaffWidget.svelte",
         "prop": "sendChiefMessage",
@@ -213,7 +199,6 @@
           "draft -> ui-local.draft",
           "messages -> ReadChiefMessages.read-chief-messages",
           "sampleMode -> ui-local.sampleMode",
-          "session -> ReadSession.read-session",
           "loading -> ui-local.loading",
           "loadError -> ui-local.loadError"
         ],
