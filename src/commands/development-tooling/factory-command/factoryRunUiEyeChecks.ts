@@ -28,6 +28,7 @@ import {
 	collectRoundedAndMarginMetrics
 } from './factoryRunUiEyeDomMedia';
 import { collectTableAndStatusMetrics } from './factoryRunUiEyeDomTables';
+import { collectPunctAndWrapSepMetrics } from './factoryRunUiEyeDomPunct';
 import {
 	collectBusyAndSiblingGapMetrics,
 	collectGluedAndLeakMetrics
@@ -61,7 +62,7 @@ export async function collectRenderedDomSnapshot(
 	part: string,
 	isShell: boolean
 ): Promise<RenderedDomSnapshot> {
-	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus] =
+	const [base, cards, styleHrefs, headingGaps, overlapWrap, contrast, images, roundedMargins, gluedLeaks, busyGaps, tableStatus, punctWrap] =
 		await Promise.all([
 			collectBaseDomMetrics(page, part, isShell),
 			collectCardMetrics(page, part),
@@ -73,7 +74,8 @@ export async function collectRenderedDomSnapshot(
 			collectRoundedAndMarginMetrics(page, part, isShell),
 			collectGluedAndLeakMetrics(page, part),
 			collectBusyAndSiblingGapMetrics(page, part),
-			collectTableAndStatusMetrics(page, part)
+			collectTableAndStatusMetrics(page, part),
+			collectPunctAndWrapSepMetrics(page, part)
 		]);
 	return {
 		isShell,
@@ -89,7 +91,8 @@ export async function collectRenderedDomSnapshot(
 		...roundedMargins,
 		...gluedLeaks,
 		...busyGaps,
-		...tableStatus
+		...tableStatus,
+		...punctWrap
 	};
 }
 

@@ -95,6 +95,40 @@ function auditTextOverflowIssues(snap: RenderedDomSnapshot, vp: string): string[
 	return issues;
 }
 
+function auditPunctAndTableIssues(snap: RenderedDomSnapshot, vp: string): string[] {
+	const issues: string[] = [];
+	if (snap.spaceBeforePunctTexts?.length) {
+		const p = snap.spaceBeforePunctTexts[0];
+		issues.push(
+			`Visible space before punctuation on ${p.el} at ${vp} ("${p.text.slice(0, 48)}"); attach ":", ",", ".", "%" directly to the preceding text with no space or flex gap before it (e.g. "Claude: 71% left")`
+		);
+	}
+	if (snap.leadingSeparatorLines?.length) {
+		const s = snap.leadingSeparatorLines[0];
+		issues.push(
+			`Wrapped line starts with a separator on ${s.el} at ${vp} ("${s.text.slice(0, 48)}"); keep separators attached to the preceding item or render metadata items with CSS gap instead of a leading "·", "|", or ","`
+		);
+	}
+	if (snap.emptyTableColumns?.length) {
+		const c = snap.emptyTableColumns[0];
+		issues.push(
+			`Empty table column "${c.header}" (${c.rows} empty rows) at ${vp}; populate real values or omit empty columns`
+		);
+	} else if (snap.emptyTableCells?.length) {
+		const c = snap.emptyTableCells[0];
+		issues.push(
+			`Empty table cell in column "${c.header}" (row ${c.row}) at ${vp}; render a real value or explicit "—"`
+		);
+	}
+	if (snap.duplicateStatusWords?.length) {
+		const d = snap.duplicateStatusWords[0];
+		issues.push(
+			`Duplicate status word on ${d.el} at ${vp} ("${d.text.slice(0, 40)}"); render the status label once`
+		);
+	}
+	return issues;
+}
+
 function auditTextQualityIssues(
 	snap: RenderedDomSnapshot,
 	spec: EyeReviewExpectation | undefined,
@@ -125,24 +159,7 @@ function auditTextQualityIssues(
 			`Missing space after comma on ${g.el} at ${vp} ("${g.text.slice(0, 40)}"); Svelte trims whitespace inside template blocks—build comma-separated lists via a single expression like {items.map(...).join(', ')} or {', '}`
 		);
 	}
-	if (snap.emptyTableColumns?.length) {
-		const c = snap.emptyTableColumns[0];
-		issues.push(
-			`Empty table column "${c.header}" (${c.rows} empty rows) at ${vp}; populate real values or omit empty columns`
-		);
-	} else if (snap.emptyTableCells?.length) {
-		const c = snap.emptyTableCells[0];
-		issues.push(
-			`Empty table cell in column "${c.header}" (row ${c.row}) at ${vp}; render a real value or explicit "—"`
-		);
-	}
-	if (snap.duplicateStatusWords?.length) {
-		const d = snap.duplicateStatusWords[0];
-		issues.push(
-			`Duplicate status word on ${d.el} at ${vp} ("${d.text.slice(0, 40)}"); render the status label once`
-		);
-	}
-	return issues;
+	return [...issues, ...auditPunctAndTableIssues(snap, vp)];
 }
 
 export function auditMediaAndStyleIssues(snap: RenderedDomSnapshot, vp: string): string[] {

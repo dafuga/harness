@@ -49,6 +49,8 @@ export type RenderedDomSnapshot = {
 	gluedTexts?: Array<{ el: string; text: string }>;
 	leakedLiterals?: Array<{ el: string; token: string; text: string }>;
 	commaGluedTexts?: Array<{ el: string; text: string }>;
+	spaceBeforePunctTexts?: Array<{ el: string; text: string }>;
+	leadingSeparatorLines?: Array<{ el: string; text: string }>;
 	busyIndicators?: Array<{ el: string; text: string }>;
 	hasSuccessNotice?: boolean;
 	tightFormSiblingGaps?: Array<{ prev: string; next: string; gap: number }>;
