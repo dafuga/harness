@@ -288,11 +288,11 @@ export function normalizeProposalPlan<T extends NormalizablePlan>(plan: T): { pl
 				label: 'Initial status filter',
 				component: pageComp,
 				prop: 'initialStatus',
-				factory: 'ui-local',
-				step: 'initialStatus',
-				port: 'initialStatus',
+				factory: 'route',
+				step: 'route-param',
+				port: 'route-param',
 				apiRequest: 'local only',
-				module: 'ui-local initialStatus',
+				module: 'route-param',
 				moduleSha256: null,
 				definitionSha256: null
 			}
