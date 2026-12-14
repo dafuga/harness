@@ -7,12 +7,13 @@ import type {
 	HomeMessage,
 	HomePastDue
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { WORK_STATUS_CATALOG } from '$reports/lib/projects-sessions/hub-home/workStatusCatalog';
 
 const pastDueLabels = {
-	running: 'Running',
-	queued: 'Queued',
+	running: WORK_STATUS_CATALOG.running.label,
+	queued: WORK_STATUS_CATALOG.queued.label,
 	due: 'Due now',
-	blocked: 'Blocked'
+	blocked: WORK_STATUS_CATALOG.blocked.label
 } as const;
 
 export function pastDueLabel(run: Pick<HomePastDue, 'state' | 'position'>) {

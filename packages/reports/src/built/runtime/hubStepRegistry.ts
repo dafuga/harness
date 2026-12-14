@@ -14,9 +14,10 @@ import type {
  * manifest does not allowlist are never called, so unrelated factories and
  * any server-only sibling file stay unloaded in the browser bundle path.
  */
-const discoveredStepModules: HubStepModuleMap = import.meta.glob<Record<string, unknown>>(
-	'../../../../../output/built-factories/*/steps/*/*.ts'
-);
+const discoveredStepModules: HubStepModuleMap = import.meta.glob<Record<string, unknown>>([
+	'../../../../../output/built-factories/*/steps/*/*.ts',
+	'!../../../../../output/built-factories/SyncHubTables/**'
+]);
 
 const stepModulePath = /^output\/built-factories\/([^/]+)\/steps\/([^/]+)\/([^/]+)\.ts$/;
 

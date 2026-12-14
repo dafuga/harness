@@ -198,3 +198,74 @@ test('connection missing (no linked Mac) shows honest link prompt with zero samp
 	await expect(page.locator('body')).toContainText(/Link your Mac|Not connected here yet/i, { timeout: 15_000 });
 	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
 });
+
+test('confirm question: notice visible before typing, typed text sends 0, option sends once only after second step', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const pageErrors: string[] = [];
+	const cloudCalls: string[] = [];
+	const chats: Array<Record<string, unknown>> = [];
+	page.on('pageerror', (e) => pageErrors.push(e.message));
+	await stubSignedInAuth(page, cloudCalls);
+
+	const confirmAsk = {
+		itemId: 'syn-ask-confirm',
+		agentId: 'syn-agent-1',
+		title: 'Approve synthetic production deploy',
+		question: 'Deploy synthetic build to production?',
+		confirm: 'deploy' as const,
+		owner: 'Sample Builder',
+		updatedAt: '2026-12-14T10:12:00.000Z',
+		options: [
+			{ label: 'Deploy now', effect: 'Publishes synthetic build' },
+			{ label: 'Hold', effect: 'Keeps current build' }
+		]
+	};
+
+	await linkedComputersFixture(
+		page,
+		undefined,
+		chats,
+		(input: { id: string }) => ({ id: input.id, status: 'sent' }),
+		{
+			reads: {
+				homeOpenAsks: () => ({
+					asks: [confirmAsk],
+					total: 1,
+					unreadable: 0,
+					readAt: '2026-12-14T10:12:00.000Z'
+				})
+			}
+		}
+	);
+
+	// 1. Notice is visible immediately when the question opens, BEFORE typing
+	await page.goto(livePath('/preview/needs-you/syn-ask-confirm'), { waitUntil: 'domcontentloaded' });
+	await expect(page.getByText('Deploy synthetic build to production?')).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByText('Please answer this one on your Mac or phone')).toBeVisible();
+
+	// 2. Typed answer sends NOTHING even after second step, and draft stays
+	await page.getByRole('button', { name: /Other/i }).click();
+	const textarea = page.locator('textarea');
+	await textarea.fill('Deploy with custom flag');
+	await page.getByRole('button', { name: /Submit/i }).click();
+	const confirmBtn = page.locator('button.ask-confirm-btn');
+	if (await confirmBtn.isVisible({ timeout: 1_000 }).catch(() => false)) {
+		await confirmBtn.click();
+	}
+	await page.waitForTimeout(400);
+	expect(chats).toHaveLength(0);
+	await expect(textarea).toHaveValue('Deploy with custom flag');
+
+	// 3. Option tap shows second confirmation step with readable sentence (not bare "deploy"), 0 sends before confirm, then 1 send with confirmed:true
+	await page.getByRole('radio', { name: /Deploy now/i }).click();
+	await page.getByRole('button', { name: /Submit/i }).click();
+	await expect(confirmBtn).toBeVisible({ timeout: 5_000 });
+	const confirmText = ((await page.locator('.ask-confirm').innerText()).trim());
+	expect(confirmText.toLowerCase()).not.toBe('deploy');
+	expect(confirmText.length).toBeGreaterThan(12);
+	expect(chats).toHaveLength(0);
+	await confirmBtn.click();
+	await expect.poll(() => chats.length, { timeout: 10_000 }).toBe(1);
+	expect(chats[0]).toMatchObject({ itemId: 'syn-ask-confirm', kind: 'answer', option: 1, text: 'Deploy now', confirmed: true });
+	await assertCleanLiveSurface(page, pageErrors, cloudCalls);
+});
