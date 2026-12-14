@@ -18,13 +18,13 @@ const VALID_TASK_STATUS = new Set<TaskStatus>([
 	'cancelled'
 ]);
 
-function toEpochMs(value: string | number | null | undefined, fallback: number): number {
+export function parseEpochMs(value: string | number | null | undefined): number | null {
 	if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value);
 	if (typeof value === 'string' && value.trim()) {
 		const parsed = Date.parse(value);
 		if (Number.isFinite(parsed)) return parsed;
 	}
-	return fallback;
+	return null;
 }
 
 function normalizeTaskStatus(raw?: string | null): TaskStatus {
@@ -34,6 +34,17 @@ function normalizeTaskStatus(raw?: string | null): TaskStatus {
 	if (lower === 'needs-you' || lower === 'needs_you') return 'waiting';
 	if (lower === 'completed' || lower === 'closed') return 'done';
 	return 'open';
+}
+
+function dedupeById<T extends { id: string }>(rows: T[]): T[] {
+	const byId = new Map<string, T>();
+	for (const row of rows) byId.set(row.id, row);
+	return [...byId.values()];
+}
+
+export interface MappedRows<T> {
+	rows: T[];
+	skipped: number;
 }
 
 export interface SyncTaskRow {
@@ -48,14 +59,21 @@ export interface SyncTaskRow {
 	updatedAt: number;
 }
 
-export function mapTaskRows(snapshot: Partial<OwnerHomeSnapshot>, fallbackMs: number): SyncTaskRow[] | null {
+/** Requires BOTH overview.projects and agents to be present arrays; else leaves hub_tasks untouched. */
+export function mapTaskRows(snapshot: Partial<OwnerHomeSnapshot>): MappedRows<SyncTaskRow> | null {
 	const hasOverview = Boolean(snapshot.overview && Array.isArray(snapshot.overview.projects));
 	const hasAgents = Array.isArray(snapshot.agents);
-	if (!hasOverview && !hasAgents) return null;
+	if (!hasOverview || !hasAgents) return null;
 	const byId = new Map<string, SyncTaskRow>();
-	for (const proj of snapshot.overview?.projects ?? []) {
+	let skipped = 0;
+	for (const proj of snapshot.overview!.projects ?? []) {
 		for (const item of proj.items ?? []) {
 			if (!item.id) continue;
+			const updatedAt = parseEpochMs(item.updatedAt);
+			if (updatedAt === null) {
+				skipped++;
+				continue;
+			}
 			byId.set(item.id, {
 				id: item.id,
 				title: item.title || item.id,
@@ -65,35 +83,47 @@ export function mapTaskRows(snapshot: Partial<OwnerHomeSnapshot>, fallbackMs: nu
 				assignedAt: null,
 				latestNote: null,
 				latestNoteAt: null,
-				updatedAt: toEpochMs(item.updatedAt, fallbackMs)
+				updatedAt
 			});
 		}
 	}
 	for (const agent of snapshot.agents ?? []) {
+		const agentSince = parseEpochMs(agent.since);
 		for (const task of agent.tasks ?? []) {
 			if (!task.itemId) continue;
 			const prev = byId.get(task.itemId);
+			const updatedAt = prev?.updatedAt ?? agentSince;
+			if (updatedAt === null) {
+				skipped++;
+				continue;
+			}
 			byId.set(task.itemId, {
 				id: task.itemId,
 				title: task.title || prev?.title || task.itemId,
 				status: prev?.status ?? 'active',
 				project: prev?.project ?? null,
 				assignedAgent: agent.name || agent.id,
-				assignedAt: toEpochMs(agent.since, fallbackMs),
+				assignedAt: agentSince,
 				latestNote: agent.messages?.[0]?.text ?? prev?.latestNote ?? null,
-				latestNoteAt: agent.messages?.[0]?.at ? toEpochMs(agent.messages[0].at, fallbackMs) : (prev?.latestNoteAt ?? null),
-				updatedAt: prev?.updatedAt ?? toEpochMs(agent.since, fallbackMs)
+				latestNoteAt: parseEpochMs(agent.messages?.[0]?.at) ?? prev?.latestNoteAt ?? null,
+				updatedAt
 			});
 		}
 	}
-	return [...byId.values()];
+	return { rows: [...byId.values()], skipped };
 }
 
-export function mapNeedsYouRows(asks: HomeOpenAsk[] | undefined, fallbackMs: number) {
+export function mapNeedsYouRows(asks: HomeOpenAsk[] | undefined) {
 	if (!Array.isArray(asks)) return null;
-	return asks.map((ask) => {
-		const ts = toEpochMs(ask.since, fallbackMs);
-		return {
+	const rows = [];
+	let skipped = 0;
+	for (const ask of asks) {
+		const ts = parseEpochMs(ask.since);
+		if (ts === null) {
+			skipped++;
+			continue;
+		}
+		rows.push({
 			id: `${ask.agentId}:${ask.itemId}`,
 			itemId: ask.itemId,
 			agentId: ask.agentId,
@@ -103,32 +133,49 @@ export function mapNeedsYouRows(asks: HomeOpenAsk[] | undefined, fallbackMs: num
 			confirmKind: ask.confirm ?? null,
 			createdAt: ts,
 			updatedAt: ts
-		};
-	});
+		});
+	}
+	return { rows: dedupeById(rows), skipped };
 }
 
-export function mapAgentRows(agents: HomeAgent[] | undefined, fallbackMs: number) {
+export function mapAgentRows(agents: HomeAgent[] | undefined) {
 	if (!Array.isArray(agents)) return null;
-	return agents.map((a) => ({
-		id: a.id,
-		name: a.name,
-		state: a.state,
-		machine: a.machine ?? null,
-		model: a.model ?? null,
-		currentTask: a.task || null,
-		sessionCount: a.sessions ?? 0,
-		taskCount: a.tasks?.length ?? 0,
-		latestMessage: a.messages?.[0]?.text ?? a.question ?? null,
-		updatedAt: toEpochMs(a.since, fallbackMs)
-	}));
+	const rows = [];
+	let skipped = 0;
+	for (const a of agents) {
+		const updatedAt = parseEpochMs(a.since);
+		if (updatedAt === null) {
+			skipped++;
+			continue;
+		}
+		rows.push({
+			id: a.id,
+			name: a.name,
+			state: a.state,
+			machine: a.machine ?? null,
+			model: a.model ?? null,
+			currentTask: a.task || null,
+			sessionCount: a.sessions ?? 0,
+			taskCount: a.tasks?.length ?? 0,
+			latestMessage: a.messages?.[0]?.text ?? a.question ?? null,
+			updatedAt
+		});
+	}
+	return { rows: dedupeById(rows), skipped };
 }
 
-export function mapReminderRows(reminders: HomeReminder[] | undefined, fallbackMs: number) {
+export function mapReminderRows(reminders: HomeReminder[] | undefined) {
 	if (!Array.isArray(reminders)) return null;
-	return reminders.map((r) => {
-		const dueAt = toEpochMs(r.at, fallbackMs);
-		const updatedAt = toEpochMs(r.updatedAt, fallbackMs);
-		return {
+	const rows = [];
+	let skipped = 0;
+	for (const r of reminders) {
+		const dueAt = parseEpochMs(r.at);
+		const updatedAt = parseEpochMs(r.updatedAt);
+		if (dueAt === null || updatedAt === null) {
+			skipped++;
+			continue;
+		}
+		rows.push({
 			id: r.itemId,
 			itemId: r.itemId,
 			title: r.title,
@@ -137,43 +184,67 @@ export function mapReminderRows(reminders: HomeReminder[] | undefined, fallbackM
 			dueAt,
 			receiptState: r.due ?? null,
 			updatedAt
-		};
-	});
+		});
+	}
+	return { rows: dedupeById(rows), skipped };
 }
 
-export function mapPlanRows(plans: HomePlan[] | undefined, fallbackMs: number) {
+export function mapPlanRows(plans: HomePlan[] | undefined) {
 	if (!Array.isArray(plans)) return null;
-	return plans.map((p) => ({
-		id: p.id,
-		title: p.title,
-		project: p.project ?? null,
-		state: p.state,
-		stage: p.stage ?? null,
-		stepsDone: p.done ?? 0,
-		stepsTotal: p.total ?? 0,
-		stepsJson: JSON.stringify(p.steps ?? []),
-		updatedAt: toEpochMs(p.updatedAt, fallbackMs)
-	}));
+	const rows = [];
+	let skipped = 0;
+	for (const p of plans) {
+		const updatedAt = parseEpochMs(p.updatedAt);
+		if (updatedAt === null) {
+			skipped++;
+			continue;
+		}
+		rows.push({
+			id: p.id,
+			title: p.title,
+			project: p.project ?? null,
+			state: p.state,
+			stage: p.stage ?? null,
+			stepsDone: p.done ?? 0,
+			stepsTotal: p.total ?? 0,
+			stepsJson: JSON.stringify(p.steps ?? []),
+			updatedAt
+		});
+	}
+	return { rows: dedupeById(rows), skipped };
 }
 
-export function mapScheduledRows(snapshot: Partial<OwnerHomeSnapshot>, fallbackMs: number) {
-	const sources = [snapshot.scheduled, snapshot.overdue, snapshot.providers?.routines].filter(
-		(list): list is HomeRun[] => Array.isArray(list)
-	);
-	if (!sources.length) return null;
-	const byId = new Map<string, HomeRun>();
-	for (const list of sources) for (const run of list) if (run.id) byId.set(run.id, run);
-	return [...byId.values()].map((r) => ({
-		id: r.id,
-		title: r.title,
-		source: r.source,
-		dueState: r.whenDue?.state ?? (r.paused ? 'paused' : 'scheduled'),
-		dueAt: toEpochMs(r.at, fallbackMs),
-		agent: r.agent ?? null,
-		machine: r.machine ?? null,
-		recurrence: r.recurring ? 'recurring' : null,
-		updatedAt: fallbackMs
-	}));
+/** Requires all three scheduled sources (scheduled, overdue, providers.routines) to be present arrays. */
+export function mapScheduledRows(snapshot: Partial<OwnerHomeSnapshot>, fallbackUpdatedAt: number) {
+	if (
+		!Array.isArray(snapshot.scheduled) ||
+		!Array.isArray(snapshot.overdue) ||
+		!Array.isArray(snapshot.providers?.routines)
+	)
+		return null;
+	const combined = [...snapshot.scheduled, ...snapshot.overdue, ...snapshot.providers.routines];
+	const rows = [];
+	let skipped = 0;
+	for (const r of combined) {
+		if (!r.id) continue;
+		const dueAt = parseEpochMs(r.at);
+		if (dueAt === null) {
+			skipped++;
+			continue;
+		}
+		rows.push({
+			id: r.id,
+			title: r.title,
+			source: r.source,
+			dueState: r.whenDue?.state ?? (r.paused ? 'paused' : 'scheduled'),
+			dueAt,
+			agent: r.agent ?? null,
+			machine: r.machine ?? null,
+			recurrence: r.recurring ? 'recurring' : null,
+			updatedAt: fallbackUpdatedAt
+		});
+	}
+	return { rows: dedupeById(rows), skipped };
 }
 
 export function mapQuotaRow(snapshot: Partial<OwnerHomeSnapshot>) {

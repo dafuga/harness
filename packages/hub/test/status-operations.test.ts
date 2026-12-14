@@ -70,6 +70,7 @@ test('ReadOverviewStatus returns 401 signed out, NOT_SYNCED before sync, owner-i
 		db,
 		'owner-a',
 		{
+			overview: { status: 'ready', projects: [] },
 			agents: [
 				{
 					id: 'a1',

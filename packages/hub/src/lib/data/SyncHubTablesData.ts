@@ -22,6 +22,7 @@ export interface SyncHubTablesCounts {
 export interface SyncHubTablesResult {
 	syncedAt: number;
 	skipped: boolean;
+	skippedRows: number;
 	tables: SyncHubTablesCounts;
 }
 
@@ -35,6 +36,9 @@ const SYNCED_TABLES = [
 	'hub_quota'
 ] as const;
 
+/** Keep each bound JSON parameter well under D1's 1 MB value limit. */
+const MAX_JSON_CHUNK_BYTES = 500_000;
+
 const emptyCounts = (): SyncHubTablesCounts => ({
 	hub_tasks: 0,
 	hub_needs_you: 0,
@@ -44,6 +48,27 @@ const emptyCounts = (): SyncHubTablesCounts => ({
 	hub_scheduled: 0,
 	hub_quota: 0
 });
+
+function chunkJsonRows<T>(rows: T[]): string[] {
+	if (!rows.length) return [];
+	const full = JSON.stringify(rows);
+	if (full.length <= MAX_JSON_CHUNK_BYTES) return [full];
+	const chunks: string[] = [];
+	let batch: T[] = [];
+	let size = 2;
+	for (const row of rows) {
+		const itemLen = JSON.stringify(row).length + 1;
+		if (batch.length && size + itemLen > MAX_JSON_CHUNK_BYTES) {
+			chunks.push(JSON.stringify(batch));
+			batch = [];
+			size = 2;
+		}
+		batch.push(row);
+		size += itemLen;
+	}
+	if (batch.length) chunks.push(JSON.stringify(batch));
+	return chunks;
+}
 
 async function latestStoredSyncedAt(db: D1Database, ownerId: string): Promise<number | null> {
 	let max: number | null = null;
@@ -56,19 +81,43 @@ async function latestStoredSyncedAt(db: D1Database, ownerId: string): Promise<nu
 			if (typeof row?.max_synced === 'number' && (max === null || row.max_synced > max)) {
 				max = row.max_synced;
 			}
-		} catch {
-			// Table may not exist yet before migration in partial environments.
+		} catch (cause) {
+			const msg = cause instanceof Error ? cause.message : String(cause);
+			if (/no such table/i.test(msg)) continue;
+			throw cause;
 		}
 	}
 	return max;
 }
 
-/**
- * Atomically syncs an owner's published snapshot fields into owner-scoped D1 tables.
- * - Absent/null source fields leave their table untouched.
- * - Present empty lists [] clear that owner's rows only.
- * - Older snapshots than stored synced_at never overwrite newer data.
- */
+function pushJsonInsert<T>(
+	db: D1Database,
+	stmts: D1PreparedStatement[],
+	table: string,
+	ownerId: string,
+	syncedAt: number,
+	rows: T[],
+	insertSql: string
+): void {
+	stmts.push(db.prepare(`DELETE FROM ${table} WHERE owner_id = ?`).bind(ownerId));
+	for (const chunk of chunkJsonRows(rows)) {
+		stmts.push(db.prepare(insertSql).bind(ownerId, syncedAt, chunk));
+	}
+}
+
+const INSERT_TASKS_SQL =
+	"INSERT INTO hub_tasks (owner_id, id, title, status, project, assigned_agent, assigned_at, latest_note, latest_note_at, updated_at, synced_at) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.title'), json_extract(value, '$.status'), json_extract(value, '$.project'), json_extract(value, '$.assignedAgent'), json_extract(value, '$.assignedAt'), json_extract(value, '$.latestNote'), json_extract(value, '$.latestNoteAt'), json_extract(value, '$.updatedAt'), ?2 FROM json_each(?3)";
+const INSERT_ASKS_SQL =
+	"INSERT INTO hub_needs_you (owner_id, id, item_id, agent_id, title, question, options_json, confirm_kind, created_at, updated_at, synced_at) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.itemId'), json_extract(value, '$.agentId'), json_extract(value, '$.title'), json_extract(value, '$.question'), json_extract(value, '$.optionsJson'), json_extract(value, '$.confirmKind'), json_extract(value, '$.createdAt'), json_extract(value, '$.updatedAt'), ?2 FROM json_each(?3)";
+const INSERT_AGENTS_SQL =
+	"INSERT INTO hub_agents (owner_id, id, name, state, machine, model, current_task, session_count, task_count, latest_message, updated_at, synced_at) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.name'), json_extract(value, '$.state'), json_extract(value, '$.machine'), json_extract(value, '$.model'), json_extract(value, '$.currentTask'), json_extract(value, '$.sessionCount'), json_extract(value, '$.taskCount'), json_extract(value, '$.latestMessage'), json_extract(value, '$.updatedAt'), ?2 FROM json_each(?3)";
+const INSERT_REMINDERS_SQL =
+	"INSERT INTO hub_reminders (owner_id, id, item_id, title, scope, armed_at, due_at, receipt_state, updated_at, synced_at) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.itemId'), json_extract(value, '$.title'), json_extract(value, '$.scope'), json_extract(value, '$.armedAt'), json_extract(value, '$.dueAt'), json_extract(value, '$.receiptState'), json_extract(value, '$.updatedAt'), ?2 FROM json_each(?3)";
+const INSERT_PLANS_SQL =
+	"INSERT INTO hub_plans (owner_id, id, title, project, state, stage, steps_done, steps_total, steps_json, updated_at, synced_at) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.title'), json_extract(value, '$.project'), json_extract(value, '$.state'), json_extract(value, '$.stage'), json_extract(value, '$.stepsDone'), json_extract(value, '$.stepsTotal'), json_extract(value, '$.stepsJson'), json_extract(value, '$.updatedAt'), ?2 FROM json_each(?3)";
+const INSERT_SCHEDULED_SQL =
+	"INSERT INTO hub_scheduled (owner_id, id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at) SELECT ?1, json_extract(value, '$.id'), json_extract(value, '$.title'), json_extract(value, '$.source'), json_extract(value, '$.dueState'), json_extract(value, '$.dueAt'), json_extract(value, '$.agent'), json_extract(value, '$.machine'), json_extract(value, '$.recurrence'), json_extract(value, '$.updatedAt'), ?2 FROM json_each(?3)";
+
 export async function syncHubTables(
 	db: D1Database,
 	ownerId: string,
@@ -77,102 +126,49 @@ export async function syncHubTables(
 ): Promise<SyncHubTablesResult> {
 	const storedMax = await latestStoredSyncedAt(db, ownerId);
 	if (storedMax !== null && snapshotSyncedAt < storedMax) {
-		return { syncedAt: storedMax, skipped: true, tables: emptyCounts() };
+		return { syncedAt: storedMax, skipped: true, skippedRows: 0, tables: emptyCounts() };
 	}
 	const counts = emptyCounts();
 	const stmts: D1PreparedStatement[] = [];
 	const syncedAt = Math.trunc(snapshotSyncedAt);
+	let skippedRows = 0;
 
-	const tasks = mapTaskRows(snapshot, syncedAt);
+	const tasks = mapTaskRows(snapshot);
 	if (tasks !== null) {
-		stmts.push(db.prepare('DELETE FROM hub_tasks WHERE owner_id = ?').bind(ownerId));
-		for (const t of tasks) {
-			stmts.push(
-				db
-					.prepare(
-						'INSERT INTO hub_tasks (owner_id, id, title, status, project, assigned_agent, assigned_at, latest_note, latest_note_at, updated_at, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-					)
-					.bind(ownerId, t.id, t.title, t.status, t.project, t.assignedAgent, t.assignedAt, t.latestNote, t.latestNoteAt, t.updatedAt, syncedAt)
-			);
-		}
-		counts.hub_tasks = tasks.length;
+		skippedRows += tasks.skipped;
+		pushJsonInsert(db, stmts, 'hub_tasks', ownerId, syncedAt, tasks.rows, INSERT_TASKS_SQL);
+		counts.hub_tasks = tasks.rows.length;
 	}
-
-	const asks = mapNeedsYouRows(snapshot.openAsks, syncedAt);
+	const asks = mapNeedsYouRows(snapshot.openAsks);
 	if (asks !== null) {
-		stmts.push(db.prepare('DELETE FROM hub_needs_you WHERE owner_id = ?').bind(ownerId));
-		for (const a of asks) {
-			stmts.push(
-				db
-					.prepare(
-						'INSERT INTO hub_needs_you (owner_id, id, item_id, agent_id, title, question, options_json, confirm_kind, created_at, updated_at, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-					)
-					.bind(ownerId, a.id, a.itemId, a.agentId, a.title, a.question, a.optionsJson, a.confirmKind, a.createdAt, a.updatedAt, syncedAt)
-			);
-		}
-		counts.hub_needs_you = asks.length;
+		skippedRows += asks.skipped;
+		pushJsonInsert(db, stmts, 'hub_needs_you', ownerId, syncedAt, asks.rows, INSERT_ASKS_SQL);
+		counts.hub_needs_you = asks.rows.length;
 	}
-
-	const agents = mapAgentRows(snapshot.agents, syncedAt);
+	const agents = mapAgentRows(snapshot.agents);
 	if (agents !== null) {
-		stmts.push(db.prepare('DELETE FROM hub_agents WHERE owner_id = ?').bind(ownerId));
-		for (const a of agents) {
-			stmts.push(
-				db
-					.prepare(
-						'INSERT INTO hub_agents (owner_id, id, name, state, machine, model, current_task, session_count, task_count, latest_message, updated_at, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-					)
-					.bind(ownerId, a.id, a.name, a.state, a.machine, a.model, a.currentTask, a.sessionCount, a.taskCount, a.latestMessage, a.updatedAt, syncedAt)
-			);
-		}
-		counts.hub_agents = agents.length;
+		skippedRows += agents.skipped;
+		pushJsonInsert(db, stmts, 'hub_agents', ownerId, syncedAt, agents.rows, INSERT_AGENTS_SQL);
+		counts.hub_agents = agents.rows.length;
 	}
-
-	const reminders = mapReminderRows(snapshot.reminders, syncedAt);
+	const reminders = mapReminderRows(snapshot.reminders);
 	if (reminders !== null) {
-		stmts.push(db.prepare('DELETE FROM hub_reminders WHERE owner_id = ?').bind(ownerId));
-		for (const r of reminders) {
-			stmts.push(
-				db
-					.prepare(
-						'INSERT INTO hub_reminders (owner_id, id, item_id, title, scope, armed_at, due_at, receipt_state, updated_at, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-					)
-					.bind(ownerId, r.id, r.itemId, r.title, r.scope, r.armedAt, r.dueAt, r.receiptState, r.updatedAt, syncedAt)
-			);
-		}
-		counts.hub_reminders = reminders.length;
+		skippedRows += reminders.skipped;
+		pushJsonInsert(db, stmts, 'hub_reminders', ownerId, syncedAt, reminders.rows, INSERT_REMINDERS_SQL);
+		counts.hub_reminders = reminders.rows.length;
 	}
-
-	const plans = mapPlanRows(snapshot.plans, syncedAt);
+	const plans = mapPlanRows(snapshot.plans);
 	if (plans !== null) {
-		stmts.push(db.prepare('DELETE FROM hub_plans WHERE owner_id = ?').bind(ownerId));
-		for (const p of plans) {
-			stmts.push(
-				db
-					.prepare(
-						'INSERT INTO hub_plans (owner_id, id, title, project, state, stage, steps_done, steps_total, steps_json, updated_at, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-					)
-					.bind(ownerId, p.id, p.title, p.project, p.state, p.stage, p.stepsDone, p.stepsTotal, p.stepsJson, p.updatedAt, syncedAt)
-			);
-		}
-		counts.hub_plans = plans.length;
+		skippedRows += plans.skipped;
+		pushJsonInsert(db, stmts, 'hub_plans', ownerId, syncedAt, plans.rows, INSERT_PLANS_SQL);
+		counts.hub_plans = plans.rows.length;
 	}
-
 	const scheduled = mapScheduledRows(snapshot, syncedAt);
 	if (scheduled !== null) {
-		stmts.push(db.prepare('DELETE FROM hub_scheduled WHERE owner_id = ?').bind(ownerId));
-		for (const s of scheduled) {
-			stmts.push(
-				db
-					.prepare(
-						'INSERT INTO hub_scheduled (owner_id, id, title, source, due_state, due_at, agent, machine, recurrence, updated_at, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-					)
-					.bind(ownerId, s.id, s.title, s.source, s.dueState, s.dueAt, s.agent, s.machine, s.recurrence, s.updatedAt, syncedAt)
-			);
-		}
-		counts.hub_scheduled = scheduled.length;
+		skippedRows += scheduled.skipped;
+		pushJsonInsert(db, stmts, 'hub_scheduled', ownerId, syncedAt, scheduled.rows, INSERT_SCHEDULED_SQL);
+		counts.hub_scheduled = scheduled.rows.length;
 	}
-
 	const quota = mapQuotaRow(snapshot);
 	if (quota !== null) {
 		stmts.push(
@@ -184,7 +180,6 @@ export async function syncHubTables(
 		);
 		counts.hub_quota = 1;
 	}
-
 	if (stmts.length > 0) await db.batch(stmts);
-	return { syncedAt, skipped: false, tables: counts };
+	return { syncedAt, skipped: false, skippedRows, tables: counts };
 }

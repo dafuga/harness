@@ -54,6 +54,7 @@ export async function serveSyncHubTables(
 			{
 				syncedAt: 0,
 				skipped: true,
+				skippedRows: 0,
 				tables: {
 					hub_tasks: 0,
 					hub_needs_you: 0,
