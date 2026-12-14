@@ -18,6 +18,7 @@ import { auditGeneratedSourceIssues } from './factoryBuildCodeAudit';
 import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
 import { judgeFactoryStep } from './factoryBuildRows';
 import { rowSamples, tryReusePassedStep, writeStepFiles } from './factoryBuildStatus';
+import { validateDataActionReplies } from './factoryPlanActionReplies';
 import { buildSchemaRetryPrompt, isRetryableSchemaError } from './factoryPlanNormalize';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 import { publishBuiltFactoryPart } from './factoryPlanRegistry';
@@ -160,6 +161,12 @@ export async function buildSingleStep(
 	const startedAt = Date.now();
 	const reused = await tryReusePassedStep(ctx, startedAt);
 	if (reused) return reused;
+	validateDataActionReplies(
+		ctx.part,
+		ctx.part.contract.outputs,
+		ctx.part.judgeRows,
+		ctx.outsideActions
+	);
 	const run = await runStepAttempts(ctx);
 	const samples = rowSamples(ctx.part, run.judged, run.samples);
 	const paths = writeStepFiles(ctx.outDir, ctx.part, run.code, samples);

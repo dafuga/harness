@@ -26,6 +26,7 @@ import {
 import { limitWaves, runWaves, openBuildPr } from './factoryBuildWaves';
 import { runCommandLine } from './commandFactoryLine';
 import type { Design, FactoryPlanReceipt } from './factoryPlan.types';
+import { validatePlanActionReplies } from './factoryPlanActionReplies';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
 import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { renderFactoryBuildSheet } from './factoryBuildSheet';
@@ -122,14 +123,13 @@ export async function runFactoryBuild(
 			'prepare-waves': ({ inputs }) => {
 				const plan = inputs.plan as FactoryPlanReceipt;
 				const design = inputs.design as Design;
-				const gap = findMissingAdapters(
-					design.context.app,
-					new Map(design.steps.map((s) => [s.id, s.outsideActions]))
-				);
+				const outsideByStep = new Map(design.steps.map((s) => [s.id, s.outsideActions]));
+				const gap = findMissingAdapters(design.context.app, outsideByStep);
 				if (gap)
 					throw new ExpectedCliError(
 						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
 					);
+				validatePlanActionReplies(plan.parts, outsideByStep);
 				return { output: { waves: computeDependencyWaves(plan.parts) } };
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),

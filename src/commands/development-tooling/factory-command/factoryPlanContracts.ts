@@ -73,7 +73,7 @@ function contractPrompt(spec: FactorySpec, part: FactoryPlannedPart): string {
 		`Write the contract and test rows for part ${part.unitId} of factory "${spec.name}".`,
 		'Use only the step inputs and outputs. Every test row names the inputs it feeds in.',
 		...contractPromptGuidance(),
-		...dataActionReplyGuidance(part),
+		...dataActionReplyGuidance(part, step?.outsideActions),
 		`Step:\n${JSON.stringify(step)}`,
 		`Code-only draft:\n${JSON.stringify(partContractReply(part))}`
 	].join('\n');

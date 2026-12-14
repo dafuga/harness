@@ -170,9 +170,12 @@ export function answerLines(part: { name: string; stepId: string }) {
 		: [];
 }
 
-export function readLines(part: { name: string; contract: { outputs: string[] } }) {
+export function readLines(
+	part: { name: string; contract: { outputs: string[] } },
+	families?: string[]
+) {
 	if (authBrief(part.name)) return [authBrief(part.name)];
-	if (domainReadNames.includes(part.name)) {
+	if ((!families || families.includes('d1')) && domainReadNames.includes(part.name)) {
 		const outKeys = part.contract.outputs;
 		const keysJson = JSON.stringify(outKeys);
 		const replySample = JSON.stringify(Object.fromEntries(outKeys.map((k) => [k, `<${k}>`])));

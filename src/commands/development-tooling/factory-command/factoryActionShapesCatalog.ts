@@ -73,6 +73,7 @@ export const FIXED_ACTION_SHAPES: Record<string, FactoryActionShape> = {
 	'tracker:read': TRACKER_READ,
 	'tracker:comment': TRACKER_COMMENT,
 	'tracker:write': TRACKER_COMMENT,
+	'tracker:answer': shape(['item', 'body', 'option?', 'confirmed?'], ['ok', 'item']),
 	'tracker:note': TRACKER_COMMENT,
 	'tracker:check': shape(['topic?'], ['ok', 'matches']),
 	'tracker:add': shape(['title', 'body?'], ['id', 'ok']),
